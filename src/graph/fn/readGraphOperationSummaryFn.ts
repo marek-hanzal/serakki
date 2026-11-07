@@ -44,15 +44,6 @@ export const readGraphOperationSummaryFn = (
 							artworkUid: artwork,
 						}),
 					)
-					.with(
-						{
-							type: "reaction",
-						},
-						({ reactionTitle, conditionUid }) => ({
-							reactionTitle,
-							reactionConditionUid: conditionUid,
-						}),
-					)
 					.otherwise(() => ({}));
 				return {
 					...base,
@@ -66,8 +57,6 @@ export const readGraphOperationSummaryFn = (
 						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
 					executionUid: execution?.uid,
 					consumer: execution?.type,
-					reactionTitle: executionSummary.reactionTitle,
-					reactionConditionUid: executionSummary.reactionConditionUid,
 					intervalUid: execution?.type === "interval" ? execution.sourceUid : undefined,
 					default: execution?.default,
 					trigger: execution?.trigger,
@@ -152,7 +141,7 @@ export const readGraphOperationSummaryFn = (
 				...base,
 				kind: "reaction",
 				title: data.title,
-				outcomeForm: "sequence",
+				outcomeForm: data.type,
 				reactionUid: data.uid,
 				reactionConditionUid: data.conditionUid,
 				availableConditionUid: data.available,

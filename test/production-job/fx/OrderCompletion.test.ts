@@ -1,4 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
@@ -14,7 +14,8 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	const config = configFn();
 	for (const line of config.items.forge.production!.lines) line.available = undefined;
 	const source = config.items.water;
-	const { title, outcome } = requireReactionLinesFn(source.reactions?.[0])[0];
+	const { uid, title, conditionUid, ...plan } = source.reactions![0];
+	const outcome = DirectOutcomePlanSchema.parse(plan);
 	source.reactions = undefined;
 
 	source.production = {
@@ -23,7 +24,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 		lines: [
 			{
 				uid: "source:order",
-				title,
+				title: "Order",
 				input: [],
 				outcome,
 				runtimeMs: 0,

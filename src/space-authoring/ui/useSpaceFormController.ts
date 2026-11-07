@@ -1,5 +1,4 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
-import { normalizeReactionDraftFn } from "~/production-authoring/fn/normalizeReactionDraftFn";
 import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { readImmediateActionSchemaIssuesFn } from "~/production-authoring/fn/readImmediateActionSchemaIssuesFn";
 import { resolvePath } from "@tanstack/react-router";
@@ -58,7 +57,6 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 	return {
 		...value,
 		board: readSpaceSaveBoardFn(value),
-		reactions: value.reactions?.map(normalizeReactionDraftFn),
 		interval: value.interval?.length
 			? value.interval.map((timer) =>
 					timer.type === undefined

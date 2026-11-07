@@ -1,5 +1,4 @@
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -10,8 +9,6 @@ import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
-import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
-import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 
@@ -71,75 +68,22 @@ export const SpaceExecutionDetail = ({
 				))}
 			</div>
 		));
-	const renderLineFn = (line: WeightedLinesSchema.Candidate) => (
-		<StudioRootCard
-			key={line.uid}
-			dataUi="SpaceLineDetail"
-		>
-			<h2 className="font-semibold">{line.title}</h2>
-			<p>{line.description}</p>
-			<p>
-				Weight {line.weight} · Available:{" "}
-				{line.available === undefined
-					? "Always"
-					: (space.conditions.find(({ uid }) => uid === line.available)?.title ??
-						line.available)}
-			</p>
-			<ul className="grid gap-2">
-				{line.input.map((input, index) => (
-					<li key={index}>
-						{match(input)
-							.with(
-								{
-									type: "materials",
-								},
-								(input) =>
-									`Consumed · ${readSelectorLabelFn({
-										selector: input.query.selector,
-										items: config.itemById,
-									})} · ${input.quantity} · ${input.query.distance}`,
-							)
-							.with(
-								{
-									type: "counter",
-								},
-								(input) =>
-									readCounterInputPresentationFn({
-										input,
-										items: config.itemById,
-									}).label,
-							)
-							.exhaustive()}
-					</li>
-				))}
-			</ul>
-			{renderOutcomesFn(line.outcome)}
-		</StudioRootCard>
+	const renderActionFn = (plan: ReactionSchema.Type) => (
+		<>
+			{plan.available === undefined ? null : (
+				<DetailFacts>
+					<DetailFact
+						label="Available"
+						value={
+							space.conditions.find(({ uid }) => uid === plan.available)?.title ??
+							plan.available
+						}
+					/>
+				</DetailFacts>
+			)}
+			{renderOutcomesFn(plan)}
+		</>
 	);
-	const renderActionFn = (action: ReactionSchema.Type) =>
-		match(action)
-			.with(
-				{
-					type: "sequence",
-				},
-				(plan) => (
-					<>
-						{plan.available === undefined ? null : (
-							<DetailFacts>
-								<DetailFact
-									label="Available"
-									value={
-										space.conditions.find(({ uid }) => uid === plan.available)
-											?.title ?? plan.available
-									}
-								/>
-							</DetailFacts>
-						)}
-						{renderOutcomesFn(plan)}
-					</>
-				),
-			)
-			.otherwise(({ lines }) => lines.map(renderLineFn));
 	const content = match(section)
 		.with("conditions", () =>
 			space.conditions

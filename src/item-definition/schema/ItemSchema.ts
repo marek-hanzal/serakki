@@ -58,12 +58,11 @@ export const ItemSchema = z
 		ui: z
 			.enum([
 				"detail",
-				"reaction",
 				"simple-production",
 				"production",
 			])
 			.describe(
-				"Required authored presentation: detail shows Item information; reaction shows Reactions and their requirements; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation.",
+				"Required authored presentation: detail shows Item information; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation.",
 			),
 		trigger: z
 			.enum([
@@ -142,7 +141,7 @@ export const ItemSchema = z
 			)
 			.optional()
 			.describe(
-				"This Item's Condition-gated Reactions with weighted Lines or direct Outcomes, waiting until success or no-op.",
+				"This Item's Condition-gated Reactions with direct sequences, rolls or weighted Outcome sets, waiting until success or no-op.",
 			)
 			.meta({
 				"x-serakki-canonical-validation": [

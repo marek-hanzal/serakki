@@ -19,7 +19,7 @@ export namespace LineSelectionPool {
 				readonly spaceUid: IdSchema.Type;
 		  };
 	export interface Source {
-		readonly type: "interval" | "reaction";
+		readonly type: "interval";
 		readonly uid: IdSchema.Type;
 	}
 }

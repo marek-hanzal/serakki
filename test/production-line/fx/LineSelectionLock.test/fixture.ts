@@ -182,26 +182,6 @@ export const configFn = ({
 				],
 			},
 		],
-		reactions: [
-			"r1",
-			"r2",
-		].map((uid) => ({
-			uid,
-			title: uid,
-			conditionUid: "condition:nighttime",
-			lines: [
-				{
-					...lineFn(uid === "r1" ? "reaction:a" : "reaction:r2:a", a),
-					available: "unblocked",
-					weight: 1,
-				},
-				{
-					...lineFn(uid === "r1" ? "reaction:b" : "reaction:r2:b", b),
-					available: "blocked",
-					weight: 1,
-				},
-			],
-		})),
 	};
 	config.items.target = {
 		...config.items.target,

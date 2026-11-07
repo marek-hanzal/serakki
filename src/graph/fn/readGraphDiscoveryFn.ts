@@ -332,7 +332,6 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 				conditions: [
 					line.availableConditionUid,
 					line.visibleConditionUid,
-					line.reactionConditionUid,
 				],
 			}),
 		)

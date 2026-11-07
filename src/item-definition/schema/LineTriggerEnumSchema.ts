@@ -4,7 +4,6 @@ import { z } from "zod";
 export const LineTriggerEnumSchema = z.enum([
 	"manual",
 	"clock-interval",
-	"condition",
 ]);
 
 export type LineTriggerEnumSchema = typeof LineTriggerEnumSchema;

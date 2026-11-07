@@ -20,6 +20,8 @@ interface Props {
 	readonly value: ProductionDraft.OutcomeTable | undefined;
 	readonly inline?: boolean;
 	readonly initialOpen?: boolean;
+	readonly error?: string;
+	readonly focusAttempt?: number;
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 }
 
@@ -134,16 +136,24 @@ const OutcomeFields = ({ value, onChangeFn, inline }: Props) => {
 };
 
 /** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
-export const OutcomeControl = ({ value, inline, initialOpen, onChangeFn }: Props) => {
+export const OutcomeControl = ({
+	value,
+	inline,
+	initialOpen,
+	error,
+	focusAttempt: requestedFocusAttempt,
+	onChangeFn,
+}: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection, values, validationIssues, submissionAttempts } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
 	const path = value === undefined ? undefined : readFormValuePathFn(values, value);
 	const firstIssue = validationIssues[0];
 	const focusAttempt =
-		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
+		requestedFocusAttempt ??
+		(firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
 			? submissionAttempts
-			: undefined;
+			: undefined);
 	const fields = (
 		<div
 			className="grid min-h-0 min-w-0 flex-1"
@@ -234,8 +244,8 @@ export const OutcomeControl = ({ value, inline, initialOpen, onChangeFn }: Props
 							/>
 						)}
 					</div>
-					{issues[0] === undefined ? null : (
-						<span className="text-xs text-danger">{issues[0].message}</span>
+					{error === undefined && issues[0] === undefined ? null : (
+						<span className="text-xs text-danger">{error ?? issues[0]?.message}</span>
 					)}
 				</div>
 			)}

@@ -88,27 +88,33 @@ describe("forceDeleteFx", () => {
 					uid: "reaction:clock",
 					title: "Clock strike",
 					conditionUid: "condition:daytime",
-					lines: [
-						{
-							...createExpiryLine(waterOutput, "expiry:clock:reaction"),
-							weight: 1,
-						},
-					],
+					...DirectOutcomePlanSchema.parse(waterOutput),
 				},
 				{
 					uid: "reaction:retained",
 					title: "Still useful",
 					conditionUid: "condition:daytime",
-					lines: [
+					type: "roll-set",
+					sets: [
 						{
-							...createExpiryLine(waterOutput, "expiry:clock:retained"),
+							type: "sequence",
 							weight: 5,
+							outcome: [
+								{
+									type: "time",
+									time: 360,
+								},
+							],
 						},
 						{
-							...createLine({
-								uid: "safe:clock",
-							}),
+							type: "sequence",
 							weight: 2,
+							outcome: [
+								{
+									type: "time",
+									time: 720,
+								},
+							],
 						},
 					],
 				},
@@ -166,17 +172,7 @@ describe("forceDeleteFx", () => {
 				},
 			],
 			reactions: [
-				{
-					uid: "reaction:retained",
-					lines: [
-						{
-							...createLine({
-								uid: "safe:clock",
-							}),
-							weight: 2,
-						},
-					],
-				},
+				clock.reactions[1],
 			],
 			interval: [
 				{
@@ -196,14 +192,13 @@ describe("forceDeleteFx", () => {
 			},
 		});
 		expect(result.config.itemById.get("clock")?.production?.defaultLineUid).toBeUndefined();
-		expect(result.impact.removedLines).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					ownerItemUid: "clock",
-					lineUid: "expiry:clock:reaction",
-				}),
-			]),
-		);
+		expect(result.impact.removedReactions).toEqual([
+			{
+				ownerItemUid: "clock",
+				reactionUid: "reaction:clock",
+				title: "Clock strike",
+			},
+		]);
 	});
 
 	it("removes every directly referencing structure and keeps unrelated authoring intact", () => {

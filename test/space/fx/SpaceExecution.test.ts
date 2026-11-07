@@ -401,17 +401,9 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 				uid: "weather",
 				title: "Weather",
 				conditionUid: "condition:daytime",
-				lines: [
-					{
-						uid: "space:fog",
-						title: "Spawn actor",
-						input: [],
-						outcome: tableFn([
-							spawnFn("producer"),
-						]),
-						weight: 1,
-					},
-				],
+				...tableFn([
+					spawnFn("producer"),
+				]),
 			},
 		],
 	});
@@ -428,20 +420,12 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 						uid: "reset",
 						title: "Reset",
 						conditionUid: "condition:daytime",
-						lines: [
+						...tableFn([
 							{
-								uid: "producer:reset",
-								title: "Reset",
-								input: [],
-								outcome: tableFn([
-									{
-										type: "space-reset",
-										spaceUid: "room",
-									},
-								]),
-								weight: 1,
+								type: "space-reset",
+								spaceUid: "room",
 							},
-						],
+						]),
 					},
 				],
 			},

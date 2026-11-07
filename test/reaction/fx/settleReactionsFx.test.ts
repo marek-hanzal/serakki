@@ -1,6 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import {
-	createReactionInputsConfigFn,
 	createReactionBlockedConfigFn,
 	createReactionCycleConfigFn,
 } from "./settleReactionsFx.test/fixture";
@@ -20,8 +18,9 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import {
-	addRuntimeItemFx,
 	conditionFn,
+	counterRuleFn,
+	addCounterFn,
 	createReactionConfigFn,
 	locationFn,
 	outcomeTableFn,
@@ -50,19 +49,11 @@ it("acknowledges a no-op before the next Reaction removes its owner", () => {
 					uid: "retire",
 					title: "Retire",
 					conditionUid: "condition:daytime",
-					lines: [
+					...outcomeTableFn([
 						{
-							uid: "retire-line",
-							title: "Retire",
-							input: [],
-							weight: 1,
-							outcome: outcomeTableFn([
-								{
-									type: "remove",
-								},
-							]),
+							type: "remove",
 						},
-					],
+					]),
 				},
 			],
 		},
@@ -244,9 +235,28 @@ it("observes directional Pattern changes per instance, rearms on false and never
 	);
 });
 
-// Reaction retries retain activation only; broad and narrow selectors must consume disjoint identities.
-it("waits for missing inputs, then pays once and allocates narrow and broad material requirements", () => {
-	const config = createReactionInputsConfigFn();
+// A false trigger cancels a waiting activation, even before an Outcome can run.
+it("cancels waiting activation on false and allocates a fresh sequence on rearm", () => {
+	const config = createReactionConfigFn({
+		source: {
+			conditions: [
+				...timeConditions.conditions,
+				conditionFn(counterRuleFn("gate", 1)).condition,
+			],
+			reactions: [
+				{
+					uid: "watch",
+					title: "Watch",
+					conditionUid: "sensor",
+					available: "condition:nighttime",
+					type: "sequence",
+					outcome: [
+						addCounterFn("hits"),
+					],
+				},
+			],
+		},
+	});
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -254,65 +264,26 @@ it("waits for missing inputs, then pays once and allocates narrow and broad mate
 				itemUid: "source",
 				location: locationFn(0),
 			});
-			const rejected = yield* settleReactionsFx(yield* readRuntimeFx());
-			expect(rejected.attempts).toBe(1);
-			expect(valueFn(rejected.runtime, "owner", "energy")).toBe(10);
-			const restored = yield* fromStateFx({
-				state: fromRuntimeFn({
-					runtime: rejected.runtime,
-				}),
-			});
-			let stocked = yield* addRuntimeItemFx(restored, "near", "target", 1);
-			stocked = yield* addRuntimeItemFx(stocked, "far", "target", 4);
-			const applied = yield* settleReactionsFx(stocked);
-			expect(applied.attempts).toBe(1);
-			expect([
-				valueFn(applied.runtime, "owner", "energy"),
-				valueFn(applied.runtime, "owner"),
-			]).toEqual([
-				7,
-				1,
-			]);
-			expect(applied.runtime.items.map(({ id }) => id).sort()).toEqual([
-				"owner",
-			]);
-			expect(applied.runtime.jobs).toEqual([]);
-			expect(applied.runtime.jobQueue).toEqual([]);
-			expect(
-				applied.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
-			).toEqual({
-				status: "fired",
+			const waiting = yield* settleReactionsFx(yield* readRuntimeFx());
+			expect(waiting.runtime.items[0]?.reactions?.watch).toEqual({
+				status: "waiting",
 				sequence: 1,
 			});
-			expect((yield* settleReactionsFx(applied.runtime)).attempts).toBe(0);
-			const rearmed = yield* settleReactionsFx(
-				setCounterFn(applied.runtime, "owner", "gate", 0),
+			const cancelled = yield* settleReactionsFx(
+				setCounterFn(waiting.runtime, "owner", "gate", 0),
 			);
-			const pendingAgain = yield* settleReactionsFx(
-				setCounterFn(rearmed.runtime, "owner", "gate", 1),
+			expect(cancelled.runtime.items[0]?.reactions?.watch).toEqual({
+				status: "armed",
+				sequence: 1,
+			});
+			const resumed = yield* settleReactionsFx(
+				setCounterFn(cancelled.runtime, "owner", "gate", 1),
 			);
-			expect(
-				pendingAgain.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
-			).toEqual({
+			expect(resumed.runtime.items[0]?.reactions?.watch).toEqual({
 				status: "waiting",
 				sequence: 2,
 			});
-			const cancelled = yield* settleReactionsFx(
-				setCounterFn(pendingAgain.runtime, "owner", "gate", 0),
-			);
-			expect(
-				cancelled.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch.status,
-			).toBe("armed");
-			const events = projectCommittedEngineFactsFn({
-				previousRuntime: stocked,
-				runtime: applied.runtime,
-				facts: applied.facts,
-			});
-			expect(
-				events.some(
-					(event) => event.type === "item:consumed" && event.sourceItemId === "far",
-				),
-			).toBe(true);
+			expect(valueFn(resumed.runtime, "owner")).toBe(0);
 		}).pipe(
 			useGameFx({
 				config,
@@ -321,7 +292,7 @@ it("waits for missing inputs, then pays once and allocates narrow and broad mate
 	);
 });
 
-it("rolls back blocked payment and Outcomes, keeps the seeded choice and retries until output fits", () => {
+it("rolls back blocked Outcomes, keeps the seeded choice and retries until output fits", () => {
 	const config = createReactionBlockedConfigFn();
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -329,11 +300,6 @@ it("rolls back blocked payment and Outcomes, keeps the seeded choice and retries
 				id: "owner",
 				itemUid: "source",
 				location: locationFn(0),
-			});
-			yield* spawnItemFx({
-				id: "material",
-				itemUid: "target",
-				location: locationFn(1),
 			});
 			yield* spawnItemFx({
 				id: "blocker",
@@ -366,8 +332,14 @@ it("rolls back blocked payment and Outcomes, keeps the seeded choice and retries
 			const later = yield* settleReactionsFx(freed);
 			expect((yield* settleReactionsFx(blocked.runtime)).facts).toEqual([]);
 			expect(later.attempts).toBe(1);
-			expect(valueFn(later.runtime, "owner", "energy")).toBe(7);
-			expect(valueFn(later.runtime, "owner")).toBe(1);
+			expect(valueFn(later.runtime, "owner", "energy")).toBe(10);
+			expect([
+				1,
+				99,
+			]).toContain(valueFn(later.runtime, "owner"));
+			expect(valueFn((yield* settleReactionsFx(freed)).runtime, "owner")).toBe(
+				valueFn(later.runtime, "owner"),
+			);
 			expect(later.runtime.items.filter((item) => item.item.uid === "output")).toHaveLength(
 				2,
 			);
@@ -390,12 +362,16 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					lines: [
+					type: "roll",
+					roll: [
 						{
-							...requireReactionLinesFn(
-								createReactionConfigFn().items.source.reactions?.[0],
-							)[0],
-							weight: 1,
+							chance: 0,
+							outcome: [
+								{
+									type: "time",
+									time: 0,
+								},
+							],
 						},
 					],
 				},

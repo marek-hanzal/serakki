@@ -14,7 +14,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
 	readonly interactionBranches: Map<number, Set<InteractionSchema.Participant>>;
-	readonly reactionActions: Map<number, Set<number>>;
+	readonly reactionIndexes: Set<number>;
 	readonly productionIndexes: Set<number>;
 	readonly timerIndexes: Map<number, Set<number>>;
 	readonly clearIntervalOutputs: Set<number>;
@@ -63,7 +63,7 @@ export namespace forceDeleteFx {
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
 	interactionBranches: new Map(),
-	reactionActions: new Map(),
+	reactionIndexes: new Set(),
 	productionIndexes: new Set(),
 	clearIntervalOutputs: new Set(),
 	timerIndexes: new Map(),
@@ -111,49 +111,27 @@ const pruneInteractionsFn = (
 	};
 };
 
-/** A direct action or an exhausted weighted pool removes its owning Reaction. */
+/** Removing a referenced direct plan removes its owning Reaction. */
 const pruneReactionsFn = (
 	ownerItemUid: string,
 	reactions: readonly ReactionSchema.Type[],
-	actions: ItemCleanup["reactionActions"],
+	actions: ItemCleanup["reactionIndexes"],
 ) => {
-	const removedLines: Array<forceDeleteFx.Impact["removedLines"][number]> = [];
 	const removedReactions: Array<forceDeleteFx.Impact["removedReactions"][number]> = [];
 	const retained = reactions.flatMap((reaction, index) => {
-		const indexes = actions.get(index);
-		if (indexes === undefined)
+		if (!actions.has(index))
 			return [
 				reaction,
 			];
-		if (reaction.type === "sequence") {
-			removedReactions.push({
-				ownerItemUid,
-				reactionUid: reaction.uid,
-				title: reaction.title,
-			});
-			return [];
-		}
-		const lines = reaction.lines.filter((line, candidateIndex) => {
-			if (!indexes.has(candidateIndex)) return true;
-			removedLines.push({
-				ownerItemUid,
-				lineUid: line.uid,
-				title: line.title,
-			});
-			return false;
+		removedReactions.push({
+			ownerItemUid,
+			reactionUid: reaction.uid,
+			title: reaction.title,
 		});
-		return lines.length === 0
-			? []
-			: [
-					{
-						...reaction,
-						lines,
-					},
-				];
+		return [];
 	});
 	return {
 		reactions: retained,
-		removedLines,
 		removedReactions,
 	};
 };
@@ -236,16 +214,10 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					P.select("owner", P.string),
 					"reactions",
 					P.select("reaction", P.number),
-					P.union("lines", "outcome"),
-					P.select("index", P.number),
+					P.union("outcome", "roll", "sets"),
 					...P.array(),
 				],
-				({ owner, reaction, index }) => {
-					const { reactionActions } = cleanupForFn(owner);
-					const removals = reactionActions.get(reaction) ?? new Set<number>();
-					removals.add(index);
-					reactionActions.set(reaction, removals);
-				},
+				({ owner, reaction }) => cleanupForFn(owner).reactionIndexes.add(reaction),
 			)
 			.with(
 				[
@@ -321,10 +293,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					...branch,
 				});
 		}
-		if (cleanup.reactionActions.size > 0 && owner.reactions !== undefined) {
-			const pruned = pruneReactionsFn(ownerItemUid, owner.reactions, cleanup.reactionActions);
+		if (cleanup.reactionIndexes.size > 0 && owner.reactions !== undefined) {
+			const pruned = pruneReactionsFn(ownerItemUid, owner.reactions, cleanup.reactionIndexes);
 			candidate.reactions = pruned.reactions;
-			removedLines.push(...pruned.removedLines);
 			removedReactions.push(...pruned.removedReactions);
 		}
 		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {

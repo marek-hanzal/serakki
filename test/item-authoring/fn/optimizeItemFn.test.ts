@@ -28,198 +28,163 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 			scale: 1,
 		},
 		conditions: [],
-		reactions: [
-			{
-				uid: "reaction",
-				title: "Reaction",
+		reactions: outcomes
+			.filter((outcome) => outcome !== undefined)
+			.map((outcome, index) => ({
+				uid: `reaction:${index}`,
+				title: `Reaction ${index}`,
 				conditionUid: "condition:daytime",
-				lines: outcomes.map((outcome, index) => ({
-					weight: 1,
-					uid: `line:${index}`,
-					title: `Line ${index}`,
-					input: [],
-					outcome,
-				})),
-			},
-		],
+				...DirectOutcomePlanSchema.parse(outcome),
+			})),
 	});
 
-it.each([
-	"interval",
-	"reaction",
-] as const)(
-	"collapses a deterministic %s while retaining meaningful Line selection and metadata",
-	(kind) => {
-		const item = fixtureFn([
-			undefined,
-		]);
-		const line = {
-			uid: "expiry",
-			title: "Expiry",
-			input: [],
-			weight: 7,
-			outcome: {
-				type: "roll",
-				roll: [
-					{
-						chance: 1,
-						outcome: [
-							move,
-							{
-								...drop,
-								available: "night",
-							},
-						],
-					},
-				],
-			},
-		} as const;
-		const identity = {
-			reaction: {
-				uid: "reaction",
-				title: "Reaction",
-				conditionUid: "condition:daytime",
-			},
-			interval: {
-				uid: "interval",
-				intervalMs: 600,
-			},
-		}[kind];
-		const withLinesFn = (lines: readonly unknown[]) =>
-			ItemSchema.parse({
-				...item,
-				...(kind === "reaction"
-					? {
-							reactions: [
-								{
-									...identity,
-									lines,
-								},
-							],
-						}
-					: {
-							interval: [
-								{
-									...identity,
-									lines,
-								},
-							],
-						}),
-			});
-		const actionFn = (item: ItemSchema.Type) =>
-			kind === "reaction" ? item.reactions?.[0] : item.interval?.[0];
-		const weighted = withLinesFn([
-			line,
-		]);
-		const optimized = optimizeItemFn(weighted);
-		const sequence = {
-			type: "sequence",
-			...identity,
-			outcome: [
-				move,
-				{
-					...drop,
-					available: "night",
-				},
-			],
-		};
-		expect(actionFn(optimized)).toEqual(sequence);
-		expect(optimizeItemFn(optimized)).toBe(optimized);
-		const gated = withLinesFn([
-			{
-				...line,
-				available: "ready",
-			},
-		]);
-		const optimizedGate = optimizeItemFn(gated);
-		if (kind === "interval")
-			expect(actionFn(optimizedGate)).toEqual({
-				...sequence,
-				available: "ready",
-			});
-		else expect(actionFn(optimizedGate)).toHaveProperty("lines");
-		expect(optimizeItemFn(optimizedGate)).toBe(optimizedGate);
-		const roll = {
+it("collapses a deterministic Interval while retaining meaningful Line selection and metadata", () => {
+	const item = fixtureFn([
+		undefined,
+	]);
+	const line = {
+		uid: "expiry",
+		title: "Expiry",
+		input: [],
+		weight: 7,
+		outcome: {
 			type: "roll",
 			roll: [
 				{
-					chance: 0.5,
+					chance: 1,
 					outcome: [
-						drop,
-					],
-				},
-			],
-		};
-		const rolled = withLinesFn([
-			{
-				...line,
-				outcome: roll,
-			},
-		]);
-		const optimizedRoll = actionFn(optimizeItemFn(rolled));
-		if (kind === "interval")
-			expect(optimizedRoll).toEqual({
-				...identity,
-				...roll,
-			});
-		else expect(optimizedRoll).toHaveProperty("lines");
-		expect(
-			actionFn(
-				optimizeItemFn(
-					weighted,
-					new Set([
-						"expiry",
-					]),
-				),
-			),
-		).toHaveProperty("lines");
-		for (const lines of [
-			[
-				{
-					...line,
-					description: "Preserve this recipe note.",
-				},
-			],
-			[
-				{
-					...line,
-					input: [
+						move,
 						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "fuel",
-							cost: 1,
+							...drop,
+							available: "night",
 						},
 					],
 				},
 			],
-			[
+		},
+	} as const;
+	const identity = {
+		uid: "interval",
+		intervalMs: 600,
+	};
+	const withLinesFn = (lines: readonly unknown[]) =>
+		ItemSchema.parse({
+			...item,
+			interval: [
 				{
-					...line,
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "lock",
-							},
-						],
+					...identity,
+					lines,
+				},
+			],
+		});
+	const actionFn = (item: ItemSchema.Type) => item.interval?.[0];
+	const weighted = withLinesFn([
+		line,
+	]);
+	const optimized = optimizeItemFn(weighted);
+	const sequence = {
+		type: "sequence",
+		...identity,
+		outcome: [
+			move,
+			{
+				...drop,
+				available: "night",
+			},
+		],
+	};
+	expect(actionFn(optimized)).toEqual(sequence);
+	expect(optimizeItemFn(optimized)).toBe(optimized);
+	const gated = withLinesFn([
+		{
+			...line,
+			available: "ready",
+		},
+	]);
+	const optimizedGate = optimizeItemFn(gated);
+	expect(actionFn(optimizedGate)).toEqual({
+		...sequence,
+		available: "ready",
+	});
+	expect(optimizeItemFn(optimizedGate)).toBe(optimizedGate);
+	const roll = {
+		type: "roll",
+		roll: [
+			{
+				chance: 0.5,
+				outcome: [
+					drop,
+				],
+			},
+		],
+	};
+	const rolled = withLinesFn([
+		{
+			...line,
+			outcome: roll,
+		},
+	]);
+	const optimizedRoll = actionFn(optimizeItemFn(rolled));
+	expect(optimizedRoll).toEqual({
+		...identity,
+		...roll,
+	});
+	expect(
+		actionFn(
+			optimizeItemFn(
+				weighted,
+				new Set([
+					"expiry",
+				]),
+			),
+		),
+	).toHaveProperty("lines");
+	for (const lines of [
+		[
+			{
+				...line,
+				description: "Preserve this recipe note.",
+			},
+		],
+		[
+			{
+				...line,
+				input: [
+					{
+						type: "counter",
+						target: {
+							type: "self",
+						},
+						counterUid: "fuel",
+						cost: 1,
 					},
+				],
+			},
+		],
+		[
+			{
+				...line,
+				outcome: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "lock",
+						},
+					],
 				},
-			],
-			[
-				line,
-				{
-					...line,
-					uid: "alternative",
-				},
-			],
-		]) {
-			expect(actionFn(optimizeItemFn(withLinesFn(lines)))).toHaveProperty("lines");
-		}
-	},
-);
+			},
+		],
+		[
+			line,
+			{
+				...line,
+				uid: "alternative",
+			},
+		],
+	]) {
+		expect(actionFn(optimizeItemFn(withLinesFn(lines)))).toHaveProperty("lines");
+	}
+});
 
 it("simplifies certain outcomes without changing identity, weighted alternatives or stochastic draws", () => {
 	const item = fixtureFn([
@@ -313,8 +278,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 		},
 	]);
 	const weighted = item.reactions?.[0];
-	if (weighted === undefined || weighted.type === "sequence")
-		throw new Error("Expected a weighted Reaction");
+	if (weighted === undefined) throw new Error("Expected a weighted Reaction");
 	item.interactions = [
 		{
 			uid: "apply",
@@ -322,15 +286,22 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			selector: {
 				type: "any",
 			},
-			dragged: DirectOutcomePlanSchema.parse(weighted.lines[0].outcome),
+			dragged: DirectOutcomePlanSchema.parse(
+				(({ uid, title, conditionUid, ...plan }) => plan)(weighted),
+			),
 		},
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
 	const action = optimized.reactions?.[0];
-	if (action === undefined || action.type === "sequence")
-		throw new Error("Expected a weighted Reaction");
-	expect(action.lines.map(({ outcome }) => outcome)).toEqual([
+	if (action === undefined) throw new Error("Expected a weighted Reaction");
+	expect(
+		optimized.reactions?.map((reaction) =>
+			DirectOutcomePlanSchema.parse(
+				(({ uid, title, conditionUid, ...plan }) => plan)(reaction),
+			),
+		),
+	).toEqual([
 		{
 			type: "sequence",
 			outcome: [
@@ -398,7 +369,9 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	expect(item).toEqual(baseline);
 	expect(optimized.uid).toBe(item.uid);
-	expect(action.lines.map(({ uid }) => uid)).toEqual(weighted.lines.map(({ uid }) => uid));
+	expect(optimized.reactions?.map(({ uid }) => uid)).toEqual(
+		item.reactions?.map(({ uid }) => uid),
+	);
 	expect(optimized.artwork).toBe(item.artwork);
 	expect(optimized.conditions).toBe(item.conditions);
 	expect(optimizeItemFn(optimized)).toBe(optimized);
@@ -504,9 +477,14 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 		],
 	});
 	const action = optimized.reactions?.[0];
-	if (action === undefined || action.type === "sequence")
-		throw new Error("Expected a weighted Reaction");
-	expect(action.lines.map((line) => line.outcome)).toEqual([
+	if (action === undefined) throw new Error("Expected a weighted Reaction");
+	expect(
+		optimized.reactions?.map((reaction) =>
+			DirectOutcomePlanSchema.parse(
+				(({ uid, title, conditionUid, ...plan }) => plan)(reaction),
+			),
+		),
+	).toEqual([
 		{
 			type: "sequence",
 			outcome: [

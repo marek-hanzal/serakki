@@ -126,36 +126,14 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						[
 							"reactions",
 							P.number,
-							"lines",
-							P.number,
 							...P.array(),
 						],
-						([, reactionIndex, , index]) => {
-							const reaction = space.reactions?.[reactionIndex];
-							return {
-								line:
-									reaction?.type === "sequence"
-										? undefined
-										: reaction?.lines[index],
-								sectionId: "reactions" as const,
-								reactionUid: reaction?.uid,
-								outcomeIndex: undefined,
-							};
-						},
-					)
-					.with(
-						[
-							"reactions",
-							P.number,
-							"outcome",
-							P.number,
-							...P.array(),
-						],
-						([, reactionIndex, , outcomeIndex]) => ({
-							line: undefined,
+						(path) => ({
 							sectionId: "reactions" as const,
-							reactionUid: space.reactions?.[reactionIndex]?.uid,
-							outcomeIndex,
+							reactionUid: space.reactions?.[path[1]]?.uid,
+							outcomeSet: readPathIndexFn(path, "sets"),
+							outcomeRoll: readPathIndexFn(path, "roll"),
+							outcomeIndex: readPathIndexFn(path, "outcome"),
 						}),
 					)
 					.with(
@@ -254,29 +232,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 					.otherwise(() => undefined);
 				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
-					.with(
-						{
-							0: "reactions",
-							1: P.number,
-							2: "lines",
-							3: P.select("index", P.number),
-						},
-						({ index }) => {
-							const line = match(reaction)
-								.with(
-									{
-										type: "sequence",
-									},
-									() => undefined,
-								)
-								.otherwise((reaction) => reaction?.lines[index]);
-							return {
-								label: line?.title || `Line ${index + 1}`,
-								lineUid: line?.uid,
-								productionUid: undefined,
-							};
-						},
-					)
 					.with(
 						{
 							0: "production",

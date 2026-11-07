@@ -496,12 +496,16 @@ describe("completed config reference validation", () => {
 						uid: "reaction:valid",
 						title: "Valid",
 						conditionUid: "condition:daytime",
-						lines: [
+						type: "roll",
+						roll: [
 							{
-								...createLine({
-									uid: "line:first",
-								}),
-								weight: 1,
+								chance: 0,
+								outcome: [
+									{
+										type: "time",
+										time: 0,
+									},
+								],
 							},
 						],
 					},
@@ -509,18 +513,36 @@ describe("completed config reference validation", () => {
 						uid: "reaction:missing",
 						title: "Missing",
 						conditionUid: "condition:missing-reaction",
-						lines: [
+						type: "roll-set",
+						sets: [
 							{
-								...createLine({
-									uid: "line:first",
-								}),
-								uid: "line:first:reaction:missing",
+								type: "roll",
+								roll: [
+									{
+										chance: 0,
+										outcome: [
+											{
+												type: "time",
+												time: 0,
+											},
+										],
+									},
+								],
 								weight: 2,
 							},
 							{
-								...createLine({
-									uid: "line:reaction-second",
-								}),
+								type: "roll",
+								roll: [
+									{
+										chance: 0,
+										outcome: [
+											{
+												type: "time",
+												time: 0,
+											},
+										],
+									},
+								],
 								available: "condition:missing-candidate",
 								weight: 3,
 							},
@@ -563,7 +585,7 @@ describe("completed config reference validation", () => {
 						1,
 						...(field === "available"
 							? [
-									"lines",
+									"sets",
 									1,
 									field,
 								]

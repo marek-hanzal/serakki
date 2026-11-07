@@ -27,7 +27,7 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
-	if (owner.item.ui === "detail" || owner.item.ui === "reaction") return false;
+	if (owner.item.ui === "detail") return false;
 	if (jobId !== undefined) {
 		if (owner.item.ui !== "production" || defaultOnly) return false;
 		const job = runtime.jobs.find(

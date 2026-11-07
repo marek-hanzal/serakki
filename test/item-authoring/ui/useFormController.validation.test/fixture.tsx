@@ -33,12 +33,11 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 				uid: "watch",
 				title: "Watch",
 				conditionUid: "condition:daytime",
-				lines: [
+				type: "sequence",
+				outcome: [
 					{
-						weight: 1,
-						uid: "own-line",
-						title: "Produce",
-						input: [],
+						type: "time",
+						time: 720,
 					},
 				],
 			},

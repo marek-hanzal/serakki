@@ -1,4 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
@@ -56,11 +56,10 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						},
 					},
 				],
-				reactions: [
+				interval: [
 					{
 						uid: "edge",
-						title: "Warm up",
-						conditionUid: "condition:daytime",
+						intervalMs: 100,
 						lines: [
 							{
 								...lineFn("shared", {
@@ -135,6 +134,20 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								}),
 								available: "condition:daytime",
 								weight: 5,
+							},
+						],
+					},
+				],
+				reactions: [
+					{
+						uid: "edge",
+						title: "Warm up",
+						conditionUid: "condition:daytime",
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 0,
 							},
 						],
 					},
@@ -230,11 +243,16 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "edge",
 						title: "Cool down",
 						conditionUid: "condition:daytime",
-						lines: [
+						type: "roll",
+						roll: [
 							{
-								...lineFn("b-reaction", {}),
-								available: "condition:daytime",
-								weight: 1,
+								chance: 0.5,
+								outcome: [
+									{
+										type: "time",
+										time: 0,
+									},
+								],
 							},
 						],
 					},
@@ -319,13 +337,13 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			uid: "A",
 			definitions: 4,
 			uses: 4,
-			leaves: 7,
+			leaves: 9,
 			minimum: 4,
 			drop_position: "T:2,0",
 			delta: -0.25,
 			conditions: 6,
 			condition_uids: 4,
-			qualified_gates: 5,
+			qualified_gates: 4,
 			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
@@ -391,12 +409,12 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_id: "item:A",
 				line_index: 0,
 				production_uid: null,
-				source_json: '["items","A","reactions",0,"lines",0]',
+				source_json: '["items","A","interval",0,"lines",0]',
 				uid: "shared",
 				title: "shared",
 				outcome_form: "roll-set",
 				json: JSON.stringify(
-					requireReactionLinesFn(config.itemById.get("A")?.reactions?.[0])[0],
+					readTimerLinesFn(config.itemById.get("A")?.interval?.[0])?.[0],
 				),
 			},
 		]);
@@ -505,11 +523,11 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT r.owner_item_uid,r.uid,r.title,c.title AS condition_title,l.uid AS line_uid,u.source_uid,u.runtime_ms,u.weight,u.is_default,rl.weight AS pool_weight,rl.source_json
-			FROM reactions r JOIN conditions c ON c.owner_item_uid=r.owner_item_uid AND c.uid=r.condition_uid
-			JOIN reaction_lines rl ON rl.owner_item_uid=r.owner_item_uid AND rl.reaction_uid=r.uid
-			JOIN lines l ON l.item_uid=rl.owner_item_uid AND l.uid=rl.line_uid
-			JOIN line_uses u ON u.use_type='reaction' AND u.owner_item_uid=r.owner_item_uid AND u.source_uid=r.uid AND u.line_uid=rl.line_uid ORDER BY r.owner_item_uid,rl.line_index`,
+				query: `SELECT r.owner_item_uid,r.uid,r.title,r.action_type,c.title AS condition_title,
+                g.line_uid,(SELECT count(*) FROM outcomes o WHERE o.operation_id=g.id) AS outputs
+                FROM reactions r JOIN conditions c ON c.owner_item_uid=r.owner_item_uid AND c.uid=r.condition_uid
+                JOIN graph_operations g ON g.owner_id=r.owner_id AND g.kind='reaction' AND json_extract(g.json,'$.data.uid')=r.uid
+                ORDER BY r.owner_item_uid`,
 			}),
 		);
 		expect(reactions.split("\n").map((row) => JSON.parse(row))).toEqual([
@@ -517,61 +535,19 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				owner_item_uid: "A",
 				uid: "edge",
 				title: "Warm up",
+				action_type: "sequence",
 				condition_title: "Daytime",
-				line_uid: "shared",
-				source_uid: "edge",
-				runtime_ms: null,
-				weight: 3,
-				pool_weight: 3,
-				source_json: JSON.stringify([
-					"items",
-					"A",
-					"reactions",
-					0,
-					"lines",
-					0,
-				]),
-				is_default: null,
-			},
-			{
-				owner_item_uid: "A",
-				uid: "edge",
-				title: "Warm up",
-				condition_title: "Daytime",
-				line_uid: "unused",
-				source_uid: "edge",
-				runtime_ms: null,
-				weight: 5,
-				pool_weight: 5,
-				is_default: null,
-				source_json: JSON.stringify([
-					"items",
-					"A",
-					"reactions",
-					0,
-					"lines",
-					1,
-				]),
+				line_uid: null,
+				outputs: 1,
 			},
 			{
 				owner_item_uid: "B",
 				uid: "edge",
 				title: "Cool down",
+				action_type: "roll",
 				condition_title: "Daytime",
-				line_uid: "b-reaction",
-				source_uid: "edge",
-				runtime_ms: null,
-				weight: 1,
-				pool_weight: 1,
-				source_json: JSON.stringify([
-					"items",
-					"B",
-					"reactions",
-					0,
-					"lines",
-					0,
-				]),
-				is_default: null,
+				line_uid: null,
+				outputs: 1,
 			},
 		]);
 	} finally {

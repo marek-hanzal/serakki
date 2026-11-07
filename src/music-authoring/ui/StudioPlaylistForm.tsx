@@ -95,19 +95,6 @@ const PlaylistReferenceLink = ({
 		match(suffix)
 			.with(
 				[
-					"reactions",
-					P.number,
-					"lines",
-					P.number,
-					...P.array(),
-				],
-				([, reactionIndex, , index]) => {
-					const reaction = item.reactions?.[reactionIndex];
-					return reaction?.type === "sequence" ? undefined : reaction?.lines[index];
-				},
-			)
-			.with(
-				[
 					"interval",
 					P.number,
 					"lines",

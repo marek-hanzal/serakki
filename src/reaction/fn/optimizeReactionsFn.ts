@@ -1,26 +1,17 @@
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
+import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
 
-export const optimizeReactionsFn = (
-	reactions: ReactionSchema.Type[] | undefined,
-	translatedLineUids?: ReadonlySet<string>,
-) => {
-	const optimized = reactions?.map((reaction): ReactionSchema.Type => {
-		if (reaction.type === "sequence") return reaction;
-		const action = optimizeLinePoolFn(reaction.lines, translatedLineUids);
-		if (!Array.isArray(action))
-			return {
-				...action,
-				uid: reaction.uid,
-				title: reaction.title,
-				conditionUid: reaction.conditionUid,
-			};
-		return action === reaction.lines
-			? reaction
-			: {
-					...reaction,
-					lines: action,
-				};
+export const optimizeReactionsFn = (reactions: ReactionSchema.Type[] | undefined) => {
+	const optimized = reactions?.map((reaction) => {
+		const plan = optimizeOutcomeTableFn(reaction);
+		if (plan === reaction) return reaction;
+		return ReactionSchema.parse({
+			...plan,
+			uid: reaction.uid,
+			title: reaction.title,
+			conditionUid: reaction.conditionUid,
+			available: reaction.available,
+		});
 	});
 	return optimized?.some((reaction, index) => reaction !== reactions?.[index])
 		? optimized

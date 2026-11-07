@@ -19,7 +19,6 @@ import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { readItemReactionsFx } from "~/item-detail-read/fx/readItemReactionsFx";
 import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
 
 const readRuleHintFn = (value: evaluateConditionFx.Result): GameViewSchema.RuleHint | undefined =>
@@ -66,58 +65,6 @@ const projectInputFn = (input: readItemLineInputsFx.Input): GameViewSchema.Detai
 			}),
 		)
 		.exhaustive();
-
-const projectReactionFn = (reaction: readItemReactionsFx.Reaction): GameViewSchema.Reaction => ({
-	uid: reaction.uid,
-	status: reaction.status,
-	observation:
-		reaction.observation === undefined
-			? undefined
-			: {
-					active: reaction.observation.active,
-					hint: readRuleHintFn(reaction.observation),
-				},
-	candidates: reaction.candidates.map(({ line, requirements }) => ({
-		executionUid: line.uid,
-		lineUid: line.lineUid,
-		requirementsMet: requirements === undefined ? undefined : requirements.plan !== undefined,
-		blockingHint:
-			requirements === undefined
-				? undefined
-				: readBlockingHintFn({
-						gate: requirements.availability,
-						visible: true,
-					}),
-		inputs:
-			requirements?.input.map(
-				({ resolution }, inputIndex): GameViewSchema.ReactionInput =>
-					match(resolution)
-						.with(
-							{
-								type: "materials",
-							},
-							({ availableQuantity, ready }) => ({
-								type: "materials" as const,
-								inputIndex,
-								availableQuantity,
-								ready,
-							}),
-						)
-						.with(
-							{
-								type: "counter",
-							},
-							({ available, ready }) => ({
-								type: "counter" as const,
-								inputIndex,
-								available,
-								ready,
-							}),
-						)
-						.exhaustive(),
-			) ?? [],
-	})),
-});
 
 /** Projects one Line against the same snapshot; only a live Board owner supplies runtime admission. */
 const readDetailLineStateFx = Effect.fnUntraced(function* ({
@@ -329,7 +276,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				defaultLine: null,
 				canMake: false,
 				lines: [],
-				reactions: [],
 			} satisfies GameViewSchema.Detail;
 		const target: GameViewSchema.DetailTarget = match(subject)
 			.with(
@@ -425,14 +371,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 						owner: live,
 					})).available
 				: false;
-		const reactions =
-			item.ui === "reaction"
-				? yield* readItemReactionsFx({
-						item,
-						owner: live,
-						runtime,
-					})
-				: [];
 		return {
 			watchId,
 			target,
@@ -478,7 +416,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			lines: displayed.flatMap((state) =>
 				lines.filter((line) => line.executionUid === state.line.uid),
 			),
-			reactions: reactions.map(projectReactionFn),
 		} satisfies GameViewSchema.Detail;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

@@ -191,37 +191,27 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 				uid: "react",
 				title: "React",
 				conditionUid: "condition:daytime",
-				lines: [
-					createLine({
-						uid: "line:B",
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "space",
-													space: {
-														type: "space",
-														spaceUid: "A",
-													},
-												},
-											],
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "space",
+										space: {
+											type: "space",
+											spaceUid: "A",
 										},
-									],
-								},
-							],
-						}),
-					}),
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+									},
+								],
+							},
+						],
+					},
+				],
 			},
 		],
 	});
@@ -239,9 +229,6 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		1,
 		"reactions",
 		0,
-		"lines",
-		0,
-		"outcome",
 		"sets",
 		0,
 		"roll",
@@ -261,7 +248,10 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		space: {
 			uid: "B",
 		},
-		lineUid: "line:B",
+		lineUid: undefined,
 		reactionUid: "react",
+		outcomeSet: 0,
+		outcomeRoll: 0,
+		outcomeIndex: 0,
 	});
 });

@@ -1,6 +1,6 @@
+import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
-import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 import { readTranslatedLineUidsFn } from "~/pack-translation/fn/readTranslatedLineUidsFn";
@@ -17,7 +17,7 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	);
 	const spaces = config.spaces.map((space) => {
 		const conditions = optimizeConditionsFn(space.conditions);
-		const reactions = optimizeReactionsFn(space.reactions, translatedLineUids);
+		const reactions = optimizeReactionsFn(space.reactions);
 		const optimizedIntervals = space.interval?.map((timer) =>
 			optimizeTimerFn(timer, translatedLineUids),
 		);

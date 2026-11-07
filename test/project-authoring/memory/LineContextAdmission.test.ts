@@ -85,16 +85,13 @@ it.each([
 					uid: "reaction",
 					title: "Reaction",
 					conditionUid: "condition:daytime",
-					lines: pool,
+					...transport,
 				},
 			],
 		},
 		path: [
 			"reactions",
 			0,
-			"lines",
-			0,
-			"outcome",
 		],
 	},
 	{

@@ -42,16 +42,15 @@ describe("parseGameSourceFileFx", () => {
 		if (item === undefined || space === undefined)
 			throw new Error("Expected a populated Board.");
 
-		const createReactionFn = (lineUid: string) => ({
+		const createReactionFn = () => ({
 			uid: "__proto__",
 			title: "Watch",
 			conditionUid: "condition:daytime",
-			lines: [
+			type: "sequence",
+			outcome: [
 				{
-					uid: lineUid,
-					title: "Observe",
-					input: [],
-					weight: 1,
+					type: "time",
+					time: 720,
 				},
 			],
 		});
@@ -73,7 +72,7 @@ describe("parseGameSourceFileFx", () => {
 				},
 			],
 			reactions: [
-				createReactionFn("line:observe-item"),
+				createReactionFn(),
 			],
 		};
 		const initial = {
@@ -87,7 +86,7 @@ describe("parseGameSourceFileFx", () => {
 			],
 			conditions: item.conditions,
 			reactions: [
-				createReactionFn("line:observe-space"),
+				createReactionFn(),
 			],
 		};
 		const result = Effect.runSync(

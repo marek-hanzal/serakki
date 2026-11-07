@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { Radar } from "lucide-react";
+import { match } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
-import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import { ReactionFields } from "~/reaction/ui/ReactionFields";
@@ -59,25 +59,48 @@ export const ReactionCollectionControl = ({
 					definitions.conditions.find(
 						(condition) => condition.uid === reaction.conditionUid,
 					)?.title ?? "",
-					...(reaction.type === "sequence" ? [] : reaction.lines).flatMap(
-						({ uid, title }) => [
-							uid,
-							title,
-						],
-					),
 				];
 			}}
 			renderItemContentFn={(index, label) => {
 				const reaction = reactions[index];
-				const count =
-					reaction.type === "sequence" ? reaction.outcome.length : reaction.lines.length;
-				const action = reaction.type === "sequence" ? "Outcome" : "Line";
+				const { count, noun } = match(reaction)
+					.with(
+						{
+							type: "sequence",
+						},
+						({ outcome }) => ({
+							count: outcome.length,
+							noun: "Outcome",
+						}),
+					)
+					.with(
+						{
+							type: "roll",
+						},
+						({ roll }) => ({
+							count: roll.length,
+							noun: "Roll",
+						}),
+					)
+					.with(
+						{
+							type: "roll-set",
+						},
+						({ sets }) => ({
+							count: sets.length,
+							noun: "Weighted set",
+						}),
+					)
+					.otherwise(() => ({
+						count: 0,
+						noun: "Outcome",
+					}));
 				return (
 					<StudioCollectionOption
 						label={label}
 						icon={Radar}
 						details={
-							count === 0 ? undefined : `${count} ${action}${count === 1 ? "" : "s"}`
+							count === 0 ? undefined : `${count} ${noun}${count === 1 ? "" : "s"}`
 						}
 					>
 						<span className="truncate text-xs text-subtle">
@@ -95,7 +118,6 @@ export const ReactionCollectionControl = ({
 						uid: freshUidFn(),
 						title: "",
 						conditionUid: "",
-						lines: [],
 					},
 				})
 			}
@@ -103,21 +125,10 @@ export const ReactionCollectionControl = ({
 				onEditFn({
 					type: "duplicate",
 					index,
-					copyFn: (reaction) => {
-						const uid = freshUidFn();
-						return reaction.type === "sequence"
-							? {
-									...structuredClone(reaction),
-									uid,
-								}
-							: {
-									...reaction,
-									uid,
-									lines: reaction.lines.map((candidate) =>
-										duplicateLineFn(candidate, freshUidFn()),
-									),
-								};
-					},
+					copyFn: (reaction) => ({
+						...structuredClone(reaction),
+						uid: freshUidFn(),
+					}),
 				})
 			}
 			onMoveFn={(from, to) =>

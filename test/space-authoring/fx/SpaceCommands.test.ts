@@ -1,4 +1,3 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
@@ -91,12 +90,16 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				uid: "reaction",
 				title: "Reaction",
 				conditionUid: "condition:daytime",
-				lines: [
+				type: "roll",
+				roll: [
 					{
-						uid: "line:original",
-						title: "Line",
-						input: [],
-						weight: 2,
+						chance: 0,
+						outcome: [
+							{
+								type: "time",
+								time: 0,
+							},
+						],
 					},
 				],
 			},
@@ -129,31 +132,17 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		],
 	});
 	let previous = original;
-	const lineUids = new Set([
-		requireReactionLinesFn(original.reactions?.[0])[0].uid,
-	]);
+	const lineUids = new Set(
+		original.interval?.flatMap((timer) => readTimerLinesFn(timer)?.map(({ uid }) => uid) ?? []),
+	);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		const lineUid = requireReactionLinesFn(copied.reactions?.[0])[0].uid;
-		expect(lineUids.has(lineUid)).toBe(false);
-		expect(lineUid.length).toBeLessThan(128);
 		expect(copied.conditions).toEqual(original.conditions);
-		expect(copied.reactions).toEqual([
-			{
-				...original.reactions?.[0],
-				lines: [
-					{
-						...requireReactionLinesFn(original.reactions?.[0])[0],
-						uid: lineUid,
-						weight: 2,
-					},
-				],
-			},
-		]);
+		expect(copied.reactions).toEqual(original.reactions);
 		for (const [timerIndex, timer] of (copied.interval ?? []).entries()) {
 			const candidate = readTimerLinesFn(timer)![0];
 			expect(lineUids.has(candidate.uid)).toBe(false);
-			expect(candidate.uid).not.toBe(lineUid);
+			expect(candidate.uid.length).toBeLessThan(128);
 			expect(timer).toEqual({
 				...original.interval?.[timerIndex],
 				lines: [
@@ -165,8 +154,7 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			});
 			lineUids.add(candidate.uid);
 		}
-		lineUids.add(lineUid);
 		previous = copied;
 	}
-	expect(requireReactionLinesFn(original.reactions?.[0])[0].uid).toBe("line:original");
+	expect(readTimerLinesFn(original.interval?.[0])?.[0].uid).toBe("line:original:interval");
 });

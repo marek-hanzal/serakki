@@ -187,7 +187,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 									uid: "clock-due",
 									title: "Clock due",
 									conditionUid: "due",
-									lines: references,
+									...clockLine.outcome,
 								},
 							]
 						: undefined,
@@ -210,24 +210,16 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "on-noon",
 						title: "On noon",
 						conditionUid: "noon",
-						lines: [
+						...tableFn([
 							{
-								uid: "observe",
-								title: "Observe noon",
-								input: [],
-								outcome: tableFn([
-									{
-										type: "counter",
-										counterUid: "seen",
-										target: {
-											type: "self",
-										},
-										delta: 1,
-									},
-								]),
-								weight: 1,
+								type: "counter",
+								counterUid: "seen",
+								target: {
+									type: "self",
+								},
+								delta: 1,
 							},
-						],
+						]),
 					},
 				],
 			},

@@ -1,4 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -20,7 +20,7 @@ import {
 
 it("rejects Lock in fixed Production even behind false gates and zero chance", () => {
 	const config = configFn();
-	const candidate = requireReactionLinesFn(config.items.source.reactions?.[0])[0];
+	const candidate = readTimerLinesFn(config.items.source.interval![0])![0];
 	candidate.outcome = {
 		type: "roll-set",
 		sets: [
@@ -79,7 +79,7 @@ it("rejects Lock in fixed Production even behind false gates and zero chance", (
 				definitions: owner.item,
 				ownerItemId: owner.id,
 				origin: locationFn(),
-				outcome: requireReactionLinesFn(owner.item.reactions?.[0])[0].outcome!,
+				outcome: readTimerLinesFn(owner.item.interval![0])![0].outcome!,
 			}).pipe(Effect.result);
 			expect(result._tag).toBe("Failure");
 			if (result._tag === "Failure")

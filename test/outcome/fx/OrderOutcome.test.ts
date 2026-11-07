@@ -71,7 +71,7 @@ describe("Order Outcome transaction", () => {
 			result.player.request.executionUid,
 		);
 		expect(result.applied.runtime.jobs).toEqual([]);
-		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(false);
+		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 		expect(
 			result.applied.runtime.items.find(({ id }) => id === "far")?.counters?.coins?.value,
 		).toBe(5);
@@ -271,7 +271,7 @@ describe("Order Outcome transaction", () => {
 		});
 	});
 
-	it("commits Reaction consumption with one exact use, persists the queue, and pays only in the next normal Tick phase", () => {
+	it("commits direct Reaction Order with one exact use, persists the queue, and pays only in the next normal Tick phase", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -303,7 +303,7 @@ describe("Order Outcome transaction", () => {
 		);
 		expect(result.accepted.jobQueue).toHaveLength(1);
 		expect(result.accepted.jobs).toEqual([]);
-		expect(result.accepted.items.some(({ id }) => id === "ticket")).toBe(false);
+		expect(result.accepted.items.some(({ id }) => id === "ticket")).toBe(true);
 		expect(result.events.filter(({ type }) => type === "job:queued")).toHaveLength(1);
 		expect(result.hydrated.jobQueue).toEqual(result.accepted.jobQueue);
 		expect(result.started.jobQueue).toEqual([]);

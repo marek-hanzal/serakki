@@ -46,15 +46,6 @@ const readLineOriginFn = (
 				sectionId: "interval",
 			}),
 		)
-		.with(
-			{
-				type: "reaction",
-			},
-			({ sourceUid }) => ({
-				sectionId: "reactions",
-				reactionUid: sourceUid,
-			}),
-		)
 		.exhaustive();
 };
 
@@ -165,15 +156,6 @@ export const GraphOriginLink = ({
 										kind: "reaction",
 									},
 									({ data }) => data.uid,
-								)
-								.with(
-									{
-										kind: "line",
-										execution: {
-											type: "reaction",
-										},
-									},
-									({ execution }) => execution.sourceUid,
 								)
 								.otherwise(() => undefined),
 						}}

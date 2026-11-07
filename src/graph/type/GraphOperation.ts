@@ -35,12 +35,7 @@ export type GraphOperation = {
 	  }
 	| {
 			readonly kind: "reaction";
-			readonly data: Extract<
-				ReactionSchema.Type,
-				{
-					type: "sequence";
-				}
-			>;
+			readonly data: ReactionSchema.Type;
 	  }
 	| {
 			readonly kind: "interval";

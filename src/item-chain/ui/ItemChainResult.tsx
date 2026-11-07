@@ -178,18 +178,6 @@ const OperationSummary = ({
 											},
 										],
 						)
-						.with(
-							{
-								type: "reaction",
-								conditionUid: P.select(),
-							},
-							(uid) => [
-								{
-									field: "trigger",
-									uid,
-								},
-							],
-						)
 						.otherwise(() => []),
 				];
 				return (
@@ -211,13 +199,6 @@ const OperationSummary = ({
 										type: "interval",
 									},
 									({ weight }) => `On Interval · Weight ${weight}`,
-								)
-								.with(
-									{
-										type: "reaction",
-									},
-									(reaction) =>
-										`Reaction: ${reaction.reactionTitle} · Weight ${reaction.weight} · Waits until a Line settles`,
 								)
 								.exhaustive()}
 						</p>

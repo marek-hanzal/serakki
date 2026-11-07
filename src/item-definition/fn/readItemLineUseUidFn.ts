@@ -1,5 +1,5 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 
 export namespace readItemLineUseUidFn {
 	export type Props =
@@ -9,7 +9,7 @@ export namespace readItemLineUseUidFn {
 				readonly lineUid?: never;
 		  }
 		| {
-				readonly type: "reaction" | "interval";
+				readonly type: "interval";
 				readonly uid: IdSchema.Type;
 				readonly lineUid: IdSchema.Type;
 		  };
@@ -21,7 +21,7 @@ export const readItemLineUseUidFn = (props: readItemLineUseUidFn.Props) =>
 		match(props)
 			.with(
 				{
-					type: P.union("reaction", "interval"),
+					type: "interval",
 				},
 				({ type, uid, lineUid }) => [
 					type,

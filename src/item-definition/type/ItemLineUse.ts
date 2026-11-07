@@ -2,7 +2,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Ephemeral consumer context, never another authored definition or persisted execution. */
 export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
@@ -32,18 +31,6 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 				readonly ui: "simple";
 				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly trigger: "clock-interval";
-				readonly artwork?: never;
-				readonly visible?: never;
-		  }
-		| {
-				readonly type: "reaction";
-				readonly trigger: "condition";
-				readonly conditionUid: IdSchema.Type;
-				readonly reactionTitle: ReactionSchema.Type["title"];
-				readonly runtimeMs?: never;
-				readonly default?: never;
-				readonly ui?: never;
-				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
 				readonly visible?: never;
 		  }

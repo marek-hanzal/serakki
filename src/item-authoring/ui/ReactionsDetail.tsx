@@ -1,7 +1,6 @@
 import { Radar } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
-import { WeightedLinesDetail } from "~/item-authoring/ui/WeightedLinesDetail";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -43,12 +42,6 @@ export const ReactionsDetail = ({
 					reaction.uid,
 					reaction.conditionUid,
 					item.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ?? "",
-					...(reaction.type === "sequence" ? [] : reaction.lines).flatMap(
-						({ uid, title }) => [
-							uid,
-							title,
-						],
-					),
 				];
 			}}
 		>
@@ -72,21 +65,10 @@ export const ReactionsDetail = ({
 								/>
 							)}
 						</StudioFormCard>
-						{reaction.type === "sequence" ? (
-							<OutcomeDetail
-								item={item}
-								outcome={reaction}
-							/>
-						) : (
-							<WeightedLinesDetail
-								item={item}
-								target={{
-									sectionId: "reactions",
-									reactionUid: reaction.uid,
-								}}
-								value={reaction.lines}
-							/>
-						)}
+						<OutcomeDetail
+							item={item}
+							outcome={reaction}
+						/>
 					</div>
 				);
 			}}

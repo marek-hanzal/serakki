@@ -1,4 +1,3 @@
-import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
@@ -20,8 +19,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
@@ -452,7 +449,7 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const lightingSources = yield* createLightingSourcesFx(runtime);
 	// Bind once per observation wave, not per Condition. This scope ends before
-	// sequential Line attempts; their live drafts and later waves need fresh reads.
+	// sequential Outcome attempts; their live drafts and later waves need fresh reads.
 	return yield* Effect.gen(function* () {
 		const owners = yield* readOwnersFx(runtime, spaces);
 		return yield* observeOwnersFx(runtime, attempted, owners);
@@ -524,71 +521,16 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 			)
 			.exhaustive(),
 	};
-	if (
-		isMatching(
-			{
-				type: "sequence",
-			},
-			reaction,
-		)
-	)
-		return yield* attemptDirectOutcomePlanFx({
-			...context,
-			...execution,
-			outcome: reaction,
+	if (reaction === undefined)
+		return {
+			type: "unavailable",
 			runtime,
-		});
-
-	const pool: LineSelectionPool = {
-		source: {
-			type: "reaction",
-			uid: reactionUid,
-		},
-		owner: match(owner.identity)
-			.with(
-				{
-					type: "item",
-				},
-				({ itemId, itemUid }) => ({
-					type: "item" as const,
-					itemId,
-					itemUid,
-				}),
-			)
-			.with(
-				{
-					type: "space",
-				},
-				({ space, generation }) => ({
-					type: "space" as const,
-					execution: {
-						space,
-						generation,
-					},
-					spaceUid: owner.definitions.uid,
-				}),
-			)
-			.exhaustive(),
-	};
-	return yield* attemptImmediateLineFx({
+			facts: [],
+		} satisfies attemptDirectOutcomePlanFx.Result;
+	return yield* attemptDirectOutcomePlanFx({
 		...context,
-		...(execution.subject === undefined
-			? execution
-			: {
-					...execution,
-					subjectItemId: execution.subject.id,
-				}),
-		candidates: (reaction?.lines ?? []).map((candidate) => ({
-			line: candidate,
-			weight: candidate.weight,
-			available: candidate.available,
-			executionUid: readItemLineUseUidFn({
-				type: "reaction",
-				uid: reactionUid,
-				lineUid: candidate.uid,
-			}),
-		})),
-		selectionPool: pool,
+		...execution,
+		outcome: reaction,
 		runtime,
 	});
 });

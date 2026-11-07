@@ -3,8 +3,6 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import type { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 type OwnedLine<Entry, Outcome> = Omit<Entry, "outcome"> & {
@@ -22,8 +20,6 @@ export namespace readItemLineUsesFn {
 		readonly interval?: readonly ({
 			readonly uid: string;
 		} & readTimerLinesFn.Action<Candidate<Outcome>>)[];
-		readonly reactions?: readonly (Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
-			readReactionLineEntriesFn.Action<Candidate<Outcome>>)[];
 	}
 }
 
@@ -66,27 +62,6 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 				runtimeMs: 0,
 				default: false,
 				ui: "simple",
-			});
-		}
-	}
-	for (const reaction of item.reactions ?? []) {
-		if (reaction.type === "sequence") continue;
-		for (const line of reaction.lines) {
-			const lineUid = line.uid;
-			executions.push({
-				...line,
-				uid: readItemLineUseUidFn({
-					type: "reaction",
-					uid: reaction.uid,
-					lineUid,
-				}),
-				lineUid,
-				available: line.available,
-				type: "reaction",
-				sourceUid: reaction.uid,
-				trigger: "condition",
-				conditionUid: reaction.conditionUid,
-				reactionTitle: reaction.title,
 			});
 		}
 	}

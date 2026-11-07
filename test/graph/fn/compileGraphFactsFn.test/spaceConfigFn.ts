@@ -94,32 +94,8 @@ export const spaceConfigFn = () =>
 							uid: "pulse",
 							title: "Room reaction",
 							conditionUid: "gate",
-							lines: [
-								{
-									...lineFn("space-line", {
-										input: [
-											{
-												type: "materials",
-												query: queryFn("B", "any"),
-												quantity: 1,
-											},
-											{
-												type: "counter",
-												target: {
-													type: "query",
-													itemUid: "B",
-													distance: "any",
-												},
-												counterUid: "energy",
-												cost: 2,
-											},
-										],
-										outcome: outputFn("B"),
-									}),
-									available: "gate",
-									weight: 3,
-								},
-							],
+							available: "gate",
+							...outputFn("B"),
 						},
 					],
 					interval: [

@@ -27,8 +27,6 @@ export const createDetailProjectionFn = (
 	defaultExecutionUid: null,
 	defaultLine: null,
 	canMake: false,
-
-	reactions: [],
 });
 
 /** Scripted wire values for UI proof. This fixture evaluates no gameplay and exposes no Runtime. */

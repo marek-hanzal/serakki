@@ -5,7 +5,6 @@ import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailContr
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -14,25 +13,12 @@ import { resolveArtworkMaterialFx } from "~/artwork-material/fx/resolveArtworkMa
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 
 export namespace useItemDetailSceneController {
-	export type ReactionCandidate = GameViewSchema.Reaction["candidates"][number] & {
-		readonly line: LineSchema.Type & {
-			readonly lineUid: string;
-			readonly weight: number;
-		};
-		readonly availableTitle?: string;
-	};
-	export type Reaction = Omit<GameViewSchema.Reaction, "candidates"> & {
-		readonly title: string;
-		readonly conditionTitle: string;
-		readonly candidates: readonly ReactionCandidate[];
-	};
 	export interface Props {
 		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "ui"> {
 		readonly projection: GameViewSchema.Detail;
 		readonly artworkMaterial: ArtworkMaterial;
-		readonly reactions: readonly Reaction[];
 		readonly counters: readonly (GameViewSchema.Detail["counters"][number] & {
 			readonly title: string;
 		})[];
@@ -142,46 +128,6 @@ export const useItemDetailSceneController = ({
 				title: item.counters?.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid,
 			})),
 			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
-			reactions: projection.reactions.map((reaction) => {
-				const authored = item.reactions?.find(({ uid }) => uid === reaction.uid);
-				if (authored === undefined)
-					throw new Error(
-						"Detail projection references an unavailable Reaction definition.",
-					);
-				return {
-					...reaction,
-					title: authored.title,
-					conditionTitle:
-						item.conditions.find(({ uid }) => uid === authored.conditionUid)?.title ??
-						authored.conditionUid,
-					candidates: reaction.candidates.map((candidate) => {
-						const reference =
-							authored.type === "sequence"
-								? undefined
-								: authored.lines.find(({ uid }) => uid === candidate.lineUid);
-						if (reference === undefined)
-							throw new Error(
-								"Detail Reaction references an unavailable Line definition.",
-							);
-						return {
-							...candidate,
-							line: {
-								...reference,
-								uid: candidate.executionUid,
-								lineUid: reference.uid,
-								weight: reference.weight,
-								available: reference.available,
-							},
-							availableTitle:
-								reference.available === undefined
-									? undefined
-									: (item.conditions.find(
-											({ uid }) => uid === reference.available,
-										)?.title ?? reference.available),
-						};
-					}),
-				};
-			}),
 			canMake: projection.canMake,
 			disabledLineUids: projection.lines
 				.filter((line) => !line.enabled)

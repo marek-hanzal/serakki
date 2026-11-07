@@ -15,10 +15,8 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval" | "reaction";
-			readonly reactionTitle?: string;
+			readonly consumer?: "production" | "interval";
 			readonly intervalUid?: string;
-			readonly reactionConditionUid?: string;
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;
@@ -49,7 +47,7 @@ export type GraphDiscoveryOperation = {
 	  }
 	| {
 			readonly kind: "reaction";
-			readonly outcomeForm: "sequence";
+			readonly outcomeForm: OutcomePlanSchema.Type["type"];
 			readonly reactionUid: string;
 			readonly reactionConditionUid: string;
 			readonly availableConditionUid?: string;

@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the weighted Line reference’s Available, or the Reaction’s Condition instead of only gating its results.
+> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the weighted Line reference’s Available, or the Reaction’s Available instead of only gating its results.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 
@@ -51,9 +51,9 @@ Missing authored references are configuration errors, not an invitation to try a
 | **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
 | **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
 
-Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
+Space timers also roll back their immediate material and Counter payments. Reactions have no Inputs; their Outcomes roll back together. Consumed timer events and elapsed simulation time are not an input refund.
 
-Lock changes in Intervals or Reaction attempts roll back with a failed enclosing attempt, including a rejected nested interaction. Both Apply / Receive branches commit their direct Outcomes together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
+Lock changes in Interval attempts roll back with a failed enclosing attempt, including a rejected nested interaction. Both Apply / Receive branches commit their direct Outcomes together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
 
 ## Production already paid at start
 

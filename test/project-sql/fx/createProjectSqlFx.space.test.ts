@@ -67,19 +67,6 @@ it("joins Space Lines, local logic and candidate uses without rebinding equal It
 				inputs: 2,
 				outcomes: 1,
 			},
-			{
-				owner_id: "space:T",
-				item_uid: null,
-				owner_space_uid: "T",
-				uid: "space-line",
-				gate: "Space gate",
-				use_type: "reaction",
-				runtime_ms: null,
-				is_default: null,
-				weight: 3,
-				inputs: 2,
-				outcomes: 1,
-			},
 		]);
 		const schema = await Effect.runPromise(
 			sql.handleFx({

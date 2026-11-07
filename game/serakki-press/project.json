@@ -21529,30 +21529,20 @@
 						"uid": "99fd5e80-4e91-5ad3-a29a-c1f9a3b0e2e9",
 						"title": "Lifetime condition met",
 						"conditionUid": "4483da67-3f3b-57b9-837b-f0e77ab8f666",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b34ff749-26db-4d9a-acfd-f51c653c2d61",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "u2s8wjop7sy5md8imn14d3ws",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "u2s8wjop7sy5md8imn14d3ws",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -21974,20 +21964,10 @@
 						"uid": "cfa167c9-933b-5b91-a2e6-d22700b21041",
 						"title": "Uses exhausted",
 						"conditionUid": "4cf653da-92f2-57d2-910b-951736c16ed3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "404b793f-88e8-55ae-b633-b0cc9fdb3f43",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -22319,20 +22299,10 @@
 						"uid": "1dfbe9c3-ac41-5834-a802-04636d8934fd",
 						"title": "Uses exhausted",
 						"conditionUid": "a4825b58-8637-5911-8e57-32891431323d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5cf1650a-62ac-5ed1-a882-841917da6598",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -22888,20 +22858,10 @@
 						"uid": "295cd010-6c83-5fa3-8d3f-39867c77f997",
 						"title": "Uses exhausted",
 						"conditionUid": "77671bff-6d08-5b4e-8f95-d05c8c96ea47",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f2b6025d-23a0-5bb9-9a3b-2f45d4473036",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -23198,20 +23158,10 @@
 						"uid": "cade7d1d-f9aa-5ea0-ade0-4b6382f0be3a",
 						"title": "Uses exhausted",
 						"conditionUid": "9139acd1-13ab-5ff6-aae6-f211d8a850d4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d9ba46c8-9c34-5101-a06c-599a7c5fc684",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -24486,20 +24436,10 @@
 						"uid": "e9deb071-f3c7-51fd-961f-197e3d92fa75",
 						"title": "Uses exhausted",
 						"conditionUid": "8caf7995-1047-5330-a58a-3a9f471c4025",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cd64eaed-3448-5fc1-8bc8-e7e2619ca10e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -24721,20 +24661,10 @@
 						"uid": "349d4505-def3-5671-b5ec-ce9dde4edac2",
 						"title": "Uses exhausted",
 						"conditionUid": "d0db94b6-e775-5015-9599-c475c211de4a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "de8b56fe-751b-5cf5-9970-449303dd6a49",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -24822,30 +24752,20 @@
 						"uid": "5ac4f21d-f58b-592b-9575-24c79aa7f931",
 						"title": "Lifetime condition met",
 						"conditionUid": "a55eb03c-93e9-5109-b442-e76907c2f2ae",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "25b06e1c-d120-423b-b1cf-4b4ff3fed198",
-								"title": "Scorched By The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ei0hrunlod4sq3a6rvwdyoxq",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ei0hrunlod4sq3a6rvwdyoxq",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -24884,30 +24804,20 @@
 						"uid": "75db47aa-6dc3-56b5-9d6a-4c7e336e1b26",
 						"title": "Lifetime condition met",
 						"conditionUid": "49b06ec0-d610-5a88-91fb-c75756f5d867",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "55f2f86f-df47-49b0-8125-9ed1cbb36879",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "egf37xymbw2fgbuz36zdqgvl",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "egf37xymbw2fgbuz36zdqgvl",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -25278,20 +25188,10 @@
 						"uid": "42048386-9896-525c-928b-b2d411511b54",
 						"title": "Uses exhausted",
 						"conditionUid": "69a4ac19-a0c2-5895-bbae-a9ca8e56dbeb",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f0c90faa-d848-5018-acb9-95315e848f0d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -25606,30 +25506,20 @@
 						"uid": "0bafe2ca-ee2c-5728-8c06-6e00d376150f",
 						"title": "Lifetime condition met",
 						"conditionUid": "0e1303f5-452f-55c5-87ad-aa85067be971",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1de699bc-465a-466b-8cd0-41fb3ff0d2e9",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -25637,20 +25527,10 @@
 						"uid": "d90ccb86-ce3f-5413-a87c-286314d42f48",
 						"title": "Uses exhausted",
 						"conditionUid": "8bdc00d7-0cfa-5f07-b8a6-f73061833412",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "816e01c1-02c4-5dd8-90c6-3c05ca80ce45",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -25754,20 +25634,10 @@
 						"uid": "e73ff33e-3725-57cf-8d9d-f806b216b3a8",
 						"title": "Uses exhausted",
 						"conditionUid": "6f1d29a9-de34-530b-9e77-10e534dceb55",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5d34a76f-ae14-5add-9b3d-359f5425cab2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26103,30 +25973,20 @@
 						"uid": "3e922328-ce73-5a61-a09e-bbbd315572af",
 						"title": "Lifetime condition met",
 						"conditionUid": "99ccc910-9ad3-5144-9de7-577293f3d1e3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5cb50f59-e84e-4aee-988e-3d8d5da30554",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -26134,20 +25994,10 @@
 						"uid": "b77f71d8-a057-5412-b90d-0b8b564765c8",
 						"title": "Uses exhausted",
 						"conditionUid": "b7e7e4a7-e01f-5d56-8073-3ca574d4d8f9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8d230ffe-b2de-557d-8b5e-addcfa8044c0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26261,30 +26111,20 @@
 						"uid": "56a20d34-5f8b-5e04-913c-d5af3d7aa24a",
 						"title": "Lifetime condition met",
 						"conditionUid": "efd3ebe3-062a-5a58-bce2-b3e097ff0b8a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "r9h4zufzrhvqtalr9acz1qov",
-								"title": "Slide Closed In Place",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "c0wtfkd3pxuiyx7j26v3nm09",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "c0wtfkd3pxuiyx7j26v3nm09",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -26674,20 +26514,10 @@
 						"uid": "29cc8c3e-f092-54ed-92c0-67d4542839c6",
 						"title": "Uses exhausted",
 						"conditionUid": "e8e61f26-faa8-5bd9-a75e-2c767cc87408",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6a7558cc-de09-513e-ac3f-2239d3952bc6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26981,20 +26811,10 @@
 						"uid": "5f5ecb97-37f7-531c-a2c1-44c0fd1a5e01",
 						"title": "Uses exhausted",
 						"conditionUid": "63672b1c-9a9d-550b-a4ec-889c2301506f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "36a24b44-a9cd-5122-a6e3-188cf218ca5e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27118,20 +26938,10 @@
 						"uid": "263eb435-d7c0-5276-9264-3d694f553ecf",
 						"title": "Uses exhausted",
 						"conditionUid": "334a5b42-5344-5e64-aa93-9aa350e14aec",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c2fd58c9-c393-56ae-b59f-afd08a68e76a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27239,20 +27049,10 @@
 						"uid": "21288f09-b679-5dda-9f44-4e2fcec795c9",
 						"title": "Uses exhausted",
 						"conditionUid": "0f7cf999-65f3-580b-bf7b-3bc88cc0d1fd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "76a4a310-5148-5d71-b775-7be57cb92edb",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27356,20 +27156,10 @@
 						"uid": "e7c0f2bd-4e8a-5d36-9870-0a575de654e1",
 						"title": "Uses exhausted",
 						"conditionUid": "17985f10-7b0c-5478-8359-2df50635292a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "fd0d4d3e-fd20-524e-a5cb-8bc273a3c38f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27483,30 +27273,20 @@
 						"uid": "4974196d-1825-5ca1-8786-958e744f9143",
 						"title": "Lifetime condition met",
 						"conditionUid": "b468d88f-cc8e-5362-b666-3d8751357dbe",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "k7k205oi41eu58euiwtefttd",
-								"title": "Slide Open In Place",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "bm58jst70kkbs7zjs5h0e784",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "bm58jst70kkbs7zjs5h0e784",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -27713,20 +27493,10 @@
 						"uid": "67d52406-908d-5dbf-8610-99fccfe04750",
 						"title": "Uses exhausted",
 						"conditionUid": "9d0e597b-7991-5fdf-be7d-f39c65adb873",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "346b1fe9-437f-54b4-902b-b5335c4565c5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27866,20 +27636,10 @@
 						"uid": "a51c41f6-99ff-5477-afbc-d9d050f77d61",
 						"title": "Uses exhausted",
 						"conditionUid": "ca3b65f7-5f51-5bbb-a746-f53dba971d21",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "75cc63a0-e63e-5735-8bfa-cc5b46509bd7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27973,20 +27733,10 @@
 						"uid": "45e1f0ba-af7b-5ff1-8eaa-1f35024d8446",
 						"title": "Uses exhausted",
 						"conditionUid": "e0903fe6-d00f-53bc-9be4-c7810d89373b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4979eef0-14b8-5dce-9098-76ec4a38a784",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -29525,20 +29275,10 @@
 						"uid": "3dd2dc42-a89e-5940-94f5-b0b68056c583",
 						"title": "Uses exhausted",
 						"conditionUid": "799159db-f2d9-56d0-8133-961210bc0aee",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "289e39df-bd5f-583b-8529-22fdf0ebc3d3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -29893,31 +29633,20 @@
 						"uid": "19aa1352-3b78-5af1-9a37-20104f655e7a",
 						"title": "Lifetime condition met",
 						"conditionUid": "930acc92-9070-53e3-b181-3fbb52db650d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "yj78tmnqe8ohqedpeajymml1",
-								"title": "Laugh At The Gargoyle Here",
-								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -29925,20 +29654,10 @@
 						"uid": "514c10ca-c454-5610-b55b-08005591d791",
 						"title": "Uses exhausted",
 						"conditionUid": "272d9e2e-5566-5c64-afae-4e3ffbd8a2ef",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d07ae18a-335e-5d0c-8e20-a49ec57f5165",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -30031,20 +29750,10 @@
 						"uid": "630a8f30-011d-58b6-afd3-9a3dc4c0ac61",
 						"title": "Uses exhausted",
 						"conditionUid": "552b8be6-c182-5060-9330-6c278591612c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ff4aedc2-ba16-5e3a-98dc-9b59206047a5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -30169,20 +29878,10 @@
 						"uid": "8ac716b9-0870-5129-97b3-72c8e9f23a66",
 						"title": "Uses exhausted",
 						"conditionUid": "3fa9ea0c-aaa5-594c-9a1c-e80390140479",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "16e79b50-a4f1-5816-88d0-0900eb9c284e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -31425,20 +31124,10 @@
 						"uid": "84921291-0655-5fa5-aa5a-81cbbf71ec44",
 						"title": "Uses exhausted",
 						"conditionUid": "f6ddfe98-dcc8-59a8-8278-8a07de7edb47",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "31893244-910e-5b91-a3da-63597c05a576",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -31590,30 +31279,20 @@
 						"uid": "49779c5b-3da7-5370-807d-6923d866e868",
 						"title": "Lifetime condition met",
 						"conditionUid": "6aacbe0c-92b0-5f79-9c42-a35962ed3c91",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "309232eb-00cc-42c9-b21e-2babe8476698",
-								"title": "Scorched By The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "fd57t42nxlf5sjixvt61zgkw",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "fd57t42nxlf5sjixvt61zgkw",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -31912,20 +31591,10 @@
 						"uid": "cd5a83b0-7d6a-54f4-959a-b4f94e852bc1",
 						"title": "Uses exhausted",
 						"conditionUid": "89e3d5ec-c8d2-5f82-be2d-91da25a32d60",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1ba70009-0136-561f-83f3-244a35b3faf6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -32274,20 +31943,10 @@
 						"uid": "89aaa434-31cf-539d-8067-fad20bb874e3",
 						"title": "Uses exhausted",
 						"conditionUid": "6adb68b6-2b98-5192-bb01-6328baf8734a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b4fb0a5d-daa0-5ab8-858f-83895ae31e5f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -32682,30 +32341,20 @@
 						"uid": "14bcb090-f186-5f35-9588-b8c99d2861ff",
 						"title": "Lifetime condition met",
 						"conditionUid": "aae36fe9-5d51-55b9-bb2c-116e322fea1f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "tuh1acwca7pczjlersikiu0v",
-								"title": "Wake To The Nightlight",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "aez20jwcugfcfxzg6e95llja",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "aez20jwcugfcfxzg6e95llja",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -32713,20 +32362,10 @@
 						"uid": "c7901c2a-b51c-526b-aecb-03bf6efaa64e",
 						"title": "Uses exhausted",
 						"conditionUid": "d757f551-820f-558c-9f9c-084cf274b245",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b3c02a3a-9856-5cd6-9f7c-54aa629c04fb",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -33024,30 +32663,20 @@
 						"uid": "3dd3a5d2-106b-514a-8f7c-9631f33979ed",
 						"title": "Lifetime condition met",
 						"conditionUid": "d289d620-8dbe-58c5-8c4b-9f2cd3f811ac",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1588b282-d385-4f40-a962-b07c785b133b",
-								"title": "Stop Laughing",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "sfmybw9fccsej21856u3rz1x",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "sfmybw9fccsej21856u3rz1x",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -33055,20 +32684,10 @@
 						"uid": "5faa1672-c393-565c-806f-762ad4cb966d",
 						"title": "Uses exhausted",
 						"conditionUid": "0f9452f2-bae7-5e2f-866d-5e9d4ce2b72f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c2afda99-4f5f-5c68-8c95-c01b0ae47fd2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -33225,20 +32844,10 @@
 						"uid": "5b1638ab-f554-5162-a673-88ab284622cf",
 						"title": "Uses exhausted",
 						"conditionUid": "a21766ed-4f84-563b-85aa-9dc98af3ca2e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "16ff42a5-48e9-586d-bec0-e0db849cfa2d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -33628,20 +33237,10 @@
 						"uid": "0ad229c1-29d9-501f-b8bb-42ca5ee8882e",
 						"title": "Uses exhausted",
 						"conditionUid": "480e5ae0-cd02-5610-84aa-88e418e48216",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "87590dd0-f82f-53e3-baf6-98953c7a9c93",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -34190,20 +33789,10 @@
 						"uid": "4192579c-6ad3-5a54-b5c1-3720cb0e2378",
 						"title": "Uses exhausted",
 						"conditionUid": "f179acdb-fc41-515d-828d-820f2ac22d3f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3c6b4663-1b08-57e6-bb54-a9b4cf3b4b37",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -34725,20 +34314,10 @@
 						"uid": "ec49baed-0fec-5d65-bbfa-992f4ddde424",
 						"title": "Uses exhausted",
 						"conditionUid": "b8b497a8-549b-59a2-86da-9de7fcd704ca",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "01d7826e-16d7-591a-abd9-658223e83e51",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -34959,20 +34538,10 @@
 						"uid": "bac167e3-9fe3-59fc-85dd-0b75562c79d0",
 						"title": "Uses exhausted",
 						"conditionUid": "47b8c999-e56c-5d9f-b65f-be2b8dad5db5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aa4c3797-2510-5455-adb2-8e49b9eef546",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35079,20 +34648,10 @@
 						"uid": "5cbd7e4b-04df-589a-b9a5-e9cf64af4b4c",
 						"title": "Uses exhausted",
 						"conditionUid": "2378c679-751a-54a3-8c49-787d163196ff",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4d459592-f3b4-52c8-ad1c-9f0acb8347d5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35191,30 +34750,20 @@
 						"uid": "f53744b5-a47b-582b-abc6-06276106a599",
 						"title": "Lifetime condition met",
 						"conditionUid": "f2ba64a3-86ce-5f80-8f83-4e098aa431f0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "80fe9775-c842-4219-a71e-a16ca05db0bf",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "at95z9mo4049r1lliifqf0ux",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "at95z9mo4049r1lliifqf0ux",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -35222,20 +34771,10 @@
 						"uid": "6a63bb83-5205-5b1a-bab6-589c06efebf5",
 						"title": "Uses exhausted",
 						"conditionUid": "c1c3d8d7-1dee-5ca2-b570-dba3ec5d130f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "946548f8-6251-5df7-b972-7c8db1f69487",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35304,20 +34843,10 @@
 						"uid": "11e0e515-dd30-5893-a26a-36ce8ed28cc3",
 						"title": "Uses exhausted",
 						"conditionUid": "e92f47fb-9b02-5512-a178-29c0240ce903",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "87cfedab-380f-5df7-97a8-cf8a0fc97d0a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35721,20 +35250,10 @@
 						"uid": "37736187-828e-52bf-b3ec-b289cbf7cb02",
 						"title": "Uses exhausted",
 						"conditionUid": "c99f40e4-d5b4-5956-a7b5-4bba8e7b8704",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e81430b6-e20f-5dc9-86c0-e750aa5d0bf4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36067,20 +35586,10 @@
 						"uid": "20802bb5-567c-5d3e-8a8e-b1d7a0aa1a25",
 						"title": "Uses exhausted",
 						"conditionUid": "ca4e60b5-2f45-517c-a92a-62b0451409a9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "79b51cdd-171b-56fc-ab0f-9bee038628c8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36317,30 +35826,20 @@
 						"uid": "6d9afd4a-a758-553a-aaf5-caffdb5ad5aa",
 						"title": "Lifetime condition met",
 						"conditionUid": "4073e8f5-0f3d-5769-b1e3-0019c32e5815",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "nxqko5mapi05af8nexkcdt68",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -36348,20 +35847,10 @@
 						"uid": "a4c7dbff-e4b3-5414-8647-a8f55d72f44a",
 						"title": "Uses exhausted",
 						"conditionUid": "0cbf5084-7a17-51aa-8b71-8a3ae2d88bae",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7bf6b017-6b32-585b-83ce-ce9715708e16",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36541,20 +36030,10 @@
 						"uid": "7ff900a5-93c8-5db2-b3fd-b102f90eff06",
 						"title": "Uses exhausted",
 						"conditionUid": "10e466d7-503e-5a40-8a2f-ea3c5f70bbbf",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b882363b-a59c-5f25-a158-b1db878b3461",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36705,30 +36184,20 @@
 						"uid": "576a6fff-fc5c-5e7f-91cb-99671da5c0cf",
 						"title": "Lifetime condition met",
 						"conditionUid": "538ccc5d-00a3-5520-900f-1620d3c9f703",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0114ee53-c53d-40fe-a652-80ca8f805a69",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "eic312e1hhsb7g1e58cnvdpi",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "eic312e1hhsb7g1e58cnvdpi",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -36736,20 +36205,10 @@
 						"uid": "345bbaf9-8736-58d7-bfbc-51bbe2ecf8f5",
 						"title": "Uses exhausted",
 						"conditionUid": "2ae47f7c-977a-5b05-8a70-a3ff1ec0e70b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b21523d4-bb98-5a58-9fd4-ce0291e97815",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -37282,20 +36741,10 @@
 						"uid": "d5613e8c-893b-5f11-90e9-8a3242bd715c",
 						"title": "Uses exhausted",
 						"conditionUid": "a9e8f65c-47d2-559c-a826-04bb6759d251",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4356d117-1fa0-584d-a621-687cea85faec",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -37834,20 +37283,10 @@
 						"uid": "cdd50466-2453-583c-88d1-3ec2ed3ba798",
 						"title": "Uses exhausted",
 						"conditionUid": "d734944d-a423-58af-b98b-2494fedd4f86",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e4006e8b-b2af-504f-a894-28ac04c3981d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -38692,20 +38131,10 @@
 						"uid": "e1feb510-a0ba-5d72-a81e-c9d1d20bc753",
 						"title": "Uses exhausted",
 						"conditionUid": "4ec9b945-aa69-5646-9c7f-fa26e08e57e0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9b1ea717-da85-5ab6-9311-878580dd3b45",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -38856,30 +38285,20 @@
 						"uid": "b5904590-04a5-5c9b-a618-eb1a4f550e92",
 						"title": "Lifetime condition met",
 						"conditionUid": "5562e739-f0b6-5bd7-a5f3-31d0fda85564",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "uzgnqf57jg8a0m4a3yuao484",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -38887,20 +38306,10 @@
 						"uid": "c027a7cb-3a1a-5a08-8b20-11c662e7a4c1",
 						"title": "Uses exhausted",
 						"conditionUid": "25ec2433-7a7a-536b-9033-c098166e38a5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "38e5d532-0adb-55a5-ab45-51742fb51264",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39025,30 +38434,20 @@
 						"uid": "0dd1d378-ee9d-5123-9d66-71f7129ed4ab",
 						"title": "Lifetime condition met",
 						"conditionUid": "10474985-c394-5015-bd6c-2d7c71e51fc7",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b0c9bdc0-6b9e-40a9-8d94-a885c641e327",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "vlb7bq62jnn34nacugeo1whs",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "vlb7bq62jnn34nacugeo1whs",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -39056,20 +38455,10 @@
 						"uid": "5d7efdb5-e03d-554b-904c-eef222ae6782",
 						"title": "Uses exhausted",
 						"conditionUid": "8d57e519-881b-57fc-b57e-3dbae6666bea",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "175aa82e-18ad-5a26-8ff5-5a08f2b674e7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39247,20 +38636,10 @@
 						"uid": "ed233d54-05c2-5654-95ef-22da75f6c0f3",
 						"title": "Uses exhausted",
 						"conditionUid": "0e1ae79c-6658-5ace-aed0-a41479ec0bd0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4d20c20d-b3c4-5f91-85b3-17fb92bcd577",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39567,20 +38946,10 @@
 						"uid": "b0d2f2a1-573b-57f0-a929-891e8cf921a9",
 						"title": "Uses exhausted",
 						"conditionUid": "88855047-fc21-5ea6-88f7-5e3f5abbfc3d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "59920a8e-bf9e-5a20-9f8c-ccbb6f731caa",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39688,20 +39057,10 @@
 						"uid": "fc2922f3-d454-5b2f-bdfb-f8c6253fc318",
 						"title": "Uses exhausted",
 						"conditionUid": "8cbbf45f-8284-5f85-9192-336ea06070a3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3cffbcc0-1a96-5a64-a919-c7f61652aa36",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39808,20 +39167,10 @@
 						"uid": "99f92892-5099-5349-877d-228f602fee62",
 						"title": "Uses exhausted",
 						"conditionUid": "0cc42263-546f-541d-8578-8e2790a36fff",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e454d761-ee89-50c5-99b4-6f345331af26",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39915,20 +39264,10 @@
 						"uid": "09258cf6-20e4-5e63-a072-9eeadcfa02db",
 						"title": "Uses exhausted",
 						"conditionUid": "25d625d2-9679-54f9-993f-f1a106c94adb",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e8930b9f-4ca2-516a-b40b-941ca6b6420a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -40012,20 +39351,10 @@
 						"uid": "5b8e5fb2-38bb-5952-8581-6cb8278b6d97",
 						"title": "Uses exhausted",
 						"conditionUid": "4cdab85d-c22c-5b85-9f15-fb540b25e619",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "78f91853-5f89-559c-bc5d-e76383e36a1b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -40247,20 +39576,10 @@
 						"uid": "2c5394ee-6d1b-5b75-b324-6736fee5f49a",
 						"title": "Uses exhausted",
 						"conditionUid": "9c0cf792-4de0-5096-9d1a-f584f69c64e1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "08420c62-f0a2-5f22-88c7-4ad6b0a4ed90",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -41690,20 +41009,10 @@
 						"uid": "c0423a91-5e24-5940-a6c2-175ea0a37318",
 						"title": "Uses exhausted",
 						"conditionUid": "baa9043b-a587-5c88-bf68-90be7d47a47c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c078db96-2852-512b-8632-d5196ef68f42",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -41801,20 +41110,10 @@
 						"uid": "3e51ab0b-1e89-5529-b609-c82cf311675c",
 						"title": "Uses exhausted",
 						"conditionUid": "2a1168ee-c188-5a90-a805-eb755b9431ce",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d0243a5a-9c69-52c9-83a2-0d834ecc66f8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -43803,20 +43102,10 @@
 						"uid": "c8d5d229-2a9e-5d7d-8dab-c3b7899bb5d3",
 						"title": "Uses exhausted",
 						"conditionUid": "d2473b46-d870-5c12-8504-b7fc758d2ec8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e19bbbdd-3a1b-56ad-9d5c-daf42763292b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -43868,30 +43157,20 @@
 						"uid": "83f187ea-c835-5f46-b02c-da6c7efb0634",
 						"title": "Lifetime condition met",
 						"conditionUid": "11c896fd-4c1a-5961-a093-5ea4335394dd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ea5b058f-fbbe-4b83-9939-39121df1be2c",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ca4v4son9l383twkq1uurr6k",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ca4v4son9l383twkq1uurr6k",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -44129,20 +43408,10 @@
 						"uid": "793167fe-f35f-5d5b-8842-a31da6fa1c55",
 						"title": "Uses exhausted",
 						"conditionUid": "614311a2-dcf0-55e1-b552-590dc0eb13f2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "76ddaf45-1bca-5346-9854-9cdbee00a61f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44352,20 +43621,10 @@
 						"uid": "da8a70d2-2bd2-57f7-b29d-2ea8c52ead87",
 						"title": "Uses exhausted",
 						"conditionUid": "a977f0c7-b3dd-5ee1-b457-d7ea4003c9db",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e60f6162-149a-5928-b36b-020b55a357c9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44737,20 +43996,10 @@
 						"uid": "fe5e514d-0966-5df0-9709-ff9ff477f1cd",
 						"title": "Uses exhausted",
 						"conditionUid": "65d8aace-19b6-5672-8582-4c90d246cec8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a546cf29-5b53-5af2-b20f-184a76bd2f3d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44855,20 +44104,10 @@
 						"uid": "03284a00-17ea-5f4a-ab41-6da9bf55da70",
 						"title": "Uses exhausted",
 						"conditionUid": "c5819107-fd6c-55a2-b158-98c2a139020d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d254b681-4f57-5fcd-9b2c-0125f4e4296d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44907,30 +44146,20 @@
 						"uid": "8b2abb02-9ab7-54c4-adf2-8dfdb2227c72",
 						"title": "Lifetime condition met",
 						"conditionUid": "146a891f-fa07-5adf-8483-ccabdda4c6dd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2329b537-6a50-4372-a9d1-bad47fadbd4b",
-								"title": "Scorched By The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ox92zpksrjdk81jcrv6za16n",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ox92zpksrjdk81jcrv6za16n",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -45859,20 +45088,10 @@
 						"uid": "7cebdefa-55b3-53c9-8b86-c74f30390337",
 						"title": "Uses exhausted",
 						"conditionUid": "78719a61-dc97-5d4d-96f9-fb64df34bce4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "18a7662a-8a30-58dd-85f6-550e8d409fc4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -46121,30 +45340,20 @@
 						"uid": "ed569e94-528f-510e-bd23-8bc84b99eeb5",
 						"title": "Lifetime condition met",
 						"conditionUid": "24f87e05-b6d8-5efd-8403-82b0959bb1e4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "768027e9-2731-4ddc-9ca4-de8f9bd6500c",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rcn2dr9bpbmqtut9mo6u3cdf",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -46152,20 +45361,10 @@
 						"uid": "b28d5d58-d3ca-57b0-97e6-6b69abca08a6",
 						"title": "Uses exhausted",
 						"conditionUid": "778db245-d0d1-50d9-9506-4371186dee3e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2e5b5f28-004f-5af4-9b28-fd9d9c04a33b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -46742,20 +45941,10 @@
 						"uid": "acf2a562-efdc-5304-b7f1-cf472e5129bc",
 						"title": "Uses exhausted",
 						"conditionUid": "6ccac106-9dd4-5092-a7e7-f17eebfbbb1b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "68e82e98-f0b8-52ee-8b9c-6775b3a0e313",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -46897,30 +46086,20 @@
 						"uid": "3f87f9bf-d024-5dba-a41a-1a9c3ead052a",
 						"title": "Lifetime condition met",
 						"conditionUid": "8961ea73-1594-5f04-ab1c-3023ddc1e77e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "701c1c6a-ff06-4381-b43d-3895e010e4b1",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "k66vbs56cq7u9qsmffssmfri",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "k66vbs56cq7u9qsmffssmfri",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -46928,20 +46107,10 @@
 						"uid": "e815ebcf-6f0b-5b14-9f89-83ebb102adeb",
 						"title": "Uses exhausted",
 						"conditionUid": "b4230555-9ae0-5619-a970-a5283e60a257",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4a935d5e-0e5f-5bae-89d2-4bd766f4fef6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -47024,20 +46193,10 @@
 						"uid": "6ea11e9e-f71b-50f7-8ff0-abd83413d596",
 						"title": "Uses exhausted",
 						"conditionUid": "68cb902c-89e2-52b2-be46-fc8b6de9cf09",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "dbc81f09-eacc-5f4e-ab9a-e0ca33ae12aa",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -47228,20 +46387,10 @@
 						"uid": "1b76703f-94a2-51c1-9191-c4c288034676",
 						"title": "Uses exhausted",
 						"conditionUid": "b6166760-7e72-560b-9188-9f466d774acb",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c0096d8d-4817-52ed-bdb7-e46d68af5d94",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -48671,20 +47820,10 @@
 						"uid": "8eb32ed5-aa16-5efa-8fa2-3d0f41e104bb",
 						"title": "Uses exhausted",
 						"conditionUid": "b5c1bf73-d2cf-523a-9e6b-0fdb5ddbcf2f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "add781e7-fa49-5580-bf49-ea0f318c117b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -48778,20 +47917,10 @@
 						"uid": "5a36484b-12ac-56bf-97d5-36d65cd792b4",
 						"title": "Uses exhausted",
 						"conditionUid": "eec9d704-c75d-56bb-90bc-89d55d24d27b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "dc7080eb-1b9d-5074-a332-899ab502c792",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -49050,30 +48179,20 @@
 						"uid": "986ef71c-c3d2-503d-938d-0e64934ac9f4",
 						"title": "Lifetime condition met",
 						"conditionUid": "a0816c2e-8e75-5d98-ba5a-afbfcf1427fd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "jtjmpdct6ktlh3rsqkv8ts0y",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -49081,20 +48200,10 @@
 						"uid": "244e5f29-e7d2-5450-9582-3d6dcb4016fb",
 						"title": "Uses exhausted",
 						"conditionUid": "e29f9179-8b0f-5b78-a4f4-29931b6c60b9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "da13c02b-ea11-58b9-b7ca-8a22c1e02b51",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -49815,20 +48924,10 @@
 						"uid": "0bf99c3c-a9db-56be-91ef-b226c6ff623a",
 						"title": "Uses exhausted",
 						"conditionUid": "306fcc9d-746c-5e46-97f9-f90a6e1ae059",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ba1bedfc-ec9f-58aa-b9e5-85f62dcc8e2d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -49912,20 +49011,10 @@
 						"uid": "84145cbd-140a-5766-8ae0-9117de93a8fd",
 						"title": "Uses exhausted",
 						"conditionUid": "5eedaab7-5898-5d9a-971c-d945c9361566",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8dbc3aac-be96-582b-ac30-b1ea4436e8af",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -51304,20 +50393,10 @@
 						"uid": "0ef94e9e-6fc0-5ecb-ae18-2e32dc0825cc",
 						"title": "Uses exhausted",
 						"conditionUid": "0c3ecce7-5d67-50f3-8af1-39b3c42cfe8e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "04f1fe79-f34f-532b-9aa5-b7a0d901162e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -51400,20 +50479,10 @@
 						"uid": "562dac91-5e96-5647-a776-3eddbf6c570c",
 						"title": "Uses exhausted",
 						"conditionUid": "6b1ac713-a2c3-5fb8-ac16-6e533d12d94b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "31c14b9e-a0e6-5e48-9dfa-cebd23db2208",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -51580,20 +50649,10 @@
 						"uid": "75789223-e6ce-543c-9b12-1e949b889698",
 						"title": "Uses exhausted",
 						"conditionUid": "07b2bb62-46a3-5884-a76a-b20f32f3cb7a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ec2eab2c-9ac1-52a3-b53b-6567a70156d4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -52349,20 +51408,10 @@
 						"uid": "e5e242f7-877a-5e14-aa01-bf4df96baf5e",
 						"title": "Uses exhausted",
 						"conditionUid": "e7f3a4c1-ae5a-5f65-94d7-d129873e2a65",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "de1ff3b9-2e31-5e07-9e89-c1d4dacdce6e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -52612,30 +51661,20 @@
 						"uid": "3ff0f3fc-3ce0-5878-addb-29747b07e0c6",
 						"title": "Lifetime condition met",
 						"conditionUid": "d647e05c-2d5f-5c65-b155-3a8f29b01531",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "v0f4cna52jlwcyes3g5dr1pz",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -52643,20 +51682,10 @@
 						"uid": "5bc6b6a1-8be5-51a8-8388-a5b9cfb69836",
 						"title": "Uses exhausted",
 						"conditionUid": "b5b3bac6-935c-55ae-ac53-50015245c5ed",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "227ea2ce-7995-5672-b46f-38691d6ff6bf",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -53204,20 +52233,10 @@
 						"uid": "25a4c909-9eea-578e-934e-2d433962ae89",
 						"title": "Uses exhausted",
 						"conditionUid": "f536a263-72a4-5513-88da-b21c3d1acf22",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a12df223-6ec4-5f4f-abba-f5d713b8f007",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -53629,20 +52648,10 @@
 						"uid": "fdfe401e-9338-5255-8b73-70fe86da1d21",
 						"title": "Uses exhausted",
 						"conditionUid": "09b04b0c-227b-576c-9f36-6e0db8ae9428",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b2108837-1583-5ca5-b67c-ff882dd77fbb",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -53727,20 +52736,10 @@
 						"uid": "1ce209ff-22a9-59a5-89cf-2580fc1db022",
 						"title": "Uses exhausted",
 						"conditionUid": "55353067-64a5-5c9c-ae20-f96972db982e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "57e4d705-9149-5072-82b1-303ac6f5ddbc",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -53913,20 +52912,10 @@
 						"uid": "c74033e0-d443-5f29-9566-ab93a7147eb6",
 						"title": "Uses exhausted",
 						"conditionUid": "c36bf783-868a-5704-8ced-9c63e05f8a7c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "eaf9b345-c0ba-5c51-a1bf-c2a0ffe783d5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -54086,20 +53075,10 @@
 						"uid": "5d5642c6-cce8-5d68-a49b-d518dee02447",
 						"title": "Uses exhausted",
 						"conditionUid": "5207e329-021e-5c3e-b368-993657d916f5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cf26b05c-a64d-5624-a177-b3f7c04d3cf3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -54711,20 +53690,10 @@
 						"uid": "ccf403e1-ddef-5697-b585-58ae091bb757",
 						"title": "Uses exhausted",
 						"conditionUid": "0aadb0fc-d7bf-5ad9-8600-262282310255",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "44ed8d09-5d3d-5fff-90f4-0991e9899ebe",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -54866,20 +53835,10 @@
 						"uid": "dc755d1b-f31c-57c7-9b5b-4b689318d0b2",
 						"title": "Uses exhausted",
 						"conditionUid": "6fe7e870-8752-5695-ba33-4aa14f09f5a2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ccd62fbb-d58e-5115-ab9d-1f465395464b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -55198,30 +54157,20 @@
 						"uid": "54875d43-a74f-5399-98d7-d02de2b6c9bc",
 						"title": "Lifetime condition met",
 						"conditionUid": "951ed5e2-23de-54a0-a113-9192756d0a49",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "t4kxt3261zqt8gh5lw32wi6j",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -55229,20 +54178,10 @@
 						"uid": "02682632-6a1f-5262-8a46-2300c797cebb",
 						"title": "Uses exhausted",
 						"conditionUid": "b5257b4c-02b5-50a5-b66c-024c2e174bc1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ee85d6e4-7a80-5bfc-bd21-9ef68e104902",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -55615,20 +54554,10 @@
 						"uid": "1fd718fa-fe90-5ab8-9dd0-0262184d8202",
 						"title": "Uses exhausted",
 						"conditionUid": "597a28fd-e989-5591-a382-e13a4c0d5f56",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b808402b-1abd-5f10-87de-32bacf5e6e60",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -55825,20 +54754,10 @@
 						"uid": "338f5039-3b06-593a-a135-a1fd29e6d8c2",
 						"title": "Uses exhausted",
 						"conditionUid": "015dc2a1-7bb0-5389-bd12-92d1f0912a2f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5dd3fc4d-6d49-54f8-916f-464a1d23036e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -56138,20 +55057,10 @@
 						"uid": "4f1de1c6-2043-5bb1-916f-562e633e01f5",
 						"title": "Uses exhausted",
 						"conditionUid": "86aecc57-f861-5f15-9fb4-abab62116569",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b5389e93-596b-5ab4-9514-c0dda28bdd1d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -56244,20 +55153,10 @@
 						"uid": "3dd9ec10-7cb1-5fae-826d-30ab1bb1bdce",
 						"title": "Uses exhausted",
 						"conditionUid": "44abb490-c8f0-51b9-9667-35f63958c30c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "02f1530d-e2fa-5c3a-8f72-2ae7c8432339",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -56405,20 +55304,10 @@
 						"uid": "3af0bbf3-0c44-54df-bb60-f750ed4f4434",
 						"title": "Uses exhausted",
 						"conditionUid": "12c469a2-ef0a-537a-9c67-95501b2efdca",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "32db154a-bb53-5c62-a390-81576cafb96e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -56543,20 +55432,10 @@
 						"uid": "5d9bcc2a-742b-5681-840b-964288c19c8f",
 						"title": "Uses exhausted",
 						"conditionUid": "14c9c051-e3f1-54ac-8f7d-203e7a2dada0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "586f0fc5-0e3d-5285-9589-14ffa4081113",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -57290,20 +56169,10 @@
 						"uid": "f5009520-d2b5-576b-842b-7ea4d3c10b9b",
 						"title": "Uses exhausted",
 						"conditionUid": "beae895a-a981-5bb4-ad5f-838ae05e0c02",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "38e951a4-2711-5576-b2b5-a32a8e1102fd",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -57387,20 +56256,10 @@
 						"uid": "6738e7c0-cbc7-537b-86bb-409590ed1bde",
 						"title": "Uses exhausted",
 						"conditionUid": "8ad74d08-8dfd-5654-81fd-aaeb768f5caa",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a7cf980d-9fbd-588d-8649-8f75da8e357c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -57498,20 +56357,10 @@
 						"uid": "1e3f6d56-9784-5f9c-aef4-bc940a542311",
 						"title": "Uses exhausted",
 						"conditionUid": "1e8b1933-56bd-5848-84ff-005bc6b9cd5b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "309a31e8-82d3-5848-ac32-522bab4b75ef",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -58039,20 +56888,10 @@
 						"uid": "85d90ef8-7e16-5ef4-96d7-3298eb49c892",
 						"title": "Uses exhausted",
 						"conditionUid": "53e20a53-7cbd-5f65-a7df-728179cac5c7",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9049e320-3c05-5437-ab84-536592e490b5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -58264,20 +57103,10 @@
 						"uid": "2d9c95a8-bdaa-5665-867e-c84304cb13e3",
 						"title": "Uses exhausted",
 						"conditionUid": "3c1df12d-5e80-5df2-8935-11f0b924a7b5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b1481f25-9140-5f18-976b-d41f5555468e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -58534,20 +57363,10 @@
 						"uid": "25b57169-fc8a-5095-baa4-d0fcad26cf87",
 						"title": "Uses exhausted",
 						"conditionUid": "1ee420a8-cd51-5cbd-b50f-6b8cbd2f8d23",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "92856e33-1519-508a-aeba-a77e015a87bb",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59134,30 +57953,20 @@
 						"uid": "b3a5d693-41e3-5361-9968-5f3147c37977",
 						"title": "Lifetime condition met",
 						"conditionUid": "0599566f-ffc5-5abf-919f-e7fe91b2337e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "bd124222-affa-43ed-9ced-f4f9fc077a57",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ca4v4son9l383twkq1uurr6k",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ca4v4son9l383twkq1uurr6k",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -59165,20 +57974,10 @@
 						"uid": "25d7696d-d6cd-50dc-9356-d5124e02f273",
 						"title": "Uses exhausted",
 						"conditionUid": "8019056d-9dac-5f1c-9aff-84e6eee69447",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5442d1af-9170-5e3c-9a8c-cf5486e96ddb",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59285,20 +58084,10 @@
 						"uid": "e5c7d7da-fd30-5375-abaa-5b9e07950bcb",
 						"title": "Uses exhausted",
 						"conditionUid": "0a53e33f-320c-546c-9332-069b289c8bfc",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "db8dbd05-f01d-5e78-8023-4504e8ba04ab",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59464,30 +58253,20 @@
 						"uid": "304693c1-6fc1-5e67-be1f-b17cf28964e3",
 						"title": "Lifetime condition met",
 						"conditionUid": "cf10bc88-88fc-5762-acc8-69361a75cfb8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "xh8x31urjsjsjm8r23x1siof",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -59495,20 +58274,10 @@
 						"uid": "746450f8-1267-52c9-a062-5071b49a3eeb",
 						"title": "Uses exhausted",
 						"conditionUid": "4e24515e-a1f7-51ec-846d-ab3eed8493ec",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ef196964-6dbf-5dbc-b6fb-56f2deb4180f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59651,20 +58420,10 @@
 						"uid": "929b7b01-bbed-5da9-a1ab-71fe9b4ceb1a",
 						"title": "Uses exhausted",
 						"conditionUid": "2d292574-72bc-5ee2-8bad-d14fb60fe195",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "adecb51e-be29-57a8-b2b6-ec7732f788ea",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59772,30 +58531,20 @@
 						"uid": "6fc4e238-b98c-5e67-b7dc-a78594958e44",
 						"title": "Lifetime condition met",
 						"conditionUid": "dc65f3d5-668e-5bdd-b344-1bc86b0b1caf",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "85e3dbcd-237f-4990-b54e-0ad4ac0e3293",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "is63qzchcn8omglljs6uqsyy",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "is63qzchcn8omglljs6uqsyy",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -59837,30 +58586,20 @@
 						"uid": "164fa283-98ab-5904-87ef-37ae9cc43cae",
 						"title": "Uses exhausted",
 						"conditionUid": "6fe0b4a5-15de-5a53-8792-490b07d71f91",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "wtd2vdvp75sezqp5eod59u0d",
-								"title": "Unearth Chest",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "b54m10bpto2i8hsmwoglsh92",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "b54m10bpto2i8hsmwoglsh92",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -60000,20 +58739,10 @@
 						"uid": "041490b5-b06f-535b-bc97-8a1d77a303de",
 						"title": "Uses exhausted",
 						"conditionUid": "9e5bceb6-f226-5b2f-8e6c-16732bba1a04",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3f1316a6-618c-529e-801e-f9343a73b4f5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -60433,20 +59162,10 @@
 						"uid": "cea12c44-de5f-5a4a-814b-65fda042a470",
 						"title": "Uses exhausted",
 						"conditionUid": "78a933ef-3030-5573-96db-de332df5b52c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d331cf25-bc8f-51c6-a142-4830d1d3c6b3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -60558,20 +59277,10 @@
 						"uid": "0656661a-2e1a-5313-8e3a-ef2919d2bcb9",
 						"title": "Uses exhausted",
 						"conditionUid": "de34c295-cc4e-5f00-bea1-022196f7cea8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c8fcaabb-e706-58b7-8f64-3a99af97d20d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -60734,24 +59443,14 @@
 						"uid": "10cccb47-0260-5f50-a699-1d9b6e458a39",
 						"title": "Start timed transformation",
 						"conditionUid": "ff92a9ee-b3c9-542d-9b2e-544b069951d1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1613480c-e640-531a-8f55-400850ee775d",
-								"title": "Start timed transformation",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "order",
-											"target": {
-												"type": "self"
-											},
-											"productionUid": "pmu87g7ulsgp2hc64d2mpyei"
-										}
-									]
+								"type": "order",
+								"target": {
+									"type": "self"
 								},
-								"weight": 1
+								"productionUid": "pmu87g7ulsgp2hc64d2mpyei"
 							}
 						]
 					}
@@ -60876,30 +59575,20 @@
 						"uid": "c65fce51-5cb6-5815-a824-18f97aad9809",
 						"title": "Lifetime condition met",
 						"conditionUid": "621bf3ea-36a9-596c-b764-f3e86c795b05",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "wpdm8u48g443aujfu14krc6d",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -60907,20 +59596,10 @@
 						"uid": "2581845d-6a9c-5271-bbbc-22323828d6d0",
 						"title": "Uses exhausted",
 						"conditionUid": "f2d55647-21d7-5356-acfb-209af040f84b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3bf2f819-df00-5f47-a7e4-b14c3f386a9d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -61171,40 +59850,30 @@
 						"uid": "561a7420-bc94-5d58-8d4f-52ecdbf6e244",
 						"title": "Lifetime condition met",
 						"conditionUid": "5fb81634-47d2-51e9-8e8a-4f10df4f10f1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "u4bxnn7f5mcc5usb2uyx9mfa",
-								"title": "The Magpie Flees The Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "hr8p0fx87k74vpru36vb5re3",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
+							},
+							{
+								"type": "item",
+								"itemUid": "hr8p0fx87k74vpru36vb5re3",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "random",
+								"subject": "item"
 							}
 						]
 					},
@@ -61212,20 +59881,10 @@
 						"uid": "fd36d95f-4111-555f-97a1-273c2dfb180b",
 						"title": "Uses exhausted",
 						"conditionUid": "0f2b15d4-634a-5c12-b3af-15c70cfe1513",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1fd8c14e-221d-570e-994c-f6ff477eb7d8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -61423,20 +60082,10 @@
 						"uid": "bc565a54-7969-5fea-b5ee-b2513e9668f3",
 						"title": "Uses exhausted",
 						"conditionUid": "c9d909e3-038f-5003-8b48-2b5f1a71df5b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "335b17ef-3282-59ea-9814-60ff7960c142",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -61819,20 +60468,10 @@
 						"uid": "f958829e-8053-51a7-86c6-c06abbf4497e",
 						"title": "Uses exhausted",
 						"conditionUid": "4efddc86-c6f7-5e07-b2a3-253d02e5db84",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "bbf09e0d-7d8f-5999-96a8-3f09bc0c59ff",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -62096,20 +60735,10 @@
 						"uid": "5f1d0e23-0ee8-57f4-bccb-5ce961dfa9aa",
 						"title": "Uses exhausted",
 						"conditionUid": "23332f40-dfea-5b9a-900e-060960d858e6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "755437e5-ff40-5dc5-9ea1-58dd96717696",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -63193,20 +61822,10 @@
 						"uid": "ccf30341-7819-5a0a-8d11-c903c9e7f764",
 						"title": "Uses exhausted",
 						"conditionUid": "0d9390ee-316f-5a29-9a51-c3ed902fde28",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e8c282e2-f703-50db-8e8e-b5628364d2a6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -63474,20 +62093,10 @@
 						"uid": "75d2017c-d5c5-5e81-ae2e-7bfb4a72734e",
 						"title": "Uses exhausted",
 						"conditionUid": "0c8421db-cab7-5c06-a917-3f01b01faeef",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "74cb8de4-ba74-5547-a2e7-f73d10dad35a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -63575,30 +62184,20 @@
 						"uid": "0966556c-829a-5a15-8ec8-6b8f94ce439c",
 						"title": "Lifetime condition met",
 						"conditionUid": "e8144815-a9ed-5b47-8c77-3ddd9e735aa8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "473bb5d4-2b44-46eb-8c79-82c9b450e6d6",
-								"title": "Scorched By The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "cvvrhmlb921bo6oglyru8eis",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "cvvrhmlb921bo6oglyru8eis",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -63704,20 +62303,10 @@
 						"uid": "ca7eb364-6425-5649-a512-91c9ec0143a6",
 						"title": "Uses exhausted",
 						"conditionUid": "350a37ca-47ce-55be-b558-770c8178751f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "879cef6d-b891-5979-850c-2bc5dc54744f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -64940,20 +63529,10 @@
 						"uid": "e54a51e5-4dfe-555e-91b0-46717b34dea7",
 						"title": "Uses exhausted",
 						"conditionUid": "e64f18f7-d00c-55ee-b102-856b4ae2c845",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "54718d8d-d27d-5a5c-9aa2-96d3f1a6956b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65230,20 +63809,10 @@
 						"uid": "551deb37-7b8f-5f5c-adec-789c171e8608",
 						"title": "Uses exhausted",
 						"conditionUid": "9a331312-5937-5014-bb10-5295c88789e2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f86a6060-18f5-5562-8841-314df1e7b4b0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65342,30 +63911,20 @@
 						"uid": "a13c6e4a-d5c7-54e9-be2a-15af2f8c922c",
 						"title": "Lifetime condition met",
 						"conditionUid": "b3f6db82-480b-5541-89e3-46ed547ecfdf",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "qx1p4009migw9wvohy3p1yst",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -65373,20 +63932,10 @@
 						"uid": "86275d60-710a-57d7-a111-644059e9ce40",
 						"title": "Uses exhausted",
 						"conditionUid": "1853acaa-d2fa-5431-a55d-7ccb98e8a2b3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "07674795-d4fc-52d9-86df-dfc44936ccf4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65532,20 +64081,10 @@
 						"uid": "48a441a5-3e4c-5051-8c24-eae524ecbd29",
 						"title": "Uses exhausted",
 						"conditionUid": "9b0109f1-c714-5e7f-9552-b2f4d32b1472",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f71ea381-ab22-524b-b92a-711d9b46a05a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -66752,20 +65291,10 @@
 						"uid": "bfe3366b-8d09-5816-9bb2-cfc76dec47ab",
 						"title": "Uses exhausted",
 						"conditionUid": "6e5980d7-7dae-513e-b505-41f9dcae5784",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1b9a79ed-ca9c-53d0-b9e4-89dfbae9f1dc",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -66964,20 +65493,10 @@
 						"uid": "7cc2c2db-1945-513a-819c-19b87b13e940",
 						"title": "Uses exhausted",
 						"conditionUid": "50f16d8d-f842-5f28-8004-7ecf1c7de2f5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6416be23-e874-5546-82e2-001305bcf42b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -67382,20 +65901,10 @@
 						"uid": "8e619051-0835-52e7-9892-c97090c25e02",
 						"title": "Uses exhausted",
 						"conditionUid": "c8949780-6af7-5031-9c13-358dab5f647b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "737c1428-9dee-5c4c-8382-f5844d2a2e80",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -67556,20 +66065,10 @@
 						"uid": "040284b1-6208-56b0-9a1a-28ff51eb50d1",
 						"title": "Uses exhausted",
 						"conditionUid": "a01e9247-7e60-5163-a98c-741bab777df3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ceb45559-f41d-5efb-88cd-2d71287d9903",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69000,20 +67499,10 @@
 						"uid": "ee341859-1320-5f1b-b047-f67a654b8631",
 						"title": "Uses exhausted",
 						"conditionUid": "17d50c2a-4704-5523-9433-41fc198b873f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ab51e04e-1c4f-54b7-9657-163e9813273b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69585,20 +68074,10 @@
 						"uid": "948f6c24-5a89-5d5c-88b3-aaee5069b68f",
 						"title": "Uses exhausted",
 						"conditionUid": "25324f2b-3070-5141-baea-ce0d079b15a6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "26abc66e-87df-596e-9da6-f1d80ac5bca3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69695,20 +68174,10 @@
 						"uid": "3b760bcf-667a-5497-8b1b-d9307411023c",
 						"title": "Uses exhausted",
 						"conditionUid": "0aa009ec-9ebe-5a4d-a06a-09ca3540a638",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d00bb516-df4e-5ce7-980d-ba004da565a2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69750,20 +68219,10 @@
 						"uid": "5ae034c2-ea6f-53b3-9fb8-62d1580101a2",
 						"title": "Uses exhausted",
 						"conditionUid": "e1678396-566b-5a33-9b9b-7b7ce595f0ff",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c2c69e75-5a27-5bc5-a2f1-448f8184f388",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69885,20 +68344,10 @@
 						"uid": "1bc0d0e6-dca2-5034-b9d9-11ec8d305c67",
 						"title": "Uses exhausted",
 						"conditionUid": "4856940c-dbed-5156-8045-3ba4d97d43ea",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "22e7c11f-5aaf-5e56-aaeb-4ea895e5ebb2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70051,20 +68500,10 @@
 						"uid": "52af85c5-6deb-5324-9eec-67a315b8170c",
 						"title": "Uses exhausted",
 						"conditionUid": "809cc1b1-6df5-591f-801f-b6d06a9ed6eb",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7acbecef-aac3-5e4f-8d2c-06c32cc9a56e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70361,40 +68800,30 @@
 						"uid": "03b126f3-7bb0-5524-ad69-9c1e0b8e9866",
 						"title": "Lifetime condition met",
 						"conditionUid": "f6dc7a0b-d7f7-5440-8662-1a30b9340ec3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a3s9pqe0nx300qlelryj5w5g",
-								"title": "The Magpie Flees The Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "hr8p0fx87k74vpru36vb5re3",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
+							},
+							{
+								"type": "item",
+								"itemUid": "hr8p0fx87k74vpru36vb5re3",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "random",
+								"subject": "item"
 							}
 						]
 					},
@@ -70402,20 +68831,10 @@
 						"uid": "5dc49298-4c07-568d-b425-2df108242793",
 						"title": "Uses exhausted",
 						"conditionUid": "c01e6f2d-42f4-5ab3-91f7-5a049a4c9657",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "93368059-53e3-5e64-90e0-9efc78cf22f3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70779,20 +69198,10 @@
 						"uid": "7265c63b-33e2-5f3e-8555-6a1e1e235321",
 						"title": "Uses exhausted",
 						"conditionUid": "c9bbc519-4f53-506b-8aee-3bef36cd28b2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2c03ceef-76d2-5dca-a714-f6ab3b0b448d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -71405,20 +69814,10 @@
 						"uid": "385afe5c-aeab-55d6-917d-a049b1566228",
 						"title": "Uses exhausted",
 						"conditionUid": "f0ace3e0-4d6d-52a7-b5b3-86f307b83818",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6c0c897f-d342-53ad-9764-a2b8cd888e72",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -71629,20 +70028,10 @@
 						"uid": "6e0d60aa-fdc7-573d-abd3-d994ca9d7f43",
 						"title": "Uses exhausted",
 						"conditionUid": "5f7fc8e0-b8df-50bb-bcc1-df6999f5507e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "18834159-8d18-5a75-97d2-82f17be2cf4f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -72751,20 +71140,10 @@
 						"uid": "95ebf131-97b9-512a-a21c-f49417d297bc",
 						"title": "Uses exhausted",
 						"conditionUid": "462b06cd-228f-5b88-8487-b750beb061e1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9f14b3ac-bdd5-52bc-90f4-413a1d6b706b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -73840,20 +72219,10 @@
 						"uid": "2d3174ba-e4cf-5604-8398-6e484f06a637",
 						"title": "Uses exhausted",
 						"conditionUid": "d291a963-15e4-533f-877e-b9b9b6b1b1a2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8744171d-5111-5e4f-8eca-fa0272bff338",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -73947,20 +72316,10 @@
 						"uid": "11f05be7-7d48-5639-9887-6c1dbb46f222",
 						"title": "Uses exhausted",
 						"conditionUid": "9a32fef7-cbfb-5c1c-bc63-b734b0455b6c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "00ce64b5-22d9-571b-91e0-47cdbe45c4a4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -74570,20 +72929,10 @@
 						"uid": "8850dc0c-241e-5f56-9cb7-52e06c2ef128",
 						"title": "Uses exhausted",
 						"conditionUid": "47cd9ca8-5c10-5f13-9a5a-6f6ba4ee3273",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "12fc77b7-7b0d-5399-b980-b4891859764c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -74691,20 +73040,10 @@
 						"uid": "cda93a3a-aae8-5d61-8937-6d451e894ae1",
 						"title": "Uses exhausted",
 						"conditionUid": "b912852c-9436-5abf-b72b-0c2375cc1ab7",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "828013ed-5f37-53b1-9f9c-707addf614db",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -75112,20 +73451,10 @@
 						"uid": "13dc84bf-fa4c-5cbe-a139-294bce678509",
 						"title": "Uses exhausted",
 						"conditionUid": "6f9e4445-4f15-596e-86f9-dd94200e4f74",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "184e6ccf-74e7-57d0-b92a-ea7b57347085",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -75231,20 +73560,10 @@
 						"uid": "6d3388e0-8149-55ed-948c-e5e6ba89e8c6",
 						"title": "Uses exhausted",
 						"conditionUid": "f30eb85d-6b67-5fec-b08f-0617aed87581",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cd33a48b-bbf6-5a22-b0e8-72f0b5c068f9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -75922,20 +74241,10 @@
 						"uid": "de7683c3-6ef1-5235-9ca9-37227987a05b",
 						"title": "Uses exhausted",
 						"conditionUid": "b5fdab8a-7176-5604-bb30-702e0855abf5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0bb6988b-970f-54a2-b75d-7432395f8781",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76044,30 +74353,20 @@
 						"uid": "1b8b1c8a-700a-55e5-b2b6-b2289c1e6381",
 						"title": "Lifetime condition met",
 						"conditionUid": "5ac59904-04f0-51da-9a89-20d34c505e1a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d89837bf-550d-47a7-bf55-8e27529c43a6",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "k66vbs56cq7u9qsmffssmfri",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "k66vbs56cq7u9qsmffssmfri",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -76075,20 +74374,10 @@
 						"uid": "ece64d1b-35c8-59af-a346-3f0344ac3fa6",
 						"title": "Uses exhausted",
 						"conditionUid": "4b72ab52-7902-5dd4-b038-f301e4085dae",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "62de243d-6714-571e-b09e-012c5e57bb1f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76205,20 +74494,10 @@
 						"uid": "a9dac8c1-5618-5767-97c6-23912d5b59e7",
 						"title": "Uses exhausted",
 						"conditionUid": "18322c6b-a2f9-53ac-9305-b2e3b42d69d0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "943827dd-c156-5ed6-b836-8c546a7a08dc",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76275,31 +74554,20 @@
 						"uid": "6ad616d0-d86f-545f-a826-94e258a38cd0",
 						"title": "Lifetime condition met",
 						"conditionUid": "da2c2435-de93-5ed4-864f-4bd216fa0f19",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "x7xcz5mhzy5iuvvegovm4kr3",
-								"title": "Laugh At The Gargoyle Here",
-								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -76307,20 +74575,10 @@
 						"uid": "5d68e188-22d1-5164-8fe1-2d74be687eba",
 						"title": "Uses exhausted",
 						"conditionUid": "62339a1a-fa13-5682-92fe-ef0a76394971",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "91724904-3aeb-5e61-85ce-03934ee92431",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76436,20 +74694,10 @@
 						"uid": "bf593e37-c874-5ce1-a49c-5287ec0b73e3",
 						"title": "Uses exhausted",
 						"conditionUid": "353e2a4f-6ea1-570e-8038-6fed3063731c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2ecd88db-0a3e-5034-8642-ba440d7f3aec",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76612,20 +74860,10 @@
 						"uid": "50812d42-43fb-5fc8-8ca9-ac31bfc24170",
 						"title": "Uses exhausted",
 						"conditionUid": "9e527104-bf3a-5bf1-9af3-a2665f05e715",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d815b6a6-5021-5d4d-acba-0380a7678d16",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76696,30 +74934,20 @@
 						"uid": "56794668-48bd-5d12-b7a7-61fb6c4eeea5",
 						"title": "Lifetime condition met",
 						"conditionUid": "2c7e6c3e-4cfe-5906-afb9-58dc64ce0d0b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e5548107-c846-4095-b6f9-e3451c85514a",
-								"title": "Settle Back Into The Blanket",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -76727,20 +74955,10 @@
 						"uid": "77335c55-b21d-564a-86fe-a0c4a79528d7",
 						"title": "Uses exhausted",
 						"conditionUid": "5d331e05-223e-5287-93a6-5f30e6685d2d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e7591c35-6435-5aff-be1e-664a75273ab7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77001,20 +75219,10 @@
 						"uid": "5d64b04c-1aa8-57a6-a3ab-7f8d69778808",
 						"title": "Uses exhausted",
 						"conditionUid": "ca851e9d-a49b-5f26-8022-f070bd430f7f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9e6bb8e8-b67a-5bfd-8779-df6c8c26b4f0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77102,30 +75310,20 @@
 						"uid": "f0d3ce97-4eb6-5e80-84eb-0f79cf5ca5c2",
 						"title": "Lifetime condition met",
 						"conditionUid": "82e0853d-acf4-523e-b11a-23b3e16a4295",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "xujmfffxuzvisiptq7bfpe4f",
-								"title": "Slide Closed In Place",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "v0xpifywbnqcnmqkzb2qtno7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "v0xpifywbnqcnmqkzb2qtno7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -77696,31 +75894,20 @@
 						"uid": "0b9f53c6-0853-5f7b-8015-4bdaeba148a2",
 						"title": "Lifetime condition met",
 						"conditionUid": "f74fdb08-4b7a-5b87-bb36-fc34500644a8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ed1nndv18qephv8idyipf07g",
-								"title": "Laugh At The Gargoyle Here",
-								"description": "The porter owns this reaction at his own origin. Mirrors the laughing state’s conditional return; the separate four-second wandering interval is preserved.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -77728,20 +75915,10 @@
 						"uid": "7b4b521f-edbc-5ced-a3e6-721e656fe1c5",
 						"title": "Uses exhausted",
 						"conditionUid": "c11db213-20fc-5c0c-86c8-dcdcd017dee3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "15d920ba-2f37-5fff-87d6-b91f5c070827",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77950,30 +76127,20 @@
 						"uid": "29430088-70bf-503a-b94f-bdf39b23a88d",
 						"title": "Lifetime condition met",
 						"conditionUid": "e7ab46d8-6795-5597-b65e-c8dae0b69d89",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "06e47245-d050-482a-9239-b727efc576e3",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rtjztljbf7hdb2po0jd5mi7n",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -78450,20 +76617,10 @@
 						"uid": "10ffe22c-c60b-5c80-9fec-6e5c299c82e7",
 						"title": "Uses exhausted",
 						"conditionUid": "5baa5b59-c614-591d-bc57-446bea444183",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "022d61df-2269-5fe7-b457-ad3e90ece4f8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -78576,20 +76733,10 @@
 						"uid": "c49f8e10-4bf4-5331-8abd-e49f485f5d42",
 						"title": "Uses exhausted",
 						"conditionUid": "29e8a019-4efa-5f39-8a0d-7064ee3eab30",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1bc88778-f1a9-5d09-b9dc-e2bbacb5c0ed",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -78931,20 +77078,10 @@
 						"uid": "090154eb-ec70-5fae-8196-667466a6acfd",
 						"title": "Uses exhausted",
 						"conditionUid": "b399d305-35e8-515b-b77c-6d06655e6a49",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0023107c-3561-5fd0-b158-ded0b800a073",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -80077,20 +78214,10 @@
 						"uid": "5aef8d79-b7ac-535b-84cd-e8d7bbc05ab0",
 						"title": "Uses exhausted",
 						"conditionUid": "8d983768-42bc-53c0-87be-0633118655ad",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3bf5ce62-436e-5829-bf4c-36bfae81536e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -80373,20 +78500,10 @@
 						"uid": "b83101e7-5208-5d66-9294-287247f20f21",
 						"title": "Uses exhausted",
 						"conditionUid": "78102fea-e898-55b9-ba34-7237ff353c52",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "78035bee-2f27-524d-9151-6021d847b217",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -81063,30 +79180,20 @@
 						"uid": "c71617c2-7509-522e-976a-6cadd6b6a1f2",
 						"title": "Lifetime condition met",
 						"conditionUid": "587311bb-5c75-5d26-93e1-b0397545239a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f13f59a5-2888-478a-8938-2f5fc9252e0c",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "zye6elccyp943bsjpsjq7qr2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "zye6elccyp943bsjpsjq7qr2",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -81094,20 +79201,10 @@
 						"uid": "06d0467a-13bd-53b2-a51c-5f53f049304c",
 						"title": "Uses exhausted",
 						"conditionUid": "7d7b675e-f2ac-5a82-8ac6-0c4021bfbc51",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3102292e-fefd-56df-92a8-9d7b869dd554",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -82082,20 +80179,10 @@
 						"uid": "aaf8f92e-e82a-591a-a8a7-7e5fd4853918",
 						"title": "Uses exhausted",
 						"conditionUid": "83c875d5-0d0a-5882-923d-02ef2feee803",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cbc39bd4-4046-5a93-8da6-127bce5e3e7d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -82214,20 +80301,10 @@
 						"uid": "968398e2-08c1-5d5a-ae08-aede801ae873",
 						"title": "Uses exhausted",
 						"conditionUid": "9ca78cc5-5cd4-5bea-af08-11a9184e6c6a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a955e505-0baf-58a9-9e56-ec3852d7b584",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -82311,20 +80388,10 @@
 						"uid": "98e6cd5e-453e-5194-86f6-96ce07309a69",
 						"title": "Uses exhausted",
 						"conditionUid": "aec05822-53d8-5862-9da6-fc19deca35b5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b1dc5f26-0b60-5836-8252-95df9d1a9d66",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -82668,24 +80735,14 @@
 						"uid": "cfafa34e-0f21-59db-ac4c-2a7d202c8951",
 						"title": "Start timed transformation",
 						"conditionUid": "8b60d742-dc12-5cde-9eab-38411bd2f0f3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c9484a6b-2a8f-59f7-aa54-db791e6995b1",
-								"title": "Start timed transformation",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "order",
-											"target": {
-												"type": "self"
-											},
-											"productionUid": "cpc8rzv3dlttfu6sc08tklox"
-										}
-									]
+								"type": "order",
+								"target": {
+									"type": "self"
 								},
-								"weight": 1
+								"productionUid": "cpc8rzv3dlttfu6sc08tklox"
 							}
 						]
 					}
@@ -82973,20 +81030,10 @@
 						"uid": "2971b44b-2615-5654-8b3f-fa0ec0c2f038",
 						"title": "Uses exhausted",
 						"conditionUid": "3e997aa7-fdd2-51f9-9edb-80f0803fed0a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f0ea5886-ba51-5be4-889d-f879e449b967",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -84477,20 +82524,10 @@
 						"uid": "11d3c7b2-ff31-5620-b22b-7ff816825919",
 						"title": "Uses exhausted",
 						"conditionUid": "a360923a-4757-5427-b748-6384c048ee18",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7f76e610-3a5a-5823-a760-1efac473c544",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -84542,30 +82579,20 @@
 						"uid": "1030420b-b857-5e4e-9549-4028404cc67a",
 						"title": "Lifetime condition met",
 						"conditionUid": "e6173a8b-deca-5581-8923-adea64037a10",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f52f55b6-7bfa-4a5f-8a48-7c0fee58b090",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "l59667dtrn6g4ri3trl6neuk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "l59667dtrn6g4ri3trl6neuk",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -86022,20 +84049,10 @@
 						"uid": "a58d2e7e-5555-58bc-9063-7a95ea1ecd77",
 						"title": "Uses exhausted",
 						"conditionUid": "6fac0c39-b2bf-5a25-a091-d258d640d23c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "839f6281-2461-58ad-8750-3d4e1e82c88d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -86151,20 +84168,10 @@
 						"uid": "2e5605d1-ba4d-50e8-ad06-853adeffb008",
 						"title": "Uses exhausted",
 						"conditionUid": "92d09f43-cbdb-53ad-bb63-a8fe24d8da80",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "80018553-a1fa-5aa5-9e6b-0b2c2421c3f0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -86289,30 +84296,20 @@
 						"uid": "2ffd05bd-19d7-551b-be58-3d3242bfb222",
 						"title": "Lifetime condition met",
 						"conditionUid": "9d8b1104-e492-5358-b339-c66e5753a6a4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ee9z1l5d48r26vo69r6odu4v",
-								"title": "Slide Open In Place",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "rxy73azhl5r8fsw2tdtndc06",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "rxy73azhl5r8fsw2tdtndc06",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -87684,20 +85681,10 @@
 						"uid": "b891a12b-6fad-55ab-a485-071e5cc5784c",
 						"title": "Uses exhausted",
 						"conditionUid": "1d0cc642-855d-5a03-b0d6-362ba0e16058",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3d594a7a-6015-51ca-bd53-09fd4046f1b6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -87769,30 +85756,20 @@
 						"uid": "ba176b2e-d354-5066-9b81-f23c7f787350",
 						"title": "Uses exhausted",
 						"conditionUid": "28c225ac-f876-5859-81da-39ff0ec39ba9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ptdzpfay81r12akf5ivy3vhl",
-								"title": "Last Apple",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r4dbe9xqa3m2jzh2n235d0ys",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -87903,20 +85880,10 @@
 						"uid": "f11f27e8-2c62-545a-9a10-6e18c8a4962e",
 						"title": "Uses exhausted",
 						"conditionUid": "41911f34-7285-592a-9512-a9e17cf876e2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1948abfe-4824-5d91-a754-679965acb183",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88298,30 +86265,20 @@
 						"uid": "b87d3ff1-4193-5068-88c5-cd0588167ad9",
 						"title": "Lifetime condition met",
 						"conditionUid": "318ccdab-d64a-5f38-bb78-0c92eb68def4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7e63b02c-cfe2-4e95-8ecc-87fe99ce7b9d",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xu2cu6y8hupye6shvjkc90o7",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xu2cu6y8hupye6shvjkc90o7",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -88329,20 +86286,10 @@
 						"uid": "cb1b073e-e756-599e-bd59-fb1e520cf0c0",
 						"title": "Uses exhausted",
 						"conditionUid": "58f5f5a0-3ade-53f8-b5e0-24241525bcc4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "871ee7ab-0762-576a-91df-6d1143c33382",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88426,20 +86373,10 @@
 						"uid": "0e65c2f2-7d74-5458-a9fa-3174f0213872",
 						"title": "Uses exhausted",
 						"conditionUid": "5dea6e07-eb7f-535e-b36b-37629269f5d8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f315b51e-07c1-5f6a-af86-d119cabaf4b8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88785,30 +86722,20 @@
 						"uid": "94a42081-d3e2-5c49-adc5-cc4c41f3739c",
 						"title": "Lifetime condition met",
 						"conditionUid": "8e9a97c9-9e71-5f57-ac2a-aa1859fd7f76",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "t332l52fmdcorlo8zz0xf5g8",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -88816,20 +86743,10 @@
 						"uid": "6d8490a4-9713-5ee3-82dd-de2759b302f7",
 						"title": "Uses exhausted",
 						"conditionUid": "185dff28-e49f-534b-96d6-88d2e9547e9f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "439001cf-801b-5fc2-84f1-5b5096ad0357",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -89295,20 +87212,10 @@
 						"uid": "990631b6-5d44-5172-b61f-aa529a5c18ca",
 						"title": "Uses exhausted",
 						"conditionUid": "619bbfec-b7a9-512d-8b76-38e00696dfba",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4d2dd06a-fb57-595b-887f-c11e962e7fc7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -89655,20 +87562,10 @@
 						"uid": "50d3da66-ddce-5892-b9a2-778069d448a0",
 						"title": "Uses exhausted",
 						"conditionUid": "c707bc08-639d-5c42-aacd-d5c8e06d15fa",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2b7b5da4-03d4-571d-b523-ce99ec885b3a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -89887,20 +87784,10 @@
 						"uid": "866044a2-5449-51fa-8c90-9e70fe5d2541",
 						"title": "Uses exhausted",
 						"conditionUid": "282d2fd2-0bd2-53b7-b315-2adbb7751120",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8dc09db7-4f82-58ec-82e7-ea94ebb9b401",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -90224,30 +88111,20 @@
 						"uid": "095bcd8c-b024-5d45-8923-d4bc5d83ee80",
 						"title": "Lifetime condition met",
 						"conditionUid": "312e0c9e-7242-5abd-9bfb-31b37fe88add",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f4fb66b5-ee00-4514-80d9-ed7feaf285da",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -90255,20 +88132,10 @@
 						"uid": "f1279d0a-4cda-5d54-864d-8996d28d9fad",
 						"title": "Uses exhausted",
 						"conditionUid": "d8480aa4-69fd-5cbe-92c3-80dc6d5589ee",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6b3f7989-2ef8-56b8-9ad0-57bbef2481d9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -91056,30 +88923,20 @@
 						"uid": "9283f46c-284d-5a23-81ec-34a5908adff2",
 						"title": "Lifetime condition met",
 						"conditionUid": "b62bd2f6-aa08-5fd4-a3e8-42e50e5160f6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8531a890-419f-47ef-b325-5227fc40233d",
-								"title": "Stop Laughing",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -91087,20 +88944,10 @@
 						"uid": "2fa35e62-bcc0-543f-94c6-3156e29cbd55",
 						"title": "Uses exhausted",
 						"conditionUid": "b4e9fb63-f0f1-59a5-8148-3ce84a89e5c9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e4416409-3ed9-5ad2-a3b3-ff8746b098e6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -91184,20 +89031,10 @@
 						"uid": "a75059b2-0ce6-5e70-a1a1-60937763b0ad",
 						"title": "Uses exhausted",
 						"conditionUid": "3510b368-c4c8-5444-bcc5-b1c1c8860d66",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7dd485bc-6fa1-594c-9695-ce42d52f0982",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -91325,30 +89162,20 @@
 						"uid": "cd9cd7a9-3163-5ce5-b3f8-4966c8d88b8d",
 						"title": "Lifetime condition met",
 						"conditionUid": "e2b55ab0-3b25-5702-9fc3-782d0dace152",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f1849f90-3d87-4c78-8390-d7e44d1a3071",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "at95z9mo4049r1lliifqf0ux",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "at95z9mo4049r1lliifqf0ux",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -92469,20 +90296,10 @@
 						"uid": "3de058f1-36a1-55b7-ada0-bf5e8ca82a38",
 						"title": "Uses exhausted",
 						"conditionUid": "91a79f18-5a13-58cd-a8e0-726e0073f240",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "417ecb60-104c-52cc-a652-222c2ca80029",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -92628,20 +90445,10 @@
 						"uid": "af3d970b-08c8-5355-9f76-4937a29fd02c",
 						"title": "Uses exhausted",
 						"conditionUid": "3eb28ae0-18e3-5926-83da-858d248e8511",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "986dc323-453a-5ec2-9668-01a4dd93b71a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -92840,20 +90647,10 @@
 						"uid": "68021376-1e1e-52c1-91b2-32856e205086",
 						"title": "Uses exhausted",
 						"conditionUid": "be103255-127d-5f04-a74a-9cb64005f565",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6124bf45-cd9c-5758-a5cb-1106f64e7bfa",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -93497,20 +91294,10 @@
 						"uid": "d37ae2ac-ffbf-55db-8338-8ddccf7f8a3f",
 						"title": "Uses exhausted",
 						"conditionUid": "6b7f1801-369e-53d9-b220-6caa799ac686",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "fb25307f-7e78-5e22-bb1a-cda55910c280",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -93612,30 +91399,20 @@
 						"uid": "d96020de-55f3-5f14-b641-596e3ddeef88",
 						"title": "Lifetime condition met",
 						"conditionUid": "3666b169-1ce7-5e2f-83f1-69ef14c5b0bc",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b7d4fbcb-d9c8-4f19-bf10-2ccb814fba81",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "zye6elccyp943bsjpsjq7qr2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "zye6elccyp943bsjpsjq7qr2",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -93808,30 +91585,20 @@
 						"uid": "4d2c0650-b598-5b72-992d-f7cdfea445e1",
 						"title": "Lifetime condition met",
 						"conditionUid": "5d7ec21c-0acd-5fd0-97b8-421fbd60e2a1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "nut6bq06yr1utjuw07psbeqa",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -93839,20 +91606,10 @@
 						"uid": "4fa2116d-d9cc-571b-9e23-e868e045c71e",
 						"title": "Uses exhausted",
 						"conditionUid": "046226d6-bb46-5a32-a3d3-91875e06c53d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9007acc5-bc0f-524f-9847-08ef3449e765",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -94090,40 +91847,30 @@
 						"uid": "da407790-7515-5abd-9b93-b9764a494a44",
 						"title": "Lifetime condition met",
 						"conditionUid": "0dc586f0-5f10-5506-ab10-2c83f5b7b8a3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ennv96e2v4arre3pgzamfl8s",
-								"title": "The Magpie Flees The Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "hr8p0fx87k74vpru36vb5re3",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "random",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
+							},
+							{
+								"type": "item",
+								"itemUid": "hr8p0fx87k74vpru36vb5re3",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "random",
+								"subject": "item"
 							}
 						]
 					},
@@ -94131,20 +91878,10 @@
 						"uid": "7c4bd654-744c-57aa-8f19-63099dc1d64c",
 						"title": "Uses exhausted",
 						"conditionUid": "edd6cdbe-3c03-51c4-8c29-e8276111e7ce",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7d433059-217c-58fc-97ba-ae6204c9eee9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -94451,30 +92188,20 @@
 						"uid": "b85c9e1d-206a-503e-b46f-0bf695b61a82",
 						"title": "Lifetime condition met",
 						"conditionUid": "c5adfcd8-fa91-5a0d-88bb-8f90eb360064",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "nrrtppanajmz6fno2n6ptxnv",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gqu8cyej88q8co02ty04unlc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gqu8cyej88q8co02ty04unlc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -94482,20 +92209,10 @@
 						"uid": "e35befa0-9707-5f80-9d6a-03feecc3fc4f",
 						"title": "Uses exhausted",
 						"conditionUid": "4c5214fe-81e6-5d73-8526-12cdaee662b8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "98508603-036e-564c-bb14-5d30f5196d4c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -94639,20 +92356,10 @@
 						"uid": "ed6d0d66-1560-51c5-b119-a8040873ba96",
 						"title": "Uses exhausted",
 						"conditionUid": "44dc10b5-603c-5c76-acd4-cbda9f5b983d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "98f0786d-4e05-5de2-83c2-89787fde73ca",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -94827,30 +92534,20 @@
 						"uid": "b81e9629-33d0-567c-a8c0-88930d4598e3",
 						"title": "Lifetime condition met",
 						"conditionUid": "d5dee08a-7b44-5a78-aa83-e7bd9d0b13ca",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a8195110-ed3f-4beb-9a3c-7d8b23bde3d0",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "u2s8wjop7sy5md8imn14d3ws",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "u2s8wjop7sy5md8imn14d3ws",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -94858,20 +92555,10 @@
 						"uid": "104b0725-3d25-52cc-a416-68ee2422a41d",
 						"title": "Uses exhausted",
 						"conditionUid": "b6935541-8ce7-5148-ad3d-2c639991368e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aade93b8-b9df-570e-9cd5-f7fc7d5ede97",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -95002,20 +92689,10 @@
 						"uid": "bba498fa-b4f2-5c08-959e-b0a9463e2003",
 						"title": "Uses exhausted",
 						"conditionUid": "ced701f6-fb62-5e25-ae09-b2ece75a2723",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3081f592-6e64-5068-99c4-c91d0fdd646f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -95272,20 +92949,10 @@
 						"uid": "93023ea8-2e44-5573-a300-ace30709f5a2",
 						"title": "Uses exhausted",
 						"conditionUid": "b112710c-4b1e-5fe8-9c26-baf36bc5a952",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7ce8b056-516b-5ea1-a0c9-f45b292780f8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -96413,20 +94080,10 @@
 						"uid": "f2dffcb8-2cf9-58ad-a0bf-ec42cca7fe10",
 						"title": "Uses exhausted",
 						"conditionUid": "3da8e72b-1abb-52a8-81b3-c88bbb826ac9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ff640fd9-3f54-5aa4-ab7e-bd5018b5515e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -96600,20 +94257,10 @@
 						"uid": "895d6f70-33ae-54ad-beee-3ac465cb1bd3",
 						"title": "Uses exhausted",
 						"conditionUid": "3c50fe03-da6c-5cd5-aea3-9abaab1fc71d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "eaa1b3ab-7177-5cae-816f-8635de48ce7b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -96813,20 +94460,10 @@
 						"uid": "9fe9d707-b3c1-576e-850f-f10f3757ce14",
 						"title": "Uses exhausted",
 						"conditionUid": "4b22fd4e-13a5-5cbb-8742-45b71520a8b0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4f6375df-527d-5b47-a413-5b66b0bca49a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -97221,20 +94858,10 @@
 						"uid": "71982a40-2fed-52ec-bc63-c31dd8c0938b",
 						"title": "Uses exhausted",
 						"conditionUid": "93abecfd-6aca-57db-bd4f-6257a42f2b6c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "94c9a373-b21a-5df9-b807-3b8de0199337",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -97902,20 +95529,10 @@
 						"uid": "1a7903a1-0018-520b-af95-bcea6747d3e4",
 						"title": "Uses exhausted",
 						"conditionUid": "05d46b88-fd76-5e65-9e6d-1b05aa19b8a2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d277fec3-4ee3-5dd7-9d73-9706b895456f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -98010,20 +95627,10 @@
 						"uid": "248c28a4-c7ad-51b9-be86-93d7196f31a8",
 						"title": "Uses exhausted",
 						"conditionUid": "07bc3ad9-257a-502d-b24f-cff97ebe4ccd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b58ff921-cb8a-5e41-a1b1-7a2e7da7fac3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -98698,30 +96305,20 @@
 						"uid": "80a00a88-e0ac-5009-894b-b43e0aa664ae",
 						"title": "Lifetime condition met",
 						"conditionUid": "f2a26e86-fed6-5c70-a7cf-dc1f7843c43b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0e91e871-6f90-4a24-880c-45e8b36be2a0",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "l59667dtrn6g4ri3trl6neuk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "l59667dtrn6g4ri3trl6neuk",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -98729,20 +96326,10 @@
 						"uid": "6cccbfb2-3b64-5bb3-97ad-83aeabb468f9",
 						"title": "Uses exhausted",
 						"conditionUid": "1fb4fad6-8147-5667-a3e5-5dd600c431a5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6e78d26d-e4b7-5dcd-89b0-a97091f7d6be",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -99450,30 +97037,20 @@
 						"uid": "8a73d2ce-92fd-52d8-8679-a9d03420fe76",
 						"title": "Lifetime condition met",
 						"conditionUid": "08ede405-094b-5280-91f2-a813714d1bf2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "xtl7626vgodrzzrqiiezsopc",
-								"title": "Catch The Altar Fire",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "exyk9xs0hcqelhd60anp9oad",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "exyk9xs0hcqelhd60anp9oad",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					},
@@ -99481,20 +97058,10 @@
 						"uid": "58a6652a-d649-52b3-a1a2-a9c8ca500ea4",
 						"title": "Uses exhausted",
 						"conditionUid": "32ff3975-0109-52a3-9e3a-d2ed0ba27f9e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2755cc74-fc2c-5e9f-942c-65ca0a23df81",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -99578,20 +97145,10 @@
 						"uid": "5f8451bb-9ca1-56aa-bb75-9c5a84217e17",
 						"title": "Uses exhausted",
 						"conditionUid": "f579c729-b5be-5dd6-8f51-39aff87aea13",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "88463a15-478b-540b-ade2-53251224ae59",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -101048,20 +98605,10 @@
 						"uid": "b4196474-3fc6-50f4-8961-38cdc62be5f2",
 						"title": "Uses exhausted",
 						"conditionUid": "a359a518-5bb7-59dc-bd87-d7a40d827f49",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "027b8501-d9c5-5fda-a82a-17bedeb8b7be",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -102491,20 +100038,10 @@
 						"uid": "5f74861c-aa14-55fe-be91-15f866512045",
 						"title": "Uses exhausted",
 						"conditionUid": "6a6da34a-b727-5590-bdde-b413d5bd1ef4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "be58af6c-4f35-5f6f-852e-56c3bf052e63",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -103934,20 +101471,10 @@
 						"uid": "a88bd937-320e-532e-b2e6-5c9c63c1814f",
 						"title": "Uses exhausted",
 						"conditionUid": "2e16057b-3d53-5540-b3ec-c2c49e896b92",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "40d06a0e-5939-5825-b224-04c07c0e7f9f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}

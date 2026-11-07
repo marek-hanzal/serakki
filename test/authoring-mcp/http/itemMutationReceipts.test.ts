@@ -79,7 +79,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		itemUid,
 		patch: {
 			title: "Edited",
-			ui: "reaction",
+			ui: "detail",
 			production: {
 				...createdProduction,
 				defaultLineUid: firstLineUid,
@@ -95,7 +95,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			itemUid,
 		),
 	).toMatchObject({
-		ui: "reaction",
+		ui: "detail",
 		production: {
 			defaultLineUid: firstLineUid,
 		},

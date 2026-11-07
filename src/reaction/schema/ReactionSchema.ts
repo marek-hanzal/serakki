@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
-import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 const ReservedReactionUid = "__proto__";
 
@@ -21,22 +20,25 @@ const header = {
 	),
 };
 
-/** An activation waits for its action to settle successfully. */
+const [sequence, rolls, sets] = DirectOutcomePlanSchema.options;
+
+/** An activation waits for its direct Outcomes to settle successfully. */
 export const ReactionSchema = z
-	.union([
-		DirectOutcomeSequenceSchema.extend(header),
-		z.strictObject({
-			...header,
-			type: z.never().optional(),
-			lines: WeightedLinesSchema.min(1, "Choose at least one Line.").describe(
-				"Owned weighted Lines. Available requirements and inputs filter the pool.",
-			),
-		}),
-	])
+	.discriminatedUnion(
+		"type",
+		[
+			sequence.extend(header),
+			rolls.extend(header),
+			sets.extend(header),
+		],
+		{
+			error: "Choose Outcomes for this Reaction.",
+		},
+	)
 	.meta({
 		id: "ReactionSchema",
 		description:
-			"An Item- or Space-local Condition with direct Outcomes or weighted Lines. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation.",
+			"An Item- or Space-local Condition with direct Outcomes. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation.",
 	});
 
 export type ReactionSchema = typeof ReactionSchema;

@@ -1,5 +1,5 @@
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { Factory, Info, MousePointer2, Play, Radar } from "lucide-react";
+import { Factory, Info, MousePointer2, Play } from "lucide-react";
 
 /** Presentation and primary activation are independent, explicit authored choices. */
 export const ItemInterfaceField = () => {
@@ -17,13 +17,6 @@ export const ItemInterfaceField = () => {
 								icon: Info,
 								value: "detail",
 								description: "Show Item information without Production controls.",
-							},
-							{
-								label: "Reaction",
-								icon: Radar,
-								value: "reaction",
-								description:
-									"Show Reactions, their requirements and current readiness.",
 							},
 							{
 								label: "Simple Production",

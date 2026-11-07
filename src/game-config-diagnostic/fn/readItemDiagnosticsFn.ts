@@ -254,7 +254,7 @@ export const readItemDiagnosticsFn = ({
 					},
 					() => ({
 						recommendation:
-							"Select the intended Default in Production, or choose Detail, Reaction or full Production UI in Item settings.",
+							"Select the intended Default in Production, or choose Detail or full Production UI in Item settings.",
 						sourceLabel: "Item UI",
 					}),
 				)

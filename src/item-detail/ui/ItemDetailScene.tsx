@@ -2,7 +2,6 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
-import { ItemDetailReaction } from "~/item-detail/ui/ItemDetailReaction";
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
@@ -69,17 +68,6 @@ const ItemDetailContent = ({
 						layout="simple"
 					/>
 				</div>
-			),
-		)
-		.with(
-			{
-				ui: "reaction",
-			},
-			(detail) => (
-				<ItemDetailReaction
-					detail={detail}
-					stale={stale}
-				/>
 			),
 		)
 		.with(

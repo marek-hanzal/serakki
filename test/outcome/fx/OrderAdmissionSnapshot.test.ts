@@ -87,7 +87,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	expect(
 		result.accepted.runtime.items.find(({ id }) => id === "near")?.counters?.coins?.value,
 	).toBe(3);
-	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(false);
+	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	expect(result.refused).toMatchObject({
 		type: "block",
 		runtime: result.before,

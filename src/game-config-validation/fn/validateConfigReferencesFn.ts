@@ -1,5 +1,4 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
@@ -877,7 +876,6 @@ const validateItemLineUsesFn = ({
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 	for (const { line, available, path } of [
-		...readReactionLineEntriesFn(item),
 		...readTimerLineEntriesFn(item),
 	])
 		diagnostics.push(
@@ -1067,7 +1065,6 @@ const validateSpaceReferencesFn = ({
 			"conditionUid",
 		]);
 	for (const { path, available } of [
-		...readReactionLineEntriesFn(space),
 		...readTimerLineEntriesFn(space),
 	])
 		conditionFn(available, [

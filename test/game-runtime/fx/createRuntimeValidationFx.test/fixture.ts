@@ -47,11 +47,16 @@ export const loaded = prepareGameConfigFn({
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					lines: [
+					type: "roll",
+					roll: [
 						{
-							...line,
-							uid: "reaction:repeat",
-							weight: 1,
+							chance: 0,
+							outcome: [
+								{
+									type: "time",
+									time: 0,
+								},
+							],
 						},
 					],
 				},

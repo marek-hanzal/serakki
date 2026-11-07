@@ -1,4 +1,4 @@
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -9,7 +9,7 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 // An Item or Space Reaction must not smuggle a dangling saved assignment past core admission.
-it("guards Atmosphere Outcome references in Item and Space Lines without clearing the explicit choice", async () => {
+it("guards Atmosphere Outcome references in Item and Space Reactions without clearing the explicit choice", async () => {
 	for (const owner of [
 		"item",
 		"space",
@@ -20,30 +20,25 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 			uid: "choice",
 			title: "Choice",
 		});
-		const line = LineSchema.parse({
-			uid: "atmosphere-choice",
-			title: "Select Atmosphere",
-			input: [],
-			outcome: {
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1 as const,
-								outcome: [
-									{
-										type: "atmosphere" as const,
-										atmosphereUid: "choice",
-									},
-								],
-							},
-						],
-					},
-				],
-			},
+		const plan = DirectOutcomePlanSchema.parse({
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "atmosphere",
+									atmosphereUid: "choice",
+								},
+							],
+						},
+					],
+				},
+			],
 		});
 		if (owner === "item")
 			source.items.water.reactions = [
@@ -51,12 +46,7 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 					uid: "react",
 					title: "React",
 					conditionUid: "condition:daytime",
-					lines: [
-						{
-							...line,
-							weight: 1,
-						},
-					],
+					...plan,
 				},
 			];
 		else {
@@ -66,12 +56,7 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 					uid: "react",
 					title: "React",
 					conditionUid: "condition:daytime",
-					lines: [
-						{
-							...line,
-							weight: 1,
-						},
-					],
+					...plan,
 				},
 			];
 			room.conditions = source.items.water.conditions;
@@ -98,8 +83,8 @@ it("guards Atmosphere Outcome references in Item and Space Lines without clearin
 		};
 		const path =
 			owner === "item"
-				? "items.water.reactions.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid"
-				: "spaces.0.reactions.0.lines.0.outcome.sets.0.roll.0.outcome.0.atmosphereUid";
+				? "items.water.reactions.0.sets.0.roll.0.outcome.0.atmosphereUid"
+				: "spaces.0.reactions.0.sets.0.roll.0.outcome.0.atmosphereUid";
 		const diagnostics = validateConfigReferencesFn({
 			config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 			provenance: {

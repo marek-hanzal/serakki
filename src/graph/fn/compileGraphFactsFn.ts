@@ -74,26 +74,6 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				weight: reference.weight,
 				available: reference.available,
 			});
-	for (const reaction of space.reactions ?? []) {
-		if (reaction.type === "sequence") continue;
-		for (const reference of reaction.lines)
-			uses.push({
-				ownerKind: "space",
-				type: "reaction",
-				trigger: "condition",
-				uid: readItemLineUseUidFn({
-					type: "reaction",
-					uid: reaction.uid,
-					lineUid: reference.uid,
-				}),
-				lineUid: reference.uid,
-				sourceUid: reaction.uid,
-				weight: reference.weight,
-				available: reference.available,
-				conditionUid: reaction.conditionUid,
-				reactionTitle: reaction.title,
-			});
-	}
 	return uses;
 };
 
@@ -380,20 +360,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	) => {
 		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
 		const operation = operationId === undefined ? undefined : operationById.get(operationId);
-		// Candidate uses share their Reaction header's trigger, independent of pool position.
 		const executionRoot = match(operation)
-			.with(
-				{
-					kind: "line",
-					execution: {
-						type: "reaction",
-					},
-				},
-				({ executionSource }) =>
-					executionSource?.every((part, index) => source[index] === part)
-						? executionSource
-						: executionSource?.slice(0, -2),
-			)
 			.with(
 				{
 					kind: "line",
@@ -1215,18 +1182,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						execution.uid,
 					],
 				)
-				.with(
-					{
-						execution: {
-							type: "reaction",
-						},
-					},
-					({ execution }) => [
-						"line-execution",
-						definition.uid,
-						execution.uid,
-					],
-				)
 				.otherwise(({ execution }) => [
 					"line-execution",
 					execution.uid,
@@ -1250,32 +1205,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
 
-		if (
-			isMatching(
-				{
-					type: "reaction",
-				},
-				execution,
-			)
-		) {
-			const triggerSource = [
-				...source.slice(0, -2),
-				"conditionUid",
-			];
-			edgeFn(
-				owner,
-				logicNodeFn(
-					"condition",
-					definition.uid,
-					execution.conditionUid,
-					triggerSource,
-					ownerKind,
-				),
-				"reaction-condition",
-				triggerSource,
-				id,
-			);
-		}
 		for (const [inputIndex, input] of line.input.entries()) {
 			const inputPath = [
 				...source,

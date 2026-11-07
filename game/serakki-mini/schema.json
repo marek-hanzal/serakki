@@ -1816,7 +1816,7 @@
 			"description": "A nonempty ordered group of Rules and groups, with optional negation."
 		},
 		"ReactionSchema": {
-			"anyOf": [
+			"oneOf": [
 				{
 					"type": "object",
 					"properties": {
@@ -1870,6 +1870,78 @@
 				{
 					"type": "object",
 					"properties": {
+						"type": {
+							"type": "string",
+							"const": "roll"
+						},
+						"roll": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"type": "object",
+									"properties": {
+										"chance": {
+											"default": 1,
+											"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+											"type": "number",
+											"minimum": 0,
+											"maximum": 1
+										},
+										"outcome": {
+											"type": "array",
+											"prefixItems": [
+												{
+													"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+												}
+											],
+											"items": {
+												"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+											},
+											"minItems": 1,
+											"description": "One or more outcomes resolved together and applied in authored order."
+										}
+									},
+									"required": [
+										"outcome"
+									],
+									"additionalProperties": false
+								}
+							],
+							"items": {
+								"type": "object",
+								"properties": {
+									"chance": {
+										"default": 1,
+										"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+										"type": "number",
+										"minimum": 0,
+										"maximum": 1
+									},
+									"outcome": {
+										"type": "array",
+										"prefixItems": [
+											{
+												"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+											}
+										],
+										"items": {
+											"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+										},
+										"minItems": 1,
+										"description": "One or more outcomes resolved together and applied in authored order."
+									}
+								},
+								"required": [
+									"outcome"
+								],
+								"additionalProperties": false
+							},
+							"minItems": 1
+						},
+						"available": {
+							"description": "Optional owner-local Condition required to attempt the direct Outcomes.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
 						"uid": {
 							"type": "string",
 							"minLength": 1,
@@ -1885,33 +1957,316 @@
 						"conditionUid": {
 							"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"type": {
-							"not": {}
-						},
-						"lines": {
-							"minItems": 1,
-							"type": "array",
-							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
-							},
-							"x-serakki-canonical-validation": [
-								"unique-candidate-line-uids"
-							],
-							"description": "Owned weighted Lines. Available requirements and inputs filter the pool.",
-							"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
 						}
 					},
 					"required": [
+						"type",
+						"roll",
 						"uid",
 						"title",
-						"conditionUid",
-						"lines"
+						"conditionUid"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "roll-set"
+						},
+						"sets": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"type": {
+													"type": "string",
+													"const": "sequence"
+												},
+												"outcome": {
+													"type": "array",
+													"prefixItems": [
+														{
+															"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+														}
+													],
+													"items": {
+														"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+													},
+													"minItems": 1,
+													"description": "One or more outcomes resolved together and applied in authored order."
+												},
+												"available": {
+													"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+													"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+												},
+												"weight": {
+													"default": 1,
+													"description": "The positive relative weight used to select this outcome set.",
+													"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+												}
+											},
+											"required": [
+												"type",
+												"outcome"
+											],
+											"additionalProperties": false
+										},
+										{
+											"type": "object",
+											"properties": {
+												"type": {
+													"type": "string",
+													"const": "roll"
+												},
+												"roll": {
+													"type": "array",
+													"prefixItems": [
+														{
+															"type": "object",
+															"properties": {
+																"chance": {
+																	"default": 1,
+																	"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+																	"type": "number",
+																	"minimum": 0,
+																	"maximum": 1
+																},
+																"outcome": {
+																	"type": "array",
+																	"prefixItems": [
+																		{
+																			"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																		}
+																	],
+																	"items": {
+																		"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																	},
+																	"minItems": 1,
+																	"description": "One or more outcomes resolved together and applied in authored order."
+																}
+															},
+															"required": [
+																"outcome"
+															],
+															"additionalProperties": false
+														}
+													],
+													"items": {
+														"type": "object",
+														"properties": {
+															"chance": {
+																"default": 1,
+																"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+																"type": "number",
+																"minimum": 0,
+																"maximum": 1
+															},
+															"outcome": {
+																"type": "array",
+																"prefixItems": [
+																	{
+																		"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																	}
+																],
+																"items": {
+																	"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																},
+																"minItems": 1,
+																"description": "One or more outcomes resolved together and applied in authored order."
+															}
+														},
+														"required": [
+															"outcome"
+														],
+														"additionalProperties": false
+													},
+													"minItems": 1
+												},
+												"available": {
+													"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+													"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+												},
+												"weight": {
+													"default": 1,
+													"description": "The positive relative weight used to select this outcome set.",
+													"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+												}
+											},
+											"required": [
+												"type",
+												"roll"
+											],
+											"additionalProperties": false
+										}
+									]
+								}
+							],
+							"items": {
+								"oneOf": [
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "sequence"
+											},
+											"outcome": {
+												"type": "array",
+												"prefixItems": [
+													{
+														"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+													}
+												],
+												"items": {
+													"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+												},
+												"minItems": 1,
+												"description": "One or more outcomes resolved together and applied in authored order."
+											},
+											"available": {
+												"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+												"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+											},
+											"weight": {
+												"default": 1,
+												"description": "The positive relative weight used to select this outcome set.",
+												"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+											}
+										},
+										"required": [
+											"type",
+											"outcome"
+										],
+										"additionalProperties": false
+									},
+									{
+										"type": "object",
+										"properties": {
+											"type": {
+												"type": "string",
+												"const": "roll"
+											},
+											"roll": {
+												"type": "array",
+												"prefixItems": [
+													{
+														"type": "object",
+														"properties": {
+															"chance": {
+																"default": 1,
+																"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+																"type": "number",
+																"minimum": 0,
+																"maximum": 1
+															},
+															"outcome": {
+																"type": "array",
+																"prefixItems": [
+																	{
+																		"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																	}
+																],
+																"items": {
+																	"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																},
+																"minItems": 1,
+																"description": "One or more outcomes resolved together and applied in authored order."
+															}
+														},
+														"required": [
+															"outcome"
+														],
+														"additionalProperties": false
+													}
+												],
+												"items": {
+													"type": "object",
+													"properties": {
+														"chance": {
+															"default": 1,
+															"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+															"type": "number",
+															"minimum": 0,
+															"maximum": 1
+														},
+														"outcome": {
+															"type": "array",
+															"prefixItems": [
+																{
+																	"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+																}
+															],
+															"items": {
+																"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+															},
+															"minItems": 1,
+															"description": "One or more outcomes resolved together and applied in authored order."
+														}
+													},
+													"required": [
+														"outcome"
+													],
+													"additionalProperties": false
+												},
+												"minItems": 1
+											},
+											"available": {
+												"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+												"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+											},
+											"weight": {
+												"default": 1,
+												"description": "The positive relative weight used to select this outcome set.",
+												"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+											}
+										},
+										"required": [
+											"type",
+											"roll"
+										],
+										"additionalProperties": false
+									}
+								]
+							},
+							"minItems": 1
+						},
+						"available": {
+							"description": "Optional owner-local Condition required to attempt the direct Outcomes.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"uid": {
+							"type": "string",
+							"minLength": 1,
+							"description": "A non-empty exact identity used across Serakki.",
+							"not": {
+								"const": "__proto__"
+							},
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"title": {
+							"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+						},
+						"conditionUid": {
+							"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"sets",
+						"uid",
+						"title",
+						"conditionUid"
 					],
 					"additionalProperties": false
 				}
 			],
-			"description": "An Item- or Space-local Condition with direct Outcomes or weighted Lines. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation."
+			"description": "An Item- or Space-local Condition with direct Outcomes. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation."
 		},
 		"DirectOutcomeSchema": {
 			"anyOf": [
@@ -2611,399 +2966,6 @@
 			"additionalProperties": false,
 			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
-		"WeightedLineSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this Line definition, unique across the project.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"description": "The human-readable name of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"description": {
-					"description": "Optional explanation of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-				},
-				"input": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
-					},
-					"description": "The inputs the caller validates and commits before executing this Line."
-				},
-				"outcome": {
-					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"input"
-			],
-			"additionalProperties": false
-		},
-		"DescriptionSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A required non-empty configuration description."
-		},
-		"InputSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.CounterSchema"
-				}
-			],
-			"description": "A material requirement or exact Counter payment committed by a Line's consumer."
-		},
-		"input.MaterialSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"enum": [
-						"materials"
-					]
-				},
-				"query": {
-					"description": "The Item selector and Board reach used at start. Each identity can pay at most one material input; tools belong in ordinary Conditions.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-				},
-				"quantity": {
-					"description": "Exact positive number of matching Board Items consumed by one run. Missing any input prevents the entire start without claiming partial stock.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				}
-			},
-			"required": [
-				"type",
-				"query",
-				"quantity"
-			],
-			"additionalProperties": false,
-			"description": "A material Line Input consumed directly from the Board at start."
-		},
-		"input.CounterSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "counter"
-				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
-				"counterUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"cost": {
-					"type": "number",
-					"exclusiveMinimum": 0,
-					"maximum": 1000000,
-					"multipleOf": 0.01,
-					"description": "Positive amount paid by one eligible instance without crossing its applied minimum. Production pays at Job start; a Reaction pays inside its atomic attempt. A rejected attempt publishes no payment.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				}
-			},
-			"required": [
-				"type",
-				"target",
-				"counterUid",
-				"cost"
-			],
-			"additionalProperties": false,
-			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
-		},
-		"OutcomePlanSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
-				}
-			],
-			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
-		},
-		"OutcomeSequenceSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "sequence"
-				},
-				"outcome": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"minItems": 1,
-					"description": "One or more outcomes resolved together and applied in authored order."
-				}
-			},
-			"required": [
-				"type",
-				"outcome"
-			],
-			"additionalProperties": false,
-			"description": "Direct ordered outcomes without rolls or weighted alternatives."
-		},
-		"OutcomeSchema": {
-			"anyOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/LockOutcomeSchema"
-				}
-			],
-			"description": "One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
-		},
-		"LockOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "lock"
-				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"unlock": {
-					"description": "Optional owner-local Condition; omission keeps the Lock permanently. Checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "Lock only the current weighted Line pool. Other pools remain independent. Outcomes and chance resolve anew on every ordinary attempt; Production has no selection pool."
-		},
-		"OutcomeRollsSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll"
-				},
-				"roll": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-					},
-					"minItems": 1,
-					"description": "One or more ordered groups, each sharing one probability check."
-				}
-			},
-			"required": [
-				"type",
-				"roll"
-			],
-			"additionalProperties": false,
-			"description": "Ordered rolls without alternative sets."
-		},
-		"OutcomeRollSchema": {
-			"type": "object",
-			"properties": {
-				"chance": {
-					"default": 1,
-					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1
-				},
-				"outcome": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"minItems": 1,
-					"description": "One or more outcomes emitted when this roll succeeds."
-				}
-			},
-			"required": [
-				"outcome"
-			],
-			"additionalProperties": false,
-			"description": "An ordered group of outcomes sharing one probability check."
-		},
-		"WeightedOutcomesSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll-set"
-				},
-				"sets": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-					},
-					"minItems": 1
-				}
-			},
-			"required": [
-				"type",
-				"sets"
-			],
-			"additionalProperties": false,
-			"description": "Weighted alternative sets of direct outcomes or ordered rolls."
-		},
-		"WeightedOutcomeSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "sequence"
-						},
-						"outcome": {
-							"type": "array",
-							"prefixItems": [
-								{
-									"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-								}
-							],
-							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-							},
-							"minItems": 1,
-							"description": "One or more outcomes resolved together and applied in authored order."
-						},
-						"available": {
-							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"weight": {
-							"default": 1,
-							"description": "The positive relative weight used to select this outcome set.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						}
-					},
-					"required": [
-						"type",
-						"outcome"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "roll"
-						},
-						"roll": {
-							"type": "array",
-							"prefixItems": [
-								{
-									"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-								}
-							],
-							"items": {
-								"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-							},
-							"minItems": 1,
-							"description": "One or more ordered groups, each sharing one probability check."
-						},
-						"available": {
-							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"weight": {
-							"default": 1,
-							"description": "The positive relative weight used to select this outcome set.",
-							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-						}
-					},
-					"required": [
-						"type",
-						"roll"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "One optionally conditional weighted alternative containing direct outcomes or ordered rolls."
-		},
-		"WeightedLinesSchema": {
-			"type": "array",
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
-			},
-			"x-serakki-canonical-validation": [
-				"unique-candidate-line-uids"
-			]
-		},
 		"IntervalSchema": {
 			"anyOf": [
 				{
@@ -3462,6 +3424,399 @@
 			"maximum": 9007199254740991,
 			"description": "A non-negative whole time value expressed in milliseconds."
 		},
+		"WeightedLinesSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
+			},
+			"x-serakki-canonical-validation": [
+				"unique-candidate-line-uids"
+			]
+		},
+		"WeightedLineSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Line definition, unique across the project.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The human-readable name of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"description": {
+					"description": "Optional explanation of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"input": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+					},
+					"description": "The inputs the caller validates and commits before executing this Line."
+				},
+				"outcome": {
+					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		"DescriptionSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A required non-empty configuration description."
+		},
+		"InputSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/input.CounterSchema"
+				}
+			],
+			"description": "A material requirement or exact Counter payment committed by a Line's consumer."
+		},
+		"input.MaterialSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"materials"
+					]
+				},
+				"query": {
+					"description": "The Item selector and Board reach used at start. Each identity can pay at most one material input; tools belong in ordinary Conditions.",
+					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+				},
+				"quantity": {
+					"description": "Exact positive number of matching Board Items consumed by one run. Missing any input prevents the entire start without claiming partial stock.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				}
+			},
+			"required": [
+				"type",
+				"query",
+				"quantity"
+			],
+			"additionalProperties": false,
+			"description": "A material Line Input consumed directly from the Board at start."
+		},
+		"input.CounterSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "counter"
+				},
+				"target": {
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
+				},
+				"counterUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"cost": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 1000000,
+					"multipleOf": 0.01,
+					"description": "Positive amount paid by one eligible instance without crossing its applied minimum. Production pays at Job start; a Reaction pays inside its atomic attempt. A rejected attempt publishes no payment.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				}
+			},
+			"required": [
+				"type",
+				"target",
+				"counterUid",
+				"cost"
+			],
+			"additionalProperties": false,
+			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
+		},
+		"OutcomePlanSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
+				}
+			],
+			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
+		},
+		"OutcomeSequenceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "sequence"
+				},
+				"outcome": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+					},
+					"minItems": 1,
+					"description": "One or more outcomes resolved together and applied in authored order."
+				}
+			},
+			"required": [
+				"type",
+				"outcome"
+			],
+			"additionalProperties": false,
+			"description": "Direct ordered outcomes without rolls or weighted alternatives."
+		},
+		"OutcomeSchema": {
+			"anyOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/LockOutcomeSchema"
+				}
+			],
+			"description": "One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+		},
+		"LockOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "lock"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"unlock": {
+					"description": "Optional owner-local Condition; omission keeps the Lock permanently. Checked before the pool's next Line selection. A passing Condition releases the lock; if already true, this Outcome stores no lock.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "Lock only the current weighted Line pool. Other pools remain independent. Outcomes and chance resolve anew on every ordinary attempt; Production has no selection pool."
+		},
+		"OutcomeRollsSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "roll"
+				},
+				"roll": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+					},
+					"minItems": 1,
+					"description": "One or more ordered groups, each sharing one probability check."
+				}
+			},
+			"required": [
+				"type",
+				"roll"
+			],
+			"additionalProperties": false,
+			"description": "Ordered rolls without alternative sets."
+		},
+		"OutcomeRollSchema": {
+			"type": "object",
+			"properties": {
+				"chance": {
+					"default": 1,
+					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"outcome": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+					},
+					"minItems": 1,
+					"description": "One or more outcomes emitted when this roll succeeds."
+				}
+			},
+			"required": [
+				"outcome"
+			],
+			"additionalProperties": false,
+			"description": "An ordered group of outcomes sharing one probability check."
+		},
+		"WeightedOutcomesSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "roll-set"
+				},
+				"sets": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
+					},
+					"minItems": 1
+				}
+			},
+			"required": [
+				"type",
+				"sets"
+			],
+			"additionalProperties": false,
+			"description": "Weighted alternative sets of direct outcomes or ordered rolls."
+		},
+		"WeightedOutcomeSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "sequence"
+						},
+						"outcome": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+								}
+							],
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+							},
+							"minItems": 1,
+							"description": "One or more outcomes resolved together and applied in authored order."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"weight": {
+							"default": 1,
+							"description": "The positive relative weight used to select this outcome set.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						}
+					},
+					"required": [
+						"type",
+						"outcome"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "roll"
+						},
+						"roll": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+								}
+							],
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+							},
+							"minItems": 1,
+							"description": "One or more ordered groups, each sharing one probability check."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"weight": {
+							"default": 1,
+							"description": "The positive relative weight used to select this outcome set.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						}
+					},
+					"required": [
+						"type",
+						"roll"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "One optionally conditional weighted alternative containing direct outcomes or ordered rolls."
+		},
 		"PackTranslationsSchema": {
 			"type": "object",
 			"propertyNames": {
@@ -3768,7 +4123,7 @@
 					}
 				},
 				"reactions": {
-					"description": "This Item's Condition-gated Reactions with weighted Lines or direct Outcomes, waiting until success or no-op.",
+					"description": "This Item's Condition-gated Reactions with direct sequences, rolls or weighted Outcome sets, waiting until success or no-op.",
 					"x-serakki-canonical-validation": [
 						"unique-item-reaction-uids"
 					],

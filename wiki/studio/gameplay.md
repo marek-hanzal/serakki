@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what an action needs and what it does. Production and Reactions own their recipes. Timers and Apply / Receive participants can also run Outcomes directly.
+A **Line** says what a recipe needs and what it does. Production owns its recipes; timers can choose Lines or run Outcomes directly. Reactions and Apply / Receive participants run Outcomes directly.
 
 ## Choose a trigger
 
@@ -15,25 +15,31 @@ On **Items**, open **Behavior → Interval**, create an Interval and set its per
 
 ## Let the Space act
 
-A Space can run **Reactions** with its own recipes. Open a Space Condition from the field where it is used. Use these triggers for wildlife, room-wide puzzles, or events without a helper Item.
+A Space can run **Reactions** with its own Outcomes. Open a Space Condition from the field where it is used. Use these triggers for wildlife, room-wide puzzles, or events without a helper Item.
 
 | Trigger | Space behavior |
 | --- | --- |
-| **Reaction** | Wait for its Condition and an available Line; finish once per activation. |
+| **Reaction** | Wait for its Condition and optional Available gate; apply Outcomes once per activation. |
 
-Space Lines can consume Board materials or pay Counters on selected Items. They cannot change Self: a Space has no acting Item. Each initialized room runs independently, including offscreen; leaving and returning preserves its activations.
+Space Reactions can create Items, change Counters on selected Items, or change the world. They cannot change Self: a Space has no acting Item. Each initialized room runs independently, including offscreen; leaving and returning preserves its activations.
 
 [Add a rabbit spawner and make a Space react to a beacon.](examples/living-space.md)
 
+## Configure a Reaction
+
+Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its **Name** and trigger **Condition**. An optional **Available** Condition makes the Reaction wait while that requirement is false.
+
+Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**. Reactions have no Lines, material Inputs, or Counter costs.
+
 ## Configure a Line
 
-Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its Condition, then choose **View lines → Create Line**. For an Interval recipe, create an entry, set its period and open **On pulse**. Pick **Lines** when setting up the action, then choose **Create Line**. Set these fields in the Line editor.
+For an Interval recipe, create an entry, set its period and open **On pulse**. Pick **Lines** when setting up the action, then choose **Create Line**. Set these fields in the Line editor.
 
 - **Name:** what the action does.
 - **Inputs:** what it consumes, reserves, or pays.
 - **Outcomes:** the changes it makes.
 
-Each timer or Reaction candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
+Each timer Line candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
 
 Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, fixed work duration, **Available** and **Visible**. Starting a Job captures that duration. Available controls admission and continued pause/resume; Conditions do not change its speed. Visible controls display. Leaving either Condition unset permits it.
 
@@ -50,7 +56,6 @@ In the Item’s **Item** section, choose **Item interface**:
 | Interface | What the player opens |
 | --- | --- |
 | **Detail** | Information about the Item. |
-| **Reaction** | Reactions, their status, and requirements. |
 | **Simple Production** | The visible **Default** Production action. |
 | **Production** | The full visible set of Production choices. |
 

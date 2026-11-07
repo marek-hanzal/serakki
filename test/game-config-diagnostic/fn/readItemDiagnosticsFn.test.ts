@@ -265,13 +265,19 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 						uid: "reaction",
 						title: "Immediate",
 						conditionUid: "balance",
-						lines: [
+						type: "roll",
+						roll: [
 							{
-								...lines[0],
-								available: "balance",
-								weight: 1,
+								chance: 0,
+								outcome: [
+									{
+										type: "time",
+										time: 0,
+									},
+								],
 							},
 						],
+						available: "balance",
 					},
 				],
 			},

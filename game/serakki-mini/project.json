@@ -87437,34 +87437,23 @@
 						"uid": "262152d5-d107-4ee5-99ac-3ffcf9b5fd69",
 						"title": "Campfire respite",
 						"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6bdfe3e9-f80c-5532-9fdd-7cd12d956ff1",
-								"title": "Take a breather",
-								"description": "Rest for a moment to regain focus and ease fatigue.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
-											"delta": 4
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
-											"delta": -4
-										}
-									]
+								"type": "counter",
+								"target": {
+									"type": "self"
 								},
-								"weight": 1
+								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+								"delta": 4
+							},
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"delta": -4
 							}
 						]
 					}
@@ -100427,39 +100416,16 @@
 						"uid": "0cacc36d-8432-447b-b6f9-c638d0302100",
 						"title": "Send an Order",
 						"conditionUid": "99798374-65a7-459f-9a88-a2302a53af43",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d23e6a26-4638-415e-91d1-80989ade591d",
-								"title": "Send the Order",
-								"description": "Send the Order",
-								"input": [
-									{
-										"type": "materials",
-										"query": {
-											"selector": {
-												"type": "item",
-												"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
-											},
-											"distance": "close"
-										},
-										"quantity": 1
-									}
-								],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "order",
-											"target": {
-												"type": "query",
-												"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
-												"distance": "any"
-											},
-											"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
-										}
-									]
+								"type": "order",
+								"target": {
+									"type": "query",
+									"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
+									"distance": "any"
 								},
-								"weight": 1
+								"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
 							}
 						]
 					}

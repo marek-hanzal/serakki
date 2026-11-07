@@ -112,29 +112,6 @@ const GraphOperationDetails = ({
 								/>
 							),
 						)
-						.with(
-							{
-								type: "reaction",
-							},
-							(reaction) => (
-								<>
-									<DetailFact
-										label="Reaction"
-										value={reaction.reactionTitle}
-									/>
-									<DetailFact
-										label="When it runs"
-										value="When its Condition becomes true; waits until a Line settles"
-									/>
-									<ConditionFact
-										field="trigger"
-										conditionUid={reaction.conditionUid}
-										owner={operation.owner}
-										nodes={nodes}
-									/>
-								</>
-							),
-						)
 						.exhaustive()}
 					<ConditionFact
 						field="available"

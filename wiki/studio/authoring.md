@@ -21,7 +21,7 @@ Replace creates a fresh copy and resets its state. For a picture change that sho
 3. In the Space’s **Board** section, choose **Paint Item** and an **Item brush**, then paint the starting cells.
 4. **Save** the Space. Open Studio’s **Board**, select that Space, and keep timing on **Default** to try it.
 
-A Space can also own **Reactions**. Use its own Lines and requirements to [make the room act](examples/living-space.md).
+A Space can also own **Reactions**. Use its own Conditions and direct Outcomes to [make the room act](examples/living-space.md).
 
 ## Draw a playable shape
 

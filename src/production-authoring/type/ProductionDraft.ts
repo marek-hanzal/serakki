@@ -63,7 +63,13 @@ export namespace ProductionDraft {
 		ActionFields<DirectOutcomePlan>;
 
 	export type Reaction = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
-		ActionFields;
+		(
+			| DirectOutcomePlan
+			| {
+					readonly type?: never;
+					readonly available?: string;
+			  }
+		);
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
 		readonly dragged?: DirectOutcomePlan;

@@ -19,7 +19,7 @@ On **Water source**, open **Explore → Group**. Under **Groups**, type **water-
 
 1. Edit **Dry pipe → Behavior → Reactions**, choose **Create reaction** and name it **Fill when supplied**. Open **Condition → Set up rules → Pattern**.
 2. Select the **Left** cell. Set **Requirement → Item**, then **Select → Group → water-fed**. Leave every other cell ignored.
-3. In **Fill when supplied**, choose **View lines → Create Line** and name it **Start filling**. Add **Replace → Filling pipe** under **Direct outcomes** and save.
+3. In **Fill when supplied**, choose **Set up outcomes → Direct outcomes → Create outcome → Replace**. Select **Item → Filling pipe** and save.
 4. On **Filling pipe**, open **Behavior → Interval → Enable**, select the Interval and enter **1** in **Period (mm:ss)**. Open **On pulse → Outputs → Create outcome**, choose **Replace → Wet pipe**, and save.
 
 Only the source and wet pipes belong to **water-fed**. The source starts the first countdown, then each newly wet pipe starts the countdown to its right.

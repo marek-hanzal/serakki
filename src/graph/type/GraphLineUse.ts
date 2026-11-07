@@ -17,16 +17,7 @@ export namespace GraphLineUse {
 		readonly ui?: never;
 		readonly artwork?: never;
 		readonly visible?: never;
-	} & (
-		| {
-				readonly type: "interval";
-				readonly trigger: "clock-interval";
-		  }
-		| {
-				readonly type: "reaction";
-				readonly trigger: "condition";
-				readonly conditionUid: IdSchema.Type;
-				readonly reactionTitle: string;
-		  }
-	);
+		readonly type: "interval";
+		readonly trigger: "clock-interval";
+	};
 }

@@ -15,7 +15,14 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
+import {
+	createReactionCycleConfigFn,
+	locationFn,
+	outcomeTableFn,
+	valueFn,
+} from "./settleReactionsFx.test/fixture";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { poolFn, spawnOwnerFx } from "~test/production-line/fx/LineSelectionLock.test/fixture";
 
 // This higher boundary protects phase order and a single publication, not evaluator primitive behavior.
 it("closes Production and Reaction cascades in one publication without changing untouched Counters", () => {
@@ -52,7 +59,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 			const work = yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			expect(work.attempts).toBe(3);
+			expect(work.attempts).toBe(2);
 			const first = yield* store.read;
 			expect(first.sequence).toBe(before.sequence + 1);
 			expect(first.previousRuntime).toBe(before.runtime);
@@ -118,7 +125,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 	);
 });
 
-it("rolls back Reaction output, observations and unlocks when final commit validation rejects", () => {
+it("rolls back Reaction output and observations when final commit validation rejects", () => {
 	const config = createReactionConfigFn();
 	config.items.source.reactions = config.items.source.reactions?.map((reaction) => ({
 		...reaction,
@@ -132,43 +139,8 @@ it("rolls back Reaction output, observations and unlocks when final commit valid
 				itemUid: "source",
 				location: locationFn(0),
 			});
-			yield* modifyRuntimeFx((runtime) =>
-				applyLockOutcomeFx({
-					runtime,
-					outcome: {
-						type: "lock",
-						pool: {
-							source: {
-								type: "reaction",
-								uid: "watch",
-							},
-							owner: {
-								type: "item",
-								itemId: "owner",
-								itemUid: "source",
-							},
-						},
-						lineUid: "react",
-						unlockConditionUid: "condition:daytime",
-					},
-				}).pipe(
-					Effect.map(
-						(locked) =>
-							[
-								undefined,
-								locked,
-							] as const,
-					),
-				),
-			);
 			const store = yield* RuntimeStoreFx;
 			const before = yield* store.read;
-			expect(Object.values(before.runtime.items[0]?.lineSelectionLocks ?? {})).toEqual([
-				{
-					lineUid: "react",
-					unlockConditionUid: "condition:daytime",
-				},
-			]);
 			const validation = yield* RuntimeValidationFx;
 			const rejected = yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -177,7 +149,6 @@ it("rolls back Reaction output, observations and unlocks when final commit valid
 					checkFx: (props) =>
 						Effect.gen(function* () {
 							expect(valueFn(props.runtime, "owner")).toBe(1);
-							expect(props.runtime.items[0]?.lineSelectionLocks).toBeUndefined();
 							expect(props.runtime.items[0]?.reactions?.watch.status).toBe("fired");
 							const result = yield* validation.checkFx(props);
 							return {
@@ -208,6 +179,73 @@ it("rolls back Reaction output, observations and unlocks when final commit valid
 				status: "armed",
 				sequence: 0,
 			});
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});
+
+it("publishes the earlier Interval unlock when a later overflowing Reaction phase rolls back", () => {
+	const config = createReactionCycleConfigFn();
+	config.start.time = 599.975;
+	const intervalLock = {
+		lineUid: "earlier-interval",
+		unlockConditionUid: "condition:daytime",
+	};
+	config.items.source.interval = [
+		{
+			uid: "interval",
+			intervalMs: 100,
+			lines: [
+				{
+					uid: intervalLock.lineUid,
+					title: "Set world time",
+					input: [],
+					weight: 1,
+					outcome: outcomeTableFn([
+						{
+							type: "time",
+							time: 720,
+						},
+					]),
+				},
+			],
+		},
+	];
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnOwnerFx();
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					const intervalLocked = yield* applyLockOutcomeFx({
+						runtime,
+						outcome: {
+							type: "lock",
+							pool: poolFn(),
+							...intervalLock,
+						},
+					});
+					return [
+						undefined,
+						intervalLocked,
+					] as const;
+				}),
+			);
+			const before = yield* readRuntimeFx();
+			expect(Object.values(before.items[0]?.lineSelectionLocks ?? {})).toEqual([
+				intervalLock,
+			]);
+
+			const tick = yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const after = yield* readRuntimeFx();
+			expect(tick.rejections).toBe(1);
+			expect(after.time).toBe(720);
+			expect(after.items[0]?.counters?.energy.value).toBe(0);
+			expect(after.items[0]?.lineSelectionLocks).toBeUndefined();
 		}).pipe(
 			useGameFx({
 				config,

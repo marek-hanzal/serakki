@@ -181,56 +181,6 @@ const lineSchema = z
 	})
 	.strict();
 
-const reactionInputSchema = z.discriminatedUnion("type", [
-	z
-		.object({
-			type: z.literal("materials"),
-			inputIndex: NonNegativeIntegerSchema,
-			availableQuantity: NonNegativeIntegerSchema,
-			ready: z.boolean(),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("counter"),
-			inputIndex: NonNegativeIntegerSchema,
-			available: CounterNumberSchema.optional(),
-			ready: z.boolean(),
-		})
-		.strict(),
-]);
-const reactionSchema = z
-	.object({
-		uid: IdSchema,
-		status: z
-			.enum([
-				"armed",
-				"waiting",
-				"fired",
-				"faulted",
-			])
-			.optional(),
-		observation: z
-			.object({
-				active: z.boolean(),
-				hint: ruleHintSchema.optional(),
-			})
-			.strict()
-			.optional(),
-		candidates: z.array(
-			z
-				.object({
-					executionUid: IdSchema,
-					lineUid: IdSchema,
-					requirementsMet: z.boolean().optional(),
-					blockingHint: ruleHintSchema.optional(),
-					inputs: z.array(reactionInputSchema),
-				})
-				.strict(),
-		),
-	})
-	.strict();
-
 const detailSchema = z
 	.object({
 		watchId: NonNegativeIntegerSchema,
@@ -258,7 +208,6 @@ const detailSchema = z
 		defaultLine: lineSchema.nullable(),
 		canMake: z.boolean(),
 		lines: z.array(lineSchema),
-		reactions: z.array(reactionSchema),
 	})
 	.strict();
 
@@ -414,8 +363,6 @@ export namespace GameViewSchema {
 	export type Detail = z.infer<typeof detailSchema>;
 	export type DetailLine = z.infer<typeof lineSchema>;
 	export type DetailInput = z.infer<typeof inputSchema>;
-	export type Reaction = z.infer<typeof reactionSchema>;
-	export type ReactionInput = z.infer<typeof reactionInputSchema>;
 	export type Interaction = z.infer<typeof interactionSchema>;
 	export type InteractionPreview = NonNullable<
 		Extract<

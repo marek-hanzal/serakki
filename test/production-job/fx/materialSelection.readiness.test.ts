@@ -1,3 +1,4 @@
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -21,7 +22,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			const initial = yield* readRuntimeFx();
 			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0];
 			if (line === undefined) throw new Error("Expected the owner's authored Line.");
-			const reactionOnly = {
+			const reactionOnly: RuntimeSchema.Type = {
 				...initial,
 				items: initial.items.map((item) =>
 					item.id === "owner"
@@ -35,10 +36,16 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 											uid: "observe",
 											title: "Observe",
 											conditionUid: "condition:daytime",
-											lines: [
+											type: "roll",
+											roll: [
 												{
-													...line,
-													weight: 1,
+													chance: 0,
+													outcome: [
+														{
+															type: "time",
+															time: 0,
+														},
+													],
 												},
 											],
 										},

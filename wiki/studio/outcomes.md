@@ -1,6 +1,6 @@
 # Outcomes
 
-**An Outcome is one change made by an action.** Choose **Direct outcomes** inside a Line’s **Outcomes**, then add the changes in order. In **Create outcome**, choose the operation directly. Its optional **Available** field selects a Condition that must pass. Choose **Rolls** for chance-based groups or **Weighted sets** for alternatives.
+**An Outcome is one change made by an action.** Open an action’s **Set up outcomes**, choose **Direct outcomes**, then add the changes in order. In **Create outcome**, choose the operation directly. Its optional **Available** field selects a Condition that must pass. Choose **Rolls** for chance-based groups or **Weighted sets** for alternatives.
 
 ## Change Items
 
@@ -14,7 +14,7 @@
 
 For Drop, **Place → Self** relocates the existing Item instead of creating copies. **Destination** can select a global Space, an Inventory, or the Previous Space. Transporting an Item does not move the player’s view.
 
-> **Who is Self?** Usually the Item running the Line. In an Apply / Receive’s **Target Item** branch, it is the receiving Item—even when the interaction was defined on the dragged tool.
+> **Who is Self?** Usually the Item running the action. In an Apply / Receive’s **Target Item** branch, it is the receiving Item—even when the interaction was defined on the dragged tool.
 
 [Compare Replace and Remove](item-lifecycle.md) · [Movement and targeted drops](movement.md)
 
@@ -45,15 +45,15 @@ An Atmosphere selection survives leaving and saving; **Reset Space** restores th
 
 ## Outcomes on a Space
 
-Space Lines can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Drop Self, and Inventory destinations need an Item and are unavailable here.
+Space actions can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Drop Self, and Inventory destinations need an Item and are unavailable here.
 
 ## Keep a Line selected
 
 **Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The selected reference’s Available Condition and the Line’s Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
 
-Intervals and each Reaction pool keep separate choices. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
+Each Interval’s weighted Line pool keeps a separate choice. Item and Space timers can use Lock. Production runs a fixed Line; Reactions and Apply / Receive run direct Outcomes, so these actions cannot use Lock.
 
-Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. The release commits with an accepted activity, including a no-op. If no Line is ready or the activity fails, the original Lock is restored. The next ordinary opportunity checks Unlock again before Line readiness. Unlock leaves Interval timing and Reaction activation unchanged. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
+Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. The release commits with an accepted activity, including a no-op. If no Line is ready or the activity fails, the original Lock is restored. The next ordinary opportunity checks Unlock again before Line readiness. Unlock leaves Interval timing unchanged. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
 
 Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes both releases and new Locks together with its other Outcomes, including when a later participant or enclosing interaction fails.
 
@@ -65,7 +65,7 @@ For example, a tree keeps Line A until a dwarf appears. At the next choice the d
 - Add Outcomes in the order they should run.
 - Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
 - Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
-- Productions, weighted Line candidates, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
+- Productions, Reactions, weighted Line candidates, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, without returning stored ingredients or tools.
 

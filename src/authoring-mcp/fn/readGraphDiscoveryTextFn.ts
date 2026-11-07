@@ -80,18 +80,6 @@ const operationDetailsFn = (
 					: [
 							`consumer=${line.consumer}`,
 						]),
-				...(line.reactionTitle === undefined
-					? []
-					: [
-							`reaction=${titleFn(line.reactionTitle)}`,
-						]),
-				...(line.reactionConditionUid === undefined
-					? []
-					: [
-							`rising-edge Condition=${labelFn(
-								readConditionIdFn(line.owner, line.reactionConditionUid),
-							)}`,
-						]),
 				...(line.executionUid === undefined
 					? []
 					: [

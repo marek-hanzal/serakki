@@ -1,9 +1,8 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomeSchema } from "~/outcome/schema/DirectOutcomeSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
@@ -14,10 +13,10 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 
 export const outcomeTableFn = (
 	outcome: [
-		OutcomeSchema.Type,
-		...OutcomeSchema.Type[],
+		DirectOutcomeSchema.Type,
+		...DirectOutcomeSchema.Type[],
 	],
-): OutcomePlanSchema.Type => ({
+): DirectOutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -33,7 +32,7 @@ export const outcomeTableFn = (
 	],
 });
 
-export const addCounterFn = (counterUid: string, delta = 1): OutcomeSchema.Type => ({
+export const addCounterFn = (counterUid: string, delta = 1): DirectOutcomeSchema.Type => ({
 	type: "counter",
 	target: {
 		type: "self",
@@ -165,17 +164,9 @@ export const createReactionConfigFn = ({
 				uid: "watch",
 				title: "Watch",
 				conditionUid: "sensor",
-				lines: [
-					{
-						uid: "react",
-						title: "React",
-						input: [],
-						outcome: outcomeTableFn([
-							addCounterFn("hits"),
-						]),
-						weight: 1,
-					},
-				],
+				...outcomeTableFn([
+					addCounterFn("hits"),
+				]),
 			},
 		],
 	} satisfies ItemSchema.Type;
@@ -272,44 +263,34 @@ export const createReactionChanceConfigFn = () => {
 						uid: "watch",
 						title: "Watch",
 						conditionUid: "condition:daytime",
-						lines: [
+						type: "roll-set",
+						sets: [
 							{
-								uid: "react",
-								title: "Reshape",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 0.5,
-													outcome: [
-														{
-															subject: "item" as const,
-															type: "item",
-															itemUid: "output",
-															quantity: {
-																min: 1,
-																max: 1,
-															},
-															placement: "drop",
-															target: {
-																type: "position",
-																spaceUid: "home",
-																x: 0,
-																y: 0,
-															},
-														},
-													],
-												},
-											],
-										},
-									],
-								},
+								type: "roll",
 								weight: 1,
+								roll: [
+									{
+										chance: 0.5,
+										outcome: [
+											{
+												subject: "item" as const,
+												type: "item",
+												itemUid: "output",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												placement: "drop",
+												target: {
+													type: "position",
+													spaceUid: "home",
+													x: 0,
+													y: 0,
+												},
+											},
+										],
+									},
+								],
 							},
 						],
 					},
@@ -371,97 +352,8 @@ export const createReactionChanceConfigFn = () => {
 	});
 };
 
-export const createReactionInputsConfigFn = () => {
-	const sensor = conditionFn(counterRuleFn("gate", 1));
-	const config = createReactionConfigFn({
-		source: {
-			conditions: [
-				...timeConditions.conditions,
-				sensor.condition,
-			],
-		},
-	});
-	const owner = config.items.source;
-	return GameConfigSchema.parse({
-		...config,
-		items: {
-			...config.items,
-			source: {
-				...owner,
-				reactions: [
-					{
-						uid: "watch",
-						title: "Watch",
-						conditionUid: "sensor",
-						lines: [
-							{
-								uid: "react",
-								title: "React",
-								input: [
-									{
-										type: "counter",
-										target: {
-											type: "self",
-										},
-										counterUid: "energy",
-										cost: 3,
-									},
-									{
-										type: "materials",
-										quantity: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "target",
-											},
-											distance: "any",
-										},
-									},
-									{
-										type: "materials",
-										quantity: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "target",
-											},
-											distance: "close",
-										},
-									},
-								],
-								outcome: outcomeTableFn([
-									addCounterFn("hits"),
-								]),
-								weight: 1,
-							},
-							{
-								uid: "unaffordable",
-								title: "Unaffordable alternative",
-								input: [
-									{
-										type: "counter",
-										target: {
-											type: "self",
-										},
-										counterUid: "energy",
-										cost: 11,
-									},
-								],
-								outcome: outcomeTableFn([
-									addCounterFn("hits", 99),
-								]),
-								weight: 999,
-							},
-						],
-					},
-				],
-			},
-		},
-	});
-};
-
-export const createReactionBlockedConfigFn = () => {
-	const config = createReactionConfigFn({
+export const createReactionBlockedConfigFn = () =>
+	createReactionConfigFn({
 		width: 3,
 		height: 1,
 		source: {
@@ -470,36 +362,19 @@ export const createReactionBlockedConfigFn = () => {
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					lines: [
-						{
-							uid: "react",
-							title: "React",
-							input: [
+					...DirectOutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: [
+							1,
+							99,
+						].map((delta) => ({
+							type: "sequence",
+							weight: 1,
+							outcome: [
+								addCounterFn("hits", delta),
 								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "energy",
-									cost: 3,
-								},
-								{
-									type: "materials",
-									quantity: 1,
-									query: {
-										selector: {
-											type: "item",
-											itemUid: "target",
-										},
-										distance: "any",
-									},
-								},
-							],
-							outcome: outcomeTableFn([
-								addCounterFn("hits"),
-								{
-									subject: "item" as const,
 									type: "item",
+									subject: "item",
 									itemUid: "output",
 									placement: "drop",
 									quantity: {
@@ -507,82 +382,13 @@ export const createReactionBlockedConfigFn = () => {
 										max: 2,
 									},
 								},
-							]),
-							weight: 1,
-						},
-					],
+							],
+						})),
+					}),
 				},
 			],
 		},
 	});
-	const owner = config.items.source;
-	return GameConfigSchema.parse({
-		...config,
-		items: {
-			...config.items,
-			source: {
-				...owner,
-				reactions: [
-					{
-						uid: "watch",
-						title: "Watch",
-						conditionUid: "condition:daytime",
-						lines: [
-							{
-								...{
-									uid: "react",
-									title: "React",
-									input: [
-										{
-											type: "counter",
-											target: {
-												type: "self",
-											},
-											counterUid: "energy",
-											cost: 3,
-										},
-										{
-											type: "materials",
-											quantity: 1,
-											query: {
-												selector: {
-													type: "item",
-													itemUid: "target",
-												},
-												distance: "any",
-											},
-										},
-									],
-									outcome: outcomeTableFn([
-										addCounterFn("hits"),
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "output",
-											placement: "drop",
-											quantity: {
-												min: 2,
-												max: 2,
-											},
-										},
-									]),
-								},
-								uid: "react:watch",
-								weight: 999,
-							},
-							{
-								uid: "safe",
-								title: "Safe alternative",
-								input: [],
-								weight: 1,
-							},
-						],
-					},
-				],
-			},
-		},
-	});
-};
 
 export const createReactionCycleConfigFn = () => {
 	const low = conditionFn(counterRuleFn("energy", 0, 0), "low");
@@ -609,41 +415,25 @@ export const createReactionCycleConfigFn = () => {
 					uid: "up",
 					title: "Up",
 					conditionUid: "low",
-					lines: [
-						{
-							uid: "up",
-							title: "Up",
-							input: [],
-							outcome: outcomeTableFn([
-								addCounterFn("energy"),
-							]),
-							weight: 1,
-						},
-					],
+					...outcomeTableFn([
+						addCounterFn("energy"),
+					]),
 				},
 				{
 					uid: "down",
 					title: "Down",
 					conditionUid: "high",
-					lines: [
+					...outcomeTableFn([
 						{
-							uid: "down",
-							title: "Down",
-							input: [],
-							outcome: outcomeTableFn([
-								{
-									...addCounterFn("energy"),
-									type: "counter",
-									target: {
-										type: "self",
-									},
-									counterUid: "energy",
-									delta: -1,
-								},
-							]),
-							weight: 1,
+							...addCounterFn("energy"),
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "energy",
+							delta: -1,
 						},
-					],
+					]),
 				},
 			],
 		},
@@ -667,25 +457,19 @@ export const createTickReactionConfigFn = () => {
 			],
 			reactions: (actor.reactions ?? []).map((reaction) => ({
 				...reaction,
-				lines: requireReactionLinesFn(reaction).map((candidate) => ({
-					...candidate,
-					uid: "react",
-					title: "React",
-					input: [],
-					outcome: outcomeTableFn([
-						addCounterFn("hits"),
-						{
-							type: "counter",
-							counterUid: "energy",
-							delta: 1,
-							target: {
-								type: "query",
-								itemUid: "target",
-								distance: "any",
-							},
+				...outcomeTableFn([
+					addCounterFn("hits"),
+					{
+						type: "counter",
+						counterUid: "energy",
+						delta: 1,
+						target: {
+							type: "query",
+							itemUid: "target",
+							distance: "any",
 						},
-					]),
-				})),
+					},
+				]),
 			})),
 			production: {
 				maxQueueSize: 1,
@@ -733,58 +517,5 @@ export const createTickReactionConfigFn = () => {
 			],
 		},
 	});
-	const target = config.items.target;
-	const result = config.items.result;
-	return GameConfigSchema.parse({
-		...config,
-		items: {
-			...config.items,
-			target: {
-				...target,
-				reactions: target.reactions?.map((reaction) => ({
-					...reaction,
-					lines: requireReactionLinesFn(reaction).map((reference) => ({
-						...reference,
-						...reference,
-						uid: "target:" + reference.uid,
-					})),
-				})),
-			},
-			result: {
-				...result,
-				reactions: [
-					...(result.reactions ?? []).map((reaction) => ({
-						...reaction,
-						lines: requireReactionLinesFn(reaction).map((reference) => ({
-							...reference,
-							...reference,
-							uid: "result:" + reference.uid,
-						})),
-					})),
-					{
-						uid: "pending",
-						title: "Pending",
-						conditionUid: "condition:daytime",
-						lines: [
-							{
-								uid: "result:pending",
-								title: "Pending",
-								input: [
-									{
-										type: "counter",
-										counterUid: "energy",
-										target: {
-											type: "self",
-										},
-										cost: 11,
-									},
-								],
-								weight: 1,
-							},
-						],
-					},
-				],
-			},
-		},
-	});
+	return config;
 };

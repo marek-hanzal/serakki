@@ -20,14 +20,24 @@ const config = prepareGameConfigFn({
 					uid: "react",
 					title: "React",
 					conditionUid: "condition:daytime",
-					lines: [
-						createLine({
-							uid: "line:expired",
-						}),
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "time",
+											time: 0,
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 			production: {
@@ -94,10 +104,12 @@ it.each([
 					: [
 							"reactions",
 							0,
-							"lines",
-							0,
 						]),
-				"outcome",
+				...(production
+					? [
+							"outcome",
+						]
+					: []),
 				"sets",
 				2,
 				"roll",
@@ -111,7 +123,7 @@ it.each([
 			kind: "item",
 			sectionId: production ? "production" : "reactions",
 			search: {
-				lineUid: production ? "line:production-expired" : "line:expired",
+				lineUid: production ? "line:production-expired" : undefined,
 				productionUid: production ? "line:production-expired" : undefined,
 				reactionUid: production ? undefined : "react",
 				interaction: undefined,

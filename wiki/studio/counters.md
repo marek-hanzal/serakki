@@ -44,8 +44,8 @@ For health-based death:
 
 1. Add a **Counter Value — Self** Rule for Health. Clear **Minimum value**, set **Maximum value → 0**, and keep **Upper comparison → At most**.
 2. Put it in a [Condition](rules.md#build-a-requirement).
-3. Make a Line with **Remove**, or **Replace → Corpse**.
-4. Add a **Reaction** using that Condition and Line.
+3. Add a **Reaction** using that Condition.
+4. Choose **Set up outcomes → Direct outcomes → Create outcome**, then **Remove** or **Replace → Corpse**.
 
 ## Target other Items deliberately
 

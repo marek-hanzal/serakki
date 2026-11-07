@@ -73,13 +73,13 @@ describe("Line selection lock lifecycle", () => {
 				});
 				for (const [poolUid, lineUid, unlockConditionUid, reason] of [
 					[
-						'["reaction","missing"]',
+						'["interval","missing"]',
 						"a",
 						"permit",
 						"missing-pool",
 					],
 					[
-						'["reaction","r1"]',
+						'["interval","phase"]',
 						"b",
 						"permit",
 						"missing-line",

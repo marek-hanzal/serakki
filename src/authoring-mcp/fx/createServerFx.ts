@@ -418,19 +418,18 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 	);
 
 	if (item.reactions?.length) {
-		const lineCount = item.reactions.reduce(
-			(count, reaction) =>
-				reaction.type === "sequence" ? count : count + reaction.lines.length,
-			0,
-		);
 		const outcomeCount = readReactionOutcomeEntriesFn(item).reduce(
-			(count, { outcome }) => count + outcome.outcome.length,
+			(count, { outcome }) =>
+				count +
+				readOutcomeSetsFn(outcome).flatMap((set) =>
+					readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+				).length,
 			0,
 		);
 		addCollectionFn(
 			"Reactions",
 			"reactions",
-			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(lineCount, "Line")}, ${formatCountFn(outcomeCount, "direct Outcome")}`,
+			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(outcomeCount, "direct Outcome")}`,
 		);
 	}
 	if (item.interactions !== undefined) {

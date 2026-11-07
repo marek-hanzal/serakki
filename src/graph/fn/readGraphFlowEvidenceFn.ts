@@ -89,22 +89,6 @@ export const readGraphFlowEvidenceFn = (
 				...match(execution)
 					.with(
 						{
-							type: "reaction",
-						},
-						(reaction) => [
-							`Reaction ${textFn(reaction.reactionTitle)}; uid=${reaction.sourceUid}; executionUid=${reaction.uid}`,
-							`Trigger Condition: ${labelFn(
-								nodes,
-								readGraphLogicIdFn({
-									kind: "condition",
-									...logicOwner,
-									uid: reaction.conditionUid,
-								}),
-							)}; pending until success or noop while true`,
-						],
-					)
-					.with(
-						{
 							ownerKind: "space",
 							type: "interval",
 						},

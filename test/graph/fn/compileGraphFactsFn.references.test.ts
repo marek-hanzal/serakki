@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -791,14 +792,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 						uid: "R",
 						title: "Other owner",
 						conditionUid: "condition:daytime",
-						lines: [
-							{
-								...lineFn(`B:${l}`, {
-									outcome: outputFn(a),
-								}),
-								weight: 1,
-							},
-						],
+						...outputFn(a),
 					},
 				],
 			}),
@@ -811,33 +805,13 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			uid: "R",
 			title: "First reaction",
 			conditionUid: "condition:daytime",
-			lines: [
-				{
-					...lineFn(l, {
-						outcome: outputFn("B"),
-					}),
-					weight: 3,
-				},
-				{
-					...lineFn("second", {
-						outcome: outputFn("B"),
-					}),
-					weight: 7,
-				},
-			],
+			...DirectOutcomePlanSchema.parse(outputFn("B")),
 		},
 		{
 			uid: "R2",
 			title: "Second reaction",
 			conditionUid: "condition:nighttime",
-			lines: [
-				{
-					...lineFn(`${l}:R2`, {
-						outcome: outputFn("B"),
-					}),
-					weight: 1,
-				},
-			],
+			...DirectOutcomePlanSchema.parse(outputFn("B")),
 		},
 	];
 	const collisionUid = JSON.stringify([
@@ -896,18 +870,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				...config.items[a],
 				reactions: [
 					...config.items[a]!.reactions!,
-				]
-					.reverse()
-					.map((reaction) =>
-						reaction.type === "sequence"
-							? reaction
-							: {
-									...reaction,
-									lines: [
-										...reaction.lines,
-									].reverse(),
-								},
-					),
+				].reverse(),
 				production: {
 					...config.items[a]!.production!,
 					lines: [
@@ -924,13 +887,9 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"B",
 	].map((ownerUid) =>
 		JSON.stringify([
-			"line-execution",
-			ownerUid,
-			JSON.stringify([
-				"reaction",
-				"R",
-				ownerUid === a ? l : `B:${l}`,
-			]),
+			`item:${ownerUid}`,
+			"reaction",
+			"R",
 		]),
 	);
 	expect(before.operations.filter(({ id }) => reactionOperationIds.includes(id))).toHaveLength(2);
@@ -960,46 +919,32 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"conditionUid",
 	]);
 	expect(before.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
+		kind: "reaction",
 		data: {
-			uid: l,
+			uid: "R",
 		},
-		execution: {
-			sourceUid: "R",
-			type: "reaction",
-			conditionUid: "condition:daytime",
-			weight: 3,
-		},
-		executionSource: [
+		source: [
 			"items",
 			a,
 			"reactions",
-			0,
-			"lines",
 			0,
 		],
 	});
 	expect(after.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
-		executionSource: [
+		kind: "reaction",
+		data: {
+			uid: "R",
+		},
+		source: [
 			"items",
 			a,
 			"reactions",
 			1,
-			"lines",
-			1,
 		],
-		execution: {
-			lineUid: l,
-			sourceUid: "R",
-			weight: 3,
-		},
 	});
 	expect(
 		before.operations.filter(
-			(operation) =>
-				operation.kind === "line" &&
-				operation.execution?.type === "reaction" &&
-				operation.owner === `item:${a}` &&
-				operation.execution.sourceUid === "R",
+			(operation) => operation.kind === "reaction" && operation.owner === `item:${a}`,
 		),
 	).toHaveLength(2);
 	expect(
@@ -1062,16 +1007,14 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		before.edges.map((edge) => edge.id).sort(),
 	);
 	const original = before.edges.find(
-		(edge) => edge.kind === "line-item-outcome" && edge.operationId === reactionOperationIds[0],
+		(edge) =>
+			edge.kind === "reaction-item-outcome" && edge.operationId === reactionOperationIds[0],
 	)!;
 	expect(after.edges.find((edge) => edge.id === original.id)?.source).toEqual([
 		"items",
 		a,
 		"reactions",
 		1,
-		"lines",
-		1,
-		"outcome",
 		"sets",
 		0,
 		"roll",

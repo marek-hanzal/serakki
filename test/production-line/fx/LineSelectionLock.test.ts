@@ -58,16 +58,6 @@ describe("Line selection Lock", () => {
 							uid: "phase",
 							lineUid: "lifetime:b",
 						},
-						{
-							type: "reaction" as const,
-							lineUid: "reaction:b",
-							uid: "r1",
-						},
-						{
-							type: "reaction" as const,
-							lineUid: "reaction:b",
-							uid: "r2",
-						},
 					];
 					for (const { lineUid, ...source } of sources)
 						runtime = yield* applyLockOutcomeFx({
@@ -79,7 +69,7 @@ describe("Line selection Lock", () => {
 								unlockConditionUid: "condition:nighttime",
 							},
 						});
-					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(4);
+					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(2);
 					expect(runtime.items[0].lineSelectionLocks?.[interval]?.lineUid).toBe("a");
 					expect(runtime.items[1].lineSelectionLocks).toBeUndefined();
 				}).pipe(

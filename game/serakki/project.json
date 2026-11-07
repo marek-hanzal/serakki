@@ -16961,20 +16961,10 @@
 						"uid": "3def3b74-14ea-5f7e-8794-5523aaa32780",
 						"title": "Uses exhausted",
 						"conditionUid": "e099c06e-58b4-5823-bd0d-942aa636322c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d8989770-52e4-5bec-963c-f952471f167f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -17093,20 +17083,10 @@
 						"uid": "a32bd827-6d03-5c43-9dfe-eee489771c17",
 						"title": "Uses exhausted",
 						"conditionUid": "cdd9b0b5-e07e-57eb-a6e0-ddd1de330c12",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "57dd0091-4cb6-5a0b-9e9b-3bcf80fb9813",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -17715,20 +17695,10 @@
 						"uid": "63d523ab-8dc2-5fc9-ab6f-addf63328c38",
 						"title": "Uses exhausted",
 						"conditionUid": "c3da1988-bb83-5445-aa72-2826724c5f91",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f647255c-6dd3-5f1a-b49c-707911f98c8e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -17934,20 +17904,10 @@
 						"uid": "2a9948b6-c57c-579b-8495-2175e7323d67",
 						"title": "Uses exhausted",
 						"conditionUid": "b64c1f69-31d1-5d30-a12f-9161a70a6505",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c7621a80-c07d-5bd2-9fcc-6f2f1b85e0aa",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -18100,20 +18060,10 @@
 						"uid": "9f18381f-bb19-5447-a3ee-4478a6e3b1cd",
 						"title": "Uses exhausted",
 						"conditionUid": "d1ec2681-983a-55c7-9862-68fe7ccaf831",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "16d26b51-a1be-551d-bfc1-1928ed8c34ce",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -18437,20 +18387,10 @@
 						"uid": "27b4a706-102a-5ace-b76d-1be322d4ff66",
 						"title": "Uses exhausted",
 						"conditionUid": "79286b47-793a-5bfb-8cec-d133eb3e4aca",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d56aebac-4bfb-50f4-96c2-05994e9dbb44",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -19004,20 +18944,10 @@
 						"uid": "2c685891-4342-506b-b7c2-b357bb0773b7",
 						"title": "Uses exhausted",
 						"conditionUid": "cb25ff6f-d017-5ab2-86e2-32ddffbb1379",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a7f9849f-04cc-5e6c-af3e-bfddd3aa83b5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -19161,20 +19091,10 @@
 						"uid": "4bdaa1fb-9955-50e1-8663-14f9e9f1fbdc",
 						"title": "Uses exhausted",
 						"conditionUid": "557a0a5e-eeae-5572-846a-33d285e8fc33",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "95e6f6e4-b78c-5104-a6a8-af7715e75c34",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -19394,20 +19314,10 @@
 						"uid": "8f2c9f53-cdc3-52f0-8b80-5e412de4f2e9",
 						"title": "Uses exhausted",
 						"conditionUid": "33272464-e83c-5052-aa50-52fb35ce8daa",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ad6e7cfe-a87b-53b7-9761-3072eb04c504",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -20002,20 +19912,10 @@
 						"uid": "768b52d1-471a-5644-9121-6c4593c46f15",
 						"title": "Uses exhausted",
 						"conditionUid": "2840ed58-5882-5722-9d1c-cf68303eca62",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "dd5f4e79-8b3a-566b-a8da-562b87cd1a1c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -20136,20 +20036,10 @@
 						"uid": "0d15f283-23cc-57e9-9c98-1e84a148019f",
 						"title": "Uses exhausted",
 						"conditionUid": "8b22c885-2e64-5cab-b83a-91bfb4df1ea3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "438a2180-f015-501e-9935-6afcfb00d121",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -20447,30 +20337,20 @@
 						"uid": "b433688e-97a7-5b6c-807c-6d2146fca3cd",
 						"title": "Uses exhausted",
 						"conditionUid": "4d9f7424-4cb2-5847-b7cd-764c93f5fb57",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e0af69ee733d4f40afa6e34c",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "fx9qxf18mvzb6k4ac5odktw1",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "fx9qxf18mvzb6k4ac5odktw1",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -21337,20 +21217,10 @@
 						"uid": "4b9cf461-f174-5713-95a7-c48362145b7e",
 						"title": "Uses exhausted",
 						"conditionUid": "cd5f5c12-42ac-5b93-9420-56de3b724ecf",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9dc4db09-4c16-5ef3-9495-eee13e04ebd9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -21869,20 +21739,10 @@
 						"uid": "c8de7d9f-17b3-5107-a210-e82907fb4a12",
 						"title": "Uses exhausted",
 						"conditionUid": "d6a80dba-7698-5d8e-a3ef-ea3962e793e2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e3c37859-b78d-5d8b-b670-76e2c08809f6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -21937,30 +21797,20 @@
 						"uid": "e37ad301-9aad-5071-abdb-68adcbf6faea",
 						"title": "Uses exhausted",
 						"conditionUid": "ee9396ba-79a7-5f1c-b380-57ca3ee6c950",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "eeb85b6353084161b2ea93b9",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -22309,30 +22159,20 @@
 						"uid": "8c944e75-fbb3-5bf8-9557-5f175726261b",
 						"title": "Uses exhausted",
 						"conditionUid": "99a311a5-a1f5-5f5a-b8d2-03c19b78f232",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8060b5fbaad2440da1e92190",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "p6wks4iknyp8b8v5qxhilm1x",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "p6wks4iknyp8b8v5qxhilm1x",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -22912,30 +22752,20 @@
 						"uid": "170360a4-4aba-590e-99bf-620eca7a70e2",
 						"title": "Uses exhausted",
 						"conditionUid": "b41ff6bf-33ae-515c-92ca-9917c062514d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "27c50259b521485c8a731321",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ixlmt68f8h58octhzbt7jpkk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ixlmt68f8h58octhzbt7jpkk",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -23043,20 +22873,10 @@
 						"uid": "5093baa1-6372-52b8-aa5b-6ecbee33b800",
 						"title": "Uses exhausted",
 						"conditionUid": "f372a4e4-2c68-5199-b5ba-649932ecdd05",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f1887fac-0098-53a6-be3e-367711fcd8c8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -23310,20 +23130,10 @@
 						"uid": "22176a96-0498-5375-8c36-adb2169eb6aa",
 						"title": "Uses exhausted",
 						"conditionUid": "6d228991-ab24-5a09-8bba-b8372fd32a3c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ea6bbf19-1838-5506-b4dc-51934847d6db",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -23612,20 +23422,10 @@
 						"uid": "63717525-ca57-5d00-9a5f-a7e36ba75a17",
 						"title": "Uses exhausted",
 						"conditionUid": "1b8b56a9-8775-5e72-ae06-8f5969a928d2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1c9d5a03-35e1-5799-a6cf-d26bfa25b9b5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -23810,20 +23610,10 @@
 						"uid": "2e7926d6-4026-5bd5-bc0b-c08864c1d266",
 						"title": "Uses exhausted",
 						"conditionUid": "e9790f0a-2980-5dba-b499-8ab436cbe213",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e898ad47-8f81-5c2f-bd4a-8308da7f784b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -24085,30 +23875,20 @@
 						"uid": "8062b160-c9c4-5ced-a30b-18595dbaf6f2",
 						"title": "Uses exhausted",
 						"conditionUid": "ad00321c-af49-585d-9ed8-ea9a5bffdce4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "bc9abc9960524ce981dbfe02",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -24285,30 +24065,20 @@
 						"uid": "395e040c-888e-541a-a588-89e84c9ad8c6",
 						"title": "Uses exhausted",
 						"conditionUid": "232c8fbb-c807-5d15-8daf-4060f069c6dd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6bdfddb9976e4f4eabe399c7",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ilfa6qy345vmj82d0lfgi0fo",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ilfa6qy345vmj82d0lfgi0fo",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -25111,20 +24881,10 @@
 						"uid": "4b350d9a-c19c-5820-a91a-fef97dd8c971",
 						"title": "Uses exhausted",
 						"conditionUid": "11631a91-a9be-5d3f-84da-f78f4dd45d03",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c7f741b6-182b-5c6c-96e6-d3e1999f46ad",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -25963,20 +25723,10 @@
 						"uid": "fead42a6-fe07-56f7-949a-c450ad690adf",
 						"title": "Uses exhausted",
 						"conditionUid": "03414499-f6ee-5497-b407-eeb11b39b9bc",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b76e8e87-c19b-5131-b22e-a9880456ddf4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26095,20 +25845,10 @@
 						"uid": "f640b7ea-f5fc-5fee-b153-f4ab6dd7dfd5",
 						"title": "Uses exhausted",
 						"conditionUid": "c37b43f2-4dd3-566f-8f7e-6d5265099e9b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "83dcbafa-0e7a-5ccf-8afb-c5ce34a6c0bc",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26204,30 +25944,20 @@
 						"uid": "c26c94a4-720a-5ea9-849c-aa19f16766d3",
 						"title": "Uses exhausted",
 						"conditionUid": "f8ab8374-db4b-5e4e-b656-152961e8a834",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9e6625094dd846b5b9e0998a",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "p21ekiw1otjy1iitpborymkq",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "p21ekiw1otjy1iitpborymkq",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -26346,20 +26076,10 @@
 						"uid": "9403fb0e-893b-530e-a1ad-2c3b0e491db7",
 						"title": "Uses exhausted",
 						"conditionUid": "f0fcb646-0b6d-5ecd-a8c6-fb06e0e7010a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d8d1f8e6-91ee-58b3-bd5e-8538910aed5e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26549,30 +26269,20 @@
 						"uid": "31086a77-edc7-5cd2-80f8-00f1634425a9",
 						"title": "Uses exhausted",
 						"conditionUid": "f7db52bc-f0c9-5781-8317-f82b65bf1a05",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e48074a38a664c209e80c979",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "ewryv1f1y34haaa2rbje04fz",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "ewryv1f1y34haaa2rbje04fz",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -26703,20 +26413,10 @@
 						"uid": "65338c33-06e3-5988-bdb9-3c7ac8a3e21f",
 						"title": "Uses exhausted",
 						"conditionUid": "1ea4b03b-69ae-596d-a4d3-8334622a0d1f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "dd7931a7-19da-50d8-b612-dd0122fdb708",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -26847,20 +26547,10 @@
 						"uid": "eb9929ef-f505-52c9-aa6b-cd46c668052f",
 						"title": "Uses exhausted",
 						"conditionUid": "cc5c77d6-c056-5bac-9dfb-4cc609459545",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9d418b2d-e960-5410-b91b-ed83f1c4f89c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27142,20 +26832,10 @@
 						"uid": "be8ff57b-e03b-5c43-a240-f83ddb49efc2",
 						"title": "Uses exhausted",
 						"conditionUid": "9776023d-5024-5a6e-9615-ffa7a2a3e119",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8c75c497-e9b2-5701-a82f-e03aa403e4a2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -27760,20 +27440,10 @@
 						"uid": "f05c20a0-3321-57a8-9729-b6908a18c27d",
 						"title": "Uses exhausted",
 						"conditionUid": "051f129d-02a2-5a98-8178-3936a6a64190",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "41c61bb4-350d-570c-94d7-1a1d73fe0605",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -28621,20 +28291,10 @@
 						"uid": "fe5912a5-1365-546f-8ddc-3af8347ecdbc",
 						"title": "Uses exhausted",
 						"conditionUid": "83c4ff29-7ca9-5327-808e-9be272550940",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b6781634-7b40-59e5-aa7b-ba249ec98c2d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -28927,30 +28587,20 @@
 						"uid": "3678d7f1-43ff-52c2-84e1-5b6730c8cc7b",
 						"title": "Uses exhausted",
 						"conditionUid": "fcc94da5-087b-5ea2-9a13-3f75bca426ba",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7e03274ca26d46c2afd82e8c",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "wln6dnpxroy1t45s2y516tnj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "wln6dnpxroy1t45s2y516tnj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -29184,20 +28834,10 @@
 						"uid": "b628960f-6846-5c84-9766-1be640aacc30",
 						"title": "Uses exhausted",
 						"conditionUid": "a943f7ac-a603-568a-9813-2ea9fbf466ac",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cd293801-1f08-5025-914f-4c86d1a0a3b5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -29449,20 +29089,10 @@
 						"uid": "679e5de8-56e0-5032-b598-b15794bc577a",
 						"title": "Uses exhausted",
 						"conditionUid": "2510b733-a1b1-50ee-87b5-aebcbfb9cd06",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "24513624-03ee-5b47-adbb-387a147f2a9a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -29613,20 +29243,10 @@
 						"uid": "7d2bcf21-48f1-5264-96f0-ceb10f2a15fd",
 						"title": "Uses exhausted",
 						"conditionUid": "be6296e1-8130-5431-9931-80295c4d29c4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "22a50d20-964c-5e09-bc54-8233b2533487",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -29668,30 +29288,20 @@
 						"uid": "1b195bf8-0acd-50e6-b9f4-8a74115aeac3",
 						"title": "Uses exhausted",
 						"conditionUid": "bf5d91c8-079a-5cac-8496-3e68185c14e6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "303b62aa3f304ee28269eea6",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gjobtbnrqmjascqi7jcdp3pb",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gjobtbnrqmjascqi7jcdp3pb",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -29897,20 +29507,10 @@
 						"uid": "6134796d-56f1-5563-87cf-43406d161c9d",
 						"title": "Uses exhausted",
 						"conditionUid": "de031b3b-81a0-5fa0-8da8-2a8f7a2075b2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0b553994-8f28-5f01-b584-0596f1d3d47d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -30591,30 +30191,20 @@
 						"uid": "db880cbf-8548-50ae-9809-f4fdc384a609",
 						"title": "Uses exhausted",
 						"conditionUid": "5b8240e1-0859-5642-953e-47a5c127e9ed",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f8f120f04df347d5a5db1c82",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "amf7agzxa9ic4em9hrzuue60",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "amf7agzxa9ic4em9hrzuue60",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -30755,20 +30345,10 @@
 						"uid": "1c7bc70f-3699-5b92-867c-40c6caf18aeb",
 						"title": "Uses exhausted",
 						"conditionUid": "80db6dba-1981-5ce1-9cd7-0df382434f05",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "99332c14-6c27-5ebf-84e1-cbd0c1764a5a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -30922,30 +30502,20 @@
 						"uid": "df63a821-cfde-55f2-b64a-daced21147b4",
 						"title": "Uses exhausted",
 						"conditionUid": "8fad65e4-070a-59f3-8414-da94bbb9fef1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "58475bf7d3a748c5983ae1c6",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "mm0fj5w6tsdj7vslkphlk682",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "mm0fj5w6tsdj7vslkphlk682",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -31591,20 +31161,10 @@
 						"uid": "f8ba5f8d-bc0c-5530-a5f3-22c8f29b203d",
 						"title": "Uses exhausted",
 						"conditionUid": "559a175d-765f-5c4d-99b2-0a98f6d288e2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "da0bf264-715f-5e2c-af83-96053e1f1a71",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -31708,30 +31268,20 @@
 						"uid": "e668ebc3-992a-5276-b316-675325d3e391",
 						"title": "Uses exhausted",
 						"conditionUid": "c4436935-06b0-5685-9514-775268dd86d1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a3e7ff6dba464995ad2375c7",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "tp8elp5lpun7bpz4evjysk2m",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "tp8elp5lpun7bpz4evjysk2m",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -32029,30 +31579,20 @@
 						"uid": "b31e9c85-a41f-530d-babc-3b468160968a",
 						"title": "Uses exhausted",
 						"conditionUid": "bf34b9c4-bd7c-5738-becf-27e428998f23",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3aa25a29e01b4f06bc308c8f",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "uugdqcs2ghv34ol6rxal8fk5",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "uugdqcs2ghv34ol6rxal8fk5",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -32481,20 +32021,10 @@
 						"uid": "d29b934b-19c2-568c-b4e8-b4b71d16a83f",
 						"title": "Uses exhausted",
 						"conditionUid": "88face70-e161-55f1-9fd0-2be70afb1ac6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c2e5a692-fb96-51f0-b435-3175d858c9b7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -32595,30 +32125,20 @@
 						"uid": "4bfa2ad9-6c54-565b-9c5b-822421dd83ce",
 						"title": "Uses exhausted",
 						"conditionUid": "675ba592-2b33-5efd-a1a7-71be4762635e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "77ac031523ce41b3ad4d3933",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -32753,20 +32273,10 @@
 						"uid": "d0d2f203-167c-5a43-b5a0-cad7c2799fb3",
 						"title": "Uses exhausted",
 						"conditionUid": "b10a2fe8-7fa5-50f7-8cad-5e3959bf24a8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "387c1776-2ff4-5481-b043-84abefe76904",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -32899,30 +32409,20 @@
 						"uid": "499f8edb-9809-5c77-b7ea-231ab5cb71a2",
 						"title": "Uses exhausted",
 						"conditionUid": "376941f9-5f51-5139-ad2c-1a6210e48477",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "13806bdb3aa54c15bd7a2521",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "wfndxov0jyo5gn2gggzeir1p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "wfndxov0jyo5gn2gggzeir1p",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -33347,20 +32847,10 @@
 						"uid": "f03d4f15-d5cd-567e-b76b-1cce063ca154",
 						"title": "Uses exhausted",
 						"conditionUid": "9006fa95-23bf-5881-a5fb-d1ba06242e15",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "22813fb6-3bea-58b1-bebd-e22cb11d3053",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -33449,30 +32939,20 @@
 						"uid": "d2d04aa2-5f4e-54e3-a3b8-ebcb16651b9a",
 						"title": "Uses exhausted",
 						"conditionUid": "e46ee2d0-d20d-5da3-a743-f7bd943d5195",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8dae9af01157432b8d0a0bdc",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "w9gzjc42tmdkah3i2v1a4vwl",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "w9gzjc42tmdkah3i2v1a4vwl",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -33735,20 +33215,10 @@
 						"uid": "713399b1-f1fd-53e2-967a-74a57709a88e",
 						"title": "Uses exhausted",
 						"conditionUid": "cff569dc-67ac-55d4-8f60-aa85eca8e12d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "095eac89-a5f6-5283-9595-56018c303679",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -34441,20 +33911,10 @@
 						"uid": "8bdf714e-dcfc-5099-8d83-8feb3a0cbe0f",
 						"title": "Uses exhausted",
 						"conditionUid": "f1c4c6be-3c50-599f-8fc6-546aac3c0fab",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9b600f5b-6bbb-537a-b535-a10ec1539bfe",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35391,20 +34851,10 @@
 						"uid": "26d24e90-824b-5f7f-a9bb-7e09677db359",
 						"title": "Uses exhausted",
 						"conditionUid": "bbf919b0-c280-5bd0-aa7e-f8b76c7bb5eb",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "69478625-629e-50fd-bcbb-dbef1a04ac43",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35522,20 +34972,10 @@
 						"uid": "f17aaad3-2a7d-5e11-8392-b10c0c829496",
 						"title": "Uses exhausted",
 						"conditionUid": "26afbe6b-485f-5c49-b92a-8b09e9f1c4af",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "41b711e6-a906-57cb-a9b9-cb4795ff9119",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35767,20 +35207,10 @@
 						"uid": "d7ff2e79-e0be-5a51-a22d-c954a5ef4813",
 						"title": "Uses exhausted",
 						"conditionUid": "63a8ed24-0d8b-5e1f-a0f7-d95a0c7d2578",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5ca5d776-5426-5d63-8163-fd7e845424e3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -35971,20 +35401,10 @@
 						"uid": "155c0a01-6be3-50e8-830d-e169731bd6f5",
 						"title": "Uses exhausted",
 						"conditionUid": "ac69ba1a-5599-558c-a728-40bad8720102",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "113b8441-80a5-5e34-a1dc-fbc22b88a991",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36522,20 +35942,10 @@
 						"uid": "427402d6-ce8c-5478-8eca-e6f26f2324a7",
 						"title": "Uses exhausted",
 						"conditionUid": "8a403b5a-e5c4-5116-8874-b3b7ffbe0fc3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5fea2360-15cb-5e60-9184-202e5dbca9ce",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -36775,20 +36185,10 @@
 						"uid": "79bcecdf-b0c5-572a-b1c6-ce70a2e569a2",
 						"title": "Uses exhausted",
 						"conditionUid": "0ac8dca9-906c-5eeb-bf5f-2ba1ab0323c6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a6dd40e3-bf1d-52a5-abda-32955d8018d5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -37105,20 +36505,10 @@
 						"uid": "c1d851e3-0c89-5513-b288-5cc889a1ce5a",
 						"title": "Uses exhausted",
 						"conditionUid": "a1e67665-d9df-52e1-a547-e52511c2332b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "77aa86a2-4540-531f-b5fc-02066df7391d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -37528,20 +36918,10 @@
 						"uid": "a457b826-58fa-5911-af87-0a92ae69a41b",
 						"title": "Uses exhausted",
 						"conditionUid": "3124b7b0-00f5-5fce-8acb-83387474d2b4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cb36a219-cbe8-5066-bf91-2d625c13befe",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -37608,30 +36988,20 @@
 						"uid": "0c6c4a13-4256-5b3f-a56f-d4d1062eb122",
 						"title": "Uses exhausted",
 						"conditionUid": "fa8b9ae8-4444-5500-9057-c2f4c7fee690",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7faeb6f1851f40ea8d9e9c7d",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "uugdqcs2ghv34ol6rxal8fk5",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "uugdqcs2ghv34ol6rxal8fk5",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -37909,30 +37279,20 @@
 						"uid": "49ed4d26-e33d-5cc0-ae96-27d05a3b2b0e",
 						"title": "Uses exhausted",
 						"conditionUid": "372570fc-7cdc-5a02-96dc-3b2e5bf1be8c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "21e662fca5804a3289f59275",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "hap8h04cn4l4c60avf2b7il2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "hap8h04cn4l4c60avf2b7il2",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -38217,20 +37577,10 @@
 						"uid": "9ca16a28-9dc2-534a-85ff-254eaca761fe",
 						"title": "Uses exhausted",
 						"conditionUid": "9ce370b6-6327-532c-a97e-f3351c80ce6b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2e28f1b3-ad01-574b-866b-d6cd5603666c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -38740,30 +38090,20 @@
 						"uid": "2e4f1065-b63b-53a2-b3c0-24a906217d8b",
 						"title": "Uses exhausted",
 						"conditionUid": "cd5a5113-2b0e-5697-bdcf-7aeccf0e5ed9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ceaa29bd2c4f4b44b4d40053",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "v57kyyd3onui8me4gpj1mpn0",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "v57kyyd3onui8me4gpj1mpn0",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -39093,20 +38433,10 @@
 						"uid": "b8cfb738-02fe-5460-8e7f-ac2386a473e8",
 						"title": "Uses exhausted",
 						"conditionUid": "073167dc-0613-5de4-8c6e-9bf23faec7a0",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "bc472451-b719-561f-b0f5-5eeee7c1d62e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39576,20 +38906,10 @@
 						"uid": "b1039484-6eda-5a56-af15-2475f2bbe442",
 						"title": "Uses exhausted",
 						"conditionUid": "6d0ca69f-c6ae-59a1-a6e3-4b894a904018",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c9945da8-d6c0-5675-b0f9-279683a87247",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -39666,30 +38986,20 @@
 						"uid": "91393094-24e1-509b-8056-cf89015255c8",
 						"title": "Uses exhausted",
 						"conditionUid": "a2416852-f9cb-5d9c-8f13-d78219e86c3e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2fa6e833e175475fa76b92d1",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "zfe1uedywgk7jmtxlzk7wai4",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "zfe1uedywgk7jmtxlzk7wai4",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -39804,40 +39114,30 @@
 						"uid": "e28bb237-6a2e-59f5-8a07-9e695fafb88b",
 						"title": "Uses exhausted",
 						"conditionUid": "a9671837-4cd1-5e8c-9cae-473c167889fd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e2e53475e9044bcb99932ae4",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										},
-										{
-											"type": "item",
-											"itemUid": "tuw5spl68vaof73aziz0ai1b",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "j9ni85pox4gjt7uu3ud04kkj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
+							},
+							{
+								"type": "item",
+								"itemUid": "tuw5spl68vaof73aziz0ai1b",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -40161,20 +39461,10 @@
 						"uid": "205b5aad-07b3-51fd-b480-1b2e90afbff3",
 						"title": "Uses exhausted",
 						"conditionUid": "ec3c649a-ad4a-5f75-8e5e-1252bece3b6a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d5b5aeba-4048-52be-9299-c9c152020ba9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -40394,20 +39684,10 @@
 						"uid": "8985d682-67d5-5c20-96bd-077a66da1eb5",
 						"title": "Uses exhausted",
 						"conditionUid": "01c57279-8724-54fa-b05f-cabba74539e3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8e3ea47b-bf71-575e-a5fc-23259b6eb4c2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -40662,20 +39942,10 @@
 						"uid": "d3a878aa-855f-5069-a115-cd9badc8b188",
 						"title": "Uses exhausted",
 						"conditionUid": "61f8d282-6aff-5722-9064-8f86f78d7847",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f1895ab3-7cd9-5303-952f-c58d84eed6a8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -40954,20 +40224,10 @@
 						"uid": "9d15b526-7d44-519a-b3fd-a51e067a5148",
 						"title": "Uses exhausted",
 						"conditionUid": "90a0b210-e54a-5a37-9f1a-5950fd8fd7af",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "704e2d5c-639f-56a5-ad47-c12b3c4e1314",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -41229,30 +40489,20 @@
 						"uid": "e43255cb-aeaf-5daf-8b3b-bc43a4a27df5",
 						"title": "Uses exhausted",
 						"conditionUid": "3b9da799-4024-5413-a2b4-0ea5e19cfc8c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aba30f9527ba446fad02d048",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "p9x1eqx05d197gb37okicf4s",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "p9x1eqx05d197gb37okicf4s",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -41437,20 +40687,10 @@
 						"uid": "7a4399d2-9325-56e6-bb40-8552a06cbab0",
 						"title": "Uses exhausted",
 						"conditionUid": "c1188548-d722-5764-aee3-a1e5c3c25c13",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "28024df6-d96a-5b4a-877a-914ee7a85a91",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -41937,20 +41177,10 @@
 						"uid": "5d8d77d6-3a94-5c18-9775-6308787303f8",
 						"title": "Uses exhausted",
 						"conditionUid": "f5e72565-29de-50ec-a72b-7c06387dfb56",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9cdee8a1-3c80-56b0-ac48-e0356c95aa8c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -42115,30 +41345,20 @@
 						"uid": "2c2996a1-2af7-5c85-861f-72d109777d54",
 						"title": "Uses exhausted",
 						"conditionUid": "ef86df5c-6396-518c-a986-13da4d77017b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "11c47cad3ee94395a35395d0",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "guzv8wmx0qxw28iqhch6g7lc",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "guzv8wmx0qxw28iqhch6g7lc",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -42246,20 +41466,10 @@
 						"uid": "41430825-5ace-5417-8ce6-4a5c87153868",
 						"title": "Uses exhausted",
 						"conditionUid": "bd8cc2ee-b4a5-512e-892f-0a100dea5ea6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aea08e1e-9c10-5fbe-886d-cdcfe50ef59d",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -42383,20 +41593,10 @@
 						"uid": "3e86d9fe-05e6-534b-ace3-8ef560e6c472",
 						"title": "Uses exhausted",
 						"conditionUid": "f429fbf9-be30-5d78-b0be-0a1045fd6369",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "144bcfb9-f550-5091-9fec-b17d87789261",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -43066,20 +42266,10 @@
 						"uid": "db9ab224-8d81-59bf-8ce7-0f0ec9ccd5ee",
 						"title": "Uses exhausted",
 						"conditionUid": "f7086a72-8763-5375-8ac3-15d920d14b66",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "520e7b6b-dc13-5f6d-bed0-39ca227a1fa1",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -43240,30 +42430,20 @@
 						"uid": "6ae750cc-b48d-506a-9529-62ce3ee7d236",
 						"title": "Uses exhausted",
 						"conditionUid": "f1fb5689-d374-57eb-bbbb-9975b307700c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "75e5e6ddfcf8412bb6a206d2",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -43947,20 +43127,10 @@
 						"uid": "52840e84-67af-5f22-a427-5f7c55532c2b",
 						"title": "Uses exhausted",
 						"conditionUid": "0ca61ee5-791b-59c7-b266-f5137d7eae58",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0a726288-8917-5e77-af47-70ad9365ab44",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44268,20 +43438,10 @@
 						"uid": "73495713-0154-57bc-a5c2-b20780b2e48f",
 						"title": "Uses exhausted",
 						"conditionUid": "2ebb5417-d196-50d2-9fa6-01472fe09fd4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "df413fb7-8359-5a90-85d1-2bcf93f65b88",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -44707,20 +43867,10 @@
 						"uid": "d5321f21-7619-52b4-b932-f46b2348441f",
 						"title": "Uses exhausted",
 						"conditionUid": "f3b98e74-1019-52b8-afd4-063e791fdfa9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f1278969-9190-5461-8242-66832546aaef",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -45205,20 +44355,10 @@
 						"uid": "d4875ff1-708a-5dbe-aece-0af6f0d8f14c",
 						"title": "Uses exhausted",
 						"conditionUid": "807ce8b8-0bd5-57af-80ac-46c17c724bf5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2d748585-80c8-560c-9369-8ed408d92dda",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -47059,20 +46199,10 @@
 						"uid": "42fb0d63-8bc8-5e3d-9fd4-e90c4ab9cefe",
 						"title": "Uses exhausted",
 						"conditionUid": "0614e8c3-1a9a-5559-90ec-d07b77bd10c4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "748014d1-ec55-56a3-90a1-c1a531071f13",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -47425,20 +46555,10 @@
 						"uid": "7723e339-a14f-59ad-a38c-1936299afc6b",
 						"title": "Uses exhausted",
 						"conditionUid": "f2a10f25-6e32-501d-985f-0d36635a7783",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "206d6d3d-29ee-5da9-a12d-6074daddf201",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -48225,20 +47345,10 @@
 						"uid": "d0673b48-fe95-5f91-bec5-e6ceb370820e",
 						"title": "Uses exhausted",
 						"conditionUid": "a0420944-ce03-5a64-9388-64ec4d2a96f6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0442c768-fc8a-5366-bdbb-9a5c2fa0af81",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -48571,20 +47681,10 @@
 						"uid": "39f72ee6-b008-52c1-8482-0b670db4a8e0",
 						"title": "Uses exhausted",
 						"conditionUid": "f28eab79-271c-508e-822b-96e8566ea61f",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9d7807e8-b622-5a2a-a222-757e9dea3996",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -52426,30 +51526,20 @@
 						"uid": "f92ef65c-1e70-5c84-a42a-81382635c01b",
 						"title": "Uses exhausted",
 						"conditionUid": "b2cabc9f-cced-5f1a-b3d2-4b4dad36f318",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7012ad96adf84e1d964c7126",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -53063,20 +52153,10 @@
 						"uid": "2f4dcd10-c8a5-57df-b529-0b3cf3ca439a",
 						"title": "Uses exhausted",
 						"conditionUid": "ad6f319d-3bc9-59b0-ba8c-243684e17a04",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "62a223ae-bca0-5538-90f4-ddfc0a626ce0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -53386,30 +52466,20 @@
 						"uid": "8aa6a1a7-f370-5074-9338-77fecf521157",
 						"title": "Uses exhausted",
 						"conditionUid": "adf1550b-c666-56a5-8f5b-04370384c743",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f11d28a638b24c9a8bb27462",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "c4szzk4tv05cdwfgu3hip9mq",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "c4szzk4tv05cdwfgu3hip9mq",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -53538,30 +52608,20 @@
 						"uid": "998a315e-1e5f-5005-a3f9-85321463466c",
 						"title": "Uses exhausted",
 						"conditionUid": "17c1abcd-17c0-597f-b1d2-aee34aa297f6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "85414fd0d21b4d118532df80",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "obkhild3w83e72dvwhphcl2s",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "obkhild3w83e72dvwhphcl2s",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -54121,30 +53181,20 @@
 						"uid": "9ca59735-529c-5141-8952-bc044b2a3dce",
 						"title": "Uses exhausted",
 						"conditionUid": "066c53ed-da19-583c-96dc-a6e23930d2e8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d2f378b92bfc4acb91e679cf",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "wfndxov0jyo5gn2gggzeir1p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "wfndxov0jyo5gn2gggzeir1p",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -54616,20 +53666,10 @@
 						"uid": "8293a733-43ae-55a6-8ac4-5c23ae8316d4",
 						"title": "Uses exhausted",
 						"conditionUid": "848215fb-ddb7-5646-9cda-67ccbe7accc2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e8ca5901-a2bb-5b6f-9391-651acb4895e0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -54817,20 +53857,10 @@
 						"uid": "427923a8-802a-50b8-922c-67a1fea33075",
 						"title": "Uses exhausted",
 						"conditionUid": "b0238d14-697b-5799-9297-0456bacd972b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b5f420a6-f18b-52b9-844d-c3ebcdf9b973",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -55005,30 +54035,20 @@
 						"uid": "3adbde5d-095e-5bbb-a1be-1ed163f13f05",
 						"title": "Uses exhausted",
 						"conditionUid": "06d6ab00-ed3a-5652-9e60-396c061707bc",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9f0b56ad7df446e4a22fc09f",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "y8a926c064v74l7gncur9clj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "y8a926c064v74l7gncur9clj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -55512,20 +54532,10 @@
 						"uid": "f2623a5c-ff7d-528f-8c74-615708eb29ab",
 						"title": "Uses exhausted",
 						"conditionUid": "9f00a483-7872-5163-bef9-b029d37f464d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "65550e4e-f07e-5bee-bc50-d5c27358dd8e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -55715,20 +54725,10 @@
 						"uid": "eda3c4e8-7619-57a7-9517-b3a19cae7026",
 						"title": "Uses exhausted",
 						"conditionUid": "1343e07b-29e8-5c37-b7cd-7d80c8570a0a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "6fb52a2d-13fd-586f-aab5-90a070e797a3",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -57000,20 +56000,10 @@
 						"uid": "128dd662-c8df-56be-954f-fac6fd9600e3",
 						"title": "Uses exhausted",
 						"conditionUid": "869fa792-693a-556f-b51c-2d74cae03ba6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "777fbdca-fec6-5507-9256-cb8877a0c97f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -57333,20 +56323,10 @@
 						"uid": "da3e6c61-d8ff-5efd-a779-a8b81d49d0b4",
 						"title": "Uses exhausted",
 						"conditionUid": "5dd9b13b-f7c4-564e-87b4-951500e37462",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "44c56377-0e25-5400-be58-027a05c5f61e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -58248,20 +57228,10 @@
 						"uid": "43a63d0b-f182-5782-9eff-e9f848006cb4",
 						"title": "Uses exhausted",
 						"conditionUid": "ffd6de2a-dcc3-5a31-83ec-9d22b2ce14de",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a27b27e3-393e-5e9e-ae35-0359b0263fbd",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -58420,31 +57390,20 @@
 						"uid": "538b1077-2586-52ea-92e0-3e2122003e01",
 						"title": "Uses exhausted",
 						"conditionUid": "45362b3a-d684-51b1-884c-955b80a96c0a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "depletion-nzu8858by7aipfykf0ygsoyf",
-								"title": "Depletion",
-								"description": "Resolves this item’s outcome when its units run out.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "si6jbsgu4o7634isiae2iqio",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "si6jbsgu4o7634isiae2iqio",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -58633,30 +57592,20 @@
 						"uid": "9a36b5f4-fa19-51f8-9af2-aab7f5fec8d4",
 						"title": "Uses exhausted",
 						"conditionUid": "cab000f2-0261-5953-93c3-a1d7f8025c21",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b316c50294a04d6e98490bdb",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "mctcyxqkk2gv0x6mflu1ssya",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "mctcyxqkk2gv0x6mflu1ssya",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -58697,40 +57646,30 @@
 						"uid": "427ae6ca-5ac8-5d78-a6c3-6981c89a1bb4",
 						"title": "Uses exhausted",
 						"conditionUid": "a30a14f8-0046-562e-b650-b20035b7d965",
-						"lines": [
+						"type": "roll",
+						"roll": [
 							{
-								"uid": "57a83246d88541f9afc5d607",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "roll",
-									"roll": [
-										{
-											"chance": 1,
-											"outcome": [
-												{
-													"type": "remove"
-												}
-											]
+								"chance": 1,
+								"outcome": [
+									{
+										"type": "remove"
+									}
+								]
+							},
+							{
+								"chance": 0.5,
+								"outcome": [
+									{
+										"type": "item",
+										"itemUid": "kgwuy9zokikfg1oo8417by1s",
+										"quantity": {
+											"min": 1,
+											"max": 1
 										},
-										{
-											"chance": 0.5,
-											"outcome": [
-												{
-													"type": "item",
-													"itemUid": "kgwuy9zokikfg1oo8417by1s",
-													"quantity": {
-														"min": 1,
-														"max": 1
-													},
-													"placement": "drop",
-													"subject": "item"
-												}
-											]
-										}
-									]
-								},
-								"weight": 1
+										"placement": "drop",
+										"subject": "item"
+									}
+								]
 							}
 						]
 					}
@@ -59386,20 +58325,10 @@
 						"uid": "a7488d36-3493-589d-abe5-b9fd8e47286c",
 						"title": "Uses exhausted",
 						"conditionUid": "150426e4-eac5-5b75-8481-26986ebf7f85",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7e51b23e-4a9e-5e20-abc2-904848071868",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59627,20 +58556,10 @@
 						"uid": "b2d1efcb-ad67-5247-96da-0edf5c1eb9c3",
 						"title": "Uses exhausted",
 						"conditionUid": "1a891e89-0409-50b5-84b4-a38172abf856",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e765e520-8642-538b-9435-794ab1b69dd7",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -59801,30 +58720,20 @@
 						"uid": "124eb10c-dee5-5400-8a29-ed37159e3235",
 						"title": "Uses exhausted",
 						"conditionUid": "99c4cc31-da40-5735-9078-3c7ba810f3b4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2d1e566a1f3f43c7a8f979c8",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "hlhjwuirteft3l82uxiqrrnh",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "hlhjwuirteft3l82uxiqrrnh",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -60320,30 +59229,20 @@
 						"uid": "f9e1d7bd-0fd9-5a95-b352-4855af7956fa",
 						"title": "Uses exhausted",
 						"conditionUid": "38ea7317-5913-5689-9aaf-58e5e64eb907",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a503ec35c3ea443d8c1ce1bd",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "xwqtetwq92nvdls7pov8s75l",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "xwqtetwq92nvdls7pov8s75l",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -60909,20 +59808,10 @@
 						"uid": "212ebb0e-1a86-5767-a3f3-ada2b41225c5",
 						"title": "Uses exhausted",
 						"conditionUid": "0824862f-8a93-59ee-be1d-f502a1b54ef8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2a2ad383-0993-5912-a953-d7c8e724dae1",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -61219,20 +60108,10 @@
 						"uid": "54d4f58f-2b4c-52a0-97e4-ed519c237c7f",
 						"title": "Uses exhausted",
 						"conditionUid": "410cf2c6-2de1-5611-82a0-071a79abd175",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "03472a64-51cb-5afc-b4fd-c84d2be5f015",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -61632,30 +60511,20 @@
 						"uid": "5c4a0c9c-1280-5ce7-8008-5c6cb88c3e99",
 						"title": "Uses exhausted",
 						"conditionUid": "516bde3c-8acf-599d-b8aa-f1a37c55eb3c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5baf95a156e54c3182b09578",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "v57kyyd3onui8me4gpj1mpn0",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "v57kyyd3onui8me4gpj1mpn0",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -61937,30 +60806,20 @@
 						"uid": "06eb4479-861f-5af1-b6dd-23e7fa66933a",
 						"title": "Uses exhausted",
 						"conditionUid": "bc03e474-99c4-5915-89ee-ff4e430c1dcf",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "416308f985984ee4895cdccc",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "wmo7luagikin3s157v4xk8wx",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "wmo7luagikin3s157v4xk8wx",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -62564,20 +61423,10 @@
 						"uid": "92be0771-6feb-5eb1-ba56-ea0e7c912eaf",
 						"title": "Uses exhausted",
 						"conditionUid": "a2393e0a-b63a-5c01-bc8c-348e77cf9f41",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5d5b26ed-3146-591c-aedd-fa2593de47c2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -64473,20 +63322,10 @@
 						"uid": "6c2d0652-9223-5aee-8c9d-e0d1b24ce522",
 						"title": "Uses exhausted",
 						"conditionUid": "6179a627-afda-5366-bb10-86d9ead25e85",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "839ca9d0-007c-527d-b370-7eab00a65f65",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -64527,30 +63366,20 @@
 						"uid": "e43b4a6e-5551-504c-acb0-6812971e6154",
 						"title": "Uses exhausted",
 						"conditionUid": "0ace008a-ebae-50b5-94de-c5a0db0cb874",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "359415ec87b84c93a4f172f7",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "atcdihdj87zfj52oagbqxcri",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "atcdihdj87zfj52oagbqxcri",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -64715,20 +63544,10 @@
 						"uid": "af905808-89f5-5142-89c1-329382fdae01",
 						"title": "Uses exhausted",
 						"conditionUid": "a27a7881-0f47-59b4-8772-715d6858935a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a8b491c3-e138-560f-aa5b-fb75421d1f21",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -64996,20 +63815,10 @@
 						"uid": "9079724d-dad7-59ba-80c2-02362dcd1606",
 						"title": "Uses exhausted",
 						"conditionUid": "ee4ae987-443f-5234-969b-e06b00eaf118",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "eb300ba6-a47c-5c17-b853-620d9dbd7d94",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65076,30 +63885,20 @@
 						"uid": "ef317e65-7882-5061-b1c1-305d73c41a76",
 						"title": "Uses exhausted",
 						"conditionUid": "1f13e4c3-b4e8-5b13-a4fd-f40212556cb2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5b3d1eefb0bb4444b3b4c019",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "mnlaqzcefea2pashxwbqvq6e",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "mnlaqzcefea2pashxwbqvq6e",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -65535,20 +64334,10 @@
 						"uid": "594566f8-653c-5988-8d08-81c78c802d3d",
 						"title": "Uses exhausted",
 						"conditionUid": "c1c88f09-ef43-51bd-82e0-edb58340660d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "51aa9bf3-997a-5788-80da-e9a24ffb3426",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65706,20 +64495,10 @@
 						"uid": "fa2fe406-f5d5-50a0-86aa-6108f130e99d",
 						"title": "Uses exhausted",
 						"conditionUid": "507e615a-d055-550b-9ee3-a2435c4f67a3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "38f5488a-21c8-5ee1-8b3f-4f32746c8b6a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -65969,20 +64748,10 @@
 						"uid": "5dc06d26-0b47-5818-a71c-fc5351ff973c",
 						"title": "Uses exhausted",
 						"conditionUid": "f0dc257b-42e2-51a3-8fb8-2943828ff8c5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ec84ce3b-d443-5fe8-ab9b-864b8a63d19b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -66224,20 +64993,10 @@
 						"uid": "3c4b5ed6-d1dd-569f-9731-e6acccf063da",
 						"title": "Uses exhausted",
 						"conditionUid": "6f029b55-53de-5a39-84ad-8fea5c4fabd6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a5e27be5-d8ca-5456-8c75-cbb6c1e01a6f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -66477,20 +65236,10 @@
 						"uid": "7a215807-1f4a-5158-97ce-adc9d46b914d",
 						"title": "Uses exhausted",
 						"conditionUid": "86d80e93-6f76-5733-bab5-2815a472c698",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ba9accd1-3ca9-5e82-bd18-684943b2d41a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -67405,20 +66154,10 @@
 						"uid": "956d7959-dc21-513d-a4f7-1283e3fdf435",
 						"title": "Uses exhausted",
 						"conditionUid": "c88f50c3-e4c8-5833-acda-9385bfc6c26d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "52246a7c-7497-5893-a13d-465359e642e4",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -68441,20 +67180,10 @@
 						"uid": "5b869d6a-0151-59a5-80e7-c6091e31ea1a",
 						"title": "Uses exhausted",
 						"conditionUid": "13ca9562-5c3d-59ef-874d-bba640fcea88",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "34bc9256-fbff-5acd-b499-4b5fe6af872f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -68707,20 +67436,10 @@
 						"uid": "218f120d-84b0-5e8e-b22e-cef97c770157",
 						"title": "Uses exhausted",
 						"conditionUid": "8ad9d1cd-e4bd-5f0f-b1ae-e450d1e27bd4",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4bdf9a51-b147-5904-9d09-434b337074d8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69160,20 +67879,10 @@
 						"uid": "2639ae03-ed20-5e85-bf59-6835fd823dd8",
 						"title": "Uses exhausted",
 						"conditionUid": "4b4d495e-1a21-5213-9c40-984f92ab8d25",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7e434ecf-c05f-5874-ab00-b67400566901",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69593,20 +68302,10 @@
 						"uid": "e36aa3c0-8cfb-5028-95e8-213919d89db7",
 						"title": "Uses exhausted",
 						"conditionUid": "210cae87-f0c8-5e80-a3ec-7fb540274d96",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "297bd537-26fa-5658-8b14-409a504a6867",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -69725,20 +68424,10 @@
 						"uid": "14f356e4-269b-5f25-af49-df2bbf4480b3",
 						"title": "Uses exhausted",
 						"conditionUid": "e8457162-db55-5c16-be47-2299ea3d2e21",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1f011c82-c168-56e9-ba08-bc9da6cc7dc0",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70191,20 +68880,10 @@
 						"uid": "bb929861-3518-506f-8a23-9317ed1858fa",
 						"title": "Uses exhausted",
 						"conditionUid": "12ac5a0e-0661-54dc-a54d-7a07d25a7d25",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "c9bfdd61-a974-5f74-a80c-45ed45ca7dd2",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70444,30 +69123,20 @@
 						"uid": "d52ac541-34da-5dcb-8e46-0005e30eeda7",
 						"title": "Uses exhausted",
 						"conditionUid": "1c5f6a91-dbc6-5da7-8393-fc0f911b143e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f88fd82783f04bdc91a0b8fa",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "c45534f7e4eb3faf3e39c8d1",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "c45534f7e4eb3faf3e39c8d1",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -70716,20 +69385,10 @@
 						"uid": "7fd40439-e426-521e-9acb-4ab54b9d3802",
 						"title": "Uses exhausted",
 						"conditionUid": "5330989a-831d-50f1-9a6f-6dcae4e46e18",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "278862f5-9725-5c32-877d-b730c7b2616e",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -70860,20 +69519,10 @@
 						"uid": "951e115d-c6fa-5dca-983f-165b329254d6",
 						"title": "Uses exhausted",
 						"conditionUid": "0af82ce4-0e9e-5db5-a786-33112a9896ea",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ecc043ea-a5e9-5565-963b-97b565a1c207",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -71399,20 +70048,10 @@
 						"uid": "d8f29f05-eee2-5fa8-b7e1-aee769c2b407",
 						"title": "Uses exhausted",
 						"conditionUid": "43feed39-54c4-582d-a0f6-63525256a5ba",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a344851b-e43e-5456-8378-00687e4a1f31",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -71692,20 +70331,10 @@
 						"uid": "b3743d71-2cdd-58b8-8c5f-ff7fbc6aeccc",
 						"title": "Uses exhausted",
 						"conditionUid": "df3d8a57-0ac8-5501-8ccb-dd960b564c08",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7da49a63-3acc-52f5-af2d-e0e027b38fb9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -72111,20 +70740,10 @@
 						"uid": "76f3f5a4-8e61-5c03-b6a6-96243bb751bd",
 						"title": "Uses exhausted",
 						"conditionUid": "25a7b0d9-fec3-52fc-b105-4a486b40c69d",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "81f0f931-275f-52d7-9358-01998f854f73",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -72513,20 +71132,10 @@
 						"uid": "d2668b51-c764-5249-b033-1ca5a92647de",
 						"title": "Uses exhausted",
 						"conditionUid": "1447a9a0-7f23-509d-87fc-6e320cfc293c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "fef108af-42d2-568a-8176-5aee118f6fcc",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -72712,30 +71321,20 @@
 						"uid": "9285b137-92e9-5198-abbb-262ab451b1f0",
 						"title": "Uses exhausted",
 						"conditionUid": "a76aa3ed-4ef0-5301-8629-ef43a56dbf81",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8f9bff53dcb04f379f1fa3ab",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "j6b9mom3g4b5mdrzfjh0en9p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "j6b9mom3g4b5mdrzfjh0en9p",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -72904,20 +71503,10 @@
 						"uid": "be943408-a756-5b59-87b5-a0a442aae01b",
 						"title": "Uses exhausted",
 						"conditionUid": "2600b6c2-35ff-5f21-a7cb-0f3f8c14e282",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f270ed5f-c15d-56de-8cf2-976ab36f4606",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -73259,20 +71848,10 @@
 						"uid": "11bf593f-8566-5081-8c79-4d732b07823f",
 						"title": "Uses exhausted",
 						"conditionUid": "749e23b5-07bb-52d1-9554-33bc54cd6f31",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "0faf9c5e-ed9c-59c4-b20c-b7f8b47964b8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -73391,20 +71970,10 @@
 						"uid": "c9041062-fc40-57bc-9588-ed392059968a",
 						"title": "Uses exhausted",
 						"conditionUid": "b8261f5b-b5f6-5398-baf1-2a9f45f1d7ee",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "38115fdb-3d9b-59bb-8f7b-8a4b76296eaa",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -73699,20 +72268,10 @@
 						"uid": "bf785d24-c135-52d4-92ca-5f899011541a",
 						"title": "Uses exhausted",
 						"conditionUid": "1c1fe6e3-e433-5af6-b2e3-81b33e6590f2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "22c94845-4968-58b7-b868-3e2612071e38",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -74595,30 +73154,20 @@
 						"uid": "095e2fef-6018-508f-9e79-49020541fc5b",
 						"title": "Uses exhausted",
 						"conditionUid": "ea2840dc-6946-5fc5-a6aa-f6c4cbace59a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4562f3fecd984ab39ce8bd6f",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "aw747exlnxsxd6dw2q4022mj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "aw747exlnxsxd6dw2q4022mj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -74822,20 +73371,10 @@
 						"uid": "a2d326f0-99d8-57a4-9db0-0e6b215822f9",
 						"title": "Uses exhausted",
 						"conditionUid": "c3055038-f6e6-5f00-905c-5556bdb41941",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7822fae6-5303-554e-aa50-c44c78d78533",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -74943,20 +73482,10 @@
 						"uid": "4ace4c47-354a-52b2-a896-00fe1d22304c",
 						"title": "Uses exhausted",
 						"conditionUid": "a8b47ec9-868e-5666-90ad-48be4850fed7",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a382bdd5-869c-5ac7-a3db-7824ca5ee121",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -74998,30 +73527,20 @@
 						"uid": "a9b1d11b-19fe-54ec-b453-e4d985dcefa5",
 						"title": "Uses exhausted",
 						"conditionUid": "abd737c3-fa8b-5070-808d-d928d8065c95",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "397da20fcfe6477188b781c2",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "daoqtlfotxv65rpxy99sg4ku",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "daoqtlfotxv65rpxy99sg4ku",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -75381,20 +73900,10 @@
 						"uid": "3bbfbd57-d942-5b65-9a30-f9fe64666fbc",
 						"title": "Uses exhausted",
 						"conditionUid": "ba443b81-0d83-58df-8bdf-2d0524c155ef",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "072703a6-7c82-5aa3-8163-ab506c5251c9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -75863,20 +74372,10 @@
 						"uid": "c212e1c8-542d-5170-a395-6a71cb709754",
 						"title": "Uses exhausted",
 						"conditionUid": "0279d5b1-6e3d-54d9-917a-493149a32258",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "7e26a584-afbd-5b07-ab29-d6278550b596",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76116,20 +74615,10 @@
 						"uid": "d2e685d0-4813-58b6-8667-3d406ea4861e",
 						"title": "Uses exhausted",
 						"conditionUid": "9f4e57a5-affd-5559-a79b-a41dd9bef39e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9af4aca8-b1d2-5d17-8b6f-bd1a3100f993",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76488,20 +74977,10 @@
 						"uid": "3a2736e4-240b-5195-b39d-c5c564e435ee",
 						"title": "Uses exhausted",
 						"conditionUid": "ca9729e9-d871-5a2a-b721-54b8896fa128",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "344e35c2-0394-5813-ab67-b6825f23a696",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76584,20 +75063,10 @@
 						"uid": "3dbbe961-dce6-5aa1-8cef-d31e793451b3",
 						"title": "Uses exhausted",
 						"conditionUid": "e9b1f453-e03c-556d-b5ef-72a650a85f98",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d10c378f-c9d3-5593-b33d-6784c6e8a082",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76756,20 +75225,10 @@
 						"uid": "318368f1-c9ce-5633-bf5e-e2861b720176",
 						"title": "Uses exhausted",
 						"conditionUid": "f6538926-b364-52a6-a28f-6ede1fe81a00",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "ca206bb4-f780-51d4-b919-4c0f12539279",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -76914,20 +75373,10 @@
 						"uid": "5cec2f63-0bc1-54b4-bf69-3ded9f21be8a",
 						"title": "Uses exhausted",
 						"conditionUid": "e1443c23-404e-53ee-aee5-cc87ce1a0e3b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "249cc590-07ae-5c88-9e04-fa1d31b78fc8",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77306,20 +75755,10 @@
 						"uid": "70d75491-cdbb-52d6-91b5-760c652d028d",
 						"title": "Uses exhausted",
 						"conditionUid": "d9d98ea0-6bcd-5768-8479-fbb0111f51e9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4fd62d03-57cb-58b9-97ab-bfb509b5c46a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77477,20 +75916,10 @@
 						"uid": "532cfe74-b04c-5d6d-958e-7d24468b3e74",
 						"title": "Uses exhausted",
 						"conditionUid": "9f3b1a54-5759-5156-b9b5-7ebbf7c0fda8",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "87cf0f47-ac9d-582f-830a-b619773f7735",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -77710,20 +76139,10 @@
 						"uid": "da0286c6-8ebe-5e56-aef9-9957f16314cc",
 						"title": "Uses exhausted",
 						"conditionUid": "cb24992f-7cbf-591c-b083-b2a89bc240a6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "57d7153e-39fc-5254-bf7a-f079d0485232",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -78117,30 +76536,20 @@
 						"uid": "1b1cc5ea-479c-5191-9b57-65e72272ee5f",
 						"title": "Uses exhausted",
 						"conditionUid": "7fca2db8-5c2a-554e-84e6-c1c55cdfab52",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aaef391de9c84216a90d9efe",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "u429hy1jfrysyrnlsim8shyb",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "u429hy1jfrysyrnlsim8shyb",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -78576,20 +76985,10 @@
 						"uid": "760ea90e-c7a2-509b-b98b-c86c4d87e3c6",
 						"title": "Uses exhausted",
 						"conditionUid": "4b86226c-8d7b-5cf3-96ee-b54204ea877e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "39a59a21-83a4-5aac-8dc6-736834443b25",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -78672,20 +77071,10 @@
 						"uid": "01927fde-01a4-5f75-b858-6f2a7f4a70e9",
 						"title": "Uses exhausted",
 						"conditionUid": "20b86673-6915-55cd-9a52-cbf841c89b76",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f0d3af0b-8ffd-529f-b49e-1ed8057d322a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -79194,20 +77583,10 @@
 						"uid": "59fffd83-1cc5-5270-96e5-109108773cac",
 						"title": "Uses exhausted",
 						"conditionUid": "34ae60ec-713e-51e6-8c30-464dbc3e2447",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4e1d419e-8877-5d31-a018-7838ec306c17",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -79373,20 +77752,10 @@
 						"uid": "61916f25-83f8-5fb5-a8b5-78af4d2c03ec",
 						"title": "Uses exhausted",
 						"conditionUid": "8c0f781f-b2c0-5c78-b1eb-bea720b089a2",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3e137903-19a8-5e8d-b1ce-3d721ce61890",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -79778,20 +78147,10 @@
 						"uid": "5f756588-a431-5a44-8084-a4300ae2aa45",
 						"title": "Uses exhausted",
 						"conditionUid": "ffc50d73-0f92-5f24-945d-29a7b1cfd24e",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "d2819201-d092-589c-ba48-59146381c23a",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -80452,30 +78811,20 @@
 						"uid": "b160a0d3-dfbc-59fc-9614-0a212b4694a2",
 						"title": "Uses exhausted",
 						"conditionUid": "febb90eb-c186-5bb3-afb2-986e7349e542",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4fdddc3bb5c14df99844c801",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "p4eokvczm0ulojypms10v81w",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "p4eokvczm0ulojypms10v81w",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -80955,20 +79304,10 @@
 						"uid": "05ff0a31-46dc-5b36-a92c-6a2d88fcff3b",
 						"title": "Uses exhausted",
 						"conditionUid": "76cd1c36-a1b4-591f-a055-d6864c0aa1b3",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "872b52a6-754f-58da-b7a7-1236643b5adf",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -81187,20 +79526,10 @@
 						"uid": "81568cd3-4260-5ff7-9be5-e8c573a12317",
 						"title": "Uses exhausted",
 						"conditionUid": "80382cf9-0f1d-5e38-b191-bf323e980f49",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "9aec8b78-c228-5ebf-a317-487f79ae200b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -81343,20 +79672,10 @@
 						"uid": "2178c39a-1e98-56ef-9cfb-c67982f27a45",
 						"title": "Uses exhausted",
 						"conditionUid": "f9634249-cfa4-52c2-9272-0353dc84c2cc",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "1c39ae96-b5e1-54e9-bdf5-1b9f6446d60f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -82100,30 +80419,20 @@
 						"uid": "43e5e5af-226d-5ed6-94fb-d401ebb7834e",
 						"title": "Uses exhausted",
 						"conditionUid": "98837de9-13e3-5316-b09b-68d926eb30e1",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "bb196382619f44299aa459c5",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "lidli1atre8yu8ew4avdkcf2",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "lidli1atre8yu8ew4avdkcf2",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -82231,20 +80540,10 @@
 						"uid": "ef70165a-fc0c-55a1-a698-ac2b79c4939c",
 						"title": "Uses exhausted",
 						"conditionUid": "83d18745-c686-542a-bb21-595d69d9bc7a",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b79d156e-11d2-5cc8-b61b-cf2bb4a48303",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -83596,31 +81895,20 @@
 						"uid": "9fe05b63-f153-5062-a6c2-a5c6f57e5ee9",
 						"title": "Uses exhausted",
 						"conditionUid": "4d3dd275-f671-5d79-ab35-d52e7633a997",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "depletion-xaijv8bc7ljbonqgp1vzcxcc",
-								"title": "Depletion",
-								"description": "Resolves this item’s outcome when its units run out.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "l70n80ujrm55lpl6z2n4hcty",
-											"quantity": {
-												"min": 1,
-												"max": 2
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+								"quantity": {
+									"min": 1,
+									"max": 2
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -83968,30 +82256,20 @@
 						"uid": "2947cbe4-a82f-5e8b-a829-e0cc2dc2e45a",
 						"title": "Uses exhausted",
 						"conditionUid": "faa35077-465a-559b-924c-34215ea72634",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "af96b25a3c92476e8ca63636",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "x8z9v8tn5wa7qse7c7izy6b0",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "x8z9v8tn5wa7qse7c7izy6b0",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -84416,20 +82694,10 @@
 						"uid": "f256ebac-0df9-5413-8e19-689512214231",
 						"title": "Uses exhausted",
 						"conditionUid": "fb48b808-dda8-5cfb-b387-eb38a80b2f37",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "e5b5c526-7f0d-5d1c-b66c-c19cb2cce5f9",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -84701,20 +82969,10 @@
 						"uid": "ade273c8-2fdd-55a9-8435-783f7a264b36",
 						"title": "Uses exhausted",
 						"conditionUid": "ba68bbbb-0516-56dd-90e2-219f0757d31c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "87766b37-1e5c-5da3-9257-81106f039ffd",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -84861,20 +83119,10 @@
 						"uid": "ff942a38-381c-52e4-bca4-e09222df4d57",
 						"title": "Uses exhausted",
 						"conditionUid": "e0642b07-e29f-56dd-8529-bc98316b22ce",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "235237bd-bbd9-561b-badc-104e81c6adef",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -85605,20 +83853,10 @@
 						"uid": "db3642ff-449f-562d-9b1b-52f9a022f3dc",
 						"title": "Uses exhausted",
 						"conditionUid": "8555d7cd-cda7-5b29-b459-8935f7997eb9",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "8c658c30-692f-5853-bf92-5b3e67d2a8a6",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -85904,30 +84142,20 @@
 						"uid": "a06baf74-a45b-5809-8149-a39b90cc9ca5",
 						"title": "Uses exhausted",
 						"conditionUid": "2bf63970-4672-57da-80a4-ae07ec8491f5",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "aa46c7b5a0954b568845b76a",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -86645,20 +84873,10 @@
 						"uid": "9bd8730b-4270-5c97-8c43-454223e27f4b",
 						"title": "Uses exhausted",
 						"conditionUid": "86289e89-6fa8-544a-ac35-71545cfbc4f6",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b30b0da3-e732-5323-ba36-aac31b812d7f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -87075,20 +85293,10 @@
 						"uid": "fe4d9ae3-58b0-55b3-b360-3be067630534",
 						"title": "Uses exhausted",
 						"conditionUid": "5ad28cb6-1b09-572b-9618-fea328c0ad30",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "4834fc3a-1f4e-5baa-99bb-5f389fd4ca71",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -87685,30 +85893,20 @@
 						"uid": "53ec8ee4-d60d-5863-87fb-165ede3cb1c9",
 						"title": "Uses exhausted",
 						"conditionUid": "8b6c04ae-9f48-5081-8892-f02878714496",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cd67a074232942649d49bdfb",
-								"title": "Depletion",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"itemUid": "au9mjqjzmm0v19870kt48pbw",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"placement": "drop",
-											"subject": "item"
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "au9mjqjzmm0v19870kt48pbw",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"placement": "drop",
+								"subject": "item"
 							}
 						]
 					}
@@ -88130,20 +86328,10 @@
 						"uid": "27f3f1fa-0ee7-5fe6-9079-1300300e3de7",
 						"title": "Uses exhausted",
 						"conditionUid": "340583f4-a84e-576d-9bf3-6300d31bd435",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "2577be43-44a7-559f-8520-91487524471b",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88434,20 +86622,10 @@
 						"uid": "4bbb6e73-cd6d-5ff8-8df8-d8b0e7b2df5e",
 						"title": "Uses exhausted",
 						"conditionUid": "9fef2cdc-68cd-5a8e-9b1f-ddef1226c001",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "3716736d-f2e0-5344-a239-57c1611de4a5",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88601,20 +86779,10 @@
 						"uid": "f7a1922d-2274-589f-91c0-976b48cbc1a9",
 						"title": "Uses exhausted",
 						"conditionUid": "e8ad60ca-e8e8-593e-a40e-213d58db9383",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "cec2e1da-a89a-5302-95c2-d8b4ef14283c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -88755,20 +86923,10 @@
 						"uid": "5881f4fe-f493-52fe-b480-18f9a9f68cc8",
 						"title": "Uses exhausted",
 						"conditionUid": "6793e7c8-ec24-5c63-8d96-e5b3cb486500",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "5e99c174-40a0-58be-9415-4f878ea4ab4f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -89561,20 +87719,10 @@
 						"uid": "56113e60-0c51-50c6-9e05-f1dd13d35957",
 						"title": "Uses exhausted",
 						"conditionUid": "b0bc0008-b278-5569-84d9-1d772d94f21b",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "103d2865-863b-57d0-bdee-55e3c276b76c",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -90070,20 +88218,10 @@
 						"uid": "388afa31-55ce-5d87-8ba5-a1b771cce6b1",
 						"title": "Uses exhausted",
 						"conditionUid": "16c1104f-e377-50b6-b416-f1a51178319c",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "f62a088d-25b7-55ba-8e96-b6989ad2c32f",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -90408,20 +88546,10 @@
 						"uid": "55c03d64-bec2-5e7a-beae-05e3619b53d5",
 						"title": "Uses exhausted",
 						"conditionUid": "682b7b68-8e37-51c8-86de-f86f1dca5fe7",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "39462435-663f-5b43-ab34-9898084f49ec",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}
@@ -90542,20 +88670,10 @@
 						"uid": "b25c48d1-c6c4-51b8-8780-a4de3d0dadf0",
 						"title": "Uses exhausted",
 						"conditionUid": "1ae691f2-38ea-5c15-be0e-6c45e6ed82fd",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "313dff4b-36a0-5f36-a759-499151bb0479",
-								"title": "Remove spent Item",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
 							}
 						]
 					}

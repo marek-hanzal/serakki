@@ -1,22 +1,21 @@
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
-type Action<Outcomes> = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
-	(
-		| {
-				readonly type?: never;
-		  }
-		| (Pick<DirectOutcomeSequenceSchema.Type, "type" | "available"> & {
-				readonly outcome: Outcomes;
-		  })
-	);
+type Action = {
+	readonly type?: DirectOutcomePlanSchema.Type["type"];
+};
+type Direct = {
+	readonly type: DirectOutcomePlanSchema.Type["type"];
+};
+const isDirectFn = <Reaction extends Action>(
+	reaction: Reaction,
+): reaction is Extract<Reaction, Direct> => reaction.type !== undefined;
 
-/** A direct sequence belongs to the Reaction itself, at the same source as its trigger. */
-export const readReactionOutcomeEntriesFn = <Outcomes>(owner: {
-	readonly reactions?: readonly Action<Outcomes>[];
+/** Direct Outcomes belong to the Reaction itself; incomplete drafts have no plan to enumerate. */
+export const readReactionOutcomeEntriesFn = <Reaction extends Action>(owner: {
+	readonly reactions?: readonly Reaction[];
 }) =>
 	(owner.reactions ?? []).flatMap((reaction, index) =>
-		reaction.type === "sequence"
+		isDirectFn(reaction)
 			? [
 					{
 						outcome: reaction,

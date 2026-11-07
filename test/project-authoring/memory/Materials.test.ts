@@ -5,9 +5,11 @@ import { prepareProjectMaterialsFx } from "~/project-authoring/fx/prepareProject
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { readMaterialBakeResourceUidFn } from "~/artwork-material/fn/readMaterialBakeResourceUidFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
+import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 
 it("publishes flat prepared textures with placement data and reuses them for uniform edits", async () => {
 	const entered = Deferred.makeUnsafe<void>(),
@@ -71,15 +73,26 @@ it("publishes flat prepared textures with placement data and reuses them for uni
 	Effect.runSync(Deferred.succeed(gate, undefined));
 	const committed = await Effect.runPromise(Fiber.join(pending));
 	held = false;
-	const current = (await Effect.runPromise(repository.readProjectFx(initial.projectId)))!;
+	const prepared = (await Effect.runPromise(repository.readProjectFx(initial.projectId)))!;
 	const uid = readMaterialBakeResourceUidFn(material.uid, "bloom");
 	expect(uid).toBe("item-water.material.bloom");
 	const body = repository.readResourcesFn().find((source) => source.identity.resourceUid === uid);
 	expect(body?.identity.version).toBeDefined();
-	expect(current.config.materials[0]?.baked?.bloom).toBeDefined();
+	expect(prepared.config.materials[0]?.baked?.bloom).toBeDefined();
 	expect(ProjectCommitPayloadSchema.parse(serializeProjectFn(committed)).resources).toEqual(
-		current.resources,
+		prepared.resources,
 	);
+	const canonical = encodeGameConfigJsonFn(prepared.config);
+	const current = await Effect.runPromise(
+		repository.upsertItemFx({
+			projectId: prepared.projectId,
+			expectedRevision: prepared.revision,
+			item: requireConfigItem(prepared.config, "water"),
+		}),
+	);
+	expect(encodeGameConfigJsonFn(current.config)).toBe(canonical);
+	const restored = ProjectCommitPayloadSchema.parse(serializeProjectFn(current));
+	expect(encodeGameConfigJsonFn(restored.config)).toBe(canonical);
 	const tinted = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: current.projectId,

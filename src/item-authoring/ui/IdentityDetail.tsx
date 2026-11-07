@@ -65,7 +65,6 @@ export const IdentityDetail = ({
 								description="Authored presentation, independent of primary activation and gameplay capabilities."
 								value={match(item.ui)
 									.with("detail", () => "Detail")
-									.with("reaction", () => "Reaction")
 									.with("simple-production", () => "Simple Production")
 									.with("production", () => "Production")
 									.exhaustive()}

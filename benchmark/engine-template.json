@@ -181,39 +181,17 @@
 					"uid": "watch",
 					"title": "Space watch",
 					"conditionUid": "space-ready",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:space:0:react",
-							"title": "stress:space:0:react",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:pulse-ready"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "query",
-											"itemUid": "stress:clock",
-											"distance": "far"
-										},
-										"counterUid": "spaceHits",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "query",
+								"itemUid": "stress:clock",
+								"distance": "far"
 							},
-							"weight": 1
+							"counterUid": "spaceHits",
+							"delta": 1
 						}
 					]
 				},
@@ -221,27 +199,17 @@
 					"uid": "extra-watch:0",
 					"title": "Space extra watch 0",
 					"conditionUid": "extra-ready:0",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:space:0:extra-reaction:0",
-							"title": "Space extra Reaction 0",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "query",
-											"itemUid": "stress:clock",
-											"distance": "far"
-										},
-										"counterUid": "spaceHits",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "query",
+								"itemUid": "stress:clock",
+								"distance": "far"
 							},
-							"weight": 1
+							"counterUid": "spaceHits",
+							"delta": 1
 						}
 					]
 				},
@@ -249,27 +217,17 @@
 					"uid": "extra-watch:1",
 					"title": "Space extra watch 1",
 					"conditionUid": "extra-ready:1",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:space:0:extra-reaction:1",
-							"title": "Space extra Reaction 1",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "query",
-											"itemUid": "stress:clock",
-											"distance": "far"
-										},
-										"counterUid": "spaceHits",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "query",
+								"itemUid": "stress:clock",
+								"distance": "far"
 							},
-							"weight": 1
+							"counterUid": "spaceHits",
+							"delta": 1
 						}
 					]
 				},
@@ -277,27 +235,17 @@
 					"uid": "extra-watch:2",
 					"title": "Space extra watch 2",
 					"conditionUid": "extra-ready:2",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:space:0:extra-reaction:2",
-							"title": "Space extra Reaction 2",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "query",
-											"itemUid": "stress:clock",
-											"distance": "far"
-										},
-										"counterUid": "spaceHits",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "query",
+								"itemUid": "stress:clock",
+								"distance": "far"
 							},
-							"weight": 1
+							"counterUid": "spaceHits",
+							"delta": 1
 						}
 					]
 				},
@@ -305,27 +253,17 @@
 					"uid": "extra-watch:3",
 					"title": "Space extra watch 3",
 					"conditionUid": "extra-ready:3",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:space:0:extra-reaction:3",
-							"title": "Space extra Reaction 3",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "query",
-											"itemUid": "stress:clock",
-											"distance": "far"
-										},
-										"counterUid": "spaceHits",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "query",
+								"itemUid": "stress:clock",
+								"distance": "far"
 							},
-							"weight": 1
+							"counterUid": "spaceHits",
+							"delta": 1
 						}
 					]
 				}
@@ -778,50 +716,31 @@
 					"uid": "watch",
 					"title": "Watch",
 					"conditionUid": "gate",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:clock:react",
-							"title": "stress:clock:react",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "energy",
-									"cost": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "gate",
-										"delta": -1
-									},
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "hits",
-										"delta": 1
-									},
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "energy",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "self"
 							},
-							"weight": 1
+							"counterUid": "gate",
+							"delta": -1
+						},
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "hits",
+							"delta": 1
+						},
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "energy",
+							"delta": 1
 						}
 					]
 				}
@@ -1318,50 +1237,31 @@
 					"uid": "watch",
 					"title": "Watch",
 					"conditionUid": "gate",
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:reaction:0:react",
-							"title": "stress:reaction:0:react",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "self"
-									},
-									"counterUid": "energy",
-									"cost": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "gate",
-										"delta": -1
-									},
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "hits",
-										"delta": 1
-									},
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "energy",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "self"
 							},
-							"weight": 1
+							"counterUid": "gate",
+							"delta": -1
+						},
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "hits",
+							"delta": 1
+						},
+						{
+							"type": "counter",
+							"target": {
+								"type": "self"
+							},
+							"counterUid": "energy",
+							"delta": 1
 						}
 					]
 				}

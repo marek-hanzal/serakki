@@ -1,4 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
+import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
@@ -20,19 +20,32 @@ it("validates the addressed Space's exact local references without blocking an u
 				uid: "react",
 				title: "React",
 				conditionUid: "condition:daytime",
+				type: "sequence",
+				outcome: [
+					{
+						type: "time",
+						time: 0,
+					},
+				],
+			},
+		],
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
 				lines: [
 					{
 						uid: "line:authored",
 						title: "Line",
 						input: [],
+						weight: 1,
 					},
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+				],
 			},
 		],
 	});
+	const line = readTimerLinesFn(candidate.interval?.[0])?.[0];
+	if (line === undefined) throw new Error("Missing fixture Line.");
 	const peer = {
 		...candidate,
 		uid: "unfinished",
@@ -43,7 +56,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				intervalMs: 100,
 				lines: [
 					{
-						...requireReactionLinesFn(candidate.reactions?.[0])[0],
+						...line,
 						uid: "line:unfinished",
 						weight: 1,
 						available: "not-finished",
@@ -65,20 +78,16 @@ it("validates the addressed Space's exact local references without blocking an u
 		readSpaceAuthoringIssuesFn(
 			{
 				...candidate,
-				reactions: [
+				interval: [
 					{
-						uid: "react",
-						title: "React",
-						conditionUid: "condition:daytime",
+						uid: "interval",
+						intervalMs: 100,
 						lines: [
 							{
-								...requireReactionLinesFn(candidate.reactions?.[0])[0],
+								...line,
 								uid: peer.interval[0].lines[0].uid,
 							},
-						].map((line) => ({
-							...line,
-							weight: 1,
-						})),
+						],
 					},
 				],
 			},
@@ -87,7 +96,7 @@ it("validates the addressed Space's exact local references without blocking an u
 	).toContainEqual(
 		expect.objectContaining({
 			path: [
-				"reactions",
+				"interval",
 				0,
 				"lines",
 				0,
@@ -102,27 +111,14 @@ it("validates the addressed Space's exact local references without blocking an u
 				{
 					uid: "react",
 					title: "React",
-					conditionUid: "condition:daytime",
-					lines: [
+					conditionUid: "missing-trigger",
+					type: "sequence",
+					outcome: [
 						{
-							...requireReactionLinesFn(candidate.reactions?.[0])[0],
-							input: [
-								{
-									type: "counter" as const,
-									target: {
-										type: "query" as const,
-										itemUid: "water",
-										distance: "any" as const,
-									},
-									counterUid: "missing-counter",
-									cost: 1,
-								},
-							],
+							type: "time",
+							time: 0,
 						},
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
+					],
 				},
 			],
 			interval: [
@@ -131,10 +127,20 @@ it("validates the addressed Space's exact local references without blocking an u
 					intervalMs: 100,
 					lines: [
 						{
-							...requireReactionLinesFn(candidate.reactions?.[0])[0],
-							uid: "line:lifetime",
+							...line,
 							available: "missing-condition",
-							weight: 1,
+							input: [
+								{
+									type: "counter",
+									target: {
+										type: "query",
+										itemUid: "water",
+										distance: "any",
+									},
+									counterUid: "missing-counter",
+									cost: 1,
+								},
+							],
 						},
 					],
 				},
@@ -145,6 +151,11 @@ it("validates the addressed Space's exact local references without blocking an u
 	expect(issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
+				"reactions",
+				0,
+				"conditionUid",
+			],
+			[
 				"interval",
 				0,
 				"lines",
@@ -152,7 +163,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				"available",
 			],
 			[
-				"reactions",
+				"interval",
 				0,
 				"lines",
 				0,

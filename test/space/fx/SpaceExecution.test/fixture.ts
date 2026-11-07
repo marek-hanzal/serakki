@@ -1,9 +1,9 @@
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { DirectOutcomeSchema } from "~/outcome/schema/DirectOutcomeSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
@@ -18,10 +18,10 @@ export const logic = {
 };
 export const tableFn = (
 	outcome: [
-		OutcomeSchema.Type,
-		...OutcomeSchema.Type[],
+		DirectOutcomeSchema.Type,
+		...DirectOutcomeSchema.Type[],
 	],
-): OutcomePlanSchema.Type => ({
+): DirectOutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -190,17 +190,9 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						uid: "weather",
 						title: "Weather",
 						conditionUid: "condition:daytime",
-						lines: [
-							{
-								uid: "space:fog",
-								title: "Fog",
-								input: [],
-								outcome: tableFn([
-									spawnFn("fog"),
-								]),
-								weight: 1,
-							},
-						],
+						...tableFn([
+							spawnFn("fog"),
+						]),
 					},
 				],
 				...room,

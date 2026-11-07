@@ -40,17 +40,12 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	const lines = facts.operations.filter(
 		(operation) => operation.owner === "space:T" && operation.kind === "line",
 	);
-	expect(lines).toHaveLength(3);
+	expect(lines).toHaveLength(2);
 	const summaries = lines.map((operation) =>
 		readGraphOperationSummaryFn(operation, "Behavior room"),
 	);
 	expect(summaries).toEqual(
 		expect.arrayContaining([
-			expect.objectContaining({
-				consumer: "reaction",
-				weight: 3,
-				reactionConditionUid: "gate",
-			}),
 			expect.objectContaining({
 				consumer: "interval",
 				weight: 5,
@@ -96,8 +91,8 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 			)?.to,
 		).toBe(spaceGate);
 	}
-	const reaction = lines.find(
-		(operation) => operation.kind === "line" && operation.execution?.type === "reaction",
+	const reaction = facts.operations.find(
+		(operation) => operation.owner === "space:T" && operation.kind === "reaction",
 	);
 	expect(reaction).toMatchObject({
 		source: [
@@ -105,18 +100,9 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 			0,
 			"reactions",
 			0,
-			"lines",
-			0,
-		],
-		executionSource: [
-			"spaces",
-			0,
-			"reactions",
-			0,
-			"lines",
-			0,
 		],
 	});
+
 	expect(
 		facts.edges.find(
 			({ operationId, kind }) =>
@@ -134,7 +120,7 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	});
 	if (reaction === undefined) throw new Error("Missing Space Reaction operation.");
 	const output = facts.edges.find(
-		(edge) => edge.operationId === reaction.id && edge.kind === "line-item-outcome",
+		(edge) => edge.operationId === reaction.id && edge.kind === "reaction-item-outcome",
 	);
 	if (output === undefined) throw new Error("Missing Space Reaction output.");
 	const nodes = new Map(
@@ -154,19 +140,10 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	);
 	const text = evidence.facts.join("\n");
 	const gateLabel = `Space gate [${JSON.stringify(spaceGate)}]`;
-	expect(text).toContain(`Trigger Condition: ${gateLabel}`);
-	expect(text).toContain(`Available Condition: ${gateLabel}`);
+	expect(text).toContain(`trigger Condition: ${gateLabel}`);
+	expect(text).toContain(`Outcome plan available Condition: ${gateLabel}`);
 	expect(text).not.toContain("Output set 1 available Condition:");
 	expect(text).not.toContain("Selected outcome available Condition:");
-	expect(text).toContain(
-		`Input 2: Counter Energy [${JSON.stringify(
-			readGraphLogicIdFn({
-				kind: "counter",
-				ownerItemUid: "B",
-				uid: "energy",
-			}),
-		)}]; cost=2`,
-	);
 	const interval = lines.find(
 		(operation) => operation.kind === "line" && operation.execution?.type === "interval",
 	);
@@ -187,6 +164,15 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 	).facts.join("\n");
 	expect(intervalText).toContain(
 		`Consumer=interval; trigger=clock-interval; executionUid=${interval.execution.uid}`,
+	);
+	expect(intervalText).toContain(
+		`Input 2: Counter Energy [${JSON.stringify(
+			readGraphLogicIdFn({
+				kind: "counter",
+				ownerItemUid: "B",
+				uid: "energy",
+			}),
+		)}]; cost=2`,
 	);
 	expect(intervalText).not.toContain("runtimeSeconds=");
 	expect(intervalText).not.toContain("default=");

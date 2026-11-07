@@ -54,12 +54,16 @@ const config = GameConfigSchema.parse({
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					lines: [
+					type: "roll",
+					roll: [
 						{
-							uid: "line:worker:run",
-							title: "Work",
-							input: [],
-							weight: 1,
+							chance: 0,
+							outcome: [
+								{
+									type: "time",
+									time: 0,
+								},
+							],
 						},
 					],
 				},
@@ -98,12 +102,16 @@ const config = GameConfigSchema.parse({
 							uid: "watch",
 							title: "Watch",
 							conditionUid: "condition:daytime",
-							lines: [
+							type: "roll",
+							roll: [
 								{
-									uid: "space:noop",
-									title: "Watch",
-									input: [],
-									weight: 1,
+									chance: 0,
+									outcome: [
+										{
+											type: "time",
+											time: 0,
+										},
+									],
 								},
 							],
 						},

@@ -3103,34 +3103,23 @@
 						"uid": "efa27135-099c-42f9-836d-4675600aa304",
 						"title": "Campfire respite",
 						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "a4d2a3e6-5918-5bc2-b0a0-e4b9a4dd2f87",
-								"title": "Take a breather",
-								"description": "Rest for a moment to regain focus and ease fatigue.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-											"delta": 4
-										},
-										{
-											"type": "counter",
-											"target": {
-												"type": "self"
-											},
-											"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-											"delta": -4
-										}
-									]
+								"type": "counter",
+								"target": {
+									"type": "self"
 								},
-								"weight": 1
+								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+								"delta": 4
+							},
+							{
+								"type": "counter",
+								"target": {
+									"type": "self"
+								},
+								"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+								"delta": -4
 							}
 						]
 					}

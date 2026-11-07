@@ -23,7 +23,7 @@ export const checkLineSelectionStatesFn = ({
 	const issues: LineSelectionStateIssueSchema.Type[] = [];
 	const inspectFn = (
 		owner: LineSelectionStateIssueSchema.Type["owner"],
-		definition: Pick<ItemSchema.Type, "conditions" | "interval" | "reactions">,
+		definition: Pick<ItemSchema.Type, "conditions" | "interval">,
 		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
 	) => {
 		if (locks === undefined) return;
@@ -38,16 +38,6 @@ export const checkLineSelectionStatesFn = ({
 					}),
 					lines.map(({ uid }) => uid),
 				);
-		}
-		for (const reaction of definition.reactions ?? []) {
-			if (reaction.type === "sequence") continue;
-			pools.set(
-				readLineSelectionPoolUidFn({
-					type: "reaction",
-					uid: reaction.uid,
-				}),
-				reaction.lines.map(({ uid }) => uid),
-			);
 		}
 		for (const [poolUid, lock] of Object.entries(locks)) {
 			const pool = pools.get(poolUid);

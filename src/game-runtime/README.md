@@ -73,7 +73,7 @@ When scoped Job work selects the step-start Item cohort, Item timers reuse that 
 | `game-time` | Game-minute scalar and fixed-step clock calculation | [`../game-time/schema/GameTimeSchema.ts`](../game-time/schema/GameTimeSchema.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle order | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Independent periodic Intervals on living Board identities and atomic timer actions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `reaction` | Exact-instance waiting windows and bounded immediate waves of direct Outcomes or weighted Lines | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
+| `reaction` | Exact-instance waiting windows and bounded immediate waves of direct Outcome plans | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
 | `game-worker` | Finite process contract, session lifecycle and bounded projection publication | [`../game-worker/README.md`](../game-worker/README.md) |
@@ -89,7 +89,7 @@ The module graph is acyclic; this domain-level island is not.
 - `game-runtime ↔ game-event` crosses at different layers. Runtime owns publication and imports event contracts; event projection may read already-committed Runtime facts. Events stay downstream truth.
 - `game-session → game-runtime + game-tick + game-persistence` is lifecycle composition. Those owners do not import Game Session.
 - `installed-game → game-worker client` and `game-worker server → game-session` are separate process-side behavior edges. Playable Game exposes the client plus host media. Package identity never enters Game Session, and no Runtime execution capability enters the renderer.
-- `game-tick → production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; immediate reactions compose shared Line evaluation and Outcome operations directly.
+- `game-tick → production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; Reactions compose the shared Condition evaluator and direct Outcome operations.
 
 See [`../production-line/README.md`](../production-line/README.md) for the production half of the behavior cluster.
 

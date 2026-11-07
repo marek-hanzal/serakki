@@ -1,4 +1,3 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
@@ -1502,57 +1501,66 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="ReactionFields"] [data-action="open reaction action"]',
-			)!
-			.click(),
-	);
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="choose lines"]')!.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="create collection entry"]',
-			)!
-			.click(),
-	);
-	const reactionLineTitle = container.querySelector<HTMLInputElement>(
-		'input[name="line.title"]',
-	)!;
-	await changeInput(reactionLineTitle, "Draft action");
-	const reactionLine = requireReactionLinesFn(session.form.state.values.reactions[0])[0];
-	expect(reactionLine.uid).not.toBe(duplicateUid);
-	const weight = container.querySelector<HTMLInputElement>(
-		'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] input[type="number"]',
-	);
-	if (weight === null) throw new Error("Missing Reaction candidate weight.");
-	await changeInput(weight, "4");
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] [data-action="edit condition available"]',
+				'[data-ui="ReactionFields"] [data-action="edit condition available"]',
 			)!
 			.click(),
 	);
 	await chooseTimeRuleFn();
-	const reactionLineConditionUid = requireReactionLinesFn(
-		session.form.state.values.reactions[0],
-	)[0].available;
-	expect(reactionLineConditionUid).not.toBe(reactionConditionUid);
+	const reactionAvailableUid = session.form.state.values.reactions[0].available;
+	expect(reactionAvailableUid).not.toBe(reactionConditionUid);
+	await act(async () => expect(await session?.saveFn()).toBe(false));
+	expect(state.saveItem).not.toHaveBeenCalled();
+	expect(container.querySelector('[data-ui="ReactionFields"]')?.textContent).toContain(
+		"Choose Outcomes for this Reaction.",
+	);
+	const reactionOutcomesPanel = container.querySelector(
+		'[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]',
+	);
+	expect(reactionOutcomesPanel).not.toBeNull();
+	expect(
+		reactionOutcomesPanel?.querySelector(
+			'[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]',
+		),
+	).not.toBeNull();
+
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]',
+			)!
+			.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-action="create collection entry"]',
+			)!
+			.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioAddChoiceOption"][data-ui-id="time"]',
+			)!
+			.click(),
+	);
+	const directReaction = {
+		uid: reactionUid,
+		title: "Respond to permission",
+		conditionUid: reactionConditionUid,
+		available: reactionAvailableUid,
+		type: "sequence",
+		outcome: [
+			{
+				type: "time",
+				time: 720,
+			},
+		],
+	};
 	expect(session.form.state.values.reactions).toEqual([
-		{
-			uid: reactionUid,
-			title: "Respond to permission",
-			conditionUid: reactionConditionUid,
-			lines: [
-				{
-					...reactionLine,
-					weight: 4,
-					available: reactionLineConditionUid,
-				},
-			],
-		},
+		directReaction,
 	]);
+
 	expect(state.saveItem).not.toHaveBeenCalled();
 
 	await renderSection(<Probe section="production" />, "production");
@@ -1624,20 +1632,14 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		counterUid,
 	});
 	expect(saved.reactions).toEqual([
-		{
-			uid: reactionUid,
-			title: "Respond to permission",
-			conditionUid: reactionConditionUid,
-			lines: [
-				{
-					...reactionLine,
-					description: undefined,
-					weight: 4,
-					available: reactionLineConditionUid,
-				},
-			],
-		},
+		directReaction,
 	]);
+	await renderSection(<Probe section="production" />, "production");
+	await act(async () => session?.form.setFieldValue("reactions", []));
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="discard changes"]')!.click(),
+	);
+	expect(session.form.state.values.reactions).toEqual(saved.reactions);
 
 	await renderSection(<Probe section="production" />, "production");
 	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);

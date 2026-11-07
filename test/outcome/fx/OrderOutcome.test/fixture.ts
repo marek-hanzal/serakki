@@ -1,5 +1,4 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -7,9 +6,9 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
-import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { DirectOutcomeSchema } from "~/outcome/schema/DirectOutcomeSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export const order: OrderOutcomeSchema.Type = {
 	type: "order",
@@ -36,10 +35,10 @@ export const locationFn = (x: number, y = 0) => ({
 });
 export const tableFn = (
 	outcome: [
-		OutcomeSchema.Type,
-		...OutcomeSchema.Type[],
+		DirectOutcomeSchema.Type,
+		...DirectOutcomeSchema.Type[],
 	],
-): OutcomePlanSchema.Type => ({
+): DirectOutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -114,29 +113,9 @@ export const configFn = (material = false) => {
 						uid: "orders",
 						title: "Orders",
 						conditionUid: "condition:daytime",
-						lines: [
-							{
-								uid: "order-line",
-								title: "Order",
-								input: [
-									{
-										type: "materials",
-										quantity: 1,
-										query: {
-											selector: {
-												type: "item",
-												itemUid: "tool",
-											},
-											distance: "any",
-										},
-									},
-								],
-								outcome: tableFn([
-									order,
-								]),
-								weight: 1,
-							},
-						],
+						...tableFn([
+							order,
+						]),
 					},
 				],
 			},
@@ -169,29 +148,21 @@ export const attemptFx = Effect.fn(function* (
 	config: GameConfigSchema.Type,
 	runtime: RuntimeSchema.Type,
 	outcomes: [
-		OutcomeSchema.Type,
-		...OutcomeSchema.Type[],
+		DirectOutcomeSchema.Type,
+		...DirectOutcomeSchema.Type[],
 	] = [
 		order,
 	],
 ) {
 	const source = config.items.water;
-	const line = {
-		...requireReactionLinesFn(source.reactions?.[0])[0],
-		outcome: tableFn(outcomes),
-	};
-	return yield* attemptImmediateLineFx({
+	const subject = runtime.items.find(({ id }) => id === "source");
+	if (subject === undefined) throw new Error("Missing Order source");
+	return yield* attemptDirectOutcomePlanFx({
 		definitions: source,
-		subjectItemId: "source",
+		subject,
 		origin: locationFn(0),
 		runtime,
 		randomSeed: "order-proof",
-		candidates: [
-			{
-				line,
-				executionUid: "reaction:order-proof",
-				weight: 1,
-			},
-		],
+		outcome: tableFn(outcomes),
 	});
 });

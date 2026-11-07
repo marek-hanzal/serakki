@@ -1,4 +1,3 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -23,32 +22,22 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 			uid: "react",
 			title: "React",
 			conditionUid: "condition:daytime",
-			lines: [
+			type: "roll-set",
+			sets: [
 				{
-					uid: "line:time",
-					title: "Set time",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "time",
-												time: 60,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
+					type: "roll",
 					weight: 1,
+					roll: [
+						{
+							chance: 1,
+							outcome: [
+								{
+									type: "time",
+									time: 60,
+								},
+							],
+						},
+					],
 				},
 			],
 		},
@@ -192,10 +181,7 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
 	expect(pack.config.items.water.reactions?.[0].type).toBe("sequence");
-	expect(
-		requireReactionLinesFn(project.config.itemById.get("water")?.reactions?.[0])[0].outcome
-			?.type,
-	).toBe("roll-set");
+	expect(project.config.itemById.get("water")?.reactions?.[0].type).toBe("roll-set");
 	const expectedBodies = new Map([
 		[
 			"hero.avif",

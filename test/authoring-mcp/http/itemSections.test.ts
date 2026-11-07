@@ -1,4 +1,3 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { readFile } from "node:fs/promises";
@@ -267,12 +266,11 @@ it("admits forward local references and removes bindings plus definitions in one
 				uid: "reaction",
 				title: "Reaction",
 				conditionUid: "ready",
-				lines: [
+				type: "sequence",
+				outcome: [
 					{
-						uid: "pulse",
-						title: "Pulse",
-						input: [],
-						weight: 2,
+						type: "time",
+						time: 720,
 					},
 				],
 			},
@@ -358,9 +356,20 @@ it("admits forward local references and removes bindings plus definitions in one
 			},
 		],
 	});
-	expect(requireReactionLinesFn(after.config.itemById.get("forge")?.reactions?.[0])[0].uid).toBe(
-		"pulse",
-	);
+	expect(after.config.itemById.get("forge")?.reactions).toEqual([
+		{
+			uid: "reaction",
+			title: "Reaction",
+			conditionUid: "ready",
+			type: "sequence",
+			outcome: [
+				{
+					type: "time",
+					time: 720,
+				},
+			],
+		},
+	]);
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
