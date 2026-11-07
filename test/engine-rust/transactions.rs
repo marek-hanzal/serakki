@@ -1,0 +1,73 @@
+use serakki_engine_experiment::engine_error::{EngineError, ErrorCode};
+use serakki_engine_experiment::game_persistence::Checkpoint;
+use serakki_engine_experiment::game_random::SeededRandom;
+use serakki_engine_experiment::game_runtime::Runtime;
+use serakki_engine_experiment::game_worker::{Engine, Outcome};
+use serde_json::json;
+
+fn checkpoint() -> Checkpoint {
+    serde_json::from_value(json!({
+        "sequence": 12,
+        "state": {
+            "time": 720,
+            "simpleMode": false,
+            "entrySeen": false,
+            "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
+            "items": [{ "id": "opaque-item", "counters": { "units": { "value": 3 } } }],
+            "jobs": [{ "id": "opaque-job", "remainingMs": 123 }]
+        }
+    }))
+    .unwrap()
+}
+
+#[test]
+fn rejection_discards_staged_writes_sequence_and_randomness() {
+    let initial = checkpoint();
+    let mut runtime = Runtime::new(initial.clone(), "transaction-seed").unwrap();
+    let mut expected_random = SeededRandom::new("transaction-seed");
+    let failed: Result<(), _> = runtime.transact(|before, draft, random| {
+        draft.simple_mode = true;
+        draft.cheats.ever_enabled = true;
+        assert!(!before.simple_mode);
+        assert!(!before.cheats.ever_enabled);
+        let _ = random.next_u64();
+        Err(EngineError::new(ErrorCode::InvalidRuntime, "Rejected tail"))
+    });
+    assert!(failed.is_err());
+    assert_eq!(runtime.checkpoint(), &initial);
+    let draw = runtime
+        .transact(|before, draft, random| {
+            draft.simple_mode = true;
+            assert!(!before.simple_mode);
+            Ok(random.next_u64())
+        })
+        .unwrap();
+    assert_eq!(draw, expected_random.next_u64());
+    assert_eq!(runtime.checkpoint().sequence, initial.sequence + 1);
+    assert!(runtime.checkpoint().state.simple_mode);
+    let mut expected = initial.clone();
+    expected.sequence += 1;
+    expected.state.simple_mode = true;
+    assert_eq!(runtime.checkpoint(), &expected);
+    runtime.transact(|_, _, _| Ok(())).unwrap();
+    assert_eq!(runtime.checkpoint().sequence, initial.sequence + 1);
+    let values: Vec<_> = (0..1000).map(|_| expected_random.next_f64()).collect();
+    assert!(values.iter().all(|value| (0.0..1.0).contains(value)));
+}
+
+#[test]
+fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
+    let initial = checkpoint();
+    let mut engine = Engine::new(initial.clone(), "coverage-seed").unwrap();
+    let unsupported = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
+    assert!(matches!(
+        unsupported.outcome,
+        Outcome::Error { error } if error.code == ErrorCode::UnsupportedOperation
+    ));
+    let later = engine.apply(r#"{"op":"game.setSimpleMode","payload":{"enabled":true}}"#);
+    assert!(matches!(
+        later.outcome,
+        Outcome::Error { error } if error.code == ErrorCode::UnsupportedOperation
+    ));
+    assert_eq!(engine.checkpoint(), &initial);
+}

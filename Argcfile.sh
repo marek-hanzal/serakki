@@ -428,6 +428,57 @@ benchmark() {
 	run_repo_utils repository engine-benchmark --repository .
 }
 
+run_engine_rust() (
+	cd engine-rust
+	mise exec -- "$@"
+)
+
+# @cmd Prepare the isolated Rust experiment toolchain and matching WASM binding generator
+rust-setup() {
+	mise trust engine-rust/mise.toml
+	run_engine_rust rustup target add wasm32-unknown-unknown
+	run_engine_rust rustup component add rustfmt clippy
+	run_engine_rust cargo fetch --locked
+	local binding_version
+	binding_version=$(awk -F '"' '/^wasm-bindgen =/ { sub(/^=/, "", $2); print $2 }' engine-rust/Cargo.toml)
+	if [[ ! -x .out/engine-rust/tools/bin/wasm-bindgen ]] || [[ "$(.out/engine-rust/tools/bin/wasm-bindgen --version)" != "wasm-bindgen $binding_version" ]]; then
+		run_engine_rust cargo install wasm-bindgen-cli --locked --version "$binding_version" --root ../.out/engine-rust/tools
+	fi
+}
+
+# @cmd Check Rust formatting, lint and the independent transaction regressions
+rust-check() {
+	run_engine_rust cargo fmt --check
+	run_engine_rust cargo clippy --locked --all-targets -- -D warnings
+	run_engine_rust cargo test --locked
+}
+
+# @cmd Format only the isolated Rust experiment and its comparison entrypoints
+rust-format() {
+	run_engine_rust cargo fmt
+	biome format --write engine-rust/shadow.ts engine-rust/shadow-runner.ts engine-rust/tsconfig.json
+}
+
+# @cmd Build the experimental Rust engine as Node and browser WASM modules
+rust-build() {
+	if [[ ! -x .out/engine-rust/tools/bin/wasm-bindgen ]]; then
+		echo 'Run argc rust-setup before building the Rust experiment.' >&2
+		return 1
+	fi
+	run_engine_rust cargo build --locked --release --target wasm32-unknown-unknown
+	local wasm=.out/engine-rust/target/wasm32-unknown-unknown/release/serakki_engine_experiment.wasm
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target nodejs --out-dir .out/engine-rust/wasm-node
+	printf '%s\n' '{"type":"commonjs"}' > .out/engine-rust/wasm-node/package.json
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web
+}
+
+# @cmd Replay the initial deterministic TS and Rust/WASM parity slice without changing the active Game
+rust-shadow() {
+	rust-build
+	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsx engine-rust/shadow-runner.ts
+}
+
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project! <PATH> Portable project directory
 game-schema() {

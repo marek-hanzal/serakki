@@ -1,0 +1,5 @@
+[tools]
+rust = "1.91.1"
+
+[env]
+CARGO_TARGET_DIR = "{{config_root}}/../.out/engine-rust/target"

@@ -55,6 +55,28 @@ host. Run that subset on other supported operating systems when available and
 record unavailable platforms; a local Mac result does not establish Windows or
 Linux behavior. [`TESTING.md`](testing.md) owns test scope and evidence.
 
+## Experimental Rust engine
+
+The standalone [`engine-rust`](../../../engine-rust/README.md) backend is opt-in. Its
+own `mise.toml` pins Rust independently of the application toolchain. Run:
+
+```bash
+argc rust-setup
+argc rust-check
+argc rust-shadow
+```
+
+Setup installs the WASM target, rustfmt/Clippy and a `wasm-bindgen` CLI matching the
+crate's exact dependency. Cargo's lockfile is tracked. Tool binaries, native/WASM
+builds, browser and Node bindings and comparison results stay under
+`.out/engine-rust/`. Initial CLI installation compiles Rust dependencies.
+
+`argc rust-format` formats this experiment. `argc rust-build` emits both Node and
+browser WASM modules; `argc rust-shadow` builds them, typechecks the replay entrypoints
+and compares current TS core operations with Rust/WASM. It does not launch or alter
+the active Game. Browser/Electron Worker execution and performance require later,
+separate validation. The ordinary application check does not require Rust yet.
+
 ## Application builds and infrastructure
 
 One root Start app owns public, `/my` and `/desktop` routes. `argc build-web`
