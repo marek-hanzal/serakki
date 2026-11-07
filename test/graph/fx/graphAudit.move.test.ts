@@ -66,6 +66,8 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						{
 							uid: "interval",
 							intervalMs: 1000,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 					production: {

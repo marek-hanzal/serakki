@@ -48,13 +48,11 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						...pulseLine,
-						available: "condition:clock:permit",
-						weight: 1,
-					},
-				],
+				...(pulseLine.outcome ?? {
+					type: "sequence",
+					outcome: [],
+				}),
+				available: "condition:clock:permit",
 			},
 		],
 	});
@@ -74,7 +72,8 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 					{
 						uid: "phase",
 						intervalMs: 1000,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 				],
 			},

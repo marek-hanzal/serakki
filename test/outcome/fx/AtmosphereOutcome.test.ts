@@ -371,7 +371,8 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 							{
 								uid: "phase",
 								intervalMs: 1000,
-								lines: [],
+								type: "sequence",
+								outcome: [],
 							},
 						],
 					},

@@ -29,12 +29,6 @@ const line = LineSchema.parse({
 	input: [],
 	outcome: transport,
 });
-const pool = [
-	{
-		...line,
-		weight: 1,
-	},
-];
 
 it.each([
 	{
@@ -53,25 +47,6 @@ it.each([
 		},
 		path: [
 			"production",
-			"lines",
-			0,
-			"outcome",
-		],
-	},
-	{
-		name: "weighted Interval",
-		fields: {
-			interval: [
-				{
-					uid: "interval",
-					intervalMs: 100,
-					lines: pool,
-				},
-			],
-		},
-		path: [
-			"interval",
-			0,
 			"lines",
 			0,
 			"outcome",

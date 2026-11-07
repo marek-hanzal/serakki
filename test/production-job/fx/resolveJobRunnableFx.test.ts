@@ -12,7 +12,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
-import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
 import { queryFx } from "~/item-query/fx/queryFx";
 
 vi.mock("~/item-query/fx/queryFx", async (importOriginal) => {
@@ -161,20 +160,8 @@ it("keeps visibility queries outside active-job and trigger availability while r
 				jobs: runtime.jobs,
 				runtime,
 			});
-			const selected = yield* selectImmediateLineFx({
-				definitions: config.items.owner,
-				candidates: runtime.items[0].item.production!.lines.map((line) => ({
-					line,
-					weight: 1,
-					executionUid: line.uid,
-				})),
-				subjectItemId: runtime.items[0].id,
-				origin: runtime.items[0].location,
-				runtime,
-				randomSeed: "eligibility-only",
-			});
+
 			return {
-				selected: selected?.line.uid,
 				runnable,
 				batchRunnable: batch.get(runtime.jobs[0].id),
 				conditionCalls: vi.mocked(queryFx).mock.calls.length,
@@ -187,7 +174,6 @@ it("keeps visibility queries outside active-job and trigger availability while r
 		),
 	);
 	expect(result).toEqual({
-		selected: "work",
 		runnable: true,
 		batchRunnable: true,
 		conditionCalls: 0,

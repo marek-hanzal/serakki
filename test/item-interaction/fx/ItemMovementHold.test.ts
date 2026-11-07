@@ -22,41 +22,31 @@ describe("player movement hold", () => {
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
+				type: "roll-set",
+				sets: [
 					{
-						uid: "wander",
-						title: "Wander",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "move",
-												},
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "output",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						type: "roll",
 						weight: 1,
+						roll: [
+							{
+								chance: 1,
+								outcome: [
+									{
+										type: "move",
+									},
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "output",
+										quantity: {
+											min: 1,
+											max: 1,
+										},
+										placement: "drop",
+									},
+								],
+							},
+						],
 					},
 				],
 			},

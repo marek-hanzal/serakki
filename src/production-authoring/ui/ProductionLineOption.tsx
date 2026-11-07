@@ -140,9 +140,7 @@ const readItemSidesFn = (
 						{
 							type: "counter",
 						},
-						{
-							type: "lock",
-						},
+
 						{
 							type: "move",
 						},

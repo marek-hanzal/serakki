@@ -8,13 +8,10 @@ export const DirectOutcomeSequenceSchema = OutcomeSequenceSchema.extend({
 		"Optional owner-local Condition required to attempt the direct Outcomes.",
 	),
 	outcome: z
-		.tuple(
-			[
-				DirectOutcomeSchema,
-			],
-			DirectOutcomeSchema,
-		)
-		.describe("One or more outcomes resolved together and applied in authored order."),
+		.array(DirectOutcomeSchema)
+		.describe(
+			"Outcomes resolved together and applied in authored order. An empty sequence is an intentional no-op.",
+		),
 }).meta({
 	id: "DirectOutcomeSequenceSchema",
 	description: "An ordered Outcome sequence that runs without Line selection.",

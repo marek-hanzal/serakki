@@ -9,7 +9,7 @@ In a recipe, add **Outcomes → Direct outcomes → Order**:
 | Field | Meaning |
 | --- | --- |
 | **Target → Self** | Request work on this branch’s actual Item. |
-| **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. Available on Space Lines too. |
+| **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. Available on Space-owned plans too. |
 | **Production Line** | Select an exact timed Line independently of Default or its interface. |
 
 Each Production Line has its own recipe and UID, even when two Lines share a title. Groups cannot select a shared Production action, and candidates use ordinary Board admission.
@@ -18,10 +18,10 @@ Each Production Line has its own recipe and UID, even when two Lines share a tit
 
 Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a Production named **Make plank** with its own inputs and results.
 
-1. In **Workshop → Interval**, enable the timer and set its duration to one second. Choose **View lines → Create Line** and name it **Dispatch ticket**.
-2. Add **Materials — Consume → Ticket**, Quantity **1**, Search area **Any**.
-3. Add an **Order** Outcome: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
-4. Save Workshop and test with a Ticket and Machine on its Board.
+1. On **Ticket**, create an **Interval** with a period of one second.
+2. Open **Outcomes → Direct outcomes**. Add **Order**: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
+3. Add **Remove** after Order, so an accepted request consumes this exact Ticket.
+4. Save Ticket and place a Ticket and Machine on Workshop’s Board.
 
 Each successful pulse spends one ticket and queues one request. If every machine refuses, that pulse leaves the ticket intact. If inputs for Make plank are missing, its accepted request can wait for ordinary complete Board supply.
 

@@ -4,7 +4,6 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("guards both memory write paths and dimension edits without blocking unrelated pre-existing invalid origins", async () => {
@@ -19,61 +18,48 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					createLine({
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: [
+				...OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							roll: [
 								{
-									type: "roll",
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "water",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													target: {
-														type: "position",
-														spaceUid: "initial",
-														x: 1,
-														y: 1,
-													},
-												},
-											],
+											subject: "item" as const,
+											type: "item",
+											itemUid: "water",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											target: {
+												type: "position",
+												spaceUid: "initial",
+												x: 1,
+												y: 1,
+											},
 										},
 									],
 								},
 							],
-						}),
-					}),
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+						},
+					],
+				}),
 			},
 		],
 		production: undefined,
 	});
 	const interval = positioned.interval?.[0];
-	if (interval === undefined || interval.type !== undefined)
-		throw new Error("Missing timer pool");
+	if (interval === undefined) throw new Error("Missing timer pool");
 	const unfinished = ItemSchema.parse({
 		...positioned,
 		uid: "unfinished",
 		interval: [
 			{
 				...interval,
-				lines: interval.lines.map((candidate) => ({
-					...candidate,
-					...candidate,
-					uid: "unfinished:line",
-				})),
 			},
 		],
 	});

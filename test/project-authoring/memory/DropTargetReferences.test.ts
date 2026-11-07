@@ -1,4 +1,3 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
@@ -6,51 +5,11 @@ import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 
 it("rejects dangling spawn targets on Save and protects remote target definitions from Force Delete", async () => {
 	const source = structuredClone(studioTestPayload.config);
-	const line = LineSchema.parse({
-		uid: "spawn",
-		title: "Spawn",
-		input: [],
-		outcome: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "item",
-									subject: "item",
-									itemUid: "water",
-									placement: "drop",
-									quantity: {
-										min: 2,
-										max: 2,
-									},
-									target: {
-										type: "space",
-										spaceUid: source.spaces[0]!.uid,
-										selector: {
-											type: "item",
-											itemUid: "receiver",
-										},
-									},
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	});
 	const config = GameConfigSchema.parse({
 		...source,
 		items: {
@@ -60,12 +19,40 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
-							line,
-						].map((line) => ({
-							...line,
-							weight: 1,
-						})),
+						...{
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "item",
+													itemUid: "water",
+													placement: "drop",
+													quantity: {
+														min: 2,
+														max: 2,
+													},
+													target: {
+														type: "space",
+														spaceUid: source.spaces[0]!.uid,
+														selector: {
+															type: "item",
+															itemUid: "receiver",
+														},
+													},
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
 				],
 			},
@@ -112,7 +99,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	const plan = readTimerLinesFn(invalid.interval?.[0])?.[0].outcome;
+	const plan = invalid.interval?.[0];
 	if (plan === undefined) throw new Error("Missing timer Line Outcome");
 	readOutcomeRollsFn(readOutcomeSetsFn(plan)[0]!)[0]!.outcome[0] = {
 		type: "item",

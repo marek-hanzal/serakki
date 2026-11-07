@@ -23,8 +23,7 @@ const currentActorFn = (item: RuntimeItemSchema.Type | undefined) =>
 /** Resolves participants, chooses the operation and applies it under the one original Runtime write lock. */
 export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand) {
 	const sourceItemId = command.source.itemId;
-	const targetItemId =
-		command.target.kind === "slot" ? command.target.occupant?.itemId : undefined;
+	const targetItemId = command.target.occupant?.itemId;
 	const rejectedFn = (
 		reason: Extract<
 			DropItemResult,
@@ -225,7 +224,7 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 				OrderUnavailableError: blockedFx,
 				MoveBlockedError: blockedFx,
 				ItemOutcomeInteractionUnavailableError: blockedFx,
-				LineSelectionLockConflictError: blockedFx,
+
 				InteractionUnavailableError: blockedFx,
 				InputRunPlanInvalidError: blockedFx,
 				DropDestinationUnavailableError: blockedFx,

@@ -9,7 +9,7 @@ export const ItemSectionReadInputSchema = z
 		itemUid: IdSchema,
 		section: ItemSectionSchema,
 		uid: IdSchema.optional().describe(
-			"The selected record’s uid, including a Production or weighted Line. Omit to read the whole section or request its index. Singleton capabilities have no selectable UID.",
+			"The selected record’s uid, including a Production, Reaction or Interval. Omit to read the whole section or request its index. Singleton capabilities have no selectable UID.",
 		),
 		view: z
 			.literal("index")

@@ -96,7 +96,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **On pulse** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order on each pulse. Choose the action form inside each Interval.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
+					"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
 				}
 			</Markdown>
 		),

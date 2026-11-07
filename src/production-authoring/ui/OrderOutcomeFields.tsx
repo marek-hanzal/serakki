@@ -12,7 +12,7 @@ import { Markdown } from "~/ui/ui/Markdown";
 import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
-/** Item and Space Lines share exact Production-use authoring; Self follows the actual consumer. */
+/** Item and Space plans share exact Production-use authoring; Self follows the actual consumer. */
 export const OrderOutcomeFields = ({
 	value,
 	onChangeFn,

@@ -1,4 +1,3 @@
-import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -23,19 +22,6 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 					"production",
 					"lines",
 					index,
-				],
-			}) satisfies ItemLineEntrySchema.Type,
-	),
-	...[
-		...readTimerLineEntriesFn(item),
-	].map(
-		({ line, path }) =>
-			({
-				line,
-				path: [
-					"items",
-					itemUid,
-					...path,
 				],
 			}) satisfies ItemLineEntrySchema.Type,
 	),

@@ -324,50 +324,38 @@ describe("completed config reference validation", () => {
 				{
 					uid: "interval",
 					intervalMs: 100,
-					lines: [
-						createLine({
-							input: [
-								materialInput("item:missing-material"),
-							],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 0,
-												outcome: [
-													{
-														type: "space",
-														space: {
-															type: "space",
-															spaceUid: "remote",
-														},
-														available: "condition:missing-leaf",
-													},
-													{
-														type: "item",
-														subject: "item",
-														itemUid: "item:missing-output",
-														placement: "drop",
-														quantity: {
-															min: 1,
-															max: 1,
-														},
-													},
-												],
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 0,
+									outcome: [
+										{
+											type: "space",
+											space: {
+												type: "space",
+												spaceUid: "remote",
 											},
-										],
-									},
-								],
-							},
-						}),
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
+											available: "condition:missing-leaf",
+										},
+										{
+											type: "item",
+											subject: "item",
+											itemUid: "item:missing-output",
+											placement: "drop",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+										},
+									],
+								},
+							],
+						},
+					],
 				},
 			],
 			production: {
@@ -377,6 +365,9 @@ describe("completed config reference validation", () => {
 					{
 						...createLine({
 							uid: "line:test:production",
+							input: [
+								materialInput("item:missing-material"),
+							],
 						}),
 						uid: "line:test",
 						runtimeMs: 0,
@@ -411,9 +402,6 @@ describe("completed config reference validation", () => {
 						portal.uid,
 						"interval",
 						0,
-						"lines",
-						0,
-						"outcome",
 						"sets",
 						0,
 						"roll",
@@ -431,9 +419,6 @@ describe("completed config reference validation", () => {
 						portal.uid,
 						"interval",
 						0,
-						"lines",
-						0,
-						"outcome",
 						"sets",
 						0,
 						"roll",

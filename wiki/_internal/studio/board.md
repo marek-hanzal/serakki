@@ -41,7 +41,7 @@ For production, use read-only `line_status({ ownerItemId })` with an exact live 
 
 Status is one pinned read, not a claim or output-success prediction. `clear_queue` removes pending intent, optionally narrowed by `executionUid` or exact `requestId`, leaving active work alone. `cancel_job` requires the exact active `jobId` and `ownerItemId` and discards paid work without refund or return placement. Both mutations require Manual mode. There are no autofill/withdraw commands. Use `tick` and a subsequent pinned read to observe progression.
 
-Intervals do not appear as Production requests or Jobs. Item and Space timers consume eligible Board materials and pay Counter costs atomically with Outcomes; Item timers may charge Self. Ordinary Available Conditions express reusable tools. Inspect live instances or a focused Runtime snapshot after advancing time.
+Intervals do not appear as Production requests or Jobs. Item and Space timers run direct atomic Outcome plans without input payments. Ordinary Available Conditions express reusable tools. Inspect live instances or a focused Runtime snapshot after advancing time.
 
 ## Address one Production use
 

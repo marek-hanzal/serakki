@@ -1,6 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
 import type { GraphAuditFact } from "~/graph/type/GraphAuditFact";
@@ -43,7 +43,6 @@ export const compileGraphAuditFn = (
 					"reaction-condition",
 					"outcome-set-condition",
 					"outcome-condition",
-					"lock-unlock-condition",
 					() => true,
 				)
 				.otherwise(() => false)
@@ -64,9 +63,12 @@ export const compileGraphAuditFn = (
 	}
 	for (const participant of operations.participants) {
 		if (
-			participant.role === "input" ||
-			participant.role === "target" ||
-			participant.role === "source"
+			isMatching(
+				{
+					role: P.union("input", "target", "source"),
+				},
+				participant,
+			)
 		)
 			addFn(participant.nodeId, "usage", participant.operationId);
 	}
@@ -101,7 +103,10 @@ export const compileGraphAuditFn = (
 				{
 					kind: "interval",
 				},
-				({ data }) => data.type !== undefined,
+				({ data }) =>
+					readOutcomeSetsFn(data).some((set) =>
+						readOutcomeRollsFn(set).some(({ outcome }) => outcome.length > 0),
+					),
 			)
 			.exhaustive();
 		addFn(operation.owner, behavior ? "behavior" : "configuration-only", operation.id);

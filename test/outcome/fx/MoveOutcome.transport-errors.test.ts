@@ -14,7 +14,6 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import {
 	createConfigFn,
@@ -59,21 +58,11 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			{
 				uid: "phase",
 				intervalMs: 300,
-				lines: [
+				...tableFn([
 					{
-						...LineSchema.parse({
-							uid: "blocker-expiry",
-							title: "Expire",
-							input: [],
-							outcome: tableFn([
-								{
-									type: "remove",
-								},
-							]),
-						}),
-						weight: 1,
+						type: "remove",
 					},
-				],
+				]),
 			},
 		],
 	};

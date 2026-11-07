@@ -27,7 +27,6 @@ export const ReactionFields = ({
 		() => ({
 			...authoring,
 			ownerIsSelf: true,
-			allowsLockOutcome: false,
 		}),
 		[
 			authoring,

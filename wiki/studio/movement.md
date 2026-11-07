@@ -18,13 +18,13 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Conditions and probability
 
-The calling Production or weighted Line, the Outcome set and the Move Outcome may each own an Available Condition. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. To keep choosing one Line, add a **Lock** Outcome with an **Unlock when** Condition; see [Line selection](outcomes.md#keep-a-line-selected). Apply/Receive uses its explicit actual Self, including a counterparty.
+The calling Production or Interval, the Outcome set and the Move Outcome may each own an Available Condition. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. Use Replace to enter a phase with a different movement plan. Apply/Receive uses its explicit actual Self, including a counterparty.
 
 ## Blocked attempts
 
 No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
-A blocked attempt rolls back earlier sibling movement, payments, all Lock changes and world changes together. An existing Lock released by Unlock is restored too, including during a nested contact whose enclosing attempt later blocks. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier sibling movement, world changes together. Nested contacts belong to the same atomic attempt. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

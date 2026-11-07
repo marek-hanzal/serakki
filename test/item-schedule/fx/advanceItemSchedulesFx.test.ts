@@ -3,10 +3,9 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import * as ItemLineSelector from "~/item-definition/fx/selectItemLineFx";
+import * as ItemLineSelector from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
@@ -18,7 +17,8 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 			{
 				uid: "phase",
 				intervalMs: 1000,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
@@ -87,33 +87,25 @@ it.each([
 			{
 				uid: "phase",
 				intervalMs: 100,
-				lines: [
-					{
-						...createLine({
-							uid: "remove",
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-						}),
-						weight: 1,
-					},
-				],
+				...{
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		],
 	});
@@ -165,14 +157,16 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 		actual: RuntimeSchema.Type;
 		expected: RuntimeSchema.Type;
 	}[] = [];
-	const selectFx = ItemLineSelector.selectItemLineFx;
-	const spy = vi.spyOn(ItemLineSelector, "selectItemLineFx").mockImplementation((props) => {
-		reads.push({
-			actual: props.runtime,
-			expected: structuredClone(props.runtime),
+	const selectFx = ItemLineSelector.attemptDirectOutcomePlanFx;
+	const spy = vi
+		.spyOn(ItemLineSelector, "attemptDirectOutcomePlanFx")
+		.mockImplementation((props) => {
+			reads.push({
+				actual: props.runtime,
+				expected: structuredClone(props.runtime),
+			});
+			return selectFx(props);
 		});
-		return selectFx(props);
-	});
 	try {
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -194,7 +188,10 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 					runtime,
 				});
 				expect(
-					spy.mock.calls.map(([props]) => `${props.item.id}:${props.intervalUid}`),
+					spy.mock.calls.map(
+						([props]) =>
+							`${props.subject?.id}:${props.subject?.item.interval?.find((timer) => timer === props.outcome)?.uid}`,
+					),
 				).toEqual([
 					"first:interval",
 					"first:phase",
@@ -219,68 +216,52 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 							{
 								uid: "interval",
 								intervalMs: 100,
-								lines: [
-									{
-										...createLine({
-											uid: "pulse",
-											outcome: {
-												type: "roll-set",
-												sets: [
-													{
-														type: "roll",
-														weight: 1,
-														roll: [
-															{
-																chance: 1,
-																outcome: [
-																	{
-																		type: "space-reset",
-																		targetSpaceUid: "remote",
-																		spaceUid: "remote",
-																	},
-																],
-															},
-														],
-													},
-												],
-											},
-										}),
-										weight: 1,
-									},
-								],
+								...{
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															targetSpaceUid: "remote",
+															spaceUid: "remote",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 							{
 								uid: "phase",
 								intervalMs: 100,
-								lines: [
-									{
-										...createLine({
-											uid: "pulse:lifetime:2",
-											outcome: {
-												type: "roll-set",
-												sets: [
-													{
-														type: "roll",
-														weight: 1,
-														roll: [
-															{
-																chance: 1,
-																outcome: [
-																	{
-																		type: "space-reset",
-																		targetSpaceUid: "remote",
-																		spaceUid: "remote",
-																	},
-																],
-															},
-														],
-													},
-												],
-											},
-										}),
-										weight: 1,
-									},
-								],
+								...{
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "space-reset",
+															targetSpaceUid: "remote",
+															spaceUid: "remote",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 					}),

@@ -1,6 +1,4 @@
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { requiresLineSelectionFn } from "~/outcome/fn/requiresLineSelectionFn";
-import { resolveLockOutcomeFx } from "./resolveLockOutcomeFx";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -16,7 +14,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -27,7 +25,6 @@ import { selectOutcomeSetFx } from "./selectOutcomeSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
-import type { LineSelection } from "~/production-line/type/LineSelection";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 export namespace resolveOutcomeTableFx {
@@ -40,18 +37,8 @@ export namespace resolveOutcomeTableFx {
 		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-	} & (
-		| {
-				readonly outcome: OutcomePlanSchema.Type;
-				readonly selection?: LineSelection;
-				readonly direct?: never;
-		  }
-		| {
-				readonly outcome: DirectOutcomePlanSchema.Type;
-				readonly selection?: never;
-				readonly direct: true;
-		  }
-	);
+		readonly outcome: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type;
+	};
 	export interface Result {
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin: BoardLocationSchema.Type;
@@ -64,8 +51,6 @@ export namespace resolveOutcomeTableFx {
 /** Resolves chance groups and their leaves in draw order, retaining one context for application. */
 export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	definitions,
-	selection,
-	direct,
 	spaceExecution,
 	origin,
 	contextRuntime,
@@ -75,10 +60,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	placementOrigin = origin,
 	interactionTargetItemId,
 }: resolveOutcomeTableFx.Props) {
-	if (selection === undefined && !direct && requiresLineSelectionFn(outcome))
-		return yield* new OutcomeContextError({
-			reason: "missing-line-selection",
-		});
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
 		const resolvedOutcomes: ResolvedOutcome[] = [];
@@ -88,7 +69,14 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 			spaceExecution,
 			outcome: resolvedOutcomes,
 		};
-		if (direct === true && outcome.available !== undefined) {
+		if (
+			isMatching(
+				{
+					available: P.string,
+				},
+				outcome,
+			)
+		) {
 			const { active } = yield* evaluateConditionGateFx({
 				explain: false,
 				definitions,
@@ -139,21 +127,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)
-						.with(
-							{
-								type: "lock",
-							},
-							(outcome) =>
-								resolveLockOutcomeFx({
-									outcome,
-									selection,
-									definitions,
-									origin,
-									subjectItemId: ownerItemId,
-									subject,
-									contextRuntime,
-								}),
-						)
 						.with(
 							{
 								type: "move",

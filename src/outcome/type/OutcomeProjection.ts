@@ -64,10 +64,6 @@ export namespace OutcomeProjection {
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
 	}
-	export interface Lock extends Omit<Remove, "type"> {
-		readonly type: "lock";
-		readonly unlock?: IdSchema.Type;
-	}
 
 	export interface Item {
 		readonly type: "item";
@@ -125,7 +121,6 @@ export namespace OutcomeProjection {
 		readonly outcome: readonly (
 			| Item
 			| Move
-			| Lock
 			| Space
 			| SpaceReset
 			| Playlist

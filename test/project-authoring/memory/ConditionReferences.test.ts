@@ -64,39 +64,25 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
-							...[
-								{
-									...createLine({
-										uid: "line:water",
-									}),
-									outcome: {
-										type: "roll-set",
-										sets: [
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								available: "outcome-only",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
 											{
-												type: "roll",
-												available: "outcome-only",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-																available: "has-water",
-															},
-														],
-													},
-												],
+												type: "remove",
+												available: "has-water",
 											},
 										],
 									},
-								},
-							],
-						].map((line) => ({
-							...line,
-							weight: 1,
-						})),
+								],
+							},
+						],
 					},
 				],
 				interactions: [
@@ -401,45 +387,38 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
 	const interval = config.items.water.interval?.[0];
-	if (interval === undefined || interval.type !== undefined)
-		throw new Error("Missing timer pool");
-	const line = interval.lines[0];
+	if (interval === undefined) throw new Error("Missing timer pool");
+	const line = interval;
 	for (const { linePatch, path } of [
 		{
-			linePatch: {
-				outcome: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: readOutcomeSetsFn(line.outcome).map((set) => ({
-						...set,
-						available: "missing-condition",
-					})),
-				}),
-			},
+			linePatch: OutcomePlanSchema.parse({
+				type: "roll-set",
+				sets: readOutcomeSetsFn(line).map((set) => ({
+					...set,
+					available: "missing-condition",
+				})),
+			}),
 			path: [
-				"outcome",
 				"sets",
 				0,
 				"available",
 			],
 		},
 		{
-			linePatch: {
-				outcome: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: readOutcomeSetsFn(line.outcome).map((set) => ({
-						...set,
-						roll: readOutcomeRollsFn(set).map((roll) => ({
-							...roll,
-							outcome: roll.outcome.map((outcome) => ({
-								...outcome,
-								available: "missing-condition",
-							})),
+			linePatch: OutcomePlanSchema.parse({
+				type: "roll-set",
+				sets: readOutcomeSetsFn(line).map((set) => ({
+					...set,
+					roll: readOutcomeRollsFn(set).map((roll) => ({
+						...roll,
+						outcome: roll.outcome.map((outcome) => ({
+							...outcome,
+							available: "missing-condition",
 						})),
 					})),
-				}),
-			},
+				})),
+			}),
 			path: [
-				"outcome",
 				"sets",
 				0,
 				"roll",
@@ -460,13 +439,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						interval: [
 							{
 								...interval,
-								lines: [
-									{
-										...interval.lines[0],
-										...linePatch,
-										weight: 1,
-									},
-								],
+								...linePatch,
 							},
 						],
 					},
@@ -477,8 +450,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				"items",
 				"water",
 				"interval",
-				0,
-				"lines",
 				0,
 				...path,
 			]),

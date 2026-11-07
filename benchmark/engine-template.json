@@ -267,314 +267,6 @@
 						}
 					]
 				}
-			],
-			"interval": [
-				{
-					"uid": "interval",
-					"intervalMs": 400,
-					"lines": [
-						{
-							"uid": "stress:space:0:on",
-							"title": "stress:space:0:on",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:phase-off"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:phase-on",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 3,
-											"y": 12
-										}
-									},
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:pulse-ready",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 4,
-											"y": 12
-										}
-									},
-									{
-										"type": "atmosphere",
-										"atmosphereUid": "stress:atmosphere:b"
-									}
-								]
-							},
-							"weight": 1,
-							"available": "phase-off"
-						},
-						{
-							"uid": "stress:space:0:off",
-							"title": "stress:space:0:off",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:phase-on"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:phase-off",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 3,
-											"y": 12
-										}
-									},
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:pulse-ready",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 4,
-											"y": 12
-										}
-									},
-									{
-										"type": "atmosphere",
-										"atmosphereUid": "stress:atmosphere:a"
-									}
-								]
-							},
-							"weight": 1,
-							"available": "phase-on"
-						},
-						{
-							"uid": "stress:space:0:extra-interval:0",
-							"title": "stress:space:0:on",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:phase-off"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:phase-on",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 3,
-											"y": 12
-										}
-									},
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:pulse-ready",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 4,
-											"y": 12
-										}
-									},
-									{
-										"type": "atmosphere",
-										"atmosphereUid": "stress:atmosphere:b"
-									}
-								]
-							},
-							"weight": 1,
-							"available": "phase-off"
-						},
-						{
-							"uid": "stress:space:0:extra-interval:1",
-							"title": "stress:space:0:off",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:phase-on"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:phase-off",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 3,
-											"y": 12
-										}
-									},
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:pulse-ready",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 4,
-											"y": 12
-										}
-									},
-									{
-										"type": "atmosphere",
-										"atmosphereUid": "stress:atmosphere:a"
-									}
-								]
-							},
-							"weight": 1,
-							"available": "phase-on"
-						},
-						{
-							"uid": "stress:space:0:extra-interval:2",
-							"title": "stress:space:0:on",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "stress:phase-off"
-										},
-										"distance": "any"
-									},
-									"quantity": 1
-								}
-							],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:phase-on",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 3,
-											"y": 12
-										}
-									},
-									{
-										"type": "item",
-										"subject": "item",
-										"itemUid": "stress:pulse-ready",
-										"placement": "drop",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										},
-										"target": {
-											"type": "position",
-											"spaceUid": "stress:space:0",
-											"x": 4,
-											"y": 12
-										}
-									},
-									{
-										"type": "atmosphere",
-										"atmosphereUid": "stress:atmosphere:b"
-									}
-								]
-							},
-							"weight": 1,
-							"available": "phase-off"
-						}
-					]
-				}
 			]
 		}
 	],
@@ -688,25 +380,15 @@
 				{
 					"uid": "interval",
 					"intervalMs": 200,
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:clock:pulse",
-							"title": "stress:clock:pulse",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "gate",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "self"
 							},
-							"weight": 1
+							"counterUid": "gate",
+							"delta": 1
 						}
 					]
 				}
@@ -958,24 +640,14 @@
 			"interval": [
 				{
 					"uid": "phase",
-					"lines": [
+					"intervalMs": 700,
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:lifetime:0:renew",
-							"title": "stress:lifetime:0:renew",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "replace",
-										"itemUid": "stress:lifetime:0"
-									}
-								]
-							},
-							"weight": 1
+							"type": "replace",
+							"itemUid": "stress:lifetime:0"
 						}
-					],
-					"intervalMs": 700
+					]
 				}
 			]
 		},
@@ -1100,44 +772,35 @@
 				{
 					"uid": "interval",
 					"intervalMs": 100,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "stress:move:0:left",
-							"title": "stress:move:0:left",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "move",
-										"target": {
-											"type": "item",
-											"itemUid": "stress:anchor:0:a"
-										}
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move",
+									"target": {
+										"type": "item",
+										"itemUid": "stress:anchor:0:a"
 									}
-								]
-							},
-							"weight": 1,
-							"available": "left"
+								}
+							],
+							"available": "left",
+							"weight": 1
 						},
 						{
-							"uid": "stress:move:0:right",
-							"title": "stress:move:0:right",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "move",
-										"target": {
-											"type": "item",
-											"itemUid": "stress:anchor:0:b"
-										}
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move",
+									"target": {
+										"type": "item",
+										"itemUid": "stress:anchor:0:b"
 									}
-								]
-							},
-							"weight": 1,
-							"available": "right"
+								}
+							],
+							"available": "right",
+							"weight": 1
 						}
 					]
 				}
@@ -1209,25 +872,15 @@
 				{
 					"uid": "interval",
 					"intervalMs": 200,
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "stress:reaction:0:pulse",
-							"title": "stress:reaction:0:pulse",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "counter",
-										"target": {
-											"type": "self"
-										},
-										"counterUid": "gate",
-										"delta": 1
-									}
-								]
+							"type": "counter",
+							"target": {
+								"type": "self"
 							},
-							"weight": 1
+							"counterUid": "gate",
+							"delta": 1
 						}
 					]
 				}
@@ -1277,7 +930,34 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": []
+			"conditions": [],
+			"interval": [
+				{
+					"uid": "phase",
+					"intervalMs": 400,
+					"type": "sequence",
+					"outcome": [
+						{
+							"type": "replace",
+							"itemUid": "stress:phase-on"
+						},
+						{
+							"type": "item",
+							"subject": "item",
+							"itemUid": "stress:pulse-ready",
+							"placement": "drop",
+							"quantity": {
+								"min": 1,
+								"max": 1
+							}
+						},
+						{
+							"type": "atmosphere",
+							"atmosphereUid": "stress:atmosphere:b"
+						}
+					]
+				}
+			]
 		},
 		"stress:phase-on": {
 			"uid": "stress:phase-on",
@@ -1289,7 +969,34 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": []
+			"conditions": [],
+			"interval": [
+				{
+					"uid": "phase",
+					"intervalMs": 400,
+					"type": "sequence",
+					"outcome": [
+						{
+							"type": "replace",
+							"itemUid": "stress:phase-off"
+						},
+						{
+							"type": "item",
+							"subject": "item",
+							"itemUid": "stress:pulse-ready",
+							"placement": "drop",
+							"quantity": {
+								"min": 1,
+								"max": 1
+							}
+						},
+						{
+							"type": "atmosphere",
+							"atmosphereUid": "stress:atmosphere:a"
+						}
+					]
+				}
+			]
 		},
 		"stress:pulse-ready": {
 			"uid": "stress:pulse-ready",
@@ -1301,7 +1008,19 @@
 				"scale": 1,
 				"materialUid": "stress:material"
 			},
-			"conditions": []
+			"conditions": [],
+			"interval": [
+				{
+					"uid": "phase",
+					"intervalMs": 100,
+					"type": "sequence",
+					"outcome": [
+						{
+							"type": "remove"
+						}
+					]
+				}
+			]
 		}
 	}
 }

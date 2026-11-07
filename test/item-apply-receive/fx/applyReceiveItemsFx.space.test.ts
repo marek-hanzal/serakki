@@ -429,8 +429,9 @@ describe("receiver-owned Space interaction", () => {
 			...(config.items.source.interval ?? []).filter((timer) => timer.uid !== "phase"),
 			{
 				uid: "phase",
-				intervalMs: 100_000,
-				lines: [],
+				intervalMs: 100000,
+				type: "sequence",
+				outcome: [],
 			},
 		];
 		const state = makeState();

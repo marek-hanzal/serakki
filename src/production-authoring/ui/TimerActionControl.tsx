@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { ImmediateActionControl } from "./ImmediateActionControl";
+import { ConditionControl } from "~/condition/ui/ConditionControl";
+import { OutcomeControl } from "./OutcomeControl";
 import { LineAuthoringContext } from "./LineAuthoringContext";
 import { useLineAuthoring } from "./useLineAuthoring";
-
-/** Keep action edits and exact nested navigation inside one immutable Interval identity. */
+/** A pulse directly evaluates its gate and Outcomes inside one Interval identity. */
 export const TimerActionControl = ({
 	value,
 	onChangeFn,
@@ -16,6 +16,7 @@ export const TimerActionControl = ({
 	const scoped = useMemo(
 		() => ({
 			...authoring,
+			ownerIsSelf: true,
 			selection: authoring.selection.intervalUid === value.uid ? authoring.selection : {},
 		}),
 		[
@@ -25,24 +26,27 @@ export const TimerActionControl = ({
 	);
 	return (
 		<LineAuthoringContext.Provider value={scoped}>
-			<ImmediateActionControl
-				allowRolls
-				label="On pulse"
-				openAction="open interval action"
-				outcomesDescription="Run Outcomes on each pulse. Use rolls or weighted sets for chance."
-				availableDescription="On each pulse, attempt the Outcomes when this Condition passes."
-				value={value.type === undefined ? value.lines : value}
-				initialOutcomeIndex={scoped.selection.outcomeIndex}
-				directOwnerIsSelf={authoring.ownerIsSelf}
-				onChangeFn={(action) =>
+			<ConditionControl
+				label="Available"
+				optional
+				value={value.available}
+				description="Attempt the Outcomes when this Condition passes; otherwise wait for the next period."
+				onChangeFn={(available) =>
 					onChangeFn({
-						...(Array.isArray(action) || action === undefined
-							? {
-									lines: action ?? [],
-								}
-							: action),
+						...value,
+						available,
+					})
+				}
+			/>
+			<OutcomeControl
+				value={value.type === undefined ? undefined : value}
+				initialOpen={scoped.selection.outcomeIndex !== undefined}
+				onChangeFn={(plan) =>
+					onChangeFn({
+						...plan,
 						uid: value.uid,
 						intervalMs: value.intervalMs,
+						available: value.available,
 					})
 				}
 			/>

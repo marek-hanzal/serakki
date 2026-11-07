@@ -34,7 +34,8 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 		{
 			uid: "phase",
 			intervalMs: 10000,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	];
 	const home = readSpaceInstanceIdFn({

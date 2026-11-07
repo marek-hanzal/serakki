@@ -1,13 +1,9 @@
+import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
 import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { FormValues } from "~/item-authoring/type/FormValues";
-
-const normalizeWeightedLinesFn = (branch: ProductionDraft.WeightedLine[] | undefined) =>
-	branch?.map(normalizeLineDraftFn);
 
 /**
  * Validates the local item-form representation and emits one canonical item.
@@ -32,33 +28,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						lines: item.production.lines.map(normalizeLineDraftFn),
 					},
 				}),
-		interval: item.interval?.length
-			? item.interval.map((timer) =>
-					timer.type === undefined
-						? {
-								...timer,
-								lines: normalizeWeightedLinesFn(timer.lines),
-							}
-						: timer,
-				)
-			: undefined,
-		...(item.interactions === undefined
-			? {}
-			: {
-					interactions: item.interactions.map((interaction) => ({
-						...interaction,
-						...(!Array.isArray(interaction.dragged)
-							? {}
-							: {
-									dragged: normalizeWeightedLinesFn(interaction.dragged),
-								}),
-						...(!Array.isArray(interaction.receiver)
-							? {}
-							: {
-									receiver: normalizeWeightedLinesFn(interaction.receiver),
-								}),
-					})),
-				}),
+		interval: item.interval?.length ? item.interval : undefined,
 		...((keywords?.trim() ?? "") === ""
 			? {}
 			: {
@@ -72,7 +42,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 	};
 	const result = ItemSchema.safeParse(canonical);
 	if (result.success) return result.data;
-	for (const issue of readItemSchemaIssuesFn(canonical, result.error)) {
+	for (const issue of readOutcomeSchemaIssuesFn(result.error.issues, canonical)) {
 		context.addIssue({
 			...issue,
 			path: [

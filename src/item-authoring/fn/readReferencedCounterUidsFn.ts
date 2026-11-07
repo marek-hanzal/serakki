@@ -10,7 +10,6 @@ import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemCondit
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
@@ -88,7 +87,10 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			...readTimerOutcomeEntriesFn(item),
 			...readReactionOutcomeEntriesFn(item),
 		])
-			readOutcomesFn(outcome, () => item.uid === draft.uid);
+			readOutcomesFn(
+				outcome.type === undefined ? undefined : outcome,
+				() => item.uid === draft.uid,
+			);
 		for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item))
 			readOutcomesFn(outcome, () =>
 				readInteractionSubjectsFn({
@@ -114,7 +116,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			...readReactionOutcomeEntriesFn(space),
 		])
 			readOutcomesFn(outcome, () => false);
-		for (const { line } of readSpaceLineEntriesFn(space)) readLineFn(line, () => false);
+
 		if (remaining.size === 0) break;
 	}
 	return referenced;

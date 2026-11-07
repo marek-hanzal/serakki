@@ -55,7 +55,7 @@ export const KnowledgeCatalog = [
 		topic: "authoring-spaces",
 		parent: "authoring",
 		description:
-			"Resize a Space, edit its playable mask and initial placements, set startup Spaces and author Space Lines.",
+			"Resize a Space, edit its playable mask and initial placements, and set startup Spaces.",
 		text: knowledgeAuthoringSpaces,
 	},
 	{

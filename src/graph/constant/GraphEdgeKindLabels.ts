@@ -14,7 +14,6 @@ export const GraphEdgeKindLabels = {
 	"reaction-condition": "Reaction trigger",
 	"outcome-set-condition": "Output set condition",
 	"outcome-condition": "Outcome condition",
-	"lock-unlock-condition": "Unlock condition",
 	"move-outcome": "Move outcome",
 	"move-target": "Move target",
 	"replace-outcome": "Replace Self",

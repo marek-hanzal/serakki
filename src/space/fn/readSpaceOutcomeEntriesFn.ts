@@ -1,11 +1,17 @@
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { readOutcomePlanEntriesFn } from "~/outcome/fn/readOutcomePlanEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
-import { readSpaceLineEntriesFn } from "./readSpaceLineEntriesFn";
-
-/** Enumerates Outcome plans relative to the exact Space definition. */
-export const readSpaceOutcomeEntriesFn = (space: readSpaceLineEntriesFn.Owner) =>
-	readOutcomePlanEntriesFn(readSpaceLineEntriesFn(space), [
-		...readTimerOutcomeEntriesFn(space),
-		...readReactionOutcomeEntriesFn(space),
-	]);
+/** Direct plans relative to their exact Space definition. */
+export const readSpaceOutcomeEntriesFn = (space: {
+	readonly interval?: readonly IntervalSchema.Type[];
+	readonly reactions?: readonly ReactionSchema.Type[];
+}) =>
+	readOutcomePlanEntriesFn(
+		[],
+		[
+			...readTimerOutcomeEntriesFn(space),
+			...readReactionOutcomeEntriesFn(space),
+		],
+	);

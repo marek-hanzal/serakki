@@ -108,7 +108,8 @@ it("pins initial capability edits before publication can replace their native Fo
 	expect(readFn().form.state.values.interval).toMatchObject([
 		{
 			intervalMs: 5000,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	]);
 	const canonical = {
@@ -132,7 +133,8 @@ it("pins initial capability edits before publication can replace their native Fo
 	expect(readFn().form.state.values.interval).toMatchObject([
 		{
 			intervalMs: 5000,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	]);
 	let saving!: Promise<boolean>;

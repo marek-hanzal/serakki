@@ -16,7 +16,7 @@ export namespace attemptDirectOutcomePlanFx {
 	}
 }
 
-/** One pinned immediate attempt, with the same rollback as the weighted path. */
+/** One pinned immediate attempt; a blocked tail discards every applied sibling. */
 export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 	function* ({
 		definitions,
@@ -49,7 +49,6 @@ export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 			origin,
 			contextRuntime: runtime,
 			outcome,
-			direct: true,
 		});
 		if (resolved.unavailable === true)
 			return {

@@ -42,14 +42,12 @@ it.each([
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						...createLine({
-							uid: "pulse",
-						}),
-						weight: 1,
-					},
-				],
+				...(createLine({
+					uid: "pulse",
+				}).outcome ?? {
+					type: "sequence",
+					outcome: [],
+				}),
 			},
 			{
 				uid: "phase",
@@ -171,21 +169,12 @@ it("retries blocked intervals at the next period without queuing work", () => {
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
+				...createOutput([
 					{
-						...createLine({
-							uid: "attempt",
-							input: [],
-							outcome: createOutput([
-								{
-									itemUid: "result",
-								},
-							]),
-						}),
-						available: "condition:clock:not-self",
-						weight: 1,
+						itemUid: "result",
 					},
-				],
+				]),
+				available: "condition:clock:not-self",
 			},
 			{
 				uid: "phase",

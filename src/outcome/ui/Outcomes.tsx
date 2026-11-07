@@ -15,7 +15,6 @@ type OutcomesVariant = "compact" | "studio-tree";
 type NonItemOutcome =
 	| OutcomeProjection.Order
 	| OutcomeProjection.Move
-	| OutcomeProjection.Lock
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Atmosphere
@@ -260,12 +259,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 							: (title ?? translate("Playlist not found."))}
 					</>
 				),
-			)
-			.with(
-				{
-					type: "lock",
-				},
-				() => <>{translate("Lock")}</>,
 			)
 			.with(
 				{

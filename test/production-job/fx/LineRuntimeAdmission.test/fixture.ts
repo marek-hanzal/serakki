@@ -106,33 +106,25 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 				{
 					uid: "phase",
 					intervalMs: 200,
-					lines: [
-						{
-							...createLine({
-								uid: "remove:modifier",
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							}),
-							weight: 1,
-						},
-					],
+					...{
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "remove",
+											},
+										],
+									},
+								],
+							},
+						],
+					},
 				},
 			],
 		});

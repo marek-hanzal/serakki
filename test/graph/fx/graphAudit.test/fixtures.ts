@@ -202,6 +202,8 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interval",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),
@@ -210,6 +212,8 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "phase",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),
@@ -242,6 +246,8 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "phase",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),
@@ -251,6 +257,8 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interval",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),
@@ -306,6 +314,8 @@ export const factualAuditProjectFn = () => ({
 						{
 							uid: "interval",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),

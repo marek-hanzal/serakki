@@ -23,20 +23,11 @@ const spaceFn = (uid: string, target?: string) =>
 						{
 							uid: "interval",
 							intervalMs: 1000,
-							lines: [
+							type: "sequence",
+							outcome: [
 								{
-									uid: `reset:${uid}`,
-									title: "Reset",
-									input: [],
-									outcome: {
-										type: "sequence",
-										outcome: [
-											{
-												type: "space-reset",
-												spaceUid: target,
-											},
-										],
-									},
+									type: "space-reset",
+									spaceUid: target,
 								},
 							],
 						},
@@ -90,9 +81,6 @@ it("guards Space-owned timer references without blocking unchanged unfinished Sp
 		0,
 		"interval",
 		0,
-		"lines",
-		0,
-		"outcome",
 		"outcome",
 		0,
 		"spaceUid",

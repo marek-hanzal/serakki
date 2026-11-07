@@ -44,7 +44,8 @@ it("does not retroactively age a fresh Lifetime or implicitly remove its survivi
 						{
 							uid: "phase",
 							intervalMs: 100,
-							lines: [],
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				}),
@@ -111,12 +112,10 @@ it.each([
 								{
 									uid: "phase",
 									intervalMs: 100,
-									lines: [
-										{
-											...removeLine,
-											weight: 1,
-										},
-									],
+									...(removeLine.outcome ?? {
+										type: "sequence",
+										outcome: [],
+									}),
 								},
 							],
 						},
@@ -165,12 +164,10 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 						{
 							uid: "interval",
 							intervalMs: 100,
-							lines: [
-								{
-									...pulseLine,
-									weight: 1,
-								},
-							],
+							...(pulseLine.outcome ?? {
+								type: "sequence",
+								outcome: [],
+							}),
 						},
 					],
 				}),
@@ -207,12 +204,10 @@ it("ages a replacement normally when it already existed before the step", () => 
 						{
 							uid: "phase",
 							intervalMs: 100,
-							lines: [
-								{
-									...removeLine,
-									weight: 1,
-								},
-							],
+							...(removeLine.outcome ?? {
+								type: "sequence",
+								outcome: [],
+							}),
 						},
 					],
 				}),
@@ -229,14 +224,16 @@ it("transport still ages the preserved schedule using its step-start physical ru
 		{
 			uid: "phase",
 			intervalMs: 500,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	];
 	config.items.mover!.interval = [
 		{
 			uid: "interval",
 			intervalMs: 200,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 		...config.items.mover!.interval!,
 	];

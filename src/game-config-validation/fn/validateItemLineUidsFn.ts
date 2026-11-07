@@ -1,4 +1,3 @@
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -51,32 +50,6 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 			});
 		}
 	}
-	for (const [spaceIndex, space] of config.spaces.entries())
-		for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {
-			const path = [
-				"spaces",
-				spaceIndex,
-				...bodyPath,
-				"uid",
-			] satisfies DiagnosticPathSchema.Type;
-			const previous = firstLineByUid.get(line.uid);
-			if (previous === undefined) {
-				firstLineByUid.set(line.uid, path);
-				continue;
-			}
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.LineDuplicateUid,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path,
-				source: provenance.spaces,
-				ownerSpaceUid: space.uid,
-				lineUid: line.uid,
-				message: `Line UID ${line.uid} is duplicated across the project.`,
-				paths: [
-					previous,
-					path,
-				],
-			});
-		}
+
 	return diagnostics;
 };

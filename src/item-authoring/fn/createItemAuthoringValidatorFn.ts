@@ -1,5 +1,4 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -50,17 +49,7 @@ export const createItemAuthoringValidatorFn = (
 			);
 			lineOwners.set(line.uid, owners);
 		}
-	for (const space of config.spaces)
-		for (const { line } of readSpaceLineEntriesFn(space)) {
-			const owners = lineOwners.get(line.uid) ?? new Set<IdSchema.Type>();
-			owners.add(
-				JSON.stringify([
-					"space",
-					space.uid,
-				]),
-			);
-			lineOwners.set(line.uid, owners);
-		}
+
 	return (item: ItemSchema.Type): createItemAuthoringValidatorFn.Issue[] => {
 		const issues: createItemAuthoringValidatorFn.Issue[] = [];
 		const entries = readItemLineEntriesFn({
@@ -98,7 +87,7 @@ export const createItemAuthoringValidatorFn = (
 						...path,
 						"uid",
 					],
-					message: "Line UID is already owned by another Item or Space.",
+					message: "Line UID is already owned by another Item.",
 				});
 		}
 		const itemById = new Map(config.itemById);
@@ -111,8 +100,8 @@ export const createItemAuthoringValidatorFn = (
 			provenance,
 		})) {
 			// Resource admission has its own owner; this form policy follows authored mechanics.
-			if (
-				!isMatching(
+			const mechanicReference = isMatching(
+				P.union(
 					[
 						"items",
 						P.string,
@@ -126,9 +115,6 @@ export const createItemAuthoringValidatorFn = (
 						),
 						...P.array(),
 					],
-					issue.path,
-				) &&
-				!isMatching(
 					[
 						"items",
 						P.string,
@@ -137,42 +123,17 @@ export const createItemAuthoringValidatorFn = (
 						P.number,
 						"conditionUid",
 					],
-					issue.path,
-				) &&
-				!isMatching(
-					P.union(
-						[
-							"spaces",
-							P.number,
-							"reactions",
-							P.number,
-							P.union("lines", "outcome"),
-							P.number,
-							...P.array(),
-						],
-						[
-							"spaces",
-							P.number,
-							"interval",
-							P.number,
-							"lines",
-							P.number,
-							...P.array(),
-						],
-						[
-							"spaces",
-							P.number,
-							"interval",
-							P.number,
-							"outcome",
-							P.number,
-							...P.array(),
-						],
-					),
-					issue.path,
-				)
-			)
-				continue;
+					[
+						"spaces",
+						P.number,
+						P.union("interval", "reactions"),
+						P.number,
+						...P.array(),
+					],
+				),
+				issue.path,
+			);
+			if (!mechanicReference) continue;
 			if (issue.path[0] === "items" && issue.path[1] === item.uid) {
 				issues.push({
 					path: issue.path.slice(2),

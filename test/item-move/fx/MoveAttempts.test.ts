@@ -14,7 +14,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const locationFn = (x: number) => ({
@@ -56,37 +56,17 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const owner = runtime.items.find(({ id }) => id === "mover")!;
-			const line = LineSchema.parse({
-				uid: "attempt",
-				title: "Attempt",
-				input: [],
+
+			const applied: attemptDirectOutcomePlanFx.Result = yield* attemptDirectOutcomePlanFx({
+				definitions: owner.item,
+				subject: owner,
+				origin: locationFn(0),
 				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 1,
-									outcome: outcomes,
-								},
-							],
-						},
+					type: "sequence",
+					outcome: [
+						...outcomes,
 					],
 				},
-			});
-			const applied: attemptImmediateLineFx.Result = yield* attemptImmediateLineFx({
-				definitions: owner.item,
-				subjectItemId: owner.id,
-				origin: locationFn(0),
-				candidates: [
-					{
-						line,
-						weight: 1,
-						executionUid: "attempt",
-					},
-				],
 				randomSeed: seed,
 				runtime,
 			});
@@ -207,7 +187,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 						uid: "receive-fuel-use",
 					}),
 				});
-				const blocked: attemptImmediateLineFx.Result = yield* attemptFx([
+				const blocked: attemptDirectOutcomePlanFx.Result = yield* attemptFx([
 					move,
 				]);
 				expect(blocked.type).toBe("block");
@@ -310,7 +290,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 				Effect.gen(function* () {
 					yield* spawnFx(scenario.targetX);
 					const before = yield* readRuntimeFx();
-					const result: attemptImmediateLineFx.Result = yield* attemptFx(
+					const result: attemptDirectOutcomePlanFx.Result = yield* attemptFx(
 						scenario.outcomes,
 					);
 					expect(result.type).toBe("block");
@@ -343,7 +323,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 					location: source.location,
 				});
 				const before = yield* readRuntimeFx();
-				const result: attemptImmediateLineFx.Result = yield* attemptFx([
+				const result: attemptDirectOutcomePlanFx.Result = yield* attemptFx([
 					move,
 					{
 						type: "remove",

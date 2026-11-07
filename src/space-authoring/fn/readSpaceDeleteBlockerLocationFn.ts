@@ -1,12 +1,11 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -64,7 +63,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 }
 
 interface SpaceRecipeLocation {
-	readonly line?: WeightedLinesSchema.Candidate;
+	readonly line?: LineSchema.Type;
 	readonly sectionId: "general" | "reactions";
 	readonly reactionUid?: string;
 	readonly intervalUid?: string;
@@ -136,26 +135,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							outcomeIndex: readPathIndexFn(path, "outcome"),
 						}),
 					)
-					.with(
-						[
-							"interval",
-							P.number,
-							"lines",
-							P.number,
-							...P.array(),
-						],
-						([, timerIndex, , index]) => {
-							const timer = space.interval?.[timerIndex];
-							return {
-								line:
-									timer === undefined
-										? undefined
-										: readTimerLinesFn(timer)?.[index],
-								sectionId: "general",
-								intervalUid: timer?.uid,
-							};
-						},
-					)
+
 					.with(
 						[
 							"interval",
@@ -247,24 +227,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							};
 						},
 					)
-					.with(
-						{
-							0: "interval",
-							1: P.select("timerIndex", P.number),
-							2: "lines",
-							3: P.select("index", P.number),
-						},
-						({ timerIndex, index }) => {
-							const timer = item.interval?.[timerIndex];
-							const line =
-								timer === undefined ? undefined : readTimerLinesFn(timer)?.[index];
-							return {
-								label: line?.title || `Line ${index + 1}`,
-								lineUid: line?.uid,
-								productionUid: undefined,
-							};
-						},
-					)
+
 					.otherwise(() => undefined);
 				const interactionIndex =
 					itemPath[0] === "interactions" && typeof itemPath[1] === "number"

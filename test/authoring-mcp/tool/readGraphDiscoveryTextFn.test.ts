@@ -255,7 +255,6 @@ it("retains line hydration identity without replaying operation details for ever
 					runtimeSeconds: 0.005,
 					default: true,
 					trigger: "manual",
-					weight: 1,
 					visibleConditionUid: "always",
 					availableConditionUid: "always",
 					hasOutcomes: true,

@@ -11,7 +11,7 @@ const space = SpaceSchema.parse({
 	board: [],
 });
 
-it("rejects Item-only requirements, payments and Outcomes even when the timer candidate cannot run", () => {
+it("rejects Item-only requirements and Outcomes even when the timer candidate cannot run", () => {
 	const result = SpaceSchema.safeParse({
 		...space,
 		conditions: [
@@ -39,46 +39,14 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
+				type: "sequence",
+				outcome: [
 					{
-						uid: "unused",
-						title: "Unused",
-						input: [
-							{
-								type: "counter",
-								target: {
-									type: "self",
-								},
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
+						type: "item",
+						subject: "self",
+						placement: "drop",
 					},
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+				],
 			},
 		],
 	});
@@ -95,22 +63,6 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			],
 			[
 				"interval",
-				0,
-				"lines",
-				0,
-				"input",
-				0,
-				"target",
-			],
-			[
-				"interval",
-				0,
-				"lines",
-				0,
-				"outcome",
-				"sets",
-				0,
-				"roll",
 				0,
 				"outcome",
 				0,
@@ -132,7 +84,8 @@ it("requires an explicit enabled origin when an active Space's geometric center 
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	};

@@ -10,7 +10,7 @@ import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginF
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 import type { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 
-/** Commit and hydration reject missing receipts; neither may re-arm a saved one-shot. */
+/** Commit and hydration require the saved phase and activation receipts without restarting them. */
 export const checkSpaceExecutionStatesFn = ({
 	runtime,
 	config,

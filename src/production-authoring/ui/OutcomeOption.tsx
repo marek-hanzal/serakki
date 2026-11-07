@@ -87,14 +87,6 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
-					type: "lock",
-				},
-				() => {
-					locks.push(`${label} · ${summary}`);
-				},
-			)
-			.with(
-				{
 					type: "move",
 				},
 				() => {

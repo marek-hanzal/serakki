@@ -225,12 +225,10 @@ it("follows interaction replacement and expiry through exact operations", async 
 				{
 					uid: "phase",
 					intervalMs: 1000,
-					lines: [
-						{
-							...expiryLineFn("lit-expiry", outputFn("ash")),
-							weight: 1,
-						},
-					],
+					...(expiryLineFn("lit-expiry", outputFn("ash")).outcome ?? {
+						type: "sequence",
+						outcome: [],
+					}),
 				},
 			],
 		}),
@@ -298,7 +296,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 	});
 	const chain = result.flows.find(
 		({ nodes, steps }) =>
-			nodes.length === 3 && nodes[1] === "item:lit" && steps[1].kind === "line",
+			nodes.length === 3 && nodes[1] === "item:lit" && steps[1].kind === "interval",
 	);
 	if (chain === undefined) throw new Error("Missing Apply replacement and Lifetime chain.");
 	expect(chain.nodes).toEqual([
@@ -308,7 +306,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 	]);
 	expect(chain.steps.map((step) => step.kind)).toEqual([
 		"interaction-branch",
-		"line",
+		"interval",
 	]);
 	expect(chain.steps[0].evidence).toMatchObject({
 		fromRole: "target",
@@ -334,9 +332,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 			?.operation,
 	).toMatchObject({
 		owner: "item:lit",
-		execution: {
-			type: "interval",
-		},
+		kind: "interval",
 	});
 	const direct = result.flows.find(({ nodes }) => nodes.length === 2);
 	expect(direct?.nodes).toEqual([
@@ -395,30 +391,27 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 				{
 					uid: "interval",
 					intervalMs: 1000,
-					lines: [
-						expiryLineFn("A-expiry", outputFn("B")),
-						lineFn("parallel", {
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											chanceFn(0),
-											chanceFn(0.25),
-										],
-									},
-								],
-							},
-						}),
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
+					type: "roll-set",
+					sets: [
+						{
+							...outputFn("B").sets[0],
+							weight: 1,
+						},
+						{
+							type: "roll",
+							roll: [
+								chanceFn(0),
+								chanceFn(0.25),
+							],
+							weight: 1,
+						},
+					],
 				},
 				{
 					uid: "phase",
 					intervalMs: 1000,
+					type: "sequence",
+					outcome: [],
 				},
 			],
 		}),
@@ -428,20 +421,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 	expect((await readFn(index, "item:A", "item:missing")).status).toBe("yes");
 	const result = await readFn(index, "item:A", "item:B");
 	expect(result.flows).toHaveLength(3);
-	expect(
-		result.flows.filter(
-			(flow) =>
-				flow.steps[0].operationId ===
-				JSON.stringify([
-					"line-execution",
-					JSON.stringify([
-						"interval",
-						"interval",
-						"parallel",
-					]),
-				]),
-		),
-	).toHaveLength(2);
+	expect(new Set(result.flows.map((flow) => flow.steps[0].operationId)).size).toBe(1);
 	// Returned projections must not retain aliases into the reusable snapshot.
 	Reflect.apply(Array.prototype.push, result.flows[0].steps[0].evidence.participants, [
 		"corrupted",

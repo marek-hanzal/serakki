@@ -9,7 +9,6 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { ListMusic, Map as MapIcon, Save, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match, P } from "ts-pattern";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
 import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
 import { useStudioAudioResourceManagerController } from "~/audio-authoring/ui/useStudioAudioResourceManagerController";
@@ -90,23 +89,7 @@ const PlaylistReferenceLink = ({
 		suffix[0] === "production" && suffix[1] === "lines" && typeof suffix[2] === "number"
 			? item.production?.lines[suffix[2]]
 			: undefined;
-	const line =
-		production ??
-		match(suffix)
-			.with(
-				[
-					"interval",
-					P.number,
-					"lines",
-					P.number,
-					...P.array(),
-				],
-				([, timerIndex, , index]) => {
-					const timer = item.interval?.[timerIndex];
-					return timer === undefined ? undefined : readTimerLinesFn(timer)?.[index];
-				},
-			)
-			.otherwise(() => undefined);
+	const line = production ?? match(suffix).otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
 	const setsPosition = suffix.indexOf("sets");
 	const implicitSet = tablePosition < 0 ? undefined : 0;

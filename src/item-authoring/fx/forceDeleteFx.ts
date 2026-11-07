@@ -16,7 +16,6 @@ interface ItemCleanup {
 	readonly interactionBranches: Map<number, Set<InteractionSchema.Participant>>;
 	readonly reactionIndexes: Set<number>;
 	readonly productionIndexes: Set<number>;
-	readonly timerIndexes: Map<number, Set<number>>;
 	readonly clearIntervalOutputs: Set<number>;
 }
 
@@ -66,7 +65,6 @@ const createItemCleanupFn = (): ItemCleanup => ({
 	reactionIndexes: new Set(),
 	productionIndexes: new Set(),
 	clearIntervalOutputs: new Set(),
-	timerIndexes: new Map(),
 });
 
 /** Removing one participant plan preserves the priority of surviving rules. */
@@ -219,23 +217,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				],
 				({ owner, reaction }) => cleanupForFn(owner).reactionIndexes.add(reaction),
 			)
-			.with(
-				[
-					"items",
-					P.select("owner", P.string),
-					"interval",
-					P.select("timer", P.number),
-					"lines",
-					P.select("index", P.number),
-					...P.array(),
-				],
-				({ owner, timer, index }) => {
-					const removals = cleanupForFn(owner).timerIndexes;
-					const indexes = removals.get(timer) ?? new Set<number>();
-					indexes.add(index);
-					removals.set(timer, indexes);
-				},
-			)
+
 			.with(
 				[
 					"items",
@@ -322,40 +304,12 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					});
 			}
 		}
-		candidate.interval = owner.interval?.map((timer, timerIndex) =>
-			match(timer)
-				.with(
-					{
-						type: P.union("sequence", "roll", "roll-set"),
-					},
-					(timer) => {
-						if (!cleanup.clearIntervalOutputs.has(timerIndex)) return timer;
-						if (!clearedIntervalOutputs.includes(ownerItemUid))
-							clearedIntervalOutputs.push(ownerItemUid);
-						return {
-							uid: timer.uid,
-							intervalMs: timer.intervalMs,
-							lines: [],
-						};
-					},
-				)
-				.otherwise((timer) => {
-					const indexes = cleanup.timerIndexes.get(timerIndex);
-					if (indexes === undefined) return timer;
-					return {
-						...timer,
-						lines: timer.lines.filter((line, index) => {
-							if (!indexes.has(index)) return true;
-							removedLines.push({
-								ownerItemUid,
-								lineUid: line.uid,
-								title: line.title,
-							});
-							return false;
-						}),
-					};
-				}),
-		);
+		const intervals = owner.interval?.filter((_, index) => {
+			if (!cleanup.clearIntervalOutputs.has(index)) return true;
+			clearedIntervalOutputs.push(ownerItemUid);
+			return false;
+		});
+		candidate.interval = intervals?.length ? intervals : undefined;
 		items.set(ownerItemUid, candidate);
 	}
 

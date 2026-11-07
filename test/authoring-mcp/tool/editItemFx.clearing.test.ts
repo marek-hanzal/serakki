@@ -46,7 +46,8 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 					{
 						uid: "phase",
 						intervalMs: 1000,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 				],
 				production: {

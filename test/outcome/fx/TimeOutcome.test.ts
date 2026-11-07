@@ -7,7 +7,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -39,24 +39,13 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			Effect.gen(function* () {
 				const item = runtime.items.find(({ id }) => id === "clock");
 				if (item === undefined) throw new Error("Missing clock owner.");
-				const result = yield* attemptImmediateLineFx({
+				const result = yield* attemptDirectOutcomePlanFx({
 					definitions: item.item,
-					subjectItemId: item.id,
+					subject: item,
 					runtime,
 					origin: location,
 					randomSeed: "time-outcome",
-					candidates: [
-						{
-							weight: 1,
-							executionUid: "time-contract",
-							line: {
-								uid: "time-contract",
-								title: "Time contract",
-								input: [],
-								outcome: tableFn(outcome),
-							},
-						},
-					],
+					outcome: tableFn(outcome),
 				});
 				return [
 					result,

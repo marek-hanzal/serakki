@@ -1,9 +1,7 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -25,9 +23,8 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { GraphLineUse } from "~/graph/type/GraphLineUse";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
@@ -54,27 +51,6 @@ const orderFn = (
 ) => {
 	if (a.id === b.id) return 0;
 	return a.id < b.id ? -1 : 1;
-};
-
-const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Space[] => {
-	const uses: GraphLineUse.Space[] = [];
-	for (const timer of space.interval ?? [])
-		for (const reference of readTimerLinesFn(timer) ?? [])
-			uses.push({
-				ownerKind: "space",
-				type: "interval",
-				trigger: "clock-interval",
-				uid: readItemLineUseUidFn({
-					type: "interval",
-					uid: timer.uid,
-					lineUid: reference.uid,
-				}),
-				lineUid: reference.uid,
-				sourceUid: timer.uid,
-				weight: reference.weight,
-				available: reference.available,
-			});
-	return uses;
 };
 
 /** Compiles occurrences, never availability: even impossible guards and zero-chance rolls are facts. */
@@ -635,22 +611,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const target = match(outcome)
 			.with(
 				{
-					type: "lock",
-					unlock: P.string,
-				},
-				({ unlock }) => ({
-					kind: "condition" as const,
-					ownerUid: owner.slice(
-						owner.startsWith("space:") ? "space:".length : "item:".length,
-					),
-					ownerKind: owner.startsWith("space:") ? ("space" as const) : ("item" as const),
-					key: unlock,
-					field: "unlock",
-					edgeKind: "lock-unlock-condition" as const,
-				}),
-			)
-			.with(
-				{
 					type: "item",
 					subject: "self",
 				},
@@ -799,12 +759,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					edgeKind: "space-reset-outcome" as const,
 				}),
 			)
-			.with(
-				{
-					type: "lock",
-				},
-				() => undefined,
-			)
 			.exhaustive();
 		if (target === undefined) {
 			outcomeConditionFn(
@@ -879,13 +833,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			edgeFn(
 				owner,
 				match(edgeTarget)
-					.with(
-						{
-							kind: "condition",
-						},
-						({ ownerUid, ownerKind, key }) =>
-							logicNodeFn("condition", ownerUid, key, source, ownerKind),
-					)
 					.with(
 						{
 							kind: "counter",
@@ -1151,7 +1098,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	}: {
 		authored: DefinitionOwner;
 		line: LineSchema.Type;
-		execution: GraphLineUse;
+		execution: ItemLineUse;
 		source: Source;
 		owner: string;
 	}) => {
@@ -1491,19 +1438,18 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "interval",
 				data: timer,
 			});
-			if (timer.type !== undefined)
-				outcomeFn(
-					owner,
-					id,
-					timer,
-					source,
-					"interval-item-outcome",
-					owner.startsWith("item:")
-						? [
-								owner,
-							]
-						: [],
-				);
+			outcomeFn(
+				owner,
+				id,
+				timer,
+				source,
+				"interval-item-outcome",
+				owner.startsWith("item:")
+					? [
+							owner,
+						]
+					: [],
+			);
 		}
 	};
 	const compileCounterFactsFn = (item: ItemSchema.Type, base: Source) => {
@@ -1860,24 +1806,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			base,
 		);
 		compileScheduleFactsFn(space, owner, base);
-		const executions = readSpaceLineUsesFn(space);
-		for (const { line, path } of readSpaceLineEntriesFn(space)) {
-			const uses = executions.filter((use) => use.lineUid === line.uid);
-			for (const execution of uses)
-				compileLineUseFactsFn({
-					authored: {
-						kind: "space",
-						definition: space,
-					},
-					line,
-					execution,
-					source: [
-						...base,
-						...path,
-					],
-					owner,
-				});
-		}
 		const atmosphereSource = [
 			"spaces",
 			index,

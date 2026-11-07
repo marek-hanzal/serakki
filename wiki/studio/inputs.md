@@ -33,8 +33,8 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 | --- | --- |
 | **Production** | Waits for complete Board supply, then pays Counter costs and consumes all ingredients atomically at start. |
 | **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change. |
-| **Item Intervals** | Takes ready Board materials and pays Counter costs atomically with Outcomes. Missing inputs skip this event. |
-| **Space Intervals** | Can use direct Board materials and query Counter costs. |
+| **Item Intervals** | Runs direct Outcomes. Available gates a pulse; Move and Apply / Receive express physical consumption. |
+| **Space Intervals** | Runs direct world Outcomes without Inputs or Self. |
 
 Reactions run direct Outcomes without Inputs. Use the Reaction’s **Available** Condition for a requirement and a **Counter** Outcome for a value change.
 

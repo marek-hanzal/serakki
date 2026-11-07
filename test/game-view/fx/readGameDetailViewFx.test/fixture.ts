@@ -68,7 +68,8 @@ export const producer = ItemSchema.parse({
 		{
 			uid: "phase",
 			intervalMs: 8000,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	],
 });

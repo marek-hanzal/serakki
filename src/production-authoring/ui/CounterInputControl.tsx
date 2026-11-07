@@ -58,7 +58,7 @@ export const CounterInputControl = ({
 				description={
 					<Markdown>
 						{
-							"The exact amount paid **once, when the Line starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nProduction checks affordability when queued and again at Job start. Queueing takes nothing and reserves nothing. Cancelling started work does not refund its payment, and later balance changes do not stop paid work.\n\nAn Interval Line pays inside its immediate attempt. If an input is missing or an Outcome blocks, that attempt spends nothing. The timer tries again at its next pulse."
+							"The exact amount paid **once, when the Line starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nProduction checks affordability when queued and again at Job start. Queueing takes nothing and reserves nothing. Cancelling started work does not refund its payment, and later balance changes do not stop paid work."
 						}
 					</Markdown>
 				}

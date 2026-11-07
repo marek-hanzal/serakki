@@ -78,7 +78,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | --- | --- | --- |
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
 | `item-move` | Pure adjacent routing and expected movement refusal; selector resolution and application belong to `outcome` | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
-| `outcome` | Typed Item/Move/Lock/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
+| `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-input` | Complete disjoint Board material planning and Counter-first payment | [`resolveLineInputsFx`](../../../src/production-input/fx/resolveLineInputsFx.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](../../../src/production-line/README.md) |
 | `production-job` | Intent queue, atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |

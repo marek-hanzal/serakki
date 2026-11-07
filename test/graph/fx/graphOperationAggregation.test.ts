@@ -2,7 +2,6 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { lineFn } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
@@ -19,7 +18,7 @@ it("counts the whole filtered operation index rather than the listing limit, pre
 				scope: "title",
 			},
 			filter: {
-				weight: {
+				runtimeSeconds: {
 					gt: 14,
 				},
 			},
@@ -206,22 +205,18 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 it("groups repeated line titles and keeps inapplicable properties distinct without dropping authored operations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	requireConfigItem(project.config, "B").interval = [
-		{
-			uid: "interval",
-			intervalMs: 1000,
-			lines: [
-				{
-					...LineSchema.parse(
-						lineFn("digest-b", {
-							title: "Digest",
-						}),
-					),
-					weight: 1,
-				},
-			],
-		},
-	];
+	requireConfigItem(project.config, "B").production = {
+		maxQueueSize: 1,
+		lines: [
+			{
+				...lineFn("digest-b", {
+					title: "Digest",
+				}),
+				runtimeMs: 0,
+				ui: "default",
+			},
+		],
+	};
 	const titles = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -270,11 +265,11 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 		),
 	);
 	expect(action.aggregation).toMatchObject({
-		count: 8,
+		count: 7,
 		groups: [
 			{
 				key: null,
-				count: 7,
+				count: 6,
 			},
 			{
 				key: "apply",

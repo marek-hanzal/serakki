@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what a recipe needs and what it does. Production owns its recipes; timers can choose Lines or run Outcomes directly. Reactions and Apply / Receive participants run Outcomes directly.
+A **Line** says what a recipe needs and what it does. Production owns its recipes; timers run Outcomes directly. Reactions and Apply / Receive participants run Outcomes directly.
 
 ## Choose a trigger
 
@@ -31,15 +31,11 @@ Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a
 
 Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**. Reactions have no Lines, material Inputs, or Counter costs.
 
-## Configure a Line
+## Configure an Interval
 
-For an Interval recipe, create an entry, set its period and open **On pulse**. Pick **Lines** when setting up the action, then choose **Create Line**. Set these fields in the Line editor.
+Create an Interval, set its period and open **Outcomes**. Choose **Direct outcomes**, **Rolls** or **Weighted sets**. Its optional **Available** Condition is checked on every pulse. A weighted set can contain an empty direct sequence for an idle alternative. Intervals have no Inputs or Lines.
 
-- **Name:** what the action does.
-- **Inputs:** what it consumes, reserves, or pays.
-- **Outcomes:** the changes it makes.
-
-Each timer Line candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
+## Configure Production
 
 Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, fixed work duration, **Available** and **Visible**. Starting a Job captures that duration. Available controls admission and continued pause/resume; Conditions do not change its speed. Visible controls display. Leaving either Condition unset permits it.
 

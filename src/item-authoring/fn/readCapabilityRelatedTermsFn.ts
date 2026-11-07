@@ -131,11 +131,6 @@ export const readCapabilityRelatedTermsFn = (
 				: [
 						outcome.available,
 					]),
-			...(outcome.type === "lock" && outcome.unlock !== undefined
-				? [
-						outcome.unlock,
-					]
-				: []),
 		]),
 	]);
 	const spaceTerms = logic.conditions

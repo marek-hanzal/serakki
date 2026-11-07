@@ -1,4 +1,3 @@
-import { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -30,7 +29,6 @@ export const RuntimeItemSchema = z
 		 */
 		location: BoardLocationSchema.describe("The exact Board cell occupied by this item."),
 		schedule: ScheduleStateSchema.optional(),
-		lineSelectionLocks: z.record(IdSchema, LineSelectionLockSchema).optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional().describe(

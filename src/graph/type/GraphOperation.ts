@@ -1,4 +1,4 @@
-import type { GraphLineUse } from "~/graph/type/GraphLineUse";
+import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -14,7 +14,7 @@ export type GraphOperation = {
 	| {
 			readonly kind: "line";
 			readonly data: LineSchema.Type;
-			readonly execution: GraphLineUse;
+			readonly execution: ItemLineUse;
 			readonly executionSource: readonly (string | number)[];
 			/** Possible authored Self namespaces selected by the concrete use, independently of the author. */
 			readonly selfItemUids?: readonly string[];

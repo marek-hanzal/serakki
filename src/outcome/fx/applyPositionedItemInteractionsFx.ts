@@ -93,7 +93,6 @@ export const applyPositionedItemInteractionsFx = Effect.fnUntraced(function* ({
 			JobOwnerBusyError: rejectInteractionFx,
 			SpaceNotFoundError: rejectInteractionFx,
 			MoveBlockedError: rejectInteractionFx,
-			LineSelectionLockConflictError: rejectInteractionFx,
 		}),
 	);
 	return {

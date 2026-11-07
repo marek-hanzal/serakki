@@ -1,7 +1,7 @@
+import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { createItemAuthoringValidatorFn } from "./createItemAuthoringValidatorFn";
-import { readItemSchemaIssuesFn } from "./readItemSchemaIssuesFn";
 
 export namespace prepareItemForSaveFn {
 	export type Result =
@@ -33,10 +33,12 @@ export const prepareItemForSaveFn = ({
 		return {
 			success: false,
 			kind: "schema",
-			issues: readItemSchemaIssuesFn(candidate, parsed.error).map(({ path, message }) => ({
-				path,
-				message,
-			})),
+			issues: readOutcomeSchemaIssuesFn(parsed.error.issues, candidate).map(
+				({ path, message }) => ({
+					path,
+					message,
+				}),
+			),
 		};
 	const item = parsed.data;
 	const issues = createItemAuthoringValidatorFn(config, referenceBaseline)(item);

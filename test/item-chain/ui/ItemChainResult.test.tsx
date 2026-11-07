@@ -350,7 +350,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sources[1].querySelector('[data-operation-id="interaction"]')).not.toBeNull();
 });
 
-it("keeps use, set and Order conditions in their exact Item or Space namespace and shows world inputs", () => {
+it("keeps use, set and Order conditions in their exact Item or Space namespace and shows Production inputs", () => {
 	const owners = [
 		{
 			kind: "item",
@@ -516,51 +516,57 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 		),
 		paths: [],
 		operations: owners.map(
-			(owner) =>
-				({
-					id: owner.kind,
-					kind: "line",
-					execution:
-						owner.kind === "space"
-							? {
-									ownerKind: "space",
-									uid: "space-interval-use",
-									lineUid: line.uid,
-									sourceUid: line.uid,
-									type: "interval",
-									trigger: "clock-interval",
-									weight: 1,
-									available: "condition:daytime",
-								}
-							: {
-									...line,
-									uid: "item-production-use",
-									lineUid: line.uid,
-									sourceUid: "item-production",
-									type: "production",
-									trigger: "manual",
-									runtimeMs: 1000,
-									default: false,
-									ui: "default",
-									available: "condition:daytime",
-								},
-					owner: owner.id,
-					executionSource: [
-						...owner.source,
-						owner.kind === "space" ? "interval" : "production",
-						"lines",
-						0,
-					],
-					source: [
-						...owner.source,
-						"lines",
-						0,
-					],
-					data: {
-						...line,
-						uid: `${owner.kind}-line`,
-					},
-				}) satisfies GraphOperation,
+			(owner): GraphOperation =>
+				owner.kind === "space"
+					? {
+							id: owner.kind,
+							kind: "interval",
+							owner: owner.id,
+							source: [
+								...owner.source,
+								"interval",
+								0,
+							],
+							data: {
+								uid: "interval",
+								intervalMs: 1000,
+								...line.outcome!,
+								available: "condition:daytime",
+							},
+						}
+					: {
+							id: owner.kind,
+							kind: "line",
+							owner: owner.id,
+							source: [
+								...owner.source,
+								"production",
+								"lines",
+								0,
+							],
+							executionSource: [
+								...owner.source,
+								"production",
+								"lines",
+								0,
+							],
+							execution: {
+								...line,
+								uid: "item-production-use",
+								lineUid: line.uid,
+								sourceUid: line.uid,
+								type: "production",
+								trigger: "manual",
+								runtimeMs: 1000,
+								default: false,
+								ui: "default",
+								available: "condition:daytime",
+							},
+							data: {
+								...line,
+								uid: "item-line",
+							},
+						},
 		),
 	};
 	const container = document.createElement("div");
@@ -607,7 +613,7 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 			}
 		}
 	}
-	const space = container.querySelector('[data-operation-id="space"]');
+	const space = container.querySelector('[data-operation-id="item"]');
 	expect(space?.querySelectorAll('[data-ui="StudioProductionLineInput"]')).toHaveLength(1);
 	const counter = space?.querySelector('[data-ui="StudioProductionLineCounterInput"]');
 	expect(counter?.textContent).toContain("Fuel");

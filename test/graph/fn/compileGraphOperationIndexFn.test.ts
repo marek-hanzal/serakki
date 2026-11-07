@@ -14,6 +14,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						{
 							uid: "phase",
 							intervalMs: 1000,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 					production: {
@@ -209,34 +211,28 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 						production: {
 							lines: [
 								{
-									...lineFn("disabled", {
+									...lineFn("use:disabled", {
 										outcome: outputFn("product"),
 									}),
-									uid: "use:disabled",
-									available: "condition:nighttime",
 									runtimeMs: 0,
+									available: "condition:nighttime",
 								},
-							],
-						},
-						interval: [
-							{
-								uid: "interval",
-								intervalMs: 100,
-								lines: [
-									lineFn("active", {
+								{
+									...lineFn("active", {
 										input: [
 											input,
 											input,
 										],
 										outcome: outputFn("product"),
 									}),
-									lineFn("outputless"),
-								].map((line) => ({
-									...line,
-									weight: 1,
-								})),
-							},
-						],
+									runtimeMs: 0,
+								},
+								{
+									...lineFn("outputless"),
+									runtimeMs: 0,
+								},
+							],
+						},
 					}),
 					provider: itemFn("provider"),
 					product: itemFn("product"),

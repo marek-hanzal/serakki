@@ -17,7 +17,7 @@ All selected results resolve before the first change. A targeted Drop into a glo
 | Stays fixed for this attempt | Reads the changes made so far |
 | --- | --- |
 | Outcome Conditions, Order recipient requirements, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
-| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route; application of prepared pool Locks |
+| Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route |
 
 The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
 
@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the weighted Line reference’s Available, or the Reaction’s Available instead of only gating its results.
+> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the Interval’s Available, or the Reaction’s Available instead of only gating its results.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 
@@ -46,20 +46,20 @@ Missing authored references are configuration errors, not an invitation to try a
 
 | Caller | What remains and what happens next |
 | --- | --- |
-| **Manual Apply / Receive** | Undo the whole interaction and its immediate payments. The player can retry. |
+| **Manual Apply / Receive** | Undo the whole interaction. The player can retry. |
 | **Reaction** | Undo the attempt and keep waiting while its Condition is true. False rearms it. |
 | **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
 | **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
 
-Space timers also roll back their immediate material and Counter payments. Reactions have no Inputs; their Outcomes roll back together. Consumed timer events and elapsed simulation time are not an input refund.
+Intervals, Reactions and Apply / Receive have no Inputs; their Outcomes roll back together. A consumed timer pulse and elapsed time remain spent.
 
-Lock changes in Interval attempts roll back with a failed enclosing attempt, including a rejected nested interaction. Both Apply / Receive branches commit their direct Outcomes together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
+Both Apply / Receive branches commit their direct Outcomes together, including nested contacts. See [Movement](movement.md).
 
 ## Production already paid at start
 
 A refused start keeps its queued request and pays nothing; all attempted input changes are undone. Successful start permanently spends Consume ingredients, including their belongings and Inventories, and pays Counter costs. Tools stay on the Board and use ordinary live Available Conditions; no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready Job, captured duration and earned work with no automatic output timeout.
 
-This also applies to **zero-duration Production**: it can start, pay, and remain as a ready Job at **0** when output is blocked. Cancelling started work does not refund consumed materials or Counter payments; returning reservations can itself fail if they cannot fit.
+This also applies to **zero-duration Production**: it can start, pay, and remain as a ready Job at **0** when output is blocked. Cancelling started work does not refund consumed materials or Counter payments.
 
 ## Repeated randomness and cycles
 

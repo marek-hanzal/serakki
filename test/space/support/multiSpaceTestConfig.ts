@@ -164,30 +164,19 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 				{
 					uid: "phase",
 					intervalMs: 600,
-					lines: [
-						{
-							uid: "expiry:temporary",
-							title: "Expiry",
-							description: "Expiry",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: guaranteedOutput("log").sets.map((set) => ({
-									...set,
-									roll: set.roll.map((roll) => ({
-										...roll,
-										outcome: [
-											{
-												type: "remove",
-											},
-											...roll.outcome,
-										],
-									})),
-								})),
-							},
-							weight: 1,
-						},
-					],
+					type: "roll-set",
+					sets: guaranteedOutput("log").sets.map((set) => ({
+						...set,
+						roll: set.roll.map((roll) => ({
+							...roll,
+							outcome: [
+								{
+									type: "remove",
+								},
+								...roll.outcome,
+							],
+						})),
+					})),
 				},
 			],
 		},

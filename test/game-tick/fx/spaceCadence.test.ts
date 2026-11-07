@@ -41,12 +41,14 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "interval",
 					intervalMs: 100,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 				{
 					uid: "phase",
-					intervalMs: 100_000,
-					lines: [],
+					intervalMs: 100000,
+					type: "sequence",
+					outcome: [],
 				},
 			],
 			reactions: [
@@ -89,12 +91,14 @@ const config = GameConfigSchema.parse({
 						{
 							uid: "interval",
 							intervalMs: 100,
-							lines: [],
+							type: "sequence",
+							outcome: [],
 						},
 						{
 							uid: "phase",
-							intervalMs: 100_000,
-							lines: [],
+							intervalMs: 100000,
+							type: "sequence",
+							outcome: [],
 						},
 					],
 					reactions: [

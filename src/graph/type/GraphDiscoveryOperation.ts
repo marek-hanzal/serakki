@@ -15,12 +15,10 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly executionUid?: string;
-			readonly consumer?: "production" | "interval";
-			readonly intervalUid?: string;
+			readonly consumer?: "production";
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly trigger?: LineTriggerEnumSchema.Type;
-			readonly weight?: number;
 			readonly visibleConditionUid?: string;
 			readonly availableConditionUid?: string;
 	  }
@@ -57,7 +55,7 @@ export type GraphDiscoveryOperation = {
 			readonly kind: "interval";
 			readonly intervalUid: string;
 			readonly intervalSeconds: number;
-			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
+			readonly outcomeForm: OutcomePlanSchema.Type["type"];
 			readonly availableConditionUid?: string;
 	  }
 );

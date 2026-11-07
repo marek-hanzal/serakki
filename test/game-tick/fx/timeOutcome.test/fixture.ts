@@ -93,12 +93,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 		]),
 	};
-	const references = [
-		{
-			...clockLine,
-			weight: 1,
-		},
-	];
 	return GameConfigSchema.parse({
 		...base,
 		start: {
@@ -176,7 +170,17 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								{
 									uid: "clock",
 									intervalMs: 200,
-									lines: references,
+									...tableFn([
+										timeFn(0),
+										{
+											...timeFn(720),
+											available: "window",
+										},
+										{
+											...timeFn(360),
+											available: "midnight",
+										},
+									]),
 								},
 							]
 						: undefined,
@@ -242,12 +246,14 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					{
 						uid: "interval",
 						intervalMs: 10000,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 					{
 						uid: "phase",
 						intervalMs: 10000,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 				],
 			},

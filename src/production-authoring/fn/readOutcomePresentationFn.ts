@@ -270,22 +270,6 @@ export const readOutcomePresentationFn = ({
 		)
 		.with(
 			{
-				type: "lock",
-			},
-			(value) => ({
-				label: "Lock",
-				searchTerms: [
-					"lock",
-					value.unlock ?? "",
-				],
-				summary:
-					value.unlock === undefined
-						? "Keep this Line permanently"
-						: `Keep this Line until ${conditions.find(({ uid }) => uid === value.unlock)?.title ?? "Condition not found"}`,
-			}),
-		)
-		.with(
-			{
 				type: "move",
 			},
 			(value) => {

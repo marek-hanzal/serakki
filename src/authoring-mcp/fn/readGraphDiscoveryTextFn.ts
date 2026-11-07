@@ -100,11 +100,6 @@ const operationDetailsFn = (
 					: [
 							`trigger=${line.trigger}`,
 						]),
-				...(line.weight !== undefined
-					? [
-							`weight=${line.weight}`,
-						]
-					: []),
 				...(line.visibleConditionUid === undefined
 					? []
 					: [

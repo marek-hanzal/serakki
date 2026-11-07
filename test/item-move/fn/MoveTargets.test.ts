@@ -2,7 +2,7 @@ import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchem
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { configFn, itemFn, lineFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
+import { configFn, itemFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -70,17 +70,10 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
-							lineFn("U", {
-								outcome: outcomesFn({
-									type: "group",
-									group: "Goals",
-								}),
-							}),
-						].map((line) => ({
-							...line,
-							weight: 1,
-						})),
+						...outcomesFn({
+							type: "group",
+							group: "Goals",
+						}),
 					},
 				],
 			}),
@@ -196,7 +189,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(g.json,'$.selfItemUids') s WHERE o.type='move' ORDER BY s.value",
+				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(CASE WHEN g.kind='interval' THEN json_array(o.owner_item_uid) ELSE json_extract(g.json,'$.selfItemUids') END) s WHERE o.type='move' ORDER BY s.value",
 			}),
 		);
 		expect(
@@ -227,8 +220,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 					"items",
 					"C",
 					"interval",
-					0,
-					"lines",
 					0,
 				]),
 			},

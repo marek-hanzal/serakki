@@ -45,35 +45,25 @@ const configFn = () => {
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
+						type: "roll-set",
+						sets: [
 							{
-								uid: "charge",
-								title: "Charge",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "counter",
-															target: {
-																type: "self",
-															},
-															counterUid: "charge",
-															delta: 1,
-														},
-													],
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
+											{
+												type: "counter",
+												target: {
+													type: "self",
 												},
-											],
-										},
-									],
-								},
-								weight: 1,
+												counterUid: "charge",
+												delta: 1,
+											},
+										],
+									},
+								],
 							},
 						],
 					},

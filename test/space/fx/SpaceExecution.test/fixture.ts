@@ -162,27 +162,17 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "interval",
 						intervalMs: 200,
-						lines: [
-							{
-								...transform,
-								weight: 1,
-							},
-						],
+						...(transform.outcome ?? {
+							type: "sequence",
+							outcome: [],
+						}),
 					},
 					{
 						uid: "phase",
 						intervalMs: 300,
-						lines: [
-							{
-								uid: "space:spark",
-								title: "Spark",
-								input: [],
-								outcome: tableFn([
-									spawnFn("spark"),
-								]),
-								weight: 1,
-							},
-						],
+						...tableFn([
+							spawnFn("spark"),
+						]),
 					},
 				],
 				reactions: [
@@ -219,17 +209,9 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
-							{
-								uid: "alternate:spawn",
-								title: "Spawn",
-								input: [],
-								outcome: tableFn([
-									spawnFn("spark"),
-								]),
-								weight: 1,
-							},
-						],
+						...tableFn([
+							spawnFn("spark"),
+						]),
 					},
 				],
 			},

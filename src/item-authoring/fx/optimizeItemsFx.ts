@@ -5,7 +5,6 @@ import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { readTranslatedLineUidsFn } from "~/pack-translation/fn/readTranslatedLineUidsFn";
 
 /** The whole catalogue simplifies in one revision; accepted publication survives route retirement. */
 export const optimizeItemsFx = Effect.fn("optimizeItemsFx")(function* ({
@@ -21,10 +20,9 @@ export const optimizeItemsFx = Effect.fn("optimizeItemsFx")(function* ({
 		Effect.uninterruptible(
 			Effect.gen(function* () {
 				const items = new Map(project.config.itemById);
-				const translatedLineUids = readTranslatedLineUidsFn(project.config.translations);
 				let count = 0;
 				for (const [uid, item] of project.config.itemById) {
-					const optimized = optimizeItemFn(item, translatedLineUids);
+					const optimized = optimizeItemFn(item);
 					if (optimized === item) continue;
 					items.set(uid, optimized);
 					count += 1;

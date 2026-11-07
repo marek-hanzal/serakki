@@ -102,62 +102,14 @@ export const spaceConfigFn = () =>
 						{
 							uid: "interval",
 							intervalMs: 500,
-							lines: [
-								{
-									...lineFn("space-line:interval", {
-										input: [
-											{
-												type: "materials",
-												query: queryFn("B", "any"),
-												quantity: 1,
-											},
-											{
-												type: "counter",
-												target: {
-													type: "query",
-													itemUid: "B",
-													distance: "any",
-												},
-												counterUid: "energy",
-												cost: 2,
-											},
-										],
-										outcome: outputFn("B"),
-									}),
-									available: "gate",
-									weight: 5,
-								},
-							],
+							...outputFn("B"),
+							available: "gate",
 						},
 						{
 							uid: "phase",
 							intervalMs: 1000,
-							lines: [
-								{
-									...lineFn("space-line:lifetime:2", {
-										input: [
-											{
-												type: "materials",
-												query: queryFn("B", "any"),
-												quantity: 1,
-											},
-											{
-												type: "counter",
-												target: {
-													type: "query",
-													itemUid: "B",
-													distance: "any",
-												},
-												counterUid: "energy",
-												cost: 2,
-											},
-										],
-										outcome: outputFn("B"),
-									}),
-									available: "gate",
-									weight: 7,
-								},
-							],
+							...outputFn("B"),
+							available: "gate",
 						},
 					],
 				},

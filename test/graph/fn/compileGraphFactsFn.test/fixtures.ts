@@ -1,3 +1,5 @@
+import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -23,43 +25,46 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	},
 	...fields,
 });
-export const lineFn = (uid: string, fields: Record<string, unknown> = {}) => ({
-	uid,
-	title: uid,
-	description: uid,
-
-	input: [],
-	...fields,
-});
+export const lineFn = (uid: string, fields: Record<string, unknown> = {}) =>
+	LineSchema.parse({
+		uid,
+		title: uid,
+		description: uid,
+		input: [],
+		...fields,
+	});
 export const expiryLineFn = (uid: string, outcome: ReturnType<typeof outputFn>) =>
 	lineFn(uid, {
 		input: [],
 		outcome,
 	});
-export const outputFn = (itemUid: string) => ({
-	type: "roll-set",
-	sets: [
-		{
-			type: "roll",
-			roll: [
-				{
-					chance: 1,
-					outcome: [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid,
-							quantity: {
-								min: 1,
-								max: 1,
+export const outputFn = (itemUid: string) =>
+	({
+		type: "roll-set",
+		sets: [
+			{
+				type: "roll",
+				weight: 1,
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								placement: "drop",
+								itemUid,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
 							},
-						},
-					],
-				},
-			],
-		},
-	],
-});
+						],
+					},
+				],
+			},
+		],
+	}) satisfies WeightedOutcomesSchema.Type;
 export const configFn = (items: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
 	GameConfigSchema.parse({
 		materials: [
@@ -260,10 +265,14 @@ export const adversarialConfigFn = () => {
 					{
 						uid: "interval",
 						intervalMs: 100,
+						type: "sequence",
+						outcome: [],
 					},
 					{
 						uid: "phase",
 						intervalMs: 500,
+						type: "sequence",
+						outcome: [],
 					},
 				],
 				production: {

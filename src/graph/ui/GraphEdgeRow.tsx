@@ -67,12 +67,6 @@ const GraphOperationDetails = ({
 			},
 			({ execution }) => (
 				<DetailFacts columns={3}>
-					{execution?.weight === undefined ? null : (
-						<DetailFact
-							label="Weight"
-							value={execution.weight}
-						/>
-					)}
 					{match(execution)
 						.with(
 							{
@@ -99,17 +93,6 @@ const GraphOperationDetails = ({
 										nodes={nodes}
 									/>
 								</>
-							),
-						)
-						.with(
-							{
-								type: "interval",
-							},
-							() => (
-								<DetailFact
-									label="When it runs"
-									value="On each Interval"
-								/>
 							),
 						)
 						.exhaustive()}

@@ -138,13 +138,11 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 		{
 			uid: "interval",
 			intervalMs: 100,
-			lines: [
-				{
-					...line,
-					available: "available",
-					weight: 1,
-				},
-			],
+			...(line.outcome ?? {
+				type: "sequence",
+				outcome: [],
+			}),
+			available: "available",
 		},
 	];
 	const filtered = await Effect.runPromise(
@@ -154,18 +152,20 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 					kind: "operations",
 					owner: "item:A",
 					operationKinds: [
-						"line",
+						"interval",
 					],
 					filter: {
 						outcomeType: "space-reset",
-						trigger: "clock-interval",
+						intervalSeconds: {
+							gte: 0,
+						},
 						availableConditionUid: "available",
 					},
 				}),
 			),
 		),
 	);
-	expect(filtered.operations.map((operation) => operation.title)).toEqual([
-		"A-L",
+	expect(filtered.operations.map((operation) => operation.kind)).toEqual([
+		"interval",
 	]);
 });

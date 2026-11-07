@@ -7,7 +7,6 @@ import type { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
 import type { GraphFlow } from "~/graph/type/GraphFlow";
 import type { GraphFlowResult } from "~/graph/type/GraphFlowResult";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
-import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphIndexedOperation } from "~/graph/type/GraphIndexedOperation";
 import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
 
@@ -20,63 +19,12 @@ interface FlowPath {
 	}[];
 }
 
-const readSchedulerFn = (
-	operation: GraphOperation,
-	schedulers: ReadonlyMap<string, GraphOperation>,
-): GraphOperation | undefined =>
-	match(operation)
-		.with(
-			{
-				kind: "interval",
-			},
-			(scheduler) => scheduler,
-		)
-		.with(
-			{
-				kind: "line",
-				execution: {
-					type: "interval",
-				},
-			},
-			({ owner, execution }) =>
-				schedulers.get(
-					JSON.stringify([
-						owner,
-						execution.type,
-						execution.sourceUid,
-					]),
-				),
-		)
-		.otherwise(() => undefined);
-
 const readFlowResultFn = (
 	index: GraphOperationIndex,
 	flows: readonly FlowPath[],
 	reasons: ReadonlySet<GraphFlowResult["reasons"][number]>,
 	expansions: number,
 ): GraphFlowResult => {
-	const schedulers = new Map(
-		index.operations.flatMap(({ operation }) =>
-			match(operation)
-				.with(
-					{
-						kind: "interval",
-					},
-					(timer) => [
-						[
-							JSON.stringify([
-								timer.owner,
-								"interval",
-								timer.data.uid,
-							]),
-							timer,
-						] as const,
-					],
-				)
-				.otherwise(() => []),
-		),
-	);
-
 	const truncated = reasons.size > 0;
 	return structuredClone({
 		// Render facts only for returned paths; unsuccessful search branches retain cheap references.
@@ -95,7 +43,7 @@ const readFlowResultFn = (
 						entry.sources.find((source) => source.node === from)!.role,
 						entry.sources.map((source) => source.node),
 						index.nodes,
-						readSchedulerFn(entry.operation, schedulers),
+						entry.operation.kind === "interval" ? entry.operation : undefined,
 					),
 				})),
 			}),

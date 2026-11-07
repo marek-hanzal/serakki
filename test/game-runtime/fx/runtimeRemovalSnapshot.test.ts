@@ -18,7 +18,8 @@ const configFn = () =>
 			{
 				uid: "phase",
 				intervalMs: 100,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});

@@ -57,10 +57,8 @@ export const readGraphOperationSummaryFn = (
 						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
 					executionUid: execution?.uid,
 					consumer: execution?.type,
-					intervalUid: execution?.type === "interval" ? execution.sourceUid : undefined,
 					default: execution?.default,
 					trigger: execution?.trigger,
-					weight: execution?.weight,
 					visibleConditionUid: execution?.visible,
 					availableConditionUid: execution?.available,
 				};
@@ -163,7 +161,7 @@ export const readGraphOperationSummaryFn = (
 				intervalUid: data.uid,
 				intervalSeconds: data.intervalMs / 1000,
 				outcomeForm: data.type,
-				availableConditionUid: data.type === undefined ? undefined : data.available,
+				availableConditionUid: data.available,
 			}),
 		)
 		.exhaustive();

@@ -4,7 +4,6 @@ import { expect, it, vi } from "vitest";
 import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -108,53 +107,23 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						uid: "line:original:interval",
-						title: "Line",
-						input: [],
-						weight: 3,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 			{
 				uid: "phase",
 				intervalMs: 100,
-				lines: [
-					{
-						uid: "line:original:lifetime:2",
-						title: "Line",
-						input: [],
-						weight: 4,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
 	let previous = original;
-	const lineUids = new Set(
-		original.interval?.flatMap((timer) => readTimerLinesFn(timer)?.map(({ uid }) => uid) ?? []),
-	);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
 		expect(copied.conditions).toEqual(original.conditions);
 		expect(copied.reactions).toEqual(original.reactions);
-		for (const [timerIndex, timer] of (copied.interval ?? []).entries()) {
-			const candidate = readTimerLinesFn(timer)![0];
-			expect(lineUids.has(candidate.uid)).toBe(false);
-			expect(candidate.uid.length).toBeLessThan(128);
-			expect(timer).toEqual({
-				...original.interval?.[timerIndex],
-				lines: [
-					{
-						...readTimerLinesFn(original.interval?.[timerIndex])![0],
-						uid: candidate.uid,
-					},
-				],
-			});
-			lineUids.add(candidate.uid);
-		}
+		expect(copied.interval).toEqual(original.interval);
 		previous = copied;
 	}
-	expect(readTimerLinesFn(original.interval?.[0])?.[0].uid).toBe("line:original:interval");
 });

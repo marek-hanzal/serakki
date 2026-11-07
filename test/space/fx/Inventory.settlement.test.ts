@@ -1,5 +1,4 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -114,41 +113,32 @@ describe("Inventory settlement", () => {
 			{
 				uid: "phase",
 				intervalMs: 100,
-				lines: [
-					{
-						...LineSchema.parse({
-							uid: "expiry:warehouse",
-							title: "Close the warehouse",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-													{
-														type: "space",
-														space: {
-															type: "inventory",
-															spaceUid: "room",
-														},
-													},
-												],
+				...{
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "remove",
+										},
+										{
+											type: "space",
+											space: {
+												type: "inventory",
+												spaceUid: "room",
 											},
-										],
-									},
-								],
-							},
-						}),
-						weight: 1,
-					},
-				],
+										},
+									],
+								},
+							],
+						},
+					],
+				},
 			},
 		];
 		const state = inventoryStateFn([

@@ -10,7 +10,6 @@ import {
 	CloudSun,
 	ListOrdered,
 	Footprints,
-	LockKeyhole,
 	Gauge,
 	Layers,
 	History,
@@ -45,7 +44,6 @@ const outcomeTypeLabels = {
 	replace: "Replace",
 	order: "Order",
 	move: "Move",
-	lock: "Lock",
 	space: "Space",
 	"space-reset": "Reset Space",
 	atmosphere: "Atmosphere",
@@ -57,7 +55,6 @@ const readOutcomeAddOptionsFn = (
 	catalog: Pick<GameConfig, "spaces" | "atmospheres">,
 	onSelectFn: (outcome: OutcomeSchema.Type) => void,
 	allowSelf: boolean,
-	allowLock: boolean,
 ): readonly ActionMenuOption[] => {
 	const inventorySpaceUid = catalog.spaces[0]?.uid;
 	return [
@@ -153,17 +150,7 @@ const readOutcomeAddOptionsFn = (
 					type: "move",
 				}),
 		},
-		{
-			id: "lock",
-			label: "Lock",
-			description:
-				"Keep this weighted pool’s selected Line until its unlock Condition passes.",
-			icon: <LockKeyhole className="size-5" />,
-			onSelectFn: () =>
-				onSelectFn({
-					type: "lock",
-				}),
-		},
+
 		{
 			id: "space",
 			label: "Space",
@@ -252,14 +239,13 @@ const readOutcomeAddOptionsFn = (
 		},
 	].filter(
 		({ id }) =>
-			(allowLock || id !== "lock") &&
-			(allowSelf ||
-				![
-					"replace",
-					"remove",
-					"move",
-					"space-inventory",
-				].includes(id)),
+			allowSelf ||
+			![
+				"replace",
+				"remove",
+				"move",
+				"space-inventory",
+			].includes(id),
 	);
 };
 
@@ -279,7 +265,6 @@ export const OutcomeList = ({
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
-		allowsLockOutcome = true,
 		definitions: { conditions },
 	} = useLineAuthoring();
 	const items = project.config.itemById;
@@ -311,12 +296,7 @@ export const OutcomeList = ({
 			type: "append",
 			value: outcome,
 		});
-	const addOptions = readOutcomeAddOptionsFn(
-		catalog,
-		appendOutcomeFn,
-		ownerItem !== undefined,
-		allowsLockOutcome,
-	);
+	const addOptions = readOutcomeAddOptionsFn(catalog, appendOutcomeFn, ownerItem !== undefined);
 	return (
 		<section className="grid min-h-0 min-w-0 gap-3">
 			{inline ? null : (

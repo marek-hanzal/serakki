@@ -1,4 +1,3 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -246,7 +245,7 @@ it("admits forward local references and removes bindings plus definitions in one
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
-	const pulse = readTimerLinesFn(original?.interval?.[0])?.[0];
+	const pulse = original?.interval?.[0];
 	if (production === undefined || pulse === undefined) throw new Error("Missing fixture Lines.");
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
@@ -289,30 +288,18 @@ it("admits forward local references and removes bindings plus definitions in one
 			operation: "replace",
 			section: "interval",
 			value: {
+				...pulse,
 				uid: "interval",
 				intervalMs: 2000,
-				lines: [
-					{
-						...pulse,
-						uid: "pulse:interval",
-						weight: 3,
-					},
-				],
 			},
 		},
 		{
 			operation: "create",
 			section: "interval",
 			value: {
+				...pulse,
 				uid: "phase",
 				intervalMs: 4000,
-				lines: [
-					{
-						...pulse,
-						uid: "pulse:lifetime",
-						weight: 4,
-					},
-				],
 			},
 		},
 	]);
@@ -337,22 +324,14 @@ it("admits forward local references and removes bindings plus definitions in one
 			{
 				uid: "interval",
 				intervalMs: 2000,
-				lines: [
-					{
-						uid: "pulse:interval",
-						weight: 3,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 			{
 				uid: "phase",
 				intervalMs: 4000,
-				lines: [
-					{
-						uid: "pulse:lifetime",
-						weight: 4,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
@@ -415,7 +394,8 @@ it("admits forward local references and removes bindings plus definitions in one
 				value: {
 					uid: "interval",
 					intervalMs: 2000,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 			},
 			{
@@ -439,7 +419,8 @@ it("admits forward local references and removes bindings plus definitions in one
 			{
 				uid: "interval",
 				intervalMs: 2000,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});

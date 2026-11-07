@@ -113,15 +113,27 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 							{
 								uid: "interval",
 								intervalMs: 100,
-								lines: [
-									{
-										...orderLine,
-										uid: "space-order",
-									},
-								].map((line) => ({
-									...line,
-									weight: 1,
-								})),
+								...{
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "order",
+															target,
+															productionUid: "slow",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
 							},
 						],
 					}
@@ -172,7 +184,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining('["spaces",0,"interval",0,"lines",0,'),
+				message: expect.stringContaining('["spaces",0,"interval",0,'),
 			}),
 		]),
 	);

@@ -1,4 +1,3 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
@@ -10,7 +9,6 @@ import {
 	outputFn,
 } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 import { timeConditions } from "~test/condition/support/timeConditions";
-
 it("preserves shared Line use and leaf Outcome multiplicity without counting relationship edges as outputs", async () => {
 	const counterRule = {
 		type: "counter",
@@ -60,80 +58,49 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					{
 						uid: "edge",
 						intervalMs: 100,
-						lines: [
+						type: "roll-set",
+						sets: [
 							{
-								...lineFn("shared", {
-									input: [
-										{
-											type: "counter",
-											target: {
-												type: "self",
-											},
-											counterUid: "energy",
-											cost: 0.1,
-										},
-										{
-											type: "counter",
-											target: {
-												type: "query",
-												itemUid: "B",
-												distance: "close",
-											},
-											counterUid: "energy",
-											cost: 0.25,
-										},
-									],
-									outcome: {
-										type: "roll-set",
-										sets: [
+								type: "roll",
+								roll: [
+									{
+										chance: 1,
+										outcome: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "item",
-																itemUid: "B",
-																quantity: {
-																	min: 1,
-																	max: 1,
-																},
-																target: {
-																	type: "position",
-																	spaceUid: "T",
-																	x: 2,
-																	y: 0,
-																},
-															},
-															{
-																type: "counter",
-																target: {
-																	type: "query",
-																	itemUid: "B",
-																	distance: "close",
-																},
-																counterUid: "energy",
-																delta: -0.25,
-															},
-														],
-													},
-												],
+												type: "item",
+												subject: "item",
+												itemUid: "B",
+												quantity: {
+													min: 1,
+													max: 1,
+												},
+												target: {
+													type: "position",
+													spaceUid: "T",
+													x: 2,
+													y: 0,
+												},
+											},
+											{
+												type: "counter",
+												target: {
+													type: "query",
+													itemUid: "B",
+													distance: "close",
+												},
+												counterUid: "energy",
+												delta: -0.25,
 											},
 										],
 									},
-								}),
-								available: "condition:daytime",
+								],
 								weight: 3,
+								available: "condition:daytime",
 							},
 							{
-								...lineFn("unused", {
-									outcome: outputFn("B"),
-								}),
-								available: "condition:daytime",
+								...outputFn("B").sets[0],
 								weight: 5,
+								available: "condition:daytime",
 							},
 						],
 					},
@@ -174,7 +141,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						root: counterRule,
 					},
 				],
-
 				production: {
 					defaultLineUid: "energy",
 					lines: [
@@ -335,15 +301,15 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		);
 		expect(JSON.parse(rows)).toMatchObject({
 			uid: "A",
-			definitions: 4,
-			uses: 4,
+			definitions: 2,
+			uses: 2,
 			leaves: 9,
 			minimum: 4,
 			drop_position: "T:2,0",
 			delta: -0.25,
 			conditions: 6,
 			condition_uids: 4,
-			qualified_gates: 4,
+			qualified_gates: 2,
 			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);
@@ -403,20 +369,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				outcome_form: "roll-set",
 				json: JSON.stringify(config.itemById.get("A")?.production?.lines[0]),
 			},
-			{
-				item_uid: "A",
-				owner_space_uid: null,
-				owner_id: "item:A",
-				line_index: 0,
-				production_uid: null,
-				source_json: '["items","A","interval",0,"lines",0]',
-				uid: "shared",
-				title: "shared",
-				outcome_form: "roll-set",
-				json: JSON.stringify(
-					readTimerLinesFn(config.itemById.get("A")?.interval?.[0])?.[0],
-				),
-			},
 		]);
 		const scoped = await Effect.runPromise(
 			owner.handleFx({
@@ -458,7 +410,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
-				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid WHERE i.line_uid='shared' ORDER BY i.input_index`,
+				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid WHERE i.line_uid='second' ORDER BY i.input_index`,
 			}),
 		);
 		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([
@@ -554,7 +506,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		await Effect.runPromise(owner.closeFx);
 	}
 });
-
 it("keeps arbitrary agent SQL read-only, bounded and lossless across rejection and timeout", async () => {
 	const owner = await Effect.runPromise(createProjectSqlFx());
 	let sequence = 0;
@@ -624,4 +575,4 @@ it("keeps arbitrary agent SQL read-only, bounded and lossless across rejection a
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}
-}, 10_000);
+}, 10000);

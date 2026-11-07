@@ -6,19 +6,10 @@ import { startTestConfig } from "~test/game-start/support/startTestConfig";
 export const space = readSpaceInstanceIdFn({
 	spaceUid: "start",
 });
-const line = {
-	uid: "repeat",
-	title: "Repeat",
-	input: [],
-};
 const interval = {
 	intervalMs: 100,
-	lines: [
-		{
-			...line,
-			weight: 1,
-		},
-	],
+	type: "sequence" as const,
+	outcome: [],
 };
 export const loaded = prepareGameConfigFn({
 	...startTestConfig,
@@ -72,13 +63,6 @@ export const loaded = prepareGameConfigFn({
 						{
 							uid: "interval",
 							...interval,
-							lines: [
-								{
-									...line,
-									uid: "space:repeat",
-									weight: 1,
-								},
-							],
 						},
 					],
 				}

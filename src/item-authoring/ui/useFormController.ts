@@ -290,7 +290,8 @@ export const useFormController = ({
 					Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 				),
 				intervalMs: 5000,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		]);
 	}, [

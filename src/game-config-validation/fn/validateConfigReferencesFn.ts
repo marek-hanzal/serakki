@@ -1,7 +1,5 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
-import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -613,7 +611,6 @@ const validateOutcomeFn = ({
 		...validateConditionReferencesFn({
 			item,
 			available: drop.available,
-			unlock: drop.type === "lock" ? drop.unlock : undefined,
 			path,
 			source,
 		}),
@@ -875,22 +872,7 @@ const validateItemLineUsesFn = ({
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const { line, available, path } of [
-		...readTimerLineEntriesFn(item),
-	])
-		diagnostics.push(
-			...validateConditionReferencesFn({
-				item,
-				available,
-				label: `Line use ${line.uid}`,
-				path: [
-					"items",
-					itemUid,
-					...path,
-				],
-				source,
-			}),
-		);
+
 	for (const [index, interaction] of (item.interactions ?? []).entries()) {
 		const path: DiagnosticPathSchema.Type = [
 			"items",
@@ -1064,61 +1046,7 @@ const validateSpaceReferencesFn = ({
 			index,
 			"conditionUid",
 		]);
-	for (const { path, available } of [
-		...readTimerLineEntriesFn(space),
-	])
-		conditionFn(available, [
-			...path,
-			"available",
-		]);
-	for (const { line, path: bodyPath } of readSpaceLineEntriesFn(space)) {
-		const linePath = [
-			...path,
-			...bodyPath,
-		];
-		for (const [inputIndex, input] of line.input.entries()) {
-			const inputPath = [
-				...linePath,
-				"input",
-				inputIndex,
-			];
-			diagnostics.push(
-				...match(input)
-					.with(
-						{
-							type: "materials",
-						},
-						({ query }) =>
-							validateSelectorReferenceFn({
-								config,
-								groups,
-								selector: query.selector,
-								path: [
-									...inputPath,
-									"query",
-									"selector",
-								],
-								source,
-							}),
-					)
-					.with(
-						{
-							type: "counter",
-						},
-						(input) =>
-							validateCounterReferenceFn({
-								config,
-								groups,
-								target: input.target,
-								counterUid: input.counterUid,
-								path: inputPath,
-								source,
-							}),
-					)
-					.exhaustive(),
-			);
-		}
-	}
+
 	for (const entry of readSpaceOutcomeEntriesFn(space)) {
 		diagnostics.push(
 			...validateOutcomeReferencesFn({

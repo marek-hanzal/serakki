@@ -1,4 +1,3 @@
-import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -7,11 +6,8 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
 export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
@@ -81,47 +77,12 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				state.generation,
 				pulseSequence,
 			]);
-			if (timer.type !== undefined) {
-				const attempted = yield* attemptDirectOutcomePlanFx({
-					definitions: definition,
-					spaceExecution: execution,
-					origin,
-					outcome: timer,
-					runtime: draft,
-					randomSeed,
-				});
-				draft = attempted.runtime;
-				facts.push(...attempted.facts);
-				continue;
-			}
-			const pool: LineSelectionPool = {
-				owner: {
-					type: "space",
-					execution,
-					spaceUid: definition.uid,
-				},
-				source: {
-					type: "interval",
-					uid,
-				},
-			};
-			const candidates = (readTimerLinesFn(timer) ?? []).map((candidate) => ({
-				line: candidate,
-				weight: candidate.weight,
-				available: candidate.available,
-				executionUid: readItemLineUseUidFn({
-					type: "interval",
-					uid,
-					lineUid: candidate.uid,
-				}),
-			}));
-			const attempted = yield* attemptImmediateLineFx({
+			const attempted = yield* attemptDirectOutcomePlanFx({
 				definitions: definition,
 				spaceExecution: execution,
 				origin,
+				outcome: timer,
 				runtime: draft,
-				selectionPool: pool,
-				candidates,
 				randomSeed,
 			});
 			draft = attempted.runtime;

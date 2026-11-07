@@ -194,12 +194,7 @@ const OperationSummary = ({
 									(production) =>
 										`Manual · Base time ${formatDurationFn(production.runtimeMs)}${production.default ? " · Default" : ""}`,
 								)
-								.with(
-									{
-										type: "interval",
-									},
-									({ weight }) => `On Interval · Weight ${weight}`,
-								)
+
 								.exhaustive()}
 						</p>
 						<dl className="grid gap-1 text-xs">
@@ -299,6 +294,25 @@ const OperationSummary = ({
 				<>
 					<h4 className="font-semibold">Interval</h4>
 					<p className="text-xs text-muted">Every {formatDurationFn(data.intervalMs)}</p>
+					{data.available === undefined ? null : (
+						<dl className="grid gap-1 text-xs">
+							<dt className="text-muted">Available Condition</dt>
+							<dd>
+								<Node
+									id={
+										logicOwner === undefined
+											? data.available
+											: readGraphLogicIdFn({
+													kind: "condition",
+													...logicOwner,
+													uid: data.available,
+												})
+									}
+									result={result}
+								/>
+							</dd>
+						</dl>
+					)}
 				</>
 			),
 		)
@@ -461,6 +475,12 @@ const OperationResults = ({
 				kind: "line",
 			},
 			({ data }) => data.outcome,
+		)
+		.with(
+			{
+				kind: P.union("interval", "reaction", "interaction-branch"),
+			},
+			({ data }) => data,
 		)
 		.otherwise(() => undefined);
 	const logicOwner = operation === undefined ? undefined : readLogicOwnerFn(operation.owner);

@@ -141,7 +141,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 					subject,
 					interactionTargetItemId: target.id,
 					outcome,
-					direct: true,
 				}),
 			});
 		}

@@ -22,17 +22,15 @@ it("discovers indexed operations without a root, including owners with no relati
 		IntervalSchema.parse({
 			uid: "interval",
 			intervalMs: 1000,
-			lines: [
-				{
-					...LineSchema.parse({
-						uid: "idle",
-						title: "Idle",
-						description: "Idle operation",
-						input: [],
-					}),
-					weight: 1,
-				},
-			],
+			...(LineSchema.parse({
+				uid: "idle",
+				title: "Idle",
+				description: "Idle operation",
+				input: [],
+			}).outcome ?? {
+				type: "sequence",
+				outcome: [],
+			}),
 		}),
 	];
 	const operations = await Effect.runPromise(
@@ -48,7 +46,6 @@ it("discovers indexed operations without a root, including owners with no relati
 	expect(operations.operations.map((operation) => operation.kind).sort()).toEqual([
 		"interaction",
 		"interval",
-		"line",
 	]);
 	const targets = await Effect.runPromise(
 		graph.publishFx(project).pipe(

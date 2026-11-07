@@ -1,11 +1,9 @@
-import { LockOutcomeSchema } from "./LockOutcomeSchema";
 import { z } from "zod";
 import { DirectOutcomeSchema } from "./DirectOutcomeSchema";
 
 export const OutcomeSchema = z
 	.union([
 		...DirectOutcomeSchema.options,
-		LockOutcomeSchema,
 	])
 	.meta({
 		id: "OutcomeSchema",

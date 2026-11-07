@@ -16,11 +16,7 @@ const fromRuntimeItemFn = ({ item }: { readonly item: RuntimeItemSchema.Type }) 
 		: {
 				reactionSequence: item.reactionSequence,
 			}),
-	...(item.lineSelectionLocks === undefined
-		? {}
-		: {
-				lineSelectionLocks: structuredClone(item.lineSelectionLocks),
-			}),
+
 	...(item.counters === undefined
 		? {}
 		: {

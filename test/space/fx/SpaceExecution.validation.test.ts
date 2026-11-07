@@ -6,10 +6,9 @@ import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
-import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
-import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
+
 import { useGameFx } from "~test/support/useGameFx";
-import { configFn, initializeFx, globalRoom, tableFn } from "./SpaceExecution.test/fixture";
+import { configFn, initializeFx, globalRoom } from "./SpaceExecution.test/fixture";
 
 // Bypassing authored admission must never turn an invalid Space consumer into an ordinary gate result.
 it("rejects forbidden Space logic at engine validation and consumer entry with exact diagnostic paths", () => {
@@ -20,8 +19,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			const original = config.spaces.find(({ uid }) => uid === "room");
 			if (original === undefined) throw new Error("Missing room");
 			const interval = original.interval?.[0];
-			if (interval === undefined || interval.type !== undefined)
-				throw new Error("Missing timer pool");
+			if (interval === undefined) throw new Error("Missing timer pool");
 			const invalid = {
 				...original,
 				conditions: [
@@ -56,24 +54,12 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 				interval: [
 					{
 						...interval,
-						lines: interval.lines.map((candidate) => ({
-							...candidate,
-							input: [
-								{
-									type: "counter" as const,
-									target: {
-										type: "self" as const,
-									},
-									counterUid: "energy",
-									cost: 1,
-								},
-							],
-							outcome: tableFn([
-								{
-									type: "remove",
-								},
-							]),
-						})),
+						type: "sequence" as const,
+						outcome: [
+							{
+								type: "remove" as const,
+							},
+						],
 					},
 				],
 			};
@@ -121,28 +107,9 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								],
 							}),
 							expect.objectContaining({
-								reason: "unsupported-input",
-								definitionPath: [
-									"interval",
-									0,
-									"lines",
-									0,
-									"input",
-									0,
-									"target",
-								],
-							}),
-							expect.objectContaining({
 								reason: "unsupported-outcome",
 								definitionPath: [
 									"interval",
-									0,
-									"lines",
-									0,
-									"outcome",
-									"sets",
-									0,
-									"roll",
 									0,
 									"outcome",
 									0,
@@ -163,27 +130,6 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 				}),
 			);
 			yield* checkFx(settleReactionsFx(runtime));
-			yield* checkFx(
-				attemptImmediateLineFx({
-					definitions: invalid,
-					candidates: invalid.interval[0].lines.map((candidate) => ({
-						line: candidate,
-						available: candidate.available,
-						weight: candidate.weight,
-						executionUid: candidate.uid,
-					})),
-					origin: readSpaceExecutionOriginFn({
-						definition: invalid,
-						space: globalRoom,
-					}),
-					runtime,
-					randomSeed: "invalid-space",
-					spaceExecution: {
-						space: globalRoom,
-						generation: state.generation,
-					},
-				}),
-			);
 		}).pipe(
 			useGameFx({
 				config: configFn(),

@@ -30,7 +30,7 @@ These patterns use ordinary Item states and recipes. They are inspired by Serakk
 
 Create separate Off/On lever Items. Each offers an instant Default Production binding to a Line whose Outcomes explicitly Remove the current lever and create the opposite state. Put Remove first when the old cell must be freed for the replacement; item outputs retain the captured origin.
 
-Give the Closed/Open Bookcase variants a short Interval with input-free Lines gated by the opposite lever state. The selected Line explicitly Removes the old Bookcase and creates the other state at that origin. A Condition belongs to the Line, while the Interval clock continues normally. The Open Bookcase can additionally offer a Direct Default Production binding with a Space outcome to enter the archive; the Closed version has no travel binding. These Item states carry the switch and doorway state without a separate quest flag.
+Give the Closed/Open Bookcase variants a short Interval whose Outcome plan is gated by the opposite lever state. The plan explicitly Removes the old Bookcase and creates the other state at that origin. A Condition belongs to the Line, while the Interval clock continues normally. The Open Bookcase can additionally offer a Direct Default Production binding with a Space outcome to enter the archive; the Closed version has no travel binding. These Item states carry the switch and doorway state without a separate quest flag.
 
 ### A time lever transforms selected room objects
 
@@ -40,9 +40,9 @@ Production interface Simple hides the input list while retaining the Line's requ
 
 ### A conditional change without a Board countdown
 
-Give the waiting Item a short Interval and reference an input-free Line whose Available Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its Outcomes explicitly Remove the waiting Item and create the revealed supply cart.
+Give the waiting Item a short Interval with a direct Outcome plan whose Available Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its Outcomes explicitly Remove the waiting Item and create the revealed supply cart.
 
-There is no Interval work duration, Job or Board progress bar. A missing Condition or blocked result skips that pulse; the next pulse evaluates fresh facts. Use a separate reverse state and Line if the change should be reversible. The Condition observes the selected lit Item, not its artwork's glow; use an illumination Rule if actual incident light is the requirement.
+There is no Interval work duration, Job or Board progress bar. A missing Condition or blocked result skips that pulse; the next pulse evaluates fresh facts. Use a separate reverse state and direct Outcome plan if the change should be reversible. The Condition observes the selected lit Item, not its artwork's glow; use an illumination Rule if actual incident light is the requirement.
 
 ## Wandering Through Portals
 
@@ -85,7 +85,7 @@ For a timed room, give an Item a phase-ending Interval and add a direct Reset Sp
 
 Hint: Interval, Item Phase, Rules, Reset Space Outcome
 
-For dawn or a timed ending, place a Moon Item with phase-ending Interval beside a success marker such as a Lit Beacon. Put mutually exclusive `{ uid, title, description?, input, outcome?, weight, available? }` candidates in its `interval[index].lines` pool: use the success Condition as Available for the good result and author an opposite Condition as Available for the bad result. Each result removes the Moon before its Reset Space Outcome remakes the chosen Space into dawn or disaster. A blocked result rolls back and tries again next period. Without mutually exclusive Conditions, the available candidates’ weights choose the ending by chance.
+For dawn or a timed ending, place a Moon Item with phase-ending Interval beside a success marker such as a Lit Beacon. Put mutually exclusive Outcome sets in its Interval’s `sets`: use the success Condition as Available for the good result and author an opposite Condition as Available for the bad result. Each result removes the Moon before its Reset Space Outcome remakes the chosen Space into dawn or disaster. A blocked result rolls back and tries again next period. Without mutually exclusive Conditions, the eligible Outcome sets’ weights choose the ending by chance.
 
 ## Interdependent Production Chains
 
@@ -123,7 +123,7 @@ Apply/Receive interactions can form upgrade chains or practical bundles: draggin
 
 Hint: Interval, Item Phase, Directional Apply/Receive interaction, Target Replacement
 
-Perishability belongs to the authored Item state. A phase-ending Interval Line can explicitly Remove goods and create spoiled variants; packaging through Apply/Receive interaction can give the new state a longer Interval period or no timer. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
+Perishability belongs to the authored Item state. A phase-ending Interval can explicitly Remove goods and create spoiled variants; packaging through Apply/Receive interaction can give the new state a longer Interval period or no timer. In Serakki, loose Grain Seed spoils sooner than Sack With Grain Seed, Raw Game Meat spoils, and Laboratory Glassware With Milk has no timer. Storage and processing matter because overproduction may spoil before use.
 
 ## Preservation as Item States
 
@@ -141,39 +141,39 @@ Build a manual recipe as a sequence of Item states and Apply rules. For a stew, 
 
 Hint: Directional Apply/Receive interaction, Target Replacement, Interval, Weighted Outcome Sets
 
-A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its Interval Line draws weighted beer-related outputs, while its phase-ending Interval Line explicitly Removes the temporary Well and creates an Empty Well. The same pattern suits a ritual, festival, or reward fountain; periods and weights shape the event.
+A one-time payment can turn an Item into a temporary producer. In Serakki, dragging a Coin onto Well With Beer creates Wishing Well With Beer: its Interval draws weighted beer-related outputs, while its phase-ending Interval explicitly Removes the temporary Well and creates an Empty Well. The same pattern suits a ritual, festival, or reward fountain; periods and weights shape the event.
 
 ## Autonomous Behavior
 
-Hint: Interval, Move Outcome, Lock Outcome, Directional Apply/Receive interaction, Target Selector
+Hint: Interval, Move Outcome, Directional Apply/Receive interaction, Target Selector
 
-Author a Move Outcome directly on a local Line. Omit its target to Wander, or select Sheep to approach the nearest reachable Sheep in the same exact Space. Put availability Conditions on the Line, Outcome set or Move Outcome and bind the Line through `interval.lines`. A wolf remains the same instance and takes one neighboring step/contact per invocation. Contact can trigger the Wolf’s matching Apply rule to produce bones or meat. Other Lines can react to nearby Items without contact.
+Author Move directly in an Interval Outcome plan. Omit its target to Wander, or select Sheep to approach a reachable Sheep in the same exact Space. Put Conditions on the plan, weighted set or Move. Each pulse advances the same Wolf by one neighboring step/contact; matching Apply/Receive rules define meat, bones and phase changes explicitly.
 
-Tune encounters through Interval timing, candidate-reference weights, Outcome weights/chance, target selectors and Board layout. Use a Lock Outcome to keep the selected movement Line in its consumer pool until its unlock Condition passes. Every Move uses its own authored destination. Every step searches again for a concrete matching Item from the current cell, with diagonal corner checks and stable row/column ties. A blocked paid Job waits without charging again; Interval consumes that pulse. Check the scenario on a live Board, including unreachable targets and rejected contact.
+Tune encounters through Interval periods, Outcome set weights/chance, target selectors and Board layout. Replace enters a different behavior phase. Each Move resolves its own target anew with ordinary reachability and corner checks. A blocked paid Job waits; an Interval consumes that pulse. Verify unreachable targets and rejected contacts on a Board.
 
 ## Temporary Containment
 
 Hint: Directional Apply/Receive interaction, Target Replacement, Interval, Item Phase
 
-A trap can buy time without removing a threat permanently. In Serakki, a Ghost applied to an Empty Bed becomes a Haunted Bed, whose phase-ending Interval Line explicitly Removes the Haunted Bed and creates the Ghost and Bed. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
+A trap can buy time without removing a threat permanently. In Serakki, a Ghost applied to an Empty Bed becomes a Haunted Bed, whose phase-ending Interval explicitly Removes the Haunted Bed and creates the Ghost and Bed. A Bed With Teddy Bear holds the Ghost longer before releasing both. The prepared target determines the length of the safe window; the player still needs a plan for what escapes later. Move can make such an encounter happen when the wandering source lands on a matching target.
 
 ## Cascading Consequences
 
-Hint: Directional Apply/Receive interaction, Move Outcome, Item Outcome, Interval, Weighted Interval Lines, Rules
+Hint: Directional Apply/Receive interaction, Move Outcome, Item Outcome, Interval, Weighted Outcome sets, Rules
 
-One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear applied to a Beehive becomes Bear Chased By Bees; its phase-ending Interval Line can explicitly Remove that state and create a Sick Bear. A lower-weight interval Line can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Apply/Receive interaction through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
+One interaction can solve an immediate problem and create a delayed one. In Serakki, a Bear applied to a Beehive becomes Bear Chased By Bees; its phase-ending Interval can explicitly Remove that state and create a Sick Bear. A lower-weight Outcome set can emit Disease, unlocking sickness behavior in nearby Sheep; eventual remains occupy the Board too. The Bear's Move may trigger its Beehive Apply/Receive interaction through collision. A treatment Line or hand-crafted herb cure can contain the resulting disease.
 
 ## Primitive Combat and Wounded States
 
-Hint: Directional Apply/Receive interaction, Target Replacement, Interval, Weighted Ending Lines
+Hint: Directional Apply/Receive interaction, Target Replacement, Interval, Weighted Outcome sets
 
-Combat can be an authored interaction rather than a separate system. A reusable Sword can replace a Bear with a Wounded Bear, changing its behavior and threat while preserving the Sword. Give the wounded state phase-ending Interval and weighted embedded Lines in `interval[index].lines`: one may produce rotten meat, another may recreate a healthy Bear. Each ending Line explicitly Removes the wounded state before creating its result. Separate Item states express the injury and recovery.
+Combat can be an authored interaction rather than a separate system. A reusable Sword can replace a Bear with a Wounded Bear, changing its behavior and threat while preserving the Sword. Give the wounded state phase-ending Interval with weighted Outcome sets: one may produce rotten meat, another may recreate a healthy Bear. Each selected set explicitly Removes the wounded state before creating its result. Separate Item states express the injury and recovery.
 
 ## Pollution and Reactive Production
 
-Hint: Item Outcome, Move Outcome, Weighted Interval Lines, Distance Query, Available Condition
+Hint: Item Outcome, Move Outcome, Weighted Outcome sets, Distance Query, Available Condition
 
-A heavy-industry producer can consume coal and raw ore, then emit an Air Pollution Item alongside its product. Give the pollution weighted Lines in `interval.lines`: a common drift uses Move to relocate the same cloud, while a rarer dispersal uses Remove on that exact cloud. Nearby farms can require pollution absence through their Line's Available Condition. This creates a reason to build a purifier whose Production-bound Line consumes nearby pollution, possibly requiring a filter or other supply.
+A heavy-industry Production can consume coal and ore, then emit an Air Pollution Item alongside its product. Give pollution an Interval with weighted Outcome sets: a common Move drifts, a rarer Remove clears it, and an empty sequence preserves an idle alternative. A different phase is an explicit Replace.
 
 ## Waste Management
 
@@ -183,9 +183,9 @@ Production, animals, and accidents can leave physical waste on the Board: Serakk
 
 ## Escalating Hazards
 
-Hint: Interval, Weighted Lines, Chance Roll, Item Outcome, Board Capacity
+Hint: Interval, Weighted Outcome sets, Chance Roll, Item Outcome, Board Capacity
 
-Give a hazard an interval Line that creates more of itself; weights or chance rolls make spreading uncertain. New copies can spread too, pressing the player to contain them before they fill the Board. Design the threat and its cleanup route together.
+Give a hazard an Interval plan that creates more of itself; weights or chance rolls make spreading uncertain. New copies can spread too, pressing the player to contain them before they fill the Board. Design the threat and its cleanup route together.
 
 # Discovery
 
@@ -195,7 +195,7 @@ Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow,
 
 Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Line operations expose optional `availableConditionUid` from their owner or candidate. Production-backed operations separately expose `visibleConditionUid`, Default and fixed duration from their consumer. Reaction-backed operations expose `reactionTitle`, `reactionConditionUid` and `trigger: "condition"`; their exact use combines the Reaction UID with the candidate Line UID and retains that candidate's authored weight, without timing or Default. Follow their `reaction-condition` reference to the exact Item-local trigger. Compact summaries distinguish the recipe's `lineUid` from its `consumer` and `executionUid`; operation references remain opaque and snapshot-bound. The `line-condition` edges retain the exact gate in `conditionField`; follow `condition-ruleset` and `rule-reference` to inspect Item queries. Graph does not evaluate these gates or invent direct Line-to-Item edges. Each Interval exposes its own period and UID, without an enable flag or inline rules.
 
-Outcome sets and leaves may each bind one `available` Condition UID; omitted gates produce no Condition references. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Interval actions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the Condition and its group or Rule-reference edges for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains duration and embedded Line candidates, without inline rules.
+Outcome sets and leaves may each bind one `available` Condition UID; omitted gates produce no Condition references. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Interval actions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the Condition and its group or Rule-reference edges for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains period, UID and direct Outcome plan, without inline rules.
 
 `graph_path` follows structural relationships, potentially through a shared owner or backwards along a production edge. `graph_flow` instead binds each directed source/output step to the same operation and exposes its scoped rules, scheduling context and stochastic facts. Neither evaluates inventory, rule satisfaction, consumption state or gameplay feasibility. Disabled operations, zero-chance branches and missing references remain inspectable. A Move outcome moves an existing instance, so output participation does not by itself prove production.
 

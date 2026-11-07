@@ -27,7 +27,6 @@ export const SpaceExecutionIssueSchema = z
 			"invalid-phase",
 			"invalid-reaction",
 			"unsupported-rule",
-			"unsupported-input",
 			"unsupported-outcome",
 		]),
 	})

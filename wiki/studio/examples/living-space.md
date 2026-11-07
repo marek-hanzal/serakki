@@ -6,8 +6,8 @@ Create **Rabbit**, **Rabbit burrow** and **Beacon** Items, a roomy **Meadow** Sp
 
 ## Spawn up to three rabbits
 
-1. Edit **Rabbit burrow → Behavior → Interval**, click **Enable**, select the Interval and set **Period (mm:ss) → 5**. Choose **On pulse → Lines → Create Line** and name it **Spawn rabbit**.
-2. On that Line, choose **Available → Set up rules → Item count range**. Select **Rabbit**, **Search area → Any**, and **Maximum count → 2**.
+1. Edit **Rabbit burrow → Behavior → Intervals**, choose **Create interval** and set **Period (mm:ss) → 5**.
+2. On that Interval, choose **Available → Set up rules → Item count range**. Select **Rabbit**, **Search area → Any**, and **Maximum count → 2**.
 3. Add **Outcomes → Direct outcomes → Drop - Random**. Set **Place → Item**, choose **Rabbit**, set **Minimum / Maximum → 1**, and keep **Destination → Placement anchor**. Save.
 
 **Try it:** open Studio’s Board on Meadow with **Default** timing. One rabbit appears every five seconds until there are three. If the population drops below three, later pulses replenish it.

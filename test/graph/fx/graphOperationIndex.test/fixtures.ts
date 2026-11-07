@@ -19,6 +19,12 @@ export const searchProjectFn = () => {
 		maxQueueSize: 1,
 		lines: [
 			ProductionLineSchema.parse({
+				uid: "production:a",
+				title: "Digest Food",
+				input: [],
+				runtimeMs: 1000,
+			}),
+			ProductionLineSchema.parse({
 				...LineSchema.parse(
 					lineFn("b", {
 						title: "Digest",
@@ -56,14 +62,12 @@ export const searchProjectFn = () => {
 		IntervalSchema.parse({
 			uid: "interval",
 			intervalMs: 1000,
-			lines: [
-				{
-					...lineFn("a", {
-						title: "Digest Food",
-					}),
-					weight: 15,
-				},
-			],
+			...(lineFn("a", {
+				title: "Digest Food",
+			}).outcome ?? {
+				type: "sequence",
+				outcome: [],
+			}),
 		}),
 	];
 	requireConfigItem(project.config, "A").interval = [
@@ -73,7 +77,8 @@ export const searchProjectFn = () => {
 		{
 			uid: "phase",
 			intervalMs: 5000,
-			lines: [],
+			type: "sequence",
+			outcome: [],
 		},
 	];
 	return project;

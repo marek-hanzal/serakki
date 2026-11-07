@@ -1,5 +1,4 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { PackTranslationTargetSchema } from "~/pack-translation/schema/PackTranslationTargetSchema";
@@ -112,22 +111,6 @@ export const readPackTranslationSlotsFn = (
 				counter.title,
 			);
 	}
-
-	for (const space of config.spaces)
-		for (const { line } of readSpaceLineEntriesFn(space))
-			for (const field of [
-				"title",
-				"description",
-			] as const)
-				addFn(
-					{
-						type: "line",
-						lineUid: line.uid,
-						field,
-					},
-					`Space: ${space.title} (${JSON.stringify(space.uid)}) / Line: ${line.title} (${JSON.stringify(line.uid)}) / ${fieldLabels[field]}`,
-					line[field],
-				);
 
 	return slots;
 };

@@ -1,4 +1,3 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -11,7 +10,6 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	const project = searchProjectFn();
 	const item = requireConfigItem(project.config, "A");
 	const lines = [
-		...(readTimerLinesFn(item.interval?.[0]) ?? []),
 		...(item.production?.lines ?? []).map((line) => line),
 	];
 	const searchFn = createFuzzySearchFn({
@@ -128,7 +126,9 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	);
 	expect(all.operations[0].title).toBe("Plague Exposure");
 	const refreshed = structuredClone(project);
-	requireConfigItem(refreshed.config, "A").production!.lines[1].title = "Rest";
+	requireConfigItem(refreshed.config, "A").production!.lines.find(
+		({ uid }) => uid === "production:c",
+	)!.title = "Rest";
 	const changed = await Effect.runPromise(
 		graph.publishFx(refreshed).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -178,9 +178,9 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						weight: {
-							gt: 14,
-							lt: 16,
+						runtimeSeconds: {
+							gt: 1,
+							lt: 3,
 						},
 					},
 				}),
@@ -188,7 +188,7 @@ it("combines scalar filters without treating missing fields as false and applies
 		),
 	);
 	expect(weighted.operations.map(({ title }) => title)).toEqual([
-		"Digest Food",
+		"Digest",
 	]);
 	const manual = await Effect.runPromise(
 		graph.publishFx(project).pipe(
@@ -204,6 +204,7 @@ it("combines scalar filters without treating missing fields as false and applies
 		),
 	);
 	expect(manual.operations.map((operation) => operation.title)).toEqual([
+		"Digest Food",
 		"Plague Exposure",
 	]);
 	const interaction = await Effect.runPromise(

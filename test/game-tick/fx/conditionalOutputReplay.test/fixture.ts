@@ -3,7 +3,6 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 
 export type OutputPath = "expiry" | "line";
@@ -99,16 +98,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					{
 						uid: "phase",
 						intervalMs: markerDuration,
-						lines: [
-							{
-								uid: "expiry:temporaryPlain",
-								title: "Expiry",
-								description: "Expiry",
-								input: [],
-								outcome: outcome("blocker"),
-								weight: 1,
-							},
-						],
+						...outcome("blocker"),
 					},
 				],
 				...localLogic,
@@ -120,16 +110,7 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 					{
 						uid: "phase",
 						intervalMs: 600,
-						lines: [
-							{
-								uid: "expiry:temporaryOutput",
-								title: "Expiry",
-								description: "Expiry",
-								input: [],
-								outcome: outcome("result", true),
-								weight: 1,
-							},
-						],
+						...outcome("result", true),
 					},
 				],
 				...localLogic,
@@ -155,22 +136,19 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			},
 		},
 	});
-	const endingLines = [
-		readTimerLinesFn(
-			config.items.temporaryPlain.interval?.find((timer) => timer.uid === "phase"),
-		)![0],
-		readTimerLinesFn(
-			config.items.temporaryOutput.interval?.find((timer) => timer.uid === "phase"),
-		)![0],
-	];
-	for (const ending of endingLines)
-		for (const set of readOutcomeSetsFn(ending.outcome) ?? {
-			type: "roll-set",
-			sets: [],
-		})
-			for (const roll of readOutcomeRollsFn(set))
-				roll.outcome.unshift({
-					type: "remove",
-				});
+	for (const item of [
+		config.items.temporaryPlain,
+		config.items.temporaryOutput,
+	]) {
+		for (const timer of item.interval ?? []) {
+			if (timer.uid !== "phase") continue;
+			for (const set of readOutcomeSetsFn(timer))
+				for (const roll of readOutcomeRollsFn(set))
+					roll.outcome.unshift({
+						type: "remove",
+					});
+		}
+	}
+
 	return config;
 };

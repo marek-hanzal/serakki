@@ -6,13 +6,10 @@ export const OutcomeSequenceSchema = z
 	.strictObject({
 		type: z.literal("sequence"),
 		outcome: z
-			.tuple(
-				[
-					OutcomeSchema,
-				],
-				OutcomeSchema,
-			)
-			.describe("One or more outcomes resolved together and applied in authored order."),
+			.array(OutcomeSchema)
+			.describe(
+				"Outcomes applied in authored order; an empty sequence intentionally does nothing.",
+			),
 	})
 	.meta({
 		id: "OutcomeSequenceSchema",

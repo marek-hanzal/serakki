@@ -73,7 +73,7 @@ it("isolates inverted numeric bounds in focused and batch admission", async () =
 	for (const { bounds, valid } of cases) {
 		const arguments_ = {
 			filter: {
-				weight: bounds,
+				intervalSeconds: bounds,
 			},
 		};
 		const result = await client.callTool({
@@ -91,7 +91,7 @@ it("isolates inverted numeric bounds in focused and batch admission", async () =
 					query: {
 						kind: "operations",
 						filter: {
-							weight: bounds,
+							intervalSeconds: bounds,
 						},
 					},
 				})),

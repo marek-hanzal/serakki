@@ -4,7 +4,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
 import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
@@ -48,10 +47,7 @@ const optimizeInteractionsFn = (
 };
 
 /** Simplifies authored logic and removes redundant immediate recipe wrappers. */
-export const optimizeItemFn = (
-	item: ItemSchema.Type,
-	translatedLineUids?: ReadonlySet<string>,
-): ItemSchema.Type => {
+export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const conditions = optimizeConditionsFn(item.conditions);
 	const productions = item.production?.lines.map(optimizeLineFn);
 	const production =
@@ -65,14 +61,8 @@ export const optimizeItemFn = (
 				};
 	const interactions = optimizeInteractionsFn(item.interactions);
 	const reactions = optimizeReactionsFn(item.reactions);
-	const optimizedIntervals = item.interval?.map((timer) =>
-		optimizeTimerFn(timer, translatedLineUids),
-	);
-	const interval = optimizedIntervals?.every((value, index) => value === item.interval?.[index])
-		? item.interval
-		: optimizedIntervals;
+
 	return conditions === item.conditions &&
-		interval === item.interval &&
 		production === item.production &&
 		interactions === item.interactions &&
 		reactions === item.reactions
@@ -83,6 +73,5 @@ export const optimizeItemFn = (
 				production,
 				interactions,
 				reactions,
-				interval,
 			};
 };

@@ -1,15 +1,11 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 type OwnedLine<Entry, Outcome> = Omit<Entry, "outcome"> & {
 	readonly outcome?: Outcome;
 };
-
-type Candidate<Outcome> = OwnedLine<WeightedLinesSchema.Candidate, Outcome>;
 
 export namespace readItemLineUsesFn {
 	export interface Definition<Outcome> {
@@ -17,9 +13,6 @@ export namespace readItemLineUsesFn {
 			readonly defaultLineUid?: ProductionLineSchema.Type["uid"];
 			readonly lines: readonly OwnedLine<ProductionLineSchema.Type, Outcome>[];
 		};
-		readonly interval?: readonly ({
-			readonly uid: string;
-		} & readTimerLinesFn.Action<Candidate<Outcome>>)[];
 	}
 }
 
@@ -44,26 +37,6 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 			sourceUid: line.uid,
 			trigger: "manual",
 		});
-	}
-	for (const timer of item.interval ?? []) {
-		for (const line of readTimerLinesFn(timer) ?? []) {
-			executions.push({
-				...line,
-				available: line.available,
-				uid: readItemLineUseUidFn({
-					type: "interval",
-					uid: timer.uid,
-					lineUid: line.uid,
-				}),
-				lineUid: line.uid,
-				type: "interval",
-				sourceUid: timer.uid,
-				trigger: "clock-interval",
-				runtimeMs: 0,
-				default: false,
-				ui: "simple",
-			});
-		}
 	}
 
 	return executions;

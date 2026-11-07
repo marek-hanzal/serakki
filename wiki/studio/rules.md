@@ -1,6 +1,6 @@
 # Rules and Conditions
 
-**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, a weighted Line, a Reaction, or other behavior.
+**Rules check facts. Outcomes make changes.** A Condition connects those checks to Production, an Interval, a Reaction, or other behavior.
 
 ## Build a requirement
 

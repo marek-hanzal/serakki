@@ -20,8 +20,9 @@ const previous = {
 				interval: [
 					{
 						uid: "phase",
-						intervalMs: 8_000,
-						lines: [],
+						intervalMs: 8000,
+						type: "sequence",
+						outcome: [],
 					},
 				],
 			},

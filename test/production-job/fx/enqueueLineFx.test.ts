@@ -1,4 +1,4 @@
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -13,10 +13,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
-import {
-	createClockConfig,
-	spawnClockItemFx,
-} from "~test/item-schedule/fx/clockSchedule.test/fixture";
 
 const props = {
 	ownerItemId: "runtime:forge",
@@ -37,33 +33,6 @@ const boardFn = (x: number, y = 0) => ({
 });
 
 describe("enqueueLineFx", () => {
-	it("rejects a player enqueue of a Clock interval line without changing the queue", () => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* spawnClockItemFx();
-				const before = yield* readRuntimeFx();
-				const attempt = yield* Effect.result(
-					enqueueLineFx({
-						ownerItemId: owner.id,
-						executionUid: readItemLineUseUidFn({
-							type: "interval",
-							uid: "interval",
-							lineUid: "a",
-						}),
-					}),
-				);
-				expect(Result.isFailure(attempt)).toBe(true);
-				if (Result.isFailure(attempt))
-					expect(attempt.failure._tag).toBe("LineRunUnavailableError");
-				expect(yield* readRuntimeFx()).toEqual(before);
-			}).pipe(
-				useGameFx({
-					config: createClockConfig(),
-				}),
-			),
-		);
-	});
-
 	it("appends ready intent without starting work, consuming or claiming Board stock", () => {
 		Effect.runSync(
 			Effect.gen(function* () {

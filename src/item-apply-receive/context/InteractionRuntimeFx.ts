@@ -1,4 +1,3 @@
-import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
@@ -43,7 +42,6 @@ interface InteractionRuntimeResult {
 
 export type InteractionRuntimeError =
 	| MoveBlockedError
-	| LineSelectionLockConflictError
 	| InteractionUnavailableError
 	| AtmosphereTransitionError
 	| DropTargetReferenceError

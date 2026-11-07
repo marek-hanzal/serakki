@@ -46,26 +46,16 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 					{
 						uid: "interval",
 						intervalMs: 100,
-						lines: [
+						type: "roll",
+						roll: [
 							{
-								uid: `${uid}-line`,
-								title: "Time",
-								input: [],
-								weight: 1,
-								outcome: {
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "time",
-													time: 720,
-												},
-											],
-										},
-									],
-								},
+								chance: 1,
+								outcome: [
+									{
+										type: "time",
+										time: 720,
+									},
+								],
 							},
 						],
 					},
@@ -126,19 +116,7 @@ it("optimizes the complete filtered catalogue in one revision and settles an adm
 		await vi.waitFor(() => expect(writeFn).toHaveBeenCalledOnce());
 		expect(writeFn.mock.calls[0]?.[0].expectedRevision).toBe(source.revision);
 		const candidate = GameConfigSchema.parse(writeFn.mock.calls[0]?.[0].config);
-		const expectedInterval = [
-			{
-				uid: "interval",
-				type: "sequence",
-				intervalMs: 100,
-				outcome: [
-					{
-						type: "time",
-						time: 720,
-					},
-				],
-			},
-		];
+		const expectedInterval = source.config.itemById.get("water")?.interval;
 		expect(candidate.items.water.interval).toEqual(expectedInterval);
 		expect(candidate.items.stone.interval).toEqual(expectedInterval);
 		expect(candidate.spaces).toEqual(original.config.spaces);

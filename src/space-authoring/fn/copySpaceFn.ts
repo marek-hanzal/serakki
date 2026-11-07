@@ -1,36 +1,12 @@
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
-/** A copy owns fresh project-wide Line identities and preserves every local binding. */
+/** A copy detaches its Space-local actions and preserves their local identities. */
 export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.Type => {
 	const copy = structuredClone(space);
-	const rekeyLinesFn = (owner: string, lines: WeightedLinesSchema.Type) =>
-		lines.map((candidate, index) => ({
-			...candidate,
-			uid: JSON.stringify([
-				"space-line",
-				uid,
-				owner,
-				index,
-			]),
-		}));
+
 	return {
 		...copy,
 		uid,
 		title: `${space.title} (copy)`,
-		interval: copy.interval?.map((timer) =>
-			timer.type !== undefined
-				? timer
-				: {
-						...timer,
-						lines: rekeyLinesFn(
-							JSON.stringify([
-								"interval",
-								timer.uid,
-							]),
-							timer.lines,
-						),
-					},
-		),
 	};
 };

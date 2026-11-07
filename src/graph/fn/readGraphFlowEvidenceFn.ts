@@ -81,24 +81,9 @@ export const readGraphFlowEvidenceFn = (
 			},
 			({ data, execution }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
-				...(execution?.weight === undefined
-					? []
-					: [
-							`Selection weight=${execution.weight}`,
-						]),
-				...match(execution)
-					.with(
-						{
-							ownerKind: "space",
-							type: "interval",
-						},
-						(use) => [
-							`Consumer=${use.type}; trigger=${use.trigger}; executionUid=${use.uid}`,
-						],
-					)
-					.otherwise((execution) => [
-						`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
-					]),
+				...match(execution).otherwise((execution) => [
+					`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
+				]),
 				...(execution?.available === undefined
 					? []
 					: [
@@ -351,15 +336,6 @@ export const readGraphFlowEvidenceFn = (
 						type: "playlist",
 					},
 					() => `Command: change background playlist to ${labelFn(nodes, output.to)}`,
-				)
-				.with(
-					{
-						type: "lock",
-					},
-					({ unlock }) =>
-						unlock === undefined
-							? "Outcome: permanently keep this pool's selected Line"
-							: "Outcome: keep this pool's selected Line until its unlock Condition passes",
 				)
 				.with(
 					{

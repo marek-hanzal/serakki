@@ -8,7 +8,6 @@ import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { createRuntimeValidationFx } from "~/game-runtime/fx/createRuntimeValidationFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelectionPoolUidFn";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -233,20 +232,6 @@ const invalidLocalStates: readonly [
 				interval: {
 					remainingMs: Infinity,
 					pulseSequence: 0,
-				},
-			},
-		},
-	],
-	[
-		"Lock",
-		{
-			lineSelectionLocks: {
-				[readLineSelectionPoolUidFn({
-					type: "interval",
-					uid: "interval",
-				})]: {
-					lineUid: "missing",
-					unlockConditionUid: "condition:nighttime",
 				},
 			},
 		},

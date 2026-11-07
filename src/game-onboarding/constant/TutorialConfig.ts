@@ -181,20 +181,10 @@ const items = {
 			{
 				uid: "interval",
 				intervalMs: 2800,
-				lines: [
+				type: "sequence",
+				outcome: [
 					{
-						uid: "puppy-wander",
-						title: "Explore the surroundings",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "move",
-								},
-							],
-						},
-						weight: 1,
+						type: "move",
 					},
 				],
 			},
@@ -257,31 +247,21 @@ const items = {
 			{
 				uid: "phase",
 				intervalMs: 2000,
-				lines: [
+				type: "sequence",
+				outcome: [
 					{
-						uid: "puppy-finish-playing",
-						title: "Finish the masterpiece",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: ItemUid.puppy,
-								},
-								{
-									subject: "item",
-									type: "item",
-									itemUid: ItemUid.fluff,
-									quantity: {
-										min: 1,
-										max: 1,
-									},
-									placement: "drop",
-								},
-							],
+						type: "replace",
+						itemUid: ItemUid.puppy,
+					},
+					{
+						subject: "item",
+						type: "item",
+						itemUid: ItemUid.fluff,
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-						weight: 1,
+						placement: "drop",
 					},
 				],
 			},

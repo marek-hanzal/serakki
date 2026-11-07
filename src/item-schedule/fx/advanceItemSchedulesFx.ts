@@ -3,12 +3,9 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
-import { match, P } from "ts-pattern";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
@@ -94,7 +91,6 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			if (current === undefined || current.schedule !== schedule) break;
 			const timer = current.item.interval?.find((entry) => entry.uid === uid);
 			if (timer === undefined) continue;
-			if (timer.type === undefined && readTimerLinesFn(timer)?.length === 0) continue;
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			const origin = current.location;
@@ -105,33 +101,17 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				uid,
 				pulseSequence,
 			]);
-			const attempted = yield* match(timer)
-				.with(
-					{
-						type: P.union("sequence", "roll", "roll-set"),
-					},
-					(outcome) =>
-						attemptDirectOutcomePlanFx({
-							definitions: current.item,
-							subject: current,
-							origin,
-							outcome,
-							runtime: draft,
-							randomSeed: JSON.stringify([
-								"timer-outcome",
-								randomSeed,
-							]),
-						}),
-				)
-				.otherwise(() =>
-					attemptItemTimerLineFx({
-						item: current,
-						intervalUid: uid,
-						origin,
-						runtime: draft,
-						randomSeed,
-					}),
-				);
+			const attempted = yield* attemptDirectOutcomePlanFx({
+				definitions: current.item,
+				subject: current,
+				origin,
+				outcome: timer,
+				runtime: draft,
+				randomSeed: JSON.stringify([
+					"timer-outcome",
+					randomSeed,
+				]),
+			});
 			items = attempted.runtime.items;
 			draft = attempted.runtime;
 			facts.push(...attempted.facts);

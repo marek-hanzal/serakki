@@ -38,14 +38,6 @@ const readLineOriginFn = (
 				productionUid: sourceUid,
 			}),
 		)
-		.with(
-			{
-				type: "interval",
-			},
-			() => ({
-				sectionId: "interval",
-			}),
-		)
 		.exhaustive();
 };
 
@@ -69,15 +61,6 @@ export const GraphOriginLink = ({
 				kind: "interval",
 			},
 			({ data }) => data.uid,
-		)
-		.with(
-			{
-				kind: "line",
-				execution: {
-					type: "interval",
-				},
-			},
-			({ execution }) => execution.sourceUid,
 		)
 		.otherwise(() => undefined);
 	const className =

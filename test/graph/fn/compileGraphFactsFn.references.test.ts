@@ -662,10 +662,14 @@ it("retains unresolved authoring references and self output without importing ru
 							{
 								uid: "interval",
 								intervalMs: 100,
+								type: "sequence",
+								outcome: [],
 							},
 							{
 								uid: "phase",
 								intervalMs: 100,
+								type: "sequence",
+								outcome: [],
 							},
 						],
 						interactions: [
@@ -814,22 +818,12 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			...DirectOutcomePlanSchema.parse(outputFn("B")),
 		},
 	];
-	const collisionUid = JSON.stringify([
-		"production",
-		boundUid,
-	]);
+
 	config.items[a]!.interval = [
 		{
 			uid: "interval",
 			intervalMs: 100,
-			lines: [
-				{
-					...lineFn(collisionUid, {
-						outcome: outputFn("B"),
-					}),
-					weight: 1,
-				},
-			],
+			...outputFn("B"),
 		},
 	];
 	config.items[a]!.production = {
@@ -984,21 +978,12 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	});
 	expect(
 		before.operations.find(
-			({ id }) =>
-				id ===
-				JSON.stringify([
-					"line-execution",
-					JSON.stringify([
-						"interval",
-						"interval",
-						collisionUid,
-					]),
-				]),
+			(operation) => operation.kind === "interval" && operation.owner === `item:${a}`,
 		),
 	).toMatchObject({
-		kind: "line",
+		kind: "interval",
 		data: {
-			uid: collisionUid,
+			uid: "interval",
 		},
 	});
 

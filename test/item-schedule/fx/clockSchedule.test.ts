@@ -20,12 +20,14 @@ describe("Clock schedule boundaries", () => {
 				{
 					uid: "interval",
 					intervalMs: 250,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 				{
 					uid: "phase",
 					intervalMs: 1000,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 			],
 			production: {
@@ -107,112 +109,89 @@ describe("Clock schedule boundaries", () => {
 		expect(result.resumed.jobs[0].remainingMs).toBe(300);
 	});
 
-	it.each([
-		"lines",
-		"outputs",
-	] as const)(
-		"consumes rejected %s pulses and applies a later eligible pulse without queued work",
-		(mode) => {
-			const sequence: DirectOutcomeSequenceSchema.Type = {
-				type: "sequence",
-				outcome: [
-					{
-						type: "item",
-						subject: "item",
-						itemUid: "result",
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						placement: "drop",
+	it("consumes rejected pulses and applies a later eligible pulse without queued work", () => {
+		const sequence: DirectOutcomeSequenceSchema.Type = {
+			type: "sequence",
+			outcome: [
+				{
+					type: "item",
+					subject: "item",
+					itemUid: "result",
+					quantity: {
+						min: 1,
+						max: 1,
 					},
-				],
-			};
-			const available = "condition:clock:permit";
-			const config = createClockConfig({
-				production: undefined,
-				interval: [
-					{
-						uid: "interval",
-						...(mode === "outputs"
-							? {
-									...sequence,
-									intervalMs: 250,
-									available,
-								}
-							: {
-									intervalMs: 250,
-									lines: [
-										{
-											...createLine({
-												uid: "conditional",
-												outcome: sequence,
-											}),
-											available,
-											weight: 1,
-										},
-									],
-								}),
-					},
-					{
-						uid: "phase",
-						intervalMs: 1000,
-						lines: [],
-					},
-				],
-			});
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					yield* spawnClockItemFx();
-					const rejected = yield* tickClockFx(300);
-					yield* spawnClockItemFx("permit", 5);
-					return {
-						rejected,
-						admitted: yield* tickClockFx(200),
-					};
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			);
-			expect(
-				result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
-			).toMatchObject({
-				phase: {
-					remainingMs: 700,
-					pulseSequence: 0,
+					placement: "drop",
 				},
-				interval: {
-					remainingMs: 200,
-					pulseSequence: 1,
+			],
+		};
+		const available = "condition:clock:permit";
+		const config = createClockConfig({
+			production: undefined,
+			interval: [
+				{
+					uid: "interval",
+					...sequence,
+					intervalMs: 250,
+					available,
 				},
-			});
-			expect(result.rejected.items.some((item) => item.item.uid === "result")).toBe(false);
-			expect(
-				result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
-			).toMatchObject({
-				phase: {
-					remainingMs: 500,
-					pulseSequence: 0,
+				{
+					uid: "phase",
+					intervalMs: 1000,
+					type: "sequence",
+					outcome: [],
 				},
-				interval: {
-					remainingMs: 250,
-					pulseSequence: 2,
-				},
-			});
-			expect(result.admitted.items.filter((item) => item.item.uid === "result")).toHaveLength(
-				1,
-			);
-			for (const runtime of [
-				result.rejected,
-				result.admitted,
-			]) {
-				expect(runtime.jobs).toEqual([]);
-				expect(runtime.jobQueue).toEqual([]);
-			}
-		},
-	);
+			],
+		});
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnClockItemFx();
+				const rejected = yield* tickClockFx(300);
+				yield* spawnClockItemFx("permit", 5);
+				return {
+					rejected,
+					admitted: yield* tickClockFx(200),
+				};
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(
+			result.rejected.items.find((item) => item.id === ownerItemId)?.schedule,
+		).toMatchObject({
+			phase: {
+				remainingMs: 700,
+				pulseSequence: 0,
+			},
+			interval: {
+				remainingMs: 200,
+				pulseSequence: 1,
+			},
+		});
+		expect(result.rejected.items.some((item) => item.item.uid === "result")).toBe(false);
+		expect(
+			result.admitted.items.find((item) => item.id === ownerItemId)?.schedule,
+		).toMatchObject({
+			phase: {
+				remainingMs: 500,
+				pulseSequence: 0,
+			},
+			interval: {
+				remainingMs: 250,
+				pulseSequence: 2,
+			},
+		});
+		expect(result.admitted.items.filter((item) => item.item.uid === "result")).toHaveLength(1);
+		for (const runtime of [
+			result.rejected,
+			result.admitted,
+		]) {
+			expect(runtime.jobs).toEqual([]);
+			expect(runtime.jobQueue).toEqual([]);
+		}
+	});
 });
 
 // Reordering authored entries must retain each exact timer's saved phase and random stream.

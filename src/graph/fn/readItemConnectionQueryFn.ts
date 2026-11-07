@@ -37,7 +37,6 @@ export const readItemConnectionQueryFn = (
 			"reaction-condition",
 			"outcome-set-condition",
 			"outcome-condition",
-			"lock-unlock-condition",
 		])
 		.with("inputs", "required-by", () => [
 			"line-material",

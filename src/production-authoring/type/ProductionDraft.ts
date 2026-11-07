@@ -8,7 +8,6 @@ import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSche
 import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
@@ -42,25 +41,19 @@ export namespace ProductionDraft {
 
 	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;
 
-	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "outcome"> & Line;
-
 	export type DirectOutcomeSequence = OutcomeSequence &
 		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 	export type DirectOutcomePlan = OutcomeTable &
 		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 
-	export type ImmediateAction = WeightedLine[] | DirectOutcomeSequence;
-	export type IntervalAction = WeightedLine[] | DirectOutcomePlan;
-
-	type ActionFields<Direct = DirectOutcomeSequence> =
-		| Direct
-		| {
-				readonly type?: never;
-				readonly lines: WeightedLine[];
-		  };
-
 	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs"> &
-		ActionFields<DirectOutcomePlan>;
+		(
+			| DirectOutcomePlan
+			| {
+					readonly type?: never;
+					readonly available?: string;
+			  }
+		);
 
 	export type Reaction = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
 		(

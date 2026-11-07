@@ -177,20 +177,12 @@ export const createClockConfig = (
 						: {
 								uid: "interval",
 								intervalMs: 250,
-								lines: [
-									{
-										...createLine({
-											uid: "a",
-											outcome: createOutput([
-												{
-													itemUid: "result",
-												},
-											]),
-										}),
-										weight: 1,
-									},
-								],
 								...timer,
+								...createOutput([
+									{
+										itemUid: "result",
+									},
+								]),
 							},
 				),
 

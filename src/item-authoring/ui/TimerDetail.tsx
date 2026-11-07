@@ -1,8 +1,6 @@
 import { Clock } from "lucide-react";
-import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { WeightedLinesDetail } from "~/item-authoring/ui/WeightedLinesDetail";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
@@ -48,33 +46,14 @@ export const TimerDetail = ({
 				timers[index].uid,
 			]}
 		>
-			{(index) => {
-				const timer = timers[index];
-				return match(timer)
-					.with(
-						{
-							type: P.union("sequence", "roll", "roll-set"),
-						},
-						(outcome) => (
-							<StudioRootCard dataUi="StudioIntervalOutcomesCard">
-								<OutcomeDetail
-									item={item}
-									outcome={outcome}
-								/>
-							</StudioRootCard>
-						),
-					)
-					.otherwise(({ lines }) => (
-						<WeightedLinesDetail
-							item={item}
-							value={lines}
-							target={{
-								sectionId: "interval",
-								intervalUid: timer.uid,
-							}}
-						/>
-					));
-			}}
+			{(index) => (
+				<StudioRootCard dataUi="StudioIntervalOutcomesCard">
+					<OutcomeDetail
+						item={item}
+						outcome={timers[index]}
+					/>
+				</StudioRootCard>
+			)}
 		</StudioCollectionSelector>
 	);
 };

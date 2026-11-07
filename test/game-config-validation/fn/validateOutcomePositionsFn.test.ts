@@ -51,14 +51,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					createLine({
-						outcome,
-					}),
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+				...outcome,
 			},
 		],
 		production: {
@@ -124,9 +117,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			[
 				"interval",
 				0,
-				"lines",
-				0,
-				"outcome",
 			],
 			[
 				"interactions",
@@ -173,43 +163,36 @@ it("rejects a missing named destination instead of applying the project dimensio
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					createLine({
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: [
+				...OutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							roll: [
 								{
-									type: "roll",
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													subject: "item" as const,
-													type: "item",
-													itemUid: "producer",
-													quantity: {
-														min: 1,
-														max: 1,
-													},
-													target: {
-														type: "position",
-														spaceUid: "target",
-														x: 2,
-														y: 2,
-													},
-												},
-											],
+											subject: "item" as const,
+											type: "item",
+											itemUid: "producer",
+											quantity: {
+												min: 1,
+												max: 1,
+											},
+											target: {
+												type: "position",
+												spaceUid: "target",
+												x: 2,
+												y: 2,
+											},
 										},
 									],
 								},
 							],
-						}),
-					}),
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
+						},
+					],
+				}),
 			},
 		],
 		production: {

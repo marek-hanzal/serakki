@@ -1,4 +1,3 @@
-import { LineSelectionLockSchema } from "~/production-line/schema/LineSelectionLockSchema";
 import { z } from "zod";
 import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 
@@ -14,7 +13,6 @@ import { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 export const StateItemSchema = z
 	.object({
 		schedule: ScheduleStateSchema.optional(),
-		lineSelectionLocks: z.record(IdSchema, LineSelectionLockSchema).optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),
 		reactions: z.record(IdSchema, ReactionStateSchema).optional(),
 		reactionSequence: NonNegativeIntegerSchema.optional(),

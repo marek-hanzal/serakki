@@ -21,7 +21,7 @@ const readFormValues = (item: ItemSchema.Type): FormValues => ({
 });
 
 describe("createFormSchema", () => {
-	it("admits independent material recipes for Production and immediate timers at Save", () => {
+	it("admits Production materials alongside direct Interval Outcomes at Save", () => {
 		const material = createSimpleItem("timber");
 		const producer = createProducerItem({
 			id: "sawmill",
@@ -65,33 +65,24 @@ describe("createFormSchema", () => {
 				{
 					uid: "interval",
 					intervalMs: 1000,
-					lines: [
-						{
-							...timerLine,
-							uid: "line:interval",
-							weight: 1,
-						},
-					],
+					...(timerLine.outcome ?? {
+						type: "sequence",
+						outcome: [],
+					}),
 				},
 				{
 					uid: "phase",
 					intervalMs: 1000,
-					lines: [
-						{
-							...timerLine,
-							uid: "line:lifetime",
-							weight: 1,
-						},
-					],
+					...(timerLine.outcome ?? {
+						type: "sequence",
+						outcome: [],
+					}),
 				},
 			],
 		});
 		expect(result.success).toBe(true);
 	});
-	it.each([
-		"input",
-		"outcome",
-	] as const)("blocks removal of a Counter used by a Space %s", (use) => {
+	it("blocks removal of a Counter used by a Space Outcome", () => {
 		const water = {
 			...studioTestConfig.items.water,
 			counters: [
@@ -119,47 +110,22 @@ describe("createFormSchema", () => {
 				index === 0
 					? {
 							...space,
-							...(use === "input"
-								? {
-										interval: [
-											{
-												uid: "interval",
-												intervalMs: 100,
-												lines: [
-													{
-														weight: 1,
-														uid: "space:stock",
-														title: "Spend stock",
-														input: [
-															{
-																type: "counter",
-																target,
-																counterUid: "stock",
-																cost: 1,
-															},
-														],
-													},
-												],
-											},
-										],
-									}
-								: {
-										interval: [
-											{
-												uid: "interval",
-												intervalMs: 100,
-												type: "sequence",
-												outcome: [
-													{
-														type: "counter",
-														target,
-														counterUid: "stock",
-														delta: 1,
-													},
-												],
-											},
-										],
-									}),
+
+							interval: [
+								{
+									uid: "interval",
+									intervalMs: 100,
+									type: "sequence",
+									outcome: [
+										{
+											type: "counter",
+											target,
+											counterUid: "stock",
+											delta: 1,
+										},
+									],
+								},
+							],
 						}
 					: space,
 			),

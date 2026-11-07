@@ -1,4 +1,3 @@
-import { checkLineSelectionStatesFn } from "~/production-line/fn/checkLineSelectionStatesFn";
 import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
@@ -228,12 +227,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 					]),
 			...checkCounterStatesFn(runtime, scope.items),
 			...checkReactionStatesFn(runtime, scope.items),
-			...checkLineSelectionStatesFn({
-				runtime,
-				config,
-				items: scope.items,
-				spaces: scope.spaces,
-			}),
+
 			...checkSpaceExecutionStatesFn({
 				runtime,
 				config,

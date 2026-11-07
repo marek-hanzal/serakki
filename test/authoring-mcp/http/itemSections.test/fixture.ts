@@ -92,14 +92,8 @@ export const setupFn = async (interval?: IntervalSchema.Type) => {
 		interval ?? {
 			uid: "interval",
 			intervalMs: 1000,
-			lines: [
-				{
-					uid: "pulse:interval",
-					title: "Pulse",
-					input: [],
-					weight: 7,
-				},
-			],
+			type: "sequence",
+			outcome: [],
 		},
 	];
 	const before = await Effect.runPromise(

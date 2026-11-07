@@ -110,7 +110,8 @@ export const createTemporaryLifetimeTestConfig = () =>
 					{
 						uid: "phase",
 						intervalMs: 600,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 				],
 			},
@@ -123,17 +124,15 @@ export const createTemporaryLifetimeTestConfig = () =>
 					{
 						uid: "phase",
 						intervalMs: 600,
-						lines: [
-							{
-								...expiryLineFn(
-									"expiry:temporaryOutput",
-									guaranteedOutput({
-										itemId: "result",
-									}),
-								),
-								weight: 1,
-							},
-						],
+						...(expiryLineFn(
+							"expiry:temporaryOutput",
+							guaranteedOutput({
+								itemId: "result",
+							}),
+						).outcome ?? {
+							type: "sequence",
+							outcome: [],
+						}),
 					},
 				],
 			},

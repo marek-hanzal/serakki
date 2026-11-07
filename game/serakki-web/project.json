@@ -2823,33 +2823,23 @@
 				"interval": [
 					{
 						"uid": "phase",
-						"lines": [
+						"intervalMs": 12000,
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "z3p8ey74dup9wrxxs76khaao",
-								"title": "Regrow fleece",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ft14zypl6q6f7j8knx9hdwel",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "ft14zypl6q6f7j8knx9hdwel",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
 							}
-						],
-						"intervalMs": 12000
+						]
 					}
 				]
 			},
@@ -5040,20 +5030,10 @@
 					{
 						"uid": "interval",
 						"intervalMs": 8000,
-						"lines": [
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "t8lp4q6baa1lwv963wkrf2rg",
-								"title": "Look for a comfortable bed",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "move"
-										}
-									]
-								},
-								"weight": 1
+								"type": "move"
 							}
 						]
 					}
@@ -5163,43 +5143,33 @@
 				"interval": [
 					{
 						"uid": "phase",
-						"lines": [
+						"intervalMs": 3000,
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "fm7nh3vi6p8cxuw52mxwzftm",
-								"title": "Burn out",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "m2vyde4ms688cb0nht5fse6p",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "m2vyde4ms688cb0nht5fse6p",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
 							}
-						],
-						"intervalMs": 3000
+						]
 					}
 				]
 			},
@@ -5219,43 +5189,33 @@
 				"interval": [
 					{
 						"uid": "phase",
-						"lines": [
+						"intervalMs": 18000,
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "b83f32b9pa1e90lwmrgvrdin",
-								"title": "Escape the lonely bed",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qnq9ozf02kcos7yx12kuue6z",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
 							}
-						],
-						"intervalMs": 18000
+						]
 					}
 				]
 			},
@@ -5455,54 +5415,43 @@
 				"interval": [
 					{
 						"uid": "phase",
-						"lines": [
+						"intervalMs": 2000,
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "vmfd704jvuyc8opclp9sauvg",
-								"title": "Finish tearing the pillow",
-								"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qbv2klas87hu7auweh5evbf9",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ywkzczx3u03bbd0epskakt1n",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "ldepd31bi8694p7z05oawntb",
-											"quantity": {
-												"min": 2,
-												"max": 2
-											}
-										}
-									]
-								},
-								"weight": 1
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "qbv2klas87hu7auweh5evbf9",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "ywkzczx3u03bbd0epskakt1n",
+								"quantity": {
+									"min": 2,
+									"max": 2
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "ldepd31bi8694p7z05oawntb",
+								"quantity": {
+									"min": 2,
+									"max": 2
+								}
 							}
-						],
-						"intervalMs": 2000
+						]
 					}
 				]
 			},
@@ -7201,71 +7150,61 @@
 				"interval": [
 					{
 						"uid": "phase",
-						"lines": [
+						"intervalMs": 4500,
+						"type": "sequence",
+						"outcome": [
 							{
-								"uid": "vzyc7mphzup1bl84r3u999qh",
-								"title": "Land on the far shore",
-								"input": [],
-								"outcome": {
-									"type": "sequence",
-									"outcome": [
-										{
-											"type": "remove"
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "mdknfes2en5a2ajatbfs8atz",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"target": {
-												"type": "position",
-												"spaceUid": "jachymov-opening",
-												"x": 4,
-												"y": 1
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "p33k2uyh7x18nnc9z876ofys",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"target": {
-												"type": "position",
-												"spaceUid": "jachymov-opening",
-												"x": 5,
-												"y": 0
-											}
-										},
-										{
-											"type": "item",
-											"placement": "drop",
-											"subject": "item",
-											"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
-											"quantity": {
-												"min": 1,
-												"max": 1
-											},
-											"target": {
-												"type": "position",
-												"spaceUid": "jachymov-opening",
-												"x": 4,
-												"y": 0
-											}
-										}
-									]
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "mdknfes2en5a2ajatbfs8atz",
+								"quantity": {
+									"min": 1,
+									"max": 1
 								},
-								"weight": 1
+								"target": {
+									"type": "position",
+									"spaceUid": "jachymov-opening",
+									"x": 4,
+									"y": 1
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "p33k2uyh7x18nnc9z876ofys",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"target": {
+									"type": "position",
+									"spaceUid": "jachymov-opening",
+									"x": 5,
+									"y": 0
+								}
+							},
+							{
+								"type": "item",
+								"placement": "drop",
+								"subject": "item",
+								"itemUid": "qvshp0ar5y9jfqw6rgosvftb",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"target": {
+									"type": "position",
+									"spaceUid": "jachymov-opening",
+									"x": 4,
+									"y": 0
+								}
 							}
-						],
-						"intervalMs": 4500
+						]
 					}
 				]
 			},

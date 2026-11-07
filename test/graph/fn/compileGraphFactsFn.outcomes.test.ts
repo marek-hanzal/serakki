@@ -406,14 +406,7 @@ it("retains authored interval and termination line outcomes", () => {
 						{
 							uid: "interval",
 							intervalMs: 100,
-							lines: [
-								{
-									...lineFn("L", {
-										outcome: outputFn("B"),
-									}),
-									weight: 3,
-								},
-							],
+							...outputFn("B"),
 						},
 					],
 				}),
@@ -422,16 +415,16 @@ it("retains authored interval and termination line outcomes", () => {
 						{
 							uid: "interval",
 							intervalMs: 100,
+							type: "sequence",
+							outcome: [],
 						},
 						{
 							uid: "phase",
 							intervalMs: 100,
-							lines: [
-								{
-									...expiryLineFn("B-expiry", outputFn("A")),
-									weight: 1,
-								},
-							],
+							...(expiryLineFn("B-expiry", outputFn("A")).outcome ?? {
+								type: "sequence",
+								outcome: [],
+							}),
 						},
 					],
 				}),
@@ -441,14 +434,8 @@ it("retains authored interval and termination line outcomes", () => {
 	expect(facts.operations).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				kind: "line",
+				kind: "interval",
 				owner: "item:A",
-				execution: expect.objectContaining({
-					weight: 3,
-					type: "interval",
-					trigger: "clock-interval",
-					runtimeMs: 0,
-				}),
 			}),
 			expect.objectContaining({
 				kind: "interval",
@@ -462,12 +449,12 @@ it("retains authored interval and termination line outcomes", () => {
 	expect(facts.edges).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				kind: "line-item-outcome",
+				kind: "interval-item-outcome",
 				from: "item:A",
 				to: "item:B",
 			}),
 			expect.objectContaining({
-				kind: "line-item-outcome",
+				kind: "interval-item-outcome",
 				from: "item:B",
 				to: "item:A",
 			}),

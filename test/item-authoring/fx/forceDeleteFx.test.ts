@@ -65,22 +65,18 @@ describe("forceDeleteFx", () => {
 				{
 					uid: "interval",
 					intervalMs: 1000,
-					lines: [
-						{
-							...createExpiryLine(waterOutput, "expiry:clock:interval:2"),
-							weight: 1,
-						},
-					],
+					...(createExpiryLine(waterOutput, "expiry:clock:interval:2").outcome ?? {
+						type: "sequence",
+						outcome: [],
+					}),
 				},
 				{
 					uid: "phase",
 					intervalMs: 1000,
-					lines: [
-						{
-							...createExpiryLine(waterOutput, "expiry:clock:lifetime"),
-							weight: 1,
-						},
-					],
+					...(createExpiryLine(waterOutput, "expiry:clock:lifetime").outcome ?? {
+						type: "sequence",
+						outcome: [],
+					}),
 				},
 			],
 			reactions: [
@@ -174,18 +170,7 @@ describe("forceDeleteFx", () => {
 			reactions: [
 				clock.reactions[1],
 			],
-			interval: [
-				{
-					uid: "interval",
-					intervalMs: 1000,
-					lines: [],
-				},
-				{
-					uid: "phase",
-					intervalMs: 1000,
-					lines: [],
-				},
-			],
+			interval: undefined,
 			production: {
 				maxQueueSize: 1,
 				lines: [],
@@ -343,13 +328,7 @@ describe("forceDeleteFx", () => {
 		});
 		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
 		expect(result.config.itemById.get("partner")?.reactions).toEqual([]);
-		expect(result.config.itemById.get("partner")?.interval).toEqual([
-			{
-				uid: "interval",
-				intervalMs: 1000,
-				lines: [],
-			},
-		]);
+		expect(result.config.itemById.get("partner")?.interval).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [

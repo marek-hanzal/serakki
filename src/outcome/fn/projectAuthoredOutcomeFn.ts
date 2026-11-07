@@ -27,7 +27,6 @@ const projectOutcomeFn = (
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
-	| OutcomeProjection.Lock
 	| OutcomeProjection.Space
 	| OutcomeProjection.SpaceReset
 	| OutcomeProjection.Replace
@@ -42,7 +41,6 @@ const projectOutcomeFn = (
 		.returnType<
 			| OutcomeProjection.AuthoredItem
 			| OutcomeProjection.Move
-			| OutcomeProjection.Lock
 			| OutcomeProjection.Space
 			| OutcomeProjection.SpaceReset
 			| OutcomeProjection.Replace
@@ -161,15 +159,6 @@ const projectOutcomeFn = (
 						? undefined
 						: playlists?.[outcome.playlistUid]?.title,
 				available: outcome.available,
-				activeRuleHints: [],
-			}),
-		)
-		.with(
-			{
-				type: "lock",
-			},
-			(outcome) => ({
-				...outcome,
 				activeRuleHints: [],
 			}),
 		)

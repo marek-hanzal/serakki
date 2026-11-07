@@ -6,7 +6,7 @@ import { createLine } from "~test/game-config-validation/support/gameValidationT
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 
 it("uses the timer attempt's Board origin when its owner did not exist in the ambient snapshot", () => {
 	const config = createJobTestConfig();
@@ -52,12 +52,10 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 		{
 			uid: "phase",
 			intervalMs: 100,
-			lines: [
-				{
-					...line,
-					weight: 1,
-				},
-			],
+			...(line.outcome ?? {
+				type: "sequence",
+				outcome: [],
+			}),
 		},
 	];
 	Effect.runSync(
@@ -67,9 +65,10 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			const runtime = yield* readRuntimeFx();
 			expect(earlier.items).toEqual([]);
 			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
-			const attempted = yield* attemptItemTimerLineFx({
-				intervalUid: "phase",
-				item: owner,
+			const attempted = yield* attemptDirectOutcomePlanFx({
+				definitions: owner.item,
+				subject: owner,
+				outcome: owner.item.interval!.find(({ uid }) => uid === "phase")!,
 				origin: owner.location,
 				runtime,
 				randomSeed: "entry-ancestry",

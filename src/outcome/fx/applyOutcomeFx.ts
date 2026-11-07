@@ -1,4 +1,3 @@
-import { applyLockOutcomeFx } from "./applyLockOutcomeFx";
 import type { OutcomeBlock } from "~/outcome/type/OutcomeBlock";
 import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
@@ -56,19 +55,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				effects,
 			} satisfies applyOutcomeFx.Result;
 		yield* match(outcome)
-
-			.with(
-				{
-					type: "lock",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						draft = yield* applyLockOutcomeFx({
-							outcome,
-							runtime: draft,
-						});
-					}),
-			)
 			.with(
 				{
 					type: "order",
@@ -357,11 +343,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
-			LineSelectionLockConflictError: (error) =>
-				Effect.succeed({
-					type: "block" as const,
-					error,
-				}),
 			MoveBlockedError: (error) =>
 				Effect.succeed({
 					type: "block",

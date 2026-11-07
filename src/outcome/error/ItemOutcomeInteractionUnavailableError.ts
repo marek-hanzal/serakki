@@ -1,4 +1,3 @@
-import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -14,7 +13,6 @@ export class ItemOutcomeInteractionUnavailableError extends Data.TaggedError(
 )<{
 	readonly cause:
 		| MoveBlockedError
-		| LineSelectionLockConflictError
 		| InteractionUnavailableError
 		| InputRunPlanInvalidError
 		| DropDestinationUnavailableError

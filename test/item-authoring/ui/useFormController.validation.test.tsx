@@ -288,7 +288,7 @@ it("checks published Line ownership on Save without losing the draft or its save
 			0,
 			"uid",
 		],
-		message: "Line UID is already owned by another Item or Space.",
+		message: "Line UID is already owned by another Item.",
 	});
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await fixture.publishFn({

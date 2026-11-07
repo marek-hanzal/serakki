@@ -4,10 +4,16 @@ import { OutcomeRollSchema } from "./OutcomeRollSchema";
 import { OutcomeRollsSchema } from "./OutcomeRollsSchema";
 import { WeightedOutcomeSchema } from "./WeightedOutcomeSchema";
 import { WeightedOutcomesSchema } from "./WeightedOutcomesSchema";
+import { DirectOutcomeSchema } from "./DirectOutcomeSchema";
 
 const { outcome, available } = DirectOutcomeSequenceSchema.shape;
 const directRoll = OutcomeRollSchema.extend({
-	outcome,
+	outcome: z.tuple(
+		[
+			DirectOutcomeSchema,
+		],
+		DirectOutcomeSchema,
+	),
 });
 const roll = z.tuple(
 	[

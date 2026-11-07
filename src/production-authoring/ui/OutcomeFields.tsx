@@ -931,26 +931,6 @@ export const OutcomeFields = ({
 				)
 				.with(
 					{
-						type: "lock",
-					},
-					(outcome) => (
-						<ConditionControl
-							label="Unlock when"
-							optional
-							value={outcome.unlock}
-							description="Without a Condition the Lock is permanent. Before the next ordinary choice, a passing Condition lets this pool select again. The release commits with a successful activity or no-op; no ready Line or a blocked attempt restores the old Lock. Other pools keep their own choices. Production cannot use Lock."
-							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
-							onChangeFn={(unlock) =>
-								changeOperationFn({
-									...outcome,
-									unlock,
-								})
-							}
-						/>
-					),
-				)
-				.with(
-					{
 						type: "move",
 					},
 					(outcome) => (

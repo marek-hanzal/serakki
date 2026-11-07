@@ -9,12 +9,11 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import { duplicateLineFn } from "~/production-authoring/fn/duplicateLineFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { TimerActionControl } from "./TimerActionControl";
 import { useLineAuthoring } from "./useLineAuthoring";
 
-/** The Item edits ordered intervals; each copied entry owns fresh timer and Line UIDs. */
+/** The Item edits ordered intervals; each copied entry owns a fresh timer UID. */
 export const IntervalCollectionControl = ({
 	value,
 	error,
@@ -63,7 +62,8 @@ export const IntervalCollectionControl = ({
 					value: {
 						uid: freshUidFn(),
 						intervalMs: 5000,
-						lines: [],
+						type: "sequence",
+						outcome: [],
 					},
 				})
 			}
@@ -71,19 +71,10 @@ export const IntervalCollectionControl = ({
 				onEditFn({
 					type: "duplicate",
 					index,
-					copyFn: (timer) =>
-						timer.type === undefined
-							? {
-									...structuredClone(timer),
-									uid: freshUidFn(),
-									lines: timer.lines.map((line) =>
-										duplicateLineFn(line, freshUidFn()),
-									),
-								}
-							: {
-									...structuredClone(timer),
-									uid: freshUidFn(),
-								},
+					copyFn: (timer) => ({
+						...structuredClone(timer),
+						uid: freshUidFn(),
+					}),
 				})
 			}
 			onMoveFn={(from, to) =>

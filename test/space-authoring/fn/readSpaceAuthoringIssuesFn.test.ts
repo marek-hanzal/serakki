@@ -1,4 +1,3 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
@@ -33,20 +32,13 @@ it("validates the addressed Space's exact local references without blocking an u
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						uid: "line:authored",
-						title: "Line",
-						input: [],
-						weight: 1,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
-	const line = readTimerLinesFn(candidate.interval?.[0])?.[0];
-	if (line === undefined) throw new Error("Missing fixture Line.");
-	const peer = {
+
+	const peer = SpaceSchema.parse({
 		...candidate,
 		uid: "unfinished",
 		reactions: undefined,
@@ -54,17 +46,12 @@ it("validates the addressed Space's exact local references without blocking an u
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						...line,
-						uid: "line:unfinished",
-						weight: 1,
-						available: "not-finished",
-					},
-				],
+				type: "sequence",
+				outcome: [],
+				available: "not-finished",
 			},
 		],
-	};
+	});
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
 		spaces: [
@@ -74,36 +61,6 @@ it("validates the addressed Space's exact local references without blocking an u
 		],
 	});
 	expect(readSpaceAuthoringIssuesFn(candidate, config)).toEqual([]);
-	expect(
-		readSpaceAuthoringIssuesFn(
-			{
-				...candidate,
-				interval: [
-					{
-						uid: "interval",
-						intervalMs: 100,
-						lines: [
-							{
-								...line,
-								uid: peer.interval[0].lines[0].uid,
-							},
-						],
-					},
-				],
-			},
-			config,
-		),
-	).toContainEqual(
-		expect.objectContaining({
-			path: [
-				"interval",
-				0,
-				"lines",
-				0,
-				"uid",
-			],
-		}),
-	);
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
@@ -125,22 +82,18 @@ it("validates the addressed Space's exact local references without blocking an u
 				{
 					uid: "phase",
 					intervalMs: 100,
-					lines: [
+					type: "sequence",
+					available: "missing-condition",
+					outcome: [
 						{
-							...line,
-							available: "missing-condition",
-							input: [
-								{
-									type: "counter",
-									target: {
-										type: "query",
-										itemUid: "water",
-										distance: "any",
-									},
-									counterUid: "missing-counter",
-									cost: 1,
-								},
-							],
+							type: "counter",
+							target: {
+								type: "query",
+								itemUid: "water",
+								distance: "any",
+							},
+							counterUid: "missing-counter",
+							delta: 1,
 						},
 					],
 				},
@@ -158,16 +111,12 @@ it("validates the addressed Space's exact local references without blocking an u
 			[
 				"interval",
 				0,
-				"lines",
-				0,
 				"available",
 			],
 			[
 				"interval",
 				0,
-				"lines",
-				0,
-				"input",
+				"outcome",
 				0,
 				"counterUid",
 			],

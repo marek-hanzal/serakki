@@ -32,7 +32,6 @@ const BranchAction = ({
 				rule: interaction,
 				branch,
 			},
-			allowsLockOutcome: false,
 			selection: {
 				...authoring.selection,
 				outcomeIndex:

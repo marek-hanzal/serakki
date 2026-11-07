@@ -165,7 +165,8 @@ const createLifecycleConfig = ({
 								{
 									uid: "phase",
 									intervalMs: targetDurationMs,
-									lines: [],
+									type: "sequence",
+									outcome: [],
 								},
 							],
 						}),
@@ -184,7 +185,8 @@ const createLifecycleConfig = ({
 								{
 									uid: "phase",
 									intervalMs: resultDurationMs,
-									lines: [],
+									type: "sequence",
+									outcome: [],
 								},
 							],
 						}),
@@ -414,16 +416,18 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 		config.items.source.interval = [
 			{
 				uid: "interval",
-				intervalMs: 5_000,
-				lines: [],
+				intervalMs: 5000,
+				type: "sequence",
+				outcome: [],
 			},
 		];
 		config.items.source.interval = [
 			...(config.items.source.interval ?? []).filter((timer) => timer.uid !== "phase"),
 			{
 				uid: "phase",
-				intervalMs: 10_000,
-				lines: [],
+				intervalMs: 10000,
+				type: "sequence",
+				outcome: [],
 			},
 		];
 		const inventory = readSpaceInstanceIdFn({

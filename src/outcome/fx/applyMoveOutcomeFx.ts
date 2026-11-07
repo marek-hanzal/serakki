@@ -1,5 +1,3 @@
-import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
-
 import { match } from "ts-pattern";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -41,7 +39,6 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
 	| MoveBlockedError
-	| LineSelectionLockConflictError
 	| AtmosphereTransitionError
 	| InteractionUnavailableError
 	| DropTargetReferenceError

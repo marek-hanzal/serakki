@@ -319,7 +319,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 				},
 				({ sets }) => `${sets.length} Weighted sets`,
 			)
-			.otherwise(({ lines }) => `${lines.length} Lines`);
+			.exhaustive();
 		return `${duration} ms (${action})`;
 	};
 	return [

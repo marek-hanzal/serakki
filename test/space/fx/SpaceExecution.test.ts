@@ -14,7 +14,6 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
@@ -26,7 +25,6 @@ import {
 	ownedRoomFn,
 	tableFn,
 	spawnFn,
-	transform,
 } from "./SpaceExecution.test/fixture";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
@@ -50,7 +48,7 @@ const countsFn = (runtime: RuntimeSchema.Type, space: string) =>
 	);
 
 // Missing proof: Space-owned clocks/activation must survive exact-instance hydration, without duplicate consumers.
-it("runs one shared definition in three offscreen instances, pays Board inputs, and preserves independent interval phases through save/load", () =>
+it("runs direct plans in three offscreen instances and preserves independent interval phases through save/load", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const initial = yield* initializeFx();
@@ -131,8 +129,8 @@ it("runs one shared definition in three offscreen instances, pays Board inputs, 
 			});
 			for (const space of spaces) {
 				expect(countsFn(resumed, space)).toEqual({
-					ore: 0,
-					bar: 1,
+					ore: 1,
+					bar: 2,
 					fog: 1,
 					spark: 1,
 				});
@@ -143,7 +141,7 @@ it("runs one shared definition in three offscreen instances, pays Board inputs, 
 							item.location.scope === "board" &&
 							item.location.space === space,
 					)?.counters?.fuel?.value,
-				).toBe(1);
+				).toBe(2);
 				expect(resumed.spaceExecutionByInstance?.[space]?.schedule).toMatchObject({
 					phase: {
 						remainingMs: 200,
@@ -186,39 +184,32 @@ it("runs one shared definition in three offscreen instances, pays Board inputs, 
 		),
 	));
 
-// Missing proof: canonical timer and queued Item work must never claim/spend the same available cohort twice.
-it("settles Space pulses before the Item queue, skips blocked pulses atomically, and keeps a true blocked Reaction waiting", () =>
+// A blocked periodic attempt consumes its own pulse while a Reaction retains its activation.
+it("skips blocked Space pulses while a Reaction waits for placement", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
-			const initial = yield* initializeFx(false, true);
-			yield* enqueueDefaultLineFx({
-				ownerItemId: "producer",
-			});
+			yield* initializeFx(false);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: BackgroundSimulationWindowMs,
 			});
 			let runtime = yield* readRuntimeFx();
 			expect(countsFn(runtime, globalRoom)).toEqual({
-				ore: 0,
+				ore: 1,
 				bar: 1,
 				fog: 0,
 				spark: 0,
 			});
-			expect(runtime.jobs).toHaveLength(0);
-			expect(runtime.jobQueue).toHaveLength(1);
-			expect(
-				runtime.items.find((item) => item.item.uid === "bank")?.counters?.fuel?.value,
-			).toBe(0);
-			const snapshot = fromRuntimeFn({
-				runtime,
-			});
 			runtime = (yield* advanceRuntimeStepFx(
 				yield* fromStateFx({
-					state: StateSchema.parse(snapshot),
+					state: StateSchema.parse(
+						fromRuntimeFn({
+							runtime,
+						}),
+					),
 				}),
 			)).runtime;
 			expect(countsFn(runtime, globalRoom)).toEqual({
-				ore: 0,
+				ore: 1,
 				bar: 1,
 				fog: 0,
 				spark: 0,
@@ -229,20 +220,22 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 			expect(runtime.spaceExecutionByInstance?.[globalRoom]?.reactions?.weather.status).toBe(
 				"waiting",
 			);
-			expect(runtime.spaceExecutionByInstance?.[globalRoom]?.generation).toBe(
-				initial.spaceExecutionByInstance?.[globalRoom]?.generation,
-			);
-			const bar = runtime.items.find((item) => item.item.uid === "bar");
-			if (bar?.location.scope !== "board") throw new Error("Missing output");
-			const freed = yield* forceRemoveRuntimeItemFx({
-				item: bar,
-				origin: bar.location,
-				runtime,
-			});
-			const fulfilled = (yield* advanceRuntimeStepFx(freed.runtime)).runtime;
+			for (const uid of [
+				"bar",
+				"bank",
+			]) {
+				const item = runtime.items.find((item) => item.item.uid === uid);
+				if (item === undefined) throw Error("Missing occupied cell");
+				runtime = (yield* forceRemoveRuntimeItemFx({
+					item,
+					origin: item.location,
+					runtime,
+				})).runtime;
+			}
+			const fulfilled = (yield* advanceRuntimeStepFx(runtime)).runtime;
 			expect(countsFn(fulfilled, globalRoom)).toEqual({
-				ore: 0,
-				bar: 0,
+				ore: 1,
+				bar: 1,
 				fog: 1,
 				spark: 0,
 			});
@@ -252,35 +245,30 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 			});
 		}).pipe(
 			useGameFx({
-				config: configFn(
-					{
-						width: 3,
-						interval: [
-							{
-								uid: "interval",
-								intervalMs: 100,
-								lines: [
-									{
-										...transform,
-										weight: 1,
-									},
-								],
-							},
-						],
-						reactions: [
-							{
-								uid: "weather",
-								title: "Weather",
-								conditionUid: "condition:daytime",
-								type: "sequence",
-								outcome: [
-									spawnFn("fog"),
-								],
-							},
-						],
-					},
-					1,
-				),
+				config: configFn({
+					width: 3,
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+							type: "sequence",
+							outcome: [
+								spawnFn("bar"),
+							],
+						},
+					],
+					reactions: [
+						{
+							uid: "weather",
+							title: "Weather",
+							conditionUid: "condition:daytime",
+							type: "sequence",
+							outcome: [
+								spawnFn("fog"),
+							],
+						},
+					],
+				}),
 			}),
 		),
 	));
@@ -467,32 +455,33 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					"fog",
-					"spark",
-				].map((uid) => ({
-					weight: uid === "fog" ? 2 : 5,
-					uid: `space:${uid}`,
-					title: uid,
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 2,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 0.65,
-										outcome: [
-											spawnFn(uid),
-										],
-									},
+								chance: 0.65,
+								outcome: [
+									spawnFn("fog"),
 								],
 							},
 						],
 					},
-				})),
+					{
+						type: "roll",
+						weight: 5,
+						roll: [
+							{
+								chance: 0.65,
+								outcome: [
+									spawnFn("spark"),
+								],
+							},
+						],
+					},
+				],
 			},
 		],
 	});

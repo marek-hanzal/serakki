@@ -219,12 +219,14 @@ export const createConfigFn = (
 							{
 								uid: "interval",
 								intervalMs: 10000,
-								lines: [],
+								type: "sequence",
+								outcome: [],
 							},
 							{
 								uid: "phase",
 								intervalMs: 10000,
-								lines: [],
+								type: "sequence",
+								outcome: [],
 							},
 						],
 					}),

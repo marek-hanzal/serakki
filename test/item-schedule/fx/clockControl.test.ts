@@ -38,7 +38,8 @@ it("does not age a Clock created by a job completion until the next simulation b
 			{
 				uid: "interval",
 				intervalMs: 1000,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});
@@ -83,19 +84,18 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			{
 				uid: "interval",
 				intervalMs: 500,
-				lines: [
-					{
-						...createLine({
-							uid: "automatic",
-						}),
-						weight: 1,
-					},
-				],
+				...(createLine({
+					uid: "automatic",
+				}).outcome ?? {
+					type: "sequence",
+					outcome: [],
+				}),
 			},
 			{
 				uid: "phase",
 				intervalMs: 2000,
-				lines: [],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 	});

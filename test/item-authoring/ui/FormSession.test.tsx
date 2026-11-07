@@ -1,4 +1,4 @@
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
+import { TimerActionControl } from "~/production-authoring/ui/TimerActionControl";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -847,45 +847,39 @@ describe("item section form session", () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
-			return <TimerSection />;
+			return <ProductionSection />;
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			interval: [
-				{
-					uid: "interval",
-					intervalMs: 100,
-					lines: [
-						{
-							uid: "line",
-							title: "Existing",
-							input: [],
-							weight: 1,
-						},
-					],
-				},
-			],
+			production: {
+				maxQueueSize: 1,
+				lines: [
+					{
+						uid: "production",
+						title: "Original",
+						input: [],
+						runtimeMs: 100,
+					},
+				],
+			},
 		});
 		state.persisted = configured;
 		setFixtureItem(configured);
 		const { container, renderSection } = await render(<Probe />);
-		await renderSection(<Probe />, "interval");
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>('[data-action^="edit every "]')!.click(),
-		);
+		await renderSection(<Probe />, "production");
 		await act(async () =>
 			container
-				.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!
+				.querySelector<HTMLButtonElement>('[data-action="open production list"]')!
 				.click(),
 		);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
-					'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit existing"]',
+					'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-action="edit original"]',
 				)!
 				.click(),
 		);
-		const title = container.querySelector<HTMLInputElement>('input[name="line.title"]')!;
+		const title = container.querySelector<HTMLInputElement>('input[name="production.title"]')!;
 		await changeInput(title, "Changed before save");
 		const open = container.querySelector<HTMLButtonElement>(
 			'[data-action="open line inputs"]',
@@ -923,10 +917,12 @@ describe("item section form session", () => {
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(1);
 		expect(container.querySelector("fieldset")?.disabled).toBe(true);
-		const back = panel.querySelector<HTMLButtonElement>('[data-action="return to line"]')!;
+		const back = panel.querySelector<HTMLButtonElement>(
+			'[data-action="return to production"]',
+		)!;
 		await act(async () => back.click());
 		expect(panel.isConnected).toBe(true);
-		expect(container.querySelector('input[name="line.title"]')).toBe(title);
+		expect(container.querySelector('input[name="production.title"]')).toBe(title);
 		const entryPanel = container.querySelector(
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
 		);
@@ -940,8 +936,8 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(option.isConnected).toBe(true);
-		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.interval[0].lines[0].input).toEqual([]);
+		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.production.lines[0].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
@@ -958,7 +954,7 @@ describe("item section form session", () => {
 		).toBe(entryPanel);
 		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
-		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toEqual([
+		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 			}),
@@ -966,7 +962,7 @@ describe("item section form session", () => {
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
 			session!.form.setFieldValue(
-				"interval[0].lines[0].input[0].query.selector.itemUid",
+				"production.lines[0].input[0].query.selector.itemUid",
 				item.uid,
 			);
 		});
@@ -985,9 +981,7 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toHaveLength(
-			1,
-		);
+		expect(session!.form.state.values.production?.lines[0]?.input).toHaveLength(1);
 		await act(async () => open.click());
 		await act(async () =>
 			panel
@@ -997,19 +991,15 @@ describe("item section form session", () => {
 				.click(),
 		);
 		const rootCrumb = container.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to lines"]',
+			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to production"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.title).toBe(
-			"Changed before save",
-		);
-		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toHaveLength(
-			1,
-		);
+		expect(session!.form.state.values.production?.lines[0]?.title).toBe("Changed before save");
+		expect(session!.form.state.values.production?.lines[0]?.input).toHaveLength(1);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
-					'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit changed before save"]',
+					'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-action="edit changed before save"]',
 				)!
 				.click(),
 		);
@@ -1018,7 +1008,7 @@ describe("item section form session", () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.interval[0].lines[0].input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.production.lines[0].input).toHaveLength(1);
 	});
 
 	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
@@ -1082,7 +1072,7 @@ describe("item section form session", () => {
 	});
 });
 
-it("keeps duplicated identities and unsaved local references together through Save", async () => {
+it("keeps unsaved local references together through Save", async () => {
 	let session: ReturnType<typeof useFormSession> | undefined;
 	const Probe = ({
 		section = "interval",
@@ -1100,14 +1090,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			{
 				uid: "interval",
 				intervalMs: 100,
-				lines: [
-					{
-						uid: "line:original",
-						title: "Original",
-						input: [],
-						weight: 1,
-					},
-				],
+				type: "sequence",
+				outcome: [],
 			},
 		],
 		production: {
@@ -1132,158 +1116,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		return saved;
 	});
 	const { container, renderSection } = await render(<Probe />);
-	await renderSection(<Probe />, "interval");
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action^="edit every "]')!.click(),
-	);
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-action="edit original"]',
-			)!
-			.click(),
-	);
-	const openInputs = container.querySelector<HTMLButtonElement>(
-		'[data-action="open line inputs"]',
-	)!;
-	await act(async () => openInputs.click());
-	const retiredPanel = container.querySelector(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"]',
-	)!;
-	expect(retiredPanel).not.toBeNull();
-	await act(async () =>
-		retiredPanel
-			.querySelector<HTMLButtonElement>('[data-action="create collection entry"]')!
-			.click(),
-	);
-	const retiredChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
-	)!;
-	const duplicate = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionDuplicate"]',
-	);
-	if (duplicate === null) throw new Error("Missing duplicate Line control.");
-	await act(async () => {
-		duplicate.click();
-		retiredChoice.click();
-	});
-	expect(retiredPanel.isConnected && !retiredPanel.querySelector("fieldset")?.disabled).toBe(
-		false,
-	);
-	expect(
-		container.querySelector(
-			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
-		),
-	).toBeNull();
-	const duplicateUid = readTimerLinesFn(session?.form.state.values.interval?.[0])?.[1].uid;
-	expect(duplicateUid).toBeTruthy();
-	expect(duplicateUid).not.toBe("line:original");
-	expect(
-		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
-	).toEqual([
-		[],
-		[],
-	]);
-	// Removing the selected parent must retire its old child before another cached choice fires.
-	const tempCopy = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionDuplicate"]',
-	)!;
-	await act(async () => tempCopy.click());
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="open line inputs"]',
-			)!
-			.click(),
-	);
-	const tempList = container.querySelector(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
-	)!;
-	await act(async () =>
-		tempList
-			.querySelector<HTMLButtonElement>('[data-action="create collection entry"]')!
-			.click(),
-	);
-	const tempChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
-	)!;
-	const removeTemp = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="2"] [data-ui="StudioCollectionRemove"]',
-	)!;
-	await act(async () => {
-		removeTemp.click();
-		tempChoice.click();
-	});
-	expect(
-		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.uid),
-	).toEqual([
-		"line:original",
-		duplicateUid,
-	]);
-	expect(
-		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
-	).toEqual([
-		[],
-		[],
-	]);
-	expect(
-		container.querySelector(
-			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
-		),
-	).toBeNull();
-	expect(container.querySelector('input[name="line.title"]')).not.toBeNull();
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="open line inputs"]',
-			)!
-			.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"] [data-action="create collection entry"]',
-			)!
-			.click(),
-	);
-	const movingChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
-	)!;
-	const moveParent = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionMoveUp"]',
-	)!;
-	await act(async () => {
-		moveParent.click();
-		movingChoice.click();
-	});
-	expect(
-		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.uid),
-	).toEqual([
-		duplicateUid,
-		"line:original",
-	]);
-	expect(
-		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
-	).toEqual([
-		[],
-		[],
-	]);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="0"] [data-ui="StudioCollectionMoveDown"]',
-			)!
-			.click(),
-	);
-
-	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
-	await act(async () =>
-		session?.form.setFieldValue("interval[0].lines[1].title", "Draft action"),
-	);
-
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
@@ -1420,7 +1252,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const counterOption = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="edit energy"]',
 	);
-	// biome-ignore lint/plugin/review-if-heavy-block: Each lookup asserts that a different control exists at its own stage of the draft interaction.
 	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
 	await act(async () => counterOption.click());
 	expect(session.form.state.values.conditions[counterConditionIndex].root).toMatchObject({
@@ -1462,6 +1293,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const trash = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-ui="StudioCollectionRemove"]',
 	);
+	// biome-ignore lint/plugin/review-if-heavy-block: These lookups independently validate controls at separate stages of the draft workflow.
 	if (trash === null) throw new Error("Missing Counter trash.");
 	expect(trash.disabled).toBe(true);
 	await act(async () => trash.click());
@@ -1575,7 +1407,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const productionUid = session?.form.state.values.production?.lines[1].uid;
 	expect(productionUid).toBeTruthy();
 	expect(productionUid).not.toBe("production:original");
-	expect(productionUid).not.toBe(duplicateUid);
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
 		title: "Original",
 	});
@@ -1606,7 +1437,6 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.interval[0].lines[1].uid).toBe(duplicateUid);
 	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,
@@ -1690,3 +1520,79 @@ vi.mock("~/authoring-shell/ui/useStudioFormNavigation", () => ({
 		},
 	}),
 }));
+
+it("edits an Interval Self Order and can choose another Outcome form without losing its clock", async () => {
+	let session: ReturnType<typeof useFormSession> | undefined;
+	const Probe = () => {
+		session = useFormSession();
+		const timer = session.form.state.values.interval?.[0];
+		return timer === undefined ? null : (
+			<TimerActionControl
+				value={timer}
+				onChangeFn={(value) =>
+					session!.form.setFieldValue("interval", [
+						value,
+					])
+				}
+			/>
+		);
+	};
+	const configured = ItemSchema.parse({
+		...item,
+		production: {
+			maxQueueSize: 1,
+			lines: [
+				{
+					uid: "grow",
+					title: "Grow",
+					input: [],
+					runtimeMs: 1000,
+				},
+			],
+		},
+		interval: [
+			{
+				uid: "growth",
+				intervalMs: 3000,
+				type: "sequence",
+				outcome: [
+					{
+						type: "order",
+						target: {
+							type: "self",
+						},
+						productionUid: "grow",
+					},
+				],
+			},
+		],
+	});
+	state.persisted = configured;
+	setFixtureItem(configured);
+	const { container, renderSection } = await render(<Probe />);
+	await renderSection(<Probe />, "interval");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="open line outcomes"]')!.click(),
+	);
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-action^="edit "]',
+			)!
+			.click(),
+	);
+	const fields = container.querySelector('[data-ui="OrderOutcomeFields"]');
+	expect(fields?.textContent).toContain("Self uses Water");
+	expect(fields?.querySelector<HTMLInputElement>("input")?.value).toContain("Grow");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="clear line outcomes"]')!.click(),
+	);
+	expect(session!.form.state.values.interval?.[0]).toEqual({
+		uid: "growth",
+		intervalMs: 3000,
+		available: undefined,
+	});
+	expect(
+		container.querySelector('[data-ui="StudioAddChoiceOption"][data-ui-id="roll"]'),
+	).not.toBeNull();
+});

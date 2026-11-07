@@ -60,7 +60,8 @@ describe("parseGameSourceFileFx", () => {
 				{
 					uid: "__proto__",
 					intervalMs: 100,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 			],
 			counters: [
@@ -81,7 +82,8 @@ describe("parseGameSourceFileFx", () => {
 				{
 					uid: "__proto__",
 					intervalMs: 100,
-					lines: [],
+					type: "sequence",
+					outcome: [],
 				},
 			],
 			conditions: item.conditions,

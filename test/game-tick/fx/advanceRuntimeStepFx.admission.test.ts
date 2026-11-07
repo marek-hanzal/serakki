@@ -43,7 +43,8 @@ it("admits a complete Board cohort at the boundary, settles instant work once, a
 										{
 											uid: "interval",
 											intervalMs: 100,
-											lines: [],
+											type: "sequence",
+											outcome: [],
 										},
 									],
 								}

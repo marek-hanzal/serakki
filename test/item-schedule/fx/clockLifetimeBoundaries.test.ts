@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -44,12 +43,14 @@ describe("Clock lifetime boundaries", () => {
 						{
 							uid: "interval",
 							intervalMs: 100,
-							lines: [],
+							type: "sequence",
+							outcome: [],
 						},
 						{
 							uid: "phase",
 							intervalMs: 600,
-							lines: [],
+							type: "sequence",
+							outcome: [],
 						},
 					],
 				},
@@ -173,33 +174,25 @@ describe("Clock lifetime boundaries", () => {
 						{
 							uid: "phase",
 							intervalMs: 100,
-							lines: [
-								{
-									...createLine({
-										uid: "remove",
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "remove",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									}),
-									weight: 1,
-								},
-							],
+							...{
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
 						},
 					],
 				},
@@ -285,18 +278,14 @@ describe("Clock lifetime boundaries", () => {
 					...base.items.temporary,
 					interval: [
 						{
+							...(base.items.temporary.interval?.find(
+								(timer) => timer.uid === "phase",
+							) ?? {
+								type: "sequence",
+								outcome: [],
+							}),
 							uid: "phase",
 							intervalMs: 100,
-							lines: [
-								{
-									...readTimerLinesFn(
-										base.items.temporary.interval?.find(
-											(timer) => timer.uid === "phase",
-										),
-									)![0],
-									weight: 1,
-								},
-							],
 						},
 					],
 				},
