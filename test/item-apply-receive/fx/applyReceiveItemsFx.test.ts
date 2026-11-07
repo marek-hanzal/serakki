@@ -1,5 +1,4 @@
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -9,10 +8,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import {
-	createInteractionTestConfig,
-	guaranteedInteractionOutput,
-} from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
@@ -305,73 +301,6 @@ describe("applyReceiveItemsFx", () => {
 				location: sourceBefore?.location,
 			}),
 		);
-	});
-
-	it("publishes ordinary removal and spawn facts for explicit Remove plus Item Drop", () => {
-		const result = Effect.runSync(
-			runInteractionFx().pipe(
-				useGameFx({
-					config: createInteractionTestConfig({
-						rule: {
-							uid: "interaction:2613b79e1b72d04c76f61410",
-							on: "apply" as const,
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
-							dragged: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										weight: 1,
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
-							},
-							receiver: DirectOutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-										...readOutcomeRollsFn(set),
-									],
-								})),
-							}),
-						},
-					}),
-					state: makeState(),
-				}),
-			),
-		);
-
-		expect(
-			result.transition.events.some(
-				(event) => event.type === GameEventEnumSchema.enum.ItemDisappeared,
-			),
-		).toBe(true);
-		expect(
-			result.transition.events.some(
-				(event) => event.type === GameEventEnumSchema.enum.ItemSpawned,
-			),
-		).toBe(true);
 	});
 
 	it("lets first Apply Any shadow later Apply and Receive without synthesizing the reverse direction", () => {

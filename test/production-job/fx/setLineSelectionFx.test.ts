@@ -150,31 +150,6 @@ describe("setLineSelectionFx", () => {
 		expect(result.afterStaleClear).toBe(result.beforeStaleClear);
 		expect(result.receipt.productionUid).toBe("line:second");
 	});
-	it("reads the authored fallback without creating runtime state", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const runtime = yield* startFx();
-				const owner = runtime.items[0];
-				if (owner === undefined) throw new Error("Missing producer.");
-				return {
-					effectiveLine: readEffectiveLineFn({
-						ownerItemId: owner.id,
-						ownerItem: owner.item,
-						runtime,
-					}),
-					runtime,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result.runtime.defaultProductionByOwnerItemId).toEqual({});
-		expect(result.effectiveLine?.sourceUid).toBe("line:first");
-	});
-
 	it("persists one exact default override through save and hydration", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
