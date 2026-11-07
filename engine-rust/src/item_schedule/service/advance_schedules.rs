@@ -1,0 +1,199 @@
+use std::collections::HashSet;
+
+use serde_json::Value;
+
+use crate::engine_error::{EngineError, ErrorCode};
+use crate::game_config::GameConfig;
+use crate::game_persistence::CheckpointState;
+use crate::game_runtime::RuntimeDraft;
+use crate::identity_order::{admit_order, compare};
+use crate::outcome_attempt::attempt;
+use crate::runtime_identity::RuntimeIdentity;
+use crate::schedule_state::IntervalState;
+
+const STEP_MS: u64 = 100;
+const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+
+struct Interval<'a> {
+    uid: &'a str,
+    interval_ms: u64,
+    available: Option<&'a str>,
+    plan: &'a Value,
+}
+
+fn invalid_schedule(message: impl Into<String>) -> EngineError {
+    EngineError::new(ErrorCode::InvalidRuntime, message)
+}
+
+fn read_intervals(source: &Value) -> Result<Vec<Interval<'_>>, EngineError> {
+    let Some(interval) = source.get("interval") else {
+        return Ok(Vec::new());
+    };
+    let interval = interval
+        .as_array()
+        .ok_or_else(|| invalid_schedule("Item Interval definitions are not an array."))?;
+    interval
+        .iter()
+        .map(|plan| {
+            let uid = plan["uid"]
+                .as_str()
+                .ok_or_else(|| invalid_schedule("Interval UID is missing."))?;
+            let interval_ms = plan["intervalMs"]
+                .as_u64()
+                .filter(|value| (STEP_MS..=MAX_SAFE_INTEGER).contains(value))
+                .ok_or_else(|| {
+                    invalid_schedule("Interval period must be a safe integer of at least 100 ms.")
+                })?;
+            let available = match plan.get("available") {
+                None => None,
+                Some(Value::String(uid)) => Some(uid.as_str()),
+                _ => {
+                    return Err(invalid_schedule(
+                        "Interval Available must be a local Condition UID.",
+                    ));
+                }
+            };
+            Ok(Interval {
+                uid,
+                interval_ms,
+                available,
+                plan,
+            })
+        })
+        .collect()
+}
+
+/// Age only step-start identities in their selected physical scope. Each owner's complete
+/// phase update consumes due ordinals before its ordered atomic attempts, regardless of result.
+pub fn advance(
+    draft: &mut RuntimeDraft,
+    step_start: &CheckpointState,
+    spaces: &HashSet<String>,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> Result<(), EngineError> {
+    let mut owners: Vec<_> = step_start
+        .items
+        .iter()
+        .filter(|item| item.schedule.is_some() && spaces.contains(&item.location.space))
+        .collect();
+    owners.sort_by(|first, second| compare(&first.id, &second.id));
+    admit_order(
+        &owners
+            .iter()
+            .map(|item| item.id.as_str())
+            .collect::<Vec<_>>(),
+        identity,
+    )?;
+    for snapshot in owners {
+        let Some(index) = draft
+            .state
+            .items
+            .iter()
+            .position(|item| item.id == snapshot.id)
+        else {
+            continue;
+        };
+        let item = &draft.state.items[index];
+        // Current Counter/Time/Drop preserve existing schedule values. Fresh/replacement Items
+        // use new IDs; value comparison admits ordinary revision/location changes, never births.
+        if item.item_uid != snapshot.item_uid || item.schedule != snapshot.schedule {
+            continue;
+        }
+        let definition = config.items.get(&item.item_uid).ok_or_else(|| {
+            EngineError::domain("ItemNotFoundError", "Interval owner definition is missing.")
+        })?;
+        let timers = read_intervals(&definition.source)?;
+        if timers.is_empty() {
+            continue;
+        }
+        let state = item
+            .schedule
+            .as_ref()
+            .expect("Step-start cohort retains an admitted schedule");
+        if state.len() != timers.len() {
+            return Err(invalid_schedule(
+                "Interval state must address every exact authored UID.",
+            ));
+        }
+        let mut schedule = state.clone();
+        let mut due = Vec::new();
+        for (index, timer) in timers.iter().enumerate() {
+            let receipt = state
+                .get(timer.uid)
+                .ok_or_else(|| invalid_schedule("Interval state UID is missing."))?;
+            if receipt.remaining_ms == 0
+                || receipt.remaining_ms > timer.interval_ms
+                || receipt.pulse_sequence > MAX_SAFE_INTEGER
+            {
+                return Err(invalid_schedule(
+                    "Interval saved phase or ordinal is invalid.",
+                ));
+            }
+            let (remaining_ms, pulse_sequence) = if receipt.remaining_ms <= STEP_MS {
+                let pulse_sequence = receipt
+                    .pulse_sequence
+                    .checked_add(1)
+                    .filter(|value| *value <= MAX_SAFE_INTEGER)
+                    .ok_or_else(|| {
+                        invalid_schedule("Interval pulse ordinal exceeds the client number range.")
+                    })?;
+                due.push((index, receipt.pulse_sequence));
+                (
+                    timer.interval_ms - (STEP_MS - receipt.remaining_ms),
+                    pulse_sequence,
+                )
+            } else {
+                (receipt.remaining_ms - STEP_MS, receipt.pulse_sequence)
+            };
+            schedule.insert(
+                timer.uid.to_owned(),
+                IntervalState {
+                    remaining_ms,
+                    pulse_sequence,
+                },
+            );
+        }
+        // Clock-only writes do not revise the Item. All sibling clocks are visible to the
+        // first due attempt, while later owners have not earned their step yet.
+        draft.state.items[index].schedule = Some(schedule.clone());
+        for (timer_index, pulse_sequence) in due {
+            let Some(current) = draft
+                .state
+                .items
+                .iter()
+                .find(|item| item.id == snapshot.id)
+                .cloned()
+            else {
+                break;
+            };
+            if current.item_uid != snapshot.item_uid || current.schedule.as_ref() != Some(&schedule)
+            {
+                break;
+            }
+            let timer = &timers[timer_index];
+            let pulse_seed = serde_json::to_string(&(
+                "item-interval",
+                &snapshot.id,
+                &snapshot.item_uid,
+                timer.uid,
+                pulse_sequence,
+            ))
+            .expect("Interval identity and ordinal serialize");
+            let seed = serde_json::to_string(&("timer-outcome", pulse_seed))
+                .expect("Interval attempt seed serializes");
+            // Applied, unavailable and blocked all retain the consumed phase. Typed errors
+            // propagate so the owning Tick transaction discards every earlier phase/effect.
+            let _ = attempt(
+                draft,
+                &current,
+                timer.plan,
+                timer.available,
+                &seed,
+                config,
+                identity,
+            )?;
+        }
+    }
+    Ok(())
+}

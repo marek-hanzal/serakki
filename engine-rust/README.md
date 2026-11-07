@@ -7,8 +7,9 @@ resource catalog or presentation authority.
 The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
 destruction, paid Job creation, immediate zero-duration completion and ordered committed
-events. Completion supports empty output, Self Counter, Time and passive Item Drop at the
-captured origin through sequences, Chance rolls and weighted alternatives. Available supports Item-local
+events. Jobs, Item Intervals and Reactions share empty output, Self Counter, Time and fresh
+Item Drop at the captured origin through sequences, Chance rolls and weighted alternatives.
+Available supports Item-local
 AND/OR/NOT trees over Self Counter and world-time Rules. Bootstrap requires one normalized,
 TS-validated State, the same immutable Config, exact live Item revisions and an independent
 identity namespace. This is not yet standalone Rust Config/State admission.
@@ -32,11 +33,13 @@ generic backend framework. New independent policies belong to peer semantic doma
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
 | production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
 | production_job | [start_line](src/production_job/service/start_line.rs), [attempt_completion](src/production_job/service/complete_job.rs), [Job](src/production_job/schema/job.rs) | Paid start, captured work, inner atomic completion and ready blocked retry |
-| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [apply_drop](src/outcome/service/apply_drop.rs) | Pinned table resolution, ordered supported effects and complete local Drop placement |
+| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [apply_drop](src/outcome/service/apply_drop.rs) | Pinned table resolution, atomic direct attempts, ordered effects and fresh local Drop placement |
+| item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
+| reaction | [settle](src/reaction/service/settle_reactions.rs), [ReactionState](src/reaction/schema/reaction_state.rs) | Pinned observation waves, waiting activations, acknowledgement and bounded phase quarantine |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs) | Destructive Inventory lifetime, interior work/default cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
-| runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs) | Host-supplied unique namespace and monotonic identity allocation outside rollback |
+| runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback, exact WASM host collation and native comparison admission |
 | game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes and saved switches |
 | game_worker | [Engine](src/game_worker/service/engine.rs), [WasmEngine](src/game_worker/worker/wasm_engine.rs) | Finite core dispatch, coverage admission and JSON/WASM lifetime |
 
@@ -72,6 +75,21 @@ step; background rooms earn one step per 50-slot rotation using UTF-16 FNV hashi
 saved cursor survives hydration. Each step settles navigation before the next one, while
 only the final State and coalesced events publish. No Default automatically restarts work.
 
+Intervals follow Jobs using the step-start identity/physical-space cohort. All clocks on one
+owner advance before its authored attempts; an unavailable or blocked pulse is consumed.
+Each UID keeps its sub-step remainder and saved next-pulse ordinal. Fresh Drop initializes
+full Interval periods and armed Reactions. Its timers wait for the next eligible step, while
+its Reactions can participate in this step's selected live scope.
+
+Reaction waves pin their trigger observations, then re-resolve each captured live owner and
+attempt against its current draft. Success and no-op fire the window; unavailable and blocked
+actions retain its ordinal and stable seed for one retry per eligible step. False rearms it.
+Every entry activation has one opportunity; only additional cascade attempts count against
+the 128-attempt allowance. Overflow restores the post-entry-observation baseline, faults all
+entry waiting windows and discards Reaction facts while preserving earlier Tick phases.
+Clock aging, observations and acknowledgements issue no revision. Invalid or unported work
+still rejects the entire outer transaction. No timer, activation or output choice is mirrored.
+
 Whole-world cloning and per-call Condition preparation are correctness baselines, not
 performance results. Ported fields have Rust contracts; opaque fields gain no additional
 gameplay validation merely by crossing the checkpoint codec.
@@ -91,6 +109,13 @@ paid State also passes the current TS save hydration boundary.
 post-clock continuation, pause/resume and background work, grouped and separately published
 steps, and a blocked Drop followed by material cleanup and successful retry. It also passes
 the resulting saved State through current TS hydration.
+[autonomy-shadow.ts](autonomy-shadow.ts) compares combined Job/Interval/Reaction phases,
+newborn timing, background visits, grouped/split replay and cyclic phase quarantine. A later
+material consumption compares the exact terminal Item snapshot, including saved receipts,
+acknowledgements and revision. The resulting autonomous State also passes TS hydration.
+Three small ordered-Time traces use `chair`/`desk` identities for Jobs, Intervals and Reactions
+so English and Czech host collation must each reach their own exact TS result. Reports retain
+the resolved host locale and a separate per-locale artifact.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
@@ -121,17 +146,25 @@ under [test/engine-rust](../test/engine-rust):
   synchronous zero-duration payment and pinned table gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
   complete budget rollback when a later step reaches an unported phase.
+- intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
+  phase and ordinal stability across restore, reordering and replay grouping.
+- reactions.rs: frozen wave stimuli, live action admission, deterministic waiting retry,
+  rearming, full entry cohorts and phase-only cascade quarantine.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
 current-format content used by native tests and actual WASM comparison. No fixture depends
 on official projects. [job-completion.json](../test/engine-rust/job-completion.json) owns the
 masked blocked-output world; [completion-tick.json](../test/engine-rust/completion-tick.json)
-owns the independent clock/continuation traces. Spatial/lighting Conditions, Item intervals,
-Reactions, active Atmosphere transitions, other Outcome operations and Drop destinations,
+owns the independent clock/continuation traces. [autonomy-tick.json](../test/engine-rust/autonomy-tick.json)
+owns the mixed-phase WASM world; intervals.json and reactions.json own the native lifecycle
+proofs. Spatial/lighting Conditions, active Atmosphere transitions, other Outcome operations and Drop destinations,
 views, host saves, cancellation and session close remain explicitly unported. Tick refuses
-selected unported autonomous phases atomically. Its partial sorter admits only Job cohorts
-whose lowercase ASCII/digit ordering (with shared `:`/`-` portions) is provably equivalent to
-TS `localeCompare`; other cohorts end coverage explicitly, without restricting canonical IDs.
+selected unported Atmosphere progress atomically. WASM calls the same JS host's
+`String.prototype.localeCompare` for Jobs, Interval owners and Reaction owners, including
+locale-specific contractions. The native correctness model requires an explicitly declared
+English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`
+portions; unbound or other native collation ends coverage before publication. This does not
+restrict canonical IDs or the WASM host's locale.
 No performance or browser/Electron Worker execution conclusion follows from this slice.
 
 The current JSON adapter has a 127-container nesting budget. Deeper TS-admitted Config

@@ -85,13 +85,19 @@ const dirty = execFileSync(
 		encoding: "utf8",
 	},
 );
-const [{ Effect }, { runShadowFx }, { runProductionShadowFx }, { runCompletionShadowFx }] =
-	await Promise.all([
-		import("effect"),
-		import("./shadow.ts"),
-		import("./production-shadow.ts"),
-		import("./completion-shadow.ts"),
-	]);
+const [
+	{ Effect },
+	{ runShadowFx },
+	{ runProductionShadowFx },
+	{ runCompletionShadowFx },
+	{ runAutonomyShadowFx },
+] = await Promise.all([
+	import("effect"),
+	import("./shadow.ts"),
+	import("./production-shadow.ts"),
+	import("./completion-shadow.ts"),
+	import("./autonomy-shadow.ts"),
+]);
 const completionFixture: unknown = JSON.parse(
 	await readFile(resolve(root, "test/engine-rust/completion-tick.json"), "utf8"),
 );
@@ -106,37 +112,44 @@ const blockedFixture: unknown = JSON.parse(
 const completion = await Effect.runPromise(
 	runCompletionShadowFx(completionFixture, blockedFixture),
 );
+const autonomyFixture: unknown = JSON.parse(
+	await readFile(resolve(root, "test/engine-rust/autonomy-tick.json"), "utf8"),
+);
+const autonomy = await Effect.runPromise(runAutonomyShadowFx(autonomyFixture));
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
 const output = resolve(root, ".out/engine-rust/shadow");
 await mkdir(output, {
 	recursive: true,
 });
-await writeFile(
-	resolve(output, "result.json"),
-	JSON.stringify(
-		{
-			head,
-			dirty,
-			toolchain: {
-				node: process.version,
-				platform: process.platform,
-				arch: process.arch,
-			},
-			sourceHash: before,
-			coverage: [
-				"deterministic-core-controls",
-				"positive-duration-production-start",
-				"job-completion-and-fixed-step-replay",
-			],
-			operations: rows,
-			production,
-			completion,
+const locale = new Intl.Collator().resolvedOptions().locale;
+const report = JSON.stringify(
+	{
+		head,
+		dirty,
+		toolchain: {
+			node: process.version,
+			platform: process.platform,
+			arch: process.arch,
+			locale,
 		},
-		null,
-		2,
-	),
+		sourceHash: before,
+		coverage: [
+			"deterministic-core-controls",
+			"positive-duration-production-start",
+			"job-completion-and-fixed-step-replay",
+			"item-intervals-and-reaction-waves",
+		],
+		operations: rows,
+		production,
+		completion,
+		autonomy,
+	},
+	null,
+	2,
 );
+await writeFile(resolve(output, "result.json"), report);
+await writeFile(resolve(output, `result-${locale}.json`), report);
 console.log(
-	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid-start operations and ${completion.traces.map((trace) => trace.operations).join(" + ")} completion/Tick operations matched. Worker lifecycle and performance are not covered.`,
+	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.map((trace) => trace.operations).join(" + ")} completion/Tick and ${autonomy.traces.map((trace) => trace.operations).join(" + ")} autonomous operations matched. Worker lifecycle and performance are not covered.`,
 );

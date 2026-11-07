@@ -16,7 +16,7 @@ use crate::runtime_item::RuntimeItem;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutcomeStatus {
-    Applied,
+    Applied { changed: bool },
     Blocked,
 }
 
@@ -255,7 +255,7 @@ pub fn apply_outcome_plan(
     random: &mut SeededRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let Some(selected) = select_group(plan, snapshot, owner, config, random)? else {
-        return Ok(OutcomeStatus::Applied);
+        return Ok(OutcomeStatus::Applied { changed: false });
     };
     let mut resolved = Vec::new();
     match selected["type"].as_str() {
@@ -290,6 +290,8 @@ pub fn apply_outcome_plan(
         }
         _ => return Err(unsupported("Selected Outcome group is not ported.")),
     }
+    // Reaction closure follows accepted mutations, including a net-zero Time sequence.
+    let mut changed = false;
     for outcome in resolved {
         if !draft
             .state
@@ -300,9 +302,14 @@ pub fn apply_outcome_plan(
         }
         match outcome {
             ResolvedOutcome::Counter(outcome) => {
-                apply_counter(draft, owner, &outcome, config, identity)?
+                let facts_before = draft.facts.len();
+                apply_counter(draft, owner, &outcome, config, identity)?;
+                changed |= draft.facts.len() != facts_before;
             }
-            ResolvedOutcome::Time(time) => draft.state.time = time,
+            ResolvedOutcome::Time(time) => {
+                changed |= draft.state.time != time;
+                draft.state.time = time;
+            }
             ResolvedOutcome::Drop { item_uid, quantity } => {
                 if apply_drop(
                     draft,
@@ -316,8 +323,9 @@ pub fn apply_outcome_plan(
                 {
                     return Ok(OutcomeStatus::Blocked);
                 }
+                changed = true;
             }
         }
     }
-    Ok(OutcomeStatus::Applied)
+    Ok(OutcomeStatus::Applied { changed })
 }

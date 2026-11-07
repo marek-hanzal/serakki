@@ -9,8 +9,10 @@ use crate::game_config::{GameConfig, ItemDefinition};
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::{BoardLocation, BoardScope, Position};
+use crate::reaction_state::{ReactionState, ReactionStatus};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
+use crate::schedule_state::{IntervalState, ScheduleState};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DropStatus {
@@ -24,6 +26,26 @@ struct Geometry {
     height: u64,
     #[serde(default)]
     mask: Vec<Position>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct InitialInterval {
+    uid: String,
+    interval_ms: u64,
+}
+
+#[derive(Deserialize)]
+struct InitialReaction {
+    uid: String,
+}
+
+#[derive(Deserialize)]
+struct AutonomousDefinitions {
+    #[serde(default)]
+    interval: Vec<InitialInterval>,
+    #[serde(default)]
+    reactions: Vec<InitialReaction>,
 }
 
 fn invalid_drop(error: impl std::fmt::Display) -> EngineError {
@@ -53,7 +75,7 @@ fn initial_counters(
     Ok((!counters.is_empty()).then_some(counters))
 }
 
-/// The initial Drop slice places passive Items on one initialized Board. Capacity for the
+/// This Drop slice places fresh Items on one initialized Board. Capacity for the
 /// complete quantity is checked before issuing any identity; nearest order is Manhattan/y/x.
 pub fn apply_drop(
     draft: &mut RuntimeDraft,
@@ -70,19 +92,6 @@ pub fn apply_drop(
             format!("Drop Item {item_uid} is missing."),
         )
     })?;
-    for attribute in ["interval", "reactions"] {
-        if let Some(source) = definition.source.get(attribute) {
-            let values = source
-                .as_array()
-                .ok_or_else(|| invalid_drop("Initial autonomous state is invalid"))?;
-            if !values.is_empty() {
-                return Err(EngineError::new(
-                    ErrorCode::UnsupportedOperation,
-                    format!("Drop Item with {attribute} initial state is not ported."),
-                ));
-            }
-        }
-    }
     let Some(source) = draft
         .state
         .space_uid_by_instance
@@ -130,15 +139,48 @@ pub fn apply_drop(
         )
     });
     let counters = initial_counters(definition)?;
+    let autonomous: AutonomousDefinitions =
+        serde_json::from_value(definition.source.clone()).map_err(invalid_drop)?;
+    let schedule: Option<ScheduleState> = (!autonomous.interval.is_empty()).then(|| {
+        autonomous
+            .interval
+            .into_iter()
+            .map(|timer| {
+                (
+                    timer.uid,
+                    IntervalState {
+                        remaining_ms: timer.interval_ms,
+                        pulse_sequence: 0,
+                    },
+                )
+            })
+            .collect()
+    });
+    let reactions: Option<BTreeMap<String, ReactionState>> = (!autonomous.reactions.is_empty())
+        .then(|| {
+            autonomous
+                .reactions
+                .into_iter()
+                .map(|reaction| {
+                    (
+                        reaction.uid,
+                        ReactionState {
+                            status: ReactionStatus::Armed,
+                            sequence: 0,
+                        },
+                    )
+                })
+                .collect()
+        });
     // The complete capacity proof above bounds this conversion on native and WASM32 alike.
     let quantity = usize::try_from(quantity).expect("Admitted Drop quantity fits Board capacity");
     for location in locations.into_iter().take(quantity) {
         let id = format!("runtime:item:{}", identity.issue()?);
-        let mut source = json!({ "id": id, "itemUid": item_uid, "location": location });
-        if let Some(counters) = &counters {
-            source["counters"] = serde_json::to_value(counters).expect("Counter states serialize");
-        }
+        let source = json!({ "id": id, "itemUid": item_uid, "location": location });
         let mut item: RuntimeItem = serde_json::from_value(source).map_err(invalid_drop)?;
+        item.counters = counters.clone();
+        item.schedule = schedule.clone();
+        item.reactions = reactions.clone();
         item.revision = format!("revision:{}", identity.issue()?);
         draft.facts.push(EngineFact::Event(GameEvent::ItemSpawned {
             item_id: item.id.clone(),

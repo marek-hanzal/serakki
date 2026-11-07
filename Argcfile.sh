@@ -446,7 +446,7 @@ rust-setup() {
 	fi
 }
 
-# @cmd Check Rust formatting, lint and the independent transaction regressions
+# @cmd Check Rust formatting, lint and the independent engine regressions
 rust-check() {
 	run_engine_rust cargo fmt --check
 	run_engine_rust cargo clippy --locked --all-targets -- -D warnings
@@ -472,7 +472,7 @@ rust-build() {
 	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web
 }
 
-# @cmd Compare current TS and Rust/WASM controls, Production completion and fixed-step replay
+# @cmd Compare current TS and Rust/WASM controls, Production and autonomous Tick
 rust-shadow() {
 	rust-build
 	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters

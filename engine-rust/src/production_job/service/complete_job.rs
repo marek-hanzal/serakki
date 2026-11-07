@@ -78,7 +78,7 @@ pub fn attempt_completion(
             identity,
             &mut random,
         )? {
-            OutcomeStatus::Applied => {}
+            OutcomeStatus::Applied { .. } => {}
             OutcomeStatus::Blocked => return Ok(CompletionStatus::Blocked),
         }
     }

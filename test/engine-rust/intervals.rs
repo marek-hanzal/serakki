@@ -1,0 +1,274 @@
+use std::collections::HashSet;
+
+use serakki_engine_experiment::counter::CounterNumber;
+use serakki_engine_experiment::game_config::GameConfig;
+use serakki_engine_experiment::game_persistence::CheckpointState;
+use serakki_engine_experiment::game_runtime::RuntimeDraft;
+use serakki_engine_experiment::item_schedule::advance;
+use serakki_engine_experiment::production_job::start_line;
+use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
+use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serde_json::{Value, json};
+
+const HOME: &str = r#"["global","home"]"#;
+const REMOTE: &str = r#"["global","remote"]"#;
+
+fn source() -> Value {
+    serde_json::from_str(include_str!("intervals.json")).unwrap()
+}
+
+fn fixture(source: &Value) -> (GameConfig, RuntimeDraft) {
+    let config = GameConfig::from_value(source["config"].clone()).unwrap();
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    for item in &mut state.items {
+        item.revision = format!("revision:{}", item.id);
+    }
+    (
+        config,
+        RuntimeDraft {
+            state,
+            facts: Vec::new(),
+        },
+    )
+}
+
+fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
+    state.items.iter().find(|item| item.id == id).unwrap()
+}
+
+fn steps(
+    draft: &mut RuntimeDraft,
+    count: usize,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) {
+    let spaces = HashSet::from([HOME.to_owned()]);
+    for _ in 0..count {
+        let step_start = draft.state.clone();
+        advance(draft, &step_start, &spaces, config, identity).unwrap();
+    }
+}
+
+// TS clockSchedule proves rejected consumption/remainders only for its scheduler. Rust must
+// retain every consumed phase while an atomic blocked output and unavailable sibling do nothing.
+#[test]
+fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
+    let (config, mut draft) = fixture(&source());
+    let original = draft.state.clone();
+    let mut identity = RuntimeIdentity::new("intervals").with_ordering_locale("en-US");
+    steps(&mut draft, 1, &config, &mut identity);
+    let clock = owner(&draft.state, "a-clock");
+    let schedule = clock.schedule.as_ref().unwrap();
+    assert_eq!(
+        (
+            schedule["z-block"].remaining_ms,
+            schedule["z-block"].pulse_sequence
+        ),
+        (200, 1)
+    );
+    assert_eq!(
+        (
+            schedule["a-gated"].remaining_ms,
+            schedule["a-gated"].pulse_sequence
+        ),
+        (100, 1)
+    );
+    assert_eq!(
+        (
+            schedule["phase"].remaining_ms,
+            schedule["phase"].pulse_sequence
+        ),
+        (900, 0)
+    );
+    assert_eq!(clock.revision, owner(&original, "a-clock").revision);
+    assert_eq!(clock.counters, owner(&original, "a-clock").counters);
+    assert_eq!(draft.state.time, original.time);
+    assert_eq!(
+        owner(&draft.state, "z-sleeping"),
+        owner(&original, "z-sleeping")
+    );
+    assert_eq!(draft.state.items.len(), original.items.len());
+    assert!(draft.facts.is_empty());
+    assert!(draft.state.jobs.is_empty());
+
+    let clock = draft
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == "a-clock")
+        .unwrap();
+    clock
+        .counters
+        .as_mut()
+        .unwrap()
+        .get_mut("pulses")
+        .unwrap()
+        .value = CounterNumber::from_hundredths(100).unwrap();
+    clock.revision = "revision:external-counter".into();
+    steps(&mut draft, 1, &config, &mut identity);
+    let clock = owner(&draft.state, "a-clock");
+    assert_eq!(
+        clock.counters.as_ref().unwrap()["pulses"]
+            .value
+            .hundredths(),
+        300
+    );
+    assert_eq!(
+        clock.schedule.as_ref().unwrap()["a-gated"].pulse_sequence,
+        2
+    );
+    assert_eq!(
+        clock.schedule.as_ref().unwrap()["z-block"].pulse_sequence,
+        1
+    );
+    assert_eq!(draft.facts.len(), 1);
+    assert!(draft.state.jobs.is_empty());
+
+    let clock = draft
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == "a-clock")
+        .unwrap();
+    clock
+        .counters
+        .as_mut()
+        .unwrap()
+        .get_mut("pulses")
+        .unwrap()
+        .value = CounterNumber::from_hundredths(0).unwrap();
+    start_line(&mut draft, "a-clock", "clear", &config, &mut identity).unwrap();
+    steps(&mut draft, 1, &config, &mut identity);
+    let clock = owner(&draft.state, "a-clock");
+    assert_eq!(
+        clock.counters.as_ref().unwrap()["pulses"]
+            .value
+            .hundredths(),
+        300
+    );
+    assert_eq!(
+        clock.schedule.as_ref().unwrap()["z-block"].pulse_sequence,
+        2
+    );
+    assert_eq!(draft.state.jobs.len(), 1);
+    assert_eq!(draft.state.jobs[0].remaining_ms, 100);
+    let newborns: Vec<_> = draft
+        .state
+        .items
+        .iter()
+        .filter(|item| item.item_uid == "result")
+        .collect();
+    assert_eq!(newborns.len(), 2);
+    for item in newborns {
+        assert_eq!(item.schedule.as_ref().unwrap()["fresh"].remaining_ms, 100);
+        assert_eq!(item.schedule.as_ref().unwrap()["fresh"].pulse_sequence, 0);
+    }
+}
+
+// TS replacementSchedule covers preserved schedules across movement and fresh identities.
+// A Rust value snapshot must select physical scope at step start, never by a later layout.
+#[test]
+fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleeping_owners() {
+    let (config, mut draft) = fixture(&source());
+    let step_start = draft.state.clone();
+    for item in &mut draft.state.items {
+        match item.id.as_str() {
+            "a-clock" => item.location.space = REMOTE.into(),
+            "z-sleeping" => item.location.space = HOME.into(),
+            _ => {}
+        }
+    }
+    let newborn: RuntimeItem = serde_json::from_value(json!({
+        "id": "newborn", "itemUid": "result",
+        "location": { "scope": "board", "space": HOME, "position": { "x": 2, "y": 0 } },
+        "schedule": { "fresh": { "remainingMs": 100, "pulseSequence": 0 } }
+    }))
+    .unwrap();
+    draft.state.items.push(newborn.clone());
+    let mut identity = RuntimeIdentity::new("cohort").with_ordering_locale("en-US");
+    advance(
+        &mut draft,
+        &step_start,
+        &HashSet::from([HOME.to_owned()]),
+        &config,
+        &mut identity,
+    )
+    .unwrap();
+    assert_eq!(
+        owner(&draft.state, "a-clock").schedule.as_ref().unwrap()["phase"].remaining_ms,
+        900
+    );
+    assert_eq!(
+        owner(&draft.state, "z-sleeping").schedule,
+        owner(&step_start, "z-sleeping").schedule
+    );
+    assert_eq!(owner(&draft.state, "newborn"), &newborn);
+    assert!(draft.facts.is_empty());
+}
+
+// TS weightedClock/clockSchedule cannot establish this backend's seed wiring. Hydration and
+// authored reordering must retain each UID's phase and chance stream, independently of IDs minted.
+#[test]
+fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
+    let mut source = source();
+    let clock = &mut source["config"]["items"]["clock"];
+    clock["conditions"] = json!([]);
+    clock["counters"] = json!(
+        ["fast", "slow"]
+            .map(|uid| json!({ "uid": uid, "title": uid, "initial": 0, "min": 0, "max": 1000 }))
+    );
+    clock["interval"] = json!([("fast", 250), ("slow", 300)].map(|(uid, period)| json!({
+        "uid": uid, "intervalMs": period, "type": "roll",
+        "roll": [{ "chance": 1, "outcome": [{ "type": "counter", "counterUid": uid, "delta": 1 }] },
+            { "chance": 0.5, "outcome": [{ "type": "counter", "counterUid": uid, "delta": 0.01 }] }]
+    })));
+    let items = source["state"]["items"].as_array_mut().unwrap();
+    items.retain(|item| item["id"] == "a-clock");
+    items[0]["counters"] = json!({ "fast": { "value": 0 }, "slow": { "value": 0 } });
+    items[0]["schedule"] = json!({ "fast": { "remainingMs": 50, "pulseSequence": 7 }, "slow": { "remainingMs": 100, "pulseSequence": 3 } });
+    let (config, mut original) = fixture(&source);
+    let mut identity = RuntimeIdentity::new("original").with_ordering_locale("en-US");
+    steps(&mut original, 8, &config, &mut identity);
+    let clock = owner(&original.state, "a-clock");
+    let schedule = clock.schedule.as_ref().unwrap();
+    assert_eq!(
+        (
+            schedule["fast"].remaining_ms,
+            schedule["fast"].pulse_sequence
+        ),
+        (250, 11)
+    );
+    assert_eq!(
+        (
+            schedule["slow"].remaining_ms,
+            schedule["slow"].pulse_sequence
+        ),
+        (200, 6)
+    );
+    let restored_state: CheckpointState =
+        serde_json::from_value(serde_json::to_value(&original.state).unwrap()).unwrap();
+    let mut restored = RuntimeDraft {
+        state: restored_state,
+        facts: Vec::new(),
+    };
+    source["config"]["items"]["clock"]["interval"]
+        .as_array_mut()
+        .unwrap()
+        .reverse();
+    let reordered = GameConfig::from_value(source["config"].clone()).unwrap();
+    steps(&mut original, 20, &config, &mut identity);
+    steps(
+        &mut restored,
+        20,
+        &reordered,
+        &mut RuntimeIdentity::new("restored").with_ordering_locale("en-US"),
+    );
+    let (expected, actual) = (
+        owner(&original.state, "a-clock"),
+        owner(&restored.state, "a-clock"),
+    );
+    assert_eq!(actual.schedule, expected.schedule);
+    assert_eq!(actual.counters, expected.counters);
+    assert_eq!(actual.schedule.as_ref().unwrap()["fast"].pulse_sequence, 19);
+    assert_eq!(actual.schedule.as_ref().unwrap()["slow"].pulse_sequence, 13);
+}

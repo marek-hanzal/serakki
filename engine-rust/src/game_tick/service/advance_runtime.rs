@@ -5,6 +5,7 @@ use crate::engine_error::{EngineError, ErrorCode};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
+use crate::identity_order::{admit_order, compare};
 use crate::job::Job;
 use crate::job_completion::attempt_completion;
 use crate::runtime_identity::RuntimeIdentity;
@@ -32,30 +33,7 @@ fn simulation_spaces(state: &CheckpointState, cursor: u64) -> HashSet<String> {
     spaces
 }
 
-fn admit_local_phases(
-    state: &CheckpointState,
-    spaces: &HashSet<String>,
-    config: &GameConfig,
-) -> Result<(), EngineError> {
-    for item in &state.items {
-        if !spaces.contains(&item.location.space) {
-            continue;
-        }
-        let definition = config.items.get(&item.item_uid).ok_or_else(|| {
-            EngineError::domain("ItemNotFoundError", "Tick Item definition is missing.")
-        })?;
-        for phase in ["interval", "reactions"] {
-            if definition.source[phase]
-                .as_array()
-                .is_some_and(|entries| !entries.is_empty())
-            {
-                return Err(unsupported(format!(
-                    "Tick {phase} for Item {} is not ported.",
-                    item.id
-                )));
-            }
-        }
-    }
+fn admit_atmosphere(state: &CheckpointState, spaces: &HashSet<String>) -> Result<(), EngineError> {
     if let Some(atmospheres) = &state.atmosphere_by_space {
         for (space, state) in atmospheres {
             if spaces.contains(space) && state.get("transition").is_some() {
@@ -68,7 +46,11 @@ fn admit_local_phases(
     Ok(())
 }
 
-fn sorted_jobs(state: &CheckpointState, spaces: &HashSet<String>) -> Result<Vec<Job>, EngineError> {
+fn sorted_jobs(
+    state: &CheckpointState,
+    spaces: &HashSet<String>,
+    identity: &RuntimeIdentity,
+) -> Result<Vec<Job>, EngineError> {
     let mut jobs = Vec::new();
     for job in &state.jobs {
         let owner = state
@@ -82,30 +64,11 @@ fn sorted_jobs(state: &CheckpointState, spaces: &HashSet<String>) -> Result<Vec<
             jobs.push(job.clone());
         }
     }
-    jobs.sort_by(|first, second| first.id.cmp(&second.id));
-    if jobs.len() < 2 {
-        return Ok(jobs);
-    }
-    // TS uses localeCompare. Ordinary lowercase identity entropy has the same order;
-    // other collation decisions require an explicit port rather than byte-order parity.
-    if jobs.iter().any(|job| {
-        !job.id.bytes().all(|byte| {
-            byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b':' || byte == b'-'
-        })
-    }) || jobs.windows(2).any(|pair| {
-        pair[0]
-            .id
-            .bytes()
-            .zip(pair[1].id.bytes())
-            .find(|(first, second)| first != second)
-            .is_some_and(|(first, second)| {
-                !first.is_ascii_alphanumeric() || !second.is_ascii_alphanumeric()
-            })
-    }) {
-        return Err(unsupported(
-            "Tick Job ID locale collation is not ported for this cohort.",
-        ));
-    }
+    jobs.sort_by(|first, second| compare(&first.id, &second.id));
+    admit_order(
+        &jobs.iter().map(|job| job.id.as_str()).collect::<Vec<_>>(),
+        identity,
+    )?;
     Ok(jobs)
 }
 
@@ -160,12 +123,13 @@ pub fn replay(
         ));
     }
     for _ in 0..elapsed_ms / STEP_MS {
+        let step_start = draft.state.clone();
         let cursor = draft.state.space_simulation_cursor.unwrap_or(0) % BACKGROUND_SLOTS;
         let spaces = simulation_spaces(&draft.state, cursor);
-        admit_local_phases(&draft.state, &spaces, config)?;
+        admit_atmosphere(&draft.state, &spaces)?;
         let previous_space = draft.state.current_space.clone();
         draft.state.time = draft.state.time.advance_step();
-        let jobs = sorted_jobs(&draft.state, &spaces)?;
+        let jobs = sorted_jobs(&draft.state, &spaces, identity)?;
         let runnable = runnable_jobs(&draft.state, &jobs, config)?;
 
         // Every decision uses the post-clock workStart, before any completion can mutate it.
@@ -186,8 +150,9 @@ pub fn replay(
                 let _ = attempt_completion(draft, &job.id, config, identity)?;
             }
         }
-        // Outputs may introduce work in the later phases of this same fixed step.
-        admit_local_phases(&draft.state, &spaces, config)?;
+        crate::item_schedule::advance(draft, &step_start, &spaces, config, identity)?;
+        admit_atmosphere(&draft.state, &spaces)?;
+        crate::reaction::settle(draft, &spaces, config, identity)?;
         if draft.state.current_space != previous_space
             && draft
                 .state

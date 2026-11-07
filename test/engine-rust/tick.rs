@@ -85,7 +85,7 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
         ],
         20,
     );
-    let mut identity = RuntimeIdentity::new("tick");
+    let mut identity = RuntimeIdentity::new("tick").with_ordering_locale("en-US");
     let mut partial = Runtime::new(initial.clone(), "tick-seed").unwrap();
     advance(&mut partial, 100, &config, &mut identity);
     assert_eq!(f64::from(partial.checkpoint().state.time), 0.0);
@@ -158,7 +158,7 @@ fn completions_keep_the_post_clock_available_snapshot_and_stable_order() {
         0,
     );
     let mut runtime = Runtime::new(initial, "tick-seed").unwrap();
-    let mut identity = RuntimeIdentity::new("tick");
+    let mut identity = RuntimeIdentity::new("tick").with_ordering_locale("en-US");
     advance(&mut runtime, 100, &config, &mut identity);
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert_eq!(f64::from(runtime.checkpoint().state.time), 900.0);
@@ -178,76 +178,72 @@ fn completions_keep_the_post_clock_available_snapshot_and_stable_order() {
     assert!(runtime.events().is_empty());
 }
 
-// Ignoring an unported later phase would falsely commit an earlier completed Job and clock/cursor.
+// A native host cannot claim TS order without binding its actual reference locale. Czech
+// contractions reverse this ASCII pair, so unproven native order must publish no Tick work.
 #[test]
-fn a_later_unported_phase_rejects_the_whole_replay_budget() {
-    for phase in ["interval", "reactions", "atmosphere"] {
-        let mut source = config_source();
-        source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
-        let mut definition = source["items"]["tool"].clone();
-        definition["uid"] = json!("remote");
-        definition["production"] = json!({ "lines": [] });
-        match phase {
-            "interval" => {
-                definition["interval"] = json!([{
-                    "uid": "remote-interval", "intervalMs": 100, "type": "sequence", "outcome": []
-                }])
-            }
-            "reactions" => {
-                definition["conditions"] = json!([{
-                    "uid": "remote-check", "title": "Remote check", "root": { "type": "time", "min": 0, "max": 0 }
-                }]);
-                definition["reactions"] = json!([{
-                    "uid": "remote-reaction", "title": "Remote reaction", "conditionUid": "remote-check",
-                    "type": "sequence", "outcome": []
-                }]);
-            }
-            "atmosphere" => (),
-            _ => unreachable!(),
-        }
-        source["items"]["remote"] = definition;
-        let config = GameConfig::from_value(source).unwrap();
-        let mut remote = item("remote", "remote", REMOTE, 0);
-        match phase {
-            "interval" => {
-                remote["schedule"] = json!({
-                    "remote-interval": { "remainingMs": 100, "pulseSequence": 0 }
-                })
-            }
-            "reactions" => {
-                remote["reactions"] = json!({
-                    "remote-reaction": { "status": "armed", "sequence": 0 }
-                })
-            }
-            _ => (),
-        }
-        let mut initial = checkpoint(
-            vec![item("home", "tool", HOME, 0), remote],
-            vec![job("job:home", "home", "tool-idle", 100)],
-            17,
-        );
-        if phase == "atmosphere" {
-            initial.state.atmosphere_by_space = Some(serde_json::from_value(json!({ (REMOTE): {
-                "atmosphereUid": "atmosphere:fixture", "transition": { "duration": 1, "elapsed": 0.5,
-                    "fromAtmosphereUid": "atmosphere:fixture" }
-            } })).unwrap());
-        }
-        let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
-        let mut identity = RuntimeIdentity::new("tick");
+fn native_ordering_rejects_unbound_and_czech_reference_locales_atomically() {
+    let config = GameConfig::from_value(config_source()).unwrap();
+    let initial = checkpoint(
+        vec![
+            item("chair", "tool", HOME, 0),
+            item("desk", "tool", HOME, 1),
+        ],
+        vec![
+            job("job:chair", "chair", "tool-idle", 1000),
+            job("job:desk", "desk", "tool-idle", 1000),
+        ],
+        0,
+    );
+    for mut identity in [
+        RuntimeIdentity::new("unbound"),
+        RuntimeIdentity::new("czech").with_ordering_locale("cs-CZ"),
+    ] {
+        let mut runtime = Runtime::new(initial.clone(), "native-locale").unwrap();
         let error = runtime
-            .transact_settled(|_, draft, _| {
-                let result = replay(draft, 200, &config, &mut identity);
-                assert!(result.is_err());
-                assert_eq!(f64::from(draft.state.time), 0.0);
-                assert_eq!(draft.state.space_simulation_cursor, Some(18));
-                assert!(draft.state.jobs.is_empty());
-                assert!(draft.facts.iter().any(|fact| matches!(fact,
-                EngineFact::Event(GameEvent::JobCompleted(job)) if job.job_id == "job:home")));
-                result
-            })
+            .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
             .unwrap_err();
         assert_eq!(error.code, ErrorCode::UnsupportedOperation);
         assert_eq!(runtime.checkpoint(), &initial);
         assert!(runtime.events().is_empty());
     }
+}
+
+// A later selected Atmosphere transition must reject prior Job completion, clock and cursor.
+#[test]
+fn a_later_unported_phase_rejects_the_whole_replay_budget() {
+    let mut source = config_source();
+    source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
+    let config = GameConfig::from_value(source).unwrap();
+    let mut initial = checkpoint(
+        vec![
+            item("home", "tool", HOME, 0),
+            item("remote", "tool", REMOTE, 0),
+        ],
+        vec![job("job:home", "home", "tool-idle", 100)],
+        17,
+    );
+    initial.state.atmosphere_by_space = Some(
+        serde_json::from_value(json!({ (REMOTE): {
+        "atmosphereUid": "atmosphere:fixture", "transition": { "duration": 1, "elapsed": 0.5,
+            "fromAtmosphereUid": "atmosphere:fixture" }
+    } }))
+        .unwrap(),
+    );
+    let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
+    let mut identity = RuntimeIdentity::new("tick").with_ordering_locale("en-US");
+    let error = runtime
+        .transact_settled(|_, draft, _| {
+            let result = replay(draft, 200, &config, &mut identity);
+            assert!(result.is_err());
+            assert_eq!(f64::from(draft.state.time), 0.0);
+            assert_eq!(draft.state.space_simulation_cursor, Some(18));
+            assert!(draft.state.jobs.is_empty());
+            assert!(draft.facts.iter().any(|fact| matches!(fact,
+            EngineFact::Event(GameEvent::JobCompleted(job)) if job.job_id == "job:home")));
+            result
+        })
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::UnsupportedOperation);
+    assert_eq!(runtime.checkpoint(), &initial);
+    assert!(runtime.events().is_empty());
 }
