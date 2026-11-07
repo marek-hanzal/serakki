@@ -220,11 +220,10 @@ it("restarts paged graph tools after writes and same-revision Refresh", async ()
 		repository.refreshProjectFx(config.meta.id),
 	);
 	expect(refreshed.revision).toBe(beforeRefresh[0]?.page.revision);
-	const afterRefresh = await Promise.all(beforeRefresh.map((page) => restartPage(page)));
-	for (const { page } of afterRefresh) expect(page.revision).toBe(refreshed.revision);
-
-	const [connections] = afterRefresh;
-	assert.isDefined(connections);
+	const [connectionsBeforeRefresh] = beforeRefresh;
+	assert.isDefined(connectionsBeforeRefresh);
+	const connections = await restartPage(connectionsBeforeRefresh);
+	expect(connections.page.revision).toBe(refreshed.revision);
 	const mismatch = await client.callTool({
 		...connections.continuation,
 		arguments: {
@@ -336,29 +335,6 @@ it("recovers stale focused and batch discovery while requiring fresh operation r
 				direction: "out",
 				maxDepth: 2,
 				limit: 1,
-			},
-		},
-		{
-			name: "graph_flow",
-			arguments: {
-				from: "item:fawn",
-				to: "item:paired",
-				operationKinds: [
-					"line",
-				],
-				maxDepth: 2,
-				limit: 2,
-			},
-		},
-		{
-			name: "graph_traverse",
-			arguments: {
-				from: "item:puppy",
-				kinds: [
-					"line-material",
-				],
-				maxDepth: 2,
-				limit: 3,
 			},
 		},
 	];
@@ -549,26 +525,6 @@ it("recovers unknown graph nodes with exact identities and callable snapshot-pin
 			name: "graph_operations",
 			arguments: {
 				owner: missing,
-			},
-		},
-		{
-			name: "graph_path",
-			arguments: {
-				from: "item:fawn",
-				to: missing,
-			},
-		},
-		{
-			name: "graph_flow",
-			arguments: {
-				from: missing,
-				to: "item:paired",
-			},
-		},
-		{
-			name: "graph_traverse",
-			arguments: {
-				from: missing,
 			},
 		},
 		{

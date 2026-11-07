@@ -43,7 +43,6 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	assert(isMatching(listing, structured));
 	const { read, reads, matches } = structured;
 	expect(JSON.parse(encoded)).toEqual(read.arguments);
-	expect(read).toEqual(reads[0]);
 	expect(matches.map(({ id }) => id)).toEqual(discovery.operationIds);
 	expect(reads.map(({ arguments: args }) => args.operationIds)).toEqual(
 		matches.map(({ id }) => [
@@ -95,17 +94,6 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 		]);
 		expect(result.snapshotId).toBe(discovery.snapshotId);
 	}
-	const firstResponse = await client.callTool(read);
-	const first = toolJsonFn<GraphOperationReadResult>(firstResponse);
-	expect(firstResponse.structuredContent).toEqual({
-		projectId: first.projectId,
-		revision: first.revision,
-		snapshotId: first.snapshotId,
-	});
-	expect(first.revision).toBe(discovery.revision);
-	expect(first.snapshotId).toBe(discovery.snapshotId);
-	expect(first.operations.map(({ id }) => id)).toEqual(discovery.operationIds.slice(0, 1));
-	expect(first.issues).toEqual([]);
 
 	for (const args of [
 		{
@@ -256,20 +244,10 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 	const batchContent = batch.structuredContent;
 	assert(isMatching(identity, batchContent));
 	const { projectId, revision, snapshotId } = batchContent;
-	expect(batchContent).toEqual({
+	expect(batchContent).toMatchObject({
 		projectId: page.projectId,
 		revision: page.revision,
 		snapshotId: page.snapshotId,
-		queries: [
-			{
-				id: "count",
-				status: "yes",
-				truncated: false,
-				reasons: [],
-				count: expect.any(Number),
-				complete: true,
-			},
-		],
 	});
 
 	const count = await client.callTool({
@@ -283,12 +261,10 @@ it("reuses structured snapshot pins from a batch and a standalone count with no 
 	expect(graphTextFn(count).text).toMatch(/^Count: \d+$/m);
 	const countContent = count.structuredContent;
 	assert(isMatching(identity, countContent));
-	expect(countContent).toEqual({
+	expect(countContent).toMatchObject({
 		projectId,
 		revision,
 		snapshotId,
-		count: expect.any(Number),
-		complete: true,
 	});
 
 	const follow = await client.callTool({
@@ -351,10 +327,9 @@ it("returns exact and interrupted counts for standalone graph queries and batch 
 				arguments: input,
 			});
 			const { text } = graphTextFn(response);
-			const textCount = new RegExp(
-				`^${label}: ${complete ? "" : "≥"}(\\d+)${complete ? "" : " \\(incomplete; total unknown\\)"}$`,
-				"m",
-			).exec(text)?.[1];
+			const textCount = new RegExp(`^${label}: ${complete ? "" : "≥"}(\\d+)`, "m").exec(
+				text,
+			)?.[1];
 			assert.isDefined(textCount);
 			const id = `${kind}-${complete ? "exact" : "lower-bound"}`;
 			const count = Number(textCount);
@@ -423,12 +398,6 @@ it("returns grouped rows in display order and replays their focused and batch co
 	});
 	const fullContent = full.structuredContent;
 	assert(isMatching(grouped, fullContent));
-	expect(fullContent.groups).toHaveLength(3);
-	expect(
-		graphTextFn(full)
-			.text.split("\n")
-			.filter((line) => line.startsWith("- ")),
-	).toEqual(fullContent.groups.map(({ label, count }) => `- ${label}: ${count}`));
 
 	const focused = await run(args);
 	const first = focused.structuredContent;

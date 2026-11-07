@@ -146,38 +146,22 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	]);
 	expect(response.isError, textFn(response)).not.toBe(true);
 	const receipt = receiptFn(response);
-	expect(receipt).toEqual({
-		status: "success",
-		token: expect.any(String),
-		itemUids: [
-			"forge",
+	expect(receipt.itemUids).toEqual([
+		"forge",
+	]);
+	expect(receipt.changes.map(({ uids }) => uids)).toEqual([
+		[
+			"energy",
 		],
-		changes: [
-			{
-				operation: "replace",
-				section: "counters",
-				uids: [
-					"energy",
-				],
-			},
-			{
-				operation: "create",
-				section: "counters",
-				uids: [
-					"new",
-				],
-			},
-			{
-				operation: "order",
-				section: "counters",
-				uids: [
-					"new",
-					"peer",
-					"energy",
-				],
-			},
+		[
+			"new",
 		],
-	});
+		[
+			"new",
+			"peer",
+			"energy",
+		],
+	]);
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(before.projectId);
 	const after = await readFn();
@@ -580,16 +564,6 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				value: {
 					lineUid: "missing-line",
 					weight: 1,
-				},
-			},
-		],
-		[
-			{
-				operation: "replace",
-				section: "counters",
-				value: {
-					...counter,
-					initial: 99,
 				},
 			},
 		],

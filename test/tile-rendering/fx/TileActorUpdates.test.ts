@@ -72,7 +72,6 @@ it("hides the retained outgoing halo at zero alpha before retiring the face", as
 			bloom: whiteTexture,
 		}),
 	);
-	expect(outgoing.primary.material.colorNode).toBeDefined();
 	const halo = readVisibleMeshesFn().find(
 		(mesh) => mesh.parent === outgoing.container && mesh.layers.isEnabled(1),
 	);

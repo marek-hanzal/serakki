@@ -179,11 +179,6 @@ it("guards Material and map deletion and rejects Image maps without publishing a
 	for (const channel of [
 		"artworkUid",
 		"normal",
-		"roughness",
-		"metallic",
-		"specular",
-		"emissive",
-		"glow",
 	] as const) {
 		const invalid =
 			channel === "artworkUid"

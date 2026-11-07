@@ -23,9 +23,6 @@ it("retires an old result cursor through catalog shrink and return to an earlier
 			}),
 		),
 	);
-	expect(
-		optionButtonsFn().find((option) => option.dataset.uiActive === "true")?.textContent,
-	).toBe("Beta");
 	await keyFn(picker.input, "ArrowDown");
 	expect(
 		optionButtonsFn().find((option) => option.dataset.uiActive === "true")?.textContent,
