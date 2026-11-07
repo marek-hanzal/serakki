@@ -1,6 +1,6 @@
 import type { LineRun } from "~/production-job/type/LineRun";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -99,22 +99,16 @@ export const startLineRuntimeFx: (
 			JobNotReadyError: (error) => Effect.die(error),
 		}),
 	);
-	return match(completion)
-		.with(
-			{
-				type: "blocked",
-			},
-			() => ({
+	switch (completion.type) {
+		case "blocked": {
+			return {
 				job,
 				runtime: paid.runtime,
 				facts,
-			}),
-		)
-		.with(
-			{
-				type: "completed",
-			},
-			(completion) => ({
+			};
+		}
+		case "completed": {
+			return {
 				job,
 				runtime: completion.runtime,
 				facts: [
@@ -129,7 +123,9 @@ export const startLineRuntimeFx: (
 					},
 					...completion.facts,
 				] satisfies readonly EngineFact[],
-			}),
-		)
-		.exhaustive();
+			};
+		}
+		default:
+			throw new NonExhaustiveError(completion satisfies never);
+	}
 });

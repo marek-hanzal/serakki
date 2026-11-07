@@ -8,7 +8,7 @@ import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { Effect } from "effect";
-import { isMatching, match } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -54,282 +54,238 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				runtime,
 				effects,
 			} satisfies applyOutcomeFx.Result;
-		yield* match(outcome)
-			.with(
-				{
-					type: "order",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						const accepted = yield* applyOrderOutcomeFx({
-							outcome,
-							runtime: draft,
+		switch (outcome.type) {
+			case "order": {
+				yield* Effect.gen(function* () {
+					const accepted = yield* applyOrderOutcomeFx({
+						outcome,
+						runtime: draft,
+					});
+					draft = accepted.runtime;
+					if (accepted.facts.length > 0)
+						effects.push({
+							type: "order",
+							facts: accepted.facts,
 						});
-						draft = accepted.runtime;
-						if (accepted.facts.length > 0)
-							effects.push({
-								type: "order",
-								facts: accepted.facts,
-							});
-					}),
-			)
-			.with(
-				{
-					type: "atmosphere",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
-						draft = yield* transitionAtmosphereRuntimeFx({
-							runtime: draft,
-							command: {
-								space: outcome.space,
-								atmosphereUid: outcome.atmosphereUid,
-								duration: outcome.duration,
+				});
+				break;
+			}
+			case "atmosphere": {
+				yield* Effect.gen(function* () {
+					if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+					draft = yield* transitionAtmosphereRuntimeFx({
+						runtime: draft,
+						command: {
+							space: outcome.space,
+							atmosphereUid: outcome.atmosphereUid,
+							duration: outcome.duration,
+						},
+					});
+				});
+				break;
+			}
+			case "time": {
+				const { time } = outcome;
+				yield* Effect.sync(() => {
+					draft = setRuntimeGameTimeFn({
+						runtime: draft,
+						time,
+					});
+				});
+				break;
+			}
+			case "self-drop": {
+				yield* Effect.gen(function* () {
+					const applied = yield* applySelfDropOutcomeFx({
+						outcome,
+						origin,
+						runtime: draft,
+					});
+					draft = applied.runtime;
+					if (applied.facts.length > 0)
+						effects.push({
+							type: "move",
+							facts: applied.facts,
+						});
+				});
+				break;
+			}
+			case "replace": {
+				yield* Effect.gen(function* () {
+					const applied = yield* replaceOutcomeSelfFx({
+						...outcome,
+						runtime: draft,
+					});
+					draft = applied.runtime;
+					if (applied.facts.length > 0)
+						effects.push({
+							type: "replace",
+							facts: applied.facts,
+						});
+				});
+				break;
+			}
+			case "counter": {
+				yield* Effect.gen(function* () {
+					const applied = yield* applyCounterChangeFx({
+						outcome,
+						runtime: draft,
+					});
+					draft = applied.runtime;
+					if (applied.facts.length > 0)
+						effects.push({
+							type: "counter",
+							facts: applied.facts,
+						});
+				});
+				break;
+			}
+			case "remove": {
+				yield* Effect.gen(function* () {
+					const owner = draft.items.find((item) => item.id === outcome.ownerItemId);
+					if (owner === undefined) return;
+					const removalOrigin = owner.location;
+					const removed = yield* forceRemoveRuntimeItemFx({
+						item: owner,
+						origin: removalOrigin,
+						runtime: draft,
+					});
+					draft = removed.runtime;
+					effects.push({
+						type: "remove",
+						facts: [
+							...removed.facts,
+							{
+								type: "lifecycle:settled",
+								cause: "removed",
+								itemId: owner.id,
+								itemUid: owner.item.uid,
+								location: removalOrigin,
+								visible: true,
+								replacementItemIds: [],
 							},
-						});
-					}),
-			)
-			.with(
-				{
-					type: "time",
-				},
-				({ time }) =>
-					Effect.sync(() => {
-						draft = setRuntimeGameTimeFn({
-							runtime: draft,
-							time,
-						});
-					}),
-			)
-			.with(
-				{
-					type: "self-drop",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						const applied = yield* applySelfDropOutcomeFx({
-							outcome,
-							origin,
-							runtime: draft,
-						});
-						draft = applied.runtime;
-						if (applied.facts.length > 0)
-							effects.push({
-								type: "move",
-								facts: applied.facts,
-							});
-					}),
-			)
-			.with(
-				{
-					type: "replace",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						const applied = yield* replaceOutcomeSelfFx({
-							...outcome,
-							runtime: draft,
-						});
-						draft = applied.runtime;
-						if (applied.facts.length > 0)
-							effects.push({
-								type: "replace",
-								facts: applied.facts,
-							});
-					}),
-			)
-			.with(
-				{
-					type: "counter",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						const applied = yield* applyCounterChangeFx({
-							outcome,
-							runtime: draft,
-						});
-						draft = applied.runtime;
-						if (applied.facts.length > 0)
-							effects.push({
-								type: "counter",
-								facts: applied.facts,
-							});
-					}),
-			)
-			.with(
-				{
-					type: "remove",
-				},
-				(operation) =>
-					Effect.gen(function* () {
-						const owner = draft.items.find((item) => item.id === operation.ownerItemId);
-						if (owner === undefined) return;
-						const removalOrigin = owner.location;
-						const removed = yield* forceRemoveRuntimeItemFx({
-							item: owner,
-							origin: removalOrigin,
-							runtime: draft,
-						});
-						draft = removed.runtime;
-						effects.push({
-							type: "remove",
-							facts: [
-								...removed.facts,
-								{
-									type: "lifecycle:settled",
-									cause: "removed",
-									itemId: owner.id,
-									itemUid: owner.item.uid,
-									location: removalOrigin,
-									visible: true,
-									replacementItemIds: [],
-								},
-							],
-						});
-					}),
-			)
-			.with(
-				{
-					type: "playlist",
-				},
-				(outcome) =>
-					Effect.sync(() => {
-						if (draft.currentPlaylistUid === outcome.playlistUid) return;
-						const { currentPlaylistUid: _, ...rest } = draft;
-						draft =
-							outcome.playlistUid === undefined
-								? rest
-								: {
-										...rest,
-										currentPlaylistUid: outcome.playlistUid,
-									};
-					}),
-			)
-			.with(
-				{
-					type: "move",
-				},
-				(move) =>
-					Effect.gen(function* () {
-						const applied = yield* applyMoveOutcomeFx({
-							outcome: move,
-							runtime: draft,
-							visitedInteractions,
-						});
-						draft = applied.runtime;
+						],
+					});
+				});
+				break;
+			}
+			case "playlist": {
+				yield* Effect.sync(() => {
+					if (draft.currentPlaylistUid === outcome.playlistUid) return;
+					const { currentPlaylistUid: _, ...rest } = draft;
+					draft =
+						outcome.playlistUid === undefined
+							? rest
+							: {
+									...rest,
+									currentPlaylistUid: outcome.playlistUid,
+								};
+				});
+				break;
+			}
+			case "move": {
+				yield* Effect.gen(function* () {
+					const applied = yield* applyMoveOutcomeFx({
+						outcome,
+						runtime: draft,
+						visitedInteractions,
+					});
+					draft = applied.runtime;
 
-						if (applied.facts.length > 0)
-							effects.push({
-								type: "move",
-								facts: applied.facts,
-							});
-					}),
-			)
-			.with(
-				{
-					type: "item",
-				},
-				(drop) =>
-					Effect.gen(function* () {
-						const destination = drop.destination;
-						if (
-							isMatching(
-								{
-									type: "inventory",
-									owner: "self",
-								},
-								destination,
-							)
-						) {
-							const ownerItemId = destination.ownerItemId;
-							if (!draft.items.some(({ id }) => id === ownerItemId)) return;
-						}
-						const [placement, next, facts] = yield* applyItemOutcomeFx({
-							drop,
-							origin: origin,
-							runtime: draft,
-							visitedInteractions,
-						});
-						draft = next;
-
+					if (applied.facts.length > 0)
 						effects.push({
-							type: "item",
-							placement,
-							facts,
+							type: "move",
+							facts: applied.facts,
 						});
-					}),
-			)
-			.with(
-				{
-					type: "space",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						if (outcome.spaceUid !== undefined) {
-							const resolved = yield* resolveSpaceInstanceFx({
-								spaceUid: outcome.spaceUid,
-								runtime: draft,
-							});
-							if (resolved === undefined) return;
-							draft = resolved.runtime;
-							if (resolved.initialization !== undefined)
-								effects.push(resolved.initialization);
-						}
-						if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
-						// Navigation stays in the draft; publication reads only the final space.
-						if (draft.currentSpace !== outcome.space)
-							draft = {
-								...draft,
-								currentSpace: outcome.space,
-							};
-					}),
-			)
-			.with(
-				{
-					type: "inventory",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
+				});
+				break;
+			}
+			case "item": {
+				yield* Effect.gen(function* () {
+					const destination = outcome.destination;
+					if (destination?.type === "inventory" && destination.owner === "self") {
+						const ownerItemId = destination.ownerItemId;
+						if (!draft.items.some(({ id }) => id === ownerItemId)) return;
+					}
+					const [placement, next, facts] = yield* applyItemOutcomeFx({
+						drop: outcome,
+						origin: origin,
+						runtime: draft,
+						visitedInteractions,
+					});
+					draft = next;
+
+					effects.push({
+						type: "item",
+						placement,
+						facts,
+					});
+				});
+				break;
+			}
+			case "space": {
+				yield* Effect.gen(function* () {
+					if (outcome.spaceUid !== undefined) {
 						const resolved = yield* resolveSpaceInstanceFx({
-							ownerItemId: outcome.ownerItemId,
 							spaceUid: outcome.spaceUid,
 							runtime: draft,
 						});
 						if (resolved === undefined) return;
-						draft =
-							resolved.runtime.currentSpace === resolved.space
-								? resolved.runtime
-								: {
-										...resolved.runtime,
-										currentSpace: resolved.space,
-									};
+						draft = resolved.runtime;
 						if (resolved.initialization !== undefined)
 							effects.push(resolved.initialization);
-					}),
-			)
-			.with(
-				{
-					type: "space-reset",
-				},
-				(outcome) =>
-					Effect.gen(function* () {
-						const applied = yield* resetSpaceRuntimeFx({
-							runtime: draft,
-							space: outcome.space,
-							spaceUid: outcome.spaceUid,
-						});
-						draft = applied.runtime;
-						effects.push({
-							type: "space-reset",
-							space: outcome.space,
-							spaceUid: outcome.spaceUid,
-							removed: applied.removed,
-							evacuation: applied.evacuation,
-						});
-					}),
-			)
-			.exhaustive();
+					}
+					if (!Object.hasOwn(draft.spaceUidByInstance, outcome.space)) return;
+					// Navigation stays in the draft; publication reads only the final space.
+					if (draft.currentSpace !== outcome.space)
+						draft = {
+							...draft,
+							currentSpace: outcome.space,
+						};
+				});
+				break;
+			}
+			case "inventory": {
+				yield* Effect.gen(function* () {
+					const resolved = yield* resolveSpaceInstanceFx({
+						ownerItemId: outcome.ownerItemId,
+						spaceUid: outcome.spaceUid,
+						runtime: draft,
+					});
+					if (resolved === undefined) return;
+					draft =
+						resolved.runtime.currentSpace === resolved.space
+							? resolved.runtime
+							: {
+									...resolved.runtime,
+									currentSpace: resolved.space,
+								};
+					if (resolved.initialization !== undefined)
+						effects.push(resolved.initialization);
+				});
+				break;
+			}
+			case "space-reset": {
+				yield* Effect.gen(function* () {
+					const applied = yield* resetSpaceRuntimeFx({
+						runtime: draft,
+						space: outcome.space,
+						spaceUid: outcome.spaceUid,
+					});
+					draft = applied.runtime;
+					effects.push({
+						type: "space-reset",
+						space: outcome.space,
+						spaceUid: outcome.spaceUid,
+						removed: applied.removed,
+						evacuation: applied.evacuation,
+					});
+				});
+				break;
+			}
+			default:
+				throw new NonExhaustiveError(outcome satisfies never);
+		}
 		return {
 			type: draft === runtime && effects.length === 0 ? "noop" : "success",
 			runtime: draft,

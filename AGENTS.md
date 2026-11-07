@@ -56,7 +56,7 @@ A review is read-only unless implementation or external tracking is explicitly r
 
 When Biome reports `noExcessiveCognitiveComplexity` in touched code, review the flagged function's branching and responsibilities and state whether it actually needs maintenance. Refactor only when that review finds a clearer flow or a coherent responsibility to extract; do not split code solely to lower the score.
 
-When Biome flags six or more `if` statements in one block, review whether they are variants of one decision better expressed with `ts-pattern` or independent guards and validations. State the conclusion; keep the guards when they clarify the flow, and do not split code solely to reduce the count.
+When Biome flags six or more `if` statements in one block, review whether they are variants of one decision better expressed with an exhaustive native switch in an engine hot path, `ts-pattern` elsewhere, or independent guards and validations. State the conclusion; keep the guards when they clarify the flow, and do not split code solely to reduce the count.
 
 Validate focused → affected → broad as risk requires, using `argc`; report hangs, failures, skipped platforms, and generated/package smoke honestly. Preserve unrelated worktree changes and remove probes. If issue tracking is requested, search open/closed Issues before creating or duplicating anything.
 

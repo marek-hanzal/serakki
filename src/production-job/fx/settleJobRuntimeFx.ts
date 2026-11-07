@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -43,32 +43,30 @@ export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJo
 		outcome,
 		runtime: context.runtime,
 	});
-	return yield* match(applied)
-		.with(
-			{
-				type: "block",
-			},
-			({ error }) => Effect.fail(error),
-		)
-		.with(
-			{
-				type: P.union("success", "noop"),
-			},
-			({ runtime, effects }) =>
-				Effect.succeed({
-					runtime,
-					facts: [
-						...(effects.length === 0
-							? []
-							: [
-									{
-										type: "outcome:applied" as const,
-										originItemId: context.owner.id,
-										effects,
-									},
-								]),
-					],
-				} satisfies settleJobRuntimeFx.Result),
-		)
-		.exhaustive();
+	switch (applied.type) {
+		case "block": {
+			const { error } = applied;
+			return yield* Effect.fail(error);
+		}
+		case "success":
+		case "noop": {
+			const { runtime, effects } = applied;
+			return yield* Effect.succeed({
+				runtime,
+				facts: [
+					...(effects.length === 0
+						? []
+						: [
+								{
+									type: "outcome:applied" as const,
+									originItemId: context.owner.id,
+									effects,
+								},
+							]),
+				],
+			} satisfies settleJobRuntimeFx.Result);
+		}
+		default:
+			throw new NonExhaustiveError(applied satisfies never);
+	}
 });

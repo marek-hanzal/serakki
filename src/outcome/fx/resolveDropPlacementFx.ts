@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -27,13 +27,11 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 			origin,
 			facts: [],
 		};
-	const resolved = yield* match(destination)
-		.with(
-			{
-				type: "previous",
-			},
-			({ space }) =>
-				space === undefined
+	const resolved = yield* (() => {
+		switch (destination.type) {
+			case "previous": {
+				const { space } = destination;
+				return space === undefined
 					? Effect.fail(
 							new DropDestinationUnavailableError({
 								reason: "missing-previous",
@@ -43,24 +41,19 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 							runtime,
 							space,
 							initialization: undefined,
-						}),
-		)
-		.with(
-			{
-				type: P.union("space", "position"),
-			},
-			({ spaceUid }) =>
-				resolveSpaceInstanceFx({
+						});
+			}
+			case "space":
+			case "position": {
+				const { spaceUid } = destination;
+				return resolveSpaceInstanceFx({
 					runtime,
 					spaceUid,
-				}),
-		)
-		.with(
-			{
-				type: "inventory",
-			},
-			({ spaceUid, ownerItemId }) =>
-				Effect.gen(function* () {
+				});
+			}
+			case "inventory": {
+				const { spaceUid, ownerItemId } = destination;
+				return Effect.gen(function* () {
 					if (!runtime.items.some(({ id }) => id === ownerItemId))
 						return yield* new DropDestinationUnavailableError({
 							reason: "missing-owner",
@@ -71,49 +64,37 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 						spaceUid,
 						ownerItemId,
 					});
-				}),
-		)
-		.exhaustive();
+				});
+			}
+			default:
+				throw new NonExhaustiveError(destination satisfies never);
+		}
+	})();
 	if (resolved === undefined)
 		return yield* new DropDestinationUnavailableError({
 			reason: "missing-owner",
 		});
-	const placementOrigin = yield* match({
-		placement,
-		destination,
-	})
-		.with(
-			{
-				placement: "random",
+	let placementOrigin: BoardLocationSchema.Type;
+	if (placement === "random") {
+		placementOrigin = {
+			...origin,
+			space: resolved.space,
+		};
+	} else if (destination.type === "position") {
+		placementOrigin = {
+			scope: "board",
+			space: resolved.space,
+			position: {
+				x: destination.x,
+				y: destination.y,
 			},
-			() =>
-				Effect.succeed({
-					...origin,
-					space: resolved.space,
-				}),
-		)
-		.with(
-			{
-				destination: {
-					type: "position",
-				},
-			},
-			({ destination: { x, y } }) =>
-				Effect.succeed({
-					scope: "board" as const,
-					space: resolved.space,
-					position: {
-						x,
-						y,
-					},
-				}),
-		)
-		.otherwise(() =>
-			resolveSpaceDropOriginFx({
-				space: resolved.space,
-				runtime: resolved.runtime,
-			}),
-		);
+		};
+	} else {
+		placementOrigin = yield* resolveSpaceDropOriginFx({
+			space: resolved.space,
+			runtime: resolved.runtime,
+		});
+	}
 	return {
 		runtime: resolved.runtime,
 		origin: placementOrigin,

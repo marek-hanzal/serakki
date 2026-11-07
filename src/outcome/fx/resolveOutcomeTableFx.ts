@@ -12,7 +12,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -61,22 +61,17 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 			placementOrigin,
 			outcome: resolvedOutcomes,
 		};
-		const selected = yield* match(outcome)
-			.with(
-				{
-					type: "roll-set",
-				},
-				({ sets }) =>
-					selectOutcomeSetFx({
+		const selected =
+			outcome.type === "roll-set"
+				? yield* selectOutcomeSetFx({
 						definitions,
-						set: sets,
+						set: outcome.sets,
 						subjectItemId: ownerItemId,
 						origin,
 						contextRuntime,
 						subject,
-					}),
-			)
-			.otherwise((outcome) => Effect.succeed(outcome));
+					})
+				: outcome;
 		if (selected === undefined) return resolved;
 		const appendGroupFx = Effect.fnUntraced(function* (
 			selectedOutcomes: readonly OutcomeSchema.Type[],
@@ -95,27 +90,17 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 				> =>
 					Effect.gen(function* () {
 						// Remove/Replace require Self even when their Available gate rejects.
-						const operation = yield* match(entry)
-							.with(
-								{
-									type: "remove",
-								},
-								{
-									type: "replace",
-								},
-								(outcome) =>
-									ownerItemId === undefined
-										? Effect.fail(
-												new OutcomeContextError({
-													reason: "missing-self",
-												}),
-											)
-										: Effect.succeed({
-												...outcome,
-												ownerItemId,
-											}),
-							)
-							.otherwise((outcome) => Effect.succeed(outcome));
+						const operation = yield* Effect.gen(function* () {
+							if (entry.type !== "remove" && entry.type !== "replace") return entry;
+							if (ownerItemId === undefined)
+								return yield* new OutcomeContextError({
+									reason: "missing-self",
+								});
+							return {
+								...entry,
+								ownerItemId,
+							};
+						});
 						if (
 							operation.available !== undefined &&
 							!(yield* evaluateConditionGateFx({
@@ -130,167 +115,129 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 							})).active
 						)
 							return undefined;
-						return yield* match(operation)
-							.with(
-								{
-									type: "move",
-								},
-								(outcome) =>
-									resolveMoveOutcomeFx({
-										outcome,
-										contextRuntime,
-										subject,
-										subjectItemId: ownerItemId,
-									}),
-							)
-							.with(
-								{
-									type: "order",
-								},
-								(outcome) =>
-									resolveOrderOutcomeFx({
-										outcome,
-										origin,
-										contextRuntime,
-										subject,
-										subjectItemId: ownerItemId,
-									}),
-							)
-							.with(
-								{
-									type: "counter",
-								},
-								(outcome) =>
-									resolveCounterOutcomeFx({
-										outcome,
-										contextRuntime,
-										subject,
-										subjectItemId: ownerItemId,
-									}),
-							)
-							.with(
-								{
+						switch (operation.type) {
+							case "move": {
+								return yield* resolveMoveOutcomeFx({
+									outcome: operation,
+									contextRuntime,
+									subject,
+									subjectItemId: ownerItemId,
+								});
+							}
+							case "order": {
+								return yield* resolveOrderOutcomeFx({
+									outcome: operation,
+									origin,
+									contextRuntime,
+									subject,
+									subjectItemId: ownerItemId,
+								});
+							}
+							case "counter": {
+								return yield* resolveCounterOutcomeFx({
+									outcome: operation,
+									contextRuntime,
+									subject,
+									subjectItemId: ownerItemId,
+								});
+							}
+							case "replace": {
+								const { ownerItemId, itemUid } = operation;
+								return yield* Effect.succeed({
 									type: "replace",
-								},
-								({ ownerItemId, itemUid }) =>
-									Effect.succeed({
-										type: "replace",
-										ownerItemId,
-										itemUid,
-									} satisfies ResolvedOutcome.Replace),
-							)
-							.with(
-								{
+									ownerItemId,
+									itemUid,
+								} satisfies ResolvedOutcome.Replace);
+							}
+							case "remove": {
+								const { ownerItemId } = operation;
+								return yield* Effect.succeed({
 									type: "remove",
-								},
-								({ ownerItemId }) =>
-									Effect.succeed({
-										type: "remove",
-										ownerItemId,
-									} satisfies ResolvedOutcome.Remove),
-							)
-							.with(
-								{
-									type: "item",
-								},
-								(outcome) =>
-									resolveItemOutcomeFx({
-										subjectItemId: ownerItemId,
-										outcome,
-										interactionTargetItemId,
-									}),
-							)
-							.with(
-								{
-									type: "space",
-								},
-								(outcome) =>
-									resolveSpaceOutcomeFx({
-										ownerItemId,
-										outcome,
-									}),
-							)
-							.with(
-								{
+									ownerItemId,
+								} satisfies ResolvedOutcome.Remove);
+							}
+							case "item": {
+								return yield* resolveItemOutcomeFx({
+									subjectItemId: ownerItemId,
+									outcome: operation,
+									interactionTargetItemId,
+								});
+							}
+							case "space": {
+								return yield* resolveSpaceOutcomeFx({
+									ownerItemId,
+									outcome: operation,
+								});
+							}
+							case "atmosphere": {
+								const { atmosphereUid, duration } = operation;
+								return yield* Effect.succeed({
 									type: "atmosphere",
-								},
-								({ atmosphereUid, duration }) =>
-									Effect.succeed({
-										type: "atmosphere",
-										space: origin.space,
-										atmosphereUid,
-										duration,
-									} satisfies ResolvedOutcome.Atmosphere),
-							)
-							.with(
-								{
+									space: origin.space,
+									atmosphereUid,
+									duration,
+								} satisfies ResolvedOutcome.Atmosphere);
+							}
+							case "time": {
+								const { time } = operation;
+								return yield* Effect.succeed({
 									type: "time",
-								},
-								({ time }) =>
-									Effect.succeed({
-										type: "time",
-										time,
-									} satisfies ResolvedOutcome.Time),
-							)
-							.with(
-								{
+									time,
+								} satisfies ResolvedOutcome.Time);
+							}
+							case "playlist": {
+								const { playlistUid } = operation;
+								return yield* Effect.succeed({
 									type: "playlist",
-								},
-								({ playlistUid }) =>
-									Effect.succeed({
-										type: "playlist",
-										...(playlistUid === undefined
-											? {}
-											: {
-													playlistUid,
-												}),
-									} satisfies ResolvedOutcome.Playlist),
-							)
-							.with(
-								{
+									...(playlistUid === undefined
+										? {}
+										: {
+												playlistUid,
+											}),
+								} satisfies ResolvedOutcome.Playlist);
+							}
+							case "space-reset": {
+								return yield* Effect.succeed({
 									type: "space-reset",
-								},
-								(outcome) =>
-									Effect.succeed({
-										type: "space-reset",
-										space:
-											outcome.targetSpaceUid === undefined
-												? origin.space
-												: readSpaceInstanceIdFn({
-														spaceUid: outcome.targetSpaceUid,
-													}),
-										spaceUid: outcome.spaceUid,
-									} satisfies ResolvedOutcome.SpaceReset),
-							)
-							.exhaustive();
+									space:
+										operation.targetSpaceUid === undefined
+											? origin.space
+											: readSpaceInstanceIdFn({
+													spaceUid: operation.targetSpaceUid,
+												}),
+									spaceUid: operation.spaceUid,
+								} satisfies ResolvedOutcome.SpaceReset);
+							}
+							default:
+								throw new NonExhaustiveError(operation satisfies never);
+						}
 					}),
 			);
 			for (const result of results) {
 				if (result !== undefined) resolvedOutcomes.push(result);
 			}
 		});
-		yield* match(selected)
-			.with(
-				{
-					type: "sequence",
-				},
-				({ outcome }) => appendGroupFx(outcome),
-			)
-			.with(
-				{
-					type: "roll",
-				},
-				({ roll }) =>
-					Effect.gen(function* () {
-						for (const entry of roll) {
-							const outcomes = yield* rollFx({
-								roll: entry,
-							});
-							yield* appendGroupFx(outcomes);
-						}
-					}),
-			)
-			.exhaustive();
+		switch (selected.type) {
+			case "sequence": {
+				const { outcome } = selected;
+				yield* appendGroupFx(outcome);
+				break;
+			}
+			case "roll": {
+				const { roll } = selected;
+				yield* Effect.gen(function* () {
+					for (const entry of roll) {
+						const outcomes = yield* rollFx({
+							roll: entry,
+						});
+						yield* appendGroupFx(outcomes);
+					}
+				});
+				break;
+			}
+			default:
+				throw new NonExhaustiveError(selected satisfies never);
+		}
 		return resolved;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

@@ -91,5 +91,5 @@ or {
 			}
 		}
 	},
-	register_diagnostic(span=$condition, message="Review this long or mixed boolean condition. Keep cohesive guards; otherwise split independent checks, name a predicate, or use `ts-pattern` for variants.", severity="warn")
+	register_diagnostic(span=$condition, message="Review this long or mixed boolean condition. Keep cohesive guards; otherwise split independent checks, name a predicate, or use exhaustive native dispatch in engine hot paths and `ts-pattern` elsewhere for variants.", severity="warn")
 }

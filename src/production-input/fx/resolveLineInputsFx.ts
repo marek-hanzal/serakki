@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -41,42 +41,40 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 	const spent = new Map<string, number>();
 	const resolved: InputRun.Resolution[] = [];
 	for (const [inputIndex, input] of inputs.entries()) {
-		const result = yield* match(input)
-			.with(
-				{
-					type: "materials",
-				},
-				() => Effect.succeed(materials?.get(inputIndex)),
-			)
-			.with(
-				{
-					type: "counter",
-				},
-				(input) =>
-					resolveCounterInputFx({
-						input,
-						subjectItemId: ownerItemId,
-						subject,
-						runtime,
-						spent,
-					}),
-			)
-			.exhaustive();
+		let result: InputRun.Resolution | undefined;
+		switch (input.type) {
+			case "materials":
+				result = materials?.get(inputIndex);
+				break;
+			case "counter":
+				result = yield* resolveCounterInputFx({
+					input,
+					subjectItemId: ownerItemId,
+					subject,
+					runtime,
+					spent,
+				});
+				break;
+			default:
+				throw new NonExhaustiveError(input satisfies never);
+		}
 		if (result === undefined)
 			return yield* Effect.die(new Error("Material allocation is missing."));
-		match(result.plan)
-			.with(
-				P.select({
-					type: "counter",
-				}),
-				(plan) => {
+		const plan = result.plan;
+		if (plan !== undefined) {
+			switch (plan.type) {
+				case "counter":
 					spent.set(
 						plan.counterUid,
 						(spent.get(plan.counterUid) ?? 0) + Math.round(plan.cost * 100),
 					);
-				},
-			)
-			.otherwise(() => undefined);
+					break;
+				case "materials":
+					break;
+				default:
+					throw new NonExhaustiveError(plan satisfies never);
+			}
+		}
 		resolved.push(result);
 	}
 	return resolved satisfies resolveLineInputsFx.Result;

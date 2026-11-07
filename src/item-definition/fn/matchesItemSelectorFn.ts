@@ -9,7 +9,6 @@ export const matchesItemSelectorFn = ({
 	readonly item: Pick<ItemSchema.Type, "uid" | "groups">;
 	readonly selector: SelectorSchema.Type;
 }): boolean => {
-	// biome-ignore lint/plugin/no-switch: Profiled query hot path: avoid ts-pattern matcher allocation for every candidate.
 	switch (selector.type) {
 		case "any":
 			return true;

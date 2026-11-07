@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositionSchema } from "~/item-location/schema/PositionSchema";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
-import { match } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 
 export namespace readMovePathFn {
 	export interface Target {
@@ -73,25 +73,21 @@ export const readMovePathFn = ({
 		position.x < width &&
 		position.y < geometry.height;
 	// Search needs only blocked-cell membership; enumerating enabled cells repeats the whole Board.
-	const disabled = match(goal)
-		.with(
-			{
-				type: "nearest",
-			},
-			() => {
+	const disabled = (() => {
+		switch (goal.type) {
+			case "nearest": {
 				const cells = new Set<number>();
 				for (const position of geometry.mask)
 					if (isInBoundsFn(position)) cells.add(indexFn(position));
 				return cells;
-			},
-		)
-		.with(
-			{
-				type: "wander",
-			},
-			() => undefined,
-		)
-		.exhaustive();
+			}
+			case "wander": {
+				return undefined;
+			}
+			default:
+				throw new NonExhaustiveError(goal satisfies never);
+		}
+	})();
 	const isCellFn = (position: PositionSchema.Type) =>
 		disabled === undefined
 			? isSpaceCellFn({
@@ -136,20 +132,20 @@ export const readMovePathFn = ({
 			visitedCells: 0,
 		};
 	const endpoints = new Map<number, IdSchema.Type>();
-	const targets = match(goal)
-		.with(
-			{
-				type: "wander",
-			},
-			({ contacts }) => contacts,
-		)
-		.with(
-			{
-				type: "nearest",
-			},
-			({ targets }) => targets,
-		)
-		.exhaustive();
+	const targets = (() => {
+		switch (goal.type) {
+			case "wander": {
+				const { contacts } = goal;
+				return contacts;
+			}
+			case "nearest": {
+				const { targets } = goal;
+				return targets;
+			}
+			default:
+				throw new NonExhaustiveError(goal satisfies never);
+		}
+	})();
 	for (const target of targets) {
 		if (!isCellFn(target.position) || indexFn(target.position) === indexFn(origin)) continue;
 		endpoints.set(indexFn(target.position), target.itemId);

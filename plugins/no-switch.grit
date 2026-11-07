@@ -2,5 +2,5 @@ engine biome(1.0)
 language js(typescript, jsx)
 
 JsSwitchStatement() as $switch where {
-	register_diagnostic(span=$switch, message="Avoid `switch`. Prefer `ts-pattern` with `match(value).with(...).exhaustive()` for variant decisions; use `if`/`else` for procedural control flow.", severity="error")
+	register_diagnostic(span=$switch, message="Outside engine runtime hot paths, prefer `ts-pattern` with `match(value).with(...).exhaustive()` for variant decisions. UI keeps typed pattern matching; simple independent guards may use `if`/`else`.", severity="error")
 }

@@ -5,7 +5,7 @@ import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNaviga
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { NonExhaustiveError } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -46,44 +46,39 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 		jobId: job.id,
 		runtime,
 	});
-	return yield* match(completion)
-		.with(
-			{
-				type: "blocked",
-			},
-			({ runtime }) =>
-				Effect.succeed({
+	switch (completion.type) {
+		case "blocked": {
+			const { runtime } = completion;
+			return yield* Effect.succeed({
+				runtime,
+				facts: [],
+			} satisfies RuntimeStepResult);
+		}
+		case "completed": {
+			return yield* Effect.gen(function* () {
+				const owner = yield* readRuntimeItemByIdFx({
+					itemId: job.ownerItemId,
 					runtime,
-					facts: [],
-				} satisfies RuntimeStepResult),
-		)
-		.with(
-			{
-				type: "completed",
-			},
-			(completion) =>
-				Effect.gen(function* () {
-					const owner = yield* readRuntimeItemByIdFx({
-						itemId: job.ownerItemId,
-						runtime,
-					});
-					return {
-						runtime: completion.runtime,
-						facts: [
-							{
-								type: GameEventEnumSchema.enum.JobCompleted,
-								space: owner.location.space,
-								jobId: job.id,
-								ownerItemId: job.ownerItemId,
-								itemUid: owner.item.uid,
-								productionUid: job.productionUid,
-							},
-							...completion.facts,
-						],
-					} satisfies RuntimeStepResult;
-				}),
-		)
-		.exhaustive();
+				});
+				return {
+					runtime: completion.runtime,
+					facts: [
+						{
+							type: GameEventEnumSchema.enum.JobCompleted,
+							space: owner.location.space,
+							jobId: job.id,
+							ownerItemId: job.ownerItemId,
+							itemUid: owner.item.uid,
+							productionUid: job.productionUid,
+						},
+						...completion.facts,
+					],
+				} satisfies RuntimeStepResult;
+			});
+		}
+		default:
+			throw new NonExhaustiveError(completion satisfies never);
+	}
 });
 
 /**

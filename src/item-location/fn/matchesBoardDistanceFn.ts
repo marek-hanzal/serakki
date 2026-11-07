@@ -16,7 +16,6 @@ export const matchesBoardDistanceFn = ({
 		Math.abs(location.position.x - origin.position.x),
 		Math.abs(location.position.y - origin.position.y),
 	);
-	// biome-ignore lint/plugin/no-switch: Profiled spatial query hot path: native dispatch avoids ts-pattern work per matched item.
 	switch (reach) {
 		case "any":
 			return true;

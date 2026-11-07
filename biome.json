@@ -62,7 +62,6 @@
 	},
 	"plugins": [
 		"./plugins/no-nested-ternary.grit",
-		"./plugins/no-switch.grit",
 		"./plugins/review-if-heavy-block.grit",
 		"./plugins/review-long-condition.grit"
 	],
@@ -95,5 +94,42 @@
 		"parser": {
 			"tailwindDirectives": true
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": [
+				"**/*",
+				"!src/condition/**",
+				"!src/counter/**",
+				"!src/game-event/**",
+				"!src/game-runtime/**",
+				"!src/game-tick/**",
+				"!src/item-apply-receive/**",
+				"!src/item-definition/**",
+				"!src/item-location/**",
+				"!src/item-move/**",
+				"!src/item-query/**",
+				"!src/item-schedule/**",
+				"!src/outcome/**",
+				"!src/production/**",
+				"!src/production-input/**",
+				"!src/production-job/**",
+				"!src/reaction/**",
+				"!src/rule/**",
+				"!src/space/**",
+				"!src/**/ui/**"
+			],
+			"plugins": [
+				"./plugins/no-switch.grit"
+			]
+		},
+		{
+			"includes": [
+				"src/**/ui/**"
+			],
+			"plugins": [
+				"./plugins/no-switch.grit"
+			]
+		}
+	]
 }

@@ -74,7 +74,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 			ruleIndex,
 			reason: "invalid-origin",
 		});
-	// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: avoid ts-pattern dispatch allocation for every primitive.
 	switch (rule.type) {
 		case "in-space": {
 			const { spaceUid } = rule;
@@ -202,7 +201,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							.otherwise((error) => error),
 					),
 				);
-				// biome-ignore lint/plugin/no-switch: Profiled Condition hot path: keep the light comparison free of matcher allocation.
 				switch (rule.type) {
 					case "illumination":
 						return (
