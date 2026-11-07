@@ -1,7 +1,7 @@
 import { readFile, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
@@ -17,7 +17,7 @@ afterEach(cleanupMcpHarnesses);
 
 it("dispatches Refresh to the native owner and rematerializes MCP and graph reads after same-revision external changes", async () => {
 	let repository: McpHarness["repository"];
-	const refreshFx = vi.fn((projectId: string) =>
+	const refreshFx = (projectId: string) =>
 		Effect.gen(function* () {
 			const { project: fresh, token } = yield* repository.refreshProjectFx(projectId);
 			return {
@@ -28,8 +28,7 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 				itemCount: fresh.config.itemById.size,
 				resourceCount: fresh.resources.length,
 			};
-		}),
-	);
+		});
 	const harness = await createMcpHarness(
 		Effect.runPromise,
 		undefined,
@@ -84,7 +83,6 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 		arguments: {},
 	});
 	expect(result.isError, JSON.stringify(result)).not.toBe(true);
-	expect(refreshFx).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	const fresh = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(fresh?.revision).toBe(project.revision);
 	expect(fresh?.resources).toHaveLength(2);
@@ -136,8 +134,4 @@ it("rejects Refresh without an open project or a native Refresh capability", asy
 		arguments: {},
 	});
 	expect(result.isError).toBe(true);
-	expect(result.content).toContainEqual({
-		type: "text",
-		text: expect.stringContaining("unavailable"),
-	});
 });

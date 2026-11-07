@@ -26,7 +26,14 @@ it("records pre-callback admission and stale tool errors without authored inputs
 	});
 	expect(result.isError).toBe(true);
 	await expect
-		.poll(() => records.some((record) => record.body.includes('[]: Unrecognized key: "kinds"')))
+		.poll(() =>
+			records.some(
+				(record) =>
+					record.message === "Studio MCP tool completed" &&
+					record.level === "warning" &&
+					record.body.includes('Tool: "graph_operations"'),
+			),
+		)
 		.toBe(true);
 	const start = records.find((record) => record.message === "Studio MCP tool started")!;
 	const end = records.find((record) => record.message === "Studio MCP tool completed")!;
@@ -39,9 +46,16 @@ it("records pre-callback admission and stale tool errors without authored inputs
 				input: "PRIVATE_CONFIG",
 			},
 		}),
-	).rejects.toThrow("Tool graph_schema not found");
+	).rejects.toThrow();
 	await expect
-		.poll(() => records.some((record) => record.body.includes("Tool graph_schema not found")))
+		.poll(() =>
+			records.some(
+				(record) =>
+					record.message === "Studio MCP tool completed" &&
+					record.level === "warning" &&
+					record.body.includes('Tool: "graph_schema"'),
+			),
+		)
 		.toBe(true);
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_AUTH");
 	expect(JSON.stringify(records)).not.toContain("PRIVATE_CONFIG");

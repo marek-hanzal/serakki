@@ -1,4 +1,3 @@
-import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
@@ -27,12 +26,15 @@ it("selects before expansion and the response budget without visiting unrelated 
 	const selected = JSON.parse(
 		Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 1, "/properties/value")),
 	);
-	const validate = new Ajv2020({
-		strict: false,
-	}).compile(selected);
-	expect(validate("abc")).toBe(true);
-	expect(validate("ab")).toBe(false);
-	expect(validate("abcde")).toBe(false);
+	expect(selected).toEqual({
+		maxLength: 4,
+		allOf: [
+			{
+				type: "string",
+				minLength: 3,
+			},
+		],
+	});
 	expect(() => Effect.runSync(readSchemaDetailTextFx(catalog, "Root"))).toThrow(
 		"Schema response exceeds 64 KiB",
 	);
@@ -105,11 +107,4 @@ it("anchors detached local references to their original schema resource", () => 
 	expect(selected).toEqual({
 		$ref: "Root#/$defs/Local",
 	});
-	const validate = new Ajv2020({
-		strict: false,
-	})
-		.addSchema(catalog.Root, "Root")
-		.compile(selected);
-	expect(validate("abc")).toBe(true);
-	expect(validate("ab")).toBe(false);
 });

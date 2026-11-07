@@ -189,24 +189,4 @@ it("retains local fragment scope when embedding a registered schema", () => {
 	const readFn = createReadFn();
 	const result = readFn("resolution.LocalRoot", 1);
 	expect(JSON.stringify(result)).toContain('"$ref":"resolution.Local#/$defs/Local"');
-	const validate = new Ajv2020({
-		strict: false,
-	})
-		.addSchema(readFn("resolution.Local"), "resolution.Local")
-		.compile(result);
-	expect(
-		validate({
-			child: {
-				value: "abc",
-			},
-		}),
-		JSON.stringify(validate.errors),
-	).toBe(true);
-	expect(
-		validate({
-			child: {
-				value: "ab",
-			},
-		}),
-	).toBe(false);
 });

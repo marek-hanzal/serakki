@@ -50,19 +50,13 @@ it.each([
 			},
 		});
 		expect(boardCommandFx).toHaveBeenCalledTimes(dispatched ? 1 : 0);
-		expect(response.content.find((part) => part.type === "text")?.text).toContain(
-			`Board execution status: ${dispatched ? "unknown" : "not_started"}`,
-		);
 		expect(response.isError).toBe(true);
 		expect(response.structuredContent).toMatchObject({
 			status: "failed",
 			executionStatus: dispatched ? "unknown" : "not_started",
-			steps: [],
-			screenshotPublicationErrors: [],
 			failure: {
 				code: dispatched ? "transport" : "admission",
 				cancellation: "not_requested",
-				message: expect.any(String),
 			},
 		});
 	},

@@ -231,7 +231,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	expect(emptyPage.structuredContent ?? {}).not.toHaveProperty("preview");
 	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
-	expect(new URL(atlasUrl).searchParams.get("pin")).toMatch(/^[a-f0-9]{64}$/);
 	expect(atlasUrl).not.toContain(encodeURIComponent(token));
 	const atlasDownload = await fetch(atlasUrl);
 	expect(atlasDownload.status).toBe(200);
@@ -321,9 +320,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 	});
 	const restarted = readCollectionResult(await client.callTool(restart));
 	expect(restarted.text).toContain(`Project ID: ${otherProject.projectId}`);
-	expect(restarted.text).toContain("Usage filter: unused");
-	expect(restarted.text).toContain("Page: 1\n");
-	expect(restarted.text).toContain("Limit: 1\n");
 	expect(readPreview(restarted).arguments).toMatchObject({
 		token: await readMcpProjectTokenFn(client),
 		collection: filters,

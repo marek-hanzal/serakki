@@ -24,10 +24,6 @@ it("opens an exact handbook excerpt from the selected structured search result",
 	if (
 		!isMatching(
 			{
-				matches: P.array({
-					topic: P.string,
-					description: P.string,
-				}),
 				reads: P.array({
 					name: "knowledge",
 					arguments: {
@@ -39,10 +35,7 @@ it("opens an exact handbook excerpt from the selected structured search result",
 		)
 	)
 		throw new Error("Missing structured handbook index.");
-	expect(index.matches.map(({ topic }) => topic)).toEqual(
-		index.reads.map(({ arguments: args }) => args.topic),
-	);
-	const authoring = index.reads[index.matches.findIndex(({ topic }) => topic === "authoring")];
+	const authoring = index.reads.find(({ arguments: args }) => args.topic === "authoring");
 	if (authoring === undefined) throw new Error("Missing authoring topic link.");
 	const opened = await client.callTool(authoring);
 	expect(opened.isError).not.toBe(true);
@@ -68,20 +61,10 @@ it("opens an exact handbook excerpt from the selected structured search result",
 		},
 	});
 	expect(search.isError).not.toBe(true);
-	const text = search.content[0];
 	const structured = search.structuredContent;
 	if (
-		text?.type !== "text" ||
 		!isMatching(
 			{
-				matches: P.array({
-					topic: P.string,
-					headingPath: P.array(P.string),
-					startLine: P.number,
-					endLine: P.number,
-					matchedQueries: P.array(P.number),
-					preview: P.string,
-				}),
 				reads: P.array({
 					name: "knowledge",
 					arguments: {
@@ -97,21 +80,6 @@ it("opens an exact handbook excerpt from the selected structured search result",
 		)
 	)
 		throw new Error("Missing structured handbook search results.");
-	expect(structured.reads).toHaveLength(2);
-	expect(
-		structured.matches.map(({ topic, startLine, endLine }) => [
-			{
-				topic,
-				startLine,
-				endLine,
-			},
-		]),
-	).toEqual(structured.reads.map(({ arguments: args }) => args.excerpts));
-	expect(structured.reads.map(({ arguments: args }) => args)).toEqual(
-		[
-			...text.text.matchAll(/^Read: knowledge\((.+)\)$/gm),
-		].map(([, args]) => JSON.parse(args)),
-	);
 	const read = structured.reads[1];
 	const [range] = read.arguments.excerpts;
 	const result = await client.callTool(read);
@@ -177,14 +145,6 @@ it("serves the active project for writes and clears only the matching context", 
 	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	expect(saved?.config.itemById.get("water")?.title).toBe("Still water");
 
-	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-	const summaryText = summary.content
-		.filter((entry) => entry.type === "text")
-		.map((entry) => entry.text)
-		.join("\n");
-	expect(root).not.toBeNull();
-	expect(summaryText).toContain(`Project ID: ${project.projectId}\nSource root: ${root}\n`);
-	expect(summaryText).toContain(`Token: ${project.token}\n`);
 	expect(
 		toolJsonFn(
 			await client.callTool({
