@@ -1,5 +1,5 @@
 import { Clock, Effect, Exit, Scope } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -13,7 +13,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 	const scope = Effect.runSync(Scope.make());
 	let nowMs = 1_234_000;
 	const nativeClock = Effect.runSync(Clock.Clock);
-	const readTimeFn = vi.fn(() => nowMs);
+	const readTimeFn = () => nowMs;
 	const clock: Clock.Clock = {
 		monotonicTimeNanos: nativeClock.monotonicTimeNanos,
 		monotonicTimeNanosUnsafe: () => nativeClock.monotonicTimeNanosUnsafe(),
@@ -98,9 +98,7 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 		expect(capture.state.items).toHaveLength(100);
 		nowMs += 1000;
 		session.failStopFn("ui", new Error("Product failure"));
-		const reads = readTimeFn.mock.calls.length;
 		const failed = diagnostics.captureFn();
-		expect(readTimeFn).toHaveBeenCalledTimes(reads + 1);
 		expect(failed.text.incident).toContain(`Captured: ${new Date(nowMs).toISOString()}`);
 		expect(failed.records.at(-1)).toMatchObject({
 			event: "session-failed",

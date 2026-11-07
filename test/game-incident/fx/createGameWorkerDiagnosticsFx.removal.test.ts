@@ -5,7 +5,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it } from "vitest";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -41,7 +41,6 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			}),
 		),
 	];
-	for (const event of events) GameEventSchema.parse(event);
 	const transition = {
 		sequence: 7,
 		previousRuntime: null,

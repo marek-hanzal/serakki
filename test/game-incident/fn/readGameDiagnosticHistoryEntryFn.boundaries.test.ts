@@ -73,9 +73,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 		expect(result.truncated).toBe(true);
 	});
 
-	it.each([
-		"ownKeys",
-	] as const)("treats a throwing Proxy %s trap as unavailable relation evidence", (trap) => {
+	it("treats a throwing Proxy ownKeys trap as unavailable relation evidence", () => {
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
 			transition: transitionFn(runtimeFn()),
@@ -84,7 +82,7 @@ describe("diagnostic snapshot identity boundaries", () => {
 					itemId: "owner",
 				},
 				{
-					[trap]: () => {
+					ownKeys: () => {
 						throw new Error("Unreadable diagnostic object");
 					},
 				},
@@ -248,9 +246,8 @@ describe("diagnostic snapshot identity boundaries", () => {
 		});
 	});
 
-	it.each([
-		101,
-	])("bounds %i related identities without hiding overflow", (count) => {
+	it("bounds related identities without hiding overflow", () => {
+		const count = 101;
 		const ids = idsFn(count);
 		const result = readGameDiagnosticRelatedItemsResultFn({
 			config,
@@ -372,9 +369,8 @@ describe("diagnostic history delta boundaries", () => {
 		expect(entry.truncated).toBe(count > 100);
 	});
 
-	it.each([
-		101,
-	])("bounds %i default changes with exact overflow marking", (count) => {
+	it("bounds default changes with exact overflow marking", () => {
+		const count = 101;
 		const ids = idsFn(count).sort((left, right) => left.localeCompare(right));
 		const items = ids.map((id) => itemFn(id));
 		const entry = readGameDiagnosticHistoryEntryFn(
