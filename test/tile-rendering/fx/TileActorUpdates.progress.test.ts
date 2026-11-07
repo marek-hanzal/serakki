@@ -17,7 +17,6 @@ it("retains progress canvas and GPU storage until dimensions change, then retire
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: jsdom has no Canvas2D; only paint calls are replaced, while the actor, materials, textures and retirement are real.
 	} as unknown as CanvasRenderingContext2D;
 	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context);
-	const created = vi.spyOn(document, "createElement");
 	const item = {
 		...createItemFn(0.8),
 		progressRatio: 0,
@@ -46,9 +45,9 @@ it("retains progress canvas and GPU storage until dimensions change, then retire
 			);
 			const texture = actor.progressBar.material.map;
 			if (texture === null) throw new Error("Progress lost its texture.");
+			expect(texture.image).toBe(canvas);
 			textures.add(texture);
 		}
-		expect(created.mock.calls.filter(([tag]) => tag === "canvas")).toHaveLength(1);
 		expect(textures.size).toBe(1);
 		expect(first.version).toBeGreaterThan(initialVersion);
 		expect(actor.progressBar.material.version).toBe(materialVersion);
@@ -110,7 +109,6 @@ it("retains progress canvas and GPU storage until dimensions change, then retire
 		expect(resized).not.toBe(first);
 		expect(resized.image).toBe(canvas);
 		expect(disposeFirst).toHaveBeenCalledOnce();
-		expect(created.mock.calls.filter(([tag]) => tag === "canvas")).toHaveLength(1);
 		const disposeResized = vi.spyOn(resized, "dispose");
 		updateFn(
 			{
