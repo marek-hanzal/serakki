@@ -95,7 +95,7 @@ Expensive Board/Detail projection is dirty-driven and capped at 30 Hz, independe
 of simulation cadence. There is at most one unacknowledged frame. While it is in flight,
 new commits replace the pending endpoint rather than enqueueing snapshots or evaluating
 every discarded view. ACK follows application to the host cache, before display listeners
-and independently of React/Pixi/rAF. Missing display frames cannot stall the engine.
+and independently of React/Three.js/rAF. Missing display frames cannot stall the engine.
 
 The publication owner compiles immutable Condition boolean and ordered admission programs once for its exact Config through
 [`compileConditionPlansFn`](../condition/fn/compileConditionPlansFn.ts), the same preparation used

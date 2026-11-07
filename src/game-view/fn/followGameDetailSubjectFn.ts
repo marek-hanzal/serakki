@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameDetailSubject } from "~/game-view/type/GameDetailSubject";
 import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
@@ -11,18 +12,28 @@ export const followGameDetailSubjectFn = ({
 	readonly subject: GameDetailSubject;
 	readonly transition: CommittedTransitionSchema.Type;
 }): GameDetailSubject => {
-	if (subject.kind !== "instance") return subject;
-	const removal = readItemDetailRemovalFn(transition, subject.itemId);
-	if (removal === undefined) return subject;
-	const successor = readItemDetailSuccessorFn(transition, removal.snapshot);
-	return successor === undefined
-		? {
-				kind: "removed",
-				snapshot: removal.snapshot,
-				removedAtSequence: transition.sequence,
-			}
-		: {
+	return match(subject)
+		.returnType<GameDetailSubject>()
+		.with(
+			{
 				kind: "instance",
-				itemId: successor,
-			};
+				itemId: P.select(),
+			},
+			(itemId) => {
+				const removal = readItemDetailRemovalFn(transition, itemId);
+				if (removal === undefined) return subject;
+				const successor = readItemDetailSuccessorFn(transition, removal.snapshot);
+				return successor === undefined
+					? {
+							kind: "removed",
+							snapshot: removal.snapshot,
+							removedAtSequence: transition.sequence,
+						}
+					: {
+							kind: "instance",
+							itemId: successor,
+						};
+			},
+		)
+		.otherwise(() => subject);
 };

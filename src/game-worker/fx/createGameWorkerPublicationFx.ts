@@ -1,4 +1,6 @@
 import { Clock, Deferred, Effect } from "effect";
+import { isMatching, match, P } from "ts-pattern";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
@@ -26,6 +28,23 @@ import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
+
+export namespace createGameWorkerPublicationFx {
+	export interface Output {
+		readonly dirtyFn: () => void;
+		readonly throughFx: (sequence: number) => Effect.Effect<void>;
+		readonly setSelectionFn: (next: GameWorkerProtocolSchema.ViewSelection) => number;
+		readonly acknowledgeFn: (id: number) => void;
+		readonly resyncFn: (id: number) => void;
+		readonly stopFn: () => void;
+		readonly barrierFn: (sequence: number) => void;
+		readonly readBoardEpochFn: () => number;
+		readonly readDetailFn: () => {
+			readonly watchId: number | null;
+			readonly ownerItemId: IdSchema.Type | null;
+		};
+	}
+}
 
 /** Publication owns credit, cadence and one Detail subject, independently of simulation commits. */
 export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicationFx")(function* ({
@@ -81,7 +100,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		dirty = true;
 		signalFn();
 	};
-	const unsubscribe = session.subscribeTransitionsFn((transition) => {
+	const unsubscribeFn = session.subscribeTransitionsFn((transition) => {
 		if (transition.sequence <= current.sequence) return;
 		const runtime = transition.runtime;
 		const old = current.runtime;
@@ -104,7 +123,10 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			runtime.spaceUidByInstance[runtime.currentSpace] !==
 				old.spaceUidByInstance[old.currentSpace] ||
 			transition.events.some(
-				(event) => event.type === "space:reset" && event.space === runtime.currentSpace,
+				isMatching({
+					type: "space:reset",
+					space: runtime.currentSpace,
+				}),
 			);
 		if (retired) {
 			boardEpoch += 1;
@@ -137,11 +159,17 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const captured = captureGamePresentationFactsFn({
 				transition,
 				previous: facts,
-				...(subject?.kind === "instance"
-					? {
-							detailOwnerItemId: subject.itemId,
-						}
-					: {}),
+				...match(subject)
+					.with(
+						{
+							kind: "instance",
+							itemId: P.select(),
+						},
+						(itemId) => ({
+							detailOwnerItemId: itemId,
+						}),
+					)
+					.otherwise(() => ({})),
 			});
 			facts = captured.facts;
 			reset = captured.overflow;
@@ -151,7 +179,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		advanced = Deferred.makeUnsafe<void>();
 		dirtyFn();
 	});
-	yield* Effect.addFinalizer(() => Effect.sync(unsubscribe));
+	yield* Effect.addFinalizer(() => Effect.sync(unsubscribeFn));
 	const throughFx = (sequence: number): Effect.Effect<void> =>
 		Effect.suspend(() =>
 			current.sequence >= sequence || stopped
@@ -272,8 +300,18 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 										kind: "production-started";
 									}
 								> =>
-									fact.kind === "production-started" &&
-									selectedSubject?.kind === "instance" &&
+									isMatching(
+										{
+											kind: "production-started",
+										},
+										fact,
+									) &&
+									isMatching(
+										{
+											kind: "instance",
+										},
+										selectedSubject,
+									) &&
 									fact.ownerItemId === selectedSubject.itemId,
 							)
 						: projectGamePresentationHintsFn({
@@ -348,7 +386,15 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		readBoardEpochFn: () => boardEpoch,
 		readDetailFn: () => ({
 			watchId: selection.detail?.watchId ?? null,
-			ownerItemId: subject?.kind === "instance" ? subject.itemId : null,
+			ownerItemId: match(subject)
+				.with(
+					{
+						kind: "instance",
+						itemId: P.select(),
+					},
+					(itemId) => itemId,
+				)
+				.otherwise(() => null),
 		}),
-	};
+	} satisfies createGameWorkerPublicationFx.Output;
 });
