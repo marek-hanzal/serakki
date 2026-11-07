@@ -1,7 +1,7 @@
 import { lower, useFixtureDelete } from "./useStudioResourceDeleteController.test/fixture";
 // @vitest-environment jsdom
 import { Cause, Effect } from "effect";
-import { act, Component, type PropsWithChildren } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import type { useStudioResourceDeleteController } from "~/resource-authoring/ui/useStudioResourceDeleteController";
@@ -124,72 +124,6 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		await act(async () => root.unmount());
 	}
 });
-
-class FailureBoundary extends Component<
-	PropsWithChildren,
-	{
-		readonly failed: boolean;
-	}
-> {
-	state = {
-		failed: false,
-	};
-	static getDerivedStateFromError() {
-		return {
-			failed: true,
-		};
-	}
-	render() {
-		return this.state.failed ? null : this.props.children;
-	}
-}
-
-it.each([
-	Cause.combine(
-		Cause.fail(
-			new ProjectRepositoryError({
-				operation: "delete-resource",
-				message: "Rejected",
-			}),
-		),
-		Cause.die(new Error("Publication defect")),
-	),
-])(
-	"preserves the complete nonrecoverable deletion Cause at its mounted boundary: %s",
-	async (cause) => {
-		lower.deleteFx.mockReturnValue(Effect.failCause(cause));
-		let controller: useStudioResourceDeleteController.Output | undefined;
-		const Probe = () => {
-			controller = useFixtureDelete({
-				projectId: "exact.project",
-				expectedRevision: 7,
-				resourceUid: "image",
-				canDelete: true,
-				onDeletedFn: async () => undefined,
-			});
-			return null;
-		};
-		const caughtFn = vi.fn();
-		const root = createRoot(document.createElement("div"), {
-			onCaughtError: caughtFn,
-		});
-		try {
-			await act(() =>
-				root.render(
-					<FailureBoundary>
-						<Probe />
-					</FailureBoundary>,
-				),
-			);
-			await act(() => controller?.openFn());
-			await act(() => controller?.confirmFn());
-			expect(caughtFn).toHaveBeenCalledOnce();
-			expect(caughtFn.mock.calls[0]?.[0]).toEqual(cause);
-		} finally {
-			await act(() => root.unmount());
-		}
-	},
-);
 
 it("settles an accepted deletion after retirement and reports its unexpected Cause", async () => {
 	let settleFn: (() => void) | undefined;

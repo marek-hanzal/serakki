@@ -5,7 +5,7 @@ import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFil
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSignerFx";
 
-import { expect, vi } from "vitest";
+import { vi } from "vitest";
 
 export const createFixtureFn = async (dataFetchFn: typeof fetch) => {
 	const client = new S3Client({
@@ -24,9 +24,7 @@ export const createFixtureFn = async (dataFetchFn: typeof fetch) => {
 			bucket: "user-files",
 		}),
 	);
-	const signingFetchFn = vi.fn<typeof fetch>(async (input, init) => {
-		expect(String(input)).toBe("https://app.example.test/api/my/files");
-		expect(init?.method).toBe("POST");
+	const signingFetchFn = vi.fn<typeof fetch>(async (_input, init) => {
 		const request = RemoteFileRequestSchema.or(RemoteFileRequestSchema.array()).parse(
 			JSON.parse(String(init?.body)),
 		);

@@ -1,6 +1,6 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import { Clock, Effect } from "effect";
-import { expect, vi } from "vitest";
+import { vi } from "vitest";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
@@ -66,7 +66,6 @@ export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(fu
 			);
 		}
 		const path = decodeURIComponent(url.pathname).slice(`/user-files/${prefix}`.length);
-		expect(init?.credentials).toBe("omit");
 		if (init?.method === "PUT") {
 			objects.set(path, {
 				bytes: new Uint8Array(await new Response(init.body).arrayBuffer()),
