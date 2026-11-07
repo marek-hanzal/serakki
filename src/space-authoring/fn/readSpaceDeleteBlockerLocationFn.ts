@@ -135,10 +135,17 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 
 					.otherwise(() => undefined);
-				const interactionIndex =
-					itemPath[0] === "interactions" && typeof itemPath[1] === "number"
-						? itemPath[1]
-						: undefined;
+				const interactionIndex = match<Readonly<Record<number, PropertyKey | undefined>>>(
+					itemPath,
+				)
+					.with(
+						{
+							0: "interactions",
+							1: P.select(P.number),
+						},
+						(index) => index,
+					)
+					.otherwise(() => undefined);
 				const interactionBranch = match(itemPath)
 					.with(
 						[
@@ -151,10 +158,15 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 					.otherwise(() => undefined);
 				const sectionId = readSectionForPathFn(itemPath, item);
-				const condition =
-					itemPath[0] === "conditions" && typeof itemPath[1] === "number"
-						? item.conditions[itemPath[1]]
-						: undefined;
+				const condition = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
+					.with(
+						{
+							0: "conditions",
+							1: P.select(P.number),
+						},
+						(index) => item.conditions[index],
+					)
+					.otherwise(() => undefined);
 				const rule =
 					condition === undefined
 						? undefined

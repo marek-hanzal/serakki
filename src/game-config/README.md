@@ -126,7 +126,7 @@ Usually not affected:
 
 - Game Session disposal, Tick timing or installed Game lifecycle for a source-only change.
 - Electron Studio current-tree write mechanics only when the portable body path set is unchanged.
-- Pixi lifecycle and interaction when completed runtime facts are unchanged.
+- Three.js lifecycle and interaction when completed runtime facts are unchanged.
 
 A portable filename, persisted schema, compatibility or provenance change crosses into [`VERSION.md`](../../wiki/_internal/engineering/version.md) and the Studio persistence map at [`../../electron/main/studio-project/README.md`](../../electron/main/studio-project/README.md).
 

@@ -3,7 +3,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
@@ -50,22 +50,42 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 		...space.board,
 	];
 	for (const [index, change] of changes.entries()) {
-		if ((change.type === "place" || change.type === "replace") && !items.has(change.itemUid))
+		if (
+			isMatching(
+				{
+					type: P.union("place", "replace"),
+				},
+				change,
+			) &&
+			!items.has(change.itemUid)
+		)
 			return yield* Effect.fail(
 				new Error(
 					`Change ${index + 1}: item ${change.itemUid} does not exist. Use item_collection to find an existing item UID.`,
 				),
 			);
-		const source = change.type === "move" ? change.from : change;
-		const destination = change.type === "move" ? change.to : source;
-		for (const point of change.type === "move"
-			? [
+		const { source, destination, points } = match(change)
+			.with(
+				{
+					type: "move",
+				},
+				({ from, to }) => ({
+					source: from,
+					destination: to,
+					points: [
+						from,
+						to,
+					],
+				}),
+			)
+			.otherwise((source) => ({
+				source,
+				destination: source,
+				points: [
 					source,
-					destination,
-				]
-			: [
-					source,
-				]) {
+				],
+			}));
+		for (const point of points) {
 			if (point.x >= space.width || point.y >= space.height)
 				return yield* Effect.fail(
 					new Error(
@@ -74,7 +94,12 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 				);
 		}
 		if (
-			change.type !== "remove" &&
+			!isMatching(
+				{
+					type: "remove",
+				},
+				change,
+			) &&
 			!isSpaceCellFn({
 				geometry: space,
 				position: destination,
@@ -86,14 +111,38 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 				),
 			);
 		const sourceIndex = board.findIndex((cell) => cell.x === source.x && cell.y === source.y);
-		if (change.type !== "place" && sourceIndex === -1)
+		const operation = match({
+			change,
+			cell: board[sourceIndex],
+		})
+			.with(
+				{
+					change: {
+						type: "place",
+					},
+				},
+				(operation) => operation,
+			)
+			.with(
+				{
+					cell: P.nonNullable,
+				},
+				(operation) => operation,
+			)
+			.otherwise(() => undefined);
+		if (operation === undefined)
 			return yield* Effect.fail(
 				new Error(
 					`Change ${index + 1}: cell (${source.x}, ${source.y}) is empty; ${change.type} requires an existing item.`,
 				),
 			);
 		if (
-			(change.type === "place" || change.type === "move") &&
+			isMatching(
+				{
+					type: P.union("place", "move"),
+				},
+				change,
+			) &&
 			board.some((cell) => cell.x === destination.x && cell.y === destination.y)
 		)
 			return yield* Effect.fail(
@@ -101,12 +150,14 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 					`Change ${index + 1}: cell (${destination.x}, ${destination.y}) is occupied; use replace to overwrite it.`,
 				),
 			);
-		match(change)
+		match(operation)
 			.with(
 				{
-					type: "place",
+					change: {
+						type: "place",
+					},
 				},
-				(change) => {
+				({ change }) => {
 					board.push({
 						x: change.x,
 						y: change.y,
@@ -116,9 +167,11 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 			)
 			.with(
 				{
-					type: "replace",
+					change: {
+						type: "replace",
+					},
 				},
-				(change) => {
+				({ change }) => {
 					board[sourceIndex] = {
 						x: change.x,
 						y: change.y,
@@ -128,18 +181,22 @@ const editCellsFx = Effect.fn("editSpaceCellsFx")(function* (
 			)
 			.with(
 				{
-					type: "move",
+					change: {
+						type: "move",
+					},
 				},
-				(change) => {
+				({ change, cell }) => {
 					board[sourceIndex] = {
-						...board[sourceIndex]!,
+						...cell,
 						...change.to,
 					};
 				},
 			)
 			.with(
 				{
-					type: "remove",
+					change: {
+						type: "remove",
+					},
 				},
 				() => {
 					board.splice(sourceIndex, 1);
@@ -163,20 +220,35 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {
 	const spaces = project.config.spaces ?? [];
-	const uid = change.type === "create" ? yield* yield* RuntimeIdentityFx : change.input.spaceUid;
-	const previous = spaces.find((space) => space.uid === uid);
-	if (change.type === "create" && previous !== undefined)
-		return yield* Effect.fail(new Error(`Space UID ${uid} already exists; retry creation.`));
-	if (change.type !== "create" && previous === undefined)
-		return yield* Effect.fail(
-			new Error(`Space ${uid} does not exist. Read space_collection for available UIDs.`),
-		);
-	let next: SpaceSchema.Type | undefined = yield* match(change)
+	const uid = yield* match(change)
 		.with(
 			{
 				type: "create",
 			},
-			({ input }) =>
+			() => Effect.flatten(RuntimeIdentityFx),
+		)
+		.otherwise(({ input }) => Effect.succeed(input.spaceUid));
+	const previous = spaces.find((space) => space.uid === uid);
+	let next: SpaceSchema.Type | undefined = yield* match({
+		change,
+		previous,
+	})
+		.with(
+			{
+				change: {
+					type: "create",
+				},
+				previous: P.nonNullable,
+			},
+			() => Effect.fail(new Error(`Space UID ${uid} already exists; retry creation.`)),
+		)
+		.with(
+			{
+				change: {
+					type: "create",
+				},
+			},
+			({ change: { input } }) =>
 				Effect.succeed({
 					uid,
 					title: input.title,
@@ -189,36 +261,56 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 		)
 		.with(
 			{
-				type: "edit",
+				previous: undefined,
 			},
-			({ input }) =>
+			() =>
+				Effect.fail(
+					new Error(
+						`Space ${uid} does not exist. Read space_collection for available UIDs.`,
+					),
+				),
+		)
+		.with(
+			{
+				change: {
+					type: "edit",
+				},
+				previous: P.nonNullable,
+			},
+			({ change: { input }, previous }) =>
 				Effect.succeed({
-					...previous!,
+					...previous,
 					...input.patch,
 					mask:
 						input.patch.mask ??
 						resizeSpaceMaskFn({
-							mask: previous!.mask,
-							width: input.patch.width ?? previous!.width,
-							height: input.patch.height ?? previous!.height,
+							mask: previous.mask,
+							width: input.patch.width ?? previous.width,
+							height: input.patch.height ?? previous.height,
 						}),
 				}),
 		)
 		.with(
 			{
-				type: "cells",
+				change: {
+					type: "cells",
+				},
+				previous: P.nonNullable,
 			},
-			({ input }) =>
-				editCellsFx(previous!, input.changes, project.config.itemById).pipe(
+			({ change: { input }, previous }) =>
+				editCellsFx(previous, input.changes, project.config.itemById).pipe(
 					Effect.map((board) => ({
-						...previous!,
+						...previous,
 						board,
 					})),
 				),
 		)
 		.with(
 			{
-				type: "delete",
+				change: {
+					type: "delete",
+				},
+				previous: P.nonNullable,
 			},
 			() =>
 				Effect.gen(function* () {
@@ -261,41 +353,33 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 	const candidate = next;
 	const config = {
 		...serializeGameConfigFn(project.config),
-		spaces:
-			change.type === "create"
-				? [
-						...spaces,
-						candidate!,
-					]
-				: spaces.flatMap((space) =>
-						match({
-							selected: space.uid === uid,
-							candidate,
-						})
-							.with(
-								{
-									selected: false,
-								},
-								() => [
-									space,
-								],
-							)
-							.with(
-								{
-									candidate: undefined,
-								},
-								() => [],
-							)
-							.with(
-								{
-									candidate: P.nonNullable,
-								},
-								({ candidate }) => [
-									candidate,
-								],
-							)
-							.exhaustive(),
-					),
+		spaces: match({
+			candidate,
+			previous,
+		})
+			.with(
+				{
+					candidate: undefined,
+				},
+				() => spaces.filter((space) => space.uid !== uid),
+			)
+			.with(
+				{
+					candidate: P.nonNullable,
+					previous: undefined,
+				},
+				({ candidate }) => [
+					...spaces,
+					candidate,
+				],
+			)
+			.with(
+				{
+					candidate: P.nonNullable,
+				},
+				({ candidate }) => spaces.map((space) => (space.uid === uid ? candidate : space)),
+			)
+			.exhaustive(),
 	};
 	if (candidate !== undefined) {
 		const spaceIndex = config.spaces.findIndex((space) => space.uid === uid);
