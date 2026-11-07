@@ -6,6 +6,7 @@ import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameP
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -50,7 +51,10 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 		const { $schema: _schema, ...config } = optimizeGameConfigFn(
 			serializeGameConfigFn(current.config),
 		);
-		if (JSON.stringify(config) !== JSON.stringify(artifact.pack.config))
+		if (
+			JSON.stringify(normalizeGameConfigFn(config)) !==
+			JSON.stringify(normalizeGameConfigFn(artifact.pack.config))
+		)
 			return yield* Effect.fail(new Error("The project changed. Build again before saving."));
 		for (const selected of artifact.resources) {
 			const resource = current.resources.find(({ uid }) => uid === selected.uid);
@@ -123,6 +127,7 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 								),
 							})),
 						});
+						pack.config = normalizeGameConfigFn(pack.config);
 						const bytes = new TextEncoder().encode(JSON.stringify(pack));
 						if (
 							artifact.contentHash !== undefined &&

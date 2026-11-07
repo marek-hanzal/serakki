@@ -47,6 +47,16 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 				playlist: [
 					"theme",
 				],
+				playlists: {
+					late: {
+						title: "Late",
+						tracks: [],
+					},
+					early: {
+						title: "Early",
+						tracks: [],
+					},
+				},
 			},
 			introduction: 'A quoted "introduction"\nwith Unicode β.',
 			keywords: 'river "foam"\nspring',
@@ -97,7 +107,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		const before = structuredClone(config);
 		const serialized = serializeGameConfigFn(config);
 		const encoded = encodeGameConfigJsonFn(config);
-		expect(encoded).toBe(JSON.stringify(source));
+		expect(JSON.parse(encoded)).toEqual(JSON.parse(JSON.stringify(source)));
 		expect(encoded).toBe(JSON.stringify(serialized));
 		expect(serialized).toEqual(source);
 		expect(Object.hasOwn(serialized, "$schema")).toBe(true);
@@ -109,6 +119,46 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 			"toString",
 		];
 		expect(Object.keys(serialized.items)).toEqual(order);
+		if (serialized.music?.playlists !== undefined)
+			expect(Object.keys(serialized.music.playlists)).toEqual([
+				"late",
+				"early",
+			]);
+		const objects: object[] = [
+			serialized,
+		];
+		for (const value of objects) {
+			for (const child of Object.values(value))
+				if (child !== null && typeof child === "object") objects.push(child);
+			if (
+				Array.isArray(value) ||
+				value === serialized.items ||
+				value === serialized.music?.playlists
+			)
+				continue;
+			expect(Object.keys(value)).toEqual(Object.keys(value).sort());
+		}
+		const reordered = structuredClone(config);
+		const { id, ...meta } = reordered.meta;
+		reordered.meta = {
+			...meta,
+			id,
+		};
+		const material = reordered.materials[0];
+		if (material === undefined) throw new Error("Missing Material.");
+		const { uid, ...materialFields } = material;
+		reordered.materials[0] = {
+			...materialFields,
+			uid,
+		};
+		const changed = reordered.itemById.get("constructor");
+		if (changed === undefined) throw new Error("Missing own Item.");
+		const { materialUid, ...artwork } = changed.artwork;
+		changed.artwork = {
+			materialUid,
+			...artwork,
+		};
+		expect(encodeGameConfigJsonFn(reordered)).toBe(encoded);
 		const decoded = GameConfigSchema.parse(JSON.parse(encoded));
 		expect(Object.keys(decoded.items)).toEqual(order);
 		expect(prepareGameConfigFn(decoded).itemById.get("constructor")?.uid).toBe("constructor");

@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -179,7 +180,14 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	expect(saveVersionFn).not.toHaveBeenCalled();
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
-	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
+	const serialized = new TextDecoder().decode(manifest);
+	const pack = GamePackSchema.parse(JSON.parse(serialized));
+	expect(serialized).toBe(
+		JSON.stringify({
+			...pack,
+			config: normalizeGameConfigFn(pack.config),
+		}),
+	);
 	expect(pack.config.items.water.reactions?.[0].type).toBe("sequence");
 	expect(project.config.itemById.get("water")?.reactions?.[0].type).toBe("roll-set");
 	const expectedBodies = new Map([

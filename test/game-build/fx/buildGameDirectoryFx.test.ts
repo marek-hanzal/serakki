@@ -5,6 +5,7 @@ import { readTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { writeGameProjectFixtureFx } from "./buildGameDirectoryFx.test/gameProjectFixture";
 
 describe("directory game build", () => {
@@ -83,6 +84,9 @@ describe("directory game build", () => {
 				]);
 				const packed = JSON.parse(
 					yield* fs.readFileString(path.join(result.build, "pack.json")),
+				);
+				expect(JSON.stringify(packed.config)).toBe(
+					JSON.stringify(normalizeGameConfigFn(admitted.config)),
 				);
 				expect(packed.config.items.water.uid).toBe("water");
 				expect(packed.resources.every((resource: object) => !("url" in resource))).toBe(

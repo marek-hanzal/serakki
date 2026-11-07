@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { createExportHarnessFn } from "./exportStudioProjectFx.test/createExportHarnessFn";
 
 describe("portable Studio source export", () => {
@@ -12,6 +13,12 @@ describe("portable Studio source export", () => {
 		if (manifestBytes === undefined) throw new Error("Missing committed project");
 		const serialized = new TextDecoder().decode(manifestBytes);
 		const project = ProjectSchema.parse(JSON.parse(serialized));
+		expect(serialized).toBe(
+			JSON.stringify({
+				...project,
+				config: normalizeGameConfigFn(project.config),
+			}),
+		);
 		expect(project.revision).toBe(fixture.project.revision);
 		expect(project.version).toEqual(fixture.project.version);
 		expect(project.config.resources.hero).toBe("missing-hero");

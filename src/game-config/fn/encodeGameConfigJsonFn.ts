@@ -1,8 +1,6 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 
-/** Encodes canonical fields directly without publishing borrowed snapshot definitions. */
-export const encodeGameConfigJsonFn = ({ itemById, ...fields }: GameConfig): string =>
-	JSON.stringify({
-		...fields,
-		items: Object.fromEntries(itemById),
-	});
+/** Hashes and JSON consumers use the same complete field-order policy as published DTOs. */
+export const encodeGameConfigJsonFn = (config: GameConfig): string =>
+	JSON.stringify(serializeGameConfigFn(config));

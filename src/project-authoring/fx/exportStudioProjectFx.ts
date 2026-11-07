@@ -8,6 +8,7 @@ import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
 export namespace exportStudioProjectFx {
@@ -60,6 +61,7 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 			const source = yield* Effect.try(() =>
 				ProjectSchema.parse(serializeProjectSnapshotFn(project, notes)),
 			);
+			source.config = normalizeGameConfigFn(source.config);
 			const snapshotKey = readSnapshotKeyFn(project, notes);
 			const assertCurrentFx = Effect.gen(function* () {
 				yield* Effect.try({

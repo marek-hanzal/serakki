@@ -8,6 +8,7 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
+import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 
@@ -142,6 +143,7 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 			resources: inventory,
 		}),
 	);
+	pack.config = normalizeGameConfigFn(pack.config);
 	const serialized = Buffer.from(JSON.stringify(pack));
 	yield* writeBuildFileFx(serialized, path.join(build, "pack.json"));
 	const desired = new Set([
