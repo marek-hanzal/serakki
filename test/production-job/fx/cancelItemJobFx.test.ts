@@ -4,17 +4,13 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import {
-	clearItemJobQueueConfig,
-	clearItemJobQueueState,
-} from "./clearItemJobQueueFx.test/fixture";
 
-it("cancels exact paid work without refunding Counter or consumed material or cancelling pending intent", () => {
-	const base = createJobTestConfig(3);
+it("cancels exact paid work without refunding Counter or consumed material", () => {
+	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -57,11 +53,11 @@ it("cancels exact paid work without refunding Counter or consumed material or ca
 				ownerItemId: owner.id,
 				productionUid: "line:forge:run",
 			};
-			yield* enqueueLineFx(input);
+			yield* startProductionLineFx(input);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			yield* enqueueLineFx(input);
+
 			const before = yield* readRuntimeFx();
 			const job = before.jobs[0];
 			expect(before.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
@@ -75,7 +71,6 @@ it("cancels exact paid work without refunding Counter or consumed material or ca
 			const after = yield* readRuntimeFx();
 			expect(after.items).toEqual(before.items);
 			expect(after.jobs).toEqual([]);
-			expect(after.jobQueue).toEqual(before.jobQueue);
 			const transition = yield* (yield* CommittedTransitionsFx).read;
 			expect(transition.events).toContainEqual(
 				expect.objectContaining({
@@ -105,24 +100,28 @@ it("cancels exact paid work without refunding Counter or consumed material or ca
 it("ignores stale or foreign job identities instead of cancelling another active job", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
+			const owner = yield* prepareJobLineFx();
+			const job = yield* startProductionLineFx({
+				ownerItemId: owner.id,
+				productionUid: "line:forge:run",
+			});
 			const before = yield* readRuntimeFx();
 			expect(
 				yield* cancelItemJobFx({
-					ownerItemId: "runtime:forge:primary",
+					ownerItemId: owner.id,
 					jobId: "already-completed",
 				}),
 			).toBe(false);
 			expect(
 				yield* cancelItemJobFx({
-					ownerItemId: "runtime:forge:other",
-					jobId: "job:active",
+					ownerItemId: "other",
+					jobId: job.id,
 				}),
 			).toBe(false);
-			expect(yield* readRuntimeFx()).toEqual(before);
+			expect(yield* readRuntimeFx()).toBe(before);
 		}).pipe(
 			useGameFx({
-				config: clearItemJobQueueConfig,
-				state: clearItemJobQueueState,
+				config: createJobTestConfig(),
 			}),
 		),
 	);

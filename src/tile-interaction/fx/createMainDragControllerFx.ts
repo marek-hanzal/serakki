@@ -76,15 +76,6 @@ const readActivationIntentFn = (
 		.with(
 			{
 				button: 0,
-				ctrlKey: true,
-				altKey: false,
-				metaKey: false,
-			},
-			() => "fill-default-line-queue",
-		)
-		.with(
-			{
-				button: 0,
 				shiftKey: true,
 				ctrlKey: false,
 				altKey: false,

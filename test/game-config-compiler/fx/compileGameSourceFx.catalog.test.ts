@@ -60,7 +60,6 @@ describe("compiled Item catalog admission", () => {
 			],
 
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "assist",

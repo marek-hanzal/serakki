@@ -10,7 +10,7 @@ import {
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 describe("Inventory settlement", () => {
@@ -18,7 +18,6 @@ describe("Inventory settlement", () => {
 		const config = inventoryTestConfigFn();
 
 		config.items.token!.production = {
-			maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
 			defaultLineUid: "work",
 			lines: [
 				{
@@ -68,7 +67,7 @@ describe("Inventory settlement", () => {
 						item.location.scope === "board" &&
 						item.location.space === entered.currentSpace,
 				)!;
-				yield* enqueueDefaultLineFx({
+				yield* startDefaultLineFx({
 					ownerItemId: worker.id,
 				});
 				yield* advanceRuntimeElapsedFx({
@@ -94,7 +93,7 @@ describe("Inventory settlement", () => {
 		);
 		expect(result.working.jobs.some((job) => job.ownerItemId === result.worker.id)).toBe(true);
 		expect(result.removed.jobs).toEqual([]);
-		expect(result.removed.jobQueue).toEqual([]);
+
 		expect(result.later.items.map((item) => item.id)).toEqual([
 			"second",
 			"cargo",

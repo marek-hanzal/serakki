@@ -16,7 +16,7 @@ it.effect(
 	() => {
 		const saves: StateSchema.Type[] = [];
 		const core = GameSessionLayerFx({
-			config: prepareGameConfigFn(createJobTestConfig(2, 600_000)),
+			config: prepareGameConfigFn(createJobTestConfig(600_000)),
 		});
 		const save = RuntimeSaveLayerFx({
 			saveFx: (state) =>
@@ -48,7 +48,7 @@ it.effect(
 	() => {
 		const savedRemainingMs: number[] = [];
 		const core = GameSessionLayerFx({
-			config: prepareGameConfigFn(createJobTestConfig(2, 60_000)),
+			config: prepareGameConfigFn(createJobTestConfig(60_000)),
 		});
 		return Effect.gen(function* () {
 			const releaseFirstWrite = yield* Deferred.make<void>();

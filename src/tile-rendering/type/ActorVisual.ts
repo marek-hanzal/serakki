@@ -1,11 +1,4 @@
-import type {
-	Group,
-	Mesh,
-	MeshBasicMaterial,
-	MeshBasicNodeMaterial,
-	PlaneGeometry,
-	Texture,
-} from "three/webgpu";
+import type { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Texture } from "three/webgpu";
 import type { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
 import type { createArtworkGlowFx } from "~/tile-rendering/fx/createArtworkGlowFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -39,7 +32,6 @@ export interface ActorVisual {
 		readonly artwork: NonNullable<ActorVisual["artworkLayout"]>;
 		readonly factor: number;
 	};
-	readonly badge: Mesh<PlaneGeometry, MeshBasicMaterial>;
 	readonly readyListeners: Set<ActorVisual.ReadyListener>;
 	readonly releaseTexturesFn: () => void;
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
@@ -55,13 +47,6 @@ export interface ActorVisual {
 		readonly visibleWidth: number;
 		readonly visibleHeight: number;
 	};
-	badgeLayout?: {
-		readonly label: string;
-		readonly inset: number;
-		readonly faceSize: number;
-		readonly background: number;
-		readonly foreground: number;
-	} | null;
 	textureGeneration: number;
 	textureState: "destroyed" | "failed" | "loading" | "ready";
 }

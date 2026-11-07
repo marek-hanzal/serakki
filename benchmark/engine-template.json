@@ -247,7 +247,6 @@
 			],
 			"conditions": [],
 			"production": {
-				"maxQueueSize": 2,
 				"lines": [
 					{
 						"uid": "stress:courier:0:use",
@@ -367,7 +366,6 @@
 				}
 			],
 			"production": {
-				"maxQueueSize": 2,
 				"lines": [
 					{
 						"uid": "stress:job:0:use",

@@ -51,7 +51,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 			jobs.length === 0
 				? runtime.jobs
 				: runtime.jobs.filter((job) => job.ownerItemId !== item.id),
-		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	const removed = yield* removeRuntimeItemIdentityFx({
 		item,

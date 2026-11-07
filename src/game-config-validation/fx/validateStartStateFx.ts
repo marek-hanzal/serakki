@@ -43,7 +43,6 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 				spaceUidByInstance: {},
 				items: [],
 				jobs: [],
-				jobQueue: [],
 				defaultProductionByOwnerItemId: {},
 			},
 			start: config.start,

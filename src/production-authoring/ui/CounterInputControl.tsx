@@ -58,7 +58,7 @@ export const CounterInputControl = ({
 				description={
 					<Markdown>
 						{
-							"The exact amount paid **once, when the Line starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nProduction checks affordability when queued and again at Job start. Queueing takes nothing and reserves nothing. Cancelling started work does not refund its payment, and later balance changes do not stop paid work."
+							"The exact amount paid **once, when the Line starts**. For example, a cost of **2.5 Energy** requires one payer that can lose 2.5 without going below its current minimum.\n\nProduction checks and pays the complete cost atomically when the Job starts. A refused start takes nothing and retains no request. Cancelling started work does not refund its payment, and later balance changes do not stop paid work."
 						}
 					</Markdown>
 				}

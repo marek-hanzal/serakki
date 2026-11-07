@@ -1,70 +1,15 @@
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { Effect } from "effect";
-
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 
 export namespace startLineFx {
-	export interface Props {
-		readonly ownerItemId: IdSchema.Type;
-		readonly productionUid: IdSchema.Type;
-	}
+	export interface Props extends startProductionLineFx.Props {}
 }
 
-/** Test-only direct admission helper for constructing already-running scenarios. */
-export const startLineFx = Effect.fn("startLineTestFx")(function* ({
-	ownerItemId,
-	productionUid,
-}: startLineFx.Props) {
-	return yield* modifyRuntimeFx((runtime) =>
-		Effect.gen(function* () {
-			const hasOwnerWork =
-				runtime.jobs.some((job) => job.ownerItemId === ownerItemId) ||
-				(runtime.jobQueue ?? []).some((request) => request.ownerItemId === ownerItemId);
-			const resolution = yield* resolveLineStartFx({
-				ownerItemId,
-				productionUid: productionUid,
-				runtime,
-			});
-			if (hasOwnerWork || !resolution.ready) {
-				return yield* Effect.fail(
-					new LineRunUnavailableError({
-						ownerItemId,
-						productionUid: productionUid,
-					}),
-				);
-			}
-			const owner = yield* readRuntimeItemByIdFx({
-				itemId: ownerItemId,
-				runtime,
-			});
-			const [job, nextRuntime, itemEvents] = yield* startLineRuntimeFx({
-				ownerItemId,
-				productionUid: productionUid,
-				runtime,
-			});
-			return [
-				{
-					type: "started",
-					job,
-				},
-				nextRuntime,
-				[
-					{
-						type: GameEventEnumSchema.enum.JobStarted,
-						space: owner.location.space,
-						itemUid: owner.item.uid,
-						jobId: job.id,
-						ownerItemId: job.ownerItemId,
-						productionUid: job.productionUid,
-					},
-					...itemEvents,
-				],
-			] as const;
-		}),
-	);
+/** Existing scenarios use the canonical immediate-start command. */
+export const startLineFx = Effect.fn("startLineTestFx")(function* (props: startLineFx.Props) {
+	const job = yield* startProductionLineFx(props);
+	return {
+		type: "started",
+		job,
+	} as const;
 });

@@ -850,7 +850,6 @@ describe("item section form session", () => {
 		const configured = ItemSchema.parse({
 			...item,
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "production",
@@ -1091,7 +1090,6 @@ it("keeps unsaved local references together through Save", async () => {
 			},
 		],
 		production: {
-			maxQueueSize: 1,
 			defaultLineUid: "production:original",
 			lines: [
 				{
@@ -1532,7 +1530,6 @@ it("edits an Interval Self Order and can choose another Outcome form without los
 	const configured = ItemSchema.parse({
 		...item,
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "grow",

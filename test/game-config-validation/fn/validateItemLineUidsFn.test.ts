@@ -25,7 +25,6 @@ describe("validateItemLineUidsFn", () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...createLine({
@@ -106,7 +105,6 @@ it("rejects an authored Default UID that belongs to another Production", async (
 					owner: {
 						...owner,
 						production: {
-							maxQueueSize: 1,
 							lines: owner.production?.lines ?? [],
 							defaultLineUid: "line:other",
 						},

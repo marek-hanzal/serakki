@@ -3,7 +3,6 @@ import { z } from "zod";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 import { GameEventEnumSchema } from "./GameEventEnumSchema";
@@ -27,31 +26,6 @@ const currentSpaceChangedEventSchema = z
 		currentSpace: IdSchema,
 		/** Captured active definition of the viewed instance destroyed during this transition. */
 		destroyedSpaceUid: IdSchema.optional(),
-	})
-	.strict();
-
-const jobQueuedEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"JobQueued",
-		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		requestId: IdSchema,
-		ownerItemId: IdSchema,
-		itemUid: IdSchema,
-		productionUid: IdSchema,
-	})
-	.strict();
-
-const jobQueueClearedEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"JobQueueCleared",
-		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		ownerItemId: IdSchema,
-		itemUid: IdSchema,
-		clearedRequestCount: PositiveIntegerSchema,
 	})
 	.strict();
 
@@ -229,8 +203,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	spaceResetEventSchema,
 	itemRemovedEventSchema,
 	currentSpaceChangedEventSchema,
-	jobQueuedEventSchema,
-	jobQueueClearedEventSchema,
 	jobStartedEventSchema,
 	jobCompletedEventSchema,
 	jobAbortedEventSchema,

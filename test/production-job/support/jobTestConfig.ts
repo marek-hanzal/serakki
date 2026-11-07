@@ -38,7 +38,7 @@ const baseItem = ({ id }: { id: string }) => ({
 	},
 });
 
-export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
+export const createJobTestConfig = (runtimeMs = 1_000) =>
 	GameConfigSchema.parse({
 		materials: [
 			"forge",
@@ -60,7 +60,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 			hero: "hero",
 		},
 		meta: {
-			id: `game:job:${maxQueueSize}`,
+			id: "game:job",
 			title: "Job test",
 			defaultSpaceSize: {
 				width: 5,
@@ -100,7 +100,6 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				],
 
 				production: {
-					maxQueueSize,
 					lines: [
 						{
 							uid: "line:forge:run",

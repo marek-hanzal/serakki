@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
@@ -25,7 +25,6 @@ it.each([
 ])("repeats a direct interval under $available", ({ available, expectedExpiries }) => {
 	const config = createClockConfig({
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					...createLine({
@@ -71,13 +70,13 @@ it.each([
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "runtime:clock",
 				productionUid: "work",
 			});
 			const fired = yield* tickClockFx(100);
 			const finished = yield* tickClockFx(300);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "runtime:clock",
 				productionUid: "work",
 			});
@@ -106,14 +105,14 @@ it.each([
 	expect(result.fired.jobs).toMatchObject([
 		{
 			productionUid: "work",
-			remainingMs: 300,
+			remainingMs: 200,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
 			productionUid: "work",
-			remainingMs: 300,
+			remainingMs: 200,
 		},
 	]);
 	for (const [runtime, pulses] of [
@@ -140,7 +139,6 @@ it.each([
 		expect(runtime.items.filter((item) => item.item.uid === "expired")).toHaveLength(
 			expectedExpiries * pulses,
 		);
-		expect(runtime.jobQueue).toEqual([]);
 	}
 	expect(
 		result.resumed.items.find((item) => item.id === "runtime:clock")?.schedule?.interval
@@ -249,6 +247,5 @@ it("retries blocked intervals at the next period without queuing work", () => {
 	}
 	for (const runtime of Object.values(result)) {
 		expect(runtime.jobs).toEqual([]);
-		expect(runtime.jobQueue).toEqual([]);
 	}
 });

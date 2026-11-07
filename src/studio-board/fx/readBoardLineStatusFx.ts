@@ -1,51 +1,17 @@
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
-import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readProductionLineRuleBlockersFn } from "~/production/fn/readProductionLineRuleBlockersFn";
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-
-/** Expected admission failures carry engine-owned reason/index; presentation never repeats admission. */
-const readEnqueueRejectionBlockersFn = (
-	rejection: LineRunUnavailableError | undefined,
-): BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =>
-	match(rejection)
-		.returnType<BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"]>()
-		.with(
-			undefined,
-			{
-				reason: "disabled",
-			},
-			() => [],
-		)
-		.with(
-			{
-				reason: "input-unavailable",
-				inputIndex: P.number,
-			},
-			({ reason, inputIndex }) => [
-				{
-					type: reason,
-					inputIndex,
-				},
-			],
-		)
-		.otherwise(() => [
-			{
-				type: "enqueue-conditions",
-			},
-		]);
 
 /** Projects admission and committed work from one immutable read, never by probing a mutation. */
 export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
@@ -65,13 +31,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		ownerItem: owner.item,
 		runtime,
 	});
-	const queue =
-		productionLines.length === 0
-			? undefined
-			: yield* resolveJobQueueFx({
-					owner,
-					runtime,
-				});
 	const jobs = yield* Effect.forEach(
 		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
 		(job) =>
@@ -124,27 +83,14 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				owner,
 				productionUid: line.uid,
 			});
-			const enqueueBlockers: BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =
+			const startBlockers: BoardLineStatusSchema.Type["lines"][number]["start"]["blockers"] =
 				[
 					...ruleBlockers,
 				];
 			if (!open)
-				enqueueBlockers.push({
+				startBlockers.push({
 					type: "owner-unavailable",
 				});
-			if (!start.queue.available)
-				enqueueBlockers.push({
-					type: "queue-full",
-				});
-			const rejection = yield* assertLineEnqueueConditionsFx(start.run).pipe(
-				Effect.as(undefined),
-				Effect.catchTag("LineRunUnavailableError", (error) => Effect.succeed(error)),
-			);
-			enqueueBlockers.push(...readEnqueueRejectionBlockersFn(rejection));
-			const startBlockers: BoardLineStatusSchema.Type["lines"][number]["start"]["blockers"] =
-				[
-					...enqueueBlockers,
-				];
 			const inputs = start.run.input.map(({ resolution }, inputIndex) =>
 				match(resolution)
 					.returnType<BoardLineStatusSchema.Type["lines"][number]["inputs"][number]>()
@@ -212,10 +158,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				inputsReady: inputs.every((input) => input.ready),
 				inputs,
 				ruleBlockers,
-				enqueue: {
-					allowed: enqueueBlockers.length === 0,
-					blockers: enqueueBlockers,
-				},
 				start: {
 					allowed: start.ready && startBlockers.length === 0,
 					blockers: startBlockers,
@@ -229,21 +171,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		title: owner.item.title,
 		location: owner.location,
 		defaultProductionUid: selected?.uid ?? null,
-		queue:
-			queue === undefined
-				? null
-				: {
-						used: queue.used,
-						capacity: queue.capacity,
-						available: queue.available,
-					},
 		jobs,
-		requests: (queue?.requests ?? []).map((request) => ({
-			requestId: request.id,
-			productionUid: request.productionUid,
-			lineTitle:
-				productionLines.find((line) => line.uid === request.productionUid)?.title ?? null,
-		})),
 		lines,
 	} satisfies BoardLineStatusSchema.Type;
 });

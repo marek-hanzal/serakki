@@ -5,7 +5,6 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
 import { DefaultProductionByOwnerItemIdSchema } from "~/production-job/schema/DefaultProductionByOwnerItemIdSchema";
 import { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
@@ -37,7 +36,6 @@ export const StateSchema = z
 		spaceUidByInstance: SpaceUidByInstanceSchema,
 		items: z.array(StateItemSchema),
 		jobs: z.array(JobSchema),
-		jobQueue: z.array(JobQueueRequestSchema),
 		defaultProductionByOwnerItemId: DefaultProductionByOwnerItemIdSchema.optional(),
 	})
 	.strict()

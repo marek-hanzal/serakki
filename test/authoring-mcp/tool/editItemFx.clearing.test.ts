@@ -51,7 +51,6 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 					},
 				],
 				production: {
-					maxQueueSize: 7,
 					lines: [],
 				},
 				ui: "production",

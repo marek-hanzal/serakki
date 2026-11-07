@@ -2915,7 +2915,6 @@
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
 				},
 				"production": {
-					"maxQueueSize": 2,
 					"lines": [
 						{
 							"uid": "f7b46c60-f586-45de-8ae1-0521b0cb3470",
@@ -3242,7 +3241,7 @@
 			"studio-workshop": {
 				"uid": "studio-workshop",
 				"title": "The Department of Good Intentions",
-				"description": "A tiny camp with a three-job queue and a deeply optimistic planning department. Turn a few loose supplies into somewhere to begin.",
+				"description": "A camp with a deeply optimistic planning department. Start one job when its complete supplies are ready, and turn loose supplies into somewhere to begin.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -3251,7 +3250,6 @@
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63",
@@ -3645,7 +3643,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "68ed17b7-e348-4da1-aaeb-f8948da5f988",
@@ -3747,7 +3744,6 @@
 					"materialUid": "5bfe7461-9871-432e-9900-68276f8458c8"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "a809fe5e-b436-45fa-8244-acd5fd7e272a",
@@ -3940,7 +3936,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3",
@@ -4003,7 +3998,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "7ef5626c-476c-4696-96ed-28a649911a2e",
@@ -4229,7 +4223,6 @@
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "b80e8947-e692-41d8-a541-fdda380dc61a",
@@ -4538,7 +4531,6 @@
 					"materialUid": "0e85e639-8f25-4ed0-9528-b87b5b72d744"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331",
@@ -4609,7 +4601,6 @@
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7",
@@ -4828,7 +4819,6 @@
 					"materialUid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "414db96f-d5df-4832-bbbb-ce858683a131",
@@ -5360,7 +5350,6 @@
 					"materialUid": "6cd982ec-f536-4867-abbf-adb8db07ee2a"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "4e904418-b1c7-476e-845f-529c8c4ead68",
@@ -5557,7 +5546,6 @@
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
 				},
 				"production": {
-					"maxQueueSize": 2,
 					"lines": [
 						{
 							"uid": "16daaf17-c3c1-445b-bc13-b5e8026a1322",
@@ -5697,7 +5685,6 @@
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
 				},
 				"production": {
-					"maxQueueSize": 2,
 					"lines": [
 						{
 							"uid": "1b233525-3ff2-441c-ba07-2efef347662e",
@@ -5802,7 +5789,7 @@
 			"workshop": {
 				"uid": "workshop",
 				"title": "The Department of Good Intentions",
-				"description": "A tiny camp with a three-job queue and a deeply optimistic planning department. Turn a few loose supplies into somewhere to begin.",
+				"description": "A camp with a deeply optimistic planning department. Start one job when its complete supplies are ready, and turn loose supplies into somewhere to begin.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -5811,7 +5798,6 @@
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
 				},
 				"production": {
-					"maxQueueSize": 3,
 					"lines": [
 						{
 							"uid": "864e162a-687c-41b3-b48c-9fbf084e942a",
@@ -6213,7 +6199,6 @@
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "932c6cbf-076d-4138-b640-05cd41bb317c",
@@ -6360,7 +6345,6 @@
 					"materialUid": "2fe612b4-9510-4892-839c-406d953982f8"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "fe06032b-f032-4af6-9589-4462a972fd5a",
@@ -6482,7 +6466,6 @@
 					"materialUid": "4112a66e-84e4-447c-83d7-4cebf103275f"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "178bfe48-2683-44ef-a8c8-145e519d9b01",
@@ -6682,7 +6665,6 @@
 					"materialUid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "61bbceda-98c2-461c-a84b-31e97222aaaa",
@@ -6849,7 +6831,6 @@
 					"materialUid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903"
 				},
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "c3d536d9-ddaf-4032-a0d4-11786727df04",

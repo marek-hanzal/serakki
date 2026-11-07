@@ -66,7 +66,6 @@ it("keeps each production input bound to its own outputs and never follows owner
 				],
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("recycle", {
 							input: [
@@ -435,7 +434,6 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 	const config = configFn({
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ab", {
 						outcome: outputFn("B"),
@@ -453,7 +451,6 @@ it("reports incomplete absence and omitted alternatives under operation depth, e
 		}),
 		B: itemFn("B", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("bc", {
 						outcome: outputFn("C"),

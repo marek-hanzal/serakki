@@ -64,21 +64,12 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.strict(),
 	}).strict(),
 	SuccessBaseSchema.extend({
-		type: z.literal("enqueue_line"),
+		type: z.literal("start_line"),
 		result: z
 			.object({
-				requestId: IdSchema,
+				jobId: IdSchema,
 				ownerItemId: IdSchema,
 				productionUid: IdSchema,
-			})
-			.strict(),
-	}).strict(),
-	SuccessBaseSchema.extend({
-		type: z.literal("clear_queue"),
-		result: z
-			.object({
-				ownerItemId: IdSchema,
-				clearedRequestIds: z.array(IdSchema),
 			})
 			.strict(),
 	}).strict(),

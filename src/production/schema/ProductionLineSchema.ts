@@ -6,7 +6,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 
-/** A Production Line defines one timed action. Its Production owns the queue. */
+/** A Production Line defines one timed action. Its Item instance can own one active paid Job. */
 export const ProductionLineSchema = z
 	.object({
 		uid: IdSchema.describe(

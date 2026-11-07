@@ -48,7 +48,6 @@ const fixtureFn = (): RuntimeSchema.Type => {
 				? {
 						...config.itemById.get(uid)!,
 						production: {
-							maxQueueSize: 1,
 							lines: [],
 						},
 					}
@@ -70,7 +69,6 @@ const fixtureFn = (): RuntimeSchema.Type => {
 			[inventory]: "home",
 		},
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {
 			source: null,
 		},

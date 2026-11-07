@@ -19,7 +19,7 @@ import {
 	locationFn,
 } from "./OrderOutcome.test/fixture";
 
-it("pins target Conditions while queue affordability reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
+it("pins target Conditions while start affordability reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
 	const config = configFn();
 
 	config.items.forge.conditions.push({
@@ -43,7 +43,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			not: false,
 		},
 	});
-	config.items.forge.production!.lines[0]!.available = "condition:coins";
+	for (const line of config.items.forge.production!.lines) line.available = "condition:coins";
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();
@@ -78,7 +78,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 		),
 	);
 	expect(result.accepted.type).toBe("success");
-	expect(result.accepted.runtime.jobQueue).toEqual([
+	expect(result.accepted.runtime.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: "near",
 			productionUid,
@@ -86,7 +86,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	]);
 	expect(
 		result.accepted.runtime.items.find(({ id }) => id === "near")?.counters?.coins?.value,
-	).toBe(3);
+	).toBe(0);
 	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	expect(result.refused).toMatchObject({
 		type: "block",
@@ -179,11 +179,11 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			}),
 		),
 	);
-	expect(nested.runtime.jobQueue).toEqual([
+	expect(nested.runtime.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: "nested",
 			productionUid,
 		}),
 	]);
-	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(5);
+	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(2);
 });

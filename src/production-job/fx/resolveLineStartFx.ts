@@ -1,45 +1,38 @@
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
-import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";
-
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
-import type { JobQueueResolutionSchema } from "~/production-job/schema/JobQueueResolutionSchema";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { LineRun } from "~/production-job/type/LineRun";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 export namespace resolveLineStartFx {
 	export interface Props {
-		ownerItemId: IdSchema.Type;
-		productionUid: IdSchema.Type;
-		runtime: RuntimeSchema.Type;
+		readonly ownerItemId: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
+		readonly runtime: RuntimeSchema.Type;
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly explain?: boolean;
-		readonly queueIndex?: readJobQueueIndexFn.Output;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
-
 	export interface Result {
 		readonly ownerItemId: IdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly run: LineRun.Resolution;
-		readonly queue: JobQueueResolutionSchema.Type;
+		readonly jobs: readonly JobSchema.Type[];
 		readonly ready: boolean;
 	}
 }
 
-/** Resolves all current state required to decide whether one explicit line start is possible. */
+/** A start needs one idle owner and its complete live recipe; no pending intent exists. */
 export const resolveLineStartFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	productionUid,
 	runtime,
-	queueIndex,
 	snapshot,
 	conditionRuntime,
 	conditionOrigin,
@@ -56,25 +49,18 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 		productionUid,
 		runtime,
 	});
-	const owner = yield* snapshot === undefined
-		? readRuntimeItemByIdFx({
-				itemId: ownerItemId,
-				runtime,
-			})
-		: snapshot.readItemFx({
-				itemId: ownerItemId,
-				runtime,
-			});
-	const queue = yield* resolveJobQueueFx({
-		queueIndex,
-		runtime,
-		owner,
-	});
+	const jobs =
+		snapshot === undefined
+			? runtime.jobs.filter((job) => job.ownerItemId === ownerItemId)
+			: yield* snapshot.readJobsFx({
+					ownerItemId,
+					runtime,
+				});
 	return {
 		ownerItemId,
 		productionUid,
 		run,
-		queue,
-		ready: run.ready && queue.available,
+		jobs,
+		ready: run.ready && jobs.length === 0,
 	} satisfies resolveLineStartFx.Result;
 });

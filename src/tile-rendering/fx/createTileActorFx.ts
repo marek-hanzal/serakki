@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector2 } from "three/webgpu";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
-import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
@@ -11,7 +10,6 @@ export namespace createTileActorFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: ScenePalette;
 		readonly textures: TextureStore;
 	}
 }
@@ -21,7 +19,6 @@ let nextActorInstance = 0;
 export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
 	frames,
 	item,
-	palette,
 	textures,
 }: createTileActorFx.Props): Effect.fn.Return<TileActor> {
 	const instanceId = `tile:${++nextActorInstance}`;
@@ -46,7 +43,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
 	const currentVisual = yield* createActorVisualFx({
 		frames,
 		item,
-		palette,
 		size: 0,
 		textures,
 	});

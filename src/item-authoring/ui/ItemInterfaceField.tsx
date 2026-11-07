@@ -30,7 +30,7 @@ export const ItemInterfaceField = () => {
 								icon: Factory,
 								value: "production",
 								description:
-									"Show all visible Production Lines with their work and queue controls.",
+									"Show all visible Production Lines with their work controls.",
 							},
 						]}
 					/>
@@ -40,7 +40,7 @@ export const ItemInterfaceField = () => {
 				{(field) => (
 					<field.ChoiceField
 						label="Primary activation"
-						description="Open shows the selected interface. Default Production attempts its current Default; missing or unavailable work opens the interface instead. Accepted work may wait for ingredients and Autofill. Ctrl-click fills the queue only with this trigger; Shift-click and middle-click follow the same trigger. References always open the interface."
+						description="Open shows the selected interface. Default Production immediately starts its current Default when the owner is idle and every requirement is ready; otherwise it opens the interface. References always open the interface."
 						options={[
 							{
 								label: "Open",
@@ -53,7 +53,7 @@ export const ItemInterfaceField = () => {
 								icon: Play,
 								value: "default-production",
 								description:
-									"Queue the effective Default Line on click, or open the interface when it cannot be queued.",
+									"Start the effective Default Line on click, or open the interface when it cannot start.",
 							},
 						]}
 					/>

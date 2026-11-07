@@ -31,18 +31,14 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 	const detail = projectFn(fixture.accepted);
 	expect(detail.lines[0]).toMatchObject({
 		runtimeMs: 2000,
-		queueReady: true,
 		playReady: false,
 		controls: {
 			canCancel: true,
-			canClear: true,
-			canRemoveLast: true,
 		},
 		work: {
 			jobId: "accepted-job",
 			durationMs: 2000,
 			remainingMs: 1200,
-			queuedCount: 1,
 		},
 		inputs: [
 			{
@@ -142,13 +138,10 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 	expect(detail.defaultLine).toMatchObject({
 		productionUid: "hidden-default",
 		enabled: false,
-		queueReady: false,
 		playReady: false,
 		controls: {
 			canSelectDefault: false,
 			canCancel: false,
-			canClear: false,
-			canRemoveLast: false,
 		},
 	});
 	expect(detail.lines[0]?.work).toMatchObject({
@@ -277,13 +270,7 @@ it("follows replacements between publications and keeps the exact terminal subje
 	]);
 	expect(detail.canMake).toBe(false);
 	expect(
-		detail.lines.every(
-			(line) =>
-				!line.enabled &&
-				!line.controls.canCancel &&
-				!line.controls.canClear &&
-				!line.queueReady,
-		),
+		detail.lines.every((line) => !line.enabled && !line.controls.canCancel && !line.playReady),
 	).toBe(true);
 	expect(
 		followGameDetailSubjectFn({

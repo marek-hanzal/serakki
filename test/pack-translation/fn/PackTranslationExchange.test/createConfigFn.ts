@@ -35,7 +35,6 @@ export const createConfigFn = () => {
 				title: "Shared",
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...createLine({

@@ -401,7 +401,7 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 	);
 });
 
-it("rechecks changed Job and queue ownership with an identical Item array", () => {
+it("rechecks changed Job ownership with an identical Item array", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareJobLineFx();
@@ -423,16 +423,6 @@ it("rechecks changed Job and queue ownership with an identical Item array", () =
 						...job,
 						ownerItemId: "runtime:tool",
 					})),
-				},
-				{
-					...initial,
-					jobQueue: [
-						{
-							id: "nested",
-							ownerItemId: "runtime:water",
-							productionUid: "missing",
-						},
-					],
 				},
 			];
 			for (const candidate of candidates) {

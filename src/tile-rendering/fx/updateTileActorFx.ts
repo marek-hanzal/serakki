@@ -28,9 +28,7 @@ export namespace updateTileActorFx {
 }
 
 const sameVisualFn = (left: TileActorItem, right: TileActorItem) =>
-	left.artworkScale === right.artworkScale &&
-	left.badgeCount === right.badgeCount &&
-	isSameTileActorArtworkFn(left, right);
+	left.artworkScale === right.artworkScale && isSameTileActorArtworkFn(left, right);
 
 /** Reconciles metadata and geometry while texture-bearing revisions publish only when ready. */
 export const updateTileActorFx = Effect.fnUntraced(function* ({
@@ -61,7 +59,6 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 	for (const visual of actor.visuals) {
 		const changed = yield* updateActorVisualFx({
 			item: visual.item,
-			palette,
 			size,
 			visual,
 		});
@@ -71,7 +68,6 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 	if (pendingMatches && actor.pendingVisual !== null) {
 		const changed = yield* updateActorVisualFx({
 			item,
-			palette,
 			size,
 			visual: actor.pendingVisual,
 		});
@@ -83,14 +79,12 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 				crossfadeArtworkFx,
 				frames,
 				item,
-				palette,
 				size,
 				textures,
 			});
 		} else if (!currentMatches) {
 			const changed = yield* updateActorVisualFx({
 				item,
-				palette,
 				size,
 				visual: actor.currentVisual,
 			});

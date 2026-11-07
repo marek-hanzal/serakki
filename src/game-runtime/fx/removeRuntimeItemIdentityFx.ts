@@ -3,7 +3,6 @@ import { Effect, Option } from "effect";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import { discardRuntimeItemIdentityStateFx } from "~/game-runtime/fx/discardRuntimeItemIdentityStateFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -13,7 +12,7 @@ interface RemoveRuntimeItemIdentityProps {
 	runtime: RuntimeSchema.Type;
 }
 
-/** Removes one item identity only when it owns no active or queued work. */
+/** Removes one item identity only when it owns no active work. */
 export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
@@ -29,17 +28,18 @@ export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 			new JobOwnerBusyError({
 				ownerItemId: item.id,
 				jobIds,
-				requestIds: [],
 			}),
 		);
 	}
 
-	const withoutIdentityState = yield* discardRuntimeItemIdentityStateFx({
-		ownerItemIds: new Set([
-			item.id,
-		]),
-		runtime,
-	});
+	const defaultProductionByOwnerItemId = {
+		...runtime.defaultProductionByOwnerItemId,
+	};
+	delete defaultProductionByOwnerItemId[item.id];
+	const withoutIdentityState = {
+		...runtime,
+		defaultProductionByOwnerItemId,
+	};
 	const removedRuntime = {
 		...withoutIdentityState,
 		items: withoutIdentityState.items.filter((candidate) => candidate.id !== item.id),

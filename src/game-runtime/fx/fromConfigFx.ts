@@ -23,7 +23,6 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 		spaceUidByInstance: {},
 		items: [],
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {},
 	};
 	return runtime;

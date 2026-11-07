@@ -45,7 +45,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 	};
 	const enterFn = async (ownerItemId: string) => {
 		await fixture.requestFn({
-			op: "production.enqueue",
+			op: "production.start",
 			payload: {
 				origin: {
 					kind: "tool",

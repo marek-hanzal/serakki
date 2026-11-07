@@ -5,7 +5,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
 
-import { Cause, Effect, Exit } from "effect";
+import { Effect } from "effect";
 import { Mesh, MeshBasicMaterial, type Texture } from "three/webgpu";
 import {
 	createTestTexture,
@@ -15,7 +15,6 @@ const whiteTexture = createTestTexture();
 import { describe, expect, it, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
@@ -238,7 +237,6 @@ const createActor = ({
 		createTileActorFx({
 			frames,
 			item,
-			palette,
 			textures,
 		}),
 	);
@@ -250,30 +248,6 @@ const createActor = ({
 };
 
 describe("texture readiness", () => {
-	it("releases the private face lease when initial badge preparation fails", () => {
-		vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-		const { releases, resolves, textures } = createControlledTextures();
-		const { frames } = createFrames();
-		const exit = Effect.runSyncExit(
-			createActorVisualFx({
-				frames,
-				item: {
-					...createItem(),
-					badgeCount: 2,
-				},
-				palette,
-				size: 80,
-				textures,
-			}),
-		);
-		if (!Exit.isFailure(exit)) throw new Error("Expected badge preparation to fail.");
-		expect(exit.cause.reasons.filter(Cause.isDieReason).map(({ defect }) => defect)).toEqual([
-			new Error("Badge canvas is unavailable."),
-		]);
-		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
-		expect(resolves.size).toBe(0);
-	});
-
 	it("reports one required texture failure against the owning scene", async () => {
 		const { rejects, textures } = createControlledTextures();
 		const { actor, frames } = createActor({
@@ -405,12 +379,10 @@ describe("texture readiness", () => {
 		crossfades[0]?.();
 		expect(actor.pendingVisual).toBeNull();
 		expect(oldVisual.closed).toBe(true);
-		expect(oldVisual.badge.parent).toBeNull();
 
 		expect(publishedBeforeCancel).toHaveBeenCalledOnce();
 
 		Effect.runSync(destroyTileActorFx(actor));
-		expect(actor.currentVisual.badge.parent).toBeNull();
 		expect(actor.progressBar.parent).toBeNull();
 		oldTexture.dispose();
 		nextTexture.dispose();

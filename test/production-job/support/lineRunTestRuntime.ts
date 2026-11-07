@@ -135,7 +135,6 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			...itemFn("workshop"),
 
 			production: {
-				maxQueueSize: 2,
 				lines: [
 					{
 						uid: "line:workshop:build",
@@ -281,7 +280,6 @@ export const lineRunRuntime = ({
 		},
 		items,
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {},
 	} satisfies RuntimeSchema.Type;
 };

@@ -1,7 +1,6 @@
 import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Gauge } from "lucide-react";
-import { Markdown } from "~/ui/ui/Markdown";
 import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -71,7 +70,7 @@ export const IdentityDetail = ({
 							/>
 							<DetailFact
 								label="Primary activation"
-								description="Default Production enqueues the effective Default, falling back to the selected interface if missing or unavailable. References always open the interface."
+								description="Default Production starts the effective Default when the owner is idle and all requirements pass, falling back to the selected interface otherwise. References always open the interface."
 								value={item.trigger === "open" ? "Open" : "Default Production"}
 							/>
 							<DetailFact
@@ -82,17 +81,7 @@ export const IdentityDetail = ({
 									.with("hidden", () => "Hidden")
 									.exhaustive()}
 							/>
-							<DetailFact
-								label="Queue capacity"
-								description={
-									<Markdown>
-										{
-											"Maximum work accepted across all lines on this item.\n\nThe active job counts too.\n"
-										}
-									</Markdown>
-								}
-								value={item.production?.maxQueueSize ?? "No Production configured"}
-							/>
+
 							<Fact
 								label="Item UID"
 								mono

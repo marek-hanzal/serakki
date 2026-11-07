@@ -69,7 +69,7 @@ export const ItemSchema = z
 				"default-production",
 			])
 			.describe(
-				"Required primary Board activation: open displays the authored Item UI; default-production attempts the canonical effective Default Production enqueue and opens that UI when no Default exists or admission is unavailable. Accepted queued work may wait for material and Autofill. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
+				"Required primary Board activation: open displays the authored Item UI; default-production attempts an immediate canonical effective Default Production start and opens that UI when no Default exists or admission is unavailable. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
 			),
 		progress: ItemProgressEnumSchema.describe(
 			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
@@ -148,7 +148,7 @@ export const ItemSchema = z
 				],
 			}),
 		production: ProductionSchema.optional().describe(
-			"Optional Production capability and its shared queue capacity.",
+			"Optional Production capability with owned recipes and one active Job per instance.",
 		),
 	})
 	.strict()

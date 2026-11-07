@@ -8,7 +8,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
 
@@ -44,7 +44,6 @@ const savedState = StateSchema.parse({
 		},
 	],
 	jobs: [],
-	jobQueue: [],
 });
 
 describe("Game session host capabilities", () => {
@@ -94,7 +93,7 @@ describe("Game session host capabilities", () => {
 						revision: "revision:host-3",
 					});
 					const request = yield* session.runFx(
-						enqueueLineFx({
+						startLineFx({
 							ownerItemId: "saved-forge",
 							productionUid: "line:forge:run",
 						}),
@@ -131,7 +130,7 @@ describe("Game session host capabilities", () => {
 			});
 			yield* Effect.gen(function* () {
 				yield* session.runFx(
-					enqueueLineFx({
+					startLineFx({
 						ownerItemId: "saved-forge",
 						productionUid: "line:forge:run",
 					}),
@@ -155,7 +154,7 @@ describe("Game session host capabilities", () => {
 					),
 				).toBe(true);
 				yield* session.runFx(
-					enqueueLineFx({
+					startLineFx({
 						ownerItemId: "saved-forge",
 						productionUid: "line:forge:run",
 					}),

@@ -25,7 +25,6 @@ const baseItem = (uid: string) => ({
 	},
 });
 const production = (uid: string) => ({
-	maxQueueSize: 2,
 	lines: [
 		{
 			uid: `line:${uid}`,
@@ -232,12 +231,6 @@ const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 	},
 	items,
 	jobs: [],
-	jobQueue: [],
-});
-const requestFn = (ownerItemId: string, uid: string) => ({
-	id: `request:${ownerItemId}`,
-	ownerItemId,
-	productionUid: `line:${uid}`,
 });
 const jobFn = (ownerItemId: string, uid: string) => ({
 	id: `job:${ownerItemId}`,
@@ -268,49 +261,40 @@ const attemptInteractionFx = () =>
 		};
 	});
 
-it("rejects active or queued work on an interaction source", () => {
-	for (const mode of [
-		"active",
-		"queued",
-	] as const)
-		for (const action of [
-			"consume",
-			"use",
-		] as const) {
-			const state = stateFn([
-				boardItem("runtime:source", "source", 0),
-				boardItem("runtime:target", "target", 1),
-			]);
-			if (mode === "active")
-				state.jobs = [
-					jobFn("runtime:source", "source"),
-				];
-			else
-				state.jobQueue = [
-					requestFn("runtime:source", "source"),
-				];
-			const result = Effect.runSync(
-				attemptInteractionFx().pipe(
-					useGameFx({
-						config: createLifecycleConfig({
-							action,
-							sourceProducer: true,
-						}),
-						state,
+it("rejects active work on an interaction source", () => {
+	for (const action of [
+		"consume",
+		"use",
+	] as const) {
+		const state = stateFn([
+			boardItem("runtime:source", "source", 0),
+			boardItem("runtime:target", "target", 1),
+		]);
+		state.jobs = [
+			jobFn("runtime:source", "source"),
+		];
+		const result = Effect.runSync(
+			attemptInteractionFx().pipe(
+				useGameFx({
+					config: createLifecycleConfig({
+						action,
+						sourceProducer: true,
 					}),
-				),
-			);
-			expect(Result.isFailure(result.attempt)).toBe(true);
-			if (Result.isFailure(result.attempt))
-				expect(result.attempt.failure).toMatchObject({
-					_tag: "JobOwnerBusyError",
-					ownerItemId: "runtime:source",
-				});
-			expect(result.after).toEqual(result.before);
-		}
+					state,
+				}),
+			),
+		);
+		expect(Result.isFailure(result.attempt)).toBe(true);
+		if (Result.isFailure(result.attempt))
+			expect(result.attempt.failure).toMatchObject({
+				_tag: "JobOwnerBusyError",
+				ownerItemId: "runtime:source",
+			});
+		expect(result.after).toEqual(result.before);
+	}
 });
 
-it("destroys a removed source's Inventory work while preserving unrelated queued work", () => {
+it("destroys a removed source's Inventory work while preserving unrelated paid work", () => {
 	const inventory = readSpaceInstanceIdFn({
 		spaceUid: "home",
 		ownerItemId: "runtime:source",
@@ -328,9 +312,9 @@ it("destroys a removed source's Inventory work while preserving unrelated queued
 	]);
 	state.spaceUidByInstance[inventory] = "home";
 	state.currentSpace = inventory;
-	state.jobQueue = [
-		requestFn("runtime:unrelated", "child"),
-		requestFn("runtime:child", "child"),
+	state.jobs = [
+		jobFn("runtime:unrelated", "child"),
+		jobFn("runtime:child", "child"),
 	];
 	const result = Effect.runSync(
 		attemptInteractionFx().pipe(
@@ -347,8 +331,8 @@ it("destroys a removed source's Inventory work while preserving unrelated queued
 		"runtime:target",
 		"runtime:unrelated",
 	]);
-	expect(result.after.jobQueue).toEqual([
-		state.jobQueue[0],
+	expect(result.after.jobs).toEqual([
+		state.jobs[0],
 	]);
 	expect(result.after.spaceUidByInstance).toEqual({
 		[home]: "home",

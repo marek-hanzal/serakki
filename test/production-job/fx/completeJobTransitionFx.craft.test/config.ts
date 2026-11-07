@@ -109,7 +109,6 @@ const craftItem = ({
 		],
 
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: `line:${id}`,

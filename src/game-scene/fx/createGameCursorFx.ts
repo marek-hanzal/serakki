@@ -52,7 +52,7 @@ const readEdgeSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | und
 
 const readHoverSlotFn = (detail: unknown): CursorSlotEnumSchema.Type | null | undefined =>
 	match(detail)
-		.with("grab", "action", "queue", "wait", (slot) => slot)
+		.with("grab", "action", "wait", (slot) => slot)
 		.with(null, () => null)
 		.otherwise(() => undefined);
 

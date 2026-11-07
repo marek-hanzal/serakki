@@ -81,7 +81,6 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
 		readFn().form.setFieldValue("production", {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "own-production",
@@ -237,7 +236,6 @@ it("checks published Line ownership on Save without losing the draft or its save
 	await fixture.changeTitleFn("Unsaved local title");
 	await act(async () =>
 		readFn().form.setFieldValue("production", {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "local-line",
@@ -254,7 +252,6 @@ it("checks published Line ownership on Save without losing the draft or its save
 		...fixture.item,
 		uid: "other",
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "local-line",

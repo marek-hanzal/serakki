@@ -158,17 +158,11 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 					...payload,
 					runtime,
 				}).pipe(
-					Effect.map(({ requests, ...value }) => ({
+					Effect.map((value) => ({
 						op,
 						value: {
 							readSequence,
-							value: {
-								...value,
-								requests: requests.map(({ requestId, ...request }) => ({
-									...request,
-									queueRequestId: requestId,
-								})),
-							},
+							value,
 						},
 					})),
 				),

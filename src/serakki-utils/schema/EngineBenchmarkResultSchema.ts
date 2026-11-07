@@ -50,7 +50,6 @@ export const EngineBenchmarkResultSchema = z
 					hubBatches: z.array(z.number()),
 					items: z.number(),
 					jobs: z.number(),
-					queued: z.number(),
 					work,
 				})
 				.strict(),

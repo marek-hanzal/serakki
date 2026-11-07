@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
@@ -9,6 +10,10 @@ import type { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineF
 export namespace createLineAdmissionSnapshotFx {
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
+		readonly readJobsFx: (props: {
+			readonly ownerItemId: IdSchema.Type;
+			readonly runtime: RuntimeSchema.Type;
+		}) => Effect.Effect<readonly JobSchema.Type[]>;
 		readonly readItemFx: (props: {
 			readonly itemId: IdSchema.Type;
 			readonly runtime: RuntimeSchema.Type;
@@ -27,6 +32,9 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 ) {
 	let itemsById: Map<IdSchema.Type, RuntimeItemSchema.Type> | undefined;
+	let jobsByOwner: Map<IdSchema.Type, readonly JobSchema.Type[]> | undefined;
+	const emptyJobs: readonly JobSchema.Type[] = [];
+
 	let linesByOwner:
 		| Map<IdSchema.Type, Map<IdSchema.Type, resolveBoardItemLineFx.Result>>
 		| undefined;
@@ -61,6 +69,28 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 	});
 	const snapshot: createLineAdmissionSnapshotFx.Result = {
 		runtime,
+		readJobsFx: Effect.fnUntraced(function* ({
+			ownerItemId,
+			runtime: candidate,
+		}: {
+			readonly ownerItemId: IdSchema.Type;
+			readonly runtime: RuntimeSchema.Type;
+		}) {
+			yield* assertRuntimeFx(candidate);
+			if (jobsByOwner === undefined) {
+				const index = new Map<IdSchema.Type, JobSchema.Type[]>();
+				for (const job of runtime.jobs) {
+					const jobs = index.get(job.ownerItemId);
+					if (jobs === undefined)
+						index.set(job.ownerItemId, [
+							job,
+						]);
+					else jobs.push(job);
+				}
+				jobsByOwner = index;
+			}
+			return jobsByOwner.get(ownerItemId) ?? emptyJobs;
+		}),
 		readItemFx,
 		readLineFx: Effect.fnUntraced(function* ({
 			ownerItemId,

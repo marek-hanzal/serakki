@@ -64,7 +64,6 @@ const makeState = ({
 				location: targetLocation,
 			},
 		],
-		jobQueue: [],
 		jobs: [],
 	}) satisfies StateSchema.Type;
 

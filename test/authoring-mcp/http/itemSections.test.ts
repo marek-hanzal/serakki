@@ -264,11 +264,6 @@ it("admits forward local references and removes bindings plus definitions in one
 			value: condition,
 		},
 		{
-			operation: "configure",
-			section: "production",
-			maxQueueSize: 8,
-		},
-		{
 			operation: "replace",
 			section: "interval",
 			value: {
@@ -294,7 +289,6 @@ it("admits forward local references and removes bindings plus definitions in one
 	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.config.itemById.get("forge")).toMatchObject({
 		production: {
-			maxQueueSize: 8,
 			defaultLineUid: production.uid,
 			lines: [
 				{
@@ -397,7 +391,6 @@ it("admits forward local references and removes bindings plus definitions in one
 		reactions: [],
 		production: {
 			...original?.production,
-			maxQueueSize: 8,
 		},
 		interval: [
 			{
@@ -438,7 +431,6 @@ it("admits forward local references and removes bindings plus definitions in one
 	const withoutDefault = await readFn();
 	expect(withoutDefault.revision).toBeGreaterThan(removed.revision);
 	expect(withoutDefault.config.itemById.get("forge")?.production).toStrictEqual({
-		maxQueueSize: 8,
 		lines: [],
 	});
 	expect(writeSpy).toHaveBeenCalledTimes(3);
@@ -625,9 +617,12 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	for (const operations of invalidBatches) {
 		const response = await callFn([
 			{
-				operation: "configure",
-				section: "production",
-				maxQueueSize: 9,
+				operation: "replace",
+				section: "counters",
+				value: {
+					...counter,
+					max: 11,
+				},
 			},
 			...operations,
 		]);

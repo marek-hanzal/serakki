@@ -181,7 +181,6 @@ export const configFn = (
 				...definitionFn("owner"),
 
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "run",
 					lines: [
 						{

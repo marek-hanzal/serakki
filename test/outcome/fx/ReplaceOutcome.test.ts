@@ -93,7 +93,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 	expect(successor?.movementHoldId).toBeUndefined();
 	expect(successor?.inventories).toBeUndefined();
 	expect(result.after.runtime.defaultProductionByOwnerItemId).toEqual({});
-	expect(result.after.runtime.jobQueue).toEqual([]);
+
 	expect(result.after.events.map(({ type }) => type)).toEqual([
 		"item:removed",
 		"item:spawned",

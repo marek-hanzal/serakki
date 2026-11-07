@@ -3,7 +3,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -30,7 +30,6 @@ describe("Clock schedule boundaries", () => {
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...createLine({
@@ -48,7 +47,7 @@ describe("Clock schedule boundaries", () => {
 			Effect.gen(function* () {
 				yield* spawnClockItemFx();
 				const permit = yield* spawnClockItemFx("permit", 5);
-				yield* enqueueLineFx({
+				yield* startLineFx({
 					ownerItemId,
 					productionUid: "b",
 				});
@@ -80,7 +79,7 @@ describe("Clock schedule boundaries", () => {
 				remainingMs: 700,
 			},
 		});
-		expect(result.running.jobs[0].remainingMs).toBe(400);
+		expect(result.running.jobs[0].remainingMs).toBe(300);
 		expect(result.paused.items.find((item) => item.id === ownerItemId)?.schedule).toMatchObject(
 			{
 				interval: {
@@ -91,7 +90,7 @@ describe("Clock schedule boundaries", () => {
 				},
 			},
 		);
-		expect(result.paused.jobs[0].remainingMs).toBe(400);
+		expect(result.paused.jobs[0].remainingMs).toBe(300);
 		expect(
 			result.resumed.items.find((item) => item.id === ownerItemId)?.schedule,
 		).toMatchObject({
@@ -102,7 +101,7 @@ describe("Clock schedule boundaries", () => {
 				remainingMs: 300,
 			},
 		});
-		expect(result.resumed.jobs[0].remainingMs).toBe(300);
+		expect(result.resumed.jobs[0].remainingMs).toBe(200);
 	});
 
 	it("consumes rejected pulses and applies a later eligible pulse without queued work", () => {
@@ -185,7 +184,6 @@ describe("Clock schedule boundaries", () => {
 			result.admitted,
 		]) {
 			expect(runtime.jobs).toEqual([]);
-			expect(runtime.jobQueue).toEqual([]);
 		}
 	});
 });

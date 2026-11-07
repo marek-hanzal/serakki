@@ -66,10 +66,10 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							runtime: draft,
 						});
 						draft = accepted.runtime;
-						if (accepted.events.length > 0)
+						if (accepted.facts.length > 0)
 							effects.push({
 								type: "order",
-								facts: accepted.events,
+								facts: accepted.facts,
 							});
 					}),
 			)

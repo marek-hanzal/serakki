@@ -55,7 +55,6 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 	},
 	items,
 	jobs: [],
-	jobQueue: [],
 	defaultProductionByOwnerItemId: {},
 });
 export const query = {

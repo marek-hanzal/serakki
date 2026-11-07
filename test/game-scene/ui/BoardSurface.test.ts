@@ -30,7 +30,7 @@ const boardState = vi.hoisted(
 		registerInteraction: ReturnType<
 			typeof vi.fn<(scene: GameInteractionControl.Scene) => void>
 		>;
-		enqueueLine: ReturnType<
+		startLine: ReturnType<
 			typeof vi.fn<
 				(command: {
 					kind: string;
@@ -51,7 +51,7 @@ const boardState = vi.hoisted(
 		navigate: vi.fn(() => Promise.resolve()),
 		openItemDetail: vi.fn(),
 		registerInteraction: vi.fn(),
-		enqueueLine: vi.fn(),
+		startLine: vi.fn(),
 		unregisterInteraction: vi.fn(),
 		deferAcquisition: false,
 		cancelAcquisition: vi.fn(),
@@ -73,7 +73,7 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtom: () => [
 		new Set<string>(),
-		boardState.enqueueLine,
+		boardState.startLine,
 	],
 }));
 
@@ -173,7 +173,7 @@ afterEach(async () => {
 	boardState.navigate.mockClear();
 	boardState.openItemDetail.mockClear();
 	boardState.registerInteraction.mockClear();
-	boardState.enqueueLine.mockClear();
+	boardState.startLine.mockClear();
 	boardState.unregisterInteraction.mockReset();
 	boardState.deferAcquisition = false;
 	boardState.cancelAcquisition.mockClear();
@@ -275,16 +275,13 @@ describe("BoardSurface", () => {
 		const canvas = document.createElement("canvas");
 		await createProps.onActivateFn(producer, "detail", canvas);
 		await createProps.onActivateFn(producer, "primary", canvas);
-		await createProps.onActivateFn(producer, "fill-default-line-queue", canvas);
-		expect(boardState.enqueueLine).toHaveBeenCalledTimes(3);
-		for (const [index, kind] of [
-			"enqueue",
-			"enqueue",
-			"fill",
-		].entries()) {
-			const command = boardState.enqueueLine.mock.calls[index]?.[0];
+		expect(boardState.startLine).toHaveBeenCalledTimes(2);
+		for (const index of [
+			0,
+			1,
+		]) {
+			const command = boardState.startLine.mock.calls[index]?.[0];
 			expect(command).toMatchObject({
-				kind,
 				item: {
 					itemId: producer.id,
 					itemUid: producer.itemUid,

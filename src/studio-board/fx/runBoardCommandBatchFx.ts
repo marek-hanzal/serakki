@@ -239,11 +239,11 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						text: `Removed item ${readSingleLineValueFn(item.itemUid)} [instance:${readSingleLineValueFn(item.itemId)}].`,
 					};
 				}
-				case "enqueue_line": {
+				case "start_line": {
 					yield* requireManualFx;
 					const { ownerItemId, productionUid } = command.data;
 					const request = yield* requestFx({
-						op: "production.enqueue",
+						op: "production.start",
 						payload: {
 							origin: {
 								kind: "tool",
@@ -260,49 +260,14 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 										},
 						},
 					});
-					const status = yield* requestFx({
-						op: "studio.productionStatus",
-						payload: {
-							ownerItemId,
-						},
-					}).pipe(Effect.option);
-					const lineStatus = Option.isSome(status)
-						? status.value.value.lines.find(
-								(line) => line.productionUid === request.productionUid,
-							)
-						: undefined;
-					const materialStatus =
-						lineStatus === undefined
-							? "Input readiness could not be read."
-							: `Board inputs now: ${lineStatus.inputsReady ? "ready" : "not ready"}.`;
 					return {
-						type: "enqueue_line" as const,
+						type: "start_line" as const,
 						result: {
-							requestId: request.queueRequestId,
+							jobId: request.jobId,
 							ownerItemId,
 							productionUid: request.productionUid,
 						},
-						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. ${materialStatus} No Job has started; use tick to dispatch.`,
-					};
-				}
-				case "clear_queue": {
-					yield* requireManualFx;
-					const { removedQueueRequestIds: cleared } = yield* requestFx({
-						op: "production.clearQueue",
-						payload: {
-							origin: {
-								kind: "tool",
-							},
-							...command.data,
-						},
-					});
-					return {
-						type: "clear_queue" as const,
-						result: {
-							ownerItemId: command.data.ownerItemId,
-							clearedRequestIds: cleared,
-						},
-						text: `Cleared ${cleared.length} pending request(s) for item instance ${readSingleLineValueFn(command.data.ownerItemId)}${cleared.length === 0 ? "." : `: ${cleared.map(readSingleLineValueFn).join(", ")}.`} Active Jobs were not cancelled.`,
+						text: `Started Job ${readSingleLineValueFn(request.jobId)} on item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. Inputs were paid atomically; instant work may already have completed.`,
 					};
 				}
 				case "cancel_job": {
@@ -323,7 +288,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							cancelled,
 						},
 						text: cancelled
-							? `Cancelled active Job ${readSingleLineValueFn(command.data.jobId)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. Committed consumed material is not refunded; pending requests remain unless the owner ended.`
+							? `Cancelled active Job ${readSingleLineValueFn(command.data.jobId)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. Committed consumed material is not refunded.`
 							: `No active Job ${readSingleLineValueFn(command.data.jobId)} belongs to item instance ${readSingleLineValueFn(command.data.ownerItemId)}; nothing changed.`,
 					};
 				}
@@ -423,13 +388,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						op: "studio.productionStatus",
 						payload: command.data,
 					});
-					const status = {
-						...value,
-						requests: value.requests.map(({ queueRequestId, ...request }) => ({
-							...request,
-							requestId: queueRequestId,
-						})),
-					};
+					const status = value;
 					return {
 						type: "line_status" as const,
 						result: status,

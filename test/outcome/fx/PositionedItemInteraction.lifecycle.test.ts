@@ -6,7 +6,6 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
@@ -22,7 +21,7 @@ import {
 it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
 	const base = configFn();
 	const send = ProductionLineSchema.parse({
-		runtimeMs: 0,
+		runtimeMs: 100,
 		uid: "send",
 		title: "Send",
 		input: [],
@@ -31,7 +30,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 		]),
 	});
 	const work = ProductionLineSchema.parse({
-		runtimeMs: 0,
+		runtimeMs: 100,
 		uid: "work",
 		title: "Work",
 		input: [],
@@ -54,12 +53,11 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 				...timeConditions,
 				...base.items.source,
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...send,
 							uid: "send",
-							runtimeMs: 0,
+							runtimeMs: 100,
 							ui: "default",
 						},
 					],
@@ -70,7 +68,6 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 				...base.items.target,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...work,
@@ -86,12 +83,11 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 				...base.items.blocker,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...independent,
 							uid: "independent",
-							runtimeMs: 0,
+							runtimeMs: 100,
 							ui: "default",
 						},
 					],
@@ -132,7 +128,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 					"independent",
 				],
 			])
-				yield* enqueueLineFx({
+				yield* startLineFx({
 					ownerItemId,
 					productionUid: lineUid,
 				});

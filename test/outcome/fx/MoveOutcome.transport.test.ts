@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import {
 	createConfigFn,
 	spawnFx,
@@ -93,7 +93,6 @@ it("autonomous transport uses the actual destination center independently of the
 					},
 					items: [],
 					jobs: [],
-					jobQueue: [],
 				},
 			}),
 		),
@@ -134,7 +133,7 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 						spaceUid: "remote",
 					}),
 				);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "moving",
 				productionUid: "run",
 			});
@@ -160,14 +159,14 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 			Random.withSeed("only-full-portal"),
 		),
 	);
-	expect(result.before.runtime.jobQueue).toHaveLength(1);
+	expect(result.before.runtime.jobs).toHaveLength(1);
 	expect(result.after.runtime.jobs).toMatchObject([
 		{
 			ownerItemId: "moving",
 			remainingMs: 0,
 		},
 	]);
-	expect(result.after.runtime.jobQueue).toEqual([]);
+
 	expect(result.after.runtime.items).toEqual(result.before.runtime.items);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
 		scope: "board",

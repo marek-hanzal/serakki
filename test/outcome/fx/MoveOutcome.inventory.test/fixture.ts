@@ -135,7 +135,6 @@ export const config = GameConfigSchema.parse({
 			...timeConditions,
 			...base.items.source,
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...ProductionLineSchema.parse({

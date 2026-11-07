@@ -180,7 +180,6 @@ export const createConfigFn = (
 				],
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...ProductionLineSchema.parse({

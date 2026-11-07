@@ -4,7 +4,6 @@ import { expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { config, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
 
@@ -32,11 +31,10 @@ it("advances an immutable multi-job step while preserving owners and job order",
 		})),
 	);
 	expect(result.runtime.items).toBe(runtime.items);
-	expect(result.runtime.jobQueue).toBe(runtime.jobQueue);
 	expect(result.facts).toEqual([]);
 });
 
-it("completes tied jobs by stable ID before redispatching pending work in persisted queue order", () => {
+it("completes tied jobs by stable ID without implicitly starting any future work", () => {
 	const runtime = runtimeFn(2);
 	runtime.jobs = runtime.jobs
 		.map((job) => ({
@@ -44,42 +42,15 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 			remainingMs: 100,
 		}))
 		.reverse();
-	runtime.jobQueue = [
-		1,
-		0,
-	].map((index) => ({
-		id: `request:${index}`,
-		ownerItemId: `owner:${index}`,
-		productionUid: "line:workshop:build",
-	}));
-	let identity = 0;
+
 	const result = Effect.runSync(
 		advanceRuntimeStepFx(runtime).pipe(
 			useGameFx({
 				config,
 			}),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `step:${++identity}`),
-			),
 		),
 	);
-	expect(result.runtime.jobQueue).toEqual([]);
-	expect(
-		result.runtime.jobs.map((job) => ({
-			owner: job.ownerItemId,
-			remainingMs: job.remainingMs,
-		})),
-	).toEqual([
-		{
-			owner: "owner:1",
-			remainingMs: 500000,
-		},
-		{
-			owner: "owner:0",
-			remainingMs: 500000,
-		},
-	]);
+	expect(result.runtime.jobs).toEqual([]);
 	const completed = [
 		0,
 		1,
@@ -93,33 +64,14 @@ it("completes tied jobs by stable ID before redispatching pending work in persis
 		itemUid: "workshop",
 		productionUid: "line:workshop:build",
 	}));
-	const admitted = result.runtime.jobs.map((job) => ({
-		type: "job:admitted",
-		space: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
-		jobId: job.id,
-		ownerItemId: job.ownerItemId,
-		itemUid: "workshop",
-		productionUid: job.productionUid,
-	}));
-	expect(result.facts).toEqual([
-		...completed,
-		...admitted,
-	]);
+	expect(result.facts).toEqual(completed);
 	expect(
 		projectCommittedEngineFactsFn({
 			previousRuntime: runtime,
 			runtime: result.runtime,
 			facts: result.facts,
 		}),
-	).toEqual([
-		...completed,
-		...admitted.map((fact) => ({
-			...fact,
-			type: "job:started",
-		})),
-	]);
+	).toEqual(completed);
 	expect(runtime.jobs.map((job) => job.remainingMs)).toEqual([
 		100,
 		100,

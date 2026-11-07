@@ -13,7 +13,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 const stableJobId = "job:completion-random-test";
 
 export const createRandomCompletionConfig = () => {
-	const base = createJobTestConfig(1);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");

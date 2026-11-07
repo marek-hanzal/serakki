@@ -18,7 +18,6 @@ export const GameWorkerErrorSchema = z
 			"stale-reference",
 			"owner-unavailable",
 			"control-unavailable",
-			"queue-full",
 			"cheats-disabled",
 			"admission-rejected",
 			"interaction-busy",

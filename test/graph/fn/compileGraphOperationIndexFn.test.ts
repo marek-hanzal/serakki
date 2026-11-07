@@ -19,7 +19,6 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						},
 					],
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("line", {
 								input: [

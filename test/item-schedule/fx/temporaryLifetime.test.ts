@@ -252,7 +252,7 @@ describe("temporary item lifetime", () => {
 		);
 		expect(result.later.facts).toEqual([]);
 		expect(result.expiry.runtime.jobs).toEqual([]);
-		expect(result.expiry.runtime.jobQueue).toEqual([]);
+
 		expect(result.outcome.location).not.toEqual(result.temporary.location);
 		expect(result.outcome.id).not.toBe(result.temporary.id);
 	});

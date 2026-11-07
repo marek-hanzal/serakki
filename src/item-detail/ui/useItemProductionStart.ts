@@ -9,41 +9,41 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
-type EnqueuePayload = Extract<
+type StartPayload = Extract<
 	GameWorkerProtocolSchema.Operation,
 	{
-		op: "production.enqueue";
+		op: "production.start";
 	}
 >["payload"];
 
-export namespace useItemProductionEnqueue {
+export namespace useItemProductionStart {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly selection: EnqueuePayload["selection"];
+		readonly selection: StartPayload["selection"];
 	}
 
 	export interface Output {
-		readonly enqueueFn: (origin: EnqueuePayload["origin"]) => void;
+		readonly startFn: (origin: StartPayload["origin"]) => void;
 		readonly pending: boolean;
 	}
 }
 
-/** Owns one enqueue settlement; presentation retirement cannot cancel an admitted mutation. */
-export const useItemProductionEnqueue = ({
+/** Owns one start settlement; presentation retirement cannot cancel an admitted mutation. */
+export const useItemProductionStart = ({
 	ownerItemId,
 	selection,
-}: useItemProductionEnqueue.Props): useItemProductionEnqueue.Output => {
+}: useItemProductionStart.Props): useItemProductionStart.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	// Default retains one owner-level settlement when its projected execution changes.
 	const productionUid = selection.kind === "production" ? selection.productionUid : undefined;
 	const commandAtom = useMemo(
 		() =>
-			Atom.fn((payload: EnqueuePayload) =>
+			Atom.fn((payload: StartPayload) =>
 				requestGameWorkerFx({
 					game,
 					request: {
-						op: "production.enqueue",
+						op: "production.start",
 						payload,
 					},
 				}).pipe(Effect.uninterruptible),
@@ -58,8 +58,8 @@ export const useItemProductionEnqueue = ({
 	const [result, submitFn] = useAtom(commandAtom);
 	// A typed admission rejection is ordinary; defects still reach the mounted error boundary.
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
-	const enqueueFn = useCallback(
-		(origin: EnqueuePayload["origin"]) => {
+	const startFn = useCallback(
+		(origin: StartPayload["origin"]) => {
 			// Read the Atom before React publishes the first click's waiting result.
 			if (ownerItemId === undefined || registry.get(commandAtom).waiting) return;
 			submitFn({
@@ -78,7 +78,7 @@ export const useItemProductionEnqueue = ({
 		],
 	);
 	return {
-		enqueueFn,
+		startFn,
 		pending: result.waiting,
 	};
 };

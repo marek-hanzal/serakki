@@ -12,7 +12,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 it.each([
@@ -44,7 +44,7 @@ it.each([
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* setupFx;
-				yield* enqueueLineFx({
+				yield* startLineFx({
 					ownerItemId: "moving",
 					productionUid: "walk",
 				});
@@ -86,7 +86,7 @@ it.each([
 			})]: "cleared",
 		});
 		expect(result.transition.runtime.jobs).toEqual([]);
-		expect(result.transition.runtime.jobQueue).toEqual([]);
+
 		expect(result.transition.events.some((event) => event.type === "item:spawned")).toBe(false);
 	},
 );
@@ -142,7 +142,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* setupFx;
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "moving",
 				productionUid: "walk",
 			});

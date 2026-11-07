@@ -13,7 +13,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"artwork-condition":
 		"Item → its local appearance Condition. Exact artwork.alternatives[index].conditionUid paths retain first-match priority; no runtime Condition is evaluated. No operation, gameplay input or output is implied.",
 	"order-outcome":
-		"Line author → selected Item definition whose exact Production recipe is ordered. Compact metadata retains productionUid, target type and query reach; Self endpoints follow the operation's actual subject namespace. This requests one ordinary queue intent on the nearest accepting live candidate, never an Item producer or acquisition-flow output.",
+		"Line author → selected Item definition whose exact Production recipe is ordered. Compact metadata retains productionUid, target type and query reach; Self endpoints follow the operation's actual subject namespace. This immediately starts one paid Job on the nearest live candidate that is idle and has complete inputs and Available, retaining no pending intent, never an Item producer or acquisition-flow output.",
 	"background-material":
 		"Atmosphere → visual Material. Each exact timeline assignment is a reference with its config source path, never gameplay material consumption or a light source.",
 	"rule-space":

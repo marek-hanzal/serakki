@@ -48,7 +48,6 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
-	readonly queueReady: boolean;
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
 	readonly blockingHint?: readLineBlockingHintFn.Result;
@@ -90,7 +89,6 @@ const ItemLine = ({
 	allowDefaultSelection,
 	makeDisabled,
 	materialVisualAvailable,
-	queueReady,
 	playReady,
 	ruleDisabled,
 	blockingHint,
@@ -119,7 +117,7 @@ const ItemLine = ({
 	const canActivate =
 		!disabled &&
 		!makeDisabled &&
-		queueReady &&
+		playReady &&
 		!controller.pending &&
 		props.ownerItemId !== undefined &&
 		!ruleDisabled;
@@ -183,12 +181,10 @@ const ItemLine = ({
 				actions={
 					<ItemLineWorkControls
 						canActivate={canActivate}
-						playReady={playReady && state === "idle"}
 						runtimeMs={runtimeMs}
 						ownerItemId={props.ownerItemId}
 						productionUid={line.uid}
 						jobId={status?.jobId}
-						queued={status?.queued ?? 0}
 						running={state === "running"}
 						disabled={disabled}
 					/>
@@ -255,7 +251,6 @@ export const ItemLines = ({
 	disabledLineUids,
 	lineBlockingHints,
 	materialVisualAvailableLineUids,
-	queueReadyLineUids,
 	playReadyLineUids,
 	ownerItemId,
 	ownerItemUid,
@@ -267,7 +262,6 @@ export const ItemLines = ({
 	readonly disabledLineUids: readonly string[];
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
-	readonly queueReadyLineUids: readonly string[];
 	readonly playReadyLineUids: readonly string[];
 	readonly ownerItemId?: IdSchema.Type;
 	readonly ownerItemUid: IdSchema.Type;
@@ -289,7 +283,6 @@ export const ItemLines = ({
 						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}
 						materialVisualAvailable={materialVisualAvailableLineUids.includes(line.uid)}
-						queueReady={queueReadyLineUids.includes(line.uid)}
 						playReady={playReadyLineUids.includes(line.uid)}
 						blockingHint={lineBlockingHints[line.uid]}
 						productionUid={line.uid}

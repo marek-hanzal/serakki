@@ -2,9 +2,8 @@ import { Data } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** One runtime item cannot be removed while it still owns active or queued work. */
+/** One runtime Item owns at most one active Job and cannot be consumed while busy. */
 export class JobOwnerBusyError extends Data.TaggedError("JobOwnerBusyError")<{
 	ownerItemId: IdSchema.Type;
 	jobIds: IdSchema.Type[];
-	requestIds: IdSchema.Type[];
 }> {}

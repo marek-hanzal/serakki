@@ -11,7 +11,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
@@ -145,7 +145,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 		const config = configFn(3);
 
 		config.items.target.production = {
-			maxQueueSize: 1,
 			lines: [
 				ProductionLineSchema.parse({
 					...ProductionLineSchema.parse({
@@ -179,10 +178,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 					itemUid: "output",
 					location: locationFn(1),
 				});
-				yield* enqueueLineFx({
-					ownerItemId: "goal",
-					productionUid: "receive-fuel-use",
-				});
 				const blocked: attemptOutcomePlanFx.Result = yield* attemptFx([
 					move,
 				]);
@@ -190,6 +185,10 @@ describe("Move Outcome routing and atomic attempts", () => {
 				expect(blocked.runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
 					locationFn(0),
 				);
+				yield* startLineFx({
+					ownerItemId: "goal",
+					productionUid: "receive-fuel-use",
+				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});

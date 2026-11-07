@@ -82,7 +82,6 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("L", {
 						input: [

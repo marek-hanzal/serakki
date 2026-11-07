@@ -16,7 +16,6 @@ it("bounds node-owned operation results", async () => {
 			configFn({
 				A: itemFn("A", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("first-line", {
 								outcome: outputFn("B"),

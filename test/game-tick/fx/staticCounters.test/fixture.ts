@@ -28,7 +28,6 @@ export const createStaticCounterConfigFn = () => {
 					},
 				],
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "charge",
 					lines: [
 						{

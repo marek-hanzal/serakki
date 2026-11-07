@@ -300,7 +300,6 @@ export const useFormController = ({
 	const enableProductionFn = useCallback(() => {
 		if (form.state.values.production !== undefined) return;
 		form.setFieldValue("production", {
-			maxQueueSize: 1,
 			lines: [],
 		});
 	}, [

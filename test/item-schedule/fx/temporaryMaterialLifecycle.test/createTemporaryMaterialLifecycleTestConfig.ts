@@ -86,7 +86,6 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 				...baseItem("owner"),
 
 				production: {
-					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "line:owner",

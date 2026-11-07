@@ -11,7 +11,6 @@ export const ItemSectionMutationReceiptSchema = ItemMutationReceiptSchema.extend
 				"replace",
 				"delete",
 				"order",
-				"configure",
 				"clear",
 			]),
 			section: ItemSectionSchema,

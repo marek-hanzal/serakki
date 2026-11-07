@@ -17,7 +17,7 @@ const ownerItemId = "runtime:forge";
 const lineUid = "line:forge:run";
 
 const createConfig = () => {
-	const base = createJobTestConfig(2);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 
 	const localLogic = {

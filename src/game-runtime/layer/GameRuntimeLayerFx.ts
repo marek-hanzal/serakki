@@ -1,3 +1,5 @@
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { Effect, Layer } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -14,7 +16,6 @@ import { makeRuntimeStoreFx } from "~/game-runtime/fx/makeRuntimeStoreFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn";
@@ -69,8 +70,9 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 		),
 	).pipe(Layer.provide(runtimeStoreLayer));
 
-	const interactionLayer = Layer.succeed(InteractionRuntimeFx, {
-		applyFx: applyInteractionRuntimeFx,
+	const outcomeLayer = Layer.succeed(OutcomeRuntimeFx, {
+		applyInteractionFx: applyInteractionRuntimeFx,
+		startProductionFx: startLineRuntimeFx,
 	});
 
 	return Layer.mergeAll(
@@ -78,7 +80,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 		itemIndexLayer,
 		validationLayer,
 		conditionPlansLayer,
-		interactionLayer,
+		outcomeLayer,
 		runtimeStoreLayer,
 		runtimeReadLayer,
 		committedTransitionsLayer,

@@ -36,8 +36,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		...entry.events.flatMap((event) => event.relatedItems),
 		...entry.jobsAdded.map((job) => job.owner),
 		...entry.jobsRemoved.map((job) => job.owner),
-		...entry.queueAdded.map((request) => request.owner),
-		...entry.queueRemoved.map((request) => request.owner),
 		...entry.defaultProductionsChanged.map((change) => change.owner),
 	]);
 	const seenItemReferences = new Set<string>();
@@ -63,7 +61,7 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 						"Initial observed snapshot.",
 					]
 				: []),
-			`State: ${entry.itemCount} items, ${entry.jobCount} jobs, ${entry.queueCount} queued requests.`,
+			`State: ${entry.itemCount} items, ${entry.jobCount} jobs.`,
 		);
 		if (entry.events.length > 0) {
 			lines.push("", "Events:");
@@ -91,20 +89,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		};
 		appendJobsFn("Jobs added", entry.jobsAdded);
 		appendJobsFn("Jobs removed", entry.jobsRemoved);
-		const appendQueueFn = (
-			label: string,
-			requests: typeof entry.queueAdded | typeof entry.queueRemoved,
-		) => {
-			if (requests.length === 0) return;
-			lines.push("", `${label}:`);
-			for (const request of requests) {
-				lines.push(
-					`- ${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
-				);
-			}
-		};
-		appendQueueFn("Queue added", entry.queueAdded);
-		appendQueueFn("Queue removed", entry.queueRemoved);
 		if (entry.defaultProductionsChanged.length > 0) {
 			lines.push("", "Default Productions changed:");
 			for (const change of entry.defaultProductionsChanged) {

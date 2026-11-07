@@ -169,7 +169,6 @@ export const config = GameConfigSchema.parse({
 			],
 
 			production: {
-				maxQueueSize: 1,
 				defaultLineUid: "work",
 				lines: [
 					{

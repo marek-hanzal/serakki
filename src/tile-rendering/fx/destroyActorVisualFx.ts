@@ -19,9 +19,6 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 		Effect.ensuring(Effect.sync(() => visual.primary.geometry.dispose())),
 		Effect.ensuring(Effect.sync(() => visual.primaryOcclusion.geometry.dispose())),
 		Effect.ensuring(Effect.sync(() => visual.primaryOcclusion.material.dispose())),
-		Effect.ensuring(Effect.sync(() => visual.badge.geometry.dispose())),
-		Effect.ensuring(Effect.sync(() => visual.badge.material.map?.dispose())),
-		Effect.ensuring(Effect.sync(() => visual.badge.material.dispose())),
 		Effect.ensuring(Effect.sync(visual.releaseTexturesFn)),
 	);
 });

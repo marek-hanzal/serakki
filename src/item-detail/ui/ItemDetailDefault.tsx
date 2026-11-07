@@ -90,7 +90,6 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 					disabledLineUids={detail.disabledLineUids}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
-					queueReadyLineUids={detail.queueReadyLineUids}
 					playReadyLineUids={detail.playReadyLineUids}
 					ownerItemId={lineIdentity.ownerItemId}
 					disabled={disabled}

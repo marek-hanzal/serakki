@@ -15,7 +15,6 @@ export const searchProjectFn = () => {
 	requireConfigItem(project.config, "B").title = "Bio-Waste";
 
 	requireConfigItem(project.config, "A").production = {
-		maxQueueSize: 1,
 		lines: [
 			ProductionLineSchema.parse({
 				uid: "production:a",

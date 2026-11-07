@@ -155,7 +155,6 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 							uid,
 							itemFn(uid, {
 								production: {
-									maxQueueSize: 1,
 									lines: Array.from(
 										{
 											length: 3,

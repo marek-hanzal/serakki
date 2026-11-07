@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
@@ -80,7 +80,6 @@ const config = GameConfigSchema.parse({
 			},
 
 			production: {
-				maxQueueSize: 1,
 				defaultLineUid: "line:produce",
 				lines: [
 					{
@@ -128,7 +127,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 						runtime: started,
 					});
 					const admission = yield* Effect.result(
-						enqueueDefaultLineFx({
+						startDefaultLineFx({
 							ownerItemId: owner.id,
 						}),
 					);
@@ -156,17 +155,12 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			);
 			if (active) {
 				expect(result.action).toEqual({
-					kind: "enqueue-default-line",
+					kind: "start-default-line",
 					productionUid: "line:produce",
-					canEnqueue: true,
-					queue: {
-						available: true,
-						capacity: 1,
-						used: 0,
-					},
+					canStart: true,
 				});
 				expect(Result.isSuccess(result.admission)).toBe(true);
-				expect(result.after.jobQueue).toHaveLength(1);
+				expect(result.after.jobs).toHaveLength(1);
 			} else {
 				expect(result.action).toEqual({
 					kind: "none",
@@ -174,7 +168,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 				expect(Result.isFailure(result.admission)).toBe(true);
 				if (Result.isFailure(result.admission))
 					expect(result.admission.failure).toMatchObject({
-						_tag: "DefaultLineQueueUnavailableError",
+						_tag: "DefaultLineUnavailableError",
 					});
 				expect(result.after).toEqual(result.before);
 			}

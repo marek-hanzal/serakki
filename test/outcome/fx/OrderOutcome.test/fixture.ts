@@ -50,7 +50,7 @@ export const tableFn = (
 	],
 });
 export const configFn = (material = false) => {
-	const base = createJobTestConfig(1);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const recipe = {
 		...forge.production!.lines[0],
@@ -82,7 +82,6 @@ export const configFn = (material = false) => {
 					},
 				],
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "recipe:fast",
 					lines: [
 						{

@@ -9,10 +9,10 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it("does not announce a queued job erased by another job's template outcome in the same step", () => {
+it("does not announce new work during a Space-reset completion", () => {
 	const base = createJobTestConfig();
 	const forge = base.items.forge!;
 	const config = GameConfigSchema.parse({
@@ -93,7 +93,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 					},
 				});
 			}
-			yield* enqueueLineFx({
+			yield* startProductionLineFx({
 				ownerItemId: "owner:a",
 				productionUid: "line:forge:run",
 			});

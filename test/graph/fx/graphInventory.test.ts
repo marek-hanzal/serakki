@@ -16,7 +16,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 		{
 			A: itemFn("A", {
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("entry", {
 							outcome: {

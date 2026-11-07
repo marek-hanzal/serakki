@@ -17,7 +17,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 			configFn({
 				wolf: itemFn("wolf", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("act", {
 								input: [

@@ -141,7 +141,7 @@ it("destroys a Board root inside a nested room and its own Inventory tree withou
 			});
 			expect(after.defaultProductionByOwnerItemId).toEqual({});
 			expect(after.jobs).toEqual([]);
-			expect(after.jobQueue).toEqual([]);
+
 			expect((yield* (yield* CommittedTransitionsFx).read).events).toContainEqual({
 				type: "item:removed",
 				snapshot: before.items.find(({ id }) => id === "material"),

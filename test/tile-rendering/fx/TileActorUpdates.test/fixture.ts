@@ -80,7 +80,6 @@ export const createHarnessFn = (
 		createTileActorFx({
 			frames,
 			item,
-			palette,
 			textures,
 		}),
 	);

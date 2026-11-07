@@ -141,7 +141,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			}),
 
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:worker:run",

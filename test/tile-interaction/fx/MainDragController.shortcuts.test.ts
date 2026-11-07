@@ -36,7 +36,7 @@ describe("main drag controller: shortcuts", () => {
 		mounted.flushFrame();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			badgeCount: 2,
+			artworkScale: 0.9,
 		});
 		for (const key of [
 			"d",
@@ -107,7 +107,7 @@ describe("main drag controller: shortcuts", () => {
 		expect(keyEvent.stopImmediatePropagation).toHaveBeenCalledOnce();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			badgeCount: 3,
+			artworkScale: 0.9,
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(35, 20));
@@ -225,7 +225,7 @@ describe("main drag controller: shortcuts", () => {
 		await closing;
 		next.canonicalItems.set(item.id, {
 			...item,
-			badgeCount: 4,
+			artworkScale: 0.9,
 		});
 		next.actorEvents.emit("pointerdown", pointer(10, 20));
 		next.stage.emit("globalpointermove", pointer(30, 20));

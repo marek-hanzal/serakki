@@ -5,8 +5,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -22,14 +21,10 @@ it("consumes the exact complete Board cohort at start and never charges late sup
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("selected");
-			yield* enqueueLineFx(target);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
+			yield* startProductionLineFx(target);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
 			expect(started.jobs[0].remainingMs).toBe(2000);
-			expect(started.jobQueue).toEqual([]);
 			expect(started.items.some(({ id }) => id === "selected")).toBe(false);
 			const hydrated = yield* fromStateFx({
 				state: StateSchema.parse(
@@ -55,7 +50,7 @@ it("consumes the exact complete Board cohort at start and never charges late sup
 			const completed = yield* readRuntimeFx();
 			expect(completed.jobs).toEqual([]);
 			expect(completed.items.find(({ id }) => id === "late")?.location.position.x).toBe(4);
-			yield* enqueueLineFx(target);
+			yield* startProductionLineFx(target);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
@@ -73,14 +68,14 @@ it("leaves an incomplete recipe wholly unclaimed so a competing owner can use it
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("first");
-			const request = yield* enqueueLineFx(target);
 			const before = yield* readRuntimeFx();
-			const blocked = yield* attemptQueuedLineStartFx({
-				requestId: request.id,
-				runtime: before,
+			expect(yield* startProductionLineFx(target).pipe(Effect.result)).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "LineRunUnavailableError",
+				},
 			});
-			expect(blocked.type).toBe("blocked");
-			expect(blocked.runtime).toBe(before);
+			expect(yield* readRuntimeFx()).toBe(before);
 			yield* spawnItemFx({
 				id: "competitor",
 				itemUid: "forge",
@@ -92,39 +87,23 @@ it("leaves an incomplete recipe wholly unclaimed so a competing owner can use it
 					},
 				},
 			});
-			yield* enqueueLineFx({
+			yield* startProductionLineFx({
 				ownerItemId: "competitor",
 				productionUid: "small",
 			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			const competed = yield* readRuntimeFx();
-			expect(competed.jobs).toMatchObject([
-				{
-					ownerItemId: "competitor",
-					remainingMs: 2000,
-				},
-			]);
-			expect(competed.jobQueue).toEqual([
-				request,
-			]);
-			expect(competed.items.some(({ id }) => id === "first")).toBe(false);
+			expect((yield* readRuntimeFx()).items.some(({ id }) => id === "first")).toBe(false);
 			yield* spawnWaterFx("second", 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).items.some(({ id }) => id === "second")).toBe(true);
 			yield* spawnWaterFx("third", 2);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
+			yield* startProductionLineFx(target);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs.map(({ ownerItemId }) => ownerItemId)).toEqual([
 				"competitor",
 				"owner",
 			]);
-			expect(started.jobQueue).toEqual([]);
 			expect(started.items.some(({ item }) => item.uid === "water")).toBe(false);
 		}).pipe(
 			useGameFx({
@@ -134,13 +113,11 @@ it("leaves an incomplete recipe wholly unclaimed so a competing owner can use it
 	);
 });
 
-it("resolves fresh stock after loss instead of retaining a selected cohort or blocking later same-line intent", () => {
+it("resolves fresh stock on an explicit retry after previous supply was lost", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("lost");
-			const first = yield* enqueueLineFx(target);
-			yield* enqueueLineFx(target);
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -150,19 +127,20 @@ it("resolves fresh stock after loss instead of retaining a selected cohort or bl
 					},
 				] as const),
 			);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
+			expect(yield* startProductionLineFx(target).pipe(Effect.result)).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "LineRunUnavailableError",
+				},
 			});
-			const waiting = yield* readRuntimeFx();
-			expect(waiting.jobs).toEqual([]);
-			expect(waiting.jobQueue[0]).toEqual(first);
 			yield* spawnWaterFx("replacement", 4);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
+			expect((yield* readRuntimeFx()).jobs).toEqual([]);
+			yield* startProductionLineFx(target);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
-			expect(started.jobQueue).toEqual(waiting.jobQueue.slice(1));
 			expect(started.items.some(({ id }) => id === "replacement")).toBe(false);
 		}).pipe(
 			useGameFx({

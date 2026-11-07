@@ -98,13 +98,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 						},
 					},
 				],
-				jobQueue: [
-					{
-						id: "queued",
-						ownerItemId: "runtime:forge",
-						productionUid: paid.jobs[0].productionUid,
-					},
-				],
+
 				defaultProductionByOwnerItemId: {
 					"runtime:forge": "line:forge:run",
 				},
@@ -123,11 +117,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					id: `other:${job.id}`,
 					ownerItemId: `other:${job.ownerItemId}`,
 				})),
-				jobQueue: source.jobQueue.map((request) => ({
-					...request,
-					id: `other:${request.id}`,
-					ownerItemId: `other:${request.ownerItemId}`,
-				})),
+
 				defaultProductionByOwnerItemId: {
 					"other:runtime:forge": "line:forge:run",
 				},
@@ -142,10 +132,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					...source.jobs,
 					...other.jobs,
 				],
-				jobQueue: [
-					...source.jobQueue,
-					...other.jobQueue,
-				],
+
 				defaultProductionByOwnerItemId: {
 					...source.defaultProductionByOwnerItemId,
 					...other.defaultProductionByOwnerItemId,
@@ -167,7 +154,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 			expect(before.jobs).toHaveLength(2);
 			expect(after.items.filter(({ id }) => id.startsWith("other:"))).toEqual(other.items);
 			expect(after.jobs).toEqual(other.jobs);
-			expect(after.jobQueue).toEqual(other.jobQueue);
 			expect(after.defaultProductionByOwnerItemId).toEqual(
 				other.defaultProductionByOwnerItemId,
 			);

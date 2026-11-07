@@ -13,8 +13,6 @@ export const useItemLinesStatus = (
 	return detail.lines.map((line) => ({
 		productionUid: line.productionUid,
 		state: line.work.status,
-		queued: line.work.queuedCount,
 		jobId: line.work.jobId,
-		requestId: line.work.firstQueueRequestId,
 	}));
 };

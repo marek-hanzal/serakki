@@ -14,7 +14,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
-	const base = createJobTestConfig(1);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	return GameConfigSchema.parse({
 		...base,
@@ -63,15 +63,14 @@ const referenceFn = (item: RuntimeItemSchema.Type) => {
 };
 
 describe("activateRuntimeItemFx", () => {
-	it("uses trigger independently of presentation and preserves missing-material intent until complete Board start", () => {
+	it("uses trigger independently of presentation and refuses missing material without retained intent and starts only on a new complete attempt", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnOwnerFx;
 				const action = yield* activateRuntimeItemFx({
 					item: referenceFn(owner),
-					kind: "enqueue",
 				});
-				const queued = yield* readRuntimeFx();
+				const unstarted = yield* readRuntimeFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
@@ -97,15 +96,19 @@ describe("activateRuntimeItemFx", () => {
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
+				const started = yield* activateRuntimeItemFx({
+					item: referenceFn(owner),
+				});
 				const delivering = yield* readRuntimeFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2_000,
 				});
 				return {
 					action,
-					queued,
+					unstarted,
 					waiting,
 					delivering,
+					started,
 					after: yield* readRuntimeFx(),
 				};
 			}).pipe(
@@ -114,19 +117,16 @@ describe("activateRuntimeItemFx", () => {
 				}),
 			),
 		);
-		expect(result.action).toBe("accepted");
-		expect(result.queued.jobQueue).toHaveLength(1);
-		expect(result.waiting.jobQueue).toHaveLength(1);
+		expect(result.action).toBe("open");
+		expect(result.started).toBe("accepted");
 		expect(result.waiting.jobs).toHaveLength(0);
 		expect(result.delivering.jobs).toHaveLength(1);
-		expect(result.delivering.jobQueue).toEqual([]);
-		expect(result.after.jobQueue).toHaveLength(0);
 		expect(result.after.jobs).toHaveLength(0);
 		expect(result.after.items.filter((item) => item.item.uid === "water")).toHaveLength(0);
 		expect(result.after.items.filter((item) => item.item.uid === "tool")).toHaveLength(1);
 	});
 
-	it("Open never produces through queue modifiers even when full Production is available", () => {
+	it("Open never starts Production even when full Production is available", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnOwnerFx;
@@ -137,7 +137,6 @@ describe("activateRuntimeItemFx", () => {
 				});
 				const action = yield* activateRuntimeItemFx({
 					item: referenceFn(owner),
-					kind: "fill",
 				});
 				return {
 					before,
@@ -159,7 +158,7 @@ describe("activateRuntimeItemFx", () => {
 		expect(result.after).toBe(result.before);
 	});
 
-	it("opens the authored UI on absent, hidden, disabled or full Default without changing canonical state", () => {
+	it("opens the authored UI on absent, hidden, disabled or busy Default without changing canonical state", () => {
 		const production = configFn().items.forge.production;
 		if (production?.defaultLineUid === undefined)
 			throw new Error("Expected an authored Default Production fixture.");
@@ -196,19 +195,35 @@ describe("activateRuntimeItemFx", () => {
 				},
 			],
 			[
-				"full",
+				"busy",
 				{},
 			],
 		] as const) {
-			const fill = scenario === "full";
+			const busy = scenario === "busy";
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const owner = yield* spawnOwnerFx;
 					const reference = referenceFn(owner);
-					if (fill) {
+					if (busy) {
+						for (const [index, itemUid] of [
+							"water",
+							"water",
+							"water",
+							"tool",
+						].entries())
+							yield* spawnItemFx({
+								id: `input:${index}`,
+								itemUid,
+								location: {
+									...owner.location,
+									position: {
+										x: index + 1,
+										y: 0,
+									},
+								},
+							});
 						const seed = yield* activateRuntimeItemFx({
 							item: reference,
-							kind: "enqueue",
 						});
 						expect(seed).toBe("accepted");
 					}
@@ -219,7 +234,6 @@ describe("activateRuntimeItemFx", () => {
 					});
 					const action = yield* activateRuntimeItemFx({
 						item: reference,
-						kind: fill ? "fill" : "enqueue",
 					});
 					return {
 						action,
@@ -239,9 +253,9 @@ describe("activateRuntimeItemFx", () => {
 							kind: "none",
 						}
 					: {
-							kind: "enqueue-default-line",
+							kind: "start-default-line",
 							productionUid,
-							canEnqueue: false,
+							canStart: false,
 						},
 			);
 			expect(result.action, scenario).toBe("open");
@@ -260,12 +274,10 @@ describe("activateRuntimeItemFx", () => {
 						...referenceFn(owner),
 						itemUid: "obsolete",
 					},
-					kind: "enqueue",
 				});
 				const failure = yield* Effect.result(
 					activateRuntimeItemFx({
 						item: referenceFn(owner),
-						kind: "enqueue",
 					}),
 				);
 				return {

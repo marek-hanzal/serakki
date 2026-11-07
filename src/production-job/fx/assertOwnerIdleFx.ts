@@ -11,7 +11,7 @@ export namespace assertOwnerIdleFx {
 	}
 }
 
-/** Rejects removal while one runtime item still owns active or queued work. */
+/** Rejects removal while one runtime item still owns an active Job. */
 export const assertOwnerIdleFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
@@ -19,11 +19,8 @@ export const assertOwnerIdleFx = Effect.fnUntraced(function* ({
 	const jobIds = runtime.jobs
 		.filter((job) => job.ownerItemId === ownerItemId)
 		.map((job) => job.id);
-	const requestIds = runtime.jobQueue
-		.filter((request) => request.ownerItemId === ownerItemId)
-		.map((request) => request.id);
 
-	if (jobIds.length === 0 && requestIds.length === 0) {
+	if (jobIds.length === 0) {
 		return;
 	}
 
@@ -31,7 +28,6 @@ export const assertOwnerIdleFx = Effect.fnUntraced(function* ({
 		new JobOwnerBusyError({
 			ownerItemId,
 			jobIds,
-			requestIds,
 		}),
 	);
 });

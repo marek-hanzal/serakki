@@ -5,8 +5,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 import { startFx } from "~/game-start/fx/startFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -18,7 +17,7 @@ import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 
 it("preserves accepted work and reloadable saves while Available blocks new starts", async () => {
 	const config = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
-	const expectedReason = "disabled";
+
 	await Effect.runPromise(
 		Effect.gen(function* () {
 			const started = yield* startFx();
@@ -37,7 +36,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 					},
 				},
 			});
-			const request = yield* enqueueLineFx({
+			const job = yield* startProductionLineFx({
 				ownerItemId,
 				productionUid: "line:bounded",
 			});
@@ -71,20 +70,9 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			expect(run.runtimeMs).toBe(1000);
 			expect(run.ready).toBe(false);
 			expect(run.plan).toBeUndefined();
-			const attempted = yield* attemptQueuedLineStartFx({
-				requestId: request.id,
-				runtime: before.runtime,
-			});
-			expect(attempted).toMatchObject({
-				type: "blocked",
-				error: {
-					_tag: "LineRunUnavailableError",
-					reason: expectedReason,
-				},
-			});
-			expect(attempted.runtime).toBe(before.runtime);
+
 			const admission = yield* Effect.result(
-				enqueueLineFx({
+				startProductionLineFx({
 					ownerItemId,
 					productionUid: "line:bounded",
 				}),
@@ -92,10 +80,8 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			expect(Result.isFailure(admission)).toBe(true);
 			if (Result.isFailure(admission))
 				expect(admission.failure).toMatchObject({
-					_tag: "LineRunUnavailableError",
+					_tag: "JobOwnerBusyError",
 					ownerItemId,
-					productionUid: "line:bounded",
-					reason: expectedReason,
 				});
 			const direct = yield* Effect.result(
 				startLineRuntimeFx({
@@ -107,8 +93,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			expect(Result.isFailure(direct)).toBe(true);
 			if (Result.isFailure(direct))
 				expect(direct.failure).toMatchObject({
-					_tag: "LineRunUnavailableError",
-					reason: expectedReason,
+					_tag: "JobOwnerBusyError",
 				});
 			expect(yield* transitions.read).toBe(before);
 			const blockedBytes = encodeSerakkiSaveFn({
@@ -120,21 +105,22 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			expect(blockedBytes).toEqual(beforeBytes);
 			yield* decodeSerakkiSaveFx(blockedBytes);
 
-			// The first Tick still sees the blocker; the waiting request cannot start in that step.
+			// Already paid work pauses while its live Available gate is false.
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const waiting = yield* readRuntimeFx();
-			expect(waiting.jobs).toEqual([]);
-			expect(waiting.jobQueue).toEqual([
-				request,
+			expect(waiting.jobs).toMatchObject([
+				{
+					id: job.id,
+					remainingMs: 1000,
+				},
 			]);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const admitted = yield* readRuntimeFx();
-			expect(admitted.jobQueue).toEqual([]);
-			// Expiry retries the request in the same boundary without retroactive Job time.
+			// Expiry happens after the frozen continuation decision; work resumes next step.
 			expect(admitted.jobs).toMatchObject([
 				{
 					durationMs: 1000,
@@ -148,7 +134,6 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 				elapsedMs: 100,
 			});
 			const recovered = yield* readRuntimeFx();
-			expect(recovered.jobQueue).toEqual([]);
 			expect(recovered.jobs).toMatchObject([
 				{
 					durationMs: 1000,

@@ -69,7 +69,6 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				],
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...lineFn("produce", {

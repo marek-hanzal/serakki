@@ -96,7 +96,6 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 						speedMultiplier: accelerated ? speedUpMultiplier : 1,
 						items: runtime.items.length,
 						jobs: runtime.jobs.length,
-						queuedJobs: runtime.jobQueue.length,
 						reactionEvaluations,
 						reactionAttempts,
 						reactionWaves,

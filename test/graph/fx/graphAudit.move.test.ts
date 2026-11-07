@@ -31,7 +31,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 			configFn({
 				dj: itemFn("dj", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("switch-music", {
 								outcome: {
@@ -71,7 +70,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						},
 					],
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("wander", {
 								outcome: move,
@@ -86,7 +84,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				}),
 				mixed: itemFn("mixed", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("wander-and-create", {
 								outcome: {
@@ -119,7 +116,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				}),
 				passive: itemFn("passive", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("empty"),
 						].map((line) => ({
@@ -132,7 +128,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 				}),
 				remover: itemFn("remover", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("clear", {
 								outcome: {

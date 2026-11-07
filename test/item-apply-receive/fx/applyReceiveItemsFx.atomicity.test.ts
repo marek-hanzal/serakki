@@ -82,7 +82,6 @@ const blockedOutputState = () =>
 				},
 			},
 		],
-		jobQueue: [],
 		jobs: [],
 	}) satisfies StateSchema.Type;
 

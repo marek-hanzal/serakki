@@ -63,15 +63,15 @@ export const OrderOutcomeFields = ({
 									disabled: selfProductions.length === 0,
 									description:
 										selfProductions.length === 0
-											? "The actual Self definitions do not share an enqueuable Production. Use Selected Item or change this Line's consumers."
-											: "Queue a Production on the Item running this action.",
+											? "The actual Self definitions do not share a Production that can be started. Use Selected Item or change this Line's consumers."
+											: "Start a Production on the Item running this action.",
 								},
 							]),
 					{
 						value: "query",
 						label: "Selected Item",
 						icon: Search,
-						description: "Find a matching Item and queue one of its Productions.",
+						description: "Find a matching idle Item and start one of its Productions.",
 					},
 				]}
 				onChangeFn={(type) =>
@@ -99,7 +99,7 @@ export const OrderOutcomeFields = ({
 					() => (
 						<Markdown>
 							{selfProductions.length === 0
-								? "The actual Self definitions do not share an enqueuable Production. Choose Selected Item or change the Line's consumers."
+								? "The actual Self definitions do not share a Production that can be started. Choose Selected Item or change the Line's consumers."
 								: `Self uses ${selfSubjects.map(({ title }) => title).join(", ")}.`}
 						</Markdown>
 					),

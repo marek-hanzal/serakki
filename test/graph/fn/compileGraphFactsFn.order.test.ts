@@ -56,7 +56,6 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 				}),
 				B: itemFn("B", {
 					production: {
-						maxQueueSize: 2,
 						lines: [
 							"slow",
 							"fast",

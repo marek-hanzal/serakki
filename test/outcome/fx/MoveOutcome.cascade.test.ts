@@ -7,16 +7,18 @@ import { createCascadeConfig, setupFx, applyFx, move } from "./MoveOutcome.casca
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 
 it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
+	const config = createCascadeConfig();
+	config.items.source.production!.lines[0]!.runtimeMs = 100;
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
 			yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "moving",
 				productionUid: "wander",
 			});
@@ -27,7 +29,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			yield* assertRuntimeFx({
 				runtime: first.runtime,
 			});
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "moving",
 				productionUid: "wander",
 			});
@@ -44,7 +46,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			};
 		}).pipe(
 			useGameFx({
-				config: createCascadeConfig(),
+				config,
 			}),
 			Random.withSeed("bounded-cascade"),
 			Effect.timeout(5000),
@@ -62,7 +64,6 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 	);
 	expect(result.second.events.filter(({ type }) => type === "item:interacted")).toHaveLength(128);
 	expect(result.second.runtime.jobs).toEqual([]);
-	expect(result.second.runtime.jobQueue).toEqual([]);
 });
 
 it("shares one allowance across sibling nested Moves instead of bounding only recursion depth", async () => {
@@ -155,20 +156,21 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
-			const interaction = yield* InteractionRuntimeFx;
+			const interaction = yield* OutcomeRuntimeFx;
 			const entered = yield* Deferred.make<void>();
 			const resume = yield* Deferred.make<void>();
 			let attempts = 0;
 			const blocked = yield* applyFx().pipe(
-				Effect.provideService(InteractionRuntimeFx, {
-					applyFx: (props) =>
+				Effect.provideService(OutcomeRuntimeFx, {
+					...interaction,
+					applyInteractionFx: (props) =>
 						Effect.gen(function* () {
 							attempts += 1;
 							if (attempts === 3) {
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(resume);
 							}
-							return yield* interaction.applyFx(props);
+							return yield* interaction.applyInteractionFx(props);
 						}),
 				}),
 				Effect.forkChild,

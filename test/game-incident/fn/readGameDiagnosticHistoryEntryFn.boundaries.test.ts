@@ -10,7 +10,6 @@ import {
 	idsFn,
 	itemFn,
 	jobsFn,
-	queueFn,
 	runtimeFn,
 	sourceConfig,
 	transitionFn,
@@ -313,11 +312,9 @@ describe("diagnostic history delta boundaries", () => {
 			historyPropsFn(
 				runtimeFn({
 					jobs: jobsFn(currentIds),
-					jobQueue: queueFn(currentIds),
 				}),
 				runtimeFn({
 					jobs: jobsFn(previousIds),
-					jobQueue: queueFn(previousIds),
 				}),
 			),
 		);
@@ -326,14 +323,6 @@ describe("diagnostic history delta boundaries", () => {
 			"new:first-sort",
 		]);
 		expect(entry.jobsRemoved.map(({ jobId }) => jobId)).toEqual([
-			"old:last-sort",
-			"old:first-sort",
-		]);
-		expect(entry.queueAdded.map(({ requestId }) => requestId)).toEqual([
-			"new:last-sort",
-			"new:first-sort",
-		]);
-		expect(entry.queueRemoved.map(({ requestId }) => requestId)).toEqual([
 			"old:last-sort",
 			"old:first-sort",
 		]);
@@ -350,21 +339,17 @@ describe("diagnostic history delta boundaries", () => {
 			historyPropsFn(
 				runtimeFn({
 					jobs: jobsFn(added),
-					jobQueue: queueFn(added),
 				}),
 				runtimeFn({
 					items: [
 						itemFn("owner", sourceConfig.items.water),
 					],
 					jobs: jobsFn(removed),
-					jobQueue: queueFn(removed),
 				}),
 			),
 		);
 		expect(entry.jobsAdded.map(({ jobId }) => jobId)).toEqual(added.slice(0, 100));
 		expect(entry.jobsRemoved.map(({ jobId }) => jobId)).toEqual(removed.slice(0, 100));
-		expect(entry.queueAdded.map(({ requestId }) => requestId)).toEqual(added.slice(0, 100));
-		expect(entry.queueRemoved.map(({ requestId }) => requestId)).toEqual(removed.slice(0, 100));
 		expect(entry.jobsRemoved[0]?.owner.definition?.itemUid).toBe("forge");
 		expect(entry.truncated).toBe(count > 100);
 	});

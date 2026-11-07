@@ -1,27 +1,19 @@
-import { Effect, Option, Result } from "effect";
+import { Effect, Option } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import type { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
-interface ItemDetailQueueRequest {
-	readonly requestId: IdSchema.Type;
-	readonly productionUid: IdSchema.Type;
-	readonly status: "inputs-ready" | "waiting-inputs" | "blocked-active" | "blocked-condition";
-}
-
-interface ItemDetailQueueActiveJob {
+interface ItemDetailActiveJob {
 	readonly jobId: IdSchema.Type;
 	readonly productionUid: IdSchema.Type;
 	readonly status: JobStatusEnumSchema.Type;
 }
 
-export namespace readItemDetailQueueFx {
+export namespace readItemDetailJobsFx {
 	export interface Props {
 		readonly itemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -30,8 +22,7 @@ export namespace readItemDetailQueueFx {
 	export type Result =
 		| {
 				readonly kind: "available";
-				readonly active: readonly ItemDetailQueueActiveJob[];
-				readonly request: readonly ItemDetailQueueRequest[];
+				readonly active: readonly ItemDetailActiveJob[];
 		  }
 		| {
 				readonly kind: "unavailable";
@@ -40,7 +31,7 @@ export namespace readItemDetailQueueFx {
 
 const unavailable = {
 	kind: "unavailable",
-} as const satisfies readItemDetailQueueFx.Result;
+} as const satisfies readItemDetailJobsFx.Result;
 
 const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 	lineOwner,
@@ -69,25 +60,23 @@ const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 	return visibleLineUids;
 });
 
-/** Projects active and queued line work for one exact line owner. */
-export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
+/** Projects currently paid work for one exact owner. */
+export const readItemDetailJobsFx = Effect.fnUntraced(function* ({
 	itemId,
 	runtime,
-}: readItemDetailQueueFx.Props) {
+}: readItemDetailJobsFx.Props) {
 	const owner = runtime.items.find((candidate) => candidate.id === itemId);
 	if (owner === undefined) return unavailable;
 	const allActive = runtime.jobs.filter((job) => job.ownerItemId === owner.id);
 	const lineOwner = narrowLineOwnerItemFn(owner.item);
 	if (Option.isNone(lineOwner) && allActive.length === 0) return unavailable;
 	const boundLines = owner.item.production?.lines ?? [];
-	const allRequests = runtime.jobQueue.filter((request) => request.ownerItemId === owner.id);
 	const visibleWorkLineUids = yield* readVisibleWorkLineUidsFx({
 		lineOwner: owner.item,
 		owner,
 		runtime,
 		workLineUids: new Set([
 			...allActive.map((job) => job.productionUid),
-			...allRequests.map((request) => request.productionUid),
 		]),
 	});
 	const active = yield* Effect.forEach(
@@ -107,43 +96,8 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 				};
 			}),
 	);
-	const requests = allRequests.flatMap((request) => {
-		const line = boundLines.find((line) => line.uid === request.productionUid);
-		return line === undefined || !visibleWorkLineUids.has(request.productionUid)
-			? []
-			: [
-					{
-						request,
-					},
-				];
-	});
-	const projectedRequests = yield* Effect.forEach(requests, ({ request }) =>
-		Effect.gen(function* () {
-			const status = yield* Effect.gen(function* () {
-				if (allActive.length > 0) return "blocked-active" as const;
-				const start = yield* resolveLineStartFx({
-					ownerItemId: owner.id,
-					productionUid: request.productionUid,
-					runtime,
-				});
-				if (!start.run.available) return "blocked-condition" as const;
-				const hardConditions = yield* Effect.result(
-					assertLineEnqueueConditionsFx(start.run),
-				);
-				if (Result.isFailure(hardConditions)) return "blocked-condition" as const;
-				// Readiness does not predict competition or dispatch order.
-				return start.run.ready ? ("inputs-ready" as const) : ("waiting-inputs" as const);
-			});
-			return {
-				requestId: request.id,
-				productionUid: request.productionUid,
-				status,
-			} satisfies ItemDetailQueueRequest;
-		}),
-	);
 	return {
 		kind: "available",
 		active,
-		request: projectedRequests,
-	} satisfies readItemDetailQueueFx.Result;
+	} satisfies readItemDetailJobsFx.Result;
 });

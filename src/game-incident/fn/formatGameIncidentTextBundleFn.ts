@@ -24,7 +24,6 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 		`- Speed up: ${runtime.cheats.speedUpGameplay ? "yes" : "no"}`,
 		`- Items: ${runtime.items.length}`,
 		`- Jobs: ${runtime.jobs.length}`,
-		`- Queued requests: ${runtime.queue.length}`,
 		"",
 		"## Items",
 	];
@@ -48,13 +47,6 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 	for (const job of runtime.jobs) {
 		lines.push(
 			`- ${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
-		);
-	}
-	lines.push("", "## Queue", "");
-	if (runtime.queue.length === 0) lines.push("No queued requests.");
-	for (const request of runtime.queue) {
-		lines.push(
-			`- ${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		);
 	}
 	lines.push("", "## Default Productions", "");

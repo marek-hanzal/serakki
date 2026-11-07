@@ -1,12 +1,9 @@
 import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
-import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
-import { Effect, Option, Result } from "effect";
+import { Effect, Option } from "effect";
 
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -17,20 +14,14 @@ export namespace readRuntimeItemPrimaryActionFx {
 				readonly kind: "none";
 		  }
 		| {
-				readonly kind: "enqueue-default-line";
+				readonly kind: "start-default-line";
 				readonly productionUid: string;
-				readonly canEnqueue: boolean;
-				readonly queue: {
-					readonly available: boolean;
-					readonly capacity: number;
-					readonly used: number;
-				};
+				readonly canStart: boolean;
 		  };
 
 	export interface Props {
 		readonly item: RuntimeItemSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly queueIndex?: readJobQueueIndexFn.Output;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 }
@@ -39,7 +30,6 @@ export namespace readRuntimeItemPrimaryActionFx {
 export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 	item,
 	runtime,
-	queueIndex,
 	snapshot,
 }: readRuntimeItemPrimaryActionFx.Props) {
 	if (item.item.trigger === "open")
@@ -58,41 +48,26 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	if (defaultLine !== undefined) {
-		const queue = yield* resolveJobQueueFx({
-			queueIndex,
-			owner: item,
+		const resolution = yield* resolveLineStartFx({
+			snapshot,
+			ownerItemId: item.id,
+			productionUid: defaultLine.uid,
 			runtime,
 		});
-		let canEnqueue = false;
-		if (queue.available) {
-			const resolution = yield* resolveLineStartFx({
-				snapshot,
-				queueIndex,
-				ownerItemId: item.id,
-				productionUid: defaultLine.uid,
-				runtime,
-			});
-			const conditions = yield* Effect.result(assertLineEnqueueConditionsFx(resolution.run));
-			const visibility = yield* evaluateConditionGateFx({
-				definitions: item.item,
-				conditionUid: defaultLine.visible,
-				explain: false,
-				origin: item.location,
-				subject: item,
-				subjectItemId: item.id,
-				runtime,
-			});
-			canEnqueue = visibility.active && Result.isSuccess(conditions);
-		}
+		const visibility = yield* evaluateConditionGateFx({
+			definitions: item.item,
+			conditionUid: defaultLine.visible,
+			explain: false,
+			origin: item.location,
+			subject: item,
+			subjectItemId: item.id,
+			runtime,
+		});
+		const canStart = visibility.active && resolution.ready;
 		return {
-			kind: "enqueue-default-line" as const,
+			kind: "start-default-line" as const,
 			productionUid: defaultLine.uid,
-			canEnqueue,
-			queue: {
-				available: queue.available,
-				capacity: queue.capacity,
-				used: queue.used,
-			},
+			canStart,
 		} satisfies readRuntimeItemPrimaryActionFx.Result;
 	}
 	return {

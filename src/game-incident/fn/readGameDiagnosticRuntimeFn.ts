@@ -36,11 +36,6 @@ export const readGameDiagnosticRuntimeFn = ({
 			durationMs: job.durationMs,
 			remainingMs: job.remainingMs,
 		})),
-		queue: runtime.jobQueue.map((request) => ({
-			requestId: request.id,
-			productionUid: request.productionUid,
-			owner: readOwnerFn(request.ownerItemId),
-		})),
 		defaultProductions: Object.entries(runtime.defaultProductionByOwnerItemId)
 			.sort(([left], [right]) => left.localeCompare(right))
 			.map(([runtimeItemId, productionUid]) => ({

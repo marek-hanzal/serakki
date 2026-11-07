@@ -50,8 +50,8 @@ operation discriminator; no result is inferred from arrival order.
 | `playback.set`, `simulation.advance` | Revisioned desired pause/mode; explicit bounded manual advancement |
 | `view.set` | Select the current Board and at most one exact Detail watch |
 | `item.activate` | Domain activation |
-| `production.enqueue`, `production.setDefault` | Exact Production intent and default choice |
-| `production.cancelJob`, `production.clearQueue`, `production.removeQueuedRequest` | Exact job/queue cancellation; whole-owner clear is tool-only |
+| `production.start`, `production.setDefault` | Immediate paid Production start and default choice |
+| `production.cancelJob` | Exact active paid Job cancellation |
 | `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
 | `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
@@ -71,7 +71,7 @@ Exact `interaction.execute` and tool-origin `cheat.removeItem` retain revision c
 come from a pinned `studio.instances` query, never from the UI projection. Delete's wire
 payload explicitly distinguishes Board semantic intent from tool revision intent.
 UI does not evaluate Conditions, select
-materials, plan production, validate a drop or reconstruct queue/job state.
+materials, plan production, validate a drop or reconstruct Job state.
 
 The ordinary client admission limit is 64 outstanding requests, including successful
 mutation receipts still waiting for their applied projection. Excess requests reject

@@ -143,7 +143,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 				}),
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:producer:temporary",

@@ -50,7 +50,6 @@ export const createConfigFn = (
 				...base.items.owner,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...base.items.owner.production!.lines[0]!,

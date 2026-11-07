@@ -5,7 +5,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import { Effect } from "effect";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -84,8 +84,27 @@ const producer = ({
 		materialUid: `artwork:${id}`,
 	},
 
+	...(input === null
+		? {}
+		: {
+				interval: [
+					{
+						uid: "auto",
+						intervalMs: 100,
+						type: "sequence",
+						outcome: [
+							{
+								type: "order",
+								target: {
+									type: "self",
+								},
+								productionUid: `line:${id}:run`,
+							},
+						],
+					},
+				],
+			}),
 	production: {
-		maxQueueSize: 4,
 		lines: [
 			{
 				uid: `line:${id}:run`,
@@ -129,7 +148,7 @@ const config = GameConfigSchema.parse({
 		hero: "hero",
 	},
 	meta: {
-		id: "game:queued-producer-chain",
+		id: "game:interval-producer-chain",
 		title: "Queued producer chain",
 		defaultSpaceSize: {
 			width: 8,
@@ -199,7 +218,6 @@ export const owners = {
 } as const;
 
 export const runChain = (
-	order: ReadonlyArray<keyof typeof owners>,
 	space = readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -227,23 +245,24 @@ export const runChain = (
 				});
 			}
 
-			for (const key of order) {
-				yield* enqueueLineFx(owners[key]);
-			}
+			yield* startProductionLineFx(owners.A);
 
-			const queued = yield* readRuntimeFx();
+			const initial = yield* readRuntimeFx();
 			let settledSteps = 0;
 			for (; settledSteps < 100; settledSteps += 1) {
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: space === queued.currentSpace ? 100 : BackgroundSimulationWindowMs,
+					elapsedMs: space === initial.currentSpace ? 100 : BackgroundSimulationWindowMs,
 				});
 				const settled = yield* readRuntimeFx();
-				if (settled.jobs.length === 0 && settled.jobQueue.length === 0) {
+				if (
+					settled.jobs.length === 0 &&
+					settled.items.some(({ item }) => item.uid === "final")
+				) {
 					break;
 				}
 			}
 			return {
-				queued,
+				initial,
 				settledSteps,
 				completed: yield* readRuntimeFx(),
 			};

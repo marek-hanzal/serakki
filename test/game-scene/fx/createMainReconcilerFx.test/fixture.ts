@@ -615,7 +615,6 @@ const committedTransition = (
 				runtimes?.previousItems ??
 				Array.from(visibleItems.values(), (item) => createRuntimeItem(item)),
 			jobs: [],
-			jobQueue: [],
 			spaceUidByInstance: {
 				[readSpaceInstanceIdFn({
 					spaceUid: "home",
@@ -635,7 +634,6 @@ const committedTransition = (
 			defaultProductionByOwnerItemId: {},
 			items: runtimes?.items ?? [],
 			jobs: [],
-			jobQueue: [],
 			spaceUidByInstance: {
 				[readSpaceInstanceIdFn({
 					spaceUid: "home",
@@ -653,7 +651,6 @@ const actorValue = (item: TileActorItem): GameViewSchema.Actor => ({
 	running: item.running,
 	shortcutAvailable: item.shortcutAvailable,
 	progressRatio: item.progressRatio,
-	badgeCount: item.badgeCount,
 });
 export const transition = (...args: Parameters<typeof committedTransition>): GameSceneFrame => {
 	const committed = committedTransition(...args);

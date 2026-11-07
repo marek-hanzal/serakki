@@ -5,7 +5,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -47,7 +47,6 @@ const config = GameConfigSchema.parse({
 				},
 			],
 			production: {
-				maxQueueSize: 2,
 				lines: [
 					{
 						uid: "work",
@@ -142,13 +141,10 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				"owner:a",
 				"owner:b",
 			])
-				yield* enqueueLineFx({
+				yield* startProductionLineFx({
 					ownerItemId,
 					productionUid: "work",
 				});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(2);
 			expect(started.jobs.map(({ durationMs }) => durationMs)).toEqual([

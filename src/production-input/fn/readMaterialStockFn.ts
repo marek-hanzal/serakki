@@ -21,11 +21,8 @@ export const readMaterialStockFn = ({
 	};
 	readonly runtime: RuntimeSchema.Type;
 }): readMaterialStockFn.Stock => {
-	// Pending work already owns its producer identity before a Job starts.
-	const busyOwnerItemIds = new Set([
-		...runtime.jobs.map((job) => job.ownerItemId),
-		...runtime.jobQueue.map((request) => request.ownerItemId),
-	]);
+	// An active producer cannot be consumed as another recipe's material.
+	const busyOwnerItemIds = new Set(runtime.jobs.map((job) => job.ownerItemId));
 	const items: RuntimeItemSchema.Type[] = [];
 	for (const candidate of runtime.items) {
 		if (

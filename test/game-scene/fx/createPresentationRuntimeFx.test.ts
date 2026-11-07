@@ -167,7 +167,6 @@ describe("scene presentation requests", () => {
 			createTileActorFx({
 				frames: scene.frames,
 				item: firstItem,
-				palette,
 				textures,
 			}),
 		);

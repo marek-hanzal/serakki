@@ -38,6 +38,12 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 				itemUid: "modifier",
 			},
 		});
+		await fixture.requestFn({
+			op: "cheat.spawnItem",
+			payload: {
+				itemUid: "water",
+			},
+		});
 		const before = await fixture.requestFn({
 			op: "board.read",
 			payload: {},
@@ -60,7 +66,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		]) {
 			await expect(
 				fixture.requestFn({
-					op: "production.enqueue",
+					op: "production.start",
 					payload: {
 						origin,
 						ownerItemId: actor.id,
@@ -83,7 +89,6 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		}
 		for (const intent of [
 			"primary",
-			"fill-queue",
 		] as const) {
 			await expect(
 				fixture.requestFn({
@@ -128,7 +133,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		});
 		await expect(
 			fixture.requestFn({
-				op: "production.enqueue",
+				op: "production.start",
 				payload: {
 					origin: {
 						kind: "tool",
@@ -141,7 +146,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 				},
 			}),
 		).resolves.toMatchObject({
-			op: "production.enqueue",
+			op: "production.start",
 			value: {
 				ownerItemId: actor.id,
 				productionUid,

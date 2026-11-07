@@ -59,7 +59,6 @@ export const createFixedStepTestConfig = () => {
 				description: "Produces the permit at the end of one step.",
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:enabler:run",
@@ -107,7 +106,6 @@ export const createFixedStepTestConfig = () => {
 				description: "Runs only while the permit exists.",
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:dependent:run",

@@ -37,7 +37,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					"Water",
 				],
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...createLine({

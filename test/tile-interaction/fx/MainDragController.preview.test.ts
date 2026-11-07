@@ -95,7 +95,7 @@ describe("main drag published previews", () => {
 		);
 		const refreshedTarget = {
 			...target,
-			badgeCount: 3,
+			artworkScale: 0.9,
 			progressRatio: 0.4,
 		};
 		mounted.canonicalItems.set(target.id, refreshedTarget);

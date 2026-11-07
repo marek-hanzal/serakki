@@ -52,7 +52,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		ui: "simple-production",
 		trigger: "default-production",
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					...line,

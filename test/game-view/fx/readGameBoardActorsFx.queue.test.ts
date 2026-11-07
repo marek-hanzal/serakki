@@ -8,7 +8,7 @@ import {
 	readActorsFx,
 } from "./readGameBoardActorsFx.queue.test/fixture";
 
-describe("readGameBoardActorsFx queue snapshot", () => {
+describe("readGameBoardActorsFx active Jobs snapshot", () => {
 	it("keeps interleaved work attached to its exact owner across Spaces", () => {
 		const runtime = RuntimeSchema.parse({
 			...queueRuntimeFn(),
@@ -28,23 +28,6 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 					remainingMs: 500,
 				},
 			],
-			jobQueue: [
-				{
-					id: "request:a:1",
-					ownerItemId: "a",
-					productionUid: "instant",
-				},
-				{
-					id: "request:b",
-					ownerItemId: "b",
-					productionUid: "timed",
-				},
-				{
-					id: "request:a:2",
-					ownerItemId: "a",
-					productionUid: "timed",
-				},
-			],
 		});
 		const actors = Effect.runSync(readActorsFx(runtime));
 		expect(actors.map((a) => a.id)).toEqual([
@@ -54,9 +37,7 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 		expect(actors[0]).toMatchObject({
 			running: true,
 			progressRatio: 0.5,
-			badgeCount: 3,
 		});
-		expect(actors[1]?.badgeCount).toBeUndefined();
 		const hidden = readActorFn(
 			{
 				...runtime,
@@ -68,7 +49,6 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 		);
 		expect(hidden).toMatchObject({
 			running: true,
-			badgeCount: 2,
 		});
 		expect(hidden.progressRatio).toBeCloseTo(0.2);
 	});

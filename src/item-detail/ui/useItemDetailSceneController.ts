@@ -28,7 +28,6 @@ export namespace useItemDetailSceneController {
 		readonly disabledLineUids: readonly string[];
 		readonly lineBlockingHints: Readonly<Record<string, GameViewSchema.RuleHint | undefined>>;
 		readonly materialVisualAvailableLineUids: readonly string[];
-		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
 		readonly defaultLine?: ProductionLineSchema.Type;
 		readonly defaultLineDisabled: boolean;
@@ -120,9 +119,6 @@ export const useItemDetailSceneController = ({
 			),
 			materialVisualAvailableLineUids: projection.lines
 				.filter((line) => line.materialVisualAvailable)
-				.map((line) => line.productionUid),
-			queueReadyLineUids: projection.lines
-				.filter((line) => line.queueReady)
 				.map((line) => line.productionUid),
 			playReadyLineUids: projection.lines
 				.filter((line) => line.playReady)

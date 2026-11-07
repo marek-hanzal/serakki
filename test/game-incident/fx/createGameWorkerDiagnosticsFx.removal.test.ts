@@ -62,7 +62,6 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			},
 			items: [],
 			jobs: [],
-			jobQueue: [],
 			defaultProductionByOwnerItemId: {},
 		},
 	} satisfies CommittedTransitionSchema.Type;

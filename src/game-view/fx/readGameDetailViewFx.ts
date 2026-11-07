@@ -1,5 +1,5 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -12,10 +12,8 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
-import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
-import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
-import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
+import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
@@ -84,7 +82,6 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 			enabled: false,
 			blockingHint: undefined,
 			materialVisualAvailable: false,
-			queueReady: false,
 			playReady: false,
 		};
 	const origin = owner.location;
@@ -118,28 +115,11 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	});
 	const materialsAvailable = input.every(({ resolution }) => resolution.ready);
 	const materialVisualAvailable = materialsAvailable;
-	let queueReady = false;
-	let playReady = false;
-	const productionAdmissionOpen = visible && enabled;
-	if (productionAdmissionOpen) {
-		const queue = yield* resolveJobQueueFx({
-			owner,
-			runtime,
-		});
-		if (queue.available) {
-			queueReady = Result.isSuccess(
-				yield* Effect.result(
-					assertLineEnqueueConditionsFx({
-						ownerItemId: owner.id,
-						productionUid: line.uid,
-						available: enabled,
-						input,
-					}),
-				),
-			);
-		}
-		playReady = queueReady && materialsAvailable;
-	}
+	const playReady =
+		visible &&
+		enabled &&
+		materialsAvailable &&
+		!runtime.jobs.some((job) => job.ownerItemId === owner.id);
 	return {
 		line,
 		runtimeMs,
@@ -150,7 +130,6 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		visible,
 		enabled,
 		materialVisualAvailable,
-		queueReady,
 		playReady,
 	};
 });
@@ -162,7 +141,6 @@ interface DetailLineState {
 	readonly enabled: boolean;
 	readonly blockingHint?: GameViewSchema.RuleHint;
 	readonly materialVisualAvailable: boolean;
-	readonly queueReady: boolean;
 	readonly playReady: boolean;
 }
 
@@ -189,13 +167,6 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 		const line = state.line;
 		const status = statuses.find((candidate) => candidate.productionUid === line.uid);
 		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
-		const requests =
-			live === undefined
-				? []
-				: runtime.jobQueue.filter(
-						(request) =>
-							request.ownerItemId === live.id && request.productionUid === line.uid,
-					);
 		const controllable = ownerControllable && state.visible && state.enabled;
 		const inputs = yield* readItemLineInputsFx({
 			ownerItemId: live?.id,
@@ -210,20 +181,14 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 			runtimeMs: state.runtimeMs,
 			selectedDefault: line.uid === defaultProductionUid,
 			materialVisualAvailable: state.materialVisualAvailable,
-			queueReady: state.queueReady,
 			playReady: state.playReady && activeJobs.length === 0,
 			controls: {
 				canSelectDefault: controllable && item.ui === "production",
 				canCancel: controllable && item.ui === "production" && job !== undefined,
-				canClear: controllable && requests.length > 0,
-				canRemoveLast: controllable && requests.length > 0,
 			},
 			work: {
 				status: status?.state ?? "idle",
-				queuedCount: requests.length,
 				jobId: job?.id,
-				firstQueueRequestId: requests[0]?.id,
-				lastQueueRequestId: requests.at(-1)?.id,
 				remainingMs: job?.remainingMs,
 				durationMs: job?.durationMs,
 			},
@@ -352,14 +317,14 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 					(item.ui === "production" || state.line.uid === defaultLine?.uid),
 			)
 			.sort((a, b) => Number(b.enabled) - Number(a.enabled));
-		const queue =
+		const work =
 			live === undefined
 				? undefined
-				: yield* readItemDetailQueueFx({
+				: yield* readItemDetailJobsFx({
 						itemId: live.id,
 						runtime,
 					});
-		const statuses = queue === undefined ? [] : readItemLineStatusesFn(queue);
+		const statuses = work === undefined ? [] : readItemLineStatusesFn(work);
 		const activeJobs =
 			live === undefined ? [] : runtime.jobs.filter((job) => job.ownerItemId === live.id);
 		const activeJob = activeJobs[0];
@@ -376,12 +341,9 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 		});
 
 		const canMake =
-			live?.location.scope === "board" && displayed.length > 0
-				? (yield* resolveJobQueueFx({
-						runtime,
-						owner: live,
-					})).available
-				: false;
+			live !== undefined &&
+			activeJobs.length === 0 &&
+			displayed.some((state) => state.playReady);
 		return {
 			watchId,
 			target,

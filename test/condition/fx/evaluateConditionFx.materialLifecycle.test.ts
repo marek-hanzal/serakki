@@ -6,7 +6,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	inputRuntimeTestConfig,
@@ -53,7 +53,6 @@ it.each([
 					...inputRuntimeTestConfig.items.workshop,
 
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							{
 								uid: "build",
@@ -132,7 +131,7 @@ it.each([
 					location: sourceLocation(1),
 				});
 				yield* checkPresenceFx(true);
-				yield* enqueueLineFx(target);
+				yield* startLineFx(target);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
@@ -148,7 +147,7 @@ it.each([
 				const completed = yield* readRuntimeFx();
 				expect(completed.jobs).toEqual(running.jobs);
 				expect(completed.jobs[0]?.remainingMs).toBe(1000);
-				expect(completed.jobQueue).toEqual([]);
+
 				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(0);
 				yield* checkPresenceFx(false);
 			}).pipe(

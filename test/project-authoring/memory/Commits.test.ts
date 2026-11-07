@@ -148,7 +148,6 @@ it("rejects global line collisions and changed broken Space references while all
 		uid: "unfinished",
 
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					...createLine({
@@ -237,7 +236,6 @@ it("rejects global line collisions and changed broken Space references while all
 				...requireConfigItem(project.config, "water"),
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...createLine({
@@ -338,7 +336,6 @@ it("rejects global line collisions and changed broken Space references while all
 					uid: "bad-playlist",
 
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							{
 								...createLine({

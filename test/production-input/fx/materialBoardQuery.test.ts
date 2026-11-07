@@ -30,7 +30,6 @@ const configFn = (queries: readonly QuerySchema.Type[], quantity = 1) =>
 			workshop: {
 				...inputRuntimeTestConfig.items.workshop,
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...inputRuntimeTestConfig.items.workshop.production!.lines[0],

@@ -1,3 +1,5 @@
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -51,25 +53,28 @@ const runFx = Effect.gen(function* () {
 	let identity = 0;
 	return yield* Effect.gen(function* () {
 		yield* startFx();
-		// Fixture intents are admitted with the complete canonical Runtime, once, before measurement.
+		// Admit actual paid work once before measurement; no synthetic pending intent exists.
 		yield* modifyRuntimeFx((runtime) =>
-			Effect.succeed([
-				undefined,
-				{
-					...runtime,
-					jobQueue: runtime.items.flatMap((item) => {
-						const uid = item.item.production?.defaultLineUid;
-						if (uid === undefined) return [];
-						return [
-							{
-								id: `benchmark:queue:${item.id}`,
-								ownerItemId: item.id,
-								productionUid: uid,
-							},
-						];
-					}),
-				},
-			] as const),
+			Effect.gen(function* () {
+				let draft = runtime;
+				const facts: EngineFact[] = [];
+				for (const item of runtime.items) {
+					const productionUid = item.item.production?.defaultLineUid;
+					if (productionUid === undefined) continue;
+					const started = yield* startLineRuntimeFx({
+						ownerItemId: item.id,
+						productionUid,
+						runtime: draft,
+					});
+					draft = started.runtime;
+					facts.push(...started.facts);
+				}
+				return [
+					undefined,
+					draft,
+					facts,
+				] as const;
+			}),
 		);
 		const initial = yield* readRuntimeFx();
 		const startupMs = performance.now();
@@ -173,7 +178,6 @@ const runFx = Effect.gen(function* () {
 				hubBatches,
 				items: runtime.items.length,
 				jobs: runtime.jobs.length,
-				queued: runtime.jobQueue.length,
 				work: activity,
 			});
 			yield* Effect.sync(() =>

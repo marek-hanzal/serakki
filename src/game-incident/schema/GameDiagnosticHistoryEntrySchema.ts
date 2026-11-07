@@ -3,7 +3,6 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticEventSchema } from "~/game-incident/schema/GameDiagnosticEventSchema";
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
 import { GameDiagnosticJobReferenceSchema } from "~/game-incident/schema/GameDiagnosticJobReferenceSchema";
-import { GameDiagnosticQueueReferenceSchema } from "~/game-incident/schema/GameDiagnosticQueueReferenceSchema";
 const GameDiagnosticDefaultProductionChangeSchema = z
 	.object({
 		owner: GameDiagnosticItemReferenceSchema,
@@ -21,11 +20,8 @@ export const GameDiagnosticHistoryEntrySchema = z
 		events: z.array(GameDiagnosticEventSchema).max(100),
 		itemCount: z.number().int().nonnegative(),
 		jobCount: z.number().int().nonnegative(),
-		queueCount: z.number().int().nonnegative(),
 		jobsAdded: z.array(GameDiagnosticJobReferenceSchema).max(100),
 		jobsRemoved: z.array(GameDiagnosticJobReferenceSchema).max(100),
-		queueAdded: z.array(GameDiagnosticQueueReferenceSchema).max(100),
-		queueRemoved: z.array(GameDiagnosticQueueReferenceSchema).max(100),
 		defaultProductionsChanged: z.array(GameDiagnosticDefaultProductionChangeSchema).max(100),
 		truncated: z.boolean(),
 	})

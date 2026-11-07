@@ -116,7 +116,6 @@ describe("forceDeleteFx", () => {
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				defaultLineUid: "production:clock",
 				lines: [
 					{
@@ -172,7 +171,6 @@ describe("forceDeleteFx", () => {
 			],
 			interval: undefined,
 			production: {
-				maxQueueSize: 1,
 				lines: [],
 			},
 		});

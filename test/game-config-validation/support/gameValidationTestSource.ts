@@ -78,7 +78,6 @@ export const createProducerItem = ({
 		production:
 			lines === undefined
 				? (production ?? {
-						maxQueueSize: 1,
 						lines: [
 							{
 								...createLine({
@@ -92,7 +91,6 @@ export const createProducerItem = ({
 						],
 					})
 				: {
-						maxQueueSize: production?.maxQueueSize ?? 1,
 						lines: [
 							...(production?.lines ?? []),
 							...lines.map((line) => ({

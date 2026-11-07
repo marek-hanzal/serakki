@@ -41,7 +41,6 @@ const config = prepareGameConfigFn({
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...createLine({

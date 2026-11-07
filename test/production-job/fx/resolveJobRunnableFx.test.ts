@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
@@ -91,7 +91,6 @@ const config = GameConfigSchema.parse({
 			},
 
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "work",
@@ -139,7 +138,7 @@ it("keeps visibility queries outside active-job and trigger availability while r
 					},
 				},
 			});
-			yield* enqueueLineFx({
+			yield* startProductionLineFx({
 				ownerItemId: "owner",
 				productionUid: "work",
 			});

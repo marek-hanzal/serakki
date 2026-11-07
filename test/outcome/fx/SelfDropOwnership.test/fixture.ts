@@ -3,7 +3,7 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { configFn as baseConfigFn, tableFn, spaceFn } from "../OutcomeSettlement.test/fixture";
 
 export const drop = tableFn([
@@ -55,7 +55,7 @@ const advanceFx = () =>
 
 const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>
 	Effect.gen(function* () {
-		yield* enqueueLineFx({
+		yield* startLineFx({
 			ownerItemId,
 			productionUid: uid,
 		});

@@ -82,7 +82,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 			B: itemFn("B"),
 			C: itemFn("C", {
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("reuse", {
 							input: [
@@ -122,7 +121,6 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 	const items = {
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ab", {
 						outcome: outputFn("B"),
@@ -143,7 +141,6 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 		}),
 		B: itemFn("B", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ba", {
 						outcome: outputFn("A"),
@@ -209,7 +206,6 @@ it("marks a result limit only when further candidates remain", async () => {
 	const items = {
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ab", {
 						outcome: outputFn("B"),
@@ -224,7 +220,6 @@ it("marks a result limit only when further candidates remain", async () => {
 		}),
 		B: itemFn("B", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ba", {
 						outcome: outputFn("A"),
@@ -255,7 +250,6 @@ it("marks a result limit only when further candidates remain", async () => {
 		...items,
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("ab", {
 						outcome: outputFn("B"),

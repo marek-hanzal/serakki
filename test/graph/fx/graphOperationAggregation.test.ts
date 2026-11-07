@@ -206,7 +206,6 @@ it("groups repeated line titles and keeps inapplicable properties distinct witho
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
 	requireConfigItem(project.config, "B").production = {
-		maxQueueSize: 1,
 		lines: [
 			{
 				...lineFn("digest-b", {

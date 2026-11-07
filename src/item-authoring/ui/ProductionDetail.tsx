@@ -7,10 +7,8 @@ import { ProductionBindingDetail } from "~/item-authoring/ui/ProductionBindingDe
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
 import { ProductionLineOption } from "~/production-authoring/ui/ProductionLineOption";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
-import { Fact } from "~/ui/ui/Fact";
-import { FactList } from "~/ui/ui/FactList";
 
-/** Projects Production-owned recipes and their shared queue capacity. */
+/** Projects Production-owned recipes. */
 export const ProductionDetail = ({
 	item,
 	selectedUid,
@@ -38,14 +36,6 @@ export const ProductionDetail = ({
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="StudioItemProductionDetail"
 		>
-			<StudioRootCard dataUi="StudioProductionQueueDetail">
-				<FactList>
-					<Fact
-						label="Queue capacity"
-						value={production.maxQueueSize}
-					/>
-				</FactList>
-			</StudioRootCard>
 			<StudioCollectionSelector
 				dataUi="StudioProductionBindingsDetail"
 				key={`${item.uid}:${selectedUid ?? ""}`}

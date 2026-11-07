@@ -12,9 +12,7 @@ const AdmissionBlockerSchema = z.union([
 	z.strictObject({
 		type: z.enum([
 			"owner-unavailable",
-			"queue-full",
 			"owner-busy",
-			"enqueue-conditions",
 		]),
 	}),
 	z.strictObject({
@@ -32,7 +30,7 @@ const AdmissionSchema = z.strictObject({
 	blockers: z.array(AdmissionBlockerSchema),
 });
 
-/** One pinned owner projection; accepted intent, new starts and committed Jobs remain distinct. */
+/** One pinned owner projection; new starts and committed Jobs remain distinct. */
 export const BoardLineStatusSchema = z
 	.strictObject({
 		ownerItemId: IdSchema,
@@ -40,13 +38,6 @@ export const BoardLineStatusSchema = z
 		title: z.string(),
 		location: BoardLocationSchema,
 		defaultProductionUid: IdSchema.nullable(),
-		queue: z
-			.strictObject({
-				used: NonNegativeIntegerSchema,
-				capacity: NonNegativeIntegerSchema,
-				available: z.boolean(),
-			})
-			.nullable(),
 		jobs: z.array(
 			z.strictObject({
 				jobId: IdSchema,
@@ -57,13 +48,6 @@ export const BoardLineStatusSchema = z
 				status: JobStatusEnumSchema,
 				canContinue: z.boolean(),
 				blockers: z.array(ProductionLineRuleBlockerSchema),
-			}),
-		),
-		requests: z.array(
-			z.strictObject({
-				requestId: IdSchema,
-				productionUid: IdSchema,
-				lineTitle: z.string().nullable(),
 			}),
 		),
 		lines: z.array(
@@ -96,7 +80,6 @@ export const BoardLineStatusSchema = z
 					]),
 				),
 				ruleBlockers: z.array(ProductionLineRuleBlockerSchema),
-				enqueue: AdmissionSchema,
 				start: AdmissionSchema,
 			}),
 		),

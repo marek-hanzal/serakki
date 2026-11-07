@@ -64,7 +64,6 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 	expect(result.runtime.items[1]).toBe(fixture.unrelated);
 	expect(result.runtime.items).not.toBe(fixture.runtime.items);
 	expect(result.runtime.jobs).toBe(fixture.runtime.jobs);
-	expect(result.runtime.jobQueue).toBe(fixture.runtime.jobQueue);
 	expect(result.runtime.spaceUidByInstance).toBe(fixture.runtime.spaceUidByInstance);
 	expect(fixture.runtime).toEqual(before);
 	RuntimeSchema.parse(result.runtime);

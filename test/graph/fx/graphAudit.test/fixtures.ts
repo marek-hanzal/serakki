@@ -42,7 +42,6 @@ export const auditProjectFn = () => ({
 				root: itemFn("root", {
 					...referenceCatalog,
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("grow", {
 								outcome: {
@@ -65,7 +64,6 @@ export const auditProjectFn = () => ({
 				}),
 				middle: itemFn("middle", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("finish", {
 								outcome: outputFn("finished"),
@@ -81,7 +79,6 @@ export const auditProjectFn = () => ({
 				finished: itemFn("finished"),
 				factory: itemFn("factory", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("build", {
 								input: [
@@ -120,7 +117,6 @@ export const auditProjectFn = () => ({
 				templateOnly: itemFn("templateOnly"),
 				cycleA: itemFn("cycleA", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("cycle-a", {
 								outcome: outputFn("cycleB"),
@@ -135,7 +131,6 @@ export const auditProjectFn = () => ({
 				}),
 				cycleB: itemFn("cycleB", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("cycle-b", {
 								outcome: outputFn("cycleA"),
@@ -209,7 +204,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				emptyLine: itemFn("emptyLine", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("empty"),
 						].map((line) => ({
@@ -222,7 +216,6 @@ export const factualAuditProjectFn = () => ({
 				}),
 				activeClock: itemFn("activeClock", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							expiryLineFn("activeClock-expiry", outputFn("product")),
 						].map((line) => ({

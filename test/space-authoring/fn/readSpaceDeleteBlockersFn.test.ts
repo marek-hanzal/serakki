@@ -43,7 +43,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 					id: "A",
 				}),
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...createLine({

@@ -16,7 +16,7 @@ import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
-import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
@@ -24,7 +24,6 @@ import type { InputRunPlanInvalidError } from "~/production-input/error/InputRun
 import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 
 interface AdvanceRuntimeElapsedProps {
@@ -49,7 +48,6 @@ export namespace advanceRuntimeElapsedFx {
 		| PlacementUnavailableError
 		| ProductionLineNotFoundError
 		| JobOwnerBusyError
-		| JobQueueFullError
 		| InputRunPlanInvalidError
 		| JobNotFoundError
 		| JobNotReadyError
@@ -62,7 +60,7 @@ export const advanceRuntimeElapsedFx: (
 ) => Effect.Effect<
 	ReactionWork,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | InteractionRuntimeFx
+	RuntimeStoreFx | GameConfigFx | OutcomeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	const modification = yield* modifyRuntimeWithTransitionFx(
 		(runtime) =>

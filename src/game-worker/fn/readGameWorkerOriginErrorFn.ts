@@ -61,13 +61,7 @@ export const readGameWorkerOriginErrorFn = ({
 		)
 		.with(
 			{
-				op: P.union(
-					"production.enqueue",
-					"production.setDefault",
-					"production.cancelJob",
-					"production.clearQueue",
-					"production.removeQueuedRequest",
-				),
+				op: P.union("production.start", "production.setDefault", "production.cancelJob"),
 			},
 			({ payload }) => ({
 				origin: payload.origin,

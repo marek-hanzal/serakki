@@ -15473,9 +15473,7 @@
 				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
 				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
 				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
-				"job-queue:cleared": "avaxbsa7uaxoo01y9lfnc4qx",
 				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
-				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
 				"item:swapped": "hp5epo5hznpiearnat1ufe96"
 			}
 		},
@@ -32233,8 +32231,8 @@
 						"itemUid": "vlqq4wwdsichj8pxxx4qlmm4",
 						"field": "description"
 					},
-					"value": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Both tools are returned. Clear stored inputs and queued work before placing a fossil slab on the worktop.",
-					"translation": "Pevný kamenný ponk na řezání, tesání a dokončování kamene. Opracuj mramor kamenickým dlátem, nebo protřiď minerální hlušinu prachovkou z peří. Oba nástroje se vracejí. Než položíš desku se zkamenělinou na pracovní plochu, vyprázdni uložené vstupy a frontu práce."
+					"value": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Finish the current work before placing a fossil slab on the worktop.",
+					"translation": "Pevný kamenný ponk na řezání, tesání a dokončování kamene. Opracuj mramor kamenickým dlátem, nebo protřiď minerální hlušinu prachovkou z peří. Než položíš desku se zkamenělinou na pracovní plochu, dokonči právě běžící práci."
 				},
 				{
 					"target": {
@@ -47032,8 +47030,8 @@
 						"itemUid": "vlqq4wwdsichj8pxxx4qlmm4",
 						"field": "description"
 					},
-					"value": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Both tools are returned. Clear stored inputs and queued work before placing a fossil slab on the worktop.",
-					"translation": "一张结实的石匠工作台，用于切割、凿刻和精修石材。用石工凿修整大理石，或用羽毛掸子分拣矿物尾矿。两种工具都会归还。将化石石板放到台面上之前，先清空存放的投入物和排队的工作。"
+					"value": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Finish the current work before placing a fossil slab on the worktop.",
+					"translation": "结实的石制工作台，适合切割、凿刻和精加工石材。用石凿加工大理石，或用羽毛掸整理矿物尾料。将化石石板放上工作台前，先完成当前工作。"
 				},
 				{
 					"target": {
@@ -49806,7 +49804,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "5d1789f5-3df5-431d-b4b6-c62b7b05497b",
 					"lines": [
 						{
@@ -50324,7 +50321,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "9deffc87-cf83-4cdd-b73f-bdfef8f41f5c",
 					"lines": [
 						{
@@ -51146,7 +51142,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "a9bd0712-741b-4d74-9708-c03168137d0a",
 					"lines": [
 						{
@@ -52287,7 +52282,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "1e10b359-881a-4968-9de5-876ce105e04e",
 					"lines": [
 						{
@@ -52406,7 +52400,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ec88897c-37de-43fd-94bd-cca7711e575b",
 					"lines": [
 						{
@@ -52802,7 +52795,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f77c5872-f1d4-46be-a5e3-2e062be97d2c",
 					"lines": [
 						{
@@ -53316,7 +53308,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "de1c4890-ae5c-4417-ae09-63c4ea69ec32",
 					"lines": [
 						{
@@ -53645,7 +53636,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "d971a5e2-22d2-4b86-b67d-9f236f5777a3",
 					"lines": [
 						{
@@ -54375,7 +54365,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "5eda6c9a-ae62-48f5-8332-488c37d0e05a",
 					"lines": [
 						{
@@ -54441,7 +54430,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e67644fa-030d-4c7b-919d-9838c717d280",
 					"lines": [
 						{
@@ -54605,7 +54593,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "50643637-8f32-4147-9e51-83a4d6b81379",
 					"lines": [
 						{
@@ -55967,7 +55954,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "4d61c02c-e2cb-4f0e-b3cb-5eb6f294fe4a",
 					"lines": [
 						{
@@ -56819,7 +56805,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "86da9041-503b-4773-98c5-ab6c51f4e8e9",
 					"lines": [
 						{
@@ -57501,7 +57486,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "7b10535e-0805-4313-9657-470b152e89f4",
 					"lines": [
 						{
@@ -57563,7 +57547,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "2776ee20-6c05-4fbe-bafc-feb26546b646",
 					"lines": [
 						{
@@ -57878,7 +57861,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f111836e-31b9-4e9e-9191-a28dde9156a8",
 					"lines": [
 						{
@@ -59078,7 +59060,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "1ef200f7-360b-4231-95e6-6743d87d8d6f",
 					"lines": [
 						{
@@ -59154,7 +59135,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "1526b6b9-b5ef-4b5f-a2ed-f8ca128b33dc",
 					"lines": [
 						{
@@ -59325,7 +59305,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "4ae7fea5-eeea-454a-b01f-4a71128ec4b9",
@@ -59673,7 +59652,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "6f4c13d3-e769-4e98-a668-21c4b6880d6c",
 					"lines": [
 						{
@@ -61746,7 +61724,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "308880b8-7090-4164-8176-bb6cc6aeeb35",
 					"lines": [
 						{
@@ -61914,7 +61891,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "2082a171-e6e9-4f58-a25a-5099d78c070c",
 					"lines": [
 						{
@@ -61953,7 +61929,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 3,
 					"defaultLineUid": "594dd4a5-54dd-4578-aca6-331acf6ff34f",
 					"lines": [
 						{
@@ -62731,7 +62706,6 @@
 				],
 				"reactions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "324c3e3e-459d-4770-9043-98ffcc2c044d",
 					"lines": [
 						{
@@ -62866,7 +62840,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "7d421743-fa72-4a5b-b386-d8736cc77d80",
 					"lines": [
 						{
@@ -62928,7 +62901,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e161c518-91a8-4fdd-abef-f94940c38af8",
 					"lines": [
 						{
@@ -63598,7 +63570,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "26ec3292-5a78-4212-8f95-01863328a8ab",
 					"lines": [
 						{
@@ -63714,7 +63685,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "7bbc9a56-d845-462e-9c69-0f81646bddfc",
 					"lines": [
 						{
@@ -65840,7 +65810,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "5e3773cd-508e-4516-a431-431ef5e4c025",
@@ -66495,7 +66464,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "3ef18866-803c-477a-9d11-8e83c83d663e",
 					"lines": [
 						{
@@ -68515,7 +68483,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "49f123bb-e546-4bb8-b66a-77eba99f854b",
 					"lines": [
 						{
@@ -69621,7 +69588,6 @@
 				"conditions": [],
 				"reactions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "93500f31-dba6-4a59-b07a-d3a4ffdef310",
 					"lines": [
 						{
@@ -70247,7 +70213,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c6e33db4-7c29-4aa9-b667-7d390df0fe73",
 					"lines": [
 						{
@@ -70335,7 +70300,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "55d86a7d-eabf-4de0-81f4-345229f23192",
 					"lines": [
 						{
@@ -70621,7 +70585,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "5596274a-8af7-411a-84a9-995990a71b32",
 					"lines": [
 						{
@@ -70743,7 +70706,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "09cbd1a5-5528-4ba7-8b10-6de1340ced14",
 					"lines": [
 						{
@@ -70805,7 +70767,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "7f718155-0088-4d4a-83b5-6d9ff08aedeb",
 					"lines": [
 						{
@@ -71097,7 +71058,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "05b40b49-5b46-450f-ac04-c33793da4ed8",
 					"lines": [
 						{
@@ -71617,7 +71577,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f7ed2c05-00cc-483a-919a-a0960646861a",
 					"lines": [
 						{
@@ -72026,7 +71985,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "3fa49e74-baf2-4854-a7f2-fdb418c6680e",
 					"lines": [
 						{
@@ -72101,7 +72059,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "0bb4a096-af27-4e0e-8f08-23dde9894137",
 					"lines": [
 						{
@@ -72189,7 +72146,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c4be08ca-2333-4c65-b800-0b124d25693d",
 					"lines": [
 						{
@@ -72404,7 +72360,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "43ce03ef-c510-4847-b68c-3a5f43834ad8",
 					"lines": [
 						{
@@ -72743,7 +72698,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "77afe564-d65a-4ac5-862a-ef00a4cb456b",
 					"lines": [
 						{
@@ -73778,7 +73732,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "3f7328c5-72a9-43e6-a19f-b9e528959d8b",
 					"lines": [
 						{
@@ -73854,7 +73807,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "4ff26bdc-006e-4077-88b7-cebdad29ccd6",
 					"lines": [
 						{
@@ -74035,7 +73987,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "4678712e-f209-453b-a0ba-3dddf522c2db",
 					"lines": [
 						{
@@ -75811,7 +75762,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "8f86fdfd-3d98-449e-8e8e-3b553e3119b8",
 					"lines": [
 						{
@@ -75972,7 +75922,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f8838fd6-e1ed-49c8-b480-7a431f6ef1a7",
 					"lines": [
 						{
@@ -77511,7 +77460,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "01f805dc-afc8-4564-b1c4-d1605e48291b",
@@ -77783,7 +77731,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "9f588adc-8e57-4070-8b19-483345afc5c5",
 					"lines": [
 						{
@@ -77845,7 +77792,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "d32ac575-227b-4947-8118-67e6f945b425",
 					"lines": [
 						{
@@ -77919,7 +77865,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f420927e-0327-4e89-a219-732c6503863c",
 					"lines": [
 						{
@@ -78397,7 +78342,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "b2faf78e-bc46-4547-a1fd-d67bc2f474f0",
 					"lines": [
 						{
@@ -78515,7 +78459,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "caed90e3-ab75-4455-814d-18f841ace307",
 					"lines": [
 						{
@@ -78880,7 +78823,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "eea4a314-f295-4da6-a04c-b74ee73d071a",
 					"lines": [
 						{
@@ -80322,7 +80264,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "05a3b4ca-7209-4c17-9625-1df036a5df4f",
@@ -81558,7 +81499,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "fad18d31-c435-4e68-afc1-7dd298dee540",
 					"lines": [
 						{
@@ -81927,7 +81867,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c52acf73-6a90-4811-80aa-d0cb7bab7616",
 					"lines": [
 						{
@@ -82003,7 +81942,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "d06035c0-07f6-44b5-af75-92ae8bc9194b",
 					"lines": [
 						{
@@ -82216,7 +82154,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "acb6c78c-7fb6-44d0-90fe-190dd8fb00f6",
 					"lines": [
 						{
@@ -82331,7 +82268,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "b4e05db5-689a-4e14-8161-076b747273be",
 					"lines": [
 						{
@@ -82811,7 +82747,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "82a218e5-7111-4d58-b952-263d6d4b435d",
@@ -83308,7 +83243,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "021f7f33-2069-487e-b8bd-5709a47e9aca",
@@ -83545,7 +83479,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bbfb4ee8-f459-4e06-bc93-fbe02fc19d87",
 					"lines": [
 						{
@@ -83806,7 +83739,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ebbb93e4-f09b-408f-bea2-a9ad33dabc9d",
 					"lines": [
 						{
@@ -87221,7 +87153,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "a9ce2b85-ee9a-4f07-992a-ba98126d9571",
 					"lines": [
 						{
@@ -87941,7 +87872,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e660a693-c27e-4125-9c14-38cda11b8c38",
 					"lines": [
 						{
@@ -89064,7 +88994,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "a7aa2aeb-ec75-45ff-80be-81346876e68b",
 					"lines": [
 						{
@@ -89201,7 +89130,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "4b8b44d7-da04-472a-bfd1-b3ca9a8454e6",
 					"lines": [
 						{
@@ -89487,7 +89415,7 @@
 			"vlqq4wwdsichj8pxxx4qlmm4": {
 				"uid": "vlqq4wwdsichj8pxxx4qlmm4",
 				"title": "Stoneworker's Workbench",
-				"description": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Both tools are returned. Clear stored inputs and queued work before placing a fossil slab on the worktop.",
+				"description": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Finish the current work before placing a fossil slab on the worktop.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -89528,7 +89456,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "839f0037-ae72-44dc-85b9-365284055e2c",
@@ -90864,7 +90791,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "18df81fa-fe49-410e-a5e1-ed1ccabffa3f",
 					"lines": [
 						{
@@ -91619,7 +91545,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "9a090f5c-ab1f-4fc6-951a-4b87ae4f4873",
 					"lines": [
 						{
@@ -91748,7 +91673,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "53bac3f8-6976-4741-ad04-ec4fdff2e0c7",
 					"lines": [
 						{
@@ -92528,7 +92452,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "cc525ac5-56bd-4f29-a466-182075d666c6",
 					"lines": [
 						{
@@ -92811,7 +92734,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c044d5f5-bf0e-49e5-af92-9681fac8ff1f",
 					"lines": [
 						{
@@ -92920,7 +92842,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "61050031-b5ef-4d41-b329-c9476e351298",
 					"lines": [
 						{
@@ -93159,7 +93080,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c51139f9-c10b-4ef6-9605-2adee288d1b5",
 					"lines": [
 						{
@@ -93525,7 +93445,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e2aa734c-8481-4f9d-b8cd-d621a8e4effb",
 					"lines": [
 						{
@@ -93985,7 +93904,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "7cb77e37-89e0-44b0-a456-55d518005af1",
 					"lines": [
 						{
@@ -94072,7 +93990,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "15ebdd9e-2841-4a81-9d51-45498c875243",
 					"lines": [
 						{
@@ -95425,7 +95342,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "98c84ced-122a-432c-afb3-a8d15ba1eaf7",
 					"lines": [
 						{
@@ -96137,7 +96053,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "054914df-0b27-47db-95cf-30ee7eb0bf95",
 					"lines": [
 						{
@@ -96188,7 +96103,7 @@
 			"2ae0b255-bbc3-4705-a321-6418b8e731be": {
 				"uid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
 				"title": "Workshop Oven",
-				"description": "A Ready Sign beside this oven permits new orders. One queue slot holds either a request or active work. Missing Apple Skewers can wait in the queue. Orders select the eight-second roasting action; the two-second action remains the manual Default.",
+				"description": "A Ready Sign beside this oven permits an immediate start when the oven is idle and an Apple Skewer is available. Orders select the eight-second roasting action; the two-second action remains the manual Default.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -96233,7 +96148,6 @@
 					}
 				],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "96c02cf1-d770-4859-98f0-61f9f3aca4d9",
 					"lines": [
 						{
@@ -96353,7 +96267,7 @@
 			"f668678f-613d-4178-a8f6-e4a4af5ad4e2": {
 				"uid": "f668678f-613d-4178-a8f6-e4a4af5ad4e2",
 				"title": "Workshop Supply Crate",
-				"description": "Click **Prepare a Skewer** to supply an accepted order. The oven waits for this material without losing its place in the queue.",
+				"description": "Click **Prepare a Skewer** to supply the oven before placing an order. Work starts only when the complete recipe is ready.",
 				"ui": "production",
 				"trigger": "default-production",
 				"progress": "default",
@@ -96363,7 +96277,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 4,
 					"defaultLineUid": "54c5ac37-8ef1-4139-a5a6-055013463b42",
 					"lines": [
 						{
@@ -96405,7 +96318,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "5a1b3dd9-6b59-49d4-81c0-8abcf6c170ae",
 					"lines": [
 						{
@@ -96443,7 +96355,6 @@
 				},
 				"conditions": [],
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "faef8c1f-1007-4e3f-91e9-c9d5054a8f0f",
 					"lines": [
 						{

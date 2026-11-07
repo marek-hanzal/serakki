@@ -8,11 +8,11 @@ import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import {
 	createConfigFn,
@@ -71,7 +71,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			yield* spawnFx("moving", "owner", 0);
 			yield* spawnFx("receiver", "portal", 1);
 			yield* spawnFx("blocker", "blocker", 2);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: "moving",
 				productionUid: "run",
 			});
@@ -210,9 +210,11 @@ it("does not treat a defect with a transport rejection tag as an unavailable can
 			yield* spawnFx("moving", "owner", 0);
 			yield* spawnFx("receiver", "portal", 1);
 			const before = yield* readFx;
+			const outcomeRuntime = yield* OutcomeRuntimeFx;
 			const exit = yield* applyFx.pipe(
-				Effect.provideService(InteractionRuntimeFx, {
-					applyFx: () => Effect.die(defect),
+				Effect.provideService(OutcomeRuntimeFx, {
+					...outcomeRuntime,
+					applyInteractionFx: () => Effect.die(defect),
 				}),
 				Effect.exit,
 			);

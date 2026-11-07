@@ -19,7 +19,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-const base = createJobTestConfig(2);
+const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
 	items: Object.fromEntries(
@@ -45,6 +45,7 @@ const config = GameConfigSchema.parse({
 								defaultLineUid: item.production.lines[0]?.uid,
 								lines: item.production.lines.map((line) => ({
 									...line,
+									input: [],
 									available: undefined,
 								})),
 							},
@@ -138,11 +139,10 @@ const holdRelocationFx = (itemId: string) =>
 
 describe("Board Item semantic identity", () => {
 	for (const kind of [
-		"enqueue",
-		"fill",
+		"start",
 	] as const) {
 		it.effect(
-			`${kind} admits a Counter change but rechecks relocation inside its original queue lock`,
+			`${kind} admits a Counter change but rechecks relocation inside the original Runtime lock`,
 			() =>
 				Effect.gen(function* () {
 					const owner = yield* spawnItemFx({
@@ -156,7 +156,6 @@ describe("Board Item semantic identity", () => {
 					]);
 					const accepted = yield* activateRuntimeItemFx({
 						item,
-						kind,
 					}).pipe(Effect.forkChild);
 					yield* Effect.yieldNow;
 					yield* Deferred.succeed(counter.release, undefined);
@@ -166,7 +165,7 @@ describe("Board Item semantic identity", () => {
 					expect(
 						queued.items.find((candidate) => candidate.id === owner.id)?.revision,
 					).not.toBe(owner.revision);
-					expect(queued.jobQueue).toHaveLength(kind === "fill" ? 2 : 1);
+					expect(queued.jobs).toHaveLength(1);
 
 					const second = yield* spawnItemFx({
 						id: "second-owner",
@@ -176,14 +175,13 @@ describe("Board Item semantic identity", () => {
 					const relocation = yield* holdRelocationFx(second.id);
 					const stale = yield* activateRuntimeItemFx({
 						item: referenceFn(second),
-						kind,
 					}).pipe(Effect.forkChild);
 					yield* Effect.yieldNow;
 					yield* Deferred.succeed(relocation.release, undefined);
 					yield* Fiber.join(relocation.fiber);
 					expect(yield* Fiber.join(stale)).toBe("stale");
 					expect(
-						(yield* readRuntimeFx()).jobQueue.some(
+						(yield* readRuntimeFx()).jobs.some(
 							(request) => request.ownerItemId === second.id,
 						),
 					).toBe(false);
@@ -371,7 +369,6 @@ describe("Board Item semantic identity", () => {
 					expect(
 						yield* activateRuntimeItemFx({
 							item: stale,
-							kind: "enqueue",
 						}),
 					).toBe("stale");
 					const removal = yield* Effect.result(

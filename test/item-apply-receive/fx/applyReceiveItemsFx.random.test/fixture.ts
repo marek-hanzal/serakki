@@ -101,7 +101,6 @@ export const initialState = StateSchema.parse({
 		})]: "home",
 	},
 	jobs: [],
-	jobQueue: [],
 	items: [
 		{
 			id: "reusable-source",

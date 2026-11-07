@@ -1,6 +1,4 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -144,7 +142,6 @@ describe("Clock lifetime boundaries", () => {
 					...timeConditions,
 					...base.items.temporary,
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							{
 								...createLine({
@@ -233,99 +230,5 @@ describe("Clock lifetime boundaries", () => {
 				}),
 			},
 		});
-	});
-
-	it("runs explicit removal before the next queued request can use it", () => {
-		const base = createTemporaryMaterialLifecycleTestConfig();
-		const owner = base.items.owner;
-		const config = GameConfigSchema.parse({
-			...base,
-			start: {
-				...base.start,
-				currentSpaceUid: "initial",
-			},
-			items: {
-				...base.items,
-				owner: {
-					...timeConditions,
-					...owner,
-					production: {
-						maxQueueSize: 2,
-						lines: [
-							{
-								...createLine({
-									uid: "first",
-								}),
-								uid: "first",
-								runtimeMs: 100,
-								ui: "default",
-							},
-							{
-								...owner.production!.lines[0],
-								input: owner.production!.lines[0].input.map((input) => ({
-									...input,
-								})),
-								uid: owner.production!.lines[0].uid,
-								runtimeMs: 0,
-								ui: "default",
-							},
-						],
-					},
-				},
-				temporary: {
-					...timeConditions,
-					...base.items.temporary,
-					interval: [
-						{
-							...(base.items.temporary.interval?.find(
-								(timer) => timer.uid === "phase",
-							) ?? {
-								type: "sequence",
-								outcome: [],
-							}),
-							uid: "phase",
-							intervalMs: 100,
-						},
-					],
-				},
-			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "owner",
-					itemUid: "owner",
-
-					location: board(0),
-				});
-				yield* spawnItemFx({
-					id: "material",
-					itemUid: "temporary",
-
-					location: board(1),
-				});
-				yield* startLineFx({
-					ownerItemId: "owner",
-					productionUid: "first",
-				});
-				yield* enqueueLineFx({
-					ownerItemId: "owner",
-					productionUid: "line:owner",
-				});
-				return yield* tickClockFx(100);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.items.some((item) => item.id === "material")).toBe(false);
-		expect(result.jobs).toEqual([]);
-		expect(result.jobQueue).toMatchObject([
-			{
-				ownerItemId: "owner",
-				productionUid: "line:owner",
-			},
-		]);
 	});
 });

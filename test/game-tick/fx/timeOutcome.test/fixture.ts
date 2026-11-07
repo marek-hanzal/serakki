@@ -152,13 +152,12 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				production:
 					path === "job"
 						? {
-								maxQueueSize: 1,
 								defaultLineUid: "set-time",
 								lines: [
 									{
 										...clockLine,
 										uid: "set-time",
-										runtimeMs: 100,
+										runtimeMs: 200,
 										ui: "default",
 									},
 								],
@@ -230,7 +229,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			tool: {
 				...base.items.tool,
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "work",
 					lines: [
 						{

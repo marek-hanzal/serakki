@@ -10,7 +10,6 @@ export const RuntimeCheckIssueEnumSchema = z
 		JobOwnerMissing: "job:owner-missing",
 		JobOwnerMultipleActive: "job:owner:multiple-active",
 		JobLineMissing: "job:line-missing",
-		JobQueueExceeded: "job:queue-exceeded",
 		JobTimeInvalid: "job:time-invalid",
 		DuplicateItemId: "item:id:duplicate",
 		ItemSchedule: "item:schedule",

@@ -22,7 +22,6 @@ export const RuntimeSnapshotSchema = z
 				selectedItem: itemSchema,
 				inventoryRootItems: z.array(itemSchema),
 				jobs: StateSchema.shape.jobs,
-				queuedJobs: StateSchema.shape.jobQueue,
 				ownedInventorySpaces: z.array(
 					z
 						.object({

@@ -288,7 +288,6 @@ describe("main surface", () => {
 					createTileActorFx({
 						frames: application.frames,
 						item: projected,
-						palette,
 						textures,
 					}),
 				);
@@ -506,7 +505,6 @@ describe("main surface", () => {
 
 		const revisedFirst = {
 			...boardFirst,
-			badgeCount: 3,
 		};
 		Effect.runSync(
 			actorStore.replaceCanonicalItemsFx([

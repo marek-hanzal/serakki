@@ -3,7 +3,6 @@ import {
 	EqualStencilFunc,
 	Group,
 	Mesh,
-	MeshBasicMaterial,
 	MeshBasicNodeMaterial,
 	MultiplyBlending,
 	PlaneGeometry,
@@ -13,7 +12,6 @@ import { DefaultItemLighting } from "~/item-definition/constant/DefaultItemLight
 import { boardStencil } from "~/tile-rendering/constant/boardStencil";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
-import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { createArtworkLightingFx } from "~/tile-rendering/fx/createArtworkLightingFx";
@@ -27,7 +25,6 @@ export namespace createActorVisualFx {
 	export interface Props {
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
 	}
@@ -37,7 +34,6 @@ export namespace createActorVisualFx {
 export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	frames,
 	item,
-	palette,
 	size,
 	textures,
 }: createActorVisualFx.Props) {
@@ -86,20 +82,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	primaryOcclusion.renderOrder = -1;
 	primaryOcclusion.visible = false;
 
-	const badge = new Mesh(
-		new PlaneGeometry(1, 1),
-		new MeshBasicMaterial({
-			fog: false,
-			transparent: true,
-			depthWrite: false,
-			depthTest: false,
-			toneMapped: false,
-		}),
-	);
-	badge.visible = false;
-	badge.layers.set(1);
-	badge.renderOrder = 10000;
-	container.add(primaryOcclusion, primary, badge);
+	container.add(primaryOcclusion, primary);
 	const primaryLighting = yield* createArtworkLightingFx(primary);
 	const primaryGlow =
 		(item.material.definition.glow?.intensity ?? 0) > 0
@@ -111,7 +94,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 		primaryLighting,
 		primaryOcclusion,
 		primaryGlow,
-		badge,
 		readyListeners: new Set(),
 		releaseTexturesFn,
 		reportCriticalFailureFn: frames.reportCriticalFailureFn,
@@ -125,7 +107,6 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 	// Acquisition owns this face until the actor adopts it.
 	yield* updateActorVisualFx({
 		item,
-		palette,
 		size,
 		visual,
 	}).pipe(Effect.onError(() => destroyActorVisualFx(visual)));

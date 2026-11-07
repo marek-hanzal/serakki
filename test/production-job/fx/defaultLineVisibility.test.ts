@@ -12,14 +12,13 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { fillDefaultLineQueueFx } from "~/production-job/fx/fillDefaultLineQueueFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 
 const ownerItemId = "runtime:forge";
 const lineUid = "line:selected";
-const base = createJobTestConfig(4);
+const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
 	items: {
@@ -30,7 +29,6 @@ const config = GameConfigSchema.parse({
 			trigger: "default-production",
 
 			production: {
-				maxQueueSize: 4,
 				defaultLineUid: "line:fallback",
 				lines: [
 					{
@@ -109,7 +107,7 @@ describe("Default line visibility", () => {
 					item: owner,
 					runtime: yield* readRuntimeFx(),
 				});
-				const accepted = yield* enqueueDefaultLineFx({
+				const accepted = yield* startDefaultLineFx({
 					ownerItemId,
 				});
 				const blocker = yield* spawnItemFx({
@@ -132,20 +130,11 @@ describe("Default line visibility", () => {
 					runtime: before.runtime,
 				});
 				const enqueue = yield* Effect.result(
-					enqueueDefaultLineFx({
-						ownerItemId,
-					}),
-				);
-				const fill = yield* Effect.result(
-					fillDefaultLineQueueFx({
+					startDefaultLineFx({
 						ownerItemId,
 					}),
 				);
 				const after = yield* (yield* CommittedTransitionsFx).read;
-				const exact = yield* enqueueLineFx({
-					ownerItemId,
-					productionUid: lineUid,
-				});
 				yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
 						const removed = yield* forceRemoveRuntimeItemFx({
@@ -160,11 +149,14 @@ describe("Default line visibility", () => {
 						] as const;
 					}),
 				);
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 1000,
+				});
 				const restoredAction = yield* readRuntimeItemPrimaryActionFx({
 					item: owner,
 					runtime: yield* readRuntimeFx(),
 				});
-				const restoredFill = yield* fillDefaultLineQueueFx({
+				const restarted = yield* startDefaultLineFx({
 					ownerItemId,
 				});
 				return {
@@ -172,12 +164,10 @@ describe("Default line visibility", () => {
 					after,
 					before,
 					enqueue,
-					exact,
-					fill,
 					hiddenAction,
 					restoredAction,
-					restoredFill,
 					visibleAction,
+					restarted,
 				};
 			}).pipe(
 				useGameFx({
@@ -187,44 +177,36 @@ describe("Default line visibility", () => {
 		);
 
 		expect(result.visibleAction).toMatchObject({
-			kind: "enqueue-default-line",
+			kind: "start-default-line",
 			productionUid: lineUid,
-			canEnqueue: true,
+			canStart: true,
 		});
 		expect(result.hiddenAction).toEqual({
-			kind: "enqueue-default-line",
+			kind: "start-default-line",
 			productionUid: lineUid,
-			canEnqueue: false,
-			queue: {
-				available: true,
-				capacity: 4,
-				used: 1,
-			},
+			canStart: false,
 		});
 		for (const attempt of [
 			result.enqueue,
-			result.fill,
 		]) {
 			expect(attempt._tag).toBe("Failure");
 			if (attempt._tag === "Failure") {
 				expect(attempt.failure).toMatchObject({
-					_tag: "DefaultLineQueueUnavailableError",
+					_tag: "DefaultLineUnavailableError",
 					ownerItemId,
 				});
 			}
 		}
 		expect(result.after).toBe(result.before);
 		expect(result.after.runtime.defaultProductionByOwnerItemId[ownerItemId]).toBe(lineUid);
-		expect(result.after.runtime.jobQueue).toEqual([
+		expect(result.after.runtime.jobs).toEqual([
 			result.accepted,
 		]);
-		expect(result.exact.productionUid).toBe(lineUid);
+		expect(result.restarted.productionUid).toBe(lineUid);
 		expect(result.restoredAction).toMatchObject({
-			kind: "enqueue-default-line",
+			kind: "start-default-line",
 			productionUid: lineUid,
-			canEnqueue: true,
+			canStart: true,
 		});
-		expect(result.restoredFill.added).toHaveLength(2);
-		expect(result.restoredFill.productionUid).toBe(lineUid);
 	});
 });

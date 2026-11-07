@@ -159,7 +159,6 @@ describe("TileItemActivationAtom Worker admission", () => {
 			board({
 				running: true,
 				progressRatio: 0.4,
-				badgeCount: 3,
 			}),
 		);
 		gate.resolveFn("open-detail");

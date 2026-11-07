@@ -173,7 +173,7 @@ describe("Inventory lifecycle", () => {
 			"cargo",
 		]);
 		expect(result.removed.jobs).toEqual([]);
-		expect(result.removed.jobQueue).toEqual([]);
+
 		expect(result.reused.currentSpace).toBe(
 			readSpaceInstanceIdFn({
 				spaceUid: "room",

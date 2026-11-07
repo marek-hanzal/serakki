@@ -23,7 +23,6 @@ const state: StateSchema.Type = {
 	},
 	items: [],
 	jobs: [],
-	jobQueue: [],
 };
 const writerMajor = SerakkiAppVersion.slice(0, SerakkiAppVersion.indexOf("."));
 const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify(value));

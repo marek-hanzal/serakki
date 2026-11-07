@@ -161,7 +161,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		],
 
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				...rows.map((row, index) => ({
 					...lines[index],

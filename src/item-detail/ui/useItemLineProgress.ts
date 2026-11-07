@@ -24,6 +24,5 @@ export const useItemLineProgress = ({ ownerItemId, productionUid }: useItemLineP
 		progress = durationMs === 0 ? 1 : 1 - remainingMs / durationMs;
 	return {
 		progress,
-		queued: (line?.work.queuedCount ?? 0) > 0,
 	};
 };

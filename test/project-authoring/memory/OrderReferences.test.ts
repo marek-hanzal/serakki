@@ -67,7 +67,6 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 				...source.items.water,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...orderLine,
@@ -94,7 +93,6 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 				title: "Bakery",
 
 				production: {
-					maxQueueSize: 2,
 					lines: [
 						100,
 						500,

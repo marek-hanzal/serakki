@@ -1,3 +1,5 @@
+import type { LineRun } from "~/production-job/type/LineRun";
+import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -39,7 +41,7 @@ interface InteractionRuntimeResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
-export type InteractionRuntimeError =
+export type OutcomeRuntimeError =
 	| MoveBlockedError
 	| InteractionUnavailableError
 	| AtmosphereTransitionError
@@ -59,24 +61,30 @@ export type InteractionRuntimeError =
 	| SpaceNotFoundError
 	| ItemOutcomeInteractionUnavailableError;
 
-interface InteractionRuntimeFxService {
-	readonly applyFx: (
+interface OutcomeRuntimeFxService {
+	readonly applyInteractionFx: (
 		props: InteractionRuntimeProps,
 	) => Effect.Effect<
 		InteractionRuntimeResult,
-		InteractionRuntimeError,
-		GameConfigFx | RuntimeFx | InteractionRuntimeFx
+		OutcomeRuntimeError,
+		GameConfigFx | RuntimeFx | OutcomeRuntimeFx
+	>;
+	readonly startProductionFx: (
+		props: LineRun.StartProps,
+	) => Effect.Effect<
+		LineRun.StartResult,
+		OutcomeRuntimeError | LineRunUnavailableError,
+		GameConfigFx | RuntimeFx | OutcomeRuntimeFx
 	>;
 }
 
 /**
- * Transaction capability for recursive Outcome → Apply/Receive settlement.
- * A direct import would cycle through Outcome and Apply/Receive application;
- * the runtime layer binds the one canonical interaction operation once per game.
+ * Binds recursive Outcome → interaction/Production → Outcome settlement.
+ * The Runtime layer supplies the concrete operations once; this contract imports
+ * only their domain values, so neither runtime nor type imports form a cycle.
  */
-export class InteractionRuntimeFx extends Context.Service<
-	InteractionRuntimeFx,
-	InteractionRuntimeFxService
->()("InteractionRuntimeFx") {
+export class OutcomeRuntimeFx extends Context.Service<OutcomeRuntimeFx, OutcomeRuntimeFxService>()(
+	"OutcomeRuntimeFx",
+) {
 	//
 }

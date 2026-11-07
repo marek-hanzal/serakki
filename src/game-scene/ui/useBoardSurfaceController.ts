@@ -62,9 +62,8 @@ export const useBoardSurfaceController = ({
 	const { textures } = useGameSceneRuntime();
 	const [pendingOwners, activateItemFn] = useAtom(TileItemActivationAtom(game));
 	const activateFn = useCallback(
-		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
+		(item: TileActorItem, _intent: MainActivationIntent, origin: HTMLElement) => {
 			activateItemFn({
-				kind: intent === "fill-default-line-queue" ? "fill" : "enqueue",
 				item: {
 					itemId: item.id,
 					itemUid: item.itemUid,

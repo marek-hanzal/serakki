@@ -12,13 +12,8 @@ import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const ownerItemId = "runtime:item:queued-owner";
-const requestIds = [
-	"job:queued:1",
-	"job:queued:2",
-];
-
 describe("Game fatal-state diagnostics", () => {
-	it("records the committed state that explains active and queued work at failure", () => {
+	it("records the committed state that explains active paid work at failure", () => {
 		const scope = Effect.runSync(Scope.make());
 		const baseConfig = createJobTestConfig();
 		const ownerDefinition = {
@@ -90,11 +85,6 @@ describe("Game fatal-state diagnostics", () => {
 						remainingMs: 100,
 					},
 				],
-				jobQueue: requestIds.map((id) => ({
-					id,
-					ownerItemId,
-					productionUid: "line:finite:work",
-				})),
 				defaultProductionByOwnerItemId: {
 					[ownerItemId]: "line:finite:work",
 				},
@@ -105,8 +95,9 @@ describe("Game fatal-state diagnostics", () => {
 			cause: Cause.fail(
 				new JobOwnerBusyError({
 					ownerItemId,
-					jobIds: [],
-					requestIds,
+					jobIds: [
+						"job:last",
+					],
 				}),
 			),
 		});
@@ -167,12 +158,6 @@ describe("Game fatal-state diagnostics", () => {
 								remainingMs: 100,
 							},
 						],
-						queue: requestIds.map((requestId) => ({
-							requestId,
-							owner: {
-								runtimeItemId: ownerItemId,
-							},
-						})),
 					},
 				},
 				relatedItems: [
@@ -194,7 +179,6 @@ describe("Game fatal-state diagnostics", () => {
 			}),
 		]);
 		expect(capture.state.jobs).toEqual(transition.runtime.jobs);
-		expect(capture.state.jobQueue).toEqual(transition.runtime.jobQueue);
 		expect(capture.text.history.match(/^## Sequence /gm)).toHaveLength(32);
 		expect(capture.text.history).toContain("## Sequence 326");
 		expect(capture.text.history).toContain("## Sequence 357");

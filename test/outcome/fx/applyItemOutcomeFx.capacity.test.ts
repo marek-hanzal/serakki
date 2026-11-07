@@ -10,7 +10,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyItemOutcomeFx } from "~/outcome/fx/applyItemOutcomeFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import {
@@ -38,7 +38,7 @@ describe("random Item outcome capacity", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				yield* enqueueDefaultLineFx({
+				yield* startDefaultLineFx({
 					ownerItemId: "owner-live",
 				});
 				yield* advanceRuntimeElapsedFx({
@@ -60,7 +60,7 @@ describe("random Item outcome capacity", () => {
 		);
 		expect(result.ready.jobs).toHaveLength(1);
 		expect(result.ready.jobs[0]?.remainingMs).toBe(0);
-		expect(result.ready.jobQueue).toEqual([]);
+
 		expect(result.retried).toEqual({
 			...result.ready,
 			spaceSimulationCursor: result.retried.spaceSimulationCursor,

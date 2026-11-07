@@ -197,7 +197,7 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 				"a",
 				"c",
 			]);
-			const [, started] = yield* startLineRuntimeFx({
+			const { runtime: started } = yield* startLineRuntimeFx({
 				...target,
 				runtime,
 			});

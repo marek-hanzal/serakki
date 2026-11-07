@@ -12664,9 +12664,7 @@
 				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
 				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
 				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
-				"job-queue:cleared": "avaxbsa7uaxoo01y9lfnc4qx",
 				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
-				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
 				"item:swapped": "hp5epo5hznpiearnat1ufe96",
 				"item:moved": "jds2ufexkrwsd8d971fr167p",
 				"item:interacted": "vl75fu7cnkiv0tmprga9t3cx"
@@ -21448,7 +21446,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "mqgcvosooi3r25emrlsv3sdp",
 					"lines": [
 						{
@@ -21916,7 +21913,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "widmfjl74z43l0htkihgsxpn",
 					"lines": [
 						{
@@ -22002,7 +21998,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "u0agu6u6v1i501a2rct7h3mh",
 					"lines": [
 						{
@@ -22827,7 +22822,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "wfpcq0uyh8jtvrmw629hajq0",
 					"lines": [
 						{
@@ -23068,7 +23062,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "egkz0u8le9xwbyrsj6id8ztb",
 					"lines": [
 						{
@@ -24848,7 +24841,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "x7lbpsiogvotvbjqf1073ii4",
 					"lines": [
 						{
@@ -24985,7 +24977,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "kyswgoxgxjsk341309kzvrij",
 					"lines": [
 						{
@@ -25431,7 +25422,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "zdavrwze3dglcdc4ggdbqe9l",
 					"lines": [
 						{
@@ -25708,7 +25698,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "pzfmty9men2zqoxjkqyep125",
 					"lines": [
 						{
@@ -26168,7 +26157,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "na2kzh2thpxpe6d0fwvpafni",
 					"lines": [
 						{
@@ -26914,7 +26902,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "s2x5l7cr8rv0ph2fw8sxxopd",
 					"lines": [
 						{
@@ -27114,7 +27101,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "spjdwar6cb4bo9zsi46x1ldg",
 					"lines": [
 						{
@@ -27254,7 +27240,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "arnan9valwcs7widse1jmexx",
 					"lines": [
 						{
@@ -27353,7 +27338,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "o2qp2bbkbvtiazcwt56ecacw",
 					"lines": [
 						{
@@ -27431,7 +27415,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "aeqfc7s3crixsvjtm5y86m38",
 					"lines": [
 						{
@@ -27663,7 +27646,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "d19ldt8s7zkphnq1hb069frg",
 					"lines": [
 						{
@@ -27920,7 +27902,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "izihz76nfdupjcfx52zjzt6q",
 					"lines": [
 						{
@@ -30946,7 +30927,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "opdaiygl2ghgfu9fu5g5bfff",
 					"lines": [
 						{
@@ -31264,7 +31244,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bxvh7qqo9px3ses32s7hmr6p",
 					"lines": [
 						{
@@ -31397,7 +31376,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "uclr3e0ew3a16u0j5r8esgjs",
 					"lines": [
 						{
@@ -31468,7 +31446,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "zxweqiuj75fmbtuofjr0ctri",
 					"lines": [
 						{
@@ -31557,7 +31534,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "iqrax7wcpm34he57x77rrpk6",
 					"lines": [
 						{
@@ -31698,7 +31674,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "x5h29eeh0kat9zae4boil281",
 					"lines": [
 						{
@@ -33079,7 +33054,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hm3lzcnmy9bhpc6q2kz995qn",
 					"lines": [
 						{
@@ -33192,7 +33166,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "b2vdq1e80hmf24n0xczaud51",
 					"lines": [
 						{
@@ -33422,7 +33395,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "arhjmx6ftvzxrb0ql8l7smdp",
 					"lines": [
 						{
@@ -34280,7 +34252,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "chry5vvgqohle9j7d5kc4j63",
 					"lines": [
 						{
@@ -34384,7 +34355,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "an3tna646y7u2e8yvt04lmwm",
 					"lines": [
 						{
@@ -36151,7 +36121,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "nb2t344kojjxmeiflid53i9f",
 					"lines": [
 						{
@@ -36213,7 +36182,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "pjgfwnt44o0v7lgcrv6kyygo",
 					"lines": [
 						{
@@ -36380,7 +36348,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "uebsw7w2ik9hacgkdklhhg8b",
 					"lines": [
 						{
@@ -36763,7 +36730,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "gnngd1fpoj6bq69rwehrk4wz",
 					"lines": [
 						{
@@ -37088,7 +37054,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "spo83jh2h5watxerix7l7kcl",
 					"lines": [
 						{
@@ -37667,7 +37632,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hfhutp7eoanv5dl4x60f485r",
 					"lines": [
 						{
@@ -38306,7 +38270,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bjniv3k333nlfadx2jkdzpe0",
 					"lines": [
 						{
@@ -38362,7 +38325,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "sy7godv7tz9e6esv25j699o6",
 					"lines": [
 						{
@@ -38447,7 +38409,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "42460d8a4f591b1d7bf305da",
 					"lines": [
 						{
@@ -38568,7 +38529,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "rdkgy6dzm1k96m7d75mhssn9",
@@ -38893,7 +38853,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "etfabcl4qv81v2ywohpn69xy",
 					"lines": [
 						{
@@ -38998,7 +38957,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "w82czfk0wyx5h0cimv44c1m7",
 					"lines": [
 						{
@@ -39612,7 +39570,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "sposm8nxbrkjbevmu15zi50i",
 					"lines": [
 						{
@@ -40412,7 +40369,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "gwpjvo7jp1yxyjai4qxz5n1h",
 					"lines": [
 						{
@@ -40735,7 +40691,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "i6p821xknkmjrv47c0y8x2uf",
 					"lines": [
 						{
@@ -40860,7 +40815,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ec1ca032aab6bcc3048d8143",
 					"lines": [
 						{
@@ -40957,7 +40911,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "om0dxp2h6be4rogkxvqqrbym",
 					"lines": [
 						{
@@ -41829,7 +41782,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "shxnj9yyn8ujoceiagehyyzi",
@@ -43348,7 +43300,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "xcw0ll1y7299q654n47rh7c6",
 					"lines": [
 						{
@@ -43912,7 +43863,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "ywydhp4dswsepjh59wj8xrxn",
@@ -44935,7 +44885,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bsdudghap8y1xf8805uedc2z",
 					"lines": [
 						{
@@ -44997,7 +44946,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 3,
 					"defaultLineUid": "l3hx5x6ipc48ork1feqjiueb",
 					"lines": [
 						{
@@ -45079,7 +45027,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "b5wtt7d6vowwqpsmcmkbqnxd",
 					"lines": [
 						{
@@ -45262,7 +45209,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "xd29v1srnwwyzyd06j17cbjs",
 					"lines": [
 						{
@@ -45658,7 +45604,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vypsw9wpnhrrnalsjt8phwl3",
 					"lines": [
 						{
@@ -45755,7 +45700,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "k0drnr1wpaa3uw4heyiuxpkv",
 					"lines": [
 						{
@@ -45887,7 +45831,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
 					"lines": [
 						{
@@ -47056,7 +46999,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "gusrm1h3rxlvsyjtuvldpkim",
 					"lines": [
 						{
@@ -47118,7 +47060,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "uwn81294lu57eu5whhqemjm3",
 					"lines": [
 						{
@@ -47639,7 +47580,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ad5nvobg5cn6bqez2fm90z0o",
 					"lines": [
 						{
@@ -47938,7 +47878,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "x21leusrubgkpj4ln0fvr6f2",
 					"lines": [
 						{
@@ -48079,7 +48018,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hwq7nic65hd6bg6ubfo9dad5",
 					"lines": [
 						{
@@ -48158,7 +48096,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "zsx9ypezmrj7aode5pgd1szk",
 					"lines": [
 						{
@@ -48262,7 +48199,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "by31ubv5tp7dbbze3nqpqv08",
 					"lines": [
 						{
@@ -48833,7 +48769,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "z73de8bsrdbvis2yom5j6cd0",
@@ -49793,7 +49728,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "mil2bd7811ciufy4a2dxb0kg",
 					"lines": [
 						{
@@ -49861,7 +49795,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "tpdrokb0zm6p1is9mdv41p3n",
 					"lines": [
 						{
@@ -50758,7 +50691,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "sn4ntf2o8z4io50mdcucx9kd",
 					"lines": [
 						{
@@ -51559,7 +51491,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "u168q7j5ihmoc6k1odui3gdf",
 					"lines": [
 						{
@@ -52191,7 +52122,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "pzet77ngmqc052tgyjdtc9e1",
 					"lines": [
 						{
@@ -52340,7 +52270,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "a0fw0nc3rylnjbfu545ntytj",
 					"lines": [
 						{
@@ -52426,7 +52355,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "b659e9mitquvsi2x2a2junfg",
 					"lines": [
 						{
@@ -54666,7 +54594,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f5a5jq25rmbwdpcsideiuz1l",
 					"lines": [
 						{
@@ -54783,7 +54710,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ecchlaurcd3vuwxm7mdbyrab",
 					"lines": [
 						{
@@ -54928,7 +54854,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e6mc4rl7ffww2lywwjyi600g",
 					"lines": [
 						{
@@ -56055,7 +55980,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "fzn1hfn7snktz9rm537rvah0",
 					"lines": [
 						{
@@ -56961,7 +56885,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "dc9ctizr32xrpfan9e1bc6r2",
 					"lines": [
 						{
@@ -57019,7 +56942,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "k1nwpdtr8nvsbiy4u9vdgury",
 					"lines": [
 						{
@@ -57170,7 +57092,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c8c19iaps1zoqzl4bq7z2p47",
 					"lines": [
 						{
@@ -57340,7 +57261,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "dunef55kmzvrmwvu5rnipw0s",
 					"lines": [
 						{
@@ -57476,7 +57396,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "nxphtjk042dwo6z087iypfw2",
 					"lines": [
 						{
@@ -58345,7 +58264,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "d0fnxt474k7ffygfhar7w26d",
 					"lines": [
 						{
@@ -58524,7 +58442,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vgueki5zgf863v0kpbgdv04i",
 					"lines": [
 						{
@@ -58940,7 +58857,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ot43m6op9r1oittf6nuurpym",
 					"lines": [
 						{
@@ -59186,7 +59102,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hshljfg9az658yn5sfoqi1o7",
 					"lines": [
 						{
@@ -59307,7 +59222,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "izj8iyh219vs854brhv9zauq",
 					"lines": [
 						{
@@ -59395,7 +59309,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ev310bo7qe1emwa79usb5ufm",
 					"lines": [
 						{
@@ -59485,7 +59398,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "xvb4kpcnh4bor0m2os4clho8",
 					"lines": [
 						{
@@ -59747,7 +59659,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "mp3aj0er8ztn44481i3iy16g",
 					"lines": [
 						{
@@ -59869,7 +59780,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "g84yn8yoqi732j598xqu7yhd",
 					"lines": [
 						{
@@ -59931,7 +59841,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "pq5vafb2ycj993szejj0m1b4",
 					"lines": [
 						{
@@ -60173,7 +60082,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "x8ckfbqhf4ogdxkbp8velje5",
 					"lines": [
 						{
@@ -60571,7 +60479,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ncy70b5s6m97pdf0n5t63o7v",
 					"lines": [
 						{
@@ -60832,7 +60739,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "aa6nrslfr3b7f4ephscaos50",
 					"lines": [
 						{
@@ -61048,7 +60954,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vp1y1xy35xzufka09br3hfoh",
 					"lines": [
 						{
@@ -61409,7 +61314,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "wx2v1fdm0vy2loh1w6zylq4j",
 					"lines": [
 						{
@@ -61507,7 +61411,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "pmu87g7ulsgp2hc64d2mpyei",
@@ -62046,7 +61949,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "xuo103hi16zeveab92c6na6i",
 					"lines": [
 						{
@@ -62136,7 +62038,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c086vclki7ysiws7ghjmy9sn",
 					"lines": [
 						{
@@ -62194,7 +62095,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "lnqvljsrjasne3f4ko4ky8pa",
 					"lines": [
 						{
@@ -62282,7 +62182,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "rgcip1d96crh1g4yglazagoh",
 					"lines": [
 						{
@@ -62512,7 +62411,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "u18gh0gy7y5oh7n2b46tn1ml",
 					"lines": [
 						{
@@ -62580,7 +62478,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "s3wrj2yyzh0kpg82yg3beymh",
 					"lines": [
 						{
@@ -62725,7 +62622,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "njjdmkm3vnidjgqcrsrrcj7z",
 					"lines": [
 						{
@@ -62853,7 +62749,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "c273423a-a253-4f41-bc76-9720c802356a",
 					"lines": [
 						{
@@ -63917,7 +63812,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vddxgrvpusawngjlhyb24w0m",
 					"lines": [
 						{
@@ -64070,7 +63964,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "tiiowm9l9zoerd7z3y4bd871",
 					"lines": [
 						{
@@ -64257,7 +64150,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "lhvffnvz5lmaruao3l0an17s",
 					"lines": [
 						{
@@ -67043,7 +66935,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "j21rxtxfxehdiue96ukyndoh",
 					"lines": [
 						{
@@ -67160,7 +67051,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vce6u8am66bldsedxpghidum",
 					"lines": [
 						{
@@ -67410,7 +67300,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "sn4i6ihlbl3iebs9cpu2wnl2",
@@ -68705,7 +68594,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "awhom8p74fr1xjj1cyamvxk0",
 					"lines": [
 						{
@@ -68849,7 +68737,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hbcsyhqxeukt76314ixx8amh",
 					"lines": [
 						{
@@ -68945,7 +68832,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "m0l8eyk9w67kkxuabylhxt1h",
 					"lines": [
 						{
@@ -69400,7 +69286,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ayfbad9eqqnid839q980qqm6",
 					"lines": [
 						{
@@ -69971,7 +69856,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "dx8ulkzio1o8ki5b6gqxx59k",
 					"lines": [
 						{
@@ -71058,7 +70942,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "mctskk9gwtmyz505u9o5l20k",
 					"lines": [
 						{
@@ -71520,7 +71403,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "z64nctvvvuad964b0sjq608c",
 					"lines": [
 						{
@@ -71678,7 +71560,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "i999ma83avv48dgjwtk3q1ad",
 					"lines": [
 						{
@@ -71859,7 +71740,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "que022k9cu837u0cccm6eyoo",
 					"lines": [
 						{
@@ -73042,7 +72922,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "etc1lhn3dh1rubtpemw5yb0m",
@@ -73330,7 +73209,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ihd30bqooyyla5f61vnszgjd",
 					"lines": [
 						{
@@ -73392,7 +73270,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "so5oxbqljacozcuqptskhbgt",
 					"lines": [
 						{
@@ -73534,7 +73411,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "sksp4p880ka308ehdjimf878",
 					"lines": [
 						{
@@ -73992,7 +73868,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bd27vfynuglnfal965x76icb",
 					"lines": [
 						{
@@ -74110,7 +73985,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "z9nlaohzbwcqepx4bp6y47pr",
 					"lines": [
 						{
@@ -74449,7 +74323,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "n98xwzd3c7fnxunqjzide0mh",
 					"lines": [
 						{
@@ -75673,7 +75546,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "me06yk6auuouvjy5xpcyz38g",
 					"lines": [
 						{
@@ -75973,7 +75845,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "oiqlk9ph0i1d8q961dm2bkai",
@@ -76387,7 +76258,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "dhicyb0ttouxp660xsnpf4dk",
 					"lines": [
 						{
@@ -77435,7 +77305,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "xayl3n35tnqhgaz7w9wbhcnx",
 					"lines": [
 						{
@@ -77643,7 +77512,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "j982g8bvdq2g18ydjdtrwqdc",
 					"lines": [
 						{
@@ -77775,7 +77643,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "s6bgy5n1cnakzchql6ack2mn",
 					"lines": [
 						{
@@ -78294,7 +78161,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "gg9bmby2nlp8xqf8io0pp1oe",
 					"lines": [
 						{
@@ -78574,7 +78440,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "sh16sxp5b2emwarqopsg021z",
 					"lines": [
 						{
@@ -78770,7 +78635,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "j9i8orcxhy0ipp6v3qscppbu",
 					"lines": [
 						{
@@ -78885,7 +78749,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "e2u7l0oa2asu8i3qwjqwy4pa",
 					"lines": [
 						{
@@ -79311,7 +79174,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "gtc6412q4zhzkdcqdw9wbtle",
@@ -79732,7 +79594,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "ej7xlq3pgmduoa06waut56jp",
@@ -79962,7 +79823,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 					"lines": [
 						{
@@ -80167,7 +80027,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hxlez8jzmbcrpgilpk6m6p6f",
 					"lines": [
 						{
@@ -80329,7 +80188,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ontkgst0sww9ykn3lwcpf0kv",
 					"lines": [
 						{
@@ -83363,7 +83221,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "srl7mi97okph2d6v1eixambn",
 					"lines": [
 						{
@@ -83495,7 +83352,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ry7pgvju6mv4fzcqmklq2ruy",
 					"lines": [
 						{
@@ -83707,7 +83563,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "rujhfsihn7jpf1kia7w7jofn",
 					"lines": [
 						{
@@ -83858,7 +83713,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "cpc8rzv3dlttfu6sc08tklox",
@@ -84143,7 +83997,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "j7he9velkl9q6n7q5qwt1rc3",
 					"lines": [
 						{
@@ -84774,7 +84627,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "k56or7sv06q7gokdi3e9891l",
@@ -86299,7 +86151,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "m8z2ghw2wm9j3ua9mvx8jf5p",
@@ -87467,7 +87318,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "equz903v0yhki2gvj6tiz7xo",
 					"lines": [
 						{
@@ -88861,7 +88711,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "tiorqjtidzo57ekzochizrsc",
 					"lines": [
 						{
@@ -88982,7 +88831,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "aavgdt3n5gcgb60o6r1iiznx",
 					"lines": [
 						{
@@ -89054,7 +88902,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "p7ckg5gppsoetzr4sqlbfk18",
 					"lines": [
 						{
@@ -89504,7 +89351,7 @@
 			"vlqq4wwdsichj8pxxx4qlmm4": {
 				"uid": "vlqq4wwdsichj8pxxx4qlmm4",
 				"title": "Stoneworker's Workbench",
-				"description": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Both tools are returned. Clear stored inputs and queued work before placing a fossil slab on the worktop.",
+				"description": "A sturdy stone workbench for cutting, chiselling and finishing stone. Dress marble with a stone chisel, or sort mineral tailings with a feather duster. Finish the current work before placing a fossil slab on the worktop.",
 				"ui": "production",
 				"progress": "default",
 				"artwork": {
@@ -89545,7 +89392,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "lqjfr7kl5pthnhmvhcze9ku7",
@@ -90216,7 +90062,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ir7tc28qubf3v1bthaexp34t",
 					"lines": [
 						{
@@ -90609,7 +90454,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "zuxe0n650l8n7u68ixt22pmj",
 					"lines": [
 						{
@@ -90794,7 +90638,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "qyomf1zuyof9mjttcx47vqd8",
 					"lines": [
 						{
@@ -91241,7 +91084,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "olozuwo1af3cm8j9vil69ueq",
 					"lines": [
 						{
@@ -91730,7 +91572,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "edd93d32-7d0e-4e21-a1c3-629dee01c6ec",
 					"lines": [
 						{
@@ -92048,7 +91889,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "vl9h6y7x19vpd1kzarygebkb",
 					"lines": [
 						{
@@ -92134,7 +91974,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ol8pvoph5y8zdhr1r3sy530b",
 					"lines": [
 						{
@@ -94310,7 +94149,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "hir305xj12us2x6egex4u5v5",
 					"lines": [
 						{
@@ -95389,7 +95227,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "o9f5i0ny4y72kpgd47j6uhun",
 					"lines": [
 						{
@@ -95838,7 +95675,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "f21g133pcu17ygh28bj17vxd",
 					"lines": [
 						{
@@ -95947,7 +95783,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "zn22uoq7ixw0bg4fj45plvzp",
 					"lines": [
 						{
@@ -96300,7 +96135,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "oqr6lpwqmg1933ozqwiqfhel",
 					"lines": [
 						{
@@ -96791,7 +96625,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "k30b4a0erd07a58j6u6vs20h",
 					"lines": [
 						{
@@ -98928,7 +98761,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "bydq6nb82odvr1at2e0k0um1",
 					"lines": [
 						{
@@ -99229,7 +99061,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "nnvxlkopkvcgptv03wz52ngh",
 					"lines": [
 						{
@@ -99493,7 +99324,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
 					"lines": [
 						{
@@ -99628,7 +99458,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ax49tnoeycclucz6xgaap98v",
 					"lines": [
 						{
@@ -99686,7 +99515,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "j35to8h28stwvajozaycg7o0",
 					"lines": [
 						{
@@ -100267,7 +100095,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "wc3whztfnnzck9pr4njdttu7",
 					"lines": [
 						{
@@ -100385,7 +100212,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "q5mlkctest2v6azm0ruz5h4o",
 					"lines": [
 						{
@@ -101159,7 +100985,6 @@
 				"conditions": [],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "ln7rtmb4t8nz2xdbekc9wn7z",
 					"lines": [
 						{
@@ -102452,7 +102277,6 @@
 				],
 				"trigger": "default-production",
 				"production": {
-					"maxQueueSize": 1,
 					"defaultLineUid": "press-library-present-line-dx8ulkzio1o8ki5b6gqxx59k",
 					"lines": [
 						{
@@ -103886,7 +103710,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "press-library-past-line-m8z2ghw2wm9j3ua9mvx8jf5p",
@@ -105319,7 +105142,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"maxQueueSize": 1,
 					"lines": [
 						{
 							"uid": "press-library-future-line-shxnj9yyn8ujoceiagehyyzi",

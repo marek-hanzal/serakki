@@ -5,8 +5,8 @@ import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
+import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
 import {
 	createConfigFn,
@@ -15,7 +15,7 @@ import {
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
 
-it("projects Production queue readiness while Reaction-only owners expose no work", () => {
+it("projects paid Production work while Reaction-only owners expose no work", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -63,7 +63,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 				),
 			};
 			expect(
-				yield* readItemDetailQueueFx({
+				yield* readItemDetailJobsFx({
 					itemId: "owner",
 					runtime: reactionOnly,
 				}),
@@ -77,13 +77,11 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 				}),
 			).toMatchObject({
 				defaultProductionUid: null,
-				queue: null,
 				jobs: [],
-				requests: [],
 				lines: [],
 			});
 			yield* spawnWaterFx("selected");
-			yield* enqueueLineFx(target);
+			yield* startProductionLineFx(target);
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -141,15 +139,15 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 					},
 				] as const),
 			);
-			const queue = yield* readItemDetailQueueFx({
+			const work = yield* readItemDetailJobsFx({
 				itemId: "owner",
 				runtime: yield* readRuntimeFx(),
 			});
-			expect(queue).toMatchObject({
+			expect(work).toMatchObject({
 				kind: "available",
-				request: [
+				active: [
 					{
-						status: "inputs-ready",
+						status: "running",
 					},
 				],
 			});
@@ -169,7 +167,7 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			});
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(1, 1),
+				config: createConfigFn(1),
 			}),
 		),
 	);

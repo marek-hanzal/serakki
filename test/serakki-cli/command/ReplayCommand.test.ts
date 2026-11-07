@@ -35,7 +35,6 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 		},
 		items: [],
 		jobs: [],
-		jobQueue: [],
 	});
 	const session = yield* Effect.acquireRelease(
 		GameSessionFactory.createGameSessionFx({

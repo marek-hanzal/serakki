@@ -95,8 +95,6 @@ export const readGameDiagnosticRecordFn = (
 		events: [],
 		jobsAdded: [],
 		jobsRemoved: [],
-		queueAdded: [],
-		queueRemoved: [],
 		defaultProductionsChanged: [],
 		truncated: false,
 	};
@@ -130,8 +128,6 @@ export const readGameDiagnosticRecordFn = (
 	history.events = readCollectionFn(props.history.events, budget);
 	history.jobsAdded = readCollectionFn(props.history.jobsAdded, budget);
 	history.jobsRemoved = readCollectionFn(props.history.jobsRemoved, budget);
-	history.queueAdded = readCollectionFn(props.history.queueAdded, budget);
-	history.queueRemoved = readCollectionFn(props.history.queueRemoved, budget);
 	history.defaultProductionsChanged = readCollectionFn(
 		props.history.defaultProductionsChanged,
 		budget,

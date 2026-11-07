@@ -28,7 +28,6 @@ it("removes the exact owner and its paid work/intent without disturbing survivin
 			expect(result.runtime.items[0]).toBe(survivor);
 			expect(result.runtime.items[1]).toBe(peer);
 			expect(result.runtime.jobs).toEqual([]);
-			expect(result.runtime.jobQueue).toEqual([]);
 			expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
 				[survivor.id]: "line:forge:run",
 			});

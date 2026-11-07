@@ -472,7 +472,6 @@ export const createTickReactionConfigFn = () => {
 				]),
 			})),
 			production: {
-				maxQueueSize: 1,
 				defaultLineUid: "charge",
 				lines: [
 					{

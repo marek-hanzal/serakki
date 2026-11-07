@@ -1,7 +1,6 @@
 import defaultUrl from "~/game-scene/asset/default-cursor.png?url";
 import grabUrl from "~/game-scene/asset/grab-cursor.png?url";
 import actionUrl from "~/game-scene/asset/action-cursor.png?url";
-import queueUrl from "~/game-scene/asset/queue-cursor.png?url";
 import backUrl from "~/game-scene/asset/back-cursor.png?url";
 import waitUrl from "~/game-scene/asset/wait-cursor.png?url";
 import panUrl from "~/game-scene/asset/pan-cursor.png?url";
@@ -32,11 +31,6 @@ export const BuiltinGameCursors = {
 		url: actionUrl,
 		hotspotX: 44.5,
 		hotspotY: 5,
-	},
-	queue: {
-		url: queueUrl,
-		hotspotX: 50,
-		hotspotY: 50,
 	},
 	back: {
 		url: backUrl,

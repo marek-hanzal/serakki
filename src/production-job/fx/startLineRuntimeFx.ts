@@ -1,116 +1,135 @@
+import type { LineRun } from "~/production-job/type/LineRun";
 import { Effect } from "effect";
-
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { match } from "ts-pattern";
+import type { EngineFact } from "~/game-event/type/EngineFact";
+import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import type { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import type { OutcomeRuntimeError } from "~/outcome/context/OutcomeRuntimeFx";
+import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
+import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
-import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
-import type { LineRun } from "~/production-job/type/LineRun";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-const assertLineStartReadyFx = Effect.fnUntraced(function* ({
-	resolution,
-}: {
-	readonly resolution: resolveLineStartFx.Result;
-}) {
-	const plan = resolution.run.plan;
-	if (plan === undefined) {
-		return yield* Effect.fail(
-			new LineRunUnavailableError({
-				ownerItemId: resolution.ownerItemId,
-				productionUid: resolution.productionUid,
-				reason: resolution.run.available ? undefined : "disabled",
-			}),
-		);
-	}
-	if (!resolution.queue.available) {
-		return yield* Effect.fail(
-			new JobQueueFullError({
-				ownerItemId: resolution.ownerItemId,
-				maxQueueSize: resolution.queue.capacity,
-				queueSize: resolution.queue.used,
-			}),
-		);
-	}
-	if (!resolution.ready) {
-		return yield* Effect.fail(
-			new LineRunUnavailableError({
-				ownerItemId: resolution.ownerItemId,
-				productionUid: resolution.productionUid,
-			}),
-		);
-	}
-
-	return plan satisfies LineRun.Plan;
-});
-
-const createJobFx = Effect.fnUntraced(function* ({
-	ownerItemId,
-	productionUid,
-	durationMs,
-}: {
-	readonly ownerItemId: IdSchema.Type;
-	readonly productionUid: IdSchema.Type;
-	readonly durationMs: TimeSchema.Type;
-}) {
-	return {
-		id: yield* createJobIdFx(),
-		ownerItemId,
-		productionUid,
-		durationMs,
-		remainingMs: durationMs,
-	} satisfies JobSchema.Type;
-});
-
-export namespace startLineRuntimeFx {
-	export interface Props {
-		ownerItemId: IdSchema.Type;
-		productionUid: IdSchema.Type;
-		runtime: RuntimeSchema.Type;
-	}
-}
-/**
- * Canonical internal start pipeline used by direct starts and queue dispatch.
- *
- * Complete Board input payment and work commit together; no input identity is retained.
- */
-export const startLineRuntimeFx = Effect.fnUntraced(function* ({
-	ownerItemId,
-	productionUid,
-	runtime,
-}: startLineRuntimeFx.Props) {
+/** Complete payment and paid work publish together. Instant work settles now;
+ * a blocked output keeps that paid ready Job for ordinary completion retry. */
+export const startLineRuntimeFx: (
+	props: LineRun.StartProps,
+) => Effect.Effect<
+	LineRun.StartResult,
+	OutcomeRuntimeError | LineRunUnavailableError,
+	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
+> = Effect.fnUntraced(function* ({ ownerItemId, productionUid, runtime, ...context }) {
 	const resolution = yield* resolveLineStartFx({
 		ownerItemId,
 		productionUid,
 		runtime,
+		...context,
 	});
-	const plan = yield* assertLineStartReadyFx({
-		resolution,
-	});
-	const job = yield* createJobFx({
+	if (resolution.jobs.length > 0)
+		return yield* new JobOwnerBusyError({
+			ownerItemId,
+			jobIds: resolution.jobs.map(({ id }) => id),
+		});
+	const plan = resolution.run.plan;
+	if (plan === undefined) {
+		const inputIndex = resolution.run.input.findIndex(({ resolution }) => !resolution.ready);
+		return yield* new LineRunUnavailableError({
+			ownerItemId,
+			productionUid,
+			reason: resolution.run.available ? "input-unavailable" : "disabled",
+			inputIndex: resolution.run.available && inputIndex >= 0 ? inputIndex : undefined,
+		});
+	}
+	const owner = runtime.items.find(({ id }) => id === ownerItemId);
+	if (owner === undefined)
+		return yield* Effect.die(new Error(`Admitted Production owner ${ownerItemId} is missing.`));
+	const job: JobSchema.Type = {
+		id: yield* createJobIdFx(),
 		ownerItemId,
 		productionUid,
 		durationMs: plan.runtimeMs,
-	});
-	const jobRuntime = {
-		...runtime,
-		jobs: [
-			...runtime.jobs,
-			job,
-		],
-	} satisfies RuntimeSchema.Type;
-	const inputTransition = yield* applyLineInputsFx({
+		remainingMs: plan.runtimeMs,
+	};
+	const paid = yield* applyLineInputsFx({
 		ownerItemId,
 		productionUid,
 		input: plan.input,
-		runtime: jobRuntime,
+		runtime: {
+			...runtime,
+			jobs: [
+				...runtime.jobs,
+				job,
+			],
+		},
 	});
-	return [
-		job,
-		inputTransition.runtime,
-		inputTransition.facts,
-	] as const;
+	// Material destruction can destroy the Inventory containing this producer and its provisional work.
+	if (!paid.runtime.jobs.some(({ id }) => id === job.id))
+		return {
+			job,
+			runtime: paid.runtime,
+			facts: paid.facts,
+		};
+	const facts: EngineFact[] = [
+		{
+			type: "job:admitted",
+			space: owner.location.space,
+			jobId: job.id,
+			ownerItemId,
+			itemUid: owner.item.uid,
+			productionUid,
+		},
+		...paid.facts,
+	];
+	if (job.remainingMs !== 0)
+		return {
+			job,
+			runtime: paid.runtime,
+			facts,
+		};
+	const completion = yield* attemptJobCompletionFx({
+		jobId: job.id,
+		runtime: paid.runtime,
+	}).pipe(
+		Effect.catchTags({
+			JobNotFoundError: (error) => Effect.die(error),
+			JobNotReadyError: (error) => Effect.die(error),
+		}),
+	);
+	return match(completion)
+		.with(
+			{
+				type: "blocked",
+			},
+			() => ({
+				job,
+				runtime: paid.runtime,
+				facts,
+			}),
+		)
+		.with(
+			{
+				type: "completed",
+			},
+			(completion) => ({
+				job,
+				runtime: completion.runtime,
+				facts: [
+					...facts,
+					{
+						type: "job:completed",
+						space: owner.location.space,
+						jobId: job.id,
+						ownerItemId,
+						itemUid: owner.item.uid,
+						productionUid,
+					},
+					...completion.facts,
+				] satisfies readonly EngineFact[],
+			}),
+		)
+		.exhaustive();
 });

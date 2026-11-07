@@ -4,17 +4,15 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 const baseItem = (id: string) =>
 	({
@@ -41,7 +39,6 @@ const workerRunLineUid = "line:worker:run";
 const workerFuelLineUid = "line:worker:fuel";
 const upgradeLineUid = "line:upgrade:construct";
 const workerRunRequestId = "job:worker:run";
-const upgradeRequestId = "job:upgrade";
 
 const config = GameConfigSchema.parse({
 	materials: [
@@ -84,7 +81,6 @@ const config = GameConfigSchema.parse({
 			...baseItem(workerItemId),
 
 			production: {
-				maxQueueSize: 2,
 				lines: [
 					{
 						uid: workerRunLineUid,
@@ -122,7 +118,6 @@ const config = GameConfigSchema.parse({
 			...baseItem(upgradeItemId),
 
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: upgradeLineUid,
@@ -180,11 +175,9 @@ const item = (id: string, itemUid: string, x: number) => ({
 });
 
 const state = ({
-	jobQueue,
 	jobs = [],
 	withFuel = false,
 }: {
-	readonly jobQueue: NonNullable<StateSchema.Type["jobQueue"]>;
 	readonly jobs?: StateSchema.Type["jobs"];
 	readonly withFuel?: boolean;
 }) =>
@@ -213,21 +206,11 @@ const state = ({
 				: []),
 		],
 		jobs,
-		jobQueue,
 	}) satisfies StateSchema.Type;
-
-const queueRequest = (id: string, ownerItemId: string, lineUid: string) => ({
-	id,
-	ownerItemId,
-	productionUid: lineUid,
-});
 
 describe("line input source ownership", () => {
 	it("keeps an active owner out of material admission", () => {
 		const activeState = state({
-			jobQueue: [
-				queueRequest(upgradeRequestId, upgradeOwnerItemId, upgradeLineUid),
-			],
 			jobs: [
 				{
 					id: workerRunRequestId,
@@ -269,54 +252,10 @@ describe("line input source ownership", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("lets an earlier active job win without invalidating the later upgrade request", () => {
-		const runtime = Effect.runSync(
-			Effect.gen(function* () {
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config,
-					state: state({
-						jobQueue: [
-							queueRequest(workerRunRequestId, workerOwnerItemId, workerRunLineUid),
-							queueRequest(upgradeRequestId, upgradeOwnerItemId, upgradeLineUid),
-						],
-					}),
-				}),
-			),
-		);
-		const issues = Effect.runSync(
-			checkRuntimeFx({
-				runtime,
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(issues.issues).toEqual([]);
-		expect(runtime.jobs).toEqual([
-			expect.objectContaining({
-				productionUid: workerRunLineUid,
-				ownerItemId: workerOwnerItemId,
-			}),
-		]);
-		expect(runtime.jobQueue).toEqual([
-			queueRequest(upgradeRequestId, upgradeOwnerItemId, upgradeLineUid),
-		]);
-		expect(runtime.items.find(({ id }) => id === workerOwnerItemId)?.location.scope).toBe(
-			"board",
-		);
-	});
-
-	it("rejects enqueue after the source was consumed by an earlier atomic start", () => {
+	it("rejects a new start after the source was consumed by an earlier atomic start", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const [, consumed] = yield* startLineRuntimeFx({
+				const { runtime: consumed } = yield* startLineRuntimeFx({
 					runtime: yield* readRuntimeFx(),
 					ownerItemId: upgradeOwnerItemId,
 					productionUid: upgradeLineUid,
@@ -327,35 +266,33 @@ describe("line input source ownership", () => {
 						consumed,
 					] as const),
 				);
-				const beforeEnqueue = yield* readRuntimeFx();
-				const enqueue = yield* Effect.result(
-					enqueueLineFx({
+				const beforeStart = yield* readRuntimeFx();
+				const attempt = yield* Effect.result(
+					startProductionLineFx({
 						ownerItemId: workerOwnerItemId,
 						productionUid: workerRunLineUid,
 					}),
 				);
 				return {
-					afterEnqueue: yield* readRuntimeFx(),
-					beforeEnqueue,
-					enqueue,
+					afterStart: yield* readRuntimeFx(),
+					beforeStart,
+					attempt,
 				};
 			}).pipe(
 				useGameFx({
 					config,
-					state: state({
-						jobQueue: [],
-					}),
+					state: state({}),
 				}),
 			),
 		);
 
-		expect(Result.isFailure(result.enqueue)).toBe(true);
-		if (Result.isFailure(result.enqueue)) {
-			expect(result.enqueue.failure).toMatchObject({
+		expect(Result.isFailure(result.attempt)).toBe(true);
+		if (Result.isFailure(result.attempt)) {
+			expect(result.attempt.failure).toMatchObject({
 				_tag: "ItemNotFoundError",
 				itemId: workerOwnerItemId,
 			});
 		}
-		expect(result.afterEnqueue).toEqual(result.beforeEnqueue);
+		expect(result.afterStart).toEqual(result.beforeStart);
 	});
 });

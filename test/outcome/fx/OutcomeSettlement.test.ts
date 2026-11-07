@@ -21,7 +21,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -308,7 +308,7 @@ describe("Outcome settlement", () => {
 		expect(result.afterTransition).toBe(result.beforeTransition);
 	});
 
-	it("uses the ordinary default queue and completes Space from a non-current Board", () => {
+	it("uses the ordinary immediate Default start and completes Space from a non-current Board", () => {
 		const outcome = tableFn([
 			{
 				type: "playlist",
@@ -319,10 +319,12 @@ describe("Outcome settlement", () => {
 				spaceUid: "room-2",
 			}),
 		]);
+		const config = configFn(outcome);
+		config.items.owner.production!.lines[0]!.runtimeMs = 100;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				yield* enqueueDefaultLineFx({
+				yield* startDefaultLineFx({
 					ownerItemId: "owner-live",
 				});
 				const queued = yield* readRuntimeFx();
@@ -352,7 +354,7 @@ describe("Outcome settlement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: configFn(outcome),
+					config,
 				}),
 			),
 		);
@@ -362,15 +364,15 @@ describe("Outcome settlement", () => {
 			}),
 		);
 		expect(result.queued.currentPlaylistUid).toBeUndefined();
-		expect(result.queued.jobQueue).toHaveLength(1);
-		expect(result.queued.jobs).toHaveLength(0);
+
+		expect(result.queued.jobs).toHaveLength(1);
 		expect(result.after.currentSpace).toBe(
 			readSpaceInstanceIdFn({
 				spaceUid: "room-2",
 			}),
 		);
 		expect(result.after.currentPlaylistUid).toBe("ambient");
-		expect(result.after.jobQueue).toHaveLength(0);
+
 		expect(result.after.jobs).toHaveLength(0);
 		expect(
 			result.transition.events.filter((event) => event.type === "current-space:changed"),
@@ -416,11 +418,8 @@ describe("Outcome settlement", () => {
 						},
 					},
 				});
-				yield* enqueueDefaultLineFx({
+				yield* startDefaultLineFx({
 					ownerItemId: "owner-live",
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				const transitions = yield* CommittedTransitionsFx;
 				return yield* transitions.read;
@@ -443,7 +442,7 @@ describe("Outcome settlement", () => {
 			},
 		]);
 		expect(result.runtime.jobs).toEqual([]);
-		expect(result.runtime.jobQueue).toEqual([]);
+
 		expect(result.runtime.currentPlaylistUid).toBe("ambient");
 		expect(result.runtime.currentSpace).toBe(
 			readSpaceInstanceIdFn({

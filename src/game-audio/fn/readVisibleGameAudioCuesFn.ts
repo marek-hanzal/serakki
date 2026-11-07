@@ -54,12 +54,6 @@ export const readVisibleGameAudioCuesFn = (
 					type: GameEventEnumSchema.enum.ItemInteracted,
 				},
 				{
-					type: GameEventEnumSchema.enum.JobQueued,
-				},
-				{
-					type: GameEventEnumSchema.enum.JobQueueCleared,
-				},
-				{
 					type: GameEventEnumSchema.enum.JobStarted,
 				},
 				{

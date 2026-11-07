@@ -248,7 +248,6 @@ it("retains every authored resource identity and field path without inventing op
 				},
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "gather",

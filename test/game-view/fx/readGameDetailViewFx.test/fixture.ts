@@ -30,7 +30,6 @@ export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
 	production: {
-		maxQueueSize: 4,
 		defaultLineUid: "hidden-default",
 		lines: [
 			{
@@ -120,13 +119,6 @@ export const createPaidDetailFixtureFn = () => {
 			...job,
 			productionUid,
 		})),
-		jobQueue: [
-			{
-				id: "accepted-request",
-				ownerItemId: owner.id,
-				productionUid,
-			},
-		],
 	});
 	return {
 		config,

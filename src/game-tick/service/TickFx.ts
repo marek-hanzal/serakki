@@ -4,12 +4,12 @@ import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 
 type RuntimeAdvanceFx = Effect.Effect<
 	number,
 	advanceRuntimeElapsedFx.Error,
-	RuntimeStoreFx | GameConfigFx | InteractionRuntimeFx
+	RuntimeStoreFx | GameConfigFx | OutcomeRuntimeFx
 >;
 
 interface TickFxService {

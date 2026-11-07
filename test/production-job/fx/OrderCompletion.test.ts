@@ -4,12 +4,12 @@ import { expect, it } from "vitest";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 // A normal refused Order at earned completion must retain work, never fail-stop the Game.
-it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
+it("keeps a zero-duration Production ready when nobody accepts Order, then retries through ordinary paid completion", () => {
 	const config = configFn();
 	for (const line of config.items.forge.production!.lines) line.available = undefined;
 	const source = config.items.water;
@@ -18,7 +18,6 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	source.reactions = undefined;
 
 	source.production = {
-		maxQueueSize: 1,
 		defaultLineUid: "source:order",
 		lines: [
 			{
@@ -38,7 +37,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				itemUid: "water",
 				location: locationFn(0),
 			});
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "source",
 			});
 			yield* advanceRuntimeElapsedFx({
@@ -80,7 +79,6 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 		}),
 	]);
 	expect(result.retry.jobs).toEqual(result.blocked.jobs);
-	expect(result.retry.jobQueue).toEqual([]);
 	expect(result.accepted.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: "target",

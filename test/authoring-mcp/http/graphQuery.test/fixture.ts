@@ -124,7 +124,6 @@ export const createGraphDiscoveryFixtureFn = async () => {
 				],
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...feedLine,

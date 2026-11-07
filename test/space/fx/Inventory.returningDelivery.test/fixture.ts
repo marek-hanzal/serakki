@@ -10,7 +10,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
 	config.items.upgrade!.production = {
-		maxQueueSize: 1,
 		lines: [
 			{
 				uid: "hold",

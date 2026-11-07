@@ -14,11 +14,6 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 		`Board: Space ${readSingleLineValueFn(status.location.space)} (${status.location.position.x}, ${status.location.position.y})`,
 		`Default manual line: ${selected === undefined ? "none" : `${readSingleLineValueFn(selected.title)} [${readSingleLineValueFn(selected.productionUid)}]`}`,
 	];
-	if (status.queue === null) output.push("No manual production lines.");
-	else
-		output.push(
-			`Queue: ${status.queue.used}/${status.queue.capacity} slots used (${status.jobs.length} active Jobs, ${status.requests.length} pending requests).`,
-		);
 	output.push("Active jobs:");
 	if (status.jobs.length === 0) output.push("  none.");
 	for (const job of status.jobs)
@@ -29,19 +24,12 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 		);
 	if (status.jobs.length > 0)
 		output.push("Material and Counter inputs were paid permanently at start.");
-	output.push("Pending requests (accepted intent, not active jobs or committed materials):");
-	if (status.requests.length === 0) output.push("  none.");
-	for (const request of status.requests)
-		output.push(
-			`  - Request ${readSingleLineValueFn(request.requestId)}; owner: ${readSingleLineValueFn(status.ownerItemId)}; line: ${readSingleLineValueFn(request.lineTitle ?? "title unavailable")} [${readSingleLineValueFn(request.productionUid)}].`,
-		);
 	output.push("Inputs for a new start (not the committed inputs of active jobs):");
 	if (status.lines.length === 0) output.push("  No manual production lines.");
 	for (const line of status.lines) {
 		output.push(
 			`  - ${readSingleLineValueFn(line.title)} [${readSingleLineValueFn(line.productionUid)}]${selected?.productionUid === line.productionUid ? " (Default)" : ""}`,
-			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}; queue slot available: ${status.queue?.available === true}.`,
-			`    Enqueue allowed: ${line.enqueue.allowed}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(line.enqueue.blockers))}.`,
+			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}.`,
 			`    New start allowed: ${line.start.allowed}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(line.start.blockers))}.`,
 			`    Inputs by zero-based index: ${line.inputs.length === 0 ? "none" : escapeJsonLineSeparatorsFn(JSON.stringify(line.inputs))}.`,
 		);

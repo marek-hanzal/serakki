@@ -236,7 +236,7 @@ const edgeDetailsFn = (
 	const note = match(edge.kind)
 		.with(
 			"order-outcome",
-			() => "Order: one ordinary queue intent; nearest accepting candidate",
+			() => "Order: immediate paid start; nearest ready candidate; no pending intent",
 		)
 		.with("move-target", () => "authored target selector; no route evaluation")
 		.with(

@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -76,7 +76,7 @@ it("remote output drops around the destination center while navigation and rules
 
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "first",
 			});
 			yield* advanceRuntimeElapsedFx({
@@ -150,7 +150,7 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "first",
 			});
 			yield* advanceRuntimeElapsedFx({
@@ -268,7 +268,7 @@ it("places random output on the addressed Board after navigation while rules kee
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "first",
 			});
 			yield* advanceRuntimeElapsedFx({

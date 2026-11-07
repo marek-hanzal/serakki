@@ -340,7 +340,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			if (owner.op !== "cheat.spawnItem") throw new Error("Missing producer.");
 			await fixture.requestFn({
-				op: "production.enqueue",
+				op: "production.start",
 				payload: {
 					origin: {
 						kind: "tool",

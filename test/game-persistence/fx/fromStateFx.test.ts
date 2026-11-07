@@ -140,7 +140,6 @@ const state = StateSchema.parse({
 	],
 
 	jobs: [],
-	jobQueue: [],
 });
 
 describe("fromStateFx", () => {
@@ -208,7 +207,6 @@ describe("fromStateFx", () => {
 					itemUid: "missing",
 				};
 			}),
-			jobQueue: [],
 			jobs: [],
 		});
 		const result = Effect.runSync(

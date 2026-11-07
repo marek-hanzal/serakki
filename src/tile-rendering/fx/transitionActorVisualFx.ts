@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
@@ -21,7 +20,6 @@ export namespace transitionActorVisualFx {
 		}) => Effect.Effect<void>;
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
-		readonly palette: ScenePalette;
 		readonly size: number;
 		readonly textures: TextureStore;
 	}
@@ -70,7 +68,6 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 	crossfadeArtworkFx,
 	frames,
 	item,
-	palette,
 	size,
 	textures,
 }: transitionActorVisualFx.Props) {
@@ -87,7 +84,6 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		}
 		yield* updateActorVisualFx({
 			item,
-			palette,
 			size,
 			visual: actor.currentVisual,
 		});
@@ -105,7 +101,6 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		(yield* createActorVisualFx({
 			frames,
 			item,
-			palette,
 			size,
 			textures,
 		}));
@@ -116,7 +111,6 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 	} else
 		yield* updateActorVisualFx({
 			item,
-			palette,
 			size,
 			visual: incoming,
 		});

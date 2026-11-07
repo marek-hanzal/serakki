@@ -25,7 +25,6 @@ export const config = GameConfigSchema.parse({
 			...timeConditions,
 			...workshop,
 			production: {
-				maxQueueSize: 2,
 				lines: [
 					{
 						...workshop.production!.lines[0]!,
@@ -64,7 +63,6 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 		})]: "home",
 	},
 	defaultProductionByOwnerItemId: {},
-	jobQueue: [],
 	items: Array.from(
 		{
 			length: count,

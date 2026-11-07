@@ -139,14 +139,13 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			});
 			expect(first.runtime.items[0]?.schedule?.interval.pulseSequence ?? 0).toBe(0);
 			expect(first.runtime.jobs).toEqual([]);
-			expect(first.runtime.jobQueue).toEqual([]);
+
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const second = yield* readCheckedFx;
 			expect(second.runtime.items[0]?.schedule?.interval.pulseSequence).toBe(1);
 			expect(second.runtime.jobs).toEqual([]);
-			expect(second.runtime.jobQueue).toEqual([]);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn({

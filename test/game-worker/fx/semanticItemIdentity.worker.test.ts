@@ -29,7 +29,6 @@ const configFn = () => {
 					},
 				],
 				production: {
-					maxQueueSize: 2,
 					defaultLineUid: "make",
 					lines: [
 						{

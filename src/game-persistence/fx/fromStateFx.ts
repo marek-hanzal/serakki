@@ -71,7 +71,6 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromSt
 			spaceUidByInstance: state.spaceUidByInstance,
 			items,
 			jobs: state.jobs,
-			jobQueue: state.jobQueue,
 			defaultProductionByOwnerItemId: {
 				...(state.defaultProductionByOwnerItemId ?? {}),
 			},

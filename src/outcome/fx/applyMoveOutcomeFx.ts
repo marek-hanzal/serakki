@@ -30,7 +30,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -69,7 +69,7 @@ export const applyMoveOutcomeFx: (props: {
 }) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
-	GameConfigFx | RuntimeFx | InteractionRuntimeFx
+	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
 > = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
@@ -282,7 +282,7 @@ export const applyMoveOutcomeFx: (props: {
 		};
 	// Selection grants one attempt, never readiness probes or alternative targets after rejection.
 	const interacted = yield* makeInteractionRandomFx({
-		program: (yield* InteractionRuntimeFx).applyFx({
+		program: (yield* OutcomeRuntimeFx).applyInteractionFx({
 			runtime: draft,
 			source: source,
 			target,

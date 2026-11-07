@@ -13,7 +13,7 @@ export namespace resolveLineRunFx {
 		readonly productionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		/** Outer Outcome facts stay pinned while queue and input admission read the current draft. */
+		/** Outer Outcome facts stay pinned while input admission reads the current draft. */
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;

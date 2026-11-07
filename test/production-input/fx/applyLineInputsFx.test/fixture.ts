@@ -19,7 +19,6 @@ export const createConsumeFixtureFn = () => {
 				...inputRuntimeTestConfig.items.water,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							uid: "line:water:idle",
@@ -77,7 +76,6 @@ export const createConsumeFixtureFn = () => {
 			unrelated,
 		],
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {
 			"material:0": null,
 			"material:1": null,

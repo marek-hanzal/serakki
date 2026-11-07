@@ -5,7 +5,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 
-const config = createJobTestConfig(2);
+const config = createJobTestConfig();
 const owner = {
 	id: "runtime:forge",
 	item: config.items.forge,
@@ -45,7 +45,6 @@ const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type 
 		owner,
 	],
 	jobs: [],
-	jobQueue: [],
 	...patch,
 });
 
@@ -76,7 +75,6 @@ describe("checkRuntimeJobsFn", () => {
 			RuntimeCheckIssueEnumSchema.enum.JobOwnerMissing,
 			RuntimeCheckIssueEnumSchema.enum.JobOwnerMultipleActive,
 			RuntimeCheckIssueEnumSchema.enum.JobLineMissing,
-			RuntimeCheckIssueEnumSchema.enum.JobQueueExceeded,
 			RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
 		]);
 	});

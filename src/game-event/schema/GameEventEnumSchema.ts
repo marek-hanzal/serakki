@@ -6,8 +6,6 @@ export const GameEventEnumSchema = z
 		SpaceReset: "space:reset",
 		CounterChanged: "counter:changed",
 		CurrentSpaceChanged: "current-space:changed",
-		JobQueued: "job:queued",
-		JobQueueCleared: "job-queue:cleared",
 		JobStarted: "job:started",
 		JobCompleted: "job:completed",
 		JobAborted: "job:aborted",

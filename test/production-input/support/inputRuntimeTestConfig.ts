@@ -62,7 +62,6 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 			}),
 
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						uid: "line:workshop:build",

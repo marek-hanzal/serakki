@@ -13,11 +13,10 @@ import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresent
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
@@ -155,25 +154,13 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		)
 		.with(
 			{
-				_tag: "JobQueueFullError",
-				ownerItemId: P.string,
-			},
-			({ _tag, ownerItemId }) => ({
-				code: "queue-full",
-				message: "The production queue is full.",
-				itemId: ownerItemId,
-				domainTag: _tag,
-			}),
-		)
-		.with(
-			{
 				_tag: "LineRunUnavailableError",
 				ownerItemId: P.string,
 				productionUid: P.string,
 			},
 			({ _tag, ownerItemId, productionUid }) => ({
 				code: "admission-rejected",
-				message: "The Production cannot accept this request.",
+				message: "The Production cannot start now.",
 				itemId: ownerItemId,
 				productionUid,
 				domainTag: _tag,
@@ -245,7 +232,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 				Effect.gen(function* () {
 					const result = yield* activateRuntimeItemFx({
 						item: payload.item,
-						kind: payload.intent === "primary" ? "enqueue" : "fill",
 					});
 					return {
 						op,
@@ -255,7 +241,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 		)
 		.with(
 			{
-				op: "production.enqueue",
+				op: "production.start",
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
@@ -293,14 +279,14 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						productionUid,
 						defaultOnly: payload.selection.kind === "default",
 					});
-					const request = yield* enqueueLineFx({
+					const request = yield* startLineFx({
 						ownerItemId: payload.ownerItemId,
 						productionUid,
 					});
 					return {
 						op,
 						value: {
-							queueRequestId: request.id,
+							jobId: request.id,
 							ownerItemId: request.ownerItemId,
 							productionUid: request.productionUid,
 						},
@@ -373,65 +359,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						op,
 						value: {
 							cancelled: yield* cancelItemJobFx(payload),
-						},
-					};
-				}),
-		)
-		.with(
-			{
-				op: "production.clearQueue",
-			},
-			({ op, payload }) =>
-				Effect.gen(function* () {
-					if (payload.productionUid === undefined) {
-						if (payload.origin.kind !== "tool")
-							return yield* Effect.fail({
-								code: "control-unavailable",
-								message: "UI queue commands must name one execution.",
-							} satisfies GameWorkerErrorSchema.Type);
-					} else
-						yield* assertLineControlFx({
-							...payload,
-							productionUid: payload.productionUid,
-						});
-					const requests = yield* clearItemJobQueueFx(payload);
-					return {
-						op,
-						value: {
-							removedQueueRequestIds: requests.map(({ id }) => id),
-						},
-					};
-				}),
-		)
-		.with(
-			{
-				op: "production.removeQueuedRequest",
-			},
-			({ op, payload }) =>
-				Effect.gen(function* () {
-					const request = runtime.jobQueue.find(
-						({ id, ownerItemId }) =>
-							id === payload.queueRequestId && ownerItemId === payload.ownerItemId,
-					);
-					if (request === undefined)
-						return {
-							op,
-							value: {
-								removed: false,
-							},
-						};
-					yield* assertLineControlFx({
-						...payload,
-						productionUid: request.productionUid,
-					});
-					const removed = yield* clearItemJobQueueFx({
-						ownerItemId: payload.ownerItemId,
-						requestId: request.id,
-					});
-					return {
-						op,
-						value: {
-							removed: removed.length > 0,
 						},
 					};
 				}),

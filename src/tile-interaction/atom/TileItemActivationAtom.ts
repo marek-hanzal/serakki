@@ -12,7 +12,6 @@ import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 interface Command {
-	readonly kind: "fill" | "enqueue";
 	readonly item: GameWorkerProtocolSchema.BoardItem;
 	readonly onOpenFx: Effect.Effect<void>;
 }
@@ -51,7 +50,7 @@ export const TileItemActivationAtom = Effect.runSync(
 										boardEpoch: command.boardEpoch,
 									},
 									item: command.item,
-									intent: command.kind === "fill" ? "fill-queue" : "primary",
+									intent: "primary",
 								},
 							},
 						}).pipe(Effect.uninterruptible),
@@ -66,7 +65,7 @@ export const TileItemActivationAtom = Effect.runSync(
 							level: "warning",
 							sessionId: game.diagnosticSessionId,
 							data: {
-								action: command.kind,
+								action: "activate",
 								generation: command.generation,
 								ownerItemId: command.item.itemId,
 								cause: toDiagnosticValueFn(commandExit.cause),
@@ -108,7 +107,7 @@ export const TileItemActivationAtom = Effect.runSync(
 						level: "info",
 						sessionId: game.diagnosticSessionId,
 						data: {
-							action: command.kind,
+							action: "activate",
 							generation: command.generation,
 							ownerItemId: command.item.itemId,
 							result: toDiagnosticValueFn(commandExit.value),
@@ -158,7 +157,7 @@ export const TileItemActivationAtom = Effect.runSync(
 						level: "info",
 						sessionId: game.diagnosticSessionId,
 						data: {
-							action: command.kind,
+							action: "activate",
 							generation,
 							ownerItemId: command.item.itemId,
 						},

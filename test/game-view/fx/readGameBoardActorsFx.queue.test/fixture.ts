@@ -57,7 +57,6 @@ export const queueConfig = prepareGameConfigFn(
 				},
 
 				production: {
-					maxQueueSize: 3,
 					defaultLineUid: "timed",
 					lines: [
 						{
@@ -244,7 +243,6 @@ export const queueRuntimeFn = () =>
 			),
 		],
 		jobs: [],
-		jobQueue: [],
 	});
 
 export const readActorsFx = (runtime: RuntimeSchema.Type) =>

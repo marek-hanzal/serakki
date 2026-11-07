@@ -8,7 +8,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 
 const itemFn = (uid: string) => ({
@@ -169,7 +169,6 @@ export const inventoryTestConfigFn = () =>
 				],
 
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "enter",
 					lines: [
 						{
@@ -310,12 +309,11 @@ export const inventoryStateFn = (
 			},
 		})),
 		jobs: [],
-		jobQueue: [],
 	});
 
 export const enterInventoryFx = (ownerItemId: string) =>
 	Effect.gen(function* () {
-		yield* enqueueDefaultLineFx({
+		yield* startDefaultLineFx({
 			ownerItemId,
 		});
 		yield* advanceRuntimeElapsedFx({

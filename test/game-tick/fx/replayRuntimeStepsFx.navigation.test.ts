@@ -9,7 +9,7 @@ import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
@@ -118,7 +118,6 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 				...base("outward"),
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...line("outward-line", {
@@ -137,7 +136,6 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 				...base("inward"),
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...line("inward-line", destination),
@@ -180,7 +178,7 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 						},
 					},
 				});
-				yield* enqueueLineFx({
+				yield* startProductionLineFx({
 					ownerItemId: id,
 					productionUid: `${id}-line`,
 				});
@@ -204,7 +202,6 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 				currentSpace: result.currentSpace,
 				previousSpace: result.previousSpace,
 				jobs: result.jobs.length,
-				queue: result.jobQueue.length,
 			};
 		}).pipe(
 			useGameFx({
@@ -231,7 +228,6 @@ it("settles Previous Space between navigation steps sharing one publication", ()
 			spaceUid: "remote",
 		}),
 		jobs: 0,
-		queue: 0,
 	});
 	expect(grouped.currentSpace).toBe(split.currentSpace);
 	expect(grouped.previousSpace).toBe(split.previousSpace);
@@ -268,7 +264,6 @@ it("does not overwrite the last fixed step's history with the outer transaction 
 			spaceUid: "remote",
 		}),
 		jobs: 0,
-		queue: 0,
 	});
 	expect(grouped.previousSpace).toBe(split.previousSpace);
 	expect(grouped.events).toEqual([

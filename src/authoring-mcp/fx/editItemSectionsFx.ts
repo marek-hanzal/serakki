@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
 import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
@@ -111,7 +111,7 @@ const editDefinitionsFn = (
 	operation: Exclude<
 		EditItemSectionsInputSchema.Operation,
 		{
-			readonly operation: "configure" | "clear";
+			readonly operation: "clear";
 		}
 	>,
 ): Result<ItemSchema.Type> => {
@@ -171,7 +171,7 @@ const editDefinitionsFn = (
 					? {
 							success: false,
 							message:
-								"Production is absent; configure it before editing its bindings.",
+								"Production is absent; add it with edit_item before editing its Lines.",
 						}
 					: updateFn(production.lines, op, readUidFn, (lines) => {
 							const { defaultLineUid, ...settings } = production;
@@ -211,23 +211,6 @@ const applyOperationFn = (
 	match(operation)
 		.with(
 			{
-				operation: "configure",
-				section: "production",
-			},
-			({ maxQueueSize }) => ({
-				success: true as const,
-				value: {
-					...item,
-					production: {
-						...item.production,
-						maxQueueSize,
-						lines: item.production?.lines ?? [],
-					},
-				},
-			}),
-		)
-		.with(
-			{
 				operation: "clear",
 			},
 			({ section }) =>
@@ -252,7 +235,7 @@ const readChangeFn = (
 	match(operation)
 		.with(
 			{
-				operation: P.union("configure", "clear"),
+				operation: "clear",
 			},
 			({ operation, section }) => ({
 				operation,

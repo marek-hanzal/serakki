@@ -1,7 +1,7 @@
 import { Effect, Option } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { DefaultLineQueueUnavailableError } from "~/production-job/error/DefaultLineQueueUnavailableError";
+import { DefaultLineUnavailableError } from "~/production-job/error/DefaultLineUnavailableError";
 import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -11,7 +11,7 @@ import type { BoardItemReference } from "~/item-interaction/type/BoardItemRefere
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 
-export namespace readDefaultLineQueueTargetFx {
+export namespace readDefaultLineStartTargetFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -19,12 +19,12 @@ export namespace readDefaultLineQueueTargetFx {
 	}
 }
 
-/** Resolves the current visible Default for a player queue action without changing its selection. */
-export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
+/** Resolves the current visible Default for a player start action without changing its selection. */
+export const readDefaultLineStartTargetFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 	ownerIdentity,
-}: readDefaultLineQueueTargetFx.Props) {
+}: readDefaultLineStartTargetFx.Props) {
 	const owner =
 		ownerIdentity === undefined
 			? yield* readRuntimeItemByIdFx({
@@ -47,7 +47,7 @@ export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	const ownerItem = Option.getOrUndefined(narrowLineOwnerItemFn(owner.item));
 	if (ownerItem === undefined) {
 		return yield* Effect.fail(
-			new DefaultLineQueueUnavailableError({
+			new DefaultLineUnavailableError({
 				ownerItemId,
 			}),
 		);
@@ -59,7 +59,7 @@ export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	});
 	if (line === undefined) {
 		return yield* Effect.fail(
-			new DefaultLineQueueUnavailableError({
+			new DefaultLineUnavailableError({
 				ownerItemId,
 			}),
 		);
@@ -75,7 +75,7 @@ export const readDefaultLineQueueTargetFx = Effect.fnUntraced(function* ({
 	});
 	if (!gate.active) {
 		return yield* Effect.fail(
-			new DefaultLineQueueUnavailableError({
+			new DefaultLineUnavailableError({
 				ownerItemId,
 			}),
 		);

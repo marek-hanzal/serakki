@@ -306,7 +306,6 @@ const items = {
 			materialUid: "workshop-art",
 		},
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: "production:prepare-campfire",
@@ -370,7 +369,6 @@ const items = {
 			materialUid: "woodland-portal-art",
 		},
 		production: {
-			maxQueueSize: 1,
 			defaultLineUid: "production:visit-woodland",
 			lines: [
 				{
@@ -408,7 +406,6 @@ const items = {
 			materialUid: "return-portal-art",
 		},
 		production: {
-			maxQueueSize: 1,
 			defaultLineUid: "production:return-to-campfire",
 			lines: [
 				{

@@ -1,128 +1,129 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
-
+import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import {
-	boardFn,
-	itemFn,
-	prepareQueueFx,
-	queueConfig,
-	requestFn,
-} from "./advanceRuntimeStepFx.queue.test/queueRuntime";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
-describe("replayRuntimeStepsFx", () => {
-	it("omits a started job erased by a Space in a later step of the same commit", () => {
-		const config = GameConfigSchema.parse({
-			...queueConfig,
-			spaces: [
-				...queueConfig.spaces,
-				{
-					atmosphereUid: "atmosphere:default",
-					uid: "empty",
-					title: "Empty",
-					width: 5,
-					height: 2,
-					board: [],
-				},
-			],
-			items: {
-				...queueConfig.items,
-				forge: {
-					...timeConditions,
-					...queueConfig.items.forge,
-					production: {
-						...queueConfig.items.forge!.production!,
-						lines: queueConfig.items.forge!.production!.lines.map((production) => ({
-							...production,
-							...(production.uid === "line:later"
-								? {
-										...production,
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "space-reset",
-																	spaceUid: "empty",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									}
-								: production),
-							uid: production.uid,
-						})),
+it("omits a started Job erased by a Space reset in a later step of the same commit", () => {
+	const base = createJobTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		spaces: [
+			...base.spaces,
+			{
+				uid: "empty",
+				title: "Empty",
+				width: 10,
+				height: 10,
+				board: [],
+				atmosphereUid: "atmosphere:default",
+			},
+		],
+		items: {
+			...base.items,
+			forge: {
+				...base.items.forge,
+				interval: [
+					{
+						uid: "auto",
+						intervalMs: 100,
+						type: "sequence",
+						outcome: [
+							{
+								type: "order",
+								target: {
+									type: "self",
+								},
+								productionUid: "work",
+							},
+						],
 					},
+				],
+				production: {
+					lines: [
+						{
+							uid: "work",
+							title: "Reset",
+							input: [],
+							runtimeMs: 1000,
+							outcome: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "space-reset",
+										spaceUid: "empty",
+									},
+								],
+							},
+						},
+					],
 				},
 			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareQueueFx(
-					[
-						requestFn("request:start", "line:later"),
-					],
-					[
-						itemFn("owner:b", "forge", boardFn(1)),
-					],
-				);
-				yield* modifyRuntimeFx(() =>
-					Effect.succeed([
-						undefined,
-						{
-							...prepared,
-							items: prepared.items.map((item) => ({
-								...item,
-								item: config.items.forge!,
-							})),
-							jobs: [
-								{
-									id: "job:b",
-									ownerItemId: "owner:b",
-									productionUid: "line:later",
-									durationMs: 1_000,
-									remainingMs: 200,
-								},
-							],
-						},
-					] as const),
-				);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				return {
-					runtime: yield* readRuntimeFx(),
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items).toEqual([]);
-		expect(result.transition.simulationElapsedMs).toBe(200);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "job:completed",
-				jobId: "job:b",
-			}),
-		);
-		expect(result.transition.events.some((event) => event.type === "job:started")).toBe(false);
+		},
 	});
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			for (const [index, id] of [
+				"owner:a",
+				"owner:b",
+			].entries())
+				yield* spawnItemFx({
+					id,
+					itemUid: "forge",
+					location: {
+						scope: "board",
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						position: {
+							x: index,
+							y: 0,
+						},
+					},
+				});
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					{
+						...runtime,
+						jobs: [
+							{
+								id: "job:b",
+								ownerItemId: "owner:b",
+								productionUid: "work",
+								durationMs: 1000,
+								remainingMs: 200,
+							},
+						],
+					},
+				] as const),
+			);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 200,
+			});
+			return {
+				runtime: yield* readRuntimeFx(),
+				transition: yield* (yield* CommittedTransitionsFx).read,
+			};
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+	expect(result.runtime.items).toEqual([]);
+	expect(result.transition.simulationElapsedMs).toBe(200);
+	expect(result.transition.events).toContainEqual(
+		expect.objectContaining({
+			type: "job:completed",
+			jobId: "job:b",
+		}),
+	);
+	expect(result.transition.events.some(({ type }) => type === "job:started")).toBe(false);
 });

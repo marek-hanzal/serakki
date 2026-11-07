@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import {
@@ -15,7 +15,6 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
 		production: {
-			maxQueueSize: 1,
 			defaultLineUid: "a",
 			lines: [
 				{
@@ -45,10 +44,10 @@ it("does not age a Clock created by a job completion until the next simulation b
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const original = yield* spawnClockItemFx();
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: original.id,
 			});
-			return yield* tickClockFx(200);
+			return yield* tickClockFx(100);
 		}).pipe(
 			useGameFx({
 				config,
@@ -58,7 +57,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 	expect(result.items).toHaveLength(2);
 	expect(
 		result.items.find((item) => item.id === "runtime:clock")?.schedule?.interval.remainingMs,
-	).toBe(800);
+	).toBe(900);
 	expect(
 		result.items.find((item) => item.id !== "runtime:clock")?.schedule?.interval.remainingMs,
 	).toBe(1000);
@@ -67,7 +66,6 @@ it("does not age a Clock created by a job completion until the next simulation b
 it("runs a manually chosen line ahead of the next pulse without shifting cadence", () => {
 	const config = createClockConfig({
 		production: {
-			maxQueueSize: 2,
 			lines: [
 				{
 					...createLine({
@@ -102,14 +100,14 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		Effect.gen(function* () {
 			const owner = yield* spawnClockItemFx();
 			const before = yield* tickClockFx(100);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: owner.id,
 				productionUid: "manual",
 			});
 			const admitted = yield* readRuntimeFx();
 			const pulse = yield* tickClockFx(400);
 			const drained = yield* tickClockFx(400);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: owner.id,
 				productionUid: "manual",
 			});
@@ -128,16 +126,16 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		),
 	);
 	expect(result.admitted.items[0].schedule).toEqual(result.before.items[0].schedule);
-	expect(result.admitted.jobQueue.map((request) => request.productionUid)).toEqual([
+	expect(result.admitted.jobs.map((job) => job.productionUid)).toEqual([
 		"manual",
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
 			productionUid: "manual",
-			remainingMs: 400,
+			remainingMs: 300,
 		},
 	]);
-	expect(result.pulse.jobQueue).toEqual([]);
+
 	expect(result.pulse.items[0].schedule?.interval.pulseSequence).toBe(1);
 	expect(result.pulse.items[0].schedule).toMatchObject({
 		interval: {
@@ -148,7 +146,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		},
 	});
 	expect(result.drained.jobs).toHaveLength(0);
-	expect(result.drained.jobQueue).toHaveLength(0);
+
 	expect(result.drained.items[0].schedule).toMatchObject({
 		interval: {
 			remainingMs: 100,
@@ -160,7 +158,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
 			productionUid: "manual",
-			remainingMs: 700,
+			remainingMs: 600,
 		},
 	]);
 	expect(result.manualWhilePaused.items[0].schedule).toMatchObject({

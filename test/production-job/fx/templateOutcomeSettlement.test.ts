@@ -55,7 +55,6 @@ it("commits a production template reset and discards the paid Job and all Board 
 			const runtime = yield* readRuntimeFx();
 			expect(runtime.items).toEqual([]);
 			expect(runtime.jobs).toEqual([]);
-			expect(runtime.jobQueue).toEqual([]);
 			expect(runtime.spaceUidByInstance).toEqual({
 				[readSpaceInstanceIdFn({
 					spaceUid: "home",

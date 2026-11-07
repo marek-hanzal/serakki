@@ -204,7 +204,7 @@ describe("main drag controller: motion", () => {
 		);
 		const completedInstantRun = {
 			...item,
-			badgeCount: 1,
+			artworkScale: 0.9,
 			running: false,
 		} satisfies TileActorItem;
 

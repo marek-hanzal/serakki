@@ -35,18 +35,6 @@ export const SfxEventPresentation = [
 		description: "When the player switches to another Board space.",
 	},
 	{
-		event: GameEventEnumSchema.enum.JobQueued,
-		group: "Job",
-		label: "Job queued",
-		description: "When a production request is added to a queue.",
-	},
-	{
-		event: GameEventEnumSchema.enum.JobQueueCleared,
-		group: "Job",
-		label: "Queue cleared",
-		description: "When the player clears an item's pending production queue.",
-	},
-	{
 		event: GameEventEnumSchema.enum.JobStarted,
 		group: "Job",
 		label: "Job started",

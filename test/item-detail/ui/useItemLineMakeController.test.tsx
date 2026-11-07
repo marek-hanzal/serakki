@@ -28,7 +28,7 @@ vi.mock("~/game-worker/fx/requestGameWorkerFx", () => ({
 	}: {
 		readonly request: GameWorkerProtocolSchema.Operation;
 	}) => {
-		if (request.op !== "production.enqueue") throw new Error("Unexpected request.");
+		if (request.op !== "production.start") throw new Error("Unexpected request.");
 		return state.enqueueFx(request.payload);
 	},
 }));

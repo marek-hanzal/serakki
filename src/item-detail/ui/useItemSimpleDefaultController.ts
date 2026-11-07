@@ -2,7 +2,7 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
-import { useItemProductionEnqueue } from "~/item-detail/ui/useItemProductionEnqueue";
+import { useItemProductionStart } from "~/item-detail/ui/useItemProductionStart";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useItemSimpleDefaultController {
@@ -28,7 +28,7 @@ export const useItemSimpleDefaultController = ({
 }: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
 	const game = useGameEngine();
 	const intent = useContext(ItemDetailIntentContext);
-	const { enqueueFn, pending } = useItemProductionEnqueue({
+	const { startFn, pending } = useItemProductionStart({
 		ownerItemId,
 		selection: {
 			kind: "default",
@@ -40,7 +40,7 @@ export const useItemSimpleDefaultController = ({
 			active: false,
 		}),
 		[
-			enqueueFn,
+			startFn,
 			productionUid,
 			disabled,
 			ready,
@@ -67,7 +67,7 @@ export const useItemSimpleDefaultController = ({
 				})
 			)
 				return;
-			enqueueFn(intent.origin);
+			startFn(intent.origin);
 		},
 		pending,
 	};

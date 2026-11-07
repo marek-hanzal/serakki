@@ -8,8 +8,8 @@ import { existsWhen } from "~test/production-job/support/lineTestRuntime";
 
 export type Blocker = "missing-input" | "rule";
 
-export const createBlockedQueueFixture = (blocker: Blocker) => {
-	const base = createJobTestConfig(2);
+export const createBlockedStartFixture = (blocker: Blocker) => {
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const material = {
 		type: "materials",
@@ -84,7 +84,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				],
 
 				production: {
-					maxQueueSize: 2,
 					lines: [
 						{
 							uid: "blocked",
@@ -133,11 +132,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			y: 0,
 		},
 	});
-	const request = {
-		id: "request:blocked",
-		ownerItemId: "owner",
-		productionUid: "blocked",
-	};
+
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
 			enabled: false,
@@ -155,14 +150,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 		},
 		defaultProductionByOwnerItemId: {},
 		jobs: [],
-		jobQueue: [
-			request,
-			{
-				...request,
-				id: "request:ready",
-				productionUid: "ready",
-			},
-		],
 		items: [
 			{
 				id: "owner",
@@ -213,6 +200,5 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 	return {
 		config,
 		runtime,
-		request,
 	};
 };

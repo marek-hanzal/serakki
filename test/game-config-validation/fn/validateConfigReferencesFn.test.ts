@@ -359,7 +359,6 @@ describe("completed config reference validation", () => {
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				defaultLineUid: "line:test",
 				lines: [
 					{
@@ -443,7 +442,6 @@ describe("completed config reference validation", () => {
 				},
 			],
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...createLine({

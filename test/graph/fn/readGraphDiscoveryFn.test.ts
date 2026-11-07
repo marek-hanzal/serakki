@@ -77,7 +77,6 @@ const factsFn = (count: number) =>
 				A: itemFn("A", {
 					title: "Puppy",
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("line", {
 								description: "large authored prose ".repeat(count),

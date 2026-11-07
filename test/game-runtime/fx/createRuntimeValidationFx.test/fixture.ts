@@ -109,6 +109,5 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		},
 	})),
 	jobs: [],
-	jobQueue: [],
 	defaultProductionByOwnerItemId: {},
 });

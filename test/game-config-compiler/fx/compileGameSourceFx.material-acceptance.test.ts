@@ -43,7 +43,6 @@ it("compiles recipes accepting distinct instances of the same or reciprocal defi
 				id,
 
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...createLine({

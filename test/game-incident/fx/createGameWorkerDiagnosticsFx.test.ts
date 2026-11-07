@@ -34,7 +34,6 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 			},
 			items: [],
 			jobs: [],
-			jobQueue: [],
 			defaultProductionByOwnerItemId: {},
 		},
 	}) satisfies CommittedTransitionSchema.Type;
@@ -96,29 +95,31 @@ describe("Game diagnostics", () => {
 		transitionListener?.(createTransition(1));
 		expect(diagnostics.captureFn().text.history).toBe(initialHistory);
 
-		const queuedTransition = {
+		const workTransition = {
 			...createTransition(2),
 			previousRuntime: createTransition(1).runtime,
 			runtime: {
 				...createTransition(2).runtime,
-				jobQueue: [
+				jobs: [
 					{
-						id: "request:water:1",
+						id: "job:water:1",
 						ownerItemId: "runtime:item:well",
 						productionUid: "line:water",
+						durationMs: 1000,
+						remainingMs: 1000,
 					},
 				],
 			},
 		} satisfies CommittedTransitionSchema.Type;
-		transitionListener?.(queuedTransition);
-		expect(diagnostics.captureFn().text.history).toContain("request:water:1");
+		transitionListener?.(workTransition);
+		expect(diagnostics.captureFn().text.history).toContain("job:water:1");
 
 		const defaultProductionTransition = {
-			...queuedTransition,
+			...workTransition,
 			sequence: 3,
-			previousRuntime: queuedTransition.runtime,
+			previousRuntime: workTransition.runtime,
 			runtime: {
-				...queuedTransition.runtime,
+				...workTransition.runtime,
 				defaultProductionByOwnerItemId: {
 					"runtime:item:well": "line:water",
 				},
@@ -208,7 +209,6 @@ describe("Game diagnostics", () => {
 			speedMultiplier: 20,
 			items: 187,
 			jobs: 180,
-			queuedJobs: 0,
 			reactionEvaluations: 12,
 			reactionAttempts: 3,
 			reactionWaves: 2,

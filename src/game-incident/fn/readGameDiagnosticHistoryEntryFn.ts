@@ -39,21 +39,6 @@ const readJobsFn = (
 		}),
 	}));
 
-const readQueueFn = (
-	config: GameConfig,
-	queue: RuntimeSchema.Type["jobQueue"],
-	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
-) =>
-	queue.slice(0, GameDiagnosticCollectionLimit).map((request) => ({
-		requestId: request.id,
-		productionUid: request.productionUid,
-		owner: readGameDiagnosticItemReferenceFn({
-			config,
-			runtimeItemId: request.ownerItemId,
-			runtimeItemsById,
-		}),
-	}));
-
 export const readGameDiagnosticHistoryEntryFn = ({
 	config,
 	elapsedSincePreviousMs,
@@ -69,15 +54,10 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	const previous = transition.previousRuntime;
 	const currentJobIds = new Set(runtime.jobs.map(({ id }) => id));
 	const previousJobIds = new Set(previous?.jobs.map(({ id }) => id));
-	const currentQueueIds = new Set(runtime.jobQueue.map(({ id }) => id));
-	const previousQueueIds = new Set(previous?.jobQueue.map(({ id }) => id));
 	// Membership sees the complete snapshots; only emitted deltas resolve item identities.
 	const jobsAdded =
 		previous === null ? [] : runtime.jobs.filter(({ id }) => !previousJobIds.has(id));
 	const jobsRemoved = previous?.jobs.filter(({ id }) => !currentJobIds.has(id)) ?? [];
-	const queueAdded =
-		previous === null ? [] : runtime.jobQueue.filter(({ id }) => !previousQueueIds.has(id));
-	const queueRemoved = previous?.jobQueue.filter(({ id }) => !currentQueueIds.has(id)) ?? [];
 	const previousDefaultProductions = previous?.defaultProductionByOwnerItemId ?? {};
 	const defaultLineOwnerIds = new Set([
 		...Object.keys(previousDefaultProductions),
@@ -144,8 +124,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			transition.events,
 			jobsAdded,
 			jobsRemoved,
-			queueAdded,
-			queueRemoved,
 			defaultLineChanges,
 		].some((collection) => collection.length > GameDiagnosticCollectionLimit) ||
 		eventResults.some((result) => result.truncated);
@@ -157,11 +135,8 @@ export const readGameDiagnosticHistoryEntryFn = ({
 		events: eventResults.map((result) => result.event),
 		itemCount: transition.runtime.items.length,
 		jobCount: transition.runtime.jobs.length,
-		queueCount: transition.runtime.jobQueue.length,
 		jobsAdded: readJobsFn(config, jobsAdded, runtimeItemsById),
 		jobsRemoved: readJobsFn(config, jobsRemoved, runtimeItemsById),
-		queueAdded: readQueueFn(config, queueAdded, runtimeItemsById),
-		queueRemoved: readQueueFn(config, queueRemoved, runtimeItemsById),
 		defaultProductionsChanged,
 		truncated,
 	};

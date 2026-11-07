@@ -2,8 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
@@ -40,18 +39,10 @@ it("pays the last Counter point only at start and preserves paid work through bl
 				ownerItemId: owner.id,
 				productionUid: productionUidFn("self"),
 			};
-			yield* enqueueLineFx(input);
-			yield* enqueueLineFx(input);
-			const queued = yield* readRuntimeFx();
-			expect(queued.jobQueue).toHaveLength(2);
-			expect(queued.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
+			yield* startProductionLineFx(input);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
 			expect(started.jobs[0].remainingMs).toBe(100);
-			expect(started.jobQueue).toHaveLength(1);
 			expect(started.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(0);
 			const admission = yield* (yield* CommittedTransitionsFx).read;
 			expect(admission.events.filter(({ type }) => type === "counter:changed")).toHaveLength(
@@ -77,12 +68,11 @@ it("pays the last Counter point only at start and preserves paid work through bl
 			});
 			const completed = yield* readRuntimeFx();
 			expect(completed.jobs).toHaveLength(0);
-			expect(completed.jobQueue).toHaveLength(1);
 			expect(completed.items.filter(({ item }) => item.uid === "tool")).toHaveLength(2);
 			expect(completed.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(
 				0,
 			);
-			expect(yield* Effect.result(enqueueLineFx(input))).toMatchObject({
+			expect(yield* Effect.result(startProductionLineFx(input))).toMatchObject({
 				_tag: "Failure",
 				failure: {
 					_tag: "LineRunUnavailableError",
@@ -125,7 +115,7 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 			});
 			expect(
 				yield* Effect.result(
-					enqueueLineFx({
+					startProductionLineFx({
 						ownerItemId: owner.id,
 						productionUid: productionUidFn("whole"),
 					}),
@@ -158,24 +148,21 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 					cost: 0.15,
 				},
 			]);
-			const request = yield* enqueueLineFx(pair);
-			expect((yield* readRuntimeFx()).items).toEqual(before.items);
 			yield* changePayerCounterFx("payer:a", -0.1);
 			const spentElsewhere = yield* readRuntimeFx();
-			const rejected = yield* attemptQueuedLineStartFx({
-				requestId: request.id,
-				runtime: spentElsewhere,
+			expect(yield* startProductionLineFx(pair).pipe(Effect.result)).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "LineRunUnavailableError",
+				},
 			});
-			expect(rejected.type).toBe("blocked");
-			expect(rejected.runtime).toBe(spentElsewhere);
+			expect(yield* readRuntimeFx()).toBe(spentElsewhere);
 			expect(spentElsewhere.jobs).toHaveLength(0);
 			expect(
 				spentElsewhere.items.find(({ id }) => id === "payer:b")?.counters?.charge.value,
 			).toBe(5.4);
 			yield* changePayerCounterFx("payer:a", 0.1);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
+			yield* startProductionLineFx(pair);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
 			const startTransition = yield* (yield* CommittedTransitionsFx).read;

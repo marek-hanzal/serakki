@@ -4,7 +4,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 
 /** Creates one line whose outcome item can be removed after start to force a Tick failure. */
 export const createTickFailureTestConfig = () => {
-	const base = createJobTestConfig(1);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
@@ -24,7 +24,6 @@ export const createTickFailureTestConfig = () => {
 				...timeConditions,
 				...forge,
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...line,

@@ -76,24 +76,11 @@ export const BoardCommandSchema = z
 					z
 						.object({
 							id: IdSchema,
-							type: z.literal("enqueue_line"),
+							type: z.literal("start_line"),
 							data: z
 								.object({
 									ownerItemId: IdSchema,
 									productionUid: IdSchema.optional(),
-								})
-								.strict(),
-						})
-						.strict(),
-					z
-						.object({
-							id: IdSchema,
-							type: z.literal("clear_queue"),
-							data: z
-								.object({
-									ownerItemId: IdSchema,
-									productionUid: IdSchema.optional(),
-									requestId: IdSchema.optional(),
 								})
 								.strict(),
 						})

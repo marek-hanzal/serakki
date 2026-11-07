@@ -17,7 +17,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			...createSimpleItem("owner"),
 
 			production: {
-				maxQueueSize: 2,
 				lines: [
 					{
 						...createLine({

@@ -10,7 +10,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
@@ -18,6 +18,7 @@ import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
 // This higher boundary protects phase order and a single publication, not evaluator primitive behavior.
 it("closes Production and Reaction cascades in one publication without changing untouched Counters", () => {
 	const config = createTickReactionConfigFn();
+	config.items.source.production!.lines[0]!.runtimeMs = 100;
 	Effect.runSync(
 		Effect.gen(function* () {
 			for (const [id, itemUid, x] of [
@@ -42,7 +43,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 					itemUid,
 					location: locationFn(x),
 				});
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "z:source",
 			});
 			const store = yield* RuntimeStoreFx;

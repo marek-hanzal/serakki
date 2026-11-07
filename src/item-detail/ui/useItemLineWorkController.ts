@@ -22,10 +22,7 @@ export namespace useItemLineWorkController {
 	}
 	export interface Output {
 		readonly pending: boolean;
-		readonly clearDisabled: boolean;
 		readonly cancelJobDisabled: boolean;
-		readonly clearFn: () => void;
-		readonly removeOneFn: () => void;
 		readonly cancelJobFn: () => void;
 	}
 }
@@ -33,11 +30,11 @@ export namespace useItemLineWorkController {
 type WorkCommand = Extract<
 	GameWorkerProtocolSchema.Operation,
 	{
-		op: "production.clearQueue" | "production.removeQueuedRequest" | "production.cancelJob";
+		op: "production.cancelJob";
 	}
 >;
 
-/** Queue removal and Stop address the exact displayed request or job, never a replacement. */
+/** Stop addresses the exact displayed paid Job, never a replacement. */
 export const useItemLineWorkController = ({
 	ownerItemId,
 	productionUid,
@@ -94,51 +91,9 @@ export const useItemLineWorkController = ({
 				line.work.jobId === jobId &&
 				line.controls.canCancel,
 		);
-	const line = detail?.lines.find((line) => line.productionUid === productionUid);
-	const clearQueueFn = (one: boolean) => {
-		if (!admission.active || disabled || ownerItemId === undefined) return;
-		if (
-			!intent?.canSubmitFn({
-				ownerItemId,
-				productionUid,
-				defaultOnly,
-			}) ||
-			registry.get(commandAtom).waiting
-		)
-			return;
-		const current = game
-			.getViewFn()
-			.view.detail?.lines.find((line) => line.productionUid === productionUid);
-		if (current === undefined) return;
-		if (one) {
-			const queueRequestId = current.work.lastQueueRequestId;
-			if (!current.controls.canRemoveLast || queueRequestId === undefined) return;
-			submitFn({
-				op: "production.removeQueuedRequest",
-				payload: {
-					origin: intent.origin,
-					ownerItemId,
-					queueRequestId,
-				},
-			});
-		} else {
-			if (!current.controls.canClear) return;
-			submitFn({
-				op: "production.clearQueue",
-				payload: {
-					origin: intent.origin,
-					ownerItemId,
-					productionUid,
-				},
-			});
-		}
-	};
 	return {
 		pending: result.waiting,
-		clearDisabled: disabled || result.waiting || !line?.controls.canClear,
 		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),
-		clearFn: () => clearQueueFn(false),
-		removeOneFn: () => clearQueueFn(true),
 		cancelJobFn: () => {
 			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
 				return;

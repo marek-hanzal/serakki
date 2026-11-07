@@ -312,7 +312,6 @@
 				"default",
 				"grab",
 				"action",
-				"queue",
 				"back",
 				"wait",
 				"pan",
@@ -1049,8 +1048,6 @@
 			"type": "string",
 			"enum": [
 				"current-space:changed",
-				"job:queued",
-				"job-queue:cleared",
 				"job:started",
 				"job:completed",
 				"job:aborted",
@@ -1418,7 +1415,7 @@
 						"open",
 						"default-production"
 					],
-					"description": "Required primary Board activation: open displays the authored Item UI; default-production attempts the canonical effective Default Production enqueue and opens that UI when no Default exists or admission is unavailable. Accepted queued work may wait for material and Autofill. References always open UI. Neither choice changes Reactions, timers or other gameplay."
+					"description": "Required primary Board activation: open displays the authored Item UI; default-production attempts an immediate canonical effective Default Production start and opens that UI when no Default exists or admission is unavailable. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay."
 				},
 				"progress": {
 					"type": "string",
@@ -1492,7 +1489,7 @@
 					}
 				},
 				"production": {
-					"description": "Optional Production capability and its shared queue capacity.",
+					"description": "Optional Production capability with owned recipes and one active Job per instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
 				}
 			},
@@ -2535,7 +2532,7 @@
 				"productionUid"
 			],
 			"additionalProperties": false,
-			"description": "Enqueue one exact Production Line through ordinary player queue admission. Self uses the captured execution subject while it exists. A query tries Board Items of the selected definition within reach, nearest first. Queued work can wait for material inputs. Counter costs are checked for affordability when ordering and paid at work start. If no candidate accepts, the owning attempt is blocked."
+			"description": "Immediately start one exact Production Line on an idle Item with complete inputs and Available. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -3496,18 +3493,13 @@
 		"ProductionSchema": {
 			"type": "object",
 			"properties": {
-				"maxQueueSize": {
-					"default": 1,
-					"description": "Maximum accepted active and queued work for this Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				},
 				"defaultLineUid": {
 					"description": "UID of the authored default Production Line. It must identify a Line in this Production. Omission leaves the authored selection unset. A player selection may override the authored default at runtime.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"lines": {
 					"default": [],
-					"description": "Timed Production Lines that use this capability’s queue.",
+					"description": "Timed Production Lines that start only with an idle owner and complete inputs.",
 					"type": "array",
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/ProductionLineSchema"
@@ -3518,7 +3510,7 @@
 			"x-serakki-canonical-validation": [
 				"default-line-owned-by-production"
 			],
-			"description": "An Item capability that owns the queue, timed Production Lines and an optional authored default."
+			"description": "An Item capability that owns timed Production Lines and an optional authored default."
 		},
 		"ProductionLineSchema": {
 			"type": "object",
@@ -3634,7 +3626,7 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
+			"description": "An Item selector and spatial reach within the origin Board. Conditions inspect canonical Board occupants. Production material selection excludes its owner and active producers."
 		},
 		"input.CounterSchema": {
 			"type": "object",

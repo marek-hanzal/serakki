@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -31,39 +30,8 @@ const props = {
 	productionUid: "line:forge:run",
 };
 
-const removeAvailableWaterFx = Effect.fn("removeAvailableWaterFx")(function* () {
-	const runtime = yield* readRuntimeFx();
-	for (const water of runtime.items.filter(
-		(item) => item.item.uid === "water" && item.location.scope === "board",
-	)) {
-		yield* removeRuntimeItemForTestFx({
-			itemId: water.id,
-			revision: water.revision,
-		});
-	}
-});
-
-const refillBoardWaterFx = Effect.fn("refillBoardWaterFx")(function* () {
-	for (let index = 0; index < 3; index += 1) {
-		yield* spawnItemFx({
-			id: `runtime:water:refill:${index}`,
-			itemUid: "water",
-			location: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
-				position: {
-					x: index + 1,
-					y: 0,
-				},
-			},
-		});
-	}
-});
-
 const createLiveRuleConfig = () => {
-	const base = createJobTestConfig(2);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const localLogic = {
 		conditions: [
@@ -147,7 +115,7 @@ describe("TickFx automatic pacing", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createJobTestConfig(2, 60 * 60 * 1000),
+					config: createJobTestConfig(60 * 60 * 1000),
 				}),
 			),
 		);
@@ -327,7 +295,7 @@ describe("explicit runtime advancement", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createJobTestConfig(2, 60 * 60 * 1000),
+					config: createJobTestConfig(60 * 60 * 1000),
 				}),
 			),
 		);
@@ -335,69 +303,6 @@ describe("explicit runtime advancement", () => {
 		expect(result.after.simulationElapsedMs).toBe(600_000);
 		expect(result.after.runtime.jobs[0]?.remainingMs).toBe(50 * 60 * 1000);
 		expect(result.after.runtime.time).toBe(result.before.runtime.time + 225);
-	});
-	it("uses one explicit simulation budget to complete an active job and its whole queued chain", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				const first = yield* startLineFx(props);
-				const second = yield* enqueueLineFx(props);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2_500,
-				});
-				return {
-					first,
-					second,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(2),
-				}),
-			),
-		);
-
-		expect(result.first.type).toBe("started");
-		expect(result.second).toMatchObject(props);
-		expect(result.runtime.jobs).toEqual([]);
-		expect(result.runtime.jobQueue).toEqual([]);
-		expect(result.runtime.items.filter((item) => item.item.uid === "water")).toEqual([]);
-		expect(result.runtime.items.filter((item) => item.item.uid === "tool").length).toBe(2);
-	});
-
-	it("retries a blocked queue-only owner on a later fixed step", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
-				yield* enqueueLineFx(props);
-				yield* removeAvailableWaterFx();
-
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 1_000,
-				});
-				const blocked = yield* readRuntimeFx();
-
-				yield* refillBoardWaterFx();
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 500,
-				});
-				return {
-					blocked,
-					resumed: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(2),
-				}),
-			),
-		);
-
-		expect(result.blocked.jobs).toEqual([]);
-		expect(result.blocked.jobQueue).toHaveLength(1);
-		expect(result.resumed.jobs).toHaveLength(1);
-		expect(result.resumed.jobs[0]?.remainingMs).toBe(600);
-		expect(result.resumed.jobQueue).toEqual([]);
 	});
 
 	it("keeps remaining time unchanged while a live rule pauses the job", () => {

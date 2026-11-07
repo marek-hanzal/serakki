@@ -37,7 +37,7 @@ The `outcomes` table exposes signed `counter_delta` with `counter_target_type` a
 
 `line_uses.is_default` projects whether the owning Production’s `defaultLineUid` equals that Line’s UID.
 
-Order leaves expose `production_uid`, `order_target_type`, `order_owner_item_uid` and `order_distance`. Query targets join `line_uses` with `use_type = 'production'`, the exact `owner_item_uid = order_owner_item_uid` and `source_uid = production_uid`; Self binds through the concrete Line use's actual subject, never the authored owner. The full strict target remains in `json`. These authored references express one queue request, without current candidates, admission, Jobs or acquisition outputs.
+Order leaves expose `production_uid`, `order_target_type`, `order_owner_item_uid` and `order_distance`. Query targets join `line_uses` with `use_type = 'production'`, the exact `owner_item_uid = order_owner_item_uid` and `source_uid = production_uid`; Self binds through the concrete Line use's actual subject, never the authored owner. The full strict target remains in `json`. These authored references express one immediate Production start attempt, without current candidates, admission, Jobs or acquisition outputs.
 
 `lines`, `outcome_sets`, `outcome_rolls` and `outcomes` expose `outcome_form` (`sequence`, `roll` or `roll-set`). A direct root has no authored sets: analytical joins represent its rolls under implicit set index 0 and weight 1. Complete Line/operation JSON retains `outcome[]`, `roll[]` or `sets[]` according to its authored form. Callers must use `outcome_form` when reconstructing or writing the authored schema.
 

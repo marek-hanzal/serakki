@@ -29,6 +29,10 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 				production: {
 					...base.items.forge.production,
 					defaultLineUid: base.items.forge.production?.lines[0]?.uid,
+					lines: base.items.forge.production!.lines.map((line) => ({
+						...line,
+						input: [],
+					})),
 				},
 			},
 		},
@@ -126,7 +130,6 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			reference,
 		]) {
 			registry.set(atom, {
-				kind: "enqueue",
 				item: {
 					itemId,
 					itemUid,
@@ -210,7 +213,7 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 			itemId: producer.itemId,
 		});
 		try {
-			expect((await watch.ready).lines[0]?.work.queuedCount).toBe(1);
+			expect((await watch.ready).lines[0]?.work.jobId).toBeDefined();
 		} finally {
 			watch.closeFn();
 		}

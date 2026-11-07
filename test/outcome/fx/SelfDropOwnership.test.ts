@@ -14,7 +14,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -44,7 +44,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			const room = ownerBefore?.inventories?.["room-2"];
 			expect(room).toBeDefined();
 			expect(before.previousSpace).toBe(room);
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "owner-live",
 			});
 			yield* advanceRuntimeElapsedFx({
@@ -84,7 +84,7 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			const retried = yield* readRuntimeFx();
 			expect(retried.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
 			expect(retried.jobs).toEqual(blocked.jobs);
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "guest-live",
 			});
 			yield* advanceRuntimeElapsedFx({
@@ -155,7 +155,7 @@ it("blocks Previous Self Drop into a nested owned room and rejects the resulting
 				},
 			});
 
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "owner-live",
 			});
 			yield* advanceRuntimeElapsedFx({

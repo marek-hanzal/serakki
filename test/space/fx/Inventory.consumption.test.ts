@@ -30,7 +30,6 @@ it("Board consumption destroys the container and interior work while an independ
 		},
 	];
 	config.items.token!.production = {
-		maxQueueSize: 1,
 		defaultLineUid: "consume-container",
 		lines: [
 			{
@@ -193,7 +192,11 @@ it("Board consumption destroys the container and interior work while an independ
 			).toEqual([]);
 			const rejected = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
-					const [job, candidate, facts] = yield* startLineRuntimeFx({
+					const {
+						job,
+						runtime: candidate,
+						facts,
+					} = yield* startLineRuntimeFx({
 						...props,
 						runtime,
 					});

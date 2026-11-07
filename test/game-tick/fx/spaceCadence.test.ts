@@ -27,7 +27,6 @@ const config = GameConfigSchema.parse({
 		worker: {
 			...multiSpaceTestConfig.items.worker,
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...multiSpaceTestConfig.items.worker.production?.lines[0],

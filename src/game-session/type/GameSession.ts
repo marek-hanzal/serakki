@@ -1,3 +1,4 @@
+import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import type { Effect, Exit } from "effect";
 import type { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
@@ -11,7 +12,6 @@ import type { TickFx } from "~/game-tick/service/TickFx";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import type * as Atom from "effect/reactivity/Atom";
 
 export namespace GameSession {
@@ -19,7 +19,7 @@ export namespace GameSession {
 		| GameConfigFx
 		| RuntimeStoreFx
 		| RuntimeFx
-		| InteractionRuntimeFx
+		| OutcomeRuntimeFx
 		| CommittedTransitionsFx
 		| TickFx
 		| GameLoopFx

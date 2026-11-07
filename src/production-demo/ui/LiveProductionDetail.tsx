@@ -51,7 +51,6 @@ const ProductionLines = ({
 					disabledLineUids={detail.disabledLineUids}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
-					queueReadyLineUids={detail.queueReadyLineUids}
 					playReadyLineUids={detail.playReadyLineUids}
 					ownerItemId={target.itemId}
 					disabled={stale}

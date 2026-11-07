@@ -143,7 +143,6 @@ export const createClockConfig = (
 				ui: "production",
 
 				production: {
-					maxQueueSize: 3,
 					defaultLineUid: "b",
 					lines: [
 						{

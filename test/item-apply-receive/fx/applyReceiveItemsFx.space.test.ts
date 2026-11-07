@@ -133,7 +133,6 @@ const makeState = (): StateSchema.Type => ({
 		boardItem("runtime:source", "source", 0),
 		boardItem("runtime:target", "target", 3),
 	],
-	jobQueue: [],
 	jobs: [],
 });
 
@@ -663,11 +662,10 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("preserves Inventory contents and queued production when its owner travels", () => {
+	it("preserves Inventory contents and paid production when its owner travels", () => {
 		const config = makeConfig();
 
 		config.items.source.production = {
-			maxQueueSize: config.items.source.production?.maxQueueSize ?? 1,
 			lines: [
 				{
 					uid: "line",
@@ -701,8 +699,10 @@ describe("receiver-owned Space interaction", () => {
 		};
 		state.spaceUidByInstance[inventory] = "home";
 		state.items.push(boardItem("inventory:material", "blocker", 0, inventory));
-		state.jobQueue.push({
-			id: "request",
+		state.jobs.push({
+			id: "job",
+			durationMs: 1000,
+			remainingMs: 1000,
 			ownerItemId: "runtime:source",
 			productionUid: "line",
 		});
@@ -724,7 +724,7 @@ describe("receiver-owned Space interaction", () => {
 			home: inventory,
 		});
 		expect(result.after.spaceUidByInstance).toEqual(result.before.spaceUidByInstance);
-		expect(result.after.jobQueue).toEqual(result.before.jobQueue);
+		expect(result.after.jobs).toEqual(result.before.jobs);
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.location,
 		).toMatchObject({

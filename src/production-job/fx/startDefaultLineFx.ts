@@ -1,39 +1,38 @@
 import { Effect } from "effect";
-
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
-import { readDefaultLineQueueTargetFx } from "~/production-job/fx/readDefaultLineQueueTargetFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
+import { readDefaultLineStartTargetFx } from "~/production-job/fx/readDefaultLineStartTargetFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 
-export namespace enqueueDefaultLineFx {
+export namespace startDefaultLineFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly ownerIdentity?: Omit<BoardItemReference, "itemId">;
 	}
 }
 
-/** Appends one intent for the exact live owner's current effective default line. */
-export const enqueueDefaultLineFx = Effect.fnUntraced(function* ({
+/** Starts the exact live owner's visible effective Default without changing its selection. */
+export const startDefaultLineFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	ownerIdentity,
-}: enqueueDefaultLineFx.Props) {
+}: startDefaultLineFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const line = yield* readDefaultLineQueueTargetFx({
+			const line = yield* readDefaultLineStartTargetFx({
 				ownerItemId,
 				ownerIdentity,
 				runtime,
 			});
-			const queued = yield* enqueueLineRuntimeFx({
-				productionUid: line.uid,
+			const started = yield* startLineRuntimeFx({
 				ownerItemId,
+				productionUid: line.uid,
 				runtime,
 			});
 			return [
-				queued.request,
-				queued.runtime,
-				queued.events,
+				started.job,
+				started.runtime,
+				started.facts,
 			] as const;
 		}),
 	);

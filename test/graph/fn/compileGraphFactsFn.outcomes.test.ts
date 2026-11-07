@@ -250,7 +250,6 @@ it("does not invent a template destination from an earlier Space outcome", () =>
 			configFn({
 				A: itemFn("A", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("L", {
 								outcome: {
@@ -345,7 +344,6 @@ it("retains an explicit Space target space without treating it as board-local", 
 			configFn({
 				A: itemFn("A", {
 					production: {
-						maxQueueSize: 1,
 						lines: [
 							lineFn("L", {
 								outcome: {
@@ -466,7 +464,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 	const config = configFn({
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("return", {
 						outcome: {

@@ -38,7 +38,6 @@ it("rejects insufficient enabled-cell capacity before allocating identities", ()
 			})]: "home",
 		},
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {},
 		items: [
 			{
@@ -171,7 +170,6 @@ it("places one random spawn on enabled cells beyond occupants with exact entropy
 			})]: "home",
 		},
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {},
 		items: [
 			{

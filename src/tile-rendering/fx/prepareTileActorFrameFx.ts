@@ -37,9 +37,7 @@ export const prepareTileActorFrameFx = Effect.fnUntraced(function* ({
 		visual.primary.renderOrder = actor.dragging ? 20000 : 0;
 		visual.primary.material.depthTest = !actor.dragging;
 		visual.primary.material.depthWrite = !actor.dragging;
-		visual.badge.renderOrder = actor.dragging ? 20004 : 10000;
 		visual.primary.material.opacity =
 			actor.opacity * actor.assistanceOpacity * actor.feedbackOpacity * visual.opacity;
-		visual.badge.material.opacity = visual.primary.material.opacity;
 	}
 });

@@ -38,7 +38,7 @@ const detail = {
 	kind: "detail",
 	watchId: 9,
 } as const;
-const base = createJobTestConfig(8);
+const base = createJobTestConfig();
 const originalLine = base.items.forge.production!.lines[0];
 if (originalLine === undefined) throw new Error("Missing fixture Line.");
 const config = GameConfigSchema.parse({
@@ -49,7 +49,6 @@ const config = GameConfigSchema.parse({
 			...base.items.forge,
 			trigger: "default-production",
 			production: {
-				maxQueueSize: 8,
 				defaultLineUid: "line:forge:run",
 				lines: [
 					{
@@ -151,7 +150,7 @@ describe("runGameWorkerOperationFx", () => {
 			const before = session.getTransitionSnapshotFn();
 			await expect(
 				requestFn({
-					op: "production.enqueue",
+					op: "production.start",
 					payload: {
 						ownerItemId,
 						origin: {
@@ -168,7 +167,7 @@ describe("runGameWorkerOperationFx", () => {
 			});
 			await expect(
 				requestFn({
-					op: "production.enqueue",
+					op: "production.start",
 					payload: {
 						ownerItemId: "another-owner",
 						origin: detail,
@@ -183,7 +182,7 @@ describe("runGameWorkerOperationFx", () => {
 			});
 			await expect(
 				requestFn({
-					op: "production.enqueue",
+					op: "production.start",
 					payload: {
 						ownerItemId,
 						origin: detail,
@@ -199,25 +198,7 @@ describe("runGameWorkerOperationFx", () => {
 			expect(session.getTransitionSnapshotFn()).toBe(before);
 			await expect(
 				requestFn({
-					op: "production.enqueue",
-					payload: {
-						ownerItemId,
-						origin: tool,
-						selection: {
-							kind: "production",
-							productionUid: hidden,
-						},
-					},
-				}),
-			).resolves.toMatchObject({
-				op: "production.enqueue",
-				value: {
-					productionUid: hidden,
-				},
-			});
-			await expect(
-				requestFn({
-					op: "production.enqueue",
+					op: "production.start",
 					payload: {
 						ownerItemId,
 						origin: tool,
@@ -231,7 +212,26 @@ describe("runGameWorkerOperationFx", () => {
 				code: "admission-rejected",
 				domainTag: "LineRunUnavailableError",
 			});
-			expect(session.getSnapshotFn().jobQueue).toHaveLength(1);
+			await expect(
+				requestFn({
+					op: "production.start",
+					payload: {
+						ownerItemId,
+						origin: tool,
+						selection: {
+							kind: "production",
+							productionUid: hidden,
+						},
+					},
+				}),
+			).resolves.toMatchObject({
+				op: "production.start",
+				value: {
+					productionUid: hidden,
+				},
+			});
+
+			expect(session.getSnapshotFn().jobs).toHaveLength(1);
 			expect(session.getFatalErrorFn()).toBeNull();
 		});
 	});
@@ -290,88 +290,35 @@ describe("runGameWorkerOperationFx", () => {
 			});
 		});
 	});
-	it("never substitutes a newer pending request or active Job for a retired identity", async () => {
+	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await session.runFn(spawnOwnerFx);
-			for (const productionUid of [
-				first,
-				second,
-			])
-				await requestFn({
-					op: "production.enqueue",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						selection: {
-							kind: "production",
-							productionUid,
-						},
+			const started = await requestFn({
+				op: "production.start",
+				payload: {
+					origin: detail,
+					ownerItemId,
+					selection: {
+						kind: "production",
+						productionUid: first,
 					},
-				});
-			const request = session.getSnapshotFn().jobQueue[0];
-			if (request === undefined) throw new Error("Missing queued fixture request.");
+				},
+			});
+			if (started.op !== "production.start") throw new Error("Expected start receipt.");
+			const job = session.getSnapshotFn().jobs[0];
+			if (job === undefined) throw new Error("Missing active Job.");
+			expect(started.value.jobId).toBe(job.id);
 			const status = await requestFn({
 				op: "studio.productionStatus",
 				payload: {
 					ownerItemId,
 				},
 			});
-			if (status.op !== "studio.productionStatus")
-				throw new Error("Expected Production status.");
-			expect(status.value.value.requests[0]).toMatchObject({
-				queueRequestId: request.id,
-			});
-			expect(status.value.value.requests[0]).not.toHaveProperty("requestId");
-			await expect(
-				requestFn({
-					op: "production.clearQueue",
-					payload: {
-						origin: detail,
-						ownerItemId,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "control-unavailable",
-			});
-			expect(session.getSnapshotFn().jobQueue).toHaveLength(2);
-			await expect(
-				requestFn({
-					op: "production.removeQueuedRequest",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						queueRequestId: request.id,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					removed: true,
-				},
+			if (status.op !== "studio.productionStatus") throw new Error("Expected status.");
+			expect(status.value.value.jobs[0]).toMatchObject({
+				jobId: job.id,
 			});
 			const retained = session.getTransitionSnapshotFn();
-			await expect(
-				requestFn({
-					op: "production.removeQueuedRequest",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						queueRequestId: request.id,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					removed: false,
-				},
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(retained);
-			await requestFn({
-				op: "simulation.advance",
-				payload: {
-					steps: 1,
-				},
-			});
-			const job = session.getSnapshotFn().jobs[0];
-			if (job === undefined) throw new Error("Missing active fixture Job.");
 			await expect(
 				requestFn({
 					op: "production.cancelJob",
@@ -386,7 +333,7 @@ describe("runGameWorkerOperationFx", () => {
 					cancelled: false,
 				},
 			});
-			expect(session.getSnapshotFn().jobs[0]?.id).toBe(job.id);
+			expect(session.getTransitionSnapshotFn()).toBe(retained);
 			await expect(
 				requestFn({
 					op: "production.cancelJob",
@@ -402,38 +349,9 @@ describe("runGameWorkerOperationFx", () => {
 				},
 			});
 			expect(session.getSnapshotFn().jobs).toEqual([]);
-			for (const productionUid of [
-				first,
-				second,
-			])
-				await requestFn({
-					op: "production.enqueue",
-					payload: {
-						origin: tool,
-						ownerItemId,
-						selection: {
-							kind: "production",
-							productionUid,
-						},
-					},
-				});
-			const queuedIds = session.getSnapshotFn().jobQueue.map(({ id }) => id);
-			expect(
-				await requestFn({
-					op: "production.clearQueue",
-					payload: {
-						origin: tool,
-						ownerItemId,
-					},
-				}),
-			).toMatchObject({
-				value: {
-					removedQueueRequestIds: queuedIds,
-				},
-			});
-			expect(session.getSnapshotFn().jobQueue).toEqual([]);
 		});
 	});
+
 	it("keeps opt-in diagnostics serializable and pinned without exporting hydrated Items", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await session.runFn(prepareJobLineFx());

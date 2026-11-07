@@ -21,7 +21,7 @@ describe("main drag controller: pointer", () => {
 			button: 0,
 			ctrlKey: true,
 			shiftKey: false,
-			intent: "fill-default-line-queue",
+			intent: "detail",
 		},
 	])("maps ordinary item clicks to $intent", async ({ button, ctrlKey, shiftKey, intent }) => {
 		const mounted = mountController();

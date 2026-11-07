@@ -28,7 +28,6 @@ export const fixtureFn = () => {
 			forge: {
 				...base.items.forge,
 				production: {
-					maxQueueSize: 2,
 					lines: [
 						{
 							...base.items.forge.production!.lines[0],
@@ -72,13 +71,6 @@ export const fixtureFn = () => {
 				productionUid: "line:forge:run",
 				durationMs: 1000,
 				remainingMs: 500,
-			},
-		],
-		jobQueue: [
-			{
-				id: "queued",
-				ownerItemId: owner.id,
-				productionUid: "line:forge:run",
 			},
 		],
 		defaultProductionByOwnerItemId: {

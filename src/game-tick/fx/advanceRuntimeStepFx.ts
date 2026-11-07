@@ -11,7 +11,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
-import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -87,104 +86,14 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 		.exhaustive();
 });
 
-const dispatchQueueRequestFx = Effect.fnUntraced(function* (
-	requestId: IdSchema.Type,
-	runtime: RuntimeSchema.Type,
-) {
-	const attempt = yield* attemptQueuedLineStartFx({
-		requestId,
-		runtime,
-	});
-	return yield* match(attempt)
-		.with(
-			{
-				type: "started",
-			},
-			(attempt) =>
-				Effect.gen(function* () {
-					// A start may consume the Inventory containing its own producer and provisional Job.
-					if (!attempt.runtime.jobs.some((job) => job.id === attempt.job.id))
-						return attempt;
-					const owner = yield* readRuntimeItemByIdFx({
-						itemId: attempt.job.ownerItemId,
-						runtime,
-					});
-					const completion =
-						attempt.job.remainingMs === 0
-							? yield* completeReadyJobFx(attempt.job, attempt.runtime)
-							: {
-									runtime: attempt.runtime,
-									facts: [],
-								};
-
-					return {
-						type: "started",
-						facts: [
-							{
-								type: "job:admitted",
-								space: owner.location.space,
-								jobId: attempt.job.id,
-								ownerItemId: attempt.job.ownerItemId,
-								itemUid: owner.item.uid,
-								productionUid: attempt.job.productionUid,
-							} satisfies EngineFact,
-							...attempt.facts,
-							...completion.facts,
-						],
-						runtime: completion.runtime,
-					} as const;
-				}),
-		)
-		.otherwise((attempt) => Effect.succeed(attempt));
-});
-
-/** One ordered pass per step; only a successful start claims its owner for this boundary. */
-const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
-	runtime: RuntimeSchema.Type,
-	spaces?: ReadonlySet<string>,
-) {
-	if (runtime.jobQueue.length === 0)
-		return {
-			runtime,
-			facts: [],
-		} satisfies RuntimeStepResult;
-	const handledOwnerItemIds = new Set(runtime.jobs.map((job) => job.ownerItemId));
-	const queueSnapshot = runtime.jobQueue;
-
-	let draft = runtime;
-	const facts: EngineFact[] = [];
-	for (const request of queueSnapshot) {
-		if (handledOwnerItemIds.has(request.ownerItemId)) continue;
-		if (spaces !== undefined) {
-			// Earlier instant work can move this owner across the selected Space boundary.
-			const owner = yield* readRuntimeItemByIdFx({
-				itemId: request.ownerItemId,
-				runtime: draft,
-			}).pipe(Effect.catchTag("ItemNotFoundError", () => Effect.succeed(undefined)));
-			if (owner === undefined || !spaces.has(owner.location.space)) continue;
-		}
-
-		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
-		if (dispatched.type !== "started") continue;
-		handledOwnerItemIds.add(request.ownerItemId);
-		draft = dispatched.runtime;
-		facts.push(...dispatched.facts);
-	}
-
-	return {
-		facts,
-		runtime: draft,
-	} satisfies RuntimeStepResult;
-});
-
 /**
  * Advances one canonical fixed simulation step from one shared step-start snapshot.
  *
  * Only existing work and scheduled identities earn elapsed time.
  * World time earns its quantum first; later explicit assignments win, including
  * assignments equal to step-start time. The clock jump earns no simulation work.
- * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
- * New timed work starts at this boundary; admitted instant work settles here too.
+ * Frozen Jobs settle by stable ID, followed by Item intervals.
+ * New work starts in its owning command or Outcome and earns time from the next step.
  * Nested Outcomes complete inside their caller's draft, never in a later Tick.
  * Reaction waves observe those results before navigation history settles.
  * Navigation history settles once before the next replayed step.
@@ -252,9 +161,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	});
 	draft = scheduled.runtime;
 	facts.push(...scheduled.facts);
-	const dispatched = yield* dispatchIdleQueueRequestsFx(draft, spaces);
-	draft = dispatched.runtime;
-	facts.push(...dispatched.facts);
 
 	const reacted = yield* settleReactionsFx(
 		{

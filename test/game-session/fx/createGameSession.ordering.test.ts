@@ -8,7 +8,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { Effect } from "effect";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
@@ -167,7 +166,6 @@ describe("createGameSessionFx / callback ordering", () => {
 		const unsubscribe = session.subscribeEventsFn((batch) => {
 			const jobEvents = batch.events.flatMap((event) =>
 				event.type === GameEventEnumSchema.enum.JobStarted ||
-				event.type === GameEventEnumSchema.enum.JobQueued ||
 				event.type === GameEventEnumSchema.enum.JobCompleted
 					? [
 							event.type,
@@ -176,7 +174,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			);
 			if (jobEvents.length > 0) {
 				batches.push(jobEvents);
-				if (batches.length === 4)
+				if (batches.length === 2)
 					publishBatches?.(
 						batches.map((events) => [
 							...events,
@@ -189,12 +187,6 @@ describe("createGameSessionFx / callback ordering", () => {
 			const owner = await session.runFn(prepareJobLineFx());
 			await session.runFn(
 				startLineFx({
-					ownerItemId: owner.id,
-					productionUid: "line:forge:run",
-				}),
-			);
-			await session.runFn(
-				enqueueLineFx({
 					ownerItemId: owner.id,
 					productionUid: "line:forge:run",
 				}),
@@ -213,13 +205,6 @@ describe("createGameSessionFx / callback ordering", () => {
 
 			expect(await batchesDelivered).toEqual([
 				[
-					"job:started",
-				],
-				[
-					"job:queued",
-				],
-				[
-					"job:completed",
 					"job:started",
 				],
 				[

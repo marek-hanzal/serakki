@@ -3,7 +3,7 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { InteractionRandomSeedFx } from "~/item-apply-receive/context/InteractionRandomSeedFx";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import { resolveInteractionRuleFx } from "~/item-apply-receive/fx/resolveInteractionRuleFx";
@@ -69,7 +69,7 @@ export const applyPositionedItemInteractionsFx = Effect.fnUntraced(function* ({
 			facts: [],
 		};
 	const interacted = yield* makeInteractionRandomFx({
-		program: (yield* InteractionRuntimeFx).applyFx({
+		program: (yield* OutcomeRuntimeFx).applyInteractionFx({
 			runtime,
 			source,
 			target,

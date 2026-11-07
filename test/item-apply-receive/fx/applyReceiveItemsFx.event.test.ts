@@ -138,7 +138,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 				},
 			],
 			jobs: [],
-			jobQueue: [],
 		},
 		tickIntervalMs: 60_000,
 	});
@@ -294,7 +293,6 @@ it("publishes exact interaction output placement facts after the interaction out
 				},
 			],
 			jobs: [],
-			jobQueue: [],
 		},
 		tickIntervalMs: 60_000,
 	});

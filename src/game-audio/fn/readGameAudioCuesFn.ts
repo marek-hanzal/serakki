@@ -17,8 +17,6 @@ const maximumBatchCues = 6;
 
 const cuePriority: Record<AudibleGameEvent, number> = {
 	[GameEventEnumSchema.enum.CurrentSpaceChanged]: 1,
-	[GameEventEnumSchema.enum.JobQueued]: 1,
-	[GameEventEnumSchema.enum.JobQueueCleared]: 2,
 	[GameEventEnumSchema.enum.JobStarted]: 2,
 	[GameEventEnumSchema.enum.JobCompleted]: 3,
 	[GameEventEnumSchema.enum.JobAborted]: 3,
@@ -32,9 +30,6 @@ const cuePriority: Record<AudibleGameEvent, number> = {
 };
 
 const clampStrengthFn = (strength: number) => Math.min(3, Math.max(1, strength));
-
-const strengthForQuantityFn = (quantity: number) =>
-	clampStrengthFn(1 + Math.log2(Math.max(1, quantity)));
 
 const cueFn = (event: AudibleGameEvent, strength: number): GameEventAudioCue => ({
 	event,
@@ -63,18 +58,6 @@ const readGameAudioCueFn = (event: GameEventSchema.Type): GameEventAudioCue | un
 				type: GameEventEnumSchema.enum.CurrentSpaceChanged,
 			},
 			() => cueFn(GameEventEnumSchema.enum.CurrentSpaceChanged, 1),
-		)
-		.with(
-			{
-				type: GameEventEnumSchema.enum.JobQueued,
-			},
-			(event) => cueFn(event.type, 1),
-		)
-		.with(
-			{
-				type: GameEventEnumSchema.enum.JobQueueCleared,
-			},
-			(event) => cueFn(event.type, strengthForQuantityFn(event.clearedRequestCount)),
 		)
 		.with(
 			{

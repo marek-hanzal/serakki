@@ -91,7 +91,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		const watchId = watch.watchId;
 		const detail = await watch.ready;
 		const line = detail.lines[0];
-		if (line === undefined || !line.queueReady) throw new Error("Expected a ready producer.");
+		if (line === undefined || !line.playReady) throw new Error("Expected a ready producer.");
 		const worker = transport.workers[0];
 		if (worker === undefined) throw new Error("Missing test Worker transport.");
 		const requestsFn = () =>
@@ -133,8 +133,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		await Effect.runPromise(Deferred.await(saving));
 		await act(async () => readOutputFn().makeFn());
 		const accepted = requestsFn().find(
-			(message) =>
-				message.kind === "request" && message.operation.op === "production.enqueue",
+			(message) => message.kind === "request" && message.operation.op === "production.start",
 		);
 		if (accepted?.kind !== "request") throw new Error("Make did not reach the Worker queue.");
 		const retainedMakeFn = readOutputFn().makeFn;
@@ -147,7 +146,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		expect(
 			requestsFn().filter(
 				(message) =>
-					message.kind === "request" && message.operation.op === "production.enqueue",
+					message.kind === "request" && message.operation.op === "production.start",
 			),
 		).toHaveLength(1);
 		await vi.waitFor(() =>
@@ -186,7 +185,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		);
 		await expect(
 			client.requestFn({
-				op: "production.enqueue",
+				op: "production.start",
 				payload: {
 					origin: {
 						kind: "detail",
@@ -214,7 +213,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 				outcome: {
 					kind: "ok",
 					result: {
-						op: "production.enqueue",
+						op: "production.start",
 					},
 				},
 			}),
@@ -232,8 +231,8 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		const settled = await watch.ready;
 		expect(
 			settled.lines.find((candidate) => candidate.productionUid === line.productionUid)?.work
-				.queuedCount,
-		).toBe(1);
+				.jobId,
+		).toBeDefined();
 	} finally {
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await act(async () => root.unmount());

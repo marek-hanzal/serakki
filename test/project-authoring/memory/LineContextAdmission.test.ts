@@ -36,7 +36,6 @@ it.each([
 		name: "Production",
 		fields: {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					{
 						...line,

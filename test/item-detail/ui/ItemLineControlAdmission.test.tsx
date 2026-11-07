@@ -21,7 +21,6 @@ it.each([
 		const disabled = {
 			...mainLine,
 			enabled: false,
-			queueReady: false,
 			playReady: false,
 			blockingHint:
 				blocker === "unavailable"
@@ -102,20 +101,15 @@ it.each([
 	"hidden",
 	"watch",
 ] as const)(
-	"rejects connected Make, Default and Clear after %s supersedes their displayed projection",
+	"rejects connected Make and Default after %s supersedes their displayed projection",
 	async (supersession) => {
-		const queued = {
+		const ready = {
 			...mainLine,
 			controls: {
 				...mainLine.controls,
-				canClear: true,
-				canRemoveLast: true,
 			},
 			work: {
-				status: "queued" as const,
-				queuedCount: 1,
-				firstQueueRequestId: "q1",
-				lastQueueRequestId: "q1",
+				status: "idle" as const,
 			},
 		};
 		const f = await setup({
@@ -123,16 +117,15 @@ it.each([
 				...createDetailProjectionFn("owner", "owner:1"),
 				materialUid: "asset-water",
 				canMake: true,
-				defaultProductionUid: queued.productionUid,
-				defaultLine: queued,
+				defaultProductionUid: ready.productionUid,
+				defaultLine: ready,
 				lines: [
-					queued,
+					ready,
 				],
 			},
 		});
 		await f.renderFn();
 		const select = f.buttonFn('[data-action="toggle default production line"]');
-		const clear = f.buttonFn('[data-ui="ItemLineClear"]');
 		const row = f.container.querySelector<HTMLElement>('[data-ui="ItemProductionRow"]');
 		await act(async () => {
 			const detail = f.readDetailFn();
@@ -144,13 +137,12 @@ it.each([
 						? []
 						: [
 								{
-									...queued,
+									...ready,
 									enabled: supersession !== "unavailable",
 								},
 							],
 			});
 			select.click();
-			clear.click();
 			row?.click();
 		});
 		expect(f.requestFn).not.toHaveBeenCalled();
@@ -166,7 +158,6 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 		},
 		work: {
 			status: "running" as const,
-			queuedCount: 0,
 			jobId: "job:old",
 			durationMs: 1000,
 			remainingMs: 800,
@@ -216,22 +207,16 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 	}
 });
 
-it("keeps accepted Stop and Clear available from explicit controls when the queue is not ready", async () => {
+it("keeps accepted Stop available when a new start is not ready", async () => {
 	const running = {
 		...mainLine,
-		queueReady: false,
 		playReady: false,
 		controls: {
 			...mainLine.controls,
 			canCancel: true,
-			canClear: true,
-			canRemoveLast: true,
 		},
 		work: {
 			status: "running" as const,
-			queuedCount: 1,
-			firstQueueRequestId: "q1",
-			lastQueueRequestId: "q1",
 			jobId: "job:accepted",
 			durationMs: 1000,
 			remainingMs: 800,
@@ -250,17 +235,10 @@ it("keeps accepted Stop and Clear available from explicit controls when the queu
 		},
 	});
 	await f.renderFn();
-	f.requestFn
-		.mockResolvedValueOnce({
-			cancelled: true,
-		})
-		.mockResolvedValueOnce({
-			removedQueueRequestIds: [
-				"q1",
-			],
-		});
+	f.requestFn.mockResolvedValueOnce({
+		cancelled: true,
+	});
 	await act(async () => f.buttonFn('[data-ui="ItemLineAbort"]').click());
-	await act(async () => f.buttonFn('[data-ui="ItemLineClear"]').click());
 	expect(f.requestFn.mock.calls.map(([request]) => request)).toEqual([
 		{
 			op: "production.cancelJob",
@@ -271,17 +249,6 @@ it("keeps accepted Stop and Clear available from explicit controls when the queu
 				},
 				ownerItemId: "owner:1",
 				jobId: "job:accepted",
-			},
-		},
-		{
-			op: "production.clearQueue",
-			payload: {
-				origin: {
-					kind: "detail",
-					watchId: 1,
-				},
-				ownerItemId: "owner:1",
-				productionUid: "production:main",
 			},
 		},
 	]);

@@ -6,8 +6,9 @@ import { expect, it } from "vitest";
 
 import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import {
 	createConfigFn,
 	readFx,
@@ -39,7 +40,6 @@ it("keeps each completion at its event-time Space after portal transport and own
 				ui: "production",
 
 				production: {
-					maxQueueSize: 2,
 					lines: [
 						{
 							...movementProduction,
@@ -81,19 +81,35 @@ it("keeps each completion at its event-time Space after portal transport and own
 		Effect.gen(function* () {
 			yield* spawnFx("moving", "owner", 0);
 			yield* spawnFx("receiver", "portal", 1);
-			yield* enqueueLineFx({
-				ownerItemId: "moving",
-				productionUid: "run",
-			});
-			yield* enqueueLineFx({
-				ownerItemId: "moving",
-				productionUid: "work",
-			});
 			const before = yield* readFx;
-			// One publication spans instant transport, timed admission and timed completion.
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 3 * BackgroundSimulationWindowMs,
-			});
+			// One explicit engine transaction retains event-time origins across both starts and completion.
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.gen(function* () {
+					const transported = yield* startLineRuntimeFx({
+						ownerItemId: "moving",
+						productionUid: "run",
+						runtime,
+					});
+					const working = yield* startLineRuntimeFx({
+						ownerItemId: "moving",
+						productionUid: "work",
+						runtime: transported.runtime,
+					});
+					const completed = yield* replayRuntimeStepsFx({
+						runtime: working.runtime,
+						elapsedMs: 3 * BackgroundSimulationWindowMs,
+					});
+					return [
+						undefined,
+						completed.runtime,
+						[
+							...transported.facts,
+							...working.facts,
+							...completed.facts,
+						],
+					] as const;
+				}),
+			);
 			return {
 				before,
 				after: yield* readFx,

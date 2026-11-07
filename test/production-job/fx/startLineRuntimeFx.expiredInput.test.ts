@@ -7,7 +7,7 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
 it("consumes Board material with saved interval receipts without replaying its Outcomes", () => {
@@ -74,7 +74,6 @@ it("consumes Board material with saved interval receipts without replaying its O
 			[space]: "home",
 		},
 		jobs: [],
-		jobQueue: [],
 		items: [
 			{
 				id: "owner",
@@ -133,7 +132,7 @@ it("consumes Board material with saved interval receipts without replaying its O
 				availableQuantity: 2,
 				missingQuantity: 0,
 			});
-			yield* enqueueLineFx(target);
+			yield* startProductionLineFx(target);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});

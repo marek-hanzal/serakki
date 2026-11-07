@@ -21,7 +21,7 @@ export const locationFn = (x: number) => ({
 });
 
 export const createCounterPaymentConfigFn = () => {
-	const base = createJobTestConfig(3, 100);
+	const base = createJobTestConfig(100);
 	const query = {
 		type: "query" as const,
 		itemUid: "water",
@@ -61,7 +61,6 @@ export const createCounterPaymentConfigFn = () => {
 					},
 				],
 				production: {
-					maxQueueSize: 3,
 					lines: [
 						{
 							uid: "self",

@@ -54,7 +54,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 			},
 		],
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					...createLine({
@@ -193,7 +192,6 @@ it("rejects a missing named destination instead of applying the project dimensio
 			},
 		],
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					...createLine({

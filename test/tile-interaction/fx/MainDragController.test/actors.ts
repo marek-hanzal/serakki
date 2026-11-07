@@ -60,7 +60,6 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		item: actorItem,
 		primary,
 		primaryOcclusion: new Mesh(new PlaneGeometry(1, 1), new MeshBasicNodeMaterial()),
-		badge: new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()),
 		readyListeners: new Set(),
 		releaseTexturesFn: () => {},
 		reportCriticalFailureFn: () => {},
@@ -70,7 +69,7 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		textureGeneration: 0,
 		textureState: "ready",
 	};
-	visual.container.add(primary, visual.primaryOcclusion, visual.badge);
+	visual.container.add(primary, visual.primaryOcclusion);
 	visualLayer.add(visual.container);
 	hoverLayer.add(visualLayer);
 	lifecycleLayer.add(hoverLayer);

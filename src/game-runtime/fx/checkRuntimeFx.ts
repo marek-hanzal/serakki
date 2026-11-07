@@ -102,20 +102,16 @@ const readCheckScopeFx = (
 
 /** Resolve only referenced owners; shared ordinals still read values from this exact candidate. */
 const readJobOwnersFx = Effect.fnUntraced(function* (runtime: RuntimeSchema.Type) {
-	if (runtime.jobs.length === 0 && runtime.jobQueue.length === 0) return undefined;
+	if (runtime.jobs.length === 0) return undefined;
 	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	if (index === undefined) return undefined;
 	index.readPopulationFn(runtime.items);
 	const byId = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
-	for (const entries of [
-		runtime.jobs,
-		runtime.jobQueue,
-	])
-		for (const { ownerItemId } of entries) {
-			if (byId.has(ownerItemId)) continue;
-			const owner = runtime.items[index.findSlotFn(runtime.items, ownerItemId)];
-			if (owner !== undefined) byId.set(ownerItemId, owner);
-		}
+	for (const { ownerItemId } of runtime.jobs) {
+		if (byId.has(ownerItemId)) continue;
+		const owner = runtime.items[index.findSlotFn(runtime.items, ownerItemId)];
+		if (owner !== undefined) byId.set(ownerItemId, owner);
+	}
 	return {
 		runtime,
 		byId,

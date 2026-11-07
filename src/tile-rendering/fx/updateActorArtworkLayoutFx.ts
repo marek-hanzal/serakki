@@ -36,12 +36,6 @@ export const updateActorArtworkLayoutFx = Effect.fnUntraced(function* (visual: A
 			visual.primary.position.set(x, y, 0);
 			visual.artworkLayout = layout;
 		}
-		if (visual.badge.visible)
-			visual.badge.position.set(
-				visibleWidth / 2 - visual.badge.scale.x / 2 - size * 0.05,
-				visibleHeight - visual.badge.scale.y / 2 - size * 0.05,
-				1,
-			);
 		return layout;
 	});
 });

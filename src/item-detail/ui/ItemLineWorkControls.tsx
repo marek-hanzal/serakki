@@ -1,5 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { CircleStop, Clock, ListPlus, ListX, Play } from "lucide-react";
+import { CircleStop, Clock, Play } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import type { ReactNode } from "react";
 import { useItemLineCountdown } from "~/item-detail/ui/useItemLineCountdown";
@@ -12,8 +12,6 @@ import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
 	readonly runtimeMs: number;
 	readonly canActivate: boolean;
-	readonly playReady: boolean;
-	readonly queued: number;
 	readonly running: boolean;
 }
 
@@ -73,8 +71,6 @@ const ItemLineCountdown = ({
 export const ItemLineWorkControls = ({
 	runtimeMs,
 	canActivate,
-	playReady,
-	queued,
 	running,
 	...props
 }: ItemLineWorkControlsProps) => {
@@ -82,7 +78,6 @@ export const ItemLineWorkControls = ({
 
 	const controller = useItemLineWorkController(props);
 	const active = props.jobId !== undefined;
-	const startsImmediately = playReady && queued === 0 && !active;
 	const durationLabel = translate(
 		formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"),
 	);
@@ -114,58 +109,19 @@ export const ItemLineWorkControls = ({
 						</Tooltip>
 					</WorkGroup>
 				) : null}
-				{queued > 0 ? (
-					<WorkGroup key="queued">
-						<Tooltip
-							disabled={props.disabled}
-							content={translate(
-								"Left click to clear the queue; right click to remove the last planned batch. Anything already cooking keeps going.",
-							)}
-						>
-							<LinkButton
-								data-action="clear production queue"
-								className={workButtonClassName}
-								disabled={controller.clearDisabled}
-								cursorIntent={controller.pending ? "wait" : undefined}
-								onClick={controller.clearFn}
-								onContextMenu={(event) => {
-									event.preventDefault();
-									event.stopPropagation();
-									controller.removeOneFn();
-								}}
-								data-ui="ItemLineClear"
-							>
-								<span className="text-base font-semibold tabular-nums">
-									x{queued}
-								</span>
-								<ListX className="size-6" />
-							</LinkButton>
-						</Tooltip>
-					</WorkGroup>
-				) : null}
 				{canActivate ? (
 					<WorkGroup key="activation">
-						<Tooltip
-							content={translate(
-								startsImmediately
-									? "Start this recipe."
-									: "Add this recipe to the queue.",
-							)}
-						>
+						<Tooltip content={translate("Start this recipe.")}>
 							<span
 								className="grid size-[var(--ak-item-detail-line-work-height)] shrink-0 place-items-center rounded-full border border-accent/45 bg-accent/15 text-accent transition-[color,background-color,border-color] duration-200 ease-out group-hover/production-row:border-accent group-hover/production-row:bg-accent group-hover/production-row:text-accent-contrast"
 								{...readDataUiFn({
 									dataUi: "ItemLineActivationCue",
 									state: {
-										intent: startsImmediately ? "start" : "queue",
+										intent: "start",
 									},
 								})}
 							>
-								{startsImmediately ? (
-									<Play className="pointer-events-none size-4.5 translate-x-px fill-current" />
-								) : (
-									<ListPlus className="pointer-events-none size-5" />
-								)}
+								<Play className="pointer-events-none size-4.5 translate-x-px fill-current" />
 							</span>
 						</Tooltip>
 					</WorkGroup>

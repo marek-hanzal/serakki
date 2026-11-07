@@ -7,7 +7,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
@@ -34,7 +34,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 	delete config.items.source.interactions;
 
 	config.items.source.production = {
-		maxQueueSize: 1,
 		lines: [
 			ProductionLineSchema.parse({
 				...ProductionLineSchema.parse({
@@ -102,7 +101,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			const original = yield* readRuntimeFx();
 			const mover = original.items.find(({ item }) => item.uid === "source");
 			assert.ok(mover);
-			yield* enqueueLineFx({
+			yield* startLineFx({
 				ownerItemId: mover.id,
 				productionUid: "burn-use",
 			});

@@ -161,7 +161,7 @@ const LineStatusInputSchema = z
 		$id: "urn:serakki:schema:mcp:line-status-input",
 		title: "Live item production line status input",
 		description:
-			"One live Board item instance whose manual lines and queue state should be inspected.",
+			"One live Board item instance whose manual lines and active Jobs should be inspected.",
 	});
 
 const ItemReadInputSchema = z
@@ -1266,7 +1266,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"line_status",
 								{
 									annotations: StudioToolAnnotations.readOnly,
-									description: `Read one live owner without advancing time. structuredContent separates manual Line enqueue/start blockers, queue capacity and all active Jobs with remainingMs, continuation status and blockers. No Item definitions; zero remaining time is not completion. Result schema ${JSON.stringify(yield* resolveSchemaIdFx(BoardLineStatusSchema))}; knowledge topic board.`,
+									description: `Read one live owner without advancing time. structuredContent separates immediate Line start blockers and active Jobs with remainingMs, continuation status and blockers. No Item definitions; zero remaining time is not completion. Result schema ${JSON.stringify(yield* resolveSchemaIdFx(BoardLineStatusSchema))}; knowledge topic board.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(LineStatusInputSchema),
 								},

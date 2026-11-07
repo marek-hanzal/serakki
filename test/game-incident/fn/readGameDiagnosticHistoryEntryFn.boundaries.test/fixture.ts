@@ -46,7 +46,6 @@ export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchem
 		itemFn("owner"),
 	],
 	jobs: [],
-	jobQueue: [],
 	defaultProductionByOwnerItemId: {},
 	...patch,
 });
@@ -78,13 +77,6 @@ export const jobsFn = (ids: readonly string[]) =>
 		productionUid: `line:${id}`,
 		durationMs: 1_000,
 		remainingMs: 500,
-	}));
-
-export const queueFn = (ids: readonly string[]) =>
-	ids.map((id) => ({
-		id,
-		ownerItemId: "owner",
-		productionUid: `line:${id}`,
 	}));
 
 export const idsFn = (count: number, prefix = "entry") =>

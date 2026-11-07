@@ -8,7 +8,7 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 
-const config = createJobTestConfig(1);
+const config = createJobTestConfig();
 const owner: RuntimeItemSchema.Type = {
 	id: "owner",
 	revision: "revision:owner",
@@ -51,7 +51,6 @@ const runtimeFn = (overrides: Partial<RuntimeSchema.Type>): RuntimeSchema.Type =
 		owner,
 	],
 	jobs: [],
-	jobQueue: [],
 	...overrides,
 });
 
@@ -78,13 +77,6 @@ describe("job checker snapshot indexes", () => {
 					productionUid: "missing-line",
 				},
 			],
-			jobQueue: [
-				{
-					id: job.id,
-					ownerItemId: owner.id,
-					productionUid: job.productionUid,
-				},
-			],
 		});
 		expect(
 			checkRuntimeJobsFn({
@@ -96,27 +88,13 @@ describe("job checker snapshot indexes", () => {
 				jobId: job.id,
 			},
 			{
-				type: RuntimeCheckIssueEnumSchema.enum.DuplicateJobId,
-				jobId: job.id,
-			},
-			{
 				type: RuntimeCheckIssueEnumSchema.enum.JobOwnerMissing,
 				jobId: job.id,
 				ownerItemId: "missing",
 			},
-			{
-				type: RuntimeCheckIssueEnumSchema.enum.JobQueueExceeded,
-				ownerItemId: owner.id,
-				jobIds: [
-					job.id,
-					job.id,
-				],
-				maxQueueSize: 1,
-				queueSize: 2,
-			},
 			...Array.from(
 				{
-					length: 3,
+					length: 2,
 				},
 				() => ({
 					type: RuntimeCheckIssueEnumSchema.enum.JobTimeInvalid,
@@ -129,7 +107,7 @@ describe("job checker snapshot indexes", () => {
 		]);
 	});
 
-	it("admits multiple valid paid Jobs and queued requests", () => {
+	it("admits one valid paid Job per owner", () => {
 		const count = 3;
 		const owners = Array.from(
 			{
@@ -142,7 +120,6 @@ describe("job checker snapshot indexes", () => {
 					...owner.item,
 					production: {
 						...owner.item.production,
-						maxQueueSize: 2,
 						lines: owner.item.production?.lines ?? [],
 					},
 				},
@@ -166,11 +143,6 @@ describe("job checker snapshot indexes", () => {
 		const runtime = runtimeFn({
 			items: owners,
 			jobs,
-			jobQueue: jobs.map((active) => ({
-				id: `request:${active.id}`,
-				ownerItemId: active.ownerItemId,
-				productionUid: active.productionUid,
-			})),
 		});
 		expect(
 			checkRuntimeJobsFn({

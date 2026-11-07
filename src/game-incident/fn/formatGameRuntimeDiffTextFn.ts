@@ -119,33 +119,6 @@ export const formatGameRuntimeDiffTextFn = ({
 					: `remaining ${previous.remainingMs} → ${job.remainingMs} ms`,
 			]),
 	});
-	const queueLines = formatCollectionDiffFn({
-		initial: initial.queue,
-		latest: latest.queue,
-		readIdFn: (request) => request.requestId,
-		formatFn: (request) =>
-			`${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
-		formatChangeFn: (previous, request) =>
-			formatChangesFn([
-				previous.productionUid === request.productionUid
-					? null
-					: `execution ${previous.productionUid} → ${request.productionUid}`,
-				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(request.owner)
-					? null
-					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
-			]),
-	});
-	const initialQueueIds = initial.queue.map((request) => request.requestId);
-	const latestQueueIds = latest.queue.map((request) => request.requestId);
-	const sameQueueMembership =
-		initialQueueIds.length === latestQueueIds.length &&
-		initialQueueIds.every((requestId) => latestQueueIds.includes(requestId));
-	if (
-		sameQueueMembership &&
-		initialQueueIds.some((requestId, index) => requestId !== latestQueueIds[index])
-	) {
-		queueLines.push(`- Order: ${initialQueueIds.join(", ")} → ${latestQueueIds.join(", ")}`);
-	}
 	const defaultLineLines = formatCollectionDiffFn({
 		initial: initial.defaultProductions,
 		latest: latest.defaultProductions,
@@ -171,10 +144,6 @@ export const formatGameRuntimeDiffTextFn = ({
 			lines: jobLines,
 		},
 		{
-			heading: "Queue",
-			lines: queueLines,
-		},
-		{
 			heading: "Default Productions",
 			lines: defaultLineLines,
 		},
@@ -184,7 +153,6 @@ export const formatGameRuntimeDiffTextFn = ({
 		"",
 		`- Items: ${initial.items.length} → ${latest.items.length}`,
 		`- Jobs: ${initial.jobs.length} → ${latest.jobs.length}`,
-		`- Queued requests: ${initial.queue.length} → ${latest.queue.length}`,
 		`- Default Productions: ${initial.defaultProductions.length} → ${latest.defaultProductions.length}`,
 		`- Current space: ${initial.currentSpace} → ${latest.currentSpace}`,
 		`- Previous space: ${initial.previousSpace ?? "none"} → ${latest.previousSpace ?? "none"}`,

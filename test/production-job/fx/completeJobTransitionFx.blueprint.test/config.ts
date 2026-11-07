@@ -45,7 +45,6 @@ const blueprintItem = ({
 		},
 
 		production: {
-			maxQueueSize: 1,
 			lines: [
 				{
 					uid: lineUid,

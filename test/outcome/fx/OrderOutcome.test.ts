@@ -12,8 +12,8 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
+import { startLineFx } from "~/production-job/fx/startLineFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -23,12 +23,12 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
 describe("Order Outcome transaction", () => {
-	it("tries nearest accepting Production through player admission, with one identity and missing materials still queueable", () => {
-		const config = configFn(true);
+	it("starts the nearest ready producer atomically and refuses missing materials without intent", () => {
+		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareFx();
-				const first = yield* enqueueLineFx({
+				const first = yield* startLineFx({
 					ownerItemId: "near",
 					productionUid,
 				});
@@ -40,7 +40,7 @@ describe("Order Outcome transaction", () => {
 						Effect.sync(() => `proof:${++identities}`),
 					),
 				);
-				const player = yield* enqueueLineRuntimeFx({
+				const player = yield* startLineRuntimeFx({
 					ownerItemId: "far",
 					productionUid,
 					runtime: before,
@@ -60,23 +60,44 @@ describe("Order Outcome transaction", () => {
 			),
 		);
 		expect(result.applied.type).toBe("success");
-		expect(result.applied.runtime.jobQueue).toEqual([
+		expect(result.applied.runtime.jobs).toEqual([
 			result.first,
 			expect.objectContaining({
 				ownerItemId: "far",
 				productionUid,
+				remainingMs: 500,
 			}),
 		]);
-		expect(result.applied.runtime.jobQueue[1]?.productionUid).toBe(
-			result.player.request.productionUid,
-		);
-		expect(result.applied.runtime.jobs).toEqual([]);
+		expect(result.applied.runtime.jobs[1]?.productionUid).toBe(result.player.job.productionUid);
 		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 		expect(
 			result.applied.runtime.items.find(({ id }) => id === "far")?.counters?.coins?.value,
-		).toBe(5);
-		expect(result.identities).toBe(1);
+		).toBe(2);
+		// Paid start creates a Job identity and revises its Counter payer.
+		expect(result.identities).toBe(2);
 		expect(result.canonical).toBe(result.before);
+
+		const missingConfig = configFn(true);
+		const missing = Effect.runSync(
+			Effect.gen(function* () {
+				yield* prepareFx();
+				const before = yield* readRuntimeFx();
+				return {
+					before,
+					applied: yield* attemptFx(missingConfig, before),
+				};
+			}).pipe(
+				useGameFx({
+					config: missingConfig,
+				}),
+			),
+		);
+		expect(missing.applied).toMatchObject({
+			type: "block",
+			facts: [],
+		});
+		expect(missing.applied.runtime).toBe(missing.before);
+		expect(missing.applied.runtime.jobs).toEqual([]);
 	});
 
 	it("rolls ticket consumption and provisional orders back when everyone refuses or a later sibling blocks", () => {
@@ -92,18 +113,16 @@ describe("Order Outcome transaction", () => {
 				]);
 				const full = {
 					...before,
-					jobQueue: [
-						{
-							id: "pending:near",
-							ownerItemId: "near",
-							productionUid,
-						},
-						{
-							id: "pending:far",
-							ownerItemId: "far",
-							productionUid,
-						},
-					],
+					jobs: [
+						"near",
+						"far",
+					].map((ownerItemId) => ({
+						id: `busy:${ownerItemId}`,
+						ownerItemId,
+						productionUid,
+						durationMs: 500,
+						remainingMs: 500,
+					})),
 				};
 				const refused = yield* attemptFx(config, full);
 				return {
@@ -201,7 +220,7 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
-		expect(result.tie.runtime.jobQueue[0]?.ownerItemId).toBe("near");
+		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe("near");
 		expect(result.range.type).toBe("block");
 		expect(result.strict).toMatchObject({
 			_tag: "Failure",
@@ -271,7 +290,7 @@ describe("Order Outcome transaction", () => {
 		});
 	});
 
-	it("commits direct Reaction Order with one exact use, persists the queue, and pays only in the next normal Tick phase", () => {
+	it("starts direct Reaction work once, persists paid Jobs, and credits time only in later steps", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -301,18 +320,23 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
-		expect(result.accepted.jobQueue).toHaveLength(1);
-		expect(result.accepted.jobs).toEqual([]);
-		expect(result.accepted.items.some(({ id }) => id === "ticket")).toBe(true);
-		expect(result.events.filter(({ type }) => type === "job:queued")).toHaveLength(1);
-		expect(result.hydrated.jobQueue).toEqual(result.accepted.jobQueue);
-		expect(result.started.jobQueue).toEqual([]);
-		expect(result.started.jobs).toEqual([
+		expect(result.accepted.jobs).toEqual([
 			expect.objectContaining({
 				ownerItemId: "near",
 				productionUid,
 				durationMs: 500,
 				remainingMs: 500,
+			}),
+		]);
+		expect(result.accepted.items.some(({ id }) => id === "ticket")).toBe(true);
+		expect(result.events.filter(({ type }) => type === "job:started")).toHaveLength(1);
+		expect(result.hydrated.jobs).toEqual(result.accepted.jobs);
+		expect(result.started.jobs).toEqual([
+			expect.objectContaining({
+				ownerItemId: "near",
+				productionUid,
+				durationMs: 500,
+				remainingMs: 400,
 			}),
 		]);
 		expect(result.started.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(

@@ -10,8 +10,8 @@ export const target = {
 	inputIndex: 0,
 };
 
-export const createConfigFn = (quantity: number, maxQueueSize = 3) => {
-	const base = createJobTestConfig(maxQueueSize, 2_000);
+export const createConfigFn = (quantity: number) => {
+	const base = createJobTestConfig(2_000);
 	return GameConfigSchema.parse({
 		...base,
 		items: {
@@ -21,7 +21,6 @@ export const createConfigFn = (quantity: number, maxQueueSize = 3) => {
 				...base.items.forge,
 
 				production: {
-					maxQueueSize,
 					lines: [
 						{
 							...base.items.forge.production!.lines[0],

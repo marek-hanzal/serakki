@@ -7,7 +7,6 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -68,12 +67,11 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 });
 
 describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
-	it("rejects removing an owner with active and queued work", () => {
+	it("rejects removing an owner with active paid work", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* prepareJobLineFx();
 				const started = yield* startLineFx(startProps);
-				const queued = yield* enqueueLineFx(startProps);
 				yield* setCheatEnabledFx({
 					enabled: true,
 				});
@@ -92,7 +90,6 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					after,
 					attempt,
 					before,
-					queued,
 					started,
 				};
 			}).pipe(
@@ -109,9 +106,6 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				ownerItemId: startProps.ownerItemId,
 				jobIds: [
 					result.started.job.id,
-				],
-				requestIds: [
-					result.queued.id,
 				],
 			});
 		}

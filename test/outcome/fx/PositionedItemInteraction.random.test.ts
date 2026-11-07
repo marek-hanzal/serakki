@@ -7,7 +7,7 @@ import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
 	configFn,
@@ -154,18 +154,19 @@ it("replays nested Move interaction randomness against two fresh participants ac
 			yield* spawnFx("target", "target", 1);
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
-			const interaction = yield* InteractionRuntimeFx;
+			const interaction = yield* OutcomeRuntimeFx;
 			for (let attempt = 0; attempt < 8; attempt += 1) {
 				const spaces: string[] = [];
 				const rejection = yield* applyFx([
 					dropFn(),
 					untargetedDropFn(3),
 				]).pipe(
-					Effect.provideService(InteractionRuntimeFx, {
-						applyFx: (props) =>
+					Effect.provideService(OutcomeRuntimeFx, {
+						...interaction,
+						applyInteractionFx: (props) =>
 							Effect.gen(function* () {
 								identities.add(props.source.id);
-								const result = yield* interaction.applyFx(props);
+								const result = yield* interaction.applyInteractionFx(props);
 								spaces.push(result.runtime.currentSpace);
 								return result;
 							}),

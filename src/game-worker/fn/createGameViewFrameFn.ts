@@ -10,8 +10,7 @@ const sameActorFn = (left: GameViewSchema.Actor, right: GameViewSchema.Actor) =>
 	left.materialUid === right.materialUid &&
 	left.running === right.running &&
 	left.shortcutAvailable === right.shortcutAvailable &&
-	left.progressRatio === right.progressRatio &&
-	left.badgeCount === right.badgeCount;
+	left.progressRatio === right.progressRatio;
 
 // The admitted DTOs are acyclic finite data; nested Detail and environment have one deterministic projector.
 type Comparable =

@@ -43,17 +43,13 @@ export const mainLine: GameViewSchema.DetailLine = {
 	runtimeMs: 1000,
 	selectedDefault: true,
 	materialVisualAvailable: true,
-	queueReady: true,
 	playReady: true,
 	controls: {
 		canSelectDefault: true,
 		canCancel: false,
-		canClear: false,
-		canRemoveLast: false,
 	},
 	work: {
 		status: "idle",
-		queuedCount: 0,
 	},
 	inputs: [
 		{
@@ -127,7 +123,6 @@ export const setup = async ({
 						},
 					],
 					production: {
-						maxQueueSize: 5,
 						defaultLineUid: "production:main",
 						lines: [
 							{

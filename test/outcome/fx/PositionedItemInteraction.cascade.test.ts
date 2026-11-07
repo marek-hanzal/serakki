@@ -4,7 +4,7 @@ import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
+import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import {
 	configFn,
@@ -127,20 +127,21 @@ it("discards placement, interaction facts and partially spent cascade allowance 
 			yield* spawnFx("target", "target", 1);
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
-			const interaction = yield* InteractionRuntimeFx;
+			const interaction = yield* OutcomeRuntimeFx;
 			const entered = yield* Deferred.make<void>();
 			const resume = yield* Deferred.make<void>();
 			let calls = 0;
 			const blocked = yield* applyFx().pipe(
-				Effect.provideService(InteractionRuntimeFx, {
-					applyFx: (props) =>
+				Effect.provideService(OutcomeRuntimeFx, {
+					...interaction,
+					applyInteractionFx: (props) =>
 						Effect.gen(function* () {
 							calls += 1;
 							if (calls === 3) {
 								yield* Deferred.succeed(entered, undefined);
 								yield* Deferred.await(resume);
 							}
-							return yield* interaction.applyFx(props);
+							return yield* interaction.applyInteractionFx(props);
 						}),
 				}),
 				Effect.forkChild,

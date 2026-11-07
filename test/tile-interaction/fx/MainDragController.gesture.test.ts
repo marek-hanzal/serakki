@@ -59,7 +59,7 @@ describe("main drag Worker gesture", () => {
 		mounted.flushFrame();
 		mounted.canonicalItems.set(item.id, {
 			...item,
-			badgeCount: 3,
+			artworkScale: 0.9,
 		});
 		const target = {
 			kind: "slot" as const,

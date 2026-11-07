@@ -70,7 +70,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				...timeConditions,
 				...base.items.source,
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						{
 							...ProductionLineSchema.parse({

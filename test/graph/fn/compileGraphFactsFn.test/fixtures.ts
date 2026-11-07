@@ -277,7 +277,6 @@ export const adversarialConfigFn = () => {
 					},
 				],
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("A-L", {
 							input: [
@@ -431,7 +430,6 @@ export const adversarialConfigFn = () => {
 			}),
 			B: itemFn("B", {
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("B-L", {
 							input: [
@@ -452,7 +450,6 @@ export const adversarialConfigFn = () => {
 			}),
 			C: itemFn("C", {
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("C-L", {
 							input: [

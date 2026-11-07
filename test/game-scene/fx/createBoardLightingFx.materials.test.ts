@@ -247,7 +247,7 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 		expect(receiver.actor.currentVisual.primary.layers.isEnabled(1)).toBe(true);
 		expect(receiver.actor.currentVisual.primary.material.depthTest).toBe(false);
 		expect(receiver.actor.currentVisual.primary.renderOrder).toBeGreaterThan(
-			advanced.actor.currentVisual.badge.renderOrder,
+			advanced.actor.progressBar.renderOrder,
 		);
 		receiver.actor.dragging = false;
 		prepareFn();

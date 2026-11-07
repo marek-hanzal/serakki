@@ -25,7 +25,6 @@ export const definition = ItemSchema.parse({
 	},
 
 	production: {
-		maxQueueSize: 3,
 		defaultLineUid: "line",
 		lines: [
 			{
@@ -74,6 +73,5 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 	},
 	items,
 	jobs: [],
-	jobQueue: [],
 	defaultProductionByOwnerItemId: {},
 });

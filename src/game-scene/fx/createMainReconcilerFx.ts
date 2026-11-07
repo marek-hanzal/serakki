@@ -187,7 +187,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		const actor = yield* createTileActorFx({
 			frames: application.frames,
 			item,
-			palette: readPaletteFn(),
 			textures,
 		});
 		// Prepare the first drawable pose before publishing the actor to the scene.

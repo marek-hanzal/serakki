@@ -346,17 +346,14 @@ const operationSchema = z.discriminatedUnion("op", [
 				.object({
 					origin: originSchema,
 					item: boardItemSchema,
-					intent: z.enum([
-						"primary",
-						"fill-queue",
-					]),
+					intent: z.literal("primary"),
 				})
 				.strict(),
 		})
 		.strict(),
 	z
 		.object({
-			op: z.literal("production.enqueue"),
+			op: z.literal("production.start"),
 			payload: z
 				.object({
 					...ownerFields,
@@ -395,28 +392,6 @@ const operationSchema = z.discriminatedUnion("op", [
 				.object({
 					...ownerFields,
 					jobId: IdSchema,
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.clearQueue"),
-			payload: z
-				.object({
-					...ownerFields,
-					productionUid: IdSchema.optional(),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.removeQueuedRequest"),
-			payload: z
-				.object({
-					...ownerFields,
-					queueRequestId: IdSchema,
 				})
 				.strict(),
 		})
@@ -685,19 +660,6 @@ const boardReadSchema = z.discriminatedUnion("kind", [
 		})
 		.strict(),
 ]);
-const productionStatusSchema = BoardLineStatusSchema.omit({
-	requests: true,
-}).extend({
-	requests: z.array(
-		z
-			.object({
-				queueRequestId: IdSchema,
-				productionUid: IdSchema,
-				lineTitle: z.string().nullable(),
-			})
-			.strict(),
-	),
-});
 const resultSchema = z.discriminatedUnion("op", [
 	z
 		.object({
@@ -783,10 +745,10 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("production.enqueue"),
+			op: z.literal("production.start"),
 			value: z
 				.object({
-					queueRequestId: IdSchema,
+					jobId: IdSchema,
 					ownerItemId: IdSchema,
 					productionUid: IdSchema,
 				})
@@ -809,26 +771,6 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: z
 				.object({
 					cancelled: z.boolean(),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.clearQueue"),
-			value: z
-				.object({
-					removedQueueRequestIds: z.array(IdSchema),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.removeQueuedRequest"),
-			value: z
-				.object({
-					removed: z.boolean(),
 				})
 				.strict(),
 		})
@@ -962,7 +904,7 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: z
 				.object({
 					readSequence: counterSchema,
-					value: productionStatusSchema,
+					value: BoardLineStatusSchema,
 				})
 				.strict(),
 		})

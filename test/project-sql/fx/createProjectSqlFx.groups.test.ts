@@ -18,7 +18,6 @@ it("retains authored group selectors separately from expanded definition members
 		configFn({
 			A: itemFn("A", {
 				production: {
-					maxQueueSize: 1,
 					lines: [
 						lineFn("L", {
 							input: [

@@ -373,7 +373,6 @@ it("retains independent current and assigned Start space provenance", () => {
 it("retains Production availability and visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
 	config.items.A!.production = {
-		maxQueueSize: 1,
 		lines: [
 			{
 				...config.items.A!.production!.lines[0],
@@ -620,7 +619,6 @@ it("retains unresolved authoring references and self output without importing ru
 				{
 					A: itemFn("A", {
 						production: {
-							maxQueueSize: 1,
 							lines: [
 								expiryLineFn("A-expiry", outputFn("missing")),
 								lineFn("L", {
@@ -802,7 +800,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		},
 	];
 	config.items[a]!.production = {
-		maxQueueSize: 2,
 		defaultLineUid: boundUid,
 		lines: [
 			{
@@ -983,7 +980,6 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 	const config = configFn({
 		A: itemFn("A", {
 			production: {
-				maxQueueSize: 1,
 				lines: [
 					lineFn("L", {
 						input: [

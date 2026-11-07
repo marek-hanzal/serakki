@@ -130,7 +130,6 @@ it("selects each live face in priority order from committed facts without changi
 			}),
 		),
 		jobs: [],
-		jobQueue: [],
 		defaultProductionByOwnerItemId: {},
 	});
 	const before = structuredClone(runtime);

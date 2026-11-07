@@ -62,7 +62,6 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 			}
 			expect(runtime).toEqual(original);
 			expect(advanced.runtime.jobs).toBe(runtime.jobs);
-			expect(advanced.runtime.jobQueue).toBe(runtime.jobQueue);
 			expect(advanced.facts).toEqual([]);
 		}).pipe(
 			useGameFx({
@@ -122,7 +121,7 @@ it.each([
 				stepStart: runtime,
 				runtime,
 			});
-			expect(advanced.runtime.jobQueue).toEqual([]);
+
 			expect(advanced.runtime.jobs).toEqual([]);
 			expect(
 				advanced.runtime.items.filter((item) => item.item.uid === "result"),
@@ -205,7 +204,6 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 				for (const read of reads) expect(read.actual).toEqual(read.expected);
 				for (const item of advanced.runtime.items)
 					expect(item.schedule?.phase.remainingMs).toBe(100);
-				expect(advanced.runtime.jobQueue).toEqual([]);
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({

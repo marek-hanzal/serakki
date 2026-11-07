@@ -6,7 +6,7 @@ import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
+import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -33,7 +33,7 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 						},
 					},
 				});
-			yield* enqueueDefaultLineFx({
+			yield* startDefaultLineFx({
 				ownerItemId: "source",
 			});
 			const seed = yield* readRuntimeFx();
@@ -76,7 +76,6 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 				).toEqual(expected);
 			expect(first.runtime.time).toBe(720.0375);
 			expect(first.runtime.jobs).toEqual([]);
-			expect(first.runtime.jobQueue).toEqual([]);
 			const saved = (yield* decodeSerakkiSaveFx(
 				encodeSerakkiSaveFn({
 					version: "1.0",

@@ -127,7 +127,7 @@ const readOutcomeAddOptionsFn = (
 			id: "order",
 			label: "Order",
 			description:
-				"Queue one selected Production on the nearest matching Item that accepts it.",
+				"Start one selected Production on the nearest matching Item that is ready.",
 			icon: <ListOrdered className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({

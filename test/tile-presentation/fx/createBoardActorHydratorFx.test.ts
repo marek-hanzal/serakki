@@ -112,7 +112,6 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			running: true,
 			shortcutAvailable: true,
 			progressRatio: 0.4,
-			badgeCount: 3,
 		};
 		const working = readFn({
 			...board,
@@ -128,7 +127,6 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			running: true,
 			shortcutAvailable: true,
 			progressRatio: 0.4,
-			badgeCount: 3,
 		});
 		expect(working[0]).not.toBe(initial[0]);
 		expect(working[0]?.material).toBe(initial[0]?.material);
@@ -154,7 +152,6 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			running: false,
 			shortcutAvailable: false,
 			progressRatio: undefined,
-			badgeCount: undefined,
 		});
 		expect(changed[0]?.material.definition).toBe(dry);
 		expect(changed[0]?.material).not.toBe(initial[0]?.material);

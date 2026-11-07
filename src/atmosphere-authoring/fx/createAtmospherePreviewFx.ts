@@ -25,7 +25,6 @@ import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStore
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
-import { readScenePaletteFx } from "~/tile-rendering/fx/readScenePaletteFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
@@ -221,7 +220,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 			),
 			(owner) => owner.closeFx,
 		);
-		const palette = yield* readScenePaletteFx(host);
 		const sampleLayout = readMainLayoutFn({
 			boardWidth: 3,
 			boardHeight: 3,
@@ -378,7 +376,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 					createTileActorFx({
 						frames: application.frames,
 						item,
-						palette,
 						textures,
 					}),
 					(actor) =>
@@ -398,7 +395,6 @@ export const createAtmospherePreviewFx = Effect.fn("createAtmospherePreviewFx")(
 				yield* updateActorVisualFx({
 					visual: actor.currentVisual,
 					item,
-					palette,
 					size: layout.cellSize,
 				});
 				yield* Effect.callback<void>((resumeFn) => {

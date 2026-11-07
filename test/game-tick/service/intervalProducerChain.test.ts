@@ -1,16 +1,11 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
-import { runChain } from "~test/game-tick/support/queuedProducerChainTestRuntime";
+import { runChain } from "~test/game-tick/support/intervalProducerChainTestRuntime";
 
-describe("queued producer chain", () => {
+describe("interval producer chain", () => {
 	it("finishes the chain in an off-screen board space without presentation settlement", () => {
 		const result = runChain(
-			[
-				"C",
-				"B",
-				"A",
-			],
 			readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			}),
@@ -18,7 +13,6 @@ describe("queued producer chain", () => {
 
 		expect(result.settledSteps).toBeLessThan(100);
 		expect(result.completed.jobs).toEqual([]);
-		expect(result.completed.jobQueue).toEqual([]);
 		expect(result.completed.items.filter((item) => item.item.uid === "final").length).toBe(1);
 	});
 });

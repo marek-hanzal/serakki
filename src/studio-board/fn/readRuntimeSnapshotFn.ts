@@ -48,7 +48,6 @@ export const readRuntimeSnapshotFn = (
 			(entry) => entry.id !== itemId && rootItemIds.has(entry.id),
 		),
 		jobs: runtime.jobs.filter((job) => rootItemIds.has(job.ownerItemId)),
-		queuedJobs: runtime.jobQueue.filter((job) => rootItemIds.has(job.ownerItemId)),
 		ownedInventorySpaces: runtime.items
 			.filter((entry) => rootItemIds.has(entry.id))
 			.flatMap((entry) =>

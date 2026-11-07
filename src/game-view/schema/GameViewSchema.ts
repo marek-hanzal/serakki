@@ -18,7 +18,6 @@ const actorSchema = z
 		running: z.boolean(),
 		shortcutAvailable: z.boolean(),
 		progressRatio: z.number().min(0).max(1).optional(),
-		badgeCount: NonNegativeIntegerSchema.optional(),
 	})
 	.strict();
 
@@ -118,12 +117,9 @@ const detailTargetSchema = z.discriminatedUnion("kind", [
 
 const workStatusSchema = z.enum([
 	"idle",
-	"waiting-inputs",
-	"waiting-start",
 	"running",
 	"paused",
 	"awaiting-outcome",
-	"queued",
 ]);
 const inputSchema = z.discriminatedUnion("type", [
 	z
@@ -154,23 +150,17 @@ const lineSchema = z
 		runtimeMs: TimeSchema,
 		selectedDefault: z.boolean(),
 		materialVisualAvailable: z.boolean(),
-		queueReady: z.boolean(),
 		playReady: z.boolean(),
 		controls: z
 			.object({
 				canSelectDefault: z.boolean(),
 				canCancel: z.boolean(),
-				canClear: z.boolean(),
-				canRemoveLast: z.boolean(),
 			})
 			.strict(),
 		work: z
 			.object({
 				status: workStatusSchema,
-				queuedCount: NonNegativeIntegerSchema,
 				jobId: IdSchema.optional(),
-				firstQueueRequestId: IdSchema.optional(),
-				lastQueueRequestId: IdSchema.optional(),
 				remainingMs: TimeSchema.optional(),
 				durationMs: TimeSchema.optional(),
 			})

@@ -10,7 +10,6 @@ import { DuplicateJobIdIssueSchema } from "~/production-job/schema/DuplicateJobI
 import { JobLineMissingIssueSchema } from "~/production-job/schema/JobLineMissingIssueSchema";
 import { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMissingIssueSchema";
 import { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
-import { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
 import { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvalidIssueSchema";
 import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
@@ -32,7 +31,6 @@ export const RuntimeCheckIssueSchema = z
 		JobOwnerMissingIssueSchema,
 		JobOwnerMultipleActiveIssueSchema,
 		JobLineMissingIssueSchema,
-		JobQueueExceededIssueSchema,
 		JobTimeInvalidIssueSchema,
 		DuplicateItemIdIssueSchema,
 		ItemScheduleIssueSchema,

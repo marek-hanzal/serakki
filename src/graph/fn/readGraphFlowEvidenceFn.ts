@@ -281,7 +281,7 @@ export const readGraphFlowEvidenceFn = (
 						type: "order",
 					},
 					(outcome) =>
-						`Order Production ${outcome.productionUid}: one queue intent; target=${outcome.target.type}; nearest accepting candidate`,
+						`Order Production ${outcome.productionUid}: immediate paid start; target=${outcome.target.type}; nearest ready candidate`,
 				)
 
 				.with(

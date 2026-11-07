@@ -142,7 +142,6 @@ export const configFn = () => {
 				...base.items.tool,
 
 				production: {
-					maxQueueSize: 1,
 					defaultLineUid: "switch",
 					lines: [
 						{

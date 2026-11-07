@@ -62,7 +62,6 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 				})]: "initial",
 			},
 			jobs: [],
-			jobQueue: [],
 			items: [
 				{
 					id: "runtime:cycle",

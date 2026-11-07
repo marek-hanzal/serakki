@@ -11,7 +11,7 @@ export const blockedCompletionOwnerId = "runtime:blocked-forge";
 export const freeCompletionOwnerId = "runtime:free-forge";
 
 export const createBlockedCompletionTestConfig = () => {
-	const base = createJobTestConfig(2);
+	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const line = forge.production!.lines[0];
 	if (line === undefined) throw new Error("Expected producer line fixture.");
