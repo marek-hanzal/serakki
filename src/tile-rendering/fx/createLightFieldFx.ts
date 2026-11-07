@@ -101,7 +101,7 @@ const equalValuesFn = (left: readonly unknown[], right: readonly unknown[]) =>
 	left.length === right.length && left.every((value, index) => value === right[index]);
 
 type CoverageKey = readonly [
-	sourceVersion: number,
+	sourceGeometryVersion: number,
 	ownerId: IdSchema.Type | undefined,
 	casterVersion: number,
 	fillVersion: number,
@@ -427,13 +427,18 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		readonly geometry: ShadowGeometry;
 		readonly x: number;
 		readonly y: number;
-		readonly sourceVersion: number;
+		readonly sourceFillVersion: number;
 		readonly illumination: AtmosphereLighting;
 		readonly fills: ReadonlyMap<IdSchema.Type, number>;
 	}[] = [];
 	let previousGround: Float32Array | undefined;
 	let sourceVersion = 0;
+	let previousCoverageSourceVersion = 0;
 	let previousSources: readonly unknown[] = [];
+	let sourceGeometryVersion = 0;
+	let previousSourceGeometry: readonly unknown[] = [];
+	let sourceFillVersion = 0;
+	let previousFillSources: readonly unknown[] = [];
 	let previousBoard = "";
 	let emptyAtlas = false;
 	let closed = false;
@@ -480,6 +485,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			previousSamples = [];
 			previousCellSize = undefined;
 			previousKeys = [];
+			previousSources = [];
+			previousSourceGeometry = [];
+			previousFillSources = [];
 		}).pipe(
 			Effect.ensuring(Effect.sync(() => atlas.dispose())),
 			Effect.ensuring(Effect.sync(() => sourceTexture.dispose())),
@@ -573,10 +581,31 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				source.intensity,
 				source.saturation,
 			]);
-			if (
-				sourceKey.length !== previousSources.length ||
-				sourceKey.some((value, index) => value !== previousSources[index])
-			) {
+			const sourcesChanged = !equalValuesFn(previousSources, sourceKey);
+			if (sourcesChanged) {
+				// Table publication includes photometry; coverage and fill have narrower inputs.
+				const geometryKey = frame.sources.flatMap((source) => [
+					source.ownerId,
+					source.x,
+					source.y,
+					source.radius,
+				]);
+				if (!equalValuesFn(previousSourceGeometry, geometryKey)) {
+					previousSourceGeometry = geometryKey;
+					sourceGeometryVersion++;
+				}
+				const fillKey = frame.sources.flatMap((source) => [
+					source.ownerId,
+					source.x,
+					source.y,
+					source.radius,
+					source.color,
+					source.intensity,
+				]);
+				if (!equalValuesFn(previousFillSources, fillKey)) {
+					previousFillSources = fillKey;
+					sourceFillVersion++;
+				}
 				previousSources = sourceKey;
 				sourceVersion++;
 				const height = Math.max(1, Math.ceil(frame.sources.length / 64)),
@@ -658,7 +687,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				// Exact receiver inputs own fill; Sun pose, image size and camera motion do not.
 				const fills =
 					previous !== undefined &&
-					previous.sourceVersion === sourceVersion &&
+					previous.sourceFillVersion === sourceFillVersion &&
 					previous.x === caster.x &&
 					previous.y === caster.y &&
 					previous.illumination.board.color === illumination.board.color &&
@@ -690,13 +719,16 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					geometry,
 					x: caster.x,
 					y: caster.y,
-					sourceVersion,
+					sourceFillVersion,
 					illumination,
 					fills,
 				};
 			});
 			if (castersChanged) casterVersion++;
-			// biome-ignore lint/plugin/review-if-heavy-block: Board geometry, atmosphere, sources, casters and fills each invalidate a different part of the light field.
+			// Combined source/caster changes retain the existing whole-field fallback.
+			// biome-ignore lint/plugin/review-if-heavy-block: Board layout, sources, caster geometry and fill are independent invalidation guards; combined changes retain the conservative fallback.
+			if (sourceVersion !== previousCoverageSourceVersion && castersChanged)
+				passiveMotion = false;
 			if (fillsChanged) fillVersion++;
 			const bodies = samples.flatMap(({ illumination }) => [
 				illumination.bodies.length,
@@ -733,6 +765,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					}
 					previousKeys = [];
 					previousSamples = samples;
+					previousCoverageSourceVersion = sourceVersion;
 					previousCellSize = cellSize;
 					return;
 				}
@@ -784,7 +817,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							},
 						}));
 					const previous = previousKeys[tile];
-					// Keep whole-field source/policy invalidation. Only passive XY motion can
+					// Keep whole-field source geometry/policy invalidation. Only passive XY motion can
 					// retain a local tile whose old AND new silhouettes were outside its disk.
 					const retainLocal =
 						source !== undefined &&
@@ -800,7 +833,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						);
 					const localFillVersion = retainLocal ? previous[3] : fillVersion;
 					const key: CoverageKey = [
-						sourceVersion,
+						source === undefined ? 0 : sourceGeometryVersion,
 						tilePolicy.ownerId,
 						retainLocal ? previous[2] : casterVersion,
 						source === undefined ? 0 : localFillVersion,
@@ -909,6 +942,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			previousKeys = nextKeys;
 			// A rejected submission must not acknowledge new poses while keeping old tile pixels.
 			previousSamples = samples;
+			previousCoverageSourceVersion = sourceVersion;
 			previousCellSize = cellSize;
 		}),
 		closeFx: closeExitFx.pipe(

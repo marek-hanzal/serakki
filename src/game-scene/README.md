@@ -263,12 +263,12 @@ shadow. Unoccluded energy selects exposure, so a shadow cannot amplify another l
 geometry or Item-to-Item lighting occlusion is inferred. Two lazy 512px snapshots retain the visible
 body blend during retargeting. There are no native shadow maps, GI, SSGI or real AO in this path;
 walls and their mesh lighting remain a later capability.
-Caster geometry is compared once per update. Exact source revision, receiver XY, ambient color/intensity
-and shadow capacity own cached competing-light fill. Local tiles do not depend on the Sun/Moon pose;
-the atmospheric tile still tracks every receiver's bodies. Only passive XY translations with unchanged
+Caster geometry is compared once per update. The source-table revision still publishes every photometric change for floor/fog consumers. Separate exact source geometry/order and fill-input revisions own shadow reuse; saturation does not invalidate fill, while RGB/intensity changes still use the original fill calculation. Receiver XY, ambient color/intensity
+and shadow capacity also own cached competing-light fill. Local tiles do not depend on the Sun/Moon pose;
+the atmospheric tile still tracks every receiver's bodies and caster geometry, independently of lamp revisions. Only passive XY translations with unchanged
 caster membership, order and shape may retain local coverage: both old and new padded projected
-silhouettes must be outside that lamp's existing float32-radius/one-texel culling margin. Source/policy
-changes, other geometry changes and changed fill at an unmoved receiver retain whole-field invalidation.
+silhouettes must be outside that lamp's existing float32-radius/one-texel culling margin. Source geometry/order, policy
+changes, combined source/caster changes, other geometry changes and changed fill at an unmoved receiver retain conservative whole-local-field invalidation. Photometric changes with identical fill reuse local coverage.
 Comparison samples advance only after successful submission, so a rejected update cannot acknowledge
 stale coverage. All caches retire with this light-field owner.
 

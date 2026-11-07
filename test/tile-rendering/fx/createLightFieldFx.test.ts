@@ -232,8 +232,9 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			x: source.x + 0.1,
 		})),
 	};
-	expect(updateFn()).toBe(3);
+	expect(updateFn()).toBe(2);
 
+	const photometricVersion = owner.readSourceVersionFn();
 	localFrame = {
 		...localFrame,
 		sources: localFrame.sources.map((source) => ({
@@ -241,7 +242,25 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			color: 0xff0000,
 		})),
 	};
-	expect(updateFn()).toBe(3);
+	expect(updateFn()).toBe(0);
+	expect(owner.readSourceVersionFn()).toBe(photometricVersion + 1);
+	localFrame = {
+		...localFrame,
+		sources: localFrame.sources.map((source, index) =>
+			index === 0
+				? {
+						...source,
+						saturation: 0.25,
+					}
+				: source,
+		),
+	};
+	expect(updateFn()).toBe(0);
+	expect(owner.readSourceVersionFn()).toBe(photometricVersion + 2);
+	const photometryData: unknown = owner.sourceTexture.image.data;
+	if (!(photometryData instanceof Float32Array)) throw new Error("Missing packed lamp data.");
+	expect(photometryData[5]).toBe(0);
+	expect(photometryData[7]).toBe(0.25);
 
 	localFrame = {
 		...localFrame,

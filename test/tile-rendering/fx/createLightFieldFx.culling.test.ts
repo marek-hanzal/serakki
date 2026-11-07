@@ -275,12 +275,12 @@ it("retains complete filtered shadow footprints across local culling and passive
 				...movingFrame,
 				sources: movingFrame.sources.map((source) => ({
 					...source,
-					saturation: 0.5,
+					radius: source.radius + 0.1,
 				})),
 			}),
 		);
+		// Source geometry still invalidates both local tiles, including empty coverage.
 		expect(submissions).toEqual([
-			1,
 			1,
 			0,
 		]);
