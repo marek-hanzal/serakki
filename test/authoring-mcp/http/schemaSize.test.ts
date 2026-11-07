@@ -1,6 +1,6 @@
 import { Buffer } from "node:buffer";
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 
@@ -57,9 +57,6 @@ it("counts JSON escapes in the byte limit", () => {
 });
 
 it("bounds repeated reference expansion and stops before a later target is visited", () => {
-	const readLaterFn = vi.fn(() => ({
-		type: "boolean",
-	}));
 	const catalog = {
 		Root: {
 			allOf: [
@@ -78,7 +75,7 @@ it("bounds repeated reference expansion and stops before a later target is visit
 			description: "x".repeat(33000),
 		},
 		get Later() {
-			return readLaterFn();
+			throw new Error("Reference beyond the response budget was visited.");
 		},
 	};
 	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 0))).toBe(
@@ -87,7 +84,6 @@ it("bounds repeated reference expansion and stops before a later target is visit
 	expect(() => Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 1))).toThrow(
 		"Schema response exceeds 64 KiB",
 	);
-	expect(readLaterFn).not.toHaveBeenCalled();
 	expect(Effect.runSync(readSchemaDetailTextFx(catalog, "Leaf"))).toBe(
 		JSON.stringify(catalog.Leaf),
 	);

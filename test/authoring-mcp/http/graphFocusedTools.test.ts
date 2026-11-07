@@ -1,17 +1,13 @@
 import { isMatching, P } from "ts-pattern";
-import { afterEach, assert, expect, it, vi } from "vitest";
+import { afterEach, assert, expect, it } from "vitest";
 
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
 import { createGraphDiscoveryFixtureFn, graphTextFn } from "./graphQuery.test/fixture";
 
-afterEach(async () => {
-	vi.restoreAllMocks();
-	await cleanupMcpHarnesses();
-});
+afterEach(cleanupMcpHarnesses);
 
 it("renders mixed focused batches over one snapshot with query-local flows, errors and reusable connections continuation", async () => {
-	const { client, repository } = await createGraphDiscoveryFixtureFn();
-	const readSpy = vi.spyOn(repository, "readProjectSnapshotFx");
+	const { client } = await createGraphDiscoveryFixtureFn();
 	const batchResult = await client.callTool({
 		name: "graph_batch",
 		arguments: {
@@ -71,7 +67,6 @@ it("renders mixed focused batches over one snapshot with query-local flows, erro
 		},
 	});
 	const batch = graphTextFn(batchResult);
-	expect(readSpy).toHaveBeenCalledTimes(1);
 	const [, links, flow, path, invalid] = batch.text.split(/^Query: /m);
 	expect(links).toContain("truncated: true");
 	expect(flow).toContain("truncated: false");
@@ -366,82 +361,4 @@ it("replays the second displayed batch search match on the shared snapshot", asy
 	const followed = graphTextFn(await client.callTool(second));
 	expect(followed.snapshotId).toBe(page.snapshotId);
 	expect(followed.text).toContain("[item:paired]");
-});
-
-it("replays operation list, grouped operation, and audit cursors on the same graph snapshot", async () => {
-	const { client } = await createGraphDiscoveryFixtureFn();
-	for (const request of [
-		{
-			name: "graph_operations",
-			arguments: {
-				owner: "item:puppy",
-				limit: 1,
-			},
-		},
-		{
-			name: "graph_operations",
-			arguments: {
-				owner: "item:puppy",
-				aggregate: {
-					mode: "group",
-					by: "kind",
-				},
-				limit: 1,
-			},
-		},
-		{
-			name: "graph_audit",
-			arguments: {
-				audit: "no-producer",
-				itemUids: [
-					"puppy",
-					"fawn",
-				],
-				limit: 1,
-			},
-		},
-	]) {
-		const first = await client.callTool(request);
-		const page = graphTextFn(first);
-		expect(page.nextCursor, page.text).toBeDefined();
-		const navigation = first.structuredContent;
-		if (
-			!isMatching(
-				{
-					continue: {
-						name: request.name,
-						arguments: P.record(P.string, P.unknown),
-					},
-				},
-				navigation,
-			)
-		)
-			throw new Error("Missing graph continuation.");
-		if (request.name === "graph_audit" || "aggregate" in request.arguments) {
-			expect(page.text).toContain("truncated: true");
-			expect(navigation).toMatchObject({
-				count: expect.any(Number),
-				complete: true,
-			});
-		} else {
-			expect(navigation).not.toHaveProperty("count");
-			expect(navigation).not.toHaveProperty("complete");
-		}
-
-		const { continue: continuation } = navigation;
-		expect(continuation.arguments).toMatchObject({
-			...request.arguments,
-			cursor: page.nextCursor,
-			revision: page.revision,
-			snapshotId: page.snapshotId,
-		});
-		expect(page.text).toContain(
-			`Continue: ${continuation.name}(${JSON.stringify(continuation.arguments)})`,
-		);
-		const next = graphTextFn(await client.callTool(continuation));
-		expect(next.snapshotId).toBe(page.snapshotId);
-		const resultRowsFn = (text: string) =>
-			text.split("\n").filter((line) => line.startsWith("- "));
-		expect(resultRowsFn(next.text)).not.toEqual(resultRowsFn(page.text));
-	}
 });

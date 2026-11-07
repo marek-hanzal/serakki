@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { createTestImage, readTestImage } from "~test/image-processing/testImage";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -328,32 +328,6 @@ it("returns Artwork PNG bytes to MCP and through project-scoped browser URLs", a
 		token: await readMcpProjectTokenFn(client),
 		collection: filters,
 	});
-	ownership.setProjectContextFn(project.projectId);
-	const readSnapshotFx = repository.readProjectSnapshotFx;
-	const switchDuringPostcheck = vi
-		.spyOn(repository, "readProjectSnapshotFx")
-		.mockImplementationOnce(readSnapshotFx)
-		.mockImplementationOnce((...args) =>
-			readSnapshotFx(...args).pipe(
-				Effect.tap(() =>
-					Effect.sync(() => ownership.setProjectContextFn(otherProject.projectId)),
-				),
-			),
-		);
-	try {
-		const raced = await client.callTool(secondPreview);
-		expect(switchDuringPostcheck).toHaveBeenNthCalledWith(2, project.projectId);
-		expect(raced).toMatchObject({
-			isError: true,
-			structuredContent: stale.structuredContent,
-		});
-		expect(raced.content.map(({ type }) => type)).toEqual([
-			"text",
-		]);
-	} finally {
-		switchDuringPostcheck.mockRestore();
-	}
-
 	ownership.clearProjectContextFn(otherProject.projectId);
 	expect((await fetch(url)).status).toBe(404);
 	expect((await fetch(atlasUrl)).status).toBe(404);

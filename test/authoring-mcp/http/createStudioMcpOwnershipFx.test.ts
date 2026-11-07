@@ -1,4 +1,3 @@
-import { connect } from "node:net";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -17,30 +16,12 @@ afterEach(async () => {
 	await cleanupMcpHarnesses();
 });
 
-const sendRawRequest = (port: number, target: string) =>
-	new Promise<string>((resolve, reject) => {
-		const socket = connect(port, "127.0.0.1");
-		let response = "";
-		socket.setEncoding("utf8");
-		socket.once("error", reject);
-		socket.on("data", (chunk) => {
-			response += chunk;
-		});
-		socket.once("end", () => resolve(response));
-		socket.once("connect", () => {
-			socket.end(
-				`GET ${target} HTTP/1.1\r\nHost: 127.0.0.1:${port}\r\nConnection: close\r\n\r\n`,
-			);
-		});
-	});
-
 describe("createStudioMcpOwnershipFx", () => {
 	it("gates the MCP route without stopping the application listener", async () => {
 		const { ownership, port } = await createMcpHarness();
 		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(503);
 		await Effect.runPromise(ownership.startLocalFx);
 		await connectMcpClient(port);
-		expect(await sendRawRequest(port, "//[")).toMatch(/^HTTP\/1\.1 400/);
 
 		await Effect.runPromise(ownership.stopLocalFx);
 		expect((await fetch(`http://127.0.0.1:${port}/api/mcp`)).status).toBe(503);

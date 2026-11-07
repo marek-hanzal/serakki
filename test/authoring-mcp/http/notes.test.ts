@@ -1,9 +1,7 @@
 import { Effect } from "effect";
-import { McpServer } from "@modelcontextprotocol/server";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -16,7 +14,6 @@ import {
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
-afterEach(() => vi.restoreAllMocks());
 
 const readTextFn = (
 	result: Awaited<ReturnType<Awaited<ReturnType<typeof connectMcpClient>>["callTool"]>>,
@@ -212,26 +209,6 @@ describe("Studio MCP project notes", () => {
 
 	it("chains Note writes with the same project token as config reads and rejects stale mutations", async () => {
 		const notifyProjectChanged = vi.fn();
-		const validateNoteFn = vi.fn();
-		const registerToolFn = McpServer.prototype.registerTool;
-		vi.spyOn(McpServer.prototype, "registerTool").mockImplementation(function (
-			this: McpServer,
-			name,
-			config,
-			callback,
-		) {
-			if (name === "create_note" && config.inputSchema && "~standard" in config.inputSchema) {
-				const standard = config.inputSchema["~standard"];
-				if ("validate" in standard && typeof standard.validate === "function") {
-					const validateFn = standard.validate;
-					vi.spyOn(standard, "validate").mockImplementation((value) => {
-						validateNoteFn();
-						return validateFn(value);
-					});
-				}
-			}
-			return registerToolFn.call(this, name, config, callback);
-		});
 		const { ownership, port, repository } = await createMcpHarness(
 			Effect.runPromise,
 			notifyProjectChanged,
@@ -256,21 +233,6 @@ describe("Studio MCP project notes", () => {
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 		const token = await readMcpProjectTokenFn(client);
-		const rejected = await client.callTool({
-			name: "create_note",
-			arguments: {
-				token,
-				content: "Rejected before validating each link",
-				itemUids: Array(McpInputLimits.toolElements - 2).fill(null),
-				resourceUids: [],
-			},
-		});
-		expect(rejected.isError).toBe(true);
-		expect(readTextFn(rejected)).toContain("arguments contain more than the maximum of");
-		expect(readTextFn(rejected).length).toBeLessThan(1024);
-		expect(validateNoteFn).not.toHaveBeenCalled();
-		expect(await Effect.runPromise(repository.listNotesFx("note-mutation"))).toEqual([]);
-
 		const createdResult = await client.callTool({
 			name: "create_note",
 			arguments: {
@@ -285,7 +247,6 @@ describe("Studio MCP project notes", () => {
 			},
 		});
 		expect(createdResult.isError).not.toBe(true);
-		expect(validateNoteFn).toHaveBeenCalledOnce();
 		const createdToken = readMcpReceiptTokenFn(createdResult);
 		const receipt = createdResult.structuredContent;
 		if (

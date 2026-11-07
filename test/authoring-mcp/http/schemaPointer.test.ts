@@ -1,11 +1,8 @@
 import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 it("selects before expansion and the response budget without visiting unrelated references", () => {
-	const readUnrelatedFn = vi.fn(() => {
-		throw new Error("Unrelated reference was visited.");
-	});
 	const catalog = {
 		Root: {
 			description: "x".repeat(70_000),
@@ -24,7 +21,7 @@ it("selects before expansion and the response budget without visiting unrelated 
 			minLength: 3,
 		},
 		get Unrelated() {
-			return readUnrelatedFn();
+			throw new Error("Unrelated reference was visited.");
 		},
 	};
 	const selected = JSON.parse(
@@ -36,7 +33,6 @@ it("selects before expansion and the response budget without visiting unrelated 
 	expect(validate("abc")).toBe(true);
 	expect(validate("ab")).toBe(false);
 	expect(validate("abcde")).toBe(false);
-	expect(readUnrelatedFn).not.toHaveBeenCalled();
 	expect(() => Effect.runSync(readSchemaDetailTextFx(catalog, "Root"))).toThrow(
 		"Schema response exceeds 64 KiB",
 	);

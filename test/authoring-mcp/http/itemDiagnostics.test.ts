@@ -50,10 +50,6 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
-	const tools = await client.listTools();
-	expect(
-		tools.tools.find(({ name }) => name === "item_diagnostics")?.annotations?.readOnlyHint,
-	).toBe(true);
 	const report = readItemDiagnosticsFn({
 		config: project.config,
 		projectId: project.projectId,

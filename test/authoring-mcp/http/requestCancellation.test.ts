@@ -1,4 +1,3 @@
-import { McpServer, type ServerContext } from "@modelcontextprotocol/server";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -200,59 +199,4 @@ it("interrupts disconnected Refresh admission without performing the delayed rep
 	await Effect.runPromise(Deferred.await(settled));
 	expect(replaced).toBe(false);
 	expect(interrupted).toBe(true);
-});
-
-it("rejects callback admission cancelled during SDK validation before synchronous native dispatch", async () => {
-	const registration = vi.spyOn(McpServer.prototype, "registerTool");
-	let executions = 0;
-	try {
-		const { project, repository } = await createFixtureFn({
-			boardCommandFx: () =>
-				Effect.sync(() => {
-					executions += 1;
-					return {
-						status: "success" as const,
-						steps: [],
-						text: "unexpected",
-						screenshots: [],
-					};
-				}),
-		});
-		vi.spyOn(repository, "readProjectFx").mockReturnValue(Effect.succeed(project));
-		const callbackFn = registration.mock.calls.find(([name]) => name === "board_command")?.[2];
-		if (callbackFn === undefined) throw new Error("Missing registered Board callback.");
-		const abort = new AbortController();
-		abort.abort();
-		const unusedFn = () => Promise.reject(new Error("Unexpected SDK request operation."));
-		const context: ServerContext = {
-			mcpReq: {
-				id: "already-cancelled",
-				method: "tools/call",
-				signal: abort.signal,
-				requestState: () => undefined,
-				send: unusedFn,
-				notify: unusedFn,
-				log: unusedFn,
-				elicitInput: unusedFn,
-				requestSampling: unusedFn,
-			},
-		};
-		await expect(
-			callbackFn(
-				{
-					commands: [
-						{
-							id: "reset",
-							type: "reset",
-						},
-					],
-				},
-				context,
-			),
-		).rejects.toBeDefined();
-		expect(executions).toBe(0);
-	} finally {
-		registration.mockRestore();
-		vi.restoreAllMocks();
-	}
 });

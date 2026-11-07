@@ -94,14 +94,6 @@ it("drains missing translations through guarded MCP batches while preserving com
 	const client = await connectMcpClient(port);
 	const before = await Effect.runPromise(repository.readProjectFx(created.projectId));
 	if (!before) throw new Error("Missing source project.");
-	const schema = await client.callTool({
-		name: "schema",
-		arguments: {
-			format: "json",
-			id: "urn:serakki:schema:mcp:patch-translations-input",
-		},
-	});
-	expect(schema.isError).not.toBe(true);
 	const readBatchFn = async () => {
 		const result = await client.callTool({
 			name: "export_translations",

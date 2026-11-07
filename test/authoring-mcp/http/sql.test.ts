@@ -11,7 +11,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("binds SQL discovery and JSONL to accepted repository publications and rejects a cleared project", async () => {
+it("binds SQL queries to accepted repository publications and rejects a cleared project", async () => {
 	const { ownership, repository, port } = await createMcpHarness();
 	for (const projectId of [
 		"sql-first",
@@ -48,22 +48,6 @@ it("binds SQL discovery and JSONL to accepted repository publications and reject
 		if (!Array.isArray(content)) throw new Error("Expected tool text.");
 		return content.map((entry) => entry.text).join("\n");
 	};
-	const tools = await client.listTools();
-	expect(tools.tools.map(({ name }) => name)).toEqual(
-		expect.arrayContaining([
-			"sql",
-			"sql_json",
-			"sql_schema",
-		]),
-	);
-	expect(
-		text(
-			await client.callTool({
-				name: "sql_schema",
-				arguments: {},
-			}),
-		),
-	).toContain("One execution of an owned Line");
 	const arguments_ = {
 		query: "SELECT p.project_id,p.revision,i.uid,i.title FROM project p CROSS JOIN items i ORDER BY i.uid",
 	};

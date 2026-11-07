@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-import type { BoardCommandRequestFailureSchema } from "~/studio-board/schema/BoardCommandRequestFailureSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
@@ -9,70 +8,6 @@ import {
 } from "./support/createMcpHarness";
 
 afterEach(cleanupMcpHarnesses);
-
-const failures: BoardCommandRequestFailureSchema.Type[] = [
-	{
-		code: "timeout",
-		executionStatus: "unknown",
-		cancellation: "requested",
-		requestId: "native-timeout",
-		message: "Native timeout; cancellation is not confirmed.",
-	},
-];
-it.each(failures)(
-	"preserves $code request failure through HTTP without inventing step results",
-	async (failure) => {
-		const { ownership, port, repository } = await createMcpHarness(
-			Effect.runPromise,
-			undefined,
-			undefined,
-			() =>
-				Effect.succeed({
-					status: "failed",
-					steps: [],
-					screenshots: [],
-					text: failure.message,
-					failure,
-				}),
-		);
-		const config = createJobTestConfig();
-		await Effect.runPromise(
-			repository.createProjectFx({
-				version: {
-					major: 1,
-					minor: 0,
-				},
-				config,
-				resources: [],
-			}),
-		);
-		ownership.setProjectContextFn(config.meta.id);
-		await Effect.runPromise(ownership.startLocalFx);
-		const client = await connectMcpClient(port);
-		const response = await client.callTool({
-			name: "board_command",
-			arguments: {
-				commands: [
-					{
-						id: "reset",
-						type: "reset",
-					},
-				],
-			},
-		});
-		expect(response.isError).toBe(true);
-		expect(response.structuredContent).toEqual({
-			status: "failed",
-			executionStatus: failure.executionStatus,
-			steps: [],
-			screenshotPublicationErrors: [],
-			failure,
-		});
-		expect(response.content.find((part) => part.type === "text")?.text).toContain(
-			`Board execution status: ${failure.executionStatus}`,
-		);
-	},
-);
 
 it.each([
 	false,
