@@ -296,11 +296,14 @@ const RulePredicateFields = ({
 									value: "origin",
 									label: "Physical origin",
 									icon: MapIcon,
+									description:
+										"Check where this action runs, including inside an Inventory.",
 								},
 								{
 									value: "space",
 									label: "Named Space",
 									icon: MapIcon,
+									description: "Check the selected Space's global instance.",
 								},
 							]}
 							onChangeFn={(type) => {
