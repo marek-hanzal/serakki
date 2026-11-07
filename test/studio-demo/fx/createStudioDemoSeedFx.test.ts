@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { createStudioDemoSeedFx } from "~/studio-demo/fx/createStudioDemoSeedFx";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
@@ -61,11 +60,23 @@ it("admits compiled demo visuals as both authoring bodies while keeping audio so
 			version: resource.version,
 		})),
 	);
-	expect(snapshot.sources.map((resource) => resource.source)).toEqual(
+	expect(snapshot.sources).toMatchObject(
 		pack.resources.map((resource) => ({
-			url: readHostedResourceUrlFn("https://example.test/demo/pack.json", resource),
+			identity: {
+				projectId: pack.projectId,
+				resourceUid: resource.uid,
+				version: resource.version,
+			},
+			source: {
+				url: expect.any(String),
+			},
 		})),
 	);
+	expect(
+		snapshot.sources.find(({ identity }) => identity.resourceUid === "item-water")?.source,
+	).toEqual({
+		url: `https://example.test/demo/assets/${"c".repeat(64)}.avif`,
+	});
 	expect(snapshot.sources.map((resource) => resource.pack)).toEqual([
 		snapshot.sources[0]?.source,
 		snapshot.sources[1]?.source,

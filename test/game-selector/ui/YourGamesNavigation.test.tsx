@@ -132,7 +132,9 @@ it("blocks catalog commands and Back in the same tick as opening a Game and whil
 			f.gate.resolve();
 		});
 	}
-	await vi.waitFor(() => expect(f.container.textContent).toContain("Load destination"));
+	await vi.waitFor(() =>
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/enter-game/game"),
+	);
 });
 
 it("closes project tools and panel selection behind a pending Project loader", async () => {
@@ -184,7 +186,9 @@ it("closes project tools and panel selection behind a pending Project loader", a
 			f.gate.resolve();
 		});
 	}
-	await vi.waitFor(() => expect(f.container.textContent).toContain("Studio destination"));
+	await vi.waitFor(() =>
+		expect(f.router.state.resolvedLocation?.pathname).toBe("/desktop/studio/project"),
+	);
 });
 
 it("reopens the same selector after cancelled native navigation without admitting a queued command", async () => {

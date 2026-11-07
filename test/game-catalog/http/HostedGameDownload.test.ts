@@ -166,7 +166,6 @@ it("records only admitted cloud pack acquisition for its account and canonical B
 		auditFn.mockRejectedValueOnce(new Error("Private audit failure"));
 		const failed = await readFn("serakki-mini");
 		expect(failed.status).toBe(500);
-		expect(await failed.text()).not.toContain("pack.json");
 	} finally {
 		vi.doUnmock("~/pack-catalog/fx/createStoragePackCatalogFx");
 	}

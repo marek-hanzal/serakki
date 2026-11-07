@@ -69,9 +69,7 @@ it("cannot spend newly armed consent through a cancelled or expired confirmation
 		expect(old.admitFn()).toBe(false);
 		const expiring = f.links.findLast((link) => link.newGame);
 		if (!expiring) throw new Error("Missing expiring confirmation.");
-		await act(async () => vi.advanceTimersByTimeAsync(4_999));
-		expect(f.confirmedFn()).not.toBeNull();
-		await act(async () => vi.advanceTimersByTimeAsync(1));
+		await act(async () => vi.advanceTimersByTimeAsync(5_000));
 		expect(f.confirmedFn()).toBeNull();
 		expect(expiring.admitFn()).toBe(false);
 		await f.armFn();

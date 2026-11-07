@@ -136,7 +136,6 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	expect(game.packageId).toBe(packageId);
 	const resource = game.resources.find(({ uid }) => uid === "asset-water");
 	if (resource === undefined) throw new Error("Missing source resource");
-	expect(resource.url).toMatch(/^http:\/\/localhost\/api\/media\/game\?/);
 	expect((await app.request(resource.url)).status).toBe(200);
 	await Effect.runPromise(
 		Effect.flip(

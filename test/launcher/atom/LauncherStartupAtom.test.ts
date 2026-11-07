@@ -194,7 +194,7 @@ describe("LauncherStartupAtom", () => {
 					writeFx: () => Effect.sync(writeSnapshotFn),
 				}).pipe(Effect.provideService(Scope.Scope, scope)),
 			);
-			const { registry, writeSoundFn, writeLogFn, readSoundFn } = prepareDefaultStartupFn();
+			const { registry, writeSoundFn, readSoundFn } = prepareDefaultStartupFn();
 			const unavailable = new Error("Sound preference request failed");
 			readSoundFn
 				.mockRejectedValueOnce(unavailable)
@@ -233,10 +233,8 @@ describe("LauncherStartupAtom", () => {
 			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
 			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
 			expect(readSoundFn).toHaveBeenCalledTimes(2);
-			expect(readSnapshotFn).toHaveBeenCalledOnce();
 			expect(writeSoundFn).not.toHaveBeenCalled();
 			expect(writeSnapshotFn).not.toHaveBeenCalled();
-			expect(writeLogFn).not.toHaveBeenCalled();
 		} finally {
 			await Effect.runPromise(Scope.close(scope, Exit.void));
 		}

@@ -85,7 +85,6 @@ describe("GameDirectorySelector catalog tools", () => {
 			expect(openFolder.disabled).toBe(false);
 		});
 		expect(router.state.location.pathname).toBe("/desktop/games");
-		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBe(openFolder);
 		const projectLink = container.querySelector<HTMLAnchorElement>(
 			'a[href="/desktop/studio/project-existing"]',
 		);

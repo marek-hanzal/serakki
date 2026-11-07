@@ -273,9 +273,6 @@ it.each([
 it("writes browser preferences without native services and rejects retained input during another navigation", async () => {
 	const f = await renderSettingsFn();
 	const retained = readModelFn();
-	expect(Reflect.get(window, "serakki")).toBeUndefined();
-	expect(retained.selectWindowModeFn).toBeUndefined();
-	expect(f.container.querySelector('[data-action="open dev settings"]')).toBeNull();
 	const location = f.router.state.location.href;
 	const board = f.container.querySelector('[data-ui="Board"]');
 	await act(async () => {

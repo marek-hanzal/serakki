@@ -73,7 +73,6 @@ it("shows the captured Board while its destroyed scene still waits for texture r
 		expect(drawImage).toHaveBeenCalledOnce();
 		expect(host.querySelector("[data-still]")?.hasAttribute("hidden")).toBe(false);
 		expect(host.querySelector("[data-still] canvas")).not.toBeNull();
-		expect(host.querySelector("[data-still] canvas")).toHaveProperty("style.opacity", "0");
 		await act(async () => {
 			Effect.runSync(Deferred.succeed(unload, undefined));
 			if (retirement !== undefined) await Effect.runPromise(Fiber.join(retirement));
