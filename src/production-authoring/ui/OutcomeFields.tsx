@@ -735,25 +735,25 @@ const AtmosphereOutcomeFields = ({
 	const project = useStudioProject();
 	const issues = useFormValidationIssues(value);
 	return (
-		<>
-			<AtmosphereSelector
-				atmospheres={project.config.atmospheres}
-				value={value.atmosphereUid}
-				error={readStudioFormValidationErrorFn(issues, "atmosphereUid")}
-				onChangeFn={(atmosphereUid) =>
-					onChangeFn({
-						...value,
-						atmosphereUid,
-					})
-				}
-			/>
-			<Markdown>
-				Smoothly select the Atmosphere for the operation's captured origin room over one
-				game minute. Changing it again retargets the current mixture; reapplying its target
-				preserves progress. Other rooms stay independent. Reset clears the selection;
-				leaving and saving retain it.
-			</Markdown>
-		</>
+		<AtmosphereSelector
+			atmospheres={project.config.atmospheres}
+			value={value.atmosphereUid}
+			error={readStudioFormValidationErrorFn(issues, "atmosphereUid")}
+			onChangeFn={(atmosphereUid) =>
+				onChangeFn({
+					...value,
+					atmosphereUid,
+				})
+			}
+			description={
+				<Markdown>
+					Smoothly select the Atmosphere for the operation's captured origin room over one
+					game minute. Changing it again retargets the current mixture; reapplying its
+					target preserves progress. Other rooms stay independent. Reset clears the
+					selection; leaving and saving retain it.
+				</Markdown>
+			}
+		/>
 	);
 };
 
