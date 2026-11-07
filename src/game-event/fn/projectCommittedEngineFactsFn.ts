@@ -4,6 +4,8 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 type LifecycleFact = Extract<
 	EngineFact,
@@ -91,12 +93,16 @@ export const projectCommittedEngineFactsFn = ({
 }): GameEventSchema.Type[] => {
 	// Navigation can emit from Runtime endpoints even without an explicit receipt.
 	if (facts.length === 0 && previousRuntime.currentSpace === runtime.currentSpace) return [];
-	const finalItemsById = new Map(
-		runtime.items.map((item) => [
-			item.id,
-			item,
-		]),
-	);
+	let finalItemsById: Map<IdSchema.Type, RuntimeItemSchema.Type> | undefined;
+	// This call prepares final membership only when endpoint filtering needs it.
+	// Previous membership alone settles ordinary Counter facts.
+	const readFinalItemFn = (itemId: IdSchema.Type) => {
+		if (finalItemsById === undefined) {
+			finalItemsById = new Map();
+			for (const item of runtime.items) finalItemsById.set(item.id, item);
+		}
+		return finalItemsById.get(itemId);
+	};
 	const candidates: Candidate[] = [];
 	for (const fact of expandOutcomeFactsFn(facts)) {
 		match(fact)
@@ -195,7 +201,7 @@ export const projectCommittedEngineFactsFn = ({
 				candidate,
 			) &&
 			!previousIds.has(candidate.itemId) &&
-			!finalItemsById.has(candidate.itemId)
+			readFinalItemFn(candidate.itemId) === undefined
 		)
 			continue;
 		if (
@@ -209,7 +215,7 @@ export const projectCommittedEngineFactsFn = ({
 				candidate,
 			)
 		) {
-			const position = match(finalItemsById.get(candidate.itemId))
+			const position = match(readFinalItemFn(candidate.itemId))
 				.with(
 					{
 						item: {
@@ -240,7 +246,7 @@ export const projectCommittedEngineFactsFn = ({
 		if (candidate.type === GameEventEnumSchema.enum.ItemRemoved) {
 			if (
 				!previousIds.has(candidate.snapshot.id) ||
-				finalItemsById.has(candidate.snapshot.id) ||
+				readFinalItemFn(candidate.snapshot.id) !== undefined ||
 				capturedIds.has(candidate.snapshot.id)
 			)
 				continue;
@@ -258,8 +264,8 @@ export const projectCommittedEngineFactsFn = ({
 		}
 		if (
 			candidate.visible &&
-			!finalItemsById.has(candidate.itemId) &&
-			!candidate.replacementItemIds.some((id) => finalItemsById.has(id))
+			readFinalItemFn(candidate.itemId) === undefined &&
+			!candidate.replacementItemIds.some((id) => readFinalItemFn(id) !== undefined)
 		)
 			events.push({
 				type: GameEventEnumSchema.enum.ItemDisappeared,
