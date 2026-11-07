@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -65,15 +65,21 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 			.exhaustive();
 		if (result === undefined)
 			return yield* Effect.die(new Error("Material allocation is missing."));
-		if (result.plan?.type === "counter") {
-			const plan = result.plan;
-			const key = JSON.stringify([
-				plan.itemId,
-				plan.itemUid,
-				plan.counterUid,
-			]);
-			spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
-		}
+		match(result.plan)
+			.with(
+				P.select({
+					type: "counter",
+				}),
+				(plan) => {
+					const key = JSON.stringify([
+						plan.itemId,
+						plan.itemUid,
+						plan.counterUid,
+					]);
+					spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
+				},
+			)
+			.otherwise(() => undefined);
 		resolved.push(result);
 	}
 	return resolved satisfies resolveLineInputsFx.Result;
