@@ -9,6 +9,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 
 import { CounterPicker } from "~/counter/ui/CounterPicker";
+import { Box, Search } from "lucide-react";
 
 export namespace CounterTargetControl {
 	export interface Value {
@@ -83,11 +84,16 @@ export const CounterTargetControl = ({
 								{
 									value: "self" as const,
 									label: "Self",
+									icon: Box,
+									description: "Use the Counter on the Item running this action.",
 								},
 							]),
 					{
 						value: "query",
 						label: "Selected Items",
+						icon: Search,
+						description:
+							"Find the Counter on matching Items in the selected search area.",
 					},
 				]}
 				onChangeFn={(type) =>

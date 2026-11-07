@@ -6,7 +6,7 @@ import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { StudioFormPanels } from "~/studio-control/ui/StudioFormPanels";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
-import { Image, ArrowRight } from "lucide-react";
+import { Image, ArrowRight, LocateFixed, MapPin } from "lucide-react";
 import { Button } from "~/ui/ui/Button";
 import { isConditionReferencedFn } from "~/condition/fn/isConditionReferencedFn";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
@@ -258,10 +258,16 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 									{
 										value: "center",
 										label: "Geometric center",
+										icon: LocateFixed,
+										description:
+											"Use the Space's geometric center as the action origin.",
 									},
 									{
 										value: "explicit",
 										label: "Exact cell",
+										icon: MapPin,
+										description:
+											"Use the coordinates you choose as the action origin.",
 									},
 								]}
 								error={fieldErrorFn("origin")}

@@ -1,4 +1,4 @@
-import { ListOrdered } from "lucide-react";
+import { Box, ListOrdered, Search } from "lucide-react";
 import { match } from "ts-pattern";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
@@ -60,16 +60,19 @@ export const OrderOutcomeFields = ({
 								{
 									value: "self" as const,
 									label: "Self",
+									icon: Box,
 									disabled: selfProductions.length === 0,
 									description:
 										selfProductions.length === 0
 											? "The actual Self definitions do not share an enqueuable Production. Use Selected Item or change this Line's consumers."
-											: undefined,
+											: "Queue a Production on the Item running this action.",
 								},
 							]),
 					{
 						value: "query",
 						label: "Selected Item",
+						icon: Search,
+						description: "Find a matching Item and queue one of its Productions.",
 					},
 				]}
 				onChangeFn={(type) =>

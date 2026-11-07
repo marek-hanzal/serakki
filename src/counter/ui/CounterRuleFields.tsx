@@ -5,6 +5,7 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 
 /** Counter comparisons retain the ordinary Rule hint and inversion owner. */
 export const CounterRuleFields = ({
@@ -47,10 +48,14 @@ export const CounterRuleFields = ({
 						{
 							value: "inclusive",
 							label: "At least",
+							icon: ChevronLast,
+							description: "Allow values equal to or above the minimum.",
 						},
 						{
 							value: "exclusive",
 							label: "More than",
+							icon: ChevronRight,
+							description: "Require a value strictly above the minimum.",
 						},
 					]}
 					onChangeFn={(comparison) =>
@@ -88,10 +93,14 @@ export const CounterRuleFields = ({
 						{
 							value: "inclusive",
 							label: "At most",
+							icon: ChevronFirst,
+							description: "Allow values equal to or below the maximum.",
 						},
 						{
 							value: "exclusive",
 							label: "Less than",
+							icon: ChevronLeft,
+							description: "Require a value strictly below the maximum.",
 						},
 					]}
 					onChangeFn={(comparison) =>

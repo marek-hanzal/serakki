@@ -26,7 +26,17 @@ import type { SpaceResetOutcomeSchema } from "~/outcome/schema/SpaceResetOutcome
 import { MoveOutcomeFields } from "~/production-authoring/ui/MoveOutcomeFields";
 import type { PlaylistOutcomeSchema } from "~/outcome/schema/PlaylistOutcomeSchema";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
-import { Backpack, Box, History, ListMusic, Map as MapIcon, MapPin, Move } from "lucide-react";
+import {
+	Backpack,
+	Box,
+	History,
+	ListMusic,
+	Map as MapIcon,
+	MapPin,
+	Move,
+	Search,
+	Target,
+} from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { QuantityControl } from "~/production-authoring/ui/QuantityControl";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
@@ -383,23 +393,27 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 									{
 										value: "none",
 										label: "None",
+										icon: MapPin,
 										description:
 											"Ordinary placement at the selected destination.",
 									},
 									{
 										value: "position",
 										label: "Position",
+										icon: Target,
 										description: "Address coordinates in a global Space.",
 									},
 									{
 										value: "query",
 										label: "Query",
+										icon: Search,
 										description:
 											"Address one matching Board Item from the action origin.",
 									},
 									{
 										value: "space",
 										label: "Space",
+										icon: MapIcon,
 										description:
 											"Address one matching Board Item in an explicit global Space.",
 									},
@@ -557,11 +571,15 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 														{
 															value: "self" as const,
 															label: "Self",
+															icon: Box,
+															description:
+																"Use the Inventory owned by the Item running this action.",
 														},
 													]),
 											{
 												value: "interaction-target",
 												label: "Target Item",
+												icon: Target,
 												description:
 													"Requires an Apply/Receive Line use. The captured target owns this exact room.",
 											},

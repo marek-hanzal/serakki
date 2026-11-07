@@ -709,11 +709,13 @@ export const RuleFields = ({
 						value: "direct",
 						label: "Must be met",
 						icon: CircleCheck,
+						description: "Require this check to pass.",
 					},
 					{
 						value: "not",
 						label: "Must not be met",
 						icon: CircleX,
+						description: "Require this check to fail.",
 					},
 				]}
 				onChangeFn={(polarity) =>

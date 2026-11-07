@@ -1,4 +1,4 @@
-import { ImageOff } from "lucide-react";
+import { ImageOff, Lightbulb, Moon } from "lucide-react";
 import { useMemo, useState, type PropsWithChildren } from "react";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
@@ -16,10 +16,14 @@ const lightingOptions = [
 	{
 		value: "light",
 		label: "Test light",
+		icon: Lightbulb,
+		description: "Preview the Material with ambient light and an adjustable test light.",
 	},
 	{
 		value: "dark",
 		label: "Darkness",
+		icon: Moon,
+		description: "Remove ambient and test light to inspect emission and bloom.",
 	},
 ] as const;
 

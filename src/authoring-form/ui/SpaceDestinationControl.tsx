@@ -3,6 +3,7 @@ import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import type { ReactNode } from "react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { Backpack, History, Map as MapIcon } from "lucide-react";
 
 interface SpaceDestinationControlProps extends useSpaceDestinationController.Props {
 	readonly description?: ReactNode;
@@ -55,14 +56,20 @@ export const SpaceDestinationControl = ({
 						{
 							value: "space",
 							label: "Space",
+							icon: MapIcon,
+							description: "Use the selected global Space.",
 						},
 						{
 							value: "previous",
 							label: "Previous Space",
+							icon: History,
+							description: "Use the last Space left.",
 						},
 						{
 							value: "inventory",
 							label: "Inventory",
+							icon: Backpack,
+							description: "Use the selected Space as an Item-owned Inventory.",
 						},
 					]}
 					onChangeFn={changeKindFn}

@@ -2,6 +2,7 @@ import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { Power, PowerOff } from "lucide-react";
 interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
 export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 	const {
@@ -44,10 +45,14 @@ export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 						{
 							value: "yes",
 							label: "Yes",
+							icon: Power,
+							description: "Create this global Space when the game starts.",
 						},
 						{
 							value: "no",
 							label: "No",
+							icon: PowerOff,
+							description: "Leave this global Space out of startup initialization.",
 						},
 					]}
 					onChangeFn={(value) => setInitializedFn(value === "yes")}

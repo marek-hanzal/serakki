@@ -1,5 +1,5 @@
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
-import { Star, StarOff } from "lucide-react";
+import { EyeOff, List, Star, StarOff } from "lucide-react";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
@@ -99,10 +99,15 @@ export const ProductionFields = StudioForm.withFieldGroup({
 									{
 										value: "default",
 										label: "Default",
+										icon: List,
+										description: "Show the Line's inputs.",
 									},
 									{
 										value: "simple",
 										label: "Simple",
+										icon: EyeOff,
+										description:
+											"Hide inputs while keeping work controls and requirements.",
 									},
 								]}
 								description={
