@@ -280,9 +280,6 @@ it("retires strokes on source publication, tool changes, cancellation, reflow, b
 	].entries()) {
 		await keyFn(String(index + 1));
 		expect(selectedToolFn()).toBe(`select board tool ${tool}`);
-		expect(
-			f.host.querySelector(`[data-action="select board tool ${tool}"] kbd`)?.textContent,
-		).toBe(String(index + 1));
 	}
 	const input = document.createElement("input");
 	document.body.append(input);

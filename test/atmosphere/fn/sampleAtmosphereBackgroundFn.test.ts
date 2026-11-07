@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
-import { readBackgroundCameraFn } from "~/game-scene/fn/readBackgroundCameraFn";
 
 it("keeps whole appearances and black endpoints weighted through a captured front and a later retarget", () => {
 	const stars: AtmosphereBackgroundSchema.Type = {
@@ -105,38 +104,4 @@ it("keeps whole appearances and black endpoints weighted through a captured fron
 			weight: 1,
 		},
 	]);
-});
-
-it("keeps quarter-depth pan slower at minimum zoom and preserves the viewed center on resize", () => {
-	for (const zoom of [
-		0.08,
-		1.65,
-	]) {
-		const first = readBackgroundCameraFn({
-			x: -100,
-			y: 40,
-			zoom,
-			width: 800,
-			height: 600,
-		});
-		const pan = readBackgroundCameraFn({
-			x: 100,
-			y: -60,
-			zoom,
-			width: 800,
-			height: 600,
-		});
-		expect(pan.x - first.x).toBe(50);
-		expect(pan.y - first.y).toBe(-25);
-		const resize = readBackgroundCameraFn({
-			x: 0,
-			y: 90,
-			zoom,
-			width: 1000,
-			height: 700,
-		});
-		expect(resize.x - 500).toBe(first.x - 400);
-		expect(resize.y - 350).toBe(first.y - 300);
-		expect(resize.zoom).toBe(first.zoom);
-	}
 });

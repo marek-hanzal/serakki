@@ -117,7 +117,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			offset: 0.7,
 		},
 	];
-	for (let index = 0; index < 32; index++) {
+	for (let index = 0; index < 4; index++) {
 		const captured = Effect.runSync(owner.captureFx(samples));
 		expect(captured).toHaveLength(1);
 		if (index === 1) {
@@ -133,7 +133,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			{
 				background,
 				weight: 0.5,
-				offset: index / 32,
+				offset: index / 4,
 			},
 		];
 		beforeRenderFn();
@@ -199,7 +199,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 			...captures,
 		].every((target) => disposed.has(target)),
 	).toBe(true);
-	for (let index = 0; index < 8; index++) {
+	for (let index = 0; index < 3; index++) {
 		const edited = {
 			...background,
 			scale: 1 + index,

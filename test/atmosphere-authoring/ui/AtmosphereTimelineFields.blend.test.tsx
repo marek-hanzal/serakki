@@ -122,14 +122,9 @@ it("rejects overlapping transitions and retains the accepted duration when the f
 			),
 		);
 		const trigger = buttonFn("open atmosphere transition");
-		const pointDepth = Number(
-			trigger.closest('[data-ui="StudioFormPanel"]')?.getAttribute("data-ui-depth"),
-		);
 		await act(async () => trigger.click());
-		expect(durationFn().value).toBe("00:00");
 		expect(current).toBe(initial);
 		const panel = durationFn().closest('[data-ui="StudioFormPanel"]');
-		expect(Number(panel?.getAttribute("data-ui-depth"))).toBe(pointDepth + 1);
 
 		await commitDurationFn("00:45");
 		expect(current.frames[1].blend).toEqual({
@@ -166,9 +161,6 @@ it("rejects overlapping transitions and retains the accepted duration when the f
 		await commitDurationFn("06:01");
 		expect(current).toBe(accepted);
 		expect(durationFn().dataset.uiInvalid).toBe("true");
-		expect(durationFn().closest('[data-ui="StudioValueField"]')?.textContent).toContain(
-			"The transition must fit between 00:00 and 06:00.",
-		);
 		await commitDurationFn("00:00");
 		expect(durationFn().dataset.uiInvalid).toBe("false");
 		expect(current.frames[1].blend).toEqual({

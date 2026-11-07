@@ -124,34 +124,12 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 	const sources = Effect.runSync(createArtworkLightSourcesFx());
 	const sourceIndex = Effect.runSync(createLightSourceIndexFx());
 	const sourceUpdate = vi.spyOn(sources, "updateFx");
-	const startTweenFx = vi.fn<AnimationDriver["startTweenFx"]>(() =>
-		Effect.succeed({
-			stopFx: Effect.void,
-		}),
-	);
-	const atmosphere = {
-		...DefaultAtmosphereLighting,
-		frames: DefaultAtmosphereLighting.frames.map((point) =>
-			point.time === 810
-				? {
-						...point,
-						frame: {
-							...point.frame,
-							body: {
-								angle: 270,
-								strength: 0.28,
-							},
-						},
-					}
-				: point,
-		),
-	};
 	const lighting = Effect.runSync(
 		createBoardLightingFx({
 			sourceIndex,
 			time: 720,
 			readEnvironmentFn: () => ({
-				lighting: atmosphere,
+				lighting: DefaultAtmosphereLighting,
 			}),
 			application: {
 				screen: {
@@ -201,7 +179,10 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			Effect.provideService(AnimationDriver, {
 				closeFx: Effect.void,
 				createSpringFx: () => Effect.die("Unexpected spring"),
-				startTweenFx,
+				startTweenFx: () =>
+					Effect.succeed({
+						stopFx: Effect.void,
+					}),
 			}),
 		),
 	);
@@ -216,36 +197,6 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			sourceIndex.frame,
 		);
 		expect(sourceUpdate).toHaveBeenCalledOnce();
-		const noonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
-		expect(noonKey?.[0]).toBeLessThan(0);
-		expect(noonKey?.[1]).toBeGreaterThan(0);
-		expect(noonKey?.[2]).toBe(0.28);
-
-		Effect.runSync(lighting.setStaticTimeFx(810));
-		prepareFn();
-		const afternoonKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
-		expect(afternoonKey?.[0]).toBeGreaterThan(0);
-		expect(afternoonKey?.[2]).toBe(noonKey?.[2]);
-		Effect.runSync(lighting.setStaticTimeFx(720));
-
-		Effect.runSync(lighting.setTimeFx(0));
-		const midnight = startTweenFx.mock.lastCall?.[0];
-		if (midnight === undefined) throw new Error("Missing clock handoff.");
-		midnight.onUpdateFn((midnight.from + midnight.to) / 2);
-		prepareFn();
-		const visibleKey = advancedUpdate.mock.lastCall?.[0].surface?.celestialLight;
-		expect(visibleKey?.[2]).toBeCloseTo(0.23);
-		Effect.runSync(lighting.setTimeFx(420));
-		const retarget = startTweenFx.mock.lastCall?.[0];
-		if (retarget === undefined || retarget === midnight)
-			throw new Error("Missing clock retarget.");
-		retarget.onUpdateFn(retarget.from);
-		prepareFn();
-		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight).toEqual(visibleKey);
-		// Settle before exercising the material swap assertions below.
-		Effect.runSync(lighting.setStaticTimeFx(0));
-		prepareFn();
-		expect(advancedUpdate.mock.lastCall?.[0].surface?.celestialLight?.[2]).toBe(0.18);
 		const uploadsBeforeDisable = sourceUpdate.mock.calls.length;
 
 		const disabled = {

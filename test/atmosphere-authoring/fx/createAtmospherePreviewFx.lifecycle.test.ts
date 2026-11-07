@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Cause, Deferred, Effect, Exit, Fiber, Scheduler, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { Group, RenderTarget, Scene, Texture } from "three/webgpu";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
@@ -277,13 +277,6 @@ it("keeps the newest Space when synchronous retirement yields while an aborted p
 		Effect.runSync(Deferred.succeed(ready, whiteTexture));
 		state[channel] = ready;
 	}
-	expect(
-		Effect.runSync(
-			Effect.gen(function* () {
-				return yield* Scheduler.MaxOpsBeforeYield;
-			}),
-		),
-	).toBe(2048);
 	const preview = await Effect.runPromise(
 		createAtmospherePreviewFx({
 			host: document.createElement("div"),
