@@ -2,6 +2,7 @@ import { use, useCallback, useMemo } from "react";
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
 import { type ParsedLocation, resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
+import { isMatching } from "ts-pattern";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -83,18 +84,26 @@ export const useStudioResourceDeleteController = ({
 			`./${type === "image" ? "images" : type}/$resourceUid/${visual ? "detail/delete" : "$sectionId"}`,
 			"preserve",
 		);
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.routeId === routeId &&
-					"projectId" in match.params &&
-					match.params.projectId === project.projectId &&
-					"resourceUid" in match.params &&
-					match.params.resourceUid === resourceUid &&
-					(visual ||
-						("sectionId" in match.params && match.params.sectionId === "delete")),
-			);
+		return router.matchRoutes(router.state.location).some(
+			(match) =>
+				isMatching(
+					{
+						routeId,
+						params: {
+							projectId: project.projectId,
+							resourceUid,
+						},
+					},
+					match,
+				) &&
+				(visual ||
+					isMatching(
+						{
+							sectionId: "delete",
+						},
+						match.params,
+					)),
+		);
 	}, [
 		navigation,
 		registry,
