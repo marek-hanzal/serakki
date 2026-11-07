@@ -4,7 +4,6 @@ import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
-import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -25,12 +24,6 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "board";
 				readonly space: string;
-		  }
-		| {
-				readonly kind: "space";
-				readonly space: SpaceSchema.Type;
-				readonly sectionId: "general";
-				readonly location: string;
 		  }
 		| {
 				readonly kind: "item";
@@ -93,22 +86,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				kind: "board",
 				space: config.start.currentSpaceUid,
 			}),
-		)
-		.with(
-			{
-				0: "spaces",
-				1: P.select("index", P.number),
-			},
-			({ index }) => {
-				const space = config.spaces[index];
-				if (space === undefined) return undefined;
-				return {
-					kind: "space",
-					space,
-					sectionId: "general",
-					location: "Space",
-				};
-			},
 		)
 		.with(
 			{

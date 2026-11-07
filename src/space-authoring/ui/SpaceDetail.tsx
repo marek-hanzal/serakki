@@ -1,9 +1,7 @@
 import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
 import { StudioSectionTitle } from "~/authoring-shell/ui/StudioSectionTitle";
-import { useSearch } from "@tanstack/react-router";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import { SpaceExecutionDetail } from "~/space-authoring/ui/SpaceExecutionDetail";
 import { SpacePreview } from "~/space-authoring/ui/SpacePreview";
 import { SpaceAtmosphereSection } from "~/atmosphere-authoring/ui/SpaceAtmosphereSection";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -80,29 +78,6 @@ const SpaceDeleteBlockerLink = ({
 		)
 		.with(
 			{
-				kind: "space",
-			},
-			(target) => (
-				<StudioReferenceRow
-					dataUi="SpaceDeleteBlocker"
-					title={`${target.space.title} · ${SpaceSectionOptions.find(({ value }) => value === target.sectionId)?.label ?? "Space"}`}
-					detail={target.location}
-					leading={<MapIcon className="size-5 text-accent" />}
-					link={{
-						"data-action": `edit space ${target.space.uid} ${target.sectionId}`,
-						from: studioEntry,
-						to: "./spaces/$spaceUid/form/$sectionId",
-						params: {
-							projectId: project.projectId,
-							spaceUid: target.space.uid,
-							sectionId: target.sectionId,
-						},
-					}}
-				/>
-			),
-		)
-		.with(
-			{
 				kind: "item",
 			},
 			({ item, sectionId, sectionLabel, location, search }) => (
@@ -141,10 +116,6 @@ export const SpaceDetail = ({
 	readonly section: SpaceSection | "delete";
 }) => {
 	const studioEntry = useStudioEntry();
-	const search = useSearch({
-		strict: false,
-	});
-
 	const project = useStudioProject();
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);
 	const references = readSpaceDeleteBlockersFn(project.config, spaceUid);
@@ -211,10 +182,6 @@ export const SpaceDetail = ({
 							<div className="flex gap-2">
 								<PrimaryButtonLink
 									data-action={`edit space ${space.uid}`}
-									search={{
-										conditionUid: search.conditionUid,
-										ruleSetUid: search.ruleSetUid,
-									}}
 									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
@@ -294,13 +261,6 @@ export const SpaceDetail = ({
 						<StudioRootCard dataUi="SpaceAtmosphereDetail">
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
-					))
-					.with("conditions", (section) => (
-						<SpaceExecutionDetail
-							conditionUid={search.conditionUid}
-							space={space}
-							section={section}
-						/>
 					))
 					.with("delete", () => (
 						<StudioDeleteSection

@@ -6,10 +6,25 @@ import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIn
 import { queryGraphFlowFx } from "~/graph/fx/queryGraphFlowFx";
 import { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
-import { spaceConfigFn } from "~test/graph/fn/compileGraphFactsFn.test/spaceConfigFn";
+import { configFn, itemFn } from "~test/graph/fn/compileGraphFactsFn.test/fixtures";
 
 it("projects a direct Item pulse through its actual Interval operation and local gate", async () => {
-	const source = spaceConfigFn();
+	const source = configFn({
+		T: itemFn("T", {
+			conditions: [
+				{
+					uid: "gate",
+					title: "Item gate",
+					root: {
+						type: "time",
+						min: 600,
+						max: 900,
+					},
+				},
+			],
+		}),
+		B: itemFn("B"),
+	});
 	source.items.T.interval = [
 		{
 			uid: "interval",

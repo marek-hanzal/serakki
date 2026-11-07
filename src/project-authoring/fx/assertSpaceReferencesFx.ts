@@ -5,7 +5,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 
-/** Edited Item/Space owners and removed targets are checked; unrelated drafts remain editable. */
+/** Edited Item owners and removed targets are checked; unrelated drafts remain editable. */
 export const assertSpaceReferencesFx = Effect.fn("assertStudioSpaceReferencesFx")(function* (
 	config: GameConfig,
 	previous: GameConfig,
@@ -27,15 +27,6 @@ export const assertSpaceReferencesFx = Effect.fn("assertStudioSpaceReferencesFx"
 			path: [
 				"items",
 				itemUid,
-			],
-		})),
-		...config.spaces.map((space, index) => ({
-			owner: space,
-			previousOwner: previousSpaces.get(space.uid),
-			label: `Space ${space.uid}`,
-			path: [
-				"spaces",
-				index,
 			],
 		})),
 	];

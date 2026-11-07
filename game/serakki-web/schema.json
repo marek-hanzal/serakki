@@ -1123,17 +1123,6 @@
 				"atmosphereUid": {
 					"description": "The Atmosphere used whenever this Space is active.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"origin": {
-					"description": "Optional reference cell; when present it must be enabled and occupies no cell.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositionSchema"
-				},
-				"conditions": {
-					"default": [],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/ConditionSchema"
-					}
 				}
 			},
 			"required": [
@@ -1150,12 +1139,9 @@
 				"distinct-definition-cells",
 				"distinct-in-bounds-mask-cells",
 				"nonempty-enabled-board",
-				"initial-items-on-enabled-cells",
-				"unique-space-local-logic-uids",
-				"space-supported-condition-context",
-				"enabled-space-origin"
+				"initial-items-on-enabled-cells"
 			],
-			"description": "A named Space definition that owns its Board geometry, initial contents, Atmosphere, local Conditions and optional origin. It has no autonomous actions or Self Item. Canonical validation checks geometry, Condition identities and supported Rules."
+			"description": "A named Space definition owns its Board geometry, initial contents and Atmosphere. Gameplay logic belongs to Items."
 		},
 		"SpaceMaskSchema": {
 			"type": "array",
@@ -1189,616 +1175,6 @@
 			"minimum": 0,
 			"maximum": 9007199254740991,
 			"description": "A whole number greater than or equal to zero."
-		},
-		"ConditionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "Immutable Condition UID, unique within its owning Item or Space.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"root": {
-					"$ref": "urn:serakki:schema:project#/$defs/__schema0"
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"root"
-			],
-			"additionalProperties": false,
-			"description": "An owner-local named Rule or nested boolean group."
-		},
-		"__schema0": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RuleSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ConditionGroupSchema"
-				}
-			]
-		},
-		"RuleSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.InSpaceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.PatternSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.CounterSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.LightColorSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePointSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
-				}
-			],
-			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
-		},
-		"rule.InSpaceSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "in-space"
-				},
-				"spaceUid": {
-					"description": "Selected named Space definition, never a runtime instance ID.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"spaceUid"
-			],
-			"additionalProperties": false,
-			"description": "Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Available in Item-owned logic; excluded from Space-owned Conditions."
-		},
-		"NonEmptyStringSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A trimmed non-empty string."
-		},
-		"rule.PatternSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "pattern"
-				},
-				"cells": {
-					"minItems": 1,
-					"maxItems": 8,
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/rule.PatternCellSchema"
-					},
-					"x-serakki-canonical-validation": [
-						"unique-pattern-offsets"
-					]
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"cells"
-			],
-			"additionalProperties": false,
-			"description": "All configured neighbors in a fixed 3×3 Board pattern must match. The center is the supplied origin. Only direct Board occupants count; empty also matches outside the Board or its usable mask. Evaluation reads the pinned world, without rotation, mirroring or per-cell negation."
-		},
-		"rule.PatternCellSchema": {
-			"type": "object",
-			"properties": {
-				"dx": {
-					"type": "integer",
-					"minimum": -1,
-					"maximum": 1,
-					"description": "Horizontal offset from the origin; positive is right."
-				},
-				"dy": {
-					"type": "integer",
-					"minimum": -1,
-					"maximum": 1,
-					"description": "Vertical offset from the origin; positive is down."
-				},
-				"expect": {
-					"anyOf": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-						},
-						{
-							"type": "string",
-							"enum": [
-								"empty",
-								"occupied"
-							]
-						}
-					],
-					"description": "One matching Board Item, any Board occupant, or no Board occupant. An omitted cell is ignored."
-				}
-			},
-			"required": [
-				"dx",
-				"dy",
-				"expect"
-			],
-			"additionalProperties": false,
-			"not": {
-				"properties": {
-					"dx": {
-						"const": 0
-					},
-					"dy": {
-						"const": 0
-					}
-				}
-			}
-		},
-		"SelectorSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "any"
-						}
-					},
-					"required": [
-						"type"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "group"
-						},
-						"group": {
-							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
-						}
-					},
-					"required": [
-						"type",
-						"group"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
-		},
-		"ItemSelectorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "item"
-				},
-				"itemUid": {
-					"description": "The immutable UID of the selected canonical Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"itemUid"
-			],
-			"additionalProperties": false,
-			"description": "Selects one exact Item definition by immutable UID."
-		},
-		"GroupNameSchema": {
-			"type": "string",
-			"minLength": 1,
-			"maxLength": 80,
-			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
-		},
-		"rule.CounterSchema": {
-			"type": "object",
-			"properties": {
-				"min": {
-					"description": "Optional minimum; omission permits negative values down to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"max": {
-					"description": "Optional maximum; omission permits values up to the technical guard.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"type": {
-					"type": "string",
-					"const": "counter"
-				},
-				"counterUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"minInclusive": {
-					"default": true,
-					"type": "boolean"
-				},
-				"maxInclusive": {
-					"default": true,
-					"type": "boolean"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"counterUid"
-			],
-			"additionalProperties": false,
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"counter-bound-ordering"
-			],
-			"description": "Compare a Counter on the exact Self Item against a numeric range. Bounds are inclusive by default. Missing Counter state is an error."
-		},
-		"CounterNumberSchema": {
-			"type": "number",
-			"minimum": -1000000,
-			"maximum": 1000000,
-			"multipleOf": 0.01,
-			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
-		},
-		"rule.RangeSchema": {
-			"type": "object",
-			"properties": {
-				"query": {
-					"description": "The physical Item query whose matching quantity is compared with these bounds.",
-					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
-				},
-				"type": {
-					"type": "string",
-					"const": "range",
-					"description": "The canonical Item-count predicate. Minimum 1 without a maximum means Exists; equal minimum and maximum mean an exact count."
-				},
-				"min": {
-					"description": "The smallest item quantity accepted; omitted means no lower bound.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				},
-				"max": {
-					"description": "The largest item quantity accepted; omitted means no upper bound.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"query",
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"count-range-bound-ordering"
-			]
-		},
-		"ConditionQuerySchema": {
-			"type": "object",
-			"properties": {
-				"selector": {
-					"description": "One exact Item or one definition-membership group used to select candidates.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				},
-				"distance": {
-					"type": "string",
-					"enum": [
-						"any",
-						"self",
-						"close",
-						"near-close",
-						"near",
-						"far",
-						"spaces"
-					]
-				}
-			},
-			"required": [
-				"selector",
-				"distance"
-			],
-			"additionalProperties": false,
-			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item."
-		},
-		"rule.IlluminationSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "illumination"
-				},
-				"min": {
-					"description": "Inclusive minimum illuminance.",
-					"type": "number",
-					"minimum": 0
-				},
-				"max": {
-					"description": "Inclusive maximum illuminance.",
-					"type": "number",
-					"minimum": 0
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"illumination-range-bound-ordering"
-			]
-		},
-		"rule.LightColorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "light-color"
-				},
-				"color": {
-					"description": "Encoded six-digit RGB target; decoded with the Engine's power-2.2 response.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"tolerance": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1.7320508075688772,
-					"description": "Inclusive Euclidean radius in peak-normalized linear RGB, 0 through sqrt(3). Removes intensity; zero light remains black. No implicit illumination gate."
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"color",
-				"tolerance"
-			],
-			"additionalProperties": false,
-			"description": "Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed."
-		},
-		"rule.AtmospherePointSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "atmosphere-point"
-				},
-				"space": {
-					"oneOf": [
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "origin"
-								}
-							},
-							"required": [
-								"type"
-							],
-							"additionalProperties": false
-						},
-						{
-							"type": "object",
-							"properties": {
-								"type": {
-									"type": "string",
-									"const": "space"
-								},
-								"spaceUid": {
-									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-								}
-							},
-							"required": [
-								"type",
-								"spaceUid"
-							],
-							"additionalProperties": false
-						}
-					],
-					"description": "The caller's exact origin instance or a named global Space."
-				},
-				"atmosphereUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"pointUid": {
-					"description": "The exact point UID in the selected Atmosphere.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"space",
-				"atmosphereUid",
-				"pointUid"
-			],
-			"additionalProperties": false,
-			"description": "Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space."
-		},
-		"rule.TimeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "time"
-				},
-				"min": {
-					"description": "Inclusive start of the world's time-of-day range.",
-					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-				},
-				"max": {
-					"description": "Inclusive end of the world's time-of-day range.",
-					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"min",
-				"max"
-			],
-			"additionalProperties": false,
-			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
-		},
-		"ConditionGroupSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "group"
-				},
-				"uid": {
-					"description": "Immutable group UID, unique across Conditions on its owner.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"type": "string"
-				},
-				"operator": {
-					"type": "string",
-					"enum": [
-						"and",
-						"or"
-					]
-				},
-				"not": {
-					"type": "boolean"
-				},
-				"children": {
-					"minItems": 1,
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/__schema0"
-					}
-				}
-			},
-			"required": [
-				"type",
-				"uid",
-				"title",
-				"operator",
-				"children"
-			],
-			"additionalProperties": false,
-			"description": "A nonempty ordered group of Rules and groups, with optional negation."
 		},
 		"PackTranslationsSchema": {
 			"type": "object",
@@ -2131,6 +1507,12 @@
 			"additionalProperties": false,
 			"description": "An ordinary Item with Production, Intervals and Reactions."
 		},
+		"GroupNameSchema": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 80,
+			"description": "An exact case-sensitive group name, trimmed and 1–80 characters long. Groups exist through Item definition memberships, without a separate catalogue or runtime state."
+		},
 		"DescriptionSchema": {
 			"type": "string",
 			"minLength": 1,
@@ -2329,6 +1711,610 @@
 				"counter-initial-containment"
 			],
 			"description": "An Item-local named Counter with an explicit initial value and at least one fixed gameplay bound. Bounds never change on a live instance."
+		},
+		"CounterNumberSchema": {
+			"type": "number",
+			"minimum": -1000000,
+			"maximum": 1000000,
+			"multipleOf": 0.01,
+			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
+		},
+		"ConditionSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "Immutable Condition UID, unique within its owning Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"root": {
+					"$ref": "urn:serakki:schema:project#/$defs/__schema0"
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"root"
+			],
+			"additionalProperties": false,
+			"description": "An owner-local named Rule or nested boolean group."
+		},
+		"__schema0": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RuleSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionGroupSchema"
+				}
+			]
+		},
+		"RuleSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.InSpaceSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.PatternSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.CounterSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.LightColorSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePointSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
+				}
+			],
+			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+		},
+		"rule.InSpaceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "in-space"
+				},
+				"spaceUid": {
+					"description": "Selected named Space definition, never a runtime instance ID.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"spaceUid"
+			],
+			"additionalProperties": false,
+			"description": "Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Authored in Item-owned Conditions."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
+		},
+		"rule.PatternSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "pattern"
+				},
+				"cells": {
+					"minItems": 1,
+					"maxItems": 8,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/rule.PatternCellSchema"
+					},
+					"x-serakki-canonical-validation": [
+						"unique-pattern-offsets"
+					]
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"cells"
+			],
+			"additionalProperties": false,
+			"description": "All configured neighbors in a fixed 3×3 Board pattern must match. The center is the supplied origin. Only direct Board occupants count; empty also matches outside the Board or its usable mask. Evaluation reads the pinned world, without rotation, mirroring or per-cell negation."
+		},
+		"rule.PatternCellSchema": {
+			"type": "object",
+			"properties": {
+				"dx": {
+					"type": "integer",
+					"minimum": -1,
+					"maximum": 1,
+					"description": "Horizontal offset from the origin; positive is right."
+				},
+				"dy": {
+					"type": "integer",
+					"minimum": -1,
+					"maximum": 1,
+					"description": "Vertical offset from the origin; positive is down."
+				},
+				"expect": {
+					"anyOf": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+						},
+						{
+							"type": "string",
+							"enum": [
+								"empty",
+								"occupied"
+							]
+						}
+					],
+					"description": "One matching Board Item, any Board occupant, or no Board occupant. An omitted cell is ignored."
+				}
+			},
+			"required": [
+				"dx",
+				"dy",
+				"expect"
+			],
+			"additionalProperties": false,
+			"not": {
+				"properties": {
+					"dx": {
+						"const": 0
+					},
+					"dy": {
+						"const": 0
+					}
+				}
+			}
+		},
+		"SelectorSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemSelectorSchema"
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "any"
+						}
+					},
+					"required": [
+						"type"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "group"
+						},
+						"group": {
+							"$ref": "urn:serakki:schema:project#/$defs/GroupNameSchema"
+						}
+					},
+					"required": [
+						"type",
+						"group"
+					],
+					"additionalProperties": false
+				}
+			],
+			"description": "Selects one exact Item UID, one group name, or Any definition. The consumer owns population, visibility, distance, order, self exclusion and eligibility. Any requires a present Item, never an empty cell. A selector never chooses an output definition."
+		},
+		"ItemSelectorSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "item"
+				},
+				"itemUid": {
+					"description": "The immutable UID of the selected canonical Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"itemUid"
+			],
+			"additionalProperties": false,
+			"description": "Selects one exact Item definition by immutable UID."
+		},
+		"rule.CounterSchema": {
+			"type": "object",
+			"properties": {
+				"min": {
+					"description": "Optional minimum; omission permits negative values down to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				},
+				"max": {
+					"description": "Optional maximum; omission permits values up to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				},
+				"type": {
+					"type": "string",
+					"const": "counter"
+				},
+				"counterUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"minInclusive": {
+					"default": true,
+					"type": "boolean"
+				},
+				"maxInclusive": {
+					"default": true,
+					"type": "boolean"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"counterUid"
+			],
+			"additionalProperties": false,
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"counter-bound-ordering"
+			],
+			"description": "Compare a Counter on the exact Self Item against a numeric range. Bounds are inclusive by default. Missing Counter state is an error."
+		},
+		"rule.RangeSchema": {
+			"type": "object",
+			"properties": {
+				"query": {
+					"description": "The physical Item query whose matching quantity is compared with these bounds.",
+					"$ref": "urn:serakki:schema:project#/$defs/ConditionQuerySchema"
+				},
+				"type": {
+					"type": "string",
+					"const": "range",
+					"description": "The canonical Item-count predicate. Minimum 1 without a maximum means Exists; equal minimum and maximum mean an exact count."
+				},
+				"min": {
+					"description": "The smallest item quantity accepted; omitted means no lower bound.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"max": {
+					"description": "The largest item quantity accepted; omitted means no upper bound.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"query",
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive item-query count range with at least one bound. Omitted bounds are unbounded. Canonical validation requires max >= min when both are present.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"count-range-bound-ordering"
+			]
+		},
+		"ConditionQuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "One exact Item or one definition-membership group used to select candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"type": "string",
+					"enum": [
+						"any",
+						"self",
+						"close",
+						"near-close",
+						"near",
+						"far",
+						"spaces"
+					]
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item."
+		},
+		"rule.IlluminationSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "illumination"
+				},
+				"min": {
+					"description": "Inclusive minimum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"max": {
+					"description": "Inclusive maximum illuminance.",
+					"type": "number",
+					"minimum": 0
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
+			"anyOf": [
+				{
+					"required": [
+						"min"
+					]
+				},
+				{
+					"required": [
+						"max"
+					]
+				}
+			],
+			"x-serakki-canonical-validation": [
+				"illumination-range-bound-ordering"
+			]
+		},
+		"rule.LightColorSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "light-color"
+				},
+				"color": {
+					"description": "Encoded six-digit RGB target; decoded with the Engine's power-2.2 response.",
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
+				},
+				"tolerance": {
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1.7320508075688772,
+					"description": "Inclusive Euclidean radius in peak-normalized linear RGB, 0 through sqrt(3). Removes intensity; zero light remains black. No implicit illumination gate."
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"color",
+				"tolerance"
+			],
+			"additionalProperties": false,
+			"description": "Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed."
+		},
+		"rule.AtmospherePointSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "atmosphere-point"
+				},
+				"space": {
+					"oneOf": [
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "origin"
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
+						},
+						{
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"const": "space"
+								},
+								"spaceUid": {
+									"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+								}
+							},
+							"required": [
+								"type",
+								"spaceUid"
+							],
+							"additionalProperties": false
+						}
+					],
+					"description": "The caller's exact origin instance or a named global Space."
+				},
+				"atmosphereUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"pointUid": {
+					"description": "The exact point UID in the selected Atmosphere.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"space",
+				"atmosphereUid",
+				"pointUid"
+			],
+			"additionalProperties": false,
+			"description": "Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space."
+		},
+		"rule.TimeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "time"
+				},
+				"min": {
+					"description": "Inclusive start of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"max": {
+					"description": "Inclusive end of the world's time-of-day range.",
+					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+				},
+				"not": {
+					"default": false,
+					"description": "Whether to negate this primitive's result.",
+					"type": "boolean"
+				},
+				"hint": {
+					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+				}
+			},
+			"required": [
+				"type",
+				"min",
+				"max"
+			],
+			"additionalProperties": false,
+			"description": "An inclusive range of the world's canonical time of day, in game minutes. A start later than the end crosses midnight; equal bounds select only that exact time."
+		},
+		"ConditionGroupSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "group"
+				},
+				"uid": {
+					"description": "Immutable group UID, unique across Conditions on its owner.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"type": "string"
+				},
+				"operator": {
+					"type": "string",
+					"enum": [
+						"and",
+						"or"
+					]
+				},
+				"not": {
+					"type": "boolean"
+				},
+				"children": {
+					"minItems": 1,
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/__schema0"
+					}
+				}
+			},
+			"required": [
+				"type",
+				"uid",
+				"title",
+				"operator",
+				"children"
+			],
+			"additionalProperties": false,
+			"description": "A nonempty ordered group of Rules and groups, with optional negation."
 		},
 		"InteractionSchema": {
 			"type": "object",

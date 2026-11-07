@@ -76,8 +76,6 @@ it("edits the live template and time without changing the saved project or gamep
 			spaces: [
 				...failedCreationProject.config.spaces!,
 				{
-					conditions: [],
-
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "partial",

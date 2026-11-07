@@ -9,7 +9,6 @@ import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSim
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { boardLocation, multiSpaceTestConfig } from "~test/space/support/multiSpaceTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -85,7 +84,6 @@ const config = GameConfigSchema.parse({
 			? space
 			: {
 					...space,
-					...timeConditions,
 				},
 	),
 });

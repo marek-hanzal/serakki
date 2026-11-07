@@ -30,7 +30,7 @@ export const RuleSchema = z
 			.meta({
 				id: "rule.InSpaceSchema",
 				description:
-					"Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Available in Item-owned logic; excluded from Space-owned Conditions.",
+					"Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Authored in Item-owned Conditions.",
 			}),
 		PatternRuleSchema.safeExtend(fields).meta({
 			...PatternRuleSchema.meta(),

@@ -8,7 +8,6 @@ import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readA
 import { isMatching, match, P } from "ts-pattern";
 
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
-import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -945,118 +944,6 @@ const validateItemProductionsFn = ({
 	return diagnostics;
 };
 
-/** Space supplies local definitions and query targets, never an Item-shaped subject. */
-const validateSpaceReferencesFn = ({
-	config,
-	groups,
-	space,
-	path,
-	source,
-}: {
-	readonly config: GameConfig;
-	readonly groups: ReadonlySet<string>;
-	readonly space: SpaceSchema.Type;
-	readonly path: DiagnosticPathSchema.Type;
-	readonly source?: string;
-}): GameDiagnosticsSchema.Type => {
-	const diagnostics: GameDiagnosticsSchema.Type = [];
-	const missingFn = (
-		reference: DiagnosticRecordEntityEnumSchema.Type,
-		referenceId: string,
-		relativePath: DiagnosticPathSchema.Type,
-	) =>
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				...path,
-				...relativePath,
-			],
-			source,
-			reference,
-			referenceId,
-			message: `Space ${space.title} references missing ${reference} ${referenceId}.`,
-		});
-	for (const [conditionIndex, condition] of space.conditions.entries())
-		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
-			const rulePath = [
-				...path,
-				"conditions",
-				conditionIndex,
-				...nodePath,
-			];
-			match(rule)
-				.with(
-					{
-						type: "atmosphere-point",
-					},
-					(rule) =>
-						diagnostics.push(
-							...validateAtmospherePointReferenceFn({
-								config,
-								rule,
-								path: rulePath,
-								source,
-							}),
-						),
-				)
-				.with(
-					{
-						type: "range",
-					},
-					({ query }) =>
-						diagnostics.push(
-							...validateSelectorReferenceFn({
-								config,
-								groups,
-								selector: query.selector,
-								path: [
-									...rulePath,
-									"query",
-									"selector",
-								],
-								source,
-							}),
-						),
-				)
-				.with(
-					{
-						type: "pattern",
-					},
-					({ cells }) => {
-						for (const [cellIndex, cell] of cells.entries())
-							match(cell.expect)
-								.with("empty", "occupied", () => undefined)
-								.otherwise((selector) =>
-									diagnostics.push(
-										...validateSelectorReferenceFn({
-											config,
-											groups,
-											selector,
-											path: [
-												...rulePath,
-												"cells",
-												cellIndex,
-												"expect",
-											],
-											source,
-										}),
-									),
-								);
-					},
-				)
-				.otherwise(() => undefined);
-		}
-	for (const reference of readAuthoredSpaceReferencesFn(space))
-		if (!config.spaces.some(({ uid }) => uid === reference.spaceUid))
-			missingFn(
-				DiagnosticRecordEntityEnumSchema.enum.Space,
-				reference.spaceUid,
-				reference.path,
-			);
-	return diagnostics;
-};
-
 const validateItemOutcomeReferencesFn = ({
 	config,
 	groups,
@@ -1184,18 +1071,6 @@ export const validateConfigReferencesFn = ({
 		});
 
 	for (const [spaceIndex, space] of (config.spaces ?? []).entries()) {
-		diagnostics.push(
-			...validateSpaceReferencesFn({
-				config,
-				groups,
-				space,
-				path: [
-					"spaces",
-					spaceIndex,
-				],
-				source: provenance.spaces,
-			}),
-		);
 		if (!config.atmospheres.some(({ uid }) => uid === space.atmosphereUid))
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

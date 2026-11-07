@@ -26,8 +26,6 @@ const config = {
 				: space,
 		),
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			uid: "next",
 			mask: [],

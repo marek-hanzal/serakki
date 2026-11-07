@@ -52,7 +52,6 @@ export const createBuildFixtureFn = () => {
 			index === 0
 				? {
 						...space,
-						...timeConditions,
 					}
 				: space,
 		),

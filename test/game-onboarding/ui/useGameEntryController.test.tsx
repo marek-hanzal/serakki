@@ -129,8 +129,6 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 		},
 		spaces: [
 			{
-				conditions: [],
-
 				uid: "home",
 				title: "home",
 				width: 1,

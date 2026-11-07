@@ -29,7 +29,7 @@ Pattern Rules contribute one `rule-reference` occurrence per selected definition
 
 ## Facts and identities
 
-Space definitions retain local Conditions and RuleSets without executable operations. Space logic IDs encode `["space", ownerSpaceUid, localUid]` and expose `ownerSpaceUid`, keeping them distinct from an Item with the same UID. Compilation preserves exact Rule references and source paths without inventing a Self Item or action. Graph contains no live occupancy or instance state.
+Space nodes describe geometry, initial placements and Atmosphere relationships. Local Conditions and RuleSets belong to Items. Graph contains no live occupancy or instance state.
 
 In Space Rules create one `rule-space` edge from the exact Item-owned RuleSet to its selected Space definition. Each occurrence retains its exact `rules[ruleIndex].spaceUid` source, NOT and Rule index. Repeated references remain distinct. This is a definition reference, never an Item dependency, runtime instance, operation or evaluated eligibility.
 

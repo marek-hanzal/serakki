@@ -9,7 +9,7 @@ import type { StudioFormValidationIssue } from "~/studio-control/type/StudioForm
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 
-/** The trigger, optional gate and ordered Outcomes share the owning Item or Space draft. */
+/** The trigger, optional gate and ordered Outcomes share the owning Item draft. */
 export const ReactionFields = ({
 	value,
 	validationIssues,

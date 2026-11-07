@@ -54,13 +54,7 @@ const readConditionIdFn = (owner: string, uid: string): string =>
 	readGraphLogicIdFn({
 		kind: "condition",
 		uid,
-		...(owner.startsWith("space:")
-			? {
-					ownerSpaceUid: owner.slice("space:".length),
-				}
-			: {
-					ownerItemUid: owner.slice("item:".length),
-				}),
+		ownerItemUid: owner.slice("item:".length),
 	});
 
 const operationDetailsFn = (

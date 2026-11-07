@@ -68,39 +68,7 @@
 			"board": [],
 			"uid": "stress:space:0",
 			"title": "stress:space:0",
-			"atmosphereUid": "stress:atmosphere:a",
-			"conditions": [
-				{
-					"uid": "phase-off",
-					"title": "phase-off",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-off"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				},
-				{
-					"uid": "phase-on",
-					"title": "phase-on",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-on"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				}
-			]
+			"atmosphereUid": "stress:atmosphere:a"
 		}
 	],
 	"start": {

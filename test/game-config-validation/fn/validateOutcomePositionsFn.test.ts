@@ -77,8 +77,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				},
 				spaces: [
 					{
-						conditions: [],
-
 						atmosphereUid: "atmosphere:default",
 						mask: [],
 						uid: "target",

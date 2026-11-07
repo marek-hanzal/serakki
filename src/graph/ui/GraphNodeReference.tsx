@@ -42,40 +42,6 @@ export const GraphNodeReference = ({
 		return <MaterialDetailReference materialUid={id.slice("material:".length)} />;
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
-	if (node?.ownerSpaceUid !== undefined && node.localUid !== undefined) {
-		const owner = project.config.spaces.find((entry) => entry.uid === node.ownerSpaceUid);
-		const sectionId = match(node.kind)
-			.with("ruleset", () => "conditions" as const)
-			.with("condition", () => "conditions" as const)
-			.otherwise(() => undefined);
-		if (owner !== undefined && sectionId !== undefined)
-			return (
-				<ButtonLink
-					data-action={`open ${node.kind} ${node.localUid}`}
-					from={studioEntry}
-					className={className}
-					to="./spaces/$spaceUid/form/$sectionId"
-					params={{
-						projectId: project.projectId,
-						spaceUid: owner.uid,
-						sectionId,
-					}}
-					search={{
-						ruleSetUid: node.kind === "ruleset" ? node.localUid : undefined,
-						conditionUid:
-							node.kind === "condition"
-								? node.localUid
-								: owner.conditions.find((condition) =>
-										groupsFn(condition).some(
-											({ uid }) => uid === node.localUid,
-										),
-									)?.uid,
-					}}
-				>
-					{node.title}
-				</ButtonLink>
-			);
-	}
 	const playlistUid = id.startsWith("playlist:named:")
 		? id.slice("playlist:named:".length)
 		: undefined;

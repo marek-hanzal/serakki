@@ -35,7 +35,7 @@ const NodeSchema: z.ZodType<ConditionSchema.Node, NodeInput> = z.discriminatedUn
 /** One owner-local boolean expression. Only groups carry local identities. */
 export const ConditionSchema = z
 	.object({
-		uid: IdSchema.describe("Immutable Condition UID, unique within its owning Item or Space."),
+		uid: IdSchema.describe("Immutable Condition UID, unique within its owning Item."),
 		title: TitleSchema,
 		root: NodeSchema,
 	})

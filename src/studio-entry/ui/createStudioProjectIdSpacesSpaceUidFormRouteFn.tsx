@@ -1,4 +1,3 @@
-import { z } from "zod";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -11,14 +10,6 @@ export const createStudioProjectIdSpacesSpaceUidFormRouteFn = (
 		| "/studio-demo/studio/$projectId/spaces/$spaceUid/form",
 ) => {
 	return createFileRoute(routeId)({
-		validateSearch: z.object({
-			lineUid: z.string().optional(),
-			ruleSetUid: z.string().optional(),
-			conditionUid: z.string().optional(),
-			outcomeSet: z.int().nonnegative().optional(),
-			outcomeRoll: z.int().nonnegative().optional(),
-			outcomeIndex: z.int().nonnegative().optional(),
-		}),
 		params: {
 			parse: ({ spaceUid }) => ({
 				spaceUid: Result.getOrThrowWith(

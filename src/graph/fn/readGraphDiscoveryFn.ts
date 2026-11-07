@@ -372,13 +372,9 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 		)
 		.otherwise(() => undefined);
 	if (refs === undefined) return ids;
-	const logicOwner = operation.owner.startsWith("space:")
-		? {
-				ownerSpaceUid: operation.owner.slice("space:".length),
-			}
-		: {
-				ownerItemUid: operation.owner.slice("item:".length),
-			};
+	const logicOwner = {
+		ownerItemUid: operation.owner.slice("item:".length),
+	};
 	if (refs.target !== undefined) ids.push(refs.target);
 	for (const uid of refs.selfItemUids ?? []) ids.push(`item:${uid}`);
 	for (const uid of refs.conditions)

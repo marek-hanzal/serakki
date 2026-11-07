@@ -13,8 +13,6 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 	config.spaces = [
 		...config.spaces,
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			mask: [],

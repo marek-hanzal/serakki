@@ -55,9 +55,6 @@ const Node = ({ id, result }: { readonly id: string; readonly result: GraphResul
 
 const readLogicOwnerFn = (owner: string) =>
 	match(owner)
-		.with(P.string.startsWith("space:"), (owner) => ({
-			ownerSpaceUid: owner.slice("space:".length),
-		}))
 		.with(P.string.startsWith("item:"), (owner) => ({
 			ownerItemUid: owner.slice("item:".length),
 		}))

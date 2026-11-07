@@ -12,12 +12,6 @@ Hint: Item Instance, Space
 
 An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Space UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
 
-## Space metadata
-
-Hint: Space Conditions Origin
-
-A Space retains local Conditions and optional origin metadata, without autonomous actions. Conditions cannot use Counter or In Space Rules. A supplied origin must be an enabled in-bounds cell; omission imposes no center requirement. Gameplay action origins belong to their actual Items.
-
 ## Board Spaces
 
 Hint: Start Space, Space Outcome, Inventory, Board Capacity

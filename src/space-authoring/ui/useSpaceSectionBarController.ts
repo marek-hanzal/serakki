@@ -75,7 +75,7 @@ export const useSpaceSectionBarController = (
 		owner,
 	]);
 	const options = [
-		...SpaceSectionOptions.filter(({ value }) => value !== "conditions"),
+		...SpaceSectionOptions,
 		...(destination === "detail"
 			? [
 					{

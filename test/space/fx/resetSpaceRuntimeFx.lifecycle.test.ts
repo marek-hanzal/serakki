@@ -18,7 +18,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 		width: 2,
 		height: 1,
 		mask: [],
-		conditions: [],
 		board: [
 			{
 				itemUid: "tool",

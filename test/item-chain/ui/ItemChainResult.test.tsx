@@ -337,7 +337,7 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sources[1].querySelector('[data-operation-id="interaction"]')).not.toBeNull();
 });
 
-it("keeps use, set and Order conditions in their exact Item or Space namespace and shows Production inputs", () => {
+it("keeps use, set and Order conditions in their exact Item namespace and shows Production inputs", () => {
 	const owners = [
 		{
 			kind: "item",
@@ -352,21 +352,6 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 			to: "./items/$itemUid/detail/$sectionId",
 			params: {
 				itemUid: "A",
-			},
-		},
-		{
-			kind: "space",
-			id: "space:A",
-			logic: {
-				ownerSpaceUid: "A",
-			},
-			source: [
-				"spaces",
-				0,
-			],
-			to: "./spaces/$spaceUid/form/$sectionId",
-			params: {
-				spaceUid: "A",
 			},
 		},
 	] as const;
@@ -504,42 +489,24 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 		),
 		paths: [],
 		operations: owners.map(
-			(owner): GraphOperation =>
-				owner.kind === "space"
-					? {
-							id: owner.kind,
-							kind: "interval",
-							owner: owner.id,
-							source: [
-								...owner.source,
-								"interval",
-								0,
-							],
-							data: {
-								uid: "interval",
-								intervalMs: 1000,
-								...line.outcome!,
-								available: "condition:daytime",
-							},
-						}
-					: {
-							id: owner.kind,
-							kind: "line",
-							owner: owner.id,
-							source: [
-								...owner.source,
-								"production",
-								"lines",
-								0,
-							],
-							default: false,
-							data: {
-								...line,
-								uid: "item-line",
-								runtimeMs: 1000,
-								available: "condition:daytime",
-							},
-						},
+			(owner): GraphOperation => ({
+				id: owner.kind,
+				kind: "line",
+				owner: owner.id,
+				source: [
+					...owner.source,
+					"production",
+					"lines",
+					0,
+				],
+				default: false,
+				data: {
+					...line,
+					uid: "item-line",
+					runtimeMs: 1000,
+					available: "condition:daytime",
+				},
+			}),
 		),
 	};
 	const container = document.createElement("div");

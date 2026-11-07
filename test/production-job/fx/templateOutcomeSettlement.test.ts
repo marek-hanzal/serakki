@@ -12,8 +12,6 @@ it("commits a production template reset and discards the paid Job and all Board 
 	config.spaces = [
 		...config.spaces,
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			uid: "empty",
 			mask: [],

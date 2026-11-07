@@ -106,7 +106,7 @@ Item Diagnostics is a pure accepted-config projection under `game-config-diagnos
 
 `config.spaces` is the one required catalogue. Definitions have no ownership mode. Their `mask` lists excluded coordinates (`[]` is a full rectangle); canonical validation rejects duplicate/outside exclusions, a fully disabled Board and initial Items on excluded cells. `start.currentSpaceUid` selects the initial global instance; `start.initialSpaceUids` explicitly determines eager global initialization. Both global and Item-owned destinations select the same stable definition UID. Semantic validation and deletion guards follow `in-space` Rules, navigation, transport, explicit Item placement, resets and startup references with exact provenance. Project `meta.defaultSpaceSize` supplies defaults for new definitions only; it is never runtime geometry for an undefined room.
 
-Space definitions retain local `conditions` and optional `origin` metadata, without autonomous actions or a runtime executor. [SpaceSchema](../space/schema/SpaceSchema.ts) validates their geometry and no-Self Condition admission.
+Space definitions own geometry, initial contents and Atmosphere. [SpaceSchema](../space/schema/SpaceSchema.ts) validates the complete authored Board.
 
 The Runtime owns exact instance IDs and their active definition mapping. Reset may replace the active definition while preserving the instance identity; Graph only describes the authored references, never live instances. Save hydration restores instance state without expanding layouts again. All existing instances participate in Tick, regardless of ownership or visibility.
 
@@ -130,4 +130,4 @@ Usually not affected:
 
 A portable filename, persisted schema, compatibility or provenance change crosses into [`VERSION.md`](../../wiki/_internal/engineering/version.md) and the Studio persistence map at [`../../electron/main/studio-project/README.md`](../../electron/main/studio-project/README.md).
 
-Build admission retains the original authored config for diagnostics. Native and browser Build then call [`optimizeGameConfigFn`](fn/optimizeGameConfigFn.ts) for pure Condition simplification for Item and Space definitions and Outcome simplification for Items, reusing the exact Studio Item/outcome operations. Authored reads and portable project persistence never receive this compiled projection.
+Build admission retains the original authored config for diagnostics. Native and browser Build then call [`optimizeGameConfigFn`](fn/optimizeGameConfigFn.ts) for pure Item Condition and Outcome simplification, reusing the exact Studio Item/outcome operations. Authored reads and portable project persistence never receive this compiled projection.

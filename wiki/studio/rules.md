@@ -8,9 +8,9 @@
 2. Choose a Rule type in the panel and set up the fact to check. One Rule is enough.
 3. Add more Rules as needed. Click **AND** or **OR** between members to set how that group combines.
 4. Use the right square to indent a row. Indent the next adjacent row to put it into the same group. Use the left square to take a row back out one level.
-5. Save the Item or Space. The field already selects the new Condition.
+5. Save the Item. The field already selects the new Condition.
 
-Conditions stay in their owning Item or Space. Editing a shared Condition updates every place that selects it.
+Conditions stay in their owning Item. Editing a shared Condition updates every place that selects it.
 
 ## Negate a rule or group
 

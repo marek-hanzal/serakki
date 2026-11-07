@@ -30,8 +30,7 @@ const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string 
 			{
 				code: "line:duplicate-uid",
 			},
-			(diagnostic) =>
-				`${diagnostic.ownerItemUid ?? diagnostic.ownerSpaceUid} · ${diagnostic.lineUid}`,
+			(diagnostic) => `${diagnostic.ownerItemUid} · ${diagnostic.lineUid}`,
 		)
 		.with(
 			{

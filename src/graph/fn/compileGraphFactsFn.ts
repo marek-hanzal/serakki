@@ -23,21 +23,10 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
 type Source = readonly (string | number)[];
-type DefinitionOwner =
-	| {
-			readonly kind: "item";
-			readonly definition: ItemSchema.Type;
-	  }
-	| {
-			readonly kind: "space";
-			readonly definition: SpaceSchema.Type;
-	  };
-
 const orderFn = (
 	a: {
 		readonly id: string;
@@ -267,16 +256,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		ownerUid: string,
 		uid: string,
 		source: Source,
-		ownerKind: "item" | "space" = "item",
 	): string => {
-		const identity =
-			ownerKind === "space"
-				? {
-						ownerSpaceUid: ownerUid,
-					}
-				: {
-						ownerItemUid: ownerUid,
-					};
+		const identity = {
+			ownerItemUid: ownerUid,
+		};
 		const id = readGraphLogicIdFn({
 			kind,
 			...identity,
@@ -287,10 +270,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			condition: "conditions",
 			counter: "counters",
 		}[kind];
-		const item = ownerKind === "item" ? config.itemById.get(ownerUid) : undefined;
-		const definition = ownerKind === "space" ? spaces.get(ownerUid) : item;
+		const item = config.itemById.get(ownerUid);
 		const entries = match(kind)
-			.with("condition", () => definition?.conditions)
+			.with("condition", () => item?.conditions)
 			.with("counter", () => item?.counters)
 			.exhaustive();
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
@@ -306,17 +288,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				entry === undefined
 					? source
 					: [
-							...(ownerKind === "space"
-								? [
-										"spaces",
-										(config.spaces ?? []).findIndex(
-											(space) => space.uid === ownerUid,
-										),
-									]
-								: [
-										"items",
-										ownerUid,
-									]),
+							"items",
+							ownerUid,
 							field,
 							index,
 						],
@@ -414,13 +387,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		];
 		edgeFn(
 			owner,
-			logicNodeFn(
-				"condition",
-				owner.slice(owner.startsWith("space:") ? "space:".length : "item:".length),
-				conditionUid,
-				source,
-				owner.startsWith("space:") ? "space" : "item",
-			),
+			logicNodeFn("condition", owner.slice("item:".length), conditionUid, source),
 			kind,
 			source,
 			operationId,
@@ -1168,7 +1135,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				];
 				edgeFn(
 					owner,
-					logicNodeFn("condition", item.uid, line.available, conditionSource, "item"),
+					logicNodeFn("condition", item.uid, line.available, conditionSource),
 					"line-condition",
 					conditionSource,
 					id,
@@ -1359,25 +1326,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
 		}
 	};
-	const compileOwnerLogicFactsFn = (authored: DefinitionOwner, base: Source) => {
-		const definition = authored.definition;
-		const ownerKind = authored.kind;
-		const authoredItem = match(authored)
-			.with(
-				{
-					kind: "item",
-				},
-				({ definition }) => definition,
-			)
-			.otherwise(() => undefined);
-		const ownerIdentity =
-			ownerKind === "space"
-				? {
-						ownerSpaceUid: definition.uid,
-					}
-				: {
-						ownerItemUid: definition.uid,
-					};
+	const compileItemLogicFactsFn = (definition: ItemSchema.Type, base: Source) => {
+		const ownerIdentity = {
+			ownerItemUid: definition.uid,
+		};
 		for (const [conditionIndex, condition] of definition.conditions.entries()) {
 			let counterSubjects: readonly ItemSchema.Type[] | undefined;
 			const conditionPath = [
@@ -1390,7 +1342,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				definition.uid,
 				condition.uid,
 				conditionPath,
-				ownerKind,
 			);
 			for (const {
 				node: rule,
@@ -1506,9 +1457,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						rule,
 					)
 				) {
-					if (authoredItem === undefined) continue;
 					counterSubjects ??= readItemConditionSubjectsFn({
-						item: authoredItem,
+						item: definition,
 						items: [
 							...config.itemById.values(),
 						],
@@ -1633,13 +1583,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			key,
 		];
 		compileCounterFactsFn(item, base);
-		compileOwnerLogicFactsFn(
-			{
-				kind: "item",
-				definition: item,
-			},
-			base,
-		);
+		compileItemLogicFactsFn(item, base);
 		compileItemProductionFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
 		compileReactionFactsFn(item, owner, base);
@@ -1674,17 +1618,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	}
 	for (const [index, space] of (config.spaces ?? []).entries()) {
-		const base: Source = [
-			"spaces",
-			index,
-		];
-		compileOwnerLogicFactsFn(
-			{
-				kind: "space",
-				definition: space,
-			},
-			base,
-		);
 		const atmosphereSource = [
 			"spaces",
 			index,

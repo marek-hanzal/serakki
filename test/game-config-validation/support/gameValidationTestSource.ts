@@ -142,8 +142,6 @@ export const createRootSource = ({
 	),
 	spaces = [
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "initial",

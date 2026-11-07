@@ -148,55 +148,33 @@ export const StudioAtmosphereDelete = ({
 								conditionUid: reference.conditionUid,
 							};
 							const item = project.config.itemById.get(reference.ownerUid);
-							return match(reference.ownerKind)
-								.with("item", () => (
-									<StudioReferenceRow
-										key={key}
-										dataUi="AtmosphereRuleDeleteBlocker"
-										title={`${reference.ownerTitle} · Conditions`}
-										detail={detail}
-										leading={
-											item === undefined ? undefined : (
-												<StudioItemThumbnail
-													materialUid={item.artwork.materialUid}
-													size="sm"
-												/>
-											)
-										}
-										link={{
-											"data-action": `edit item condition ${reference.ownerUid} ${reference.conditionUid}`,
-											from: studioEntry,
-											to: "./items/$itemUid/form/$sectionId",
-											params: {
-												projectId: project.projectId,
-												itemUid: reference.ownerUid,
-												sectionId: "conditions",
-											},
-											search,
-										}}
-									/>
-								))
-								.with("space", () => (
-									<StudioReferenceRow
-										key={key}
-										dataUi="AtmosphereRuleDeleteBlocker"
-										title={`${reference.ownerTitle} · Conditions`}
-										detail={detail}
-										leading={<MapIcon className="size-5 text-accent" />}
-										link={{
-											"data-action": `edit space condition ${reference.ownerUid} ${reference.conditionUid}`,
-											from: studioEntry,
-											to: "./spaces/$spaceUid/form/$sectionId",
-											params: {
-												projectId: project.projectId,
-												spaceUid: reference.ownerUid,
-												sectionId: "conditions",
-											},
-											search,
-										}}
-									/>
-								))
-								.exhaustive();
+							return (
+								<StudioReferenceRow
+									key={key}
+									dataUi="AtmosphereRuleDeleteBlocker"
+									title={`${reference.ownerTitle} · Conditions`}
+									detail={detail}
+									leading={
+										item === undefined ? undefined : (
+											<StudioItemThumbnail
+												materialUid={item.artwork.materialUid}
+												size="sm"
+											/>
+										)
+									}
+									link={{
+										"data-action": `edit item condition ${reference.ownerUid} ${reference.conditionUid}`,
+										from: studioEntry,
+										to: "./items/$itemUid/form/$sectionId",
+										params: {
+											projectId: project.projectId,
+											itemUid: reference.ownerUid,
+											sectionId: "conditions",
+										},
+										search,
+									}}
+								/>
+							);
 						})}
 					</>
 				)}

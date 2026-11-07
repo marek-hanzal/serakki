@@ -1,6 +1,6 @@
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
-/** A copy detaches its Space-local actions and preserves their local identities. */
+/** A copy detaches the authored Board and keeps its placements independent. */
 export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.Type => {
 	const copy = structuredClone(space);
 

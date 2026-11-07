@@ -101,8 +101,6 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			})),
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -145,8 +143,6 @@ describe("applyProjectFormDraftFn", () => {
 		expect(result.config.items.water?.title).toBe("Agent item");
 		expect(result.config.spaces).toEqual([
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
@@ -167,8 +163,6 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			},
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [
 					{
@@ -193,8 +187,6 @@ describe("applyProjectFormDraftFn", () => {
 				],
 			},
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "third",
@@ -222,8 +214,6 @@ describe("applyProjectFormDraftFn", () => {
 		draft.spaces = [
 			...draft.spaces.filter(({ uid }) => uid !== "first"),
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "local",
@@ -243,8 +233,6 @@ describe("applyProjectFormDraftFn", () => {
 		canonical.spaces = [
 			...(canonical.spaces ?? []),
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				mask: [],
 				uid: "agent",

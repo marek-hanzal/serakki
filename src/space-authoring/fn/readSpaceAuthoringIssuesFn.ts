@@ -2,8 +2,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
-import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
-import { isMatching, match, P } from "ts-pattern";
+import { isMatching, P } from "ts-pattern";
 
 /** One Space Save validates its own references and identities while unfinished peers remain editable. */
 export const readSpaceAuthoringIssuesFn = (
@@ -26,37 +25,12 @@ export const readSpaceAuthoringIssuesFn = (
 		itemSourceById: new Map<string, string>(),
 	};
 	const issues: StudioFormValidationIssue[] = [];
-	for (const diagnostic of [
-		...validateConfigReferencesFn({
-			config: candidate,
-			provenance,
-		}),
-		...validateItemLineUidsFn({
-			config: candidate,
-			provenance,
-		}),
-	]) {
+	for (const diagnostic of validateConfigReferencesFn({
+		config: candidate,
+		provenance,
+	})) {
 		if (diagnostic.severity !== "error") continue;
-		const path = match(diagnostic)
-			.with(
-				{
-					code: "line:duplicate-uid",
-					paths: P.select(),
-				},
-				(paths) =>
-					paths.find(
-						(path) =>
-							isMatching(
-								[
-									"spaces",
-									P.number,
-									...P.array(P._),
-								],
-								path,
-							) && path[1] === index,
-					),
-			)
-			.otherwise(({ path }) => path);
+		const { path } = diagnostic;
 		if (
 			!isMatching(
 				[

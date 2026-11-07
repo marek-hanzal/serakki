@@ -76,10 +76,6 @@ describe("parseGameSourceFileFx", () => {
 				createReactionFn(),
 			],
 		};
-		const initial = {
-			...space,
-			conditions: item.conditions,
-		};
 		const result = Effect.runSync(
 			parseGameSourceFileFx({
 				path: "/project/project.json",
@@ -96,7 +92,7 @@ describe("parseGameSourceFileFx", () => {
 							water,
 						},
 						spaces: [
-							initial,
+							space,
 						],
 					},
 					resources: [],

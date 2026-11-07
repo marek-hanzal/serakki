@@ -5,23 +5,12 @@ import { useCallback } from "react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 
 export namespace useSpaceFormNavigation {
 	export interface Props {
 		readonly space?: SpaceSchema.Type;
 		readonly section: SpaceSection;
-		readonly selection?: Pick<
-			FormSelection,
-			| "lineUid"
-			| "ruleSetUid"
-			| "conditionUid"
-			| "intervalUid"
-			| "outcomeSetIndex"
-			| "outcomeRollIndex"
-			| "outcomeIndex"
-		>;
 	}
 
 	export interface Output {
@@ -34,12 +23,8 @@ export namespace useSpaceFormNavigation {
 export const useSpaceFormNavigation = ({
 	space,
 	section,
-	selection,
 }: useSpaceFormNavigation.Props): useSpaceFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
-	const conditionUid = selection?.conditionUid;
-	const ruleSetUid = selection?.ruleSetUid;
-
 	const router = useRouter();
 	const { projectId } = useStudioProject();
 	const navigation = useStudioFormNavigation({
@@ -57,10 +42,6 @@ export const useSpaceFormNavigation = ({
 						spaceUid,
 						sectionId: section,
 					},
-					search: {
-						conditionUid,
-						ruleSetUid,
-					},
 				}),
 				true,
 			),
@@ -70,8 +51,6 @@ export const useSpaceFormNavigation = ({
 			navigation,
 			projectId,
 			section,
-			conditionUid,
-			ruleSetUid,
 		],
 	);
 	const discardFn = useCallback(
@@ -96,10 +75,6 @@ export const useSpaceFormNavigation = ({
 							spaceUid: space.uid,
 							sectionId: section,
 						},
-						search: {
-							conditionUid,
-							ruleSetUid,
-						},
 					}),
 				);
 			}
@@ -111,8 +86,6 @@ export const useSpaceFormNavigation = ({
 			projectId,
 			section,
 			space,
-			conditionUid,
-			ruleSetUid,
 		],
 	);
 	return {

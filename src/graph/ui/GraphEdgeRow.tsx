@@ -31,13 +31,7 @@ const ConditionFact = ({
 	if (conditionUid === undefined) return null;
 	const id = readGraphLogicIdFn({
 		kind: "condition",
-		...(owner.startsWith("space:")
-			? {
-					ownerSpaceUid: owner.slice("space:".length),
-				}
-			: {
-					ownerItemUid: owner.slice("item:".length),
-				}),
+		ownerItemUid: owner.slice("item:".length),
 		uid: conditionUid,
 	});
 	return (

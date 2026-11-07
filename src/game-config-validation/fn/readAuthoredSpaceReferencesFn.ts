@@ -1,4 +1,3 @@
-import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 export namespace readAuthoredSpaceReferencesFn {
@@ -8,9 +7,9 @@ export namespace readAuthoredSpaceReferencesFn {
 	}
 }
 
-/** Every authored Space reference inside an Item or Space, preserving its exact config path. */
+/** Every authored Space reference inside an Item, preserving its exact config path. */
 export const readAuthoredSpaceReferencesFn = (
-	owner: ItemSchema.Type | SpaceSchema.Type,
+	owner: ItemSchema.Type,
 ): readonly readAuthoredSpaceReferencesFn.Reference[] => {
 	const references: readAuthoredSpaceReferencesFn.Reference[] = [];
 	const visitFn = (value: unknown, path: Array<string | number>): void => {

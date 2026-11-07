@@ -348,7 +348,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		expect(raw.split("\n").map((row) => JSON.parse(row))).toEqual([
 			{
 				item_uid: "A",
-				owner_space_uid: null,
 				owner_id: "item:A",
 				line_index: 0,
 				production_uid: "energy",

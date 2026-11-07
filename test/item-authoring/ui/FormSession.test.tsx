@@ -338,8 +338,6 @@ beforeEach(() => {
 			},
 			spaces: [
 				{
-					conditions: [],
-
 					uid: "initial",
 					title: "initial",
 					width: 2,

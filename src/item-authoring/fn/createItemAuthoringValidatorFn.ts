@@ -147,7 +147,7 @@ export const createItemAuthoringValidatorFn = (
 					]),
 				)
 			) {
-				// A removed definition can invalidate another Item or Space's exact target namespace.
+				// A removed definition can invalidate another Item's exact target namespace.
 				issues.push({
 					path: [
 						match(issue)

@@ -94,8 +94,6 @@ export const createFixtureFn = async ({
 			spaces: [
 				...(studioTestPayload.config.spaces ?? []),
 				{
-					conditions: [],
-
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "new",
@@ -105,8 +103,6 @@ export const createFixtureFn = async ({
 					board: [],
 				},
 				{
-					conditions: [],
-
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "space.b",

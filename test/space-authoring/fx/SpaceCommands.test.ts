@@ -1,9 +1,6 @@
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
-import { copySpaceFn } from "~/space-authoring/fn/copySpaceFn";
-import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { copySpaceFx } from "~/space-authoring/fx/copySpaceFx";
 import { deleteSpaceFx } from "~/space-authoring/fx/deleteSpaceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -73,22 +70,4 @@ it("rejects referenced deletion before persistence", async () => {
 		),
 	).rejects.toBeInstanceOf(ProjectOperationError);
 	expect(write).not.toHaveBeenCalled();
-});
-
-it("copies independent Space Conditions while retaining their local identities", () => {
-	const original = SpaceSchema.parse({
-		uid: "original",
-		title: "Original",
-		atmosphereUid: "off",
-		width: 3,
-		height: 3,
-		board: [],
-		conditions: timeConditions.conditions,
-	});
-	let previous = original;
-	for (let generation = 0; generation < 2; generation += 1) {
-		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		expect(copied.conditions).toEqual(original.conditions);
-		previous = copied;
-	}
 });

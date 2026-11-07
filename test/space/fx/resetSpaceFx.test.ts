@@ -62,8 +62,6 @@ it("rejects missing spaces and failed replacement items without clearing the ori
 		spaces: [
 			...startTestConfig.spaces!,
 			{
-				conditions: [],
-
 				atmosphereUid: "atmosphere:default",
 				uid: "broken",
 				mask: [],

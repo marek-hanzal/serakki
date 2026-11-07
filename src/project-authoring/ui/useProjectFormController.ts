@@ -138,7 +138,7 @@ export const useProjectFormController = ({
 	}, [
 		project.projectId,
 	]);
-	const baseline = useMemo<ProjectFormSchema.Draft>(
+	const baseline = useMemo<ProjectFormSchema.Type>(
 		() => readProjectFormValuesFn(source),
 		[
 			source,

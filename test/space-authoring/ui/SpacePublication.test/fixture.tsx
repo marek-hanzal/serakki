@@ -34,8 +34,6 @@ import {
 } from "~test/project-authoring/support/studioTestPayload";
 
 export const space: SpaceSchema.Type = {
-	conditions: [],
-
 	atmosphereUid: "atmosphere:default",
 	mask: [],
 	uid: "space",

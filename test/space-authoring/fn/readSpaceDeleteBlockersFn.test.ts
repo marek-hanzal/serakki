@@ -1,7 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { SpaceSchema } from "~/space/schema/SpaceSchema";
-import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
 import { readSpaceDeleteBlockersFn } from "~/space-authoring/fn/readSpaceDeleteBlockersFn";
@@ -170,64 +168,4 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 		]),
 	);
 	expect(blockers).toHaveLength(3);
-});
-
-it("retains the exact referring Space when deleting an earlier catalogue entry shifts hypothetical indices", () => {
-	const target = SpaceSchema.parse({
-		uid: "A",
-		title: "Target",
-		atmosphereUid: "atmosphere:default",
-		width: 1,
-		height: 1,
-		board: [],
-	});
-	const referrer = SpaceSchema.parse({
-		...target,
-		uid: "B",
-		title: "Referrer",
-		conditions: [
-			{
-				uid: "reference",
-				title: "Reference",
-				root: {
-					type: "atmosphere-point",
-					space: {
-						type: "space",
-						spaceUid: "A",
-					},
-					atmosphereUid: "atmosphere:default",
-					pointUid: "pending",
-				},
-			},
-		],
-	});
-	const config = prepareGameConfigFn({
-		...studioTestConfig,
-		spaces: [
-			target,
-			referrer,
-		],
-	});
-	const blockers = readSpaceDeleteBlockersFn(config, target.uid);
-	expect(blockers).toHaveLength(1);
-	expect(blockers[0].path).toEqual([
-		"spaces",
-		1,
-		"conditions",
-		0,
-		"root",
-		"space",
-		"spaceUid",
-	]);
-	expect(
-		readSpaceDeleteBlockerLocationFn({
-			config,
-			path: blockers[0].path,
-		}),
-	).toMatchObject({
-		kind: "space",
-		space: {
-			uid: "B",
-		},
-	});
 });

@@ -185,8 +185,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					height: input.height ?? project.config.meta.defaultSpaceSize.height,
 					board: input.board,
 					mask: input.mask,
-					origin: input.origin,
-					conditions: input.conditions,
 				}),
 		)
 		.with(
@@ -197,10 +195,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 				Effect.succeed({
 					...previous!,
 					...input.patch,
-					origin:
-						input.patch.origin === null
-							? undefined
-							: (input.patch.origin ?? previous!.origin),
 					mask:
 						input.patch.mask ??
 						resizeSpaceMaskFn({

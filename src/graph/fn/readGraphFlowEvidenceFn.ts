@@ -50,13 +50,9 @@ export const readGraphFlowEvidenceFn = (
 	nodes: ReadonlyMap<string, GraphNode>,
 	scheduler?: GraphOperation,
 ): GraphFlowStep["evidence"] => {
-	const logicOwner = operation.owner.startsWith("space:")
-		? {
-				ownerSpaceUid: operation.owner.slice("space:".length),
-			}
-		: {
-				ownerItemUid: operation.owner.slice("item:".length),
-			};
+	const logicOwner = {
+		ownerItemUid: operation.owner.slice("item:".length),
+	};
 	const scheduling =
 		scheduler === undefined
 			? undefined

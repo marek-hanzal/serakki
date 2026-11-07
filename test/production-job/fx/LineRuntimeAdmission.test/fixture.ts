@@ -136,8 +136,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 			},
 			spaces: [
 				{
-					conditions: [],
-
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "initial",

@@ -1,12 +1,10 @@
 import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
-import { readSpaceDeleteBlockerLocationFn } from "~/space-authoring/fn/readSpaceDeleteBlockerLocationFn";
-import { SpaceSectionOptions } from "~/space-authoring/constant/SpaceSectionOptions";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ListMusic, Map as MapIcon, Save, Undo2 } from "lucide-react";
+import { ListMusic, Save, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match, P } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
@@ -44,38 +42,14 @@ const PlaylistReferenceLink = ({
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
 	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
-	if (item === undefined) {
-		const target = readSpaceDeleteBlockerLocationFn({
-			config: project.config,
-			path,
-		});
-		if (target?.kind !== "space")
-			return (
-				<StudioReferenceRow
-					dataUi="StudioPlaylistDeleteBlocker"
-					title="Project"
-					detail={message}
-				/>
-			);
+	if (item === undefined)
 		return (
 			<StudioReferenceRow
 				dataUi="StudioPlaylistDeleteBlocker"
-				title={`${target.space.title} · ${SpaceSectionOptions.find(({ value }) => value === target.sectionId)?.label ?? "Space"}`}
-				detail={target.location}
-				leading={<MapIcon className="size-5 text-accent" />}
-				link={{
-					"data-action": `edit playlist reference ${target.space.uid} ${target.sectionId}`,
-					from: studioEntry,
-					to: "./spaces/$spaceUid/form/$sectionId",
-					params: {
-						projectId: project.projectId,
-						spaceUid: target.space.uid,
-						sectionId: target.sectionId,
-					},
-				}}
+				title="Project"
+				detail={message}
 			/>
 		);
-	}
 	const suffix = path.slice(2);
 	const sectionId = readSectionForPathFn(suffix, item);
 	const production =

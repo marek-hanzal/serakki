@@ -1,4 +1,3 @@
-import type { ConditionDraft } from "~/condition/type/ConditionDraft";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -43,9 +42,4 @@ export type ProjectFormSchema = typeof ProjectFormSchema;
 
 export namespace ProjectFormSchema {
 	export type Type = z.infer<ProjectFormSchema>;
-	export type Draft = Omit<Type, "spaces"> & {
-		spaces: (Omit<Type["spaces"][number], "conditions"> & {
-			conditions: ConditionDraft[];
-		})[];
-	};
 }

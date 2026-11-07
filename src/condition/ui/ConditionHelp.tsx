@@ -22,7 +22,7 @@ Use the right square to indent a row into a group. Indent the next adjacent row 
 
 Add a **Hint** to a Rule to explain why it blocks progress. A passing Condition shows no hint. The first applicable blocking hint follows the authored order.
 
-Conditions belong to the Item or Space. Editing an existing shared Condition updates each field that uses it. Save or discard the Condition together with the rest of the draft.
+Conditions belong to the Item. Editing an existing shared Condition updates each field that uses it. Save or discard the Condition together with the rest of the draft.
 `}</Markdown>
 		),
 	},

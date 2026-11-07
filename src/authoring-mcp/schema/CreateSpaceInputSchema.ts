@@ -15,8 +15,6 @@ export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
 		.describe("Defaults to the project's new-Space height."),
 	board: SpaceSchema.shape.board.default([]),
 	mask: SpaceSchema.shape.mask,
-	origin: SpaceSchema.shape.origin,
-	conditions: SpaceSchema.shape.conditions,
 }).meta({
 	...SpaceLayoutSchema.meta(),
 	id: "urn:serakki:schema:mcp:create-space-input",

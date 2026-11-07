@@ -31,8 +31,6 @@ const openProjectFn = async () => {
 	const config = structuredClone(studioTestPayload.config);
 	config.spaces = [
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [
 				{

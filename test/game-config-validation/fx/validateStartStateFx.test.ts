@@ -18,8 +18,6 @@ describe("validateStartStateFx", () => {
 			...startTestConfig,
 			spaces: [
 				{
-					conditions: [],
-
 					atmosphereUid: "atmosphere:default",
 					mask: [],
 					uid: "invalid",

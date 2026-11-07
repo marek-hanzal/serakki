@@ -78,33 +78,9 @@ export const assertConditionReferencesFx = Effect.fn("assertConditionReferencesF
 				},
 				{
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					reference: DiagnosticRecordEntityEnumSchema.enum.Item,
-					path: [
-						"spaces",
-						P.number,
-						...P.array(),
-						"target",
-						"query",
-						"selector",
-						"itemUid",
-					],
-				},
-				{
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 					path: [
 						"items",
 						P.string,
-						"conditions",
-						P.number,
-						"root",
-						...P.array(),
-					],
-				},
-				{
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					path: [
-						"spaces",
-						P.number,
 						"conditions",
 						P.number,
 						"root",

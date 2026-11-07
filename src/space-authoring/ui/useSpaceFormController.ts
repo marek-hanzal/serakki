@@ -79,7 +79,6 @@ export const useSpaceFormController = ({
 			...project.config.meta.defaultSpaceSize,
 			board: [],
 			mask: [],
-			conditions: [],
 		},
 	}));
 	const { canActFn } = useStudioFormNavigation({

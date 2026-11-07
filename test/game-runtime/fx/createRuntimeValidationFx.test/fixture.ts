@@ -58,7 +58,6 @@ export const loaded = prepareGameConfigFn({
 		definition.uid === "start"
 			? {
 					...definition,
-					conditions: startTestConfig.items.tree.conditions,
 				}
 			: definition,
 	),

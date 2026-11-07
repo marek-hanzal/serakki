@@ -478,8 +478,6 @@ const config = {
 	items,
 	spaces: [
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "axe-example" as const,
@@ -500,8 +498,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "fire-example" as const,
@@ -522,8 +518,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-example" as const,
@@ -539,8 +533,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "puppy-play-example" as const,
@@ -561,8 +553,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: "production-example" as const,
@@ -588,8 +578,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.campSpaceUid,
@@ -610,8 +598,6 @@ const config = {
 			],
 		},
 		{
-			conditions: [],
-
 			atmosphereUid: "atmosphere:default",
 			mask: [],
 			uid: TutorialPortal.woodlandSpaceUid,

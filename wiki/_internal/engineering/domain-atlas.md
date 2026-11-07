@@ -132,7 +132,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | Domain | Role | First read |
 | --- | --- | --- |
 | `project-sql` | Disposable revision-scoped SQLite WASM configuration analytics, browser/native workers and SQL discovery | [`src/project-sql/README.md`](../../../src/project-sql/README.md) |
-| `space` | Named room definitions with local Conditions and optional origin metadata, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../src/space/schema/SpaceSchema.ts), [`resolveSpaceInstanceFx`](../../../src/space/fx/resolveSpaceInstanceFx.ts) |
+| `space` | Named room definitions with geometry, initial contents and Atmosphere, exact global/Item-owned instances, admission, reset and recursive lifetime | [`SpaceSchema`](../../../src/space/schema/SpaceSchema.ts), [`resolveSpaceInstanceFx`](../../../src/space/fx/resolveSpaceInstanceFx.ts) |
 | `atmosphere` / `atmosphere-authoring` | Reusable environments, per-Space transitions and their Studio workspace; Space definitions own default assignment | [`AtmosphereSchema`](../../../src/atmosphere/schema/AtmosphereSchema.ts), [`StudioAtmospheres`](../../../src/atmosphere-authoring/ui/StudioAtmospheres.tsx), [CONFIG.md](../engine/config.md#authoring-semantics) |
 | `board-authoring` | Shared Board preview, Item move/brush tools and playable-mask strokes | [`src/board-authoring/ui/BoardGrid.tsx`](../../../src/board-authoring/ui/BoardGrid.tsx) |
 | `space-authoring` | Studio Spaces catalogue, UID routes and revision-pinned Space drafts | [`src/space-authoring/ui/Spaces.tsx`](../../../src/space-authoring/ui/Spaces.tsx) |

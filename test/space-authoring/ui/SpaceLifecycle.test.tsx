@@ -74,8 +74,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 
 const space: SpaceSchema.Type = {
-	conditions: [],
-
 	atmosphereUid: "atmosphere:default",
 	mask: [],
 	uid: "space",

@@ -8,10 +8,9 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-it("protects the exact point, Atmosphere and named Space referenced by Item or Space Rules", async () => {
+it("protects the exact point, Atmosphere and named Space referenced by Item Rules", async () => {
 	for (const ownerKind of [
 		"item",
-		"space",
 	] as const) {
 		const config = structuredClone(studioTestPayload.config);
 		const point = DefaultAtmosphereLighting.frames[0];
@@ -57,8 +56,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item or S
 				],
 			},
 		} satisfies ConditionSchema.Type;
-		const conditions =
-			ownerKind === "item" ? config.items.water.conditions : config.spaces[0].conditions;
+		const conditions = config.items.water.conditions;
 		const conditionIndex = conditions.length;
 		conditions.push(condition);
 		const repository = await Effect.runPromise(
@@ -86,15 +84,8 @@ it("protects the exact point, Atmosphere and named Space referenced by Item or S
 		]);
 		const saved = serializeGameConfigFn(created.config);
 		const rulePath = [
-			...(ownerKind === "item"
-				? [
-						"items",
-						"water",
-					]
-				: [
-						"spaces",
-						0,
-					]),
+			"items",
+			"water",
 			"conditions",
 			conditionIndex,
 			"root",
