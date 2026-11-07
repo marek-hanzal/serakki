@@ -166,7 +166,15 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					({ target }) => ({
 						selectorType: target?.type,
-						group: target?.type === "group" ? target.group : undefined,
+						group: match(target)
+							.with(
+								{
+									type: "group",
+									group: P.select(),
+								},
+								(group) => group,
+							)
+							.otherwise(() => undefined),
 					}),
 				)
 				.with(

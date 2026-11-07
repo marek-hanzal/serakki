@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
@@ -53,31 +53,41 @@ interface OutcomeFieldProps<Value extends OutcomeSchema.Type> {
 const OutcomeTargetSpaceControl = ({
 	onChangeFn,
 	value,
+	description,
 }: OutcomeFieldProps<SpaceResetOutcomeSchema.Type> & {
-	readonly description: unknown;
+	readonly description: ReactNode;
 }) => {
 	const project = useStudioProject();
 	return (
 		<StudioSearchCombobox
 			label="Target Space"
+			description={description}
 			emptyLabel="No matching Spaces"
 			value={value.targetSpaceUid ?? ""}
 			options={[
 				{
 					id: "",
 					label: "Action origin",
+					meta: "Reset the room where this action runs.",
 					terms: [],
 				},
 				...project.config.spaces.map(({ uid, title }) => ({
 					id: uid,
 					label: title,
+					meta: "Reset this Space’s global room.",
 					terms: [
 						uid,
 						title,
 					],
 				})),
 			]}
-			renderPreviewFn={() => null}
+			renderPreviewFn={({ id }) =>
+				id === "" ? (
+					<MapPin className="size-5 text-accent" />
+				) : (
+					<MapIcon className="size-5 text-accent" />
+				)
+			}
 			onChangeFn={(uid) => {
 				if (uid === "") {
 					const { targetSpaceUid: _, ...next } = value;
@@ -203,13 +213,18 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 		placement: value.placement,
 	};
 	const destination = value.destination;
-	const untargetedDestination =
-		value.target?.type === "position"
-			? {
-					type: "space" as const,
-					spaceUid: value.target.spaceUid,
-				}
-			: destination;
+	const untargetedDestination = match(value.target)
+		.returnType<ItemOutcomeSchema.Type["destination"]>()
+		.with(
+			{
+				type: "position",
+			},
+			({ spaceUid }) => ({
+				type: "space",
+				spaceUid,
+			}),
+		)
+		.otherwise(() => destination);
 	const kind = match(destination)
 		.with(undefined, () => "origin" as const)
 		.with("previous", () => "previous" as const)

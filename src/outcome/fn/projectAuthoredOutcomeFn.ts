@@ -75,8 +75,27 @@ const projectOutcomeFn = (
 				type: "order",
 			},
 			(outcome) => {
-				const productionOwnerItemUid =
-					outcome.target.type === "self" ? ownerItemUid : outcome.target.itemUid;
+				const { productionOwnerItemUid, showTargetItemTitle } = match(outcome.target)
+					.with(
+						{
+							type: "self",
+						},
+						() => ({
+							productionOwnerItemUid: ownerItemUid,
+							showTargetItemTitle: false,
+						}),
+					)
+					.with(
+						{
+							type: "query",
+							itemUid: P.select(),
+						},
+						(itemUid) => ({
+							productionOwnerItemUid: itemUid,
+							showTargetItemTitle: true,
+						}),
+					)
+					.exhaustive();
 				const owner =
 					productionOwnerItemUid === undefined
 						? undefined
@@ -89,7 +108,7 @@ const projectOutcomeFn = (
 					productionOwnerItemUid,
 					lineUid: production?.uid,
 					title: production?.title,
-					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
+					targetItemTitle: showTargetItemTitle ? owner?.title : undefined,
 					activeRuleHints: [],
 				};
 			},
@@ -99,18 +118,25 @@ const projectOutcomeFn = (
 				type: "counter",
 			},
 			(outcome) => {
-				const counterOwnerItemUid = match(outcome.target)
+				const { counterOwnerItemUid, showTargetItemTitle } = match(outcome.target)
 					.with(
 						{
 							type: "self",
 						},
-						() => ownerItemUid,
+						() => ({
+							counterOwnerItemUid: ownerItemUid,
+							showTargetItemTitle: false,
+						}),
 					)
 					.with(
 						{
 							type: "query",
+							itemUid: P.select(),
 						},
-						({ itemUid }) => itemUid,
+						(itemUid) => ({
+							counterOwnerItemUid: itemUid,
+							showTargetItemTitle: true,
+						}),
 					)
 					.exhaustive();
 				const owner =
@@ -119,7 +145,7 @@ const projectOutcomeFn = (
 					...outcome,
 					counterOwnerItemUid,
 					title: owner?.counters?.find(({ uid }) => uid === outcome.counterUid)?.title,
-					targetItemTitle: outcome.target.type === "query" ? owner?.title : undefined,
+					targetItemTitle: showTargetItemTitle ? owner?.title : undefined,
 					activeRuleHints: [],
 				};
 			},

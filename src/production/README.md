@@ -79,7 +79,7 @@ The prepared Outcome result carries one origin/placement context and one flat or
 
 Follow schema changes to Item/Config admission, generated project schemas, Studio/MCP writes, Graph and authored projects. Follow execution identity changes to Runtime, State, ownership cleanup, events, diagnostics, Game controls and Board commands. Timer changes cross Tick and identity lifetime; Outcome changes cross Apply/Receive/placement transactions and RNG ordering.
 
-Media conversion, hosted acquisition, save transport and Pixi geometry are normally unaffected unless their explicit serialized/event contract changes. The current separation changes persisted fields, so current-format saves and runtime diagnostics are deliberately updated together; no compatibility reader is provided.
+Media conversion, hosted acquisition, save transport and Three.js geometry are normally unaffected unless their explicit serialized/event contract changes. The current separation changes persisted fields, so current-format saves and runtime diagnostics are deliberately updated together; no compatibility reader is provided.
 
 ## Space lifetime
 
