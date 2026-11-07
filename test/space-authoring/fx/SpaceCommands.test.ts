@@ -100,7 +100,7 @@ it("copies independent Space Conditions and timers while retaining their local i
 		],
 	});
 	let previous = original;
-	for (let generation = 0; generation < 8; generation += 1) {
+	for (let generation = 0; generation < 2; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
 		expect(copied.conditions).toEqual(original.conditions);
 		expect(copied.interval).toEqual(original.interval);

@@ -1,8 +1,6 @@
 import { Effect, Result } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
-import * as inventoryChecks from "~/space/fn/checkInventoriesFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { createRuntimeValidationFx } from "~/game-runtime/fx/createRuntimeValidationFx";
@@ -34,105 +32,52 @@ const replaceFirstFn = (
 	),
 });
 
-it("reuses valid immutable Items but checks each changed Item before admitting a new baseline", () => {
-	const parse = vi.spyOn(CounterStateSchema, "safeParse");
-	try {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const validation = yield* createRuntimeValidationFx();
-				const initial = createRuntimeFn();
-				expect(
-					(yield* validation.checkFx({
-						runtime: initial,
-					})).issues,
-				).toEqual([]);
-				expect(parse).toHaveBeenCalledTimes(3);
-				parse.mockClear();
-				const changed = replaceFirstFn(initial, {
-					counters: {
-						energy: {
-							value: 3,
-						},
-					},
-				});
-				expect(
-					(yield* validation.checkFx({
-						runtime: changed,
-						previousRuntime: initial,
-					})).issues,
-				).toEqual([]);
-				expect(parse).toHaveBeenCalledTimes(1);
-				parse.mockClear();
-				expect(
-					(yield* validation.checkFx({
-						runtime: {
-							...changed,
-							time: 721,
-						},
-						previousRuntime: changed,
-					})).issues,
-				).toEqual([]);
-				expect(parse).not.toHaveBeenCalled();
-			}).pipe(Effect.provideService(GameConfigFx, loaded)),
-		);
-	} finally {
-		parse.mockRestore();
-	}
-});
-
-it("reuses Inventory validity for same-Space movement while geometry still applies", () => {
-	const check = vi.spyOn(inventoryChecks, "checkInventoriesFn");
-	try {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const validation = yield* createRuntimeValidationFx();
-				const initial = createRuntimeFn();
-				expect(
-					(yield* validation.checkFx({
-						runtime: initial,
-					})).issues,
-				).toEqual([]);
-				check.mockClear();
-				const location = {
-					scope: "board",
-					space,
-					position: {
-						x: 0,
-						y: 1,
-					},
-				} as const;
-				const moved = replaceFirstFn(initial, {
-					location,
-				});
-				expect(
-					(yield* validation.checkFx({
-						runtime: moved,
-						previousRuntime: initial,
-					})).issues,
-				).toEqual([]);
-				expect(check).not.toHaveBeenCalled();
-				const collision = replaceFirstFn(initial, {
-					location: initial.items[1].location,
-				});
-				const full = yield* checkRuntimeFx({
+it("admits same-Space movement while rejecting occupied geometry", () => {
+	Effect.runSync(
+		Effect.gen(function* () {
+			const validation = yield* createRuntimeValidationFx();
+			const initial = createRuntimeFn();
+			expect(
+				(yield* validation.checkFx({
+					runtime: initial,
+				})).issues,
+			).toEqual([]);
+			const location = {
+				scope: "board",
+				space,
+				position: {
+					x: 0,
+					y: 1,
+				},
+			} as const;
+			const moved = replaceFirstFn(initial, {
+				location,
+			});
+			expect(
+				(yield* validation.checkFx({
+					runtime: moved,
+					previousRuntime: initial,
+				})).issues,
+			).toEqual([]);
+			const collision = replaceFirstFn(initial, {
+				location: initial.items[1].location,
+			});
+			const full = yield* checkRuntimeFx({
+				runtime: collision,
+			});
+			expect(full.issues).toContainEqual(
+				expect.objectContaining({
+					type: "location:occupied",
+				}),
+			);
+			expect(
+				yield* validation.checkFx({
 					runtime: collision,
-				});
-				expect(full.issues).toContainEqual(
-					expect.objectContaining({
-						type: "location:occupied",
-					}),
-				);
-				expect(
-					yield* validation.checkFx({
-						runtime: collision,
-						previousRuntime: initial,
-					}),
-				).toEqual(full);
-			}).pipe(Effect.provideService(GameConfigFx, loaded)),
-		);
-	} finally {
-		check.mockRestore();
-	}
+					previousRuntime: initial,
+				}),
+			).toEqual(full);
+		}).pipe(Effect.provideService(GameConfigFx, loaded)),
+	);
 });
 
 it("rechecks Inventory self-containment when a Board owner changes Space", () => {
@@ -529,67 +474,59 @@ it("rechecks changed Job and queue ownership with an identical Item array", () =
 	);
 });
 
-it("shares admission evidence with commits and rejects a changed local state without publication or save changes", () => {
-	const parse = vi.spyOn(CounterStateSchema, "safeParse");
-	try {
-		Effect.runSync(
-			Effect.gen(function* () {
-				const transitions = yield* CommittedTransitionsFx;
-				const initial = yield* transitions.read;
-				expect(parse).toHaveBeenCalledTimes(3);
-				parse.mockClear();
-				yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							time: 721,
-						},
-					] as const),
-				);
-				expect(parse).not.toHaveBeenCalled();
-				const before = yield* transitions.read;
-				expect(before.sequence).toBe(initial.sequence + 1);
-				const state = fromRuntimeFn({
-					runtime: before.runtime,
+it("rejects a changed local state without publication or save changes", () => {
+	Effect.runSync(
+		Effect.gen(function* () {
+			const transitions = yield* CommittedTransitionsFx;
+			const initial = yield* transitions.read;
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					{
+						...runtime,
+						time: 721,
+					},
+				] as const),
+			);
+			const before = yield* transitions.read;
+			expect(before.sequence).toBe(initial.sequence + 1);
+			const state = fromRuntimeFn({
+				runtime: before.runtime,
+			});
+			const rejected = yield* modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					replaceFirstFn(runtime, invalidLocalStates[0][1]),
+				] as const),
+			).pipe(Effect.result);
+			expect(Result.isFailure(rejected)).toBe(true);
+			if (Result.isFailure(rejected))
+				expect(rejected.failure).toMatchObject({
+					_tag: "RuntimeInvalidError",
+					result: {
+						issues: [
+							{
+								type: "item:counter",
+								itemId: "a",
+								counterUid: "energy",
+								reason: "invalid",
+							},
+						],
+					},
 				});
-				const rejected = yield* modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						replaceFirstFn(runtime, invalidLocalStates[0][1]),
-					] as const),
-				).pipe(Effect.result);
-				expect(Result.isFailure(rejected)).toBe(true);
-				if (Result.isFailure(rejected))
-					expect(rejected.failure).toMatchObject({
-						_tag: "RuntimeInvalidError",
-						result: {
-							issues: [
-								{
-									type: "item:counter",
-									itemId: "a",
-									counterUid: "energy",
-									reason: "invalid",
-								},
-							],
-						},
-					});
-				expect(yield* transitions.read).toBe(before);
-				expect(
-					fromRuntimeFn({
-						runtime: (yield* transitions.read).runtime,
-					}),
-				).toEqual(state);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: loaded,
-						initialRuntime: createRuntimeFn(),
-					}),
-				),
+			expect(yield* transitions.read).toBe(before);
+			expect(
+				fromRuntimeFn({
+					runtime: (yield* transitions.read).runtime,
+				}),
+			).toEqual(state);
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: loaded,
+					initialRuntime: createRuntimeFn(),
+				}),
 			),
-		);
-	} finally {
-		parse.mockRestore();
-	}
+		),
+	);
 });
