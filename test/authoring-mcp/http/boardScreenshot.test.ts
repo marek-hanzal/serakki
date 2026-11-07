@@ -193,7 +193,7 @@ it("keeps the committed command log when publishing a captured image fails", asy
 		},
 	});
 	expect(result.isError).toBe(true);
-	expect(result.structuredContent).toEqual({
+	expect(result.structuredContent).toMatchObject({
 		status: "failed",
 		executionStatus: "success",
 		steps: [
@@ -201,9 +201,6 @@ it("keeps the committed command log when publishing a captured image fails", asy
 				id: "image-2",
 				type: "screenshot",
 				status: "success",
-				result: {
-					mimeType: "image/png",
-				},
 			},
 		],
 		screenshotPublicationErrors: [

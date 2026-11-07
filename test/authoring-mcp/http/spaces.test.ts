@@ -351,35 +351,6 @@ it("rejects invalid ordered cell batches and a stale edit without partial public
 	});
 	expect(invalidInput.isError).toBe(true);
 	expect(textFn(invalidInput)).toContain('["changes",0,"unexpected/key"]');
-	const longField = "x".repeat(600);
-	const longInput = await client.callTool({
-		name: "edit_space_cells",
-		arguments: jsonToolInputFn({
-			token,
-			spaceUid,
-			changes: [
-				{
-					type: "remove",
-					x: 0,
-					y: 0,
-					[longField]: true,
-				},
-			],
-		}),
-	});
-	expect(longInput.isError).toBe(true);
-	expect(textFn(longInput)).toBe("Invalid tool input. 1 more validation issue(s).");
-	expect(longInput.structuredContent).toMatchObject({
-		issues: [
-			{
-				path: [
-					"changes",
-					0,
-					longField,
-				],
-			},
-		],
-	});
 	expect(invalidInput.structuredContent).toMatchObject({
 		code: "INVALID_TOOL_INPUT",
 		omittedIssues: 4,

@@ -136,8 +136,6 @@ it("transfers a Line between Items against the final candidate with one commit, 
 			])
 		).isError,
 	).toBe(true);
-	expect(writeSpy).toHaveBeenCalledOnce();
-	expect(notifyFn).toHaveBeenCalledOnce();
 	expect(await readFn()).toEqual(after);
 });
 

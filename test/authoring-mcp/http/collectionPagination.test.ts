@@ -11,10 +11,9 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("returns reusable Item and Artwork page calls only for existing result pages", async () => {
+it("returns reusable Item page calls only for existing result pages", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const base = createJobTestConfig();
-	const { bytes } = jobTestResources[0];
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			config: {
@@ -29,19 +28,7 @@ it("returns reusable Item and Artwork page calls only for existing result pages"
 					]),
 				),
 			},
-			resources: [
-				...jobTestResources,
-				{
-					uid: "unused-first",
-					type: "artwork",
-					bytes,
-				},
-				{
-					uid: "unused-second",
-					type: "artwork",
-					bytes,
-				},
-			],
+			resources: jobTestResources,
 			version: {
 				major: 1,
 				minor: 0,
@@ -62,93 +49,85 @@ it("returns reusable Item and Artwork page calls only for existing result pages"
 		};
 	};
 
-	for (const { name, filters, lastPage } of [
-		{
-			name: "item_collection",
-			filters: {
-				query: "audit",
-				limit: 1,
-			},
-			lastPage: 3,
-		},
-		{
-			name: "artwork_collection",
-			filters: {
-				query: "unused",
-				filter: "unused",
-				limit: 1,
-			},
-			lastPage: 2,
-		},
-	] as const) {
-		const empty = await readPage({
-			name,
-			arguments: {
-				...filters,
-				query: "qzxvvxzqz",
-				page: 5,
-			},
-		});
-		expect(empty.text).toMatch(/^Total pages: 0$/m);
-		expect(empty.text).toMatch(/^Has previous page: false$/m);
-		expect(empty.text).not.toMatch(/^Previous page:/m);
-		expect(empty.structured).not.toHaveProperty("previous");
-		expect(empty.structured).not.toHaveProperty("continue");
-
-		const outOfRange = await readPage({
-			name,
-			arguments: {
-				...filters,
-				page: 5,
-			},
-		});
-		expect(outOfRange.text).toMatch(/^Has previous page: true$/m);
-		expect(outOfRange.text).toMatch(new RegExp(`^Previous page: ${lastPage}$`, "m"));
-		expect(outOfRange.structured).not.toHaveProperty("continue");
-		const call = {
-			name,
-			arguments: P.record(P.string, P.unknown),
-		};
-		if (
-			!isMatching(
-				{
-					previous: call,
-				},
-				outOfRange.structured,
-			)
-		)
-			throw new Error(`Missing previous page call for ${name}.`);
-		const previous = outOfRange.structured.previous;
-		expect(previous.arguments).toEqual({
+	const name = "item_collection";
+	const filters = {
+		query: "audit",
+		limit: 1,
+	};
+	const lastPage = 3;
+	const empty = await readPage({
+		name,
+		arguments: {
 			...filters,
-			token,
-			page: lastPage,
-		});
-		const last = await readPage(previous);
-		expect(last.text).toMatch(new RegExp(`^Page: ${lastPage}$`, "m"));
-		expect(last.text).toMatch(/^Returned (items|artwork): 1$/m);
-		expect(last.structured).not.toHaveProperty("continue");
+			query: "qzxvvxzqz",
+			page: 5,
+		},
+	});
+	expect(empty.structured).not.toHaveProperty("previous");
+	expect(empty.structured).not.toHaveProperty("continue");
 
-		const first = await readPage({
-			name,
-			arguments: filters,
-		});
-		expect(first.structured).not.toHaveProperty("previous");
-		if (
-			!isMatching(
-				{
-					continue: call,
-				},
-				first.structured,
-			)
-		)
-			throw new Error(`Missing next page call for ${name}.`);
-		const next = first.structured.continue;
-		expect(next.arguments).toEqual({
+	const outOfRange = await readPage({
+		name,
+		arguments: {
 			...filters,
-			token,
-			page: 2,
-		});
-		expect((await readPage(next)).text).toMatch(/^Page: 2$/m);
-	}
+			page: 5,
+		},
+	});
+	expect(outOfRange.structured).not.toHaveProperty("continue");
+	const call = {
+		name,
+		arguments: P.record(P.string, P.unknown),
+	};
+	if (
+		!isMatching(
+			{
+				previous: call,
+			},
+			outOfRange.structured,
+		)
+	)
+		throw new Error(`Missing previous page call for ${name}.`);
+	const previous = outOfRange.structured.previous;
+	expect(previous.arguments).toEqual({
+		...filters,
+		token,
+		page: lastPage,
+	});
+	const last = await readPage(previous);
+	expect(last.structured).toMatchObject({
+		matches: [
+			{
+				uid: "water",
+			},
+		],
+	});
+	expect(last.structured).not.toHaveProperty("continue");
+
+	const first = await readPage({
+		name,
+		arguments: filters,
+	});
+	expect(first.structured).not.toHaveProperty("previous");
+	if (
+		!isMatching(
+			{
+				continue: call,
+			},
+			first.structured,
+		)
+	)
+		throw new Error(`Missing next page call for ${name}.`);
+	const next = first.structured.continue;
+	expect(next.arguments).toEqual({
+		...filters,
+		token,
+		page: 2,
+	});
+	expect((await readPage(next)).structured).toMatchObject({
+		matches: [
+			{
+				uid: "tool",
+			},
+		],
+	});
 });

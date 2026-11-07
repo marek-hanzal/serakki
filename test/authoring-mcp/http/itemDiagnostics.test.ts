@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
-import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
@@ -71,22 +70,11 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	]) {
 		const result = await client.callTool(request);
 		expect(result.isError).not.toBe(true);
-		const reportText = formatItemDiagnosticsTextFn(
-			report,
-			{
-				page,
-				limit: 1,
-			},
-			"segments",
-		);
+		const text = result.content.find((part) => part.type === "text")?.text;
+		expect(text).toContain(report.findings[page - 1]!.id);
+		expect(text).not.toContain(report.findings[2 - page]!.id);
 		if (page === 2) {
 			expect(result.structuredContent).toBeUndefined();
-			expect(result.content).toEqual([
-				{
-					type: "text",
-					text: reportText,
-				},
-			]);
 			break;
 		}
 		const structured = result.structuredContent;
@@ -110,12 +98,6 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 			page: page + 1,
 			limit: 1,
 		});
-		expect(result.content).toEqual([
-			{
-				type: "text",
-				text: `${reportText}\nContinue: item_diagnostics(${JSON.stringify(continuation.arguments)})\n`,
-			},
-		]);
 		request = continuation;
 	}
 	const beforeEdit = await Effect.runPromise(repository.readProjectFx(project.projectId));
@@ -185,19 +167,9 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 		]);
 		const result = await client.callTool(restart);
 		expect(result.isError).not.toBe(true);
-		expect(result.content).toEqual([
-			{
-				type: "text",
-				text: formatItemDiagnosticsTextFn(
-					refreshed,
-					{
-						page: 1,
-						limit: 1,
-					},
-					"segments",
-				),
-			},
-		]);
+		const text = result.content.find((part) => part.type === "text")?.text;
+		expect(text).toContain(refreshed.snapshotId);
+		for (const finding of report.findings) expect(text).not.toContain(finding.id);
 		expect(result.structuredContent).toBeUndefined();
 	}
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(

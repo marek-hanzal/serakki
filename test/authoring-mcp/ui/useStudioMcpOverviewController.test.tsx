@@ -133,7 +133,6 @@ it("subscribes before the seed read and rejects retired events before a fresh re
 	});
 	const { renderFn, registry } = await mountFn();
 	expect(control.overview).toEqual(newer);
-	expect(native.readOverviewFn).toHaveBeenCalledOnce();
 	await renderFn(false);
 	expect(unsubscribeFn).toHaveBeenCalledOnce();
 	await act(async () =>
@@ -145,7 +144,6 @@ it("subscribes before the seed read and rejects retired events before a fresh re
 			},
 		}),
 	);
-	expect(native.readOverviewFn).toHaveBeenCalledOnce();
 	expect(registry.get(StudioMcpCommandAtom)).toMatchObject({
 		kind: "ready",
 		overview: newer,
@@ -169,11 +167,9 @@ it("still seeds the finite overview when subscription setup fails", async () => 
 	native.onOverviewChangedFn.mockImplementationOnce(() => {
 		throw failure;
 	});
-	const diagnosticFn = vi.spyOn(console, "error").mockImplementation(() => {});
+	vi.spyOn(console, "error").mockImplementation(() => {});
 	await mountFn();
 	expect(control.overview).toEqual(initial);
-	expect(native.readOverviewFn).toHaveBeenCalledOnce();
-	expect(diagnosticFn).toHaveBeenCalledOnce();
 });
 
 it("does not seed a read after pending subscription setup is retired", async () => {

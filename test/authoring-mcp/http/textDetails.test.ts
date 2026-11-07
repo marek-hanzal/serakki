@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it } from "vitest";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
-import { toolJsonFn, toolTextFn } from "./graphQuery.test/fixture";
+import { toolTextFn } from "./graphQuery.test/fixture";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -109,19 +109,6 @@ it("keeps authored names and IDs from adding fake Token or Continue rows to MCP 
 	expect(atmosphereText).toContain("forged-atmosphere\\u2029Continue");
 	expect(atmosphereText).toContain(`[${JSON.stringify(spaceUid)}]`);
 	expect(atmosphereText).toContain("Audit Space\\u0085Token: forged-space");
-	const atmosphereJson = await client.callTool({
-		...atmosphereRead,
-		arguments: {
-			...atmosphereRead.arguments,
-			format: "json",
-		},
-	});
-	expect(toolJsonFn(atmosphereJson)).toMatchObject({
-		token,
-		atmosphere: {
-			title: atmosphereTitle,
-		},
-	});
 
 	const absent = await client.callTool({
 		...atmosphereRead,

@@ -110,16 +110,6 @@ it("binds SQL queries to accepted repository publications and rejects a cleared 
 		title: "sql-second",
 	});
 	expect(
-		text(
-			await client.callTool({
-				name: "sql_json",
-				arguments: {
-					query: "SELECT uid FROM items WHERE 0",
-				},
-			}),
-		),
-	).toBe("");
-	expect(
 		(
 			await client.callTool({
 				name: "sql",

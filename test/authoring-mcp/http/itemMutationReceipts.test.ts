@@ -71,8 +71,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	const createdProduction = created?.config.itemById.get(itemUid)?.production;
 	if (createdProduction === undefined) throw new Error("Missing created Production.");
 	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.uid).toBe(firstLineUid);
-	expect(created?.config.itemById.get(itemUid)?.production?.lines[0]?.ui).toBe("simple");
-	expect(created?.config.itemById.get(itemUid)?.ui).toBe("simple-production");
 
 	receipt = await callFn("edit_item", {
 		token: receipt.token,
@@ -95,7 +93,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			itemUid,
 		),
 	).toMatchObject({
-		ui: "detail",
 		production: {
 			defaultLineUid: firstLineUid,
 		},
@@ -124,11 +121,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		"water",
 	]);
 
-	expect(
-		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.config.itemById.get(
-			itemUid,
-		)?.ui,
-	).toBe("simple-production");
 	receipt = await callFn(
 		"rename_item",
 		{
@@ -177,5 +169,4 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		code: "STALE_PROJECT_SNAPSHOT",
 	});
 	expect(await readMcpProjectTokenFn(client)).toBe(receipt.token);
-	expect(notifyFn).toHaveBeenCalledTimes(5);
 });

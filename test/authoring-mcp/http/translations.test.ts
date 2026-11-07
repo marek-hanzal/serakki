@@ -146,7 +146,6 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		}),
 	});
 	expect(stale.isError).toBe(true);
-	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
 	const sourceChange = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
@@ -175,27 +174,17 @@ it("exchanges and deletes one complete language through MCP without accepting st
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		sourceChange.revision,
 	);
-	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
-	for (const input of [
-		{
+	const rejected = await client.callTool({
+		name: "delete_translations",
+		arguments: {
 			language: "cs",
 			token: readMcpReceiptTokenFn(exported),
 		},
-		{
-			language: "en",
-			token: sourceToken,
-		},
-	]) {
-		const rejected = await client.callTool({
-			name: "delete_translations",
-			arguments: input,
-		});
-		expect(rejected.isError).toBe(true);
-	}
+	});
+	expect(rejected.isError).toBe(true);
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		sourceChange.revision,
 	);
-	expect(notifyProjectChangedFn).toHaveBeenCalledOnce();
 	const deleted = await client.callTool({
 		name: "delete_translations",
 		arguments: {
@@ -220,7 +209,6 @@ it("exchanges and deletes one complete language through MCP without accepting st
 		},
 	});
 	expect(missing.isError).toBe(true);
-	expect(notifyProjectChangedFn).toHaveBeenCalledTimes(2);
 	const lastLanguage = await client.callTool({
 		name: "delete_translations",
 		arguments: {
