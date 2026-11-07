@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -41,8 +41,8 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: DirectOutcomePlanSchema.parse(waterOutput),
-					receiver: DirectOutcomePlanSchema.parse(waterOutput),
+					dragged: OutcomePlanSchema.parse(waterOutput),
+					receiver: OutcomePlanSchema.parse(waterOutput),
 				},
 				{
 					uid: "interaction:retained",
@@ -84,7 +84,7 @@ describe("forceDeleteFx", () => {
 					uid: "reaction:clock",
 					title: "Clock strike",
 					conditionUid: "condition:daytime",
-					...DirectOutcomePlanSchema.parse(waterOutput),
+					...OutcomePlanSchema.parse(waterOutput),
 				},
 				{
 					uid: "reaction:retained",

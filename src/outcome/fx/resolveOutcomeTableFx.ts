@@ -13,7 +13,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { Effect } from "effect";
-import { isMatching, match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -24,7 +24,6 @@ import { selectOutcomeSetFx } from "./selectOutcomeSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
-import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 export namespace resolveOutcomeTableFx {
 	export type Props = {
@@ -35,13 +34,12 @@ export namespace resolveOutcomeTableFx {
 		readonly interactionTargetItemId?: IdSchema.Type;
 		readonly contextRuntime?: RuntimeSchema.Type;
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly outcome: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type;
+		readonly outcome: OutcomePlanSchema.Type;
 	};
 	export interface Result {
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin: BoardLocationSchema.Type;
 		readonly outcome: readonly ResolvedOutcome[];
-		readonly unavailable?: true;
 	}
 }
 
@@ -64,30 +62,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 			placementOrigin,
 			outcome: resolvedOutcomes,
 		};
-		if (
-			isMatching(
-				{
-					available: P.string,
-				},
-				outcome,
-			)
-		) {
-			const { active } = yield* evaluateConditionGateFx({
-				explain: false,
-				definitions,
-				origin,
-				conditionUid: outcome.available,
-				runtime,
-				subjectItemId: ownerItemId,
-				contextRuntime,
-				subject,
-			});
-			if (!active)
-				return {
-					...resolved,
-					unavailable: true,
-				} satisfies resolveOutcomeTableFx.Result;
-		}
 		const selected = yield* match(outcome)
 			.with(
 				{

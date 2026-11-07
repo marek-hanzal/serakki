@@ -6,7 +6,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
@@ -38,7 +38,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			Effect.gen(function* () {
 				const item = runtime.items.find(({ id }) => id === "clock");
 				if (item === undefined) throw new Error("Missing clock owner.");
-				const result = yield* attemptDirectOutcomePlanFx({
+				const result = yield* attemptOutcomePlanFx({
 					definitions: item.item,
 					subject: item,
 					runtime,

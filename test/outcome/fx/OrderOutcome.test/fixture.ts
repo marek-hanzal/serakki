@@ -1,13 +1,13 @@
-import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
-import type { DirectOutcomeSchema } from "~/outcome/schema/DirectOutcomeSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export const order: OrderOutcomeSchema.Type = {
 	type: "order",
@@ -31,10 +31,10 @@ export const locationFn = (x: number, y = 0) => ({
 });
 export const tableFn = (
 	outcome: [
-		DirectOutcomeSchema.Type,
-		...DirectOutcomeSchema.Type[],
+		OutcomeSchema.Type,
+		...OutcomeSchema.Type[],
 	],
-): DirectOutcomePlanSchema.Type => ({
+): OutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -144,8 +144,8 @@ export const attemptFx = Effect.fn(function* (
 	config: GameConfigSchema.Type,
 	runtime: RuntimeSchema.Type,
 	outcomes: [
-		DirectOutcomeSchema.Type,
-		...DirectOutcomeSchema.Type[],
+		OutcomeSchema.Type,
+		...OutcomeSchema.Type[],
 	] = [
 		order,
 	],
@@ -153,7 +153,7 @@ export const attemptFx = Effect.fn(function* (
 	const source = config.items.water;
 	const subject = runtime.items.find(({ id }) => id === "source");
 	if (subject === undefined) throw new Error("Missing Order source");
-	return yield* attemptDirectOutcomePlanFx({
+	return yield* attemptOutcomePlanFx({
 		definitions: source,
 		subject,
 		origin: locationFn(0),

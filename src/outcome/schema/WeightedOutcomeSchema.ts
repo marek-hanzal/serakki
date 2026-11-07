@@ -10,18 +10,24 @@ const weight = PositiveIntegerSchema.default(1).describe(
 const available = IdSchema.optional().describe(
 	"Optional owner-local Condition required for this alternative before weighted selection.",
 );
+const WeightedOutcomeSequenceSchema = OutcomeSequenceSchema.extend({
+	available,
+	weight,
+}).meta({
+	id: "WeightedOutcomeSequenceSchema",
+});
+const WeightedOutcomeRollsSchema = OutcomeRollsSchema.extend({
+	available,
+	weight,
+}).meta({
+	id: "WeightedOutcomeRollsSchema",
+});
 
 /** Selection gates and weight belong to an alternative, independently of its result form. */
 export const WeightedOutcomeSchema = z
 	.discriminatedUnion("type", [
-		OutcomeSequenceSchema.extend({
-			available,
-			weight,
-		}),
-		OutcomeRollsSchema.extend({
-			available,
-			weight,
-		}),
+		WeightedOutcomeSequenceSchema,
+		WeightedOutcomeRollsSchema,
 	])
 	.meta({
 		id: "WeightedOutcomeSchema",

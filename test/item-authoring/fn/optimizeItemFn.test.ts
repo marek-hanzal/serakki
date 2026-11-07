@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
@@ -34,7 +34,7 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 				uid: `reaction:${index}`,
 				title: `Reaction ${index}`,
 				conditionUid: "condition:daytime",
-				...DirectOutcomePlanSchema.parse(outcome),
+				...OutcomePlanSchema.parse(outcome),
 			})),
 	});
 
@@ -138,7 +138,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			selector: {
 				type: "any",
 			},
-			dragged: DirectOutcomePlanSchema.parse(
+			dragged: OutcomePlanSchema.parse(
 				(({ uid, title, conditionUid, ...plan }) => plan)(weighted),
 			),
 		},
@@ -147,8 +147,8 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	const optimized = optimizeItemFn(item);
 	expect(
 		optimized.reactions?.map((reaction) =>
-			DirectOutcomePlanSchema.parse(
-				(({ uid, title, conditionUid, ...plan }) => plan)(reaction),
+			OutcomePlanSchema.parse(
+				(({ uid, title, conditionUid, available, ...plan }) => plan)(reaction),
 			),
 		),
 	).toEqual([
@@ -326,8 +326,8 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 	});
 	expect(
 		optimized.reactions?.map((reaction) =>
-			DirectOutcomePlanSchema.parse(
-				(({ uid, title, conditionUid, ...plan }) => plan)(reaction),
+			OutcomePlanSchema.parse(
+				(({ uid, title, conditionUid, available, ...plan }) => plan)(reaction),
 			),
 		),
 	).toEqual([

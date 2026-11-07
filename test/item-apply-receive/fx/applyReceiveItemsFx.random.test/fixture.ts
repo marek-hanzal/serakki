@@ -1,5 +1,5 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -26,7 +26,7 @@ export const createConfigFn = (small = false) => {
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: DirectOutcomePlanSchema.parse({
+			dragged: OutcomePlanSchema.parse({
 				type: "roll-set",
 				sets: weightedInteractionOutput().sets.map((set) => ({
 					...set,

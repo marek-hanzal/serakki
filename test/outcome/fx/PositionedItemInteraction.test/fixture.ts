@@ -1,7 +1,6 @@
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
@@ -116,7 +115,7 @@ export const targetOutcomeBindingFn = (
 	...replaceRule,
 	rule: {
 		...replaceRule.rule,
-		receiver: DirectOutcomePlanSchema.parse({
+		receiver: OutcomePlanSchema.parse({
 			type: "roll",
 			roll: [
 				...replaceRule.rule.receiver.sets[0].roll,
@@ -133,7 +132,7 @@ export const draggedOutcomeBindingFn = (
 		...replaceRule.rule,
 		on: "apply",
 		selector: target,
-		dragged: DirectOutcomePlanSchema.parse(outcome),
+		dragged: OutcomePlanSchema.parse(outcome),
 	},
 });
 export const secondReplacementBinding: createInteractionTestConfig.Binding = {
@@ -145,7 +144,7 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 			type: "item",
 			itemUid: "result",
 		},
-		receiver: DirectOutcomePlanSchema.parse(
+		receiver: OutcomePlanSchema.parse(
 			tableFn([
 				{
 					type: "replace",

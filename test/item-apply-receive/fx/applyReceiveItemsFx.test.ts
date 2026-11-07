@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
@@ -162,7 +162,7 @@ describe("applyReceiveItemsFx", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: DirectOutcomePlanSchema.parse({
+							dragged: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: {
 									type: "roll-set",

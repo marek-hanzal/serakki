@@ -21,7 +21,7 @@ const BranchAction = ({
 	readonly branch: InteractionSchema.Participant;
 	readonly interaction: ProductionDraft.Interaction;
 	readonly thisItemLabel?: string;
-	readonly onChangeFn: (value: ProductionDraft.DirectOutcomePlan | undefined) => void;
+	readonly onChangeFn: (value: ProductionDraft.InteractionBranch | undefined) => void;
 }) => {
 	const authoring = useLineAuthoring();
 	const value = interaction[branch];

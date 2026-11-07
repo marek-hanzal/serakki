@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { DirectOutcomeSchema } from "~/outcome/schema/DirectOutcomeSchema";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
@@ -13,10 +13,10 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 
 export const outcomeTableFn = (
 	outcome: [
-		DirectOutcomeSchema.Type,
-		...DirectOutcomeSchema.Type[],
+		OutcomeSchema.Type,
+		...OutcomeSchema.Type[],
 	],
-): DirectOutcomePlanSchema.Type => ({
+): OutcomePlanSchema.Type => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -32,7 +32,7 @@ export const outcomeTableFn = (
 	],
 });
 
-export const addCounterFn = (counterUid: string, delta = 1): DirectOutcomeSchema.Type => ({
+export const addCounterFn = (counterUid: string, delta = 1): OutcomeSchema.Type => ({
 	type: "counter",
 	target: {
 		type: "self",
@@ -362,7 +362,7 @@ export const createReactionBlockedConfigFn = () =>
 					uid: "watch",
 					title: "Watch",
 					conditionUid: "condition:daytime",
-					...DirectOutcomePlanSchema.parse({
+					...OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: [
 							1,

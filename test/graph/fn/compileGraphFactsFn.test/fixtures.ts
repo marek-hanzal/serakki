@@ -1,6 +1,6 @@
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -310,7 +310,7 @@ export const adversarialConfigFn = () => {
 							type: "item",
 							itemUid: "B",
 						},
-						dragged: DirectOutcomePlanSchema.parse({
+						dragged: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: outputFn("B").sets.map((set) => ({
 								...set,
@@ -408,7 +408,7 @@ export const adversarialConfigFn = () => {
 								},
 							],
 						},
-						receiver: DirectOutcomePlanSchema.parse({
+						receiver: OutcomePlanSchema.parse({
 							type: "roll-set",
 							sets: outputFn("B").sets.map((set) => ({
 								...set,

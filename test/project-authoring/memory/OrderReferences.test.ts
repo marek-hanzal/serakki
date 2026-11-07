@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
@@ -84,7 +84,7 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 							type: "item",
 							itemUid: "bakery",
 						},
-						dragged: DirectOutcomePlanSchema.parse(interactionLine.outcome),
+						dragged: OutcomePlanSchema.parse(interactionLine.outcome),
 					},
 				],
 			},

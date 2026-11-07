@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
@@ -13,7 +13,7 @@ import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
 	const { uid, title, conditionUid, ...plan } = config.items.water.reactions![0];
-	const orderPlan = DirectOutcomePlanSchema.parse(plan);
+	const orderPlan = OutcomePlanSchema.parse(plan);
 	config.items.water.reactions = undefined;
 
 	config.items.water.interactions = [

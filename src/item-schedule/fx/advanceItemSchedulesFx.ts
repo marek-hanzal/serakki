@@ -5,7 +5,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
@@ -101,11 +101,12 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				uid,
 				pulseSequence,
 			]);
-			const attempted = yield* attemptDirectOutcomePlanFx({
+			const attempted = yield* attemptOutcomePlanFx({
 				definitions: current.item,
 				subject: current,
 				origin,
 				outcome: timer,
+				available: timer.available,
 				runtime: draft,
 				randomSeed: JSON.stringify([
 					"timer-outcome",

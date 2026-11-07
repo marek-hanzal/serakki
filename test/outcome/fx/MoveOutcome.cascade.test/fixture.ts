@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -17,7 +17,7 @@ export const move = {
 	type: "move",
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
-	const branch = DirectOutcomePlanSchema.parse(
+	const branch = OutcomePlanSchema.parse(
 		tableFn([
 			...Array.from(
 				{

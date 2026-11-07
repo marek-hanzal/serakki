@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-const transport: DirectOutcomeSequenceSchema.Type = {
+const transport: OutcomeSequenceSchema.Type = {
 	type: "sequence",
 	outcome: [
 		{

@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -13,7 +13,6 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const locationFn = (x: number, y: number) => ({
@@ -544,7 +543,7 @@ describe("Move outcome", () => {
 					type: "item",
 					itemUid: "source",
 				},
-				dragged: DirectOutcomePlanSchema.parse({
+				dragged: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 						...set,
@@ -698,7 +697,7 @@ describe("Move outcome", () => {
 									},
 								],
 							},
-							receiver: DirectOutcomePlanSchema.parse(
+							receiver: OutcomePlanSchema.parse(
 								tableFn([
 									{
 										subject: "item" as const,
@@ -829,7 +828,7 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: DirectOutcomePlanSchema.parse({
+							dragged: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: readOutcomeSetsFn(tableFn()).map((set) => ({
 									...set,

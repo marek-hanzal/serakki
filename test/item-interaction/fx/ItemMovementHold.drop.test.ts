@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -83,7 +83,7 @@ describe("held item drop", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: DirectOutcomePlanSchema.parse({
+				dragged: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: {
 						type: "roll-set",

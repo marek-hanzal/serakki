@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -784,13 +784,13 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 			uid: "R",
 			title: "First reaction",
 			conditionUid: "condition:daytime",
-			...DirectOutcomePlanSchema.parse(outputFn("B")),
+			...OutcomePlanSchema.parse(outputFn("B")),
 		},
 		{
 			uid: "R2",
 			title: "Second reaction",
 			conditionUid: "condition:nighttime",
-			...DirectOutcomePlanSchema.parse(outputFn("B")),
+			...OutcomePlanSchema.parse(outputFn("B")),
 		},
 	];
 

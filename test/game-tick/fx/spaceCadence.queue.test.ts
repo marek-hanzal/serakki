@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -23,7 +23,7 @@ it("leaves a request queued when a preceding placement interaction moves its own
 		...replaceRule,
 		rule: {
 			...replaceRule.rule,
-			receiver: DirectOutcomePlanSchema.parse(
+			receiver: OutcomePlanSchema.parse(
 				tableFn([
 					{
 						type: "item",

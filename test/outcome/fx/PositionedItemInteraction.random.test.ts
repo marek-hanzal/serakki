@@ -1,9 +1,8 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
 
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -28,7 +27,7 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					uid: "interaction:aa4b34fdd0c037cbbbed43c1",
 					on: "apply" as const,
 					selector: replaceRule.rule.selector,
-					dragged: DirectOutcomePlanSchema.parse({
+					dragged: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: readOutcomeSetsFn(
 							tableFn([

@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import * as ItemLineSelector from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import * as ItemLineSelector from "~/outcome/fx/attemptOutcomePlanFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
@@ -157,16 +157,14 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 		actual: RuntimeSchema.Type;
 		expected: RuntimeSchema.Type;
 	}[] = [];
-	const selectFx = ItemLineSelector.attemptDirectOutcomePlanFx;
-	const spy = vi
-		.spyOn(ItemLineSelector, "attemptDirectOutcomePlanFx")
-		.mockImplementation((props) => {
-			reads.push({
-				actual: props.runtime,
-				expected: structuredClone(props.runtime),
-			});
-			return selectFx(props);
+	const selectFx = ItemLineSelector.attemptOutcomePlanFx;
+	const spy = vi.spyOn(ItemLineSelector, "attemptOutcomePlanFx").mockImplementation((props) => {
+		reads.push({
+			actual: props.runtime,
+			expected: structuredClone(props.runtime),
 		});
+		return selectFx(props);
+	});
 	try {
 		Effect.runSync(
 			Effect.gen(function* () {

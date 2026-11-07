@@ -6,7 +6,7 @@ Hint: Apply, Receive, Item, Group, Any, Dragged Item, Target Item, direct Outcom
 
 Item `interactions` contains ordered `{ uid, on: "apply" | "receive", selector, available?, dragged?, receiver? }` rules. Apply belongs to the dragged Item and selects the target. Receive belongs to the target and selects the incoming Item. Both use the explicit Item / Group / Any selector. First matching Apply precedes Receive, and **Apply Any shadows Receive**. A selected rejection ends that attempt. With no matching rule, the caller owns its ordinary fallback policy.
 
-Each configured participant directly owns a `DirectOutcomePlanSchema` with sequence, roll or weighted-set form and optional `available`. Dragged Self is the incoming Item. Target Self is the receiver. Conditions belong to the rule's author and resolve Self Counter and Production references against the actual participant. Canonical validation checks each possible selected definition. Each branch evaluates availability at its captured physical cell. Both plans resolve against the same pinned world before mutation. Placement anchors at the captured Target cell.
+Each configured participant directly owns an `InteractionBranchSchema` composing the shared `OutcomePlanSchema` with optional participant-local `available`. Dragged Self is the incoming Item. Target Self is the receiver. Conditions belong to the rule's author and resolve Self Counter and Production references against the actual participant. Canonical validation checks each possible selected definition. Each branch evaluates availability at its captured physical cell. Both plans resolve against the same pinned world before mutation. Placement anchors at the captured Target cell.
 
 The header's optional Available uses author Self. A branch's Available uses its participant and rejects the whole interaction when false. Apply applies Dragged then Target. Receive applies Target then Dragged. Both branches, nested effects and publication form one atomic attempt. A later blocked result rolls back earlier changes. Destruction or replacement of a mandatory later participant rejects the attempt.
 
@@ -20,7 +20,7 @@ These JavaScript fragments are authored values. Bind symbolic UIDs from current 
 
 ## Wash a tool while replacing its receiver
 
-Schemas `InteractionSchema`, `DirectOutcomePlanSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Append this binding to the dirty brush while retaining its existing rules.
+Schemas `InteractionSchema`, `InteractionBranchSchema`, `OutcomePlanSchema`, `ReplaceOutcomeSchema`, `ItemOutcomeSchema`. Append this binding to the dirty brush while retaining its existing rules.
 
 ```js
 const washBrush = {

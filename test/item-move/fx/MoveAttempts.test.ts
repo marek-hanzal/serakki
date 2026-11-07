@@ -12,7 +12,7 @@ import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const locationFn = (x: number) => ({
@@ -55,7 +55,7 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 		Effect.gen(function* () {
 			const owner = runtime.items.find(({ id }) => id === "mover")!;
 
-			const applied: attemptDirectOutcomePlanFx.Result = yield* attemptDirectOutcomePlanFx({
+			const applied: attemptOutcomePlanFx.Result = yield* attemptOutcomePlanFx({
 				definitions: owner.item,
 				subject: owner,
 				origin: locationFn(0),
@@ -183,7 +183,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 					ownerItemId: "goal",
 					productionUid: "receive-fuel-use",
 				});
-				const blocked: attemptDirectOutcomePlanFx.Result = yield* attemptFx([
+				const blocked: attemptOutcomePlanFx.Result = yield* attemptFx([
 					move,
 				]);
 				expect(blocked.type).toBe("block");
@@ -286,9 +286,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 				Effect.gen(function* () {
 					yield* spawnFx(scenario.targetX);
 					const before = yield* readRuntimeFx();
-					const result: attemptDirectOutcomePlanFx.Result = yield* attemptFx(
-						scenario.outcomes,
-					);
+					const result: attemptOutcomePlanFx.Result = yield* attemptFx(scenario.outcomes);
 					expect(result.type).toBe("block");
 					expect(result.runtime).toBe(before);
 					expect(result.facts).toEqual([]);
@@ -319,7 +317,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 					location: source.location,
 				});
 				const before = yield* readRuntimeFx();
-				const result: attemptDirectOutcomePlanFx.Result = yield* attemptFx([
+				const result: attemptOutcomePlanFx.Result = yield* attemptFx([
 					move,
 					{
 						type: "remove",

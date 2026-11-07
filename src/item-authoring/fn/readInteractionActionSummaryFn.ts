@@ -3,7 +3,7 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 
 /** Summarizes the participant's actual Outcome plan. */
 export const readInteractionActionSummaryFn = (
-	action: ProductionDraft.DirectOutcomePlan | undefined,
+	action: ProductionDraft.InteractionBranch | undefined,
 ): string =>
 	match(action)
 		.with(undefined, () => "Not configured")

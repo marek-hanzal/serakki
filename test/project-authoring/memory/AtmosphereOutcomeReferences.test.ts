@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -16,7 +16,7 @@ it("guards Atmosphere Outcome references in Item Reactions without clearing the 
 		uid: "choice",
 		title: "Choice",
 	});
-	const plan = DirectOutcomePlanSchema.parse({
+	const plan = OutcomePlanSchema.parse({
 		type: "roll-set",
 		sets: [
 			{

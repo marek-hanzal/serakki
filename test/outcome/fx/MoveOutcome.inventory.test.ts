@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -131,7 +131,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			not: true,
 		},
 	});
-	current.items.target.interactions![0].dragged = DirectOutcomePlanSchema.parse(
+	current.items.target.interactions![0].dragged = InteractionBranchSchema.parse(
 		tableFn([
 			{
 				...output,

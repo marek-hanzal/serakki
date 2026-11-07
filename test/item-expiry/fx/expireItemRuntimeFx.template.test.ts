@@ -6,7 +6,7 @@ import { createLine } from "~test/game-config-validation/support/gameValidationT
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 
 it("uses the timer attempt's Board origin when its owner did not exist in the ambient snapshot", () => {
 	const config = createJobTestConfig();
@@ -63,7 +63,7 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			const runtime = yield* readRuntimeFx();
 			expect(earlier.items).toEqual([]);
 			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
-			const attempted = yield* attemptDirectOutcomePlanFx({
+			const attempted = yield* attemptOutcomePlanFx({
 				definitions: owner.item,
 				subject: owner,
 				outcome: owner.item.interval!.find(({ uid }) => uid === "phase")!,

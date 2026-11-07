@@ -6,7 +6,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 
 it("rejects dangling spawn targets on Save and protects remote target definitions from Force Delete", async () => {
 	const source = structuredClone(studioTestPayload.config);
@@ -133,7 +133,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 
 it("saves direct Dragged transport but rejects Target Self entering its own Inventory", async () => {
 	const source = structuredClone(studioTestPayload.config);
-	const transport: DirectOutcomeSequenceSchema.Type = {
+	const transport: OutcomeSequenceSchema.Type = {
 		type: "sequence",
 		outcome: [
 			{

@@ -13,7 +13,7 @@ import type { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema"
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
@@ -265,10 +265,11 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 			type: "unavailable",
 			runtime,
 			facts: [],
-		} satisfies attemptDirectOutcomePlanFx.Result;
-	return yield* attemptDirectOutcomePlanFx({
+		} satisfies attemptOutcomePlanFx.Result;
+	return yield* attemptOutcomePlanFx({
 		...context,
 		outcome: reaction,
+		available: reaction.available,
 		runtime,
 	});
 });

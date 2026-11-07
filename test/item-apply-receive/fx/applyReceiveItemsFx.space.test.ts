@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -347,7 +347,7 @@ describe("receiver-owned Space interaction", () => {
 									},
 								],
 							},
-							receiver: DirectOutcomePlanSchema.parse({
+							receiver: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: guaranteedInteractionOutput().sets.map((set) => ({
 									...set,
@@ -525,7 +525,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: DirectOutcomePlanSchema.parse({
+				receiver: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -622,7 +622,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: DirectOutcomePlanSchema.parse({
+				receiver: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -764,7 +764,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: DirectOutcomePlanSchema.parse({
+				receiver: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput({
 						quantity: 9,
@@ -833,7 +833,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: DirectOutcomePlanSchema.parse({
+				receiver: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -937,7 +937,7 @@ describe("receiver-owned Space interaction", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: DirectOutcomePlanSchema.parse({
+				dragged: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput({
 						quantity: 100,

@@ -3,26 +3,25 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeProductionLineFn } from "~/production/fn/optimizeProductionLineFn";
 import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
 ): ItemSchema.Type["interactions"] => {
 	if (interactions === undefined) return undefined;
-	const optimizeBranchFn = (branch: DirectOutcomePlanSchema.Type | undefined) => {
+	const optimizeBranchFn = (branch: InteractionBranchSchema.Type | undefined) => {
 		if (branch === undefined) return branch;
 		const optimized = optimizeOutcomeTableFn(branch);
 		if (optimized === branch) return branch;
-		const parsed = DirectOutcomePlanSchema.safeParse({
+		return {
 			...optimized,
 			...(branch.available === undefined
 				? {}
 				: {
 						available: branch.available,
 					}),
-		});
-		return parsed.success ? parsed.data : branch;
+		};
 	};
 	const optimizeFn = (interaction: InteractionSchema.Type): InteractionSchema.Type => {
 		const dragged = optimizeBranchFn(interaction.dragged);

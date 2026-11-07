@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
@@ -14,7 +14,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	for (const line of config.items.forge.production!.lines) line.available = undefined;
 	const source = config.items.water;
 	const { uid, title, conditionUid, ...plan } = source.reactions![0];
-	const outcome = DirectOutcomePlanSchema.parse(plan);
+	const outcome = OutcomePlanSchema.parse(plan);
 	source.reactions = undefined;
 
 	source.production = {

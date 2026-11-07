@@ -1,17 +1,17 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { InteractionBranchSchema } from "./InteractionBranchSchema";
 
 const BranchesSchema = z.object({
 	uid: IdSchema,
 	available: IdSchema.optional().describe(
 		"Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
 	),
-	dragged: DirectOutcomePlanSchema.optional().describe(
+	dragged: InteractionBranchSchema.optional().describe(
 		"Direct Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
 	),
-	receiver: DirectOutcomePlanSchema.optional().describe(
+	receiver: InteractionBranchSchema.optional().describe(
 		"Direct Outcomes with the target Item instance as Self. Conditions resolve from the Item that defines the interaction.",
 	),
 });

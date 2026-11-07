@@ -1,10 +1,10 @@
 import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
-import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -43,31 +43,29 @@ export namespace ProductionDraft {
 
 	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;
 
-	export type DirectOutcomeSequence = OutcomeSequence &
-		Pick<DirectOutcomeSequenceSchema.Type, "available">;
-	export type DirectOutcomePlan = OutcomeTable &
-		Pick<DirectOutcomeSequenceSchema.Type, "available">;
+	export type InteractionBranch = OutcomeTable & Pick<InteractionBranchSchema.Type, "available">;
 
-	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs"> &
+	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs" | "available"> &
 		(
-			| DirectOutcomePlan
+			| OutcomeTable
 			| {
 					readonly type?: never;
-					readonly available?: string;
 			  }
 		);
 
-	export type Reaction = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
+	export type Reaction = Pick<
+		ReactionSchema.Type,
+		"uid" | "title" | "conditionUid" | "available"
+	> &
 		(
-			| DirectOutcomePlan
+			| OutcomeTable
 			| {
 					readonly type?: never;
-					readonly available?: string;
 			  }
 		);
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
-		readonly dragged?: DirectOutcomePlan;
-		readonly receiver?: DirectOutcomePlan;
+		readonly dragged?: InteractionBranch;
+		readonly receiver?: InteractionBranch;
 	};
 }

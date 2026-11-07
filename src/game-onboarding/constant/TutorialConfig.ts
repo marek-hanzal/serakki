@@ -1,4 +1,4 @@
-import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
@@ -12,7 +12,7 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const ToolReturnOutcome: DirectOutcomePlanSchema.Type = {
+const ToolReturnOutcome: OutcomePlanSchema.Type = {
 	type: "sequence",
 	outcome: [
 		{

@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -132,7 +132,7 @@ const factsFn = (count: number) =>
 									},
 								],
 							},
-							receiver: DirectOutcomePlanSchema.parse({
+							receiver: OutcomePlanSchema.parse({
 								type: "roll-set",
 								sets: {
 									type: "roll-set",

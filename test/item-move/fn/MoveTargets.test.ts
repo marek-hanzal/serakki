@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -9,7 +9,6 @@ import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
@@ -51,7 +50,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 							type: "item",
 							itemUid: "B",
 						},
-						receiver: DirectOutcomePlanSchema.parse(
+						receiver: OutcomePlanSchema.parse(
 							outcomesFn({
 								type: "item",
 								itemUid: "B",

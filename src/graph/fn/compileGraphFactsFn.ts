@@ -22,7 +22,6 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -899,7 +898,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
-		table: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type | undefined,
+		table: OutcomePlanSchema.Type | undefined,
 		path: Source,
 		itemKind: GraphEdge["kind"],
 		selfSubjects: readonly string[] = [

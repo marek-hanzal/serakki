@@ -1,10 +1,10 @@
-import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 type Action = {
-	readonly type?: DirectOutcomePlanSchema.Type["type"];
+	readonly type?: OutcomePlanSchema.Type["type"];
 };
 type Direct = {
-	readonly type: DirectOutcomePlanSchema.Type["type"];
+	readonly type: OutcomePlanSchema.Type["type"];
 };
 const isDirectFn = <Reaction extends Action>(
 	reaction: Reaction,

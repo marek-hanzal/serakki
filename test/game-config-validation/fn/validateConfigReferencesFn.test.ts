@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 
@@ -627,7 +627,7 @@ describe("completed config reference validation", () => {
 					type: "item",
 					itemUid: producer.uid,
 				},
-				dragged: DirectOutcomePlanSchema.parse({
+				dragged: OutcomePlanSchema.parse({
 					type: "roll-set",
 					sets: {
 						type: "roll-set",

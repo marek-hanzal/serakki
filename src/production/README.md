@@ -37,6 +37,8 @@ Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outco
 
 [evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) evaluates the recipe’s own Available Condition and complete input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
 
+Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operations. Interval, Reaction and interaction-branch headers own their whole-attempt Available; Production retains recipe admission and continuation gating without a second result-plan gate. Studio authors the same flat sequence, roll and weighted-set fields.
+
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
 Production plans materials directly from eligible Board instances, with one disjoint allocation across overlapping selectors. Counter inputs require exact payment by one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans against pinned facts and [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) pays Counters before destructive material cleanup. Payment commits with Job start. Reusable tools use Available Conditions.
@@ -53,7 +55,7 @@ Production duration is a plain `runtimeMs` number admitted by TimeSchema. Start 
 
 Tick advances world time, freezes and credits active Jobs, settles ready outputs, attempts step-start Item timers, and makes one ordered queue pass. Only successful start claims an owner for that pass. Timed work earns time from the next step; zero-duration work settles immediately. Atmosphere progress, bounded Reactions and navigation settlement follow. Every admitted Outcome finishes inside its existing unpublished attempt; no consumer defers it to presentation.
 
-At each Interval pulse, [attemptDirectOutcomePlanFx](../outcome/fx/attemptDirectOutcomePlanFx.ts) resolves and settles one direct plan atomically against pinned facts. A blocked Outcome rolls back all siblings. The saved pulse ordinal supplies deterministic randomness; the next period is a fresh attempt. Weighted idle alternatives are empty Sequences, preserving their selection weight without a dummy operation.
+At each Interval pulse, [attemptOutcomePlanFx](../outcome/fx/attemptOutcomePlanFx.ts) resolves and settles one direct plan atomically against pinned facts. A blocked Outcome rolls back all siblings. The saved pulse ordinal supplies deterministic randomness; the next period is a fresh attempt. Weighted idle alternatives are empty Sequences, preserving their selection weight without a dummy operation.
 
 Each interval consumes its pulse before its atomic attempt and repeats after success, no-op, unavailable or blocked work. Its exact Item identity and UID bind saved phase and randomness. Remove/Replace/reset retires later due work from that owner. There is no Line selection, input payment or saved choice.
 

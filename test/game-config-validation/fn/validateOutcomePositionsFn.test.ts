@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -6,7 +6,6 @@ import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameCon
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import {
 	createLine,
 	createRootSource,
@@ -44,7 +43,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					type: "item",
 					itemUid: "producer",
 				},
-				dragged: DirectOutcomePlanSchema.parse(outcome),
+				dragged: OutcomePlanSchema.parse(outcome),
 			},
 		],
 		interval: [

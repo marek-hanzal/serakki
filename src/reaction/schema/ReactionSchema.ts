@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 const ReservedReactionUid = "__proto__";
 
@@ -18,18 +18,30 @@ const header = {
 	conditionUid: IdSchema.describe(
 		"This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
 	),
+	available: IdSchema.optional().describe(
+		"Optional owner-local Condition required to attempt this activation. Rejection leaves the Reaction waiting.",
+	),
 };
 
-const [sequence, rolls, sets] = DirectOutcomePlanSchema.options;
+const [sequence, rolls, sets] = OutcomePlanSchema.options;
+const ReactionSequenceSchema = sequence.extend(header).meta({
+	id: "ReactionSequenceSchema",
+});
+const ReactionRollsSchema = rolls.extend(header).meta({
+	id: "ReactionRollsSchema",
+});
+const ReactionSetsSchema = sets.extend(header).meta({
+	id: "ReactionSetsSchema",
+});
 
 /** An activation waits for its direct Outcomes to settle successfully. */
 export const ReactionSchema = z
 	.discriminatedUnion(
 		"type",
 		[
-			sequence.extend(header),
-			rolls.extend(header),
-			sets.extend(header),
+			ReactionSequenceSchema,
+			ReactionRollsSchema,
+			ReactionSetsSchema,
 		],
 		{
 			error: "Choose Outcomes for this Reaction.",

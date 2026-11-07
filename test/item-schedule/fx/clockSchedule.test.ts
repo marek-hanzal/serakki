@@ -7,7 +7,7 @@ import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
 
 const ownerItemId = "runtime:clock";
@@ -106,7 +106,7 @@ describe("Clock schedule boundaries", () => {
 	});
 
 	it("consumes rejected pulses and applies a later eligible pulse without queued work", () => {
-		const sequence: DirectOutcomeSequenceSchema.Type = {
+		const sequence: OutcomeSequenceSchema.Type = {
 			type: "sequence",
 			outcome: [
 				{

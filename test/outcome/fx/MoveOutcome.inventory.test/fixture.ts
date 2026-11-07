@@ -1,4 +1,4 @@
-import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -36,7 +36,7 @@ const base = createInteractionTestConfig({
 			type: "item",
 			itemUid: "source",
 		},
-		dragged: DirectOutcomePlanSchema.parse({
+		dragged: OutcomePlanSchema.parse({
 			type: "roll-set",
 			sets: readOutcomeSetsFn(
 				tableFn([
