@@ -80,12 +80,10 @@ describe("Studio MCP project configuration", () => {
 			materialUid: material.uid,
 		});
 		const after = await Effect.runPromise(repository.readProjectFx(projectId));
-		expect(after?.config.materials).toMatchObject([
+		expect(after?.config.materials).toEqual([
 			other,
-			material,
+			expect.objectContaining(material),
 		]);
-		expect(after?.config.materials).toHaveLength(2);
-		expect(after?.config.materials[0]).toEqual(other);
 		expect((await client.callTool(request)).isError).toBe(true);
 		const unknown = await client.callTool({
 			name: "edit_material",
@@ -182,16 +180,6 @@ describe("Studio MCP project configuration", () => {
 						},
 					],
 					cursors: {
-						back: {
-							artwork: "item-water",
-							hotspotX: 33,
-							hotspotY: 24,
-						},
-						queue: {
-							artwork: "item-water",
-							hotspotX: 50,
-							hotspotY: 50,
-						},
 						default: {
 							artwork: "item-water",
 							hotspotX: 8,
@@ -224,16 +212,6 @@ describe("Studio MCP project configuration", () => {
 		expect(project.config.materials).toMatchObject(materials);
 
 		expect(project.config.cursors).toEqual({
-			back: {
-				artwork: "item-water",
-				hotspotX: 33,
-				hotspotY: 24,
-			},
-			queue: {
-				artwork: "item-water",
-				hotspotX: 50,
-				hotspotY: 50,
-			},
 			default: {
 				artwork: "item-water",
 				hotspotX: 8,

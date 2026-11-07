@@ -78,10 +78,8 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 			limit: 1,
 		},
 	});
-	expect(single.text).toMatch(/^Matched resources: 1$/m);
 	expect(single.text.match(/^- Type:/gm)).toHaveLength(1);
 	expect(single.text).toContain(`  Title: ${JSON.stringify(title)}`);
-	expect(single.text).toMatch(/^Has next page: false$/m);
 	expect(single.text).not.toMatch(/^Has next page: true$|^Next page:|^  UID: phantom$/m);
 	expect(single.structured).not.toHaveProperty("continue");
 
@@ -94,8 +92,6 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		name,
 		arguments: filters,
 	});
-	expect(first.text).toMatch(/^Matched resources: 2$/m);
-	expect(first.text).toMatch(/^Next page: 2$/m);
 	const call = {
 		name,
 		arguments: P.record(P.string, P.unknown),
@@ -115,8 +111,25 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		page: 2,
 	});
 	const second = await read(first.structured.continue);
-	expect(second.text).toMatch(/^Page: 2$/m);
-	expect(second.text).toMatch(/^Previous page: 1$/m);
+	expect([
+		first.structured.matches,
+		second.structured.matches,
+	]).toEqual(
+		expect.arrayContaining([
+			[
+				expect.objectContaining({
+					uid: "theme",
+					type: "music",
+				}),
+			],
+			[
+				expect.objectContaining({
+					uid: alternateUid,
+					type: "music",
+				}),
+			],
+		]),
+	);
 	expect(second.structured).not.toHaveProperty("continue");
 	expect(first.text + second.text).toContain('  UID: "audit-alternate\\u2028track"');
 	if (

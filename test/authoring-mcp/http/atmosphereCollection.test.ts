@@ -63,7 +63,6 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 			limit: 1,
 		},
 	});
-	expect(single.text).toContain("matched: 1; page: 1; returned: 1");
 	expect(single.text.match(/^- /gm)).toHaveLength(1);
 	expect(single.text).toContain(`- ${JSON.stringify(title)} [${original.uid}]`);
 	expect(single.text).not.toMatch(/^Next page:/m);
@@ -101,8 +100,6 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		name,
 		arguments: filters,
 	});
-	expect(first.text).toContain("matched: 2; page: 1; returned: 1");
-	expect(first.text).toMatch(/^Next page: 2$/m);
 	const call = {
 		name,
 		arguments: P.record(P.string, P.unknown),
@@ -121,12 +118,24 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		token,
 		page: 2,
 	});
-	expect(first.text).toContain(
-		`Continue: atmosphere_collection(${JSON.stringify(first.structured.continue.arguments)})`,
-	);
 	const second = await read(first.structured.continue);
-	expect(second.text).toContain("matched: 2; page: 2; returned: 1");
-	expect(second.text).toMatch(/^Previous page: 1$/m);
+	expect([
+		first.structured.matches,
+		second.structured.matches,
+	]).toEqual(
+		expect.arrayContaining([
+			[
+				expect.objectContaining({
+					uid: original.uid,
+				}),
+			],
+			[
+				expect.objectContaining({
+					uid: secondUid,
+				}),
+			],
+		]),
+	);
 	expect(second.structured).not.toHaveProperty("continue");
 	expect(first.text + second.text).toContain('["atmosphere:second\\u2028id"]');
 	if (

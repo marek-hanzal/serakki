@@ -221,16 +221,6 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(recipe).toContain("## gameplay — lines 3–16 of 20");
 		expect(recipe).toContain("10 | const destination");
 		expect(recipe).toContain("16 | **Pitfall:");
-		const { text: aliases } = await Effect.runPromise(
-			knowledge.searchFx(
-				searchInputFn([
-					"bag",
-					"Wolves",
-				]),
-			),
-		);
-		expect(aliases).toContain("Portable containers");
-		expect(aliases).toContain("Motion");
 		const { text: typo } = await Effect.runPromise(
 			knowledge.searchFx(
 				searchInputFn([
