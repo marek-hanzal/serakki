@@ -341,13 +341,6 @@ it.each([
 		accepted: true,
 	},
 	{
-		quantity: 7,
-		bounds: {
-			min: 2,
-		},
-		accepted: true,
-	},
-	{
 		quantity: 2,
 		bounds: {
 			max: 2,

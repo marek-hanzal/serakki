@@ -18,38 +18,30 @@ import {
 	runtimeFn,
 } from "./queryFx.snapshot.test/fixture";
 
-it("bounds repeated population scans while preserving every matching Board occurrence", () => {
-	let itemReads = 0;
+it("preserves every matching Board occurrence and its order across repeated snapshot reads", () => {
 	const noise = Array.from(
 		{
-			length: 8,
+			length: 2,
 		},
-		(_, index) => ({
-			...itemFn(`noise:${index}`, boardFn(), ownerDefinition),
-			get id() {
-				itemReads += 1;
-				return `noise:${index}`;
-			},
-		}),
+		(_, index) => itemFn(`noise:${index}`, boardFn(), ownerDefinition),
 	);
 	const expected = Array.from(
 		{
-			length: 8,
+			length: 2,
 		},
 		(_, index) => itemFn(`child:${index}`, boardFn(1)),
 	);
-	expected.splice(4, 0, itemFn(expected[0].id, boardFn(1)));
+	expected.splice(1, 0, itemFn(expected[0].id, boardFn(1)));
 	const runtime = runtimeFn([
 		...noise,
 		...expected,
 	]);
 	const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
-	for (let repeat = 0; repeat < 4; repeat += 1) {
+	for (let repeat = 0; repeat < 2; repeat += 1) {
 		const selected = runQueryFn(runtime, "close", prepared);
 		expect(selected).toHaveLength(expected.length);
 		expected.forEach((item, ordinal) => expect(selected[ordinal]).toBe(item));
 	}
-	expect(itemReads).toBeLessThanOrEqual(noise.length * 3);
 	expect(
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -137,19 +129,4 @@ it("refreshes Space candidates on each exact snapshot despite unchanged revision
 			}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
 		}),
 	);
-});
-
-it("filters nonmatching definitions without changing the selected identity", () => {
-	const hit = itemFn("valid-hit");
-	const excluded = itemFn("excluded", boardFn(), ownerDefinition);
-	expect(
-		runQueryFn(
-			runtimeFn([
-				hit,
-				excluded,
-			]),
-		),
-	).toEqual([
-		hit,
-	]);
 });

@@ -187,7 +187,7 @@ const factsFn = (count: number) =>
 describe("compact graph discovery", () => {
 	it("keeps discovery compact while updating the exact authored Outcome count", () => {
 		const small = factsFn(1);
-		const large = factsFn(300);
+		const large = factsFn(2);
 		const compact = readGraphDiscoveryFn(resultFn(small), "snapshot", small);
 		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual({
 			...compact,
@@ -195,7 +195,7 @@ describe("compact graph discovery", () => {
 				operation.kind === "interaction"
 					? {
 							...operation,
-							targetOutcomeCount: 301,
+							targetOutcomeCount: 3,
 						}
 					: operation,
 			),

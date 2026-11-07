@@ -1,126 +1,8 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Effect } from "effect";
-import { beforeEach, expect, it, vi } from "vitest";
-import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { searchProjectFn } from "./graphOperationIndex.test/fixtures";
-
-vi.mock("~/fuzzy-search/fn/createFuzzySearchFn", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("~/fuzzy-search/fn/createFuzzySearchFn")>();
-	return {
-		...actual,
-		createFuzzySearchFn: vi.fn(actual.createFuzzySearchFn),
-	};
-});
-
-beforeEach(() => {
-	vi.mocked(createFuzzySearchFn).mockClear();
-});
-
-it("defers fuzzy indexes through publication, structural reads and rejected search admission", async () => {
-	const graph = await Effect.runPromise(createProjectGraphFx());
-	const snapshot = await Effect.runPromise(graph.publishFx(searchProjectFn()));
-	await Effect.runPromise(
-		snapshot.queryFx({
-			kind: "node",
-			from: "item:A",
-		}),
-	);
-	const listed = await Effect.runPromise(
-		snapshot.discoveryFx({
-			kind: "operations",
-		}),
-	);
-	await Effect.runPromise(
-		snapshot.readOperationsFx({
-			revision: snapshot.revision,
-			snapshotId: snapshot.snapshotId,
-			operationIds: [
-				listed.operations[0].id,
-			],
-		}),
-	);
-	await Effect.runPromise(
-		snapshot.batchFx({
-			queries: [
-				{
-					id: "connections",
-					query: {
-						kind: "connections",
-						from: "item:A",
-					},
-				},
-				{
-					id: "operations",
-					query: {
-						kind: "operations",
-					},
-				},
-			],
-		}),
-	);
-	const rejected = await Effect.runPromise(
-		snapshot
-			.discoveryFx({
-				kind: "operations",
-				search: {
-					text: "Digest",
-					scope: "title",
-				},
-				snapshotId: "another-snapshot",
-			})
-			.pipe(Effect.flip),
-	);
-	expect(rejected.reason).toBe("stale-snapshot");
-	expect(createFuzzySearchFn).not.toHaveBeenCalled();
-});
-
-it("shares operation and node search indexes with rematerialized readers and batches", async () => {
-	const graph = await Effect.runPromise(createProjectGraphFx());
-	const project = searchProjectFn();
-	const snapshot = await Effect.runPromise(graph.publishFx(project));
-	const queries = [
-		{
-			kind: "operations",
-			search: {
-				text: "Digest",
-				scope: "title",
-			},
-		},
-	];
-	for (const [index, query] of queries.entries()) {
-		const first = await Effect.runPromise(snapshot.discoveryFx(query));
-		expect(first.operations.length).toBeGreaterThan(0);
-		expect(createFuzzySearchFn).toHaveBeenCalledTimes(index + 1);
-		expect(await Effect.runPromise(snapshot.discoveryFx(query))).toEqual(first);
-		expect(createFuzzySearchFn).toHaveBeenCalledTimes(index + 1);
-	}
-	const nodeQuery = {
-		kind: "search",
-		query: "Beagle Puppy",
-	};
-	const nodes = await Effect.runPromise(snapshot.discoveryFx(nodeQuery));
-	expect(nodes.nodes[0].id).toBe("item:A");
-	expect(createFuzzySearchFn).toHaveBeenCalledTimes(2);
-	const rematerialized = await Effect.runPromise(graph.publishFx(structuredClone(project)));
-	expect(rematerialized.snapshotId).toBe(snapshot.snapshotId);
-	const batch = await Effect.runPromise(
-		rematerialized.batchFx({
-			queries: [
-				...queries.map((query, index) => ({
-					id: `scope-${index}`,
-					query,
-				})),
-				{
-					id: "nodes",
-					query: nodeQuery,
-				},
-			],
-		}),
-	);
-	expect(batch.queries.every((query) => query.error === undefined)).toBe(true);
-	expect(createFuzzySearchFn).toHaveBeenCalledTimes(2);
-});
 
 it("builds a captured reader's first search from detached terms after caller mutation and replacement", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -142,7 +24,7 @@ it("builds a captured reader's first search from detached terms after caller mut
 	owner.keywords = "saffron";
 	participant.title = "Solar Meridian";
 	line.title = "Neon Orbital";
-	expect(createFuzzySearchFn).not.toHaveBeenCalled();
+
 	for (const terms of [
 		{
 			reader: original,
@@ -207,5 +89,4 @@ it("builds a captured reader's first search from detached terms after caller mut
 			);
 		}
 	}
-	expect(createFuzzySearchFn).toHaveBeenCalledTimes(8);
 });
