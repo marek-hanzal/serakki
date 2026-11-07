@@ -112,7 +112,7 @@ it.each([
 			line,
 		]);
 		const optimized = optimizeItemFn(weighted);
-		expect(actionFn(optimized)).toEqual({
+		const sequence = {
 			type: "sequence",
 			...identity,
 			outcome: [
@@ -122,8 +122,23 @@ it.each([
 					available: "night",
 				},
 			],
-		});
+		};
+		expect(actionFn(optimized)).toEqual(sequence);
 		expect(optimizeItemFn(optimized)).toBe(optimized);
+		const gated = withLinesFn([
+			{
+				...line,
+				available: "ready",
+			},
+		]);
+		const optimizedGate = optimizeItemFn(gated);
+		if (kind === "interval")
+			expect(actionFn(optimizedGate)).toEqual({
+				...sequence,
+				available: "ready",
+			});
+		else expect(actionFn(optimizedGate)).toHaveProperty("lines");
+		expect(optimizeItemFn(optimizedGate)).toBe(optimizedGate);
 		expect(
 			actionFn(
 				optimizeItemFn(
@@ -139,12 +154,6 @@ it.each([
 				{
 					...line,
 					description: "Preserve this recipe note.",
-				},
-			],
-			[
-				{
-					...line,
-					available: "ready",
 				},
 			],
 			[
