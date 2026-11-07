@@ -920,7 +920,7 @@ export const OutcomeFields = ({
 							label="Unlock when"
 							optional
 							value={outcome.unlock}
-							description="Without a Condition the Lock is permanent. Before the next ordinary choice, a selected Condition releases this pool's Line. Once observed true, the old Lock stays released even if no Line is ready or the attempt blocks. A new Lock still rolls back with failed Outcomes. Other pools keep their own choices. Production cannot use Lock."
+							description="Without a Condition the Lock is permanent. Before the next ordinary choice, a passing Condition lets this pool select again. The release commits with a successful activity or no-op; no ready Line or a blocked attempt restores the old Lock. Other pools keep their own choices. Production cannot use Lock."
 							error={readStudioFormValidationErrorFn(validationIssues, "unlock")}
 							onChangeFn={(unlock) =>
 								changeOperationFn({

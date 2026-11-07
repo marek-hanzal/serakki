@@ -25,78 +25,74 @@ describe("atomic Line selection locks", () => {
 	it.each([
 		false,
 		true,
-	])(
-		"rolls back nested Move-contact Outcomes while retaining an observed unlock (%s)",
-		(unlock) => {
-			const config = configFn({
-				a: [
-					{
-						type: "move",
-						target: {
-							type: "item",
-							itemUid: "target",
-						},
-					},
-					spawnFn("output", 20),
-				],
-			});
-			config.items.source.interactions = [
+	])("rolls back nested Move-contact Outcomes and lock changes together (%s)", (unlock) => {
+		const config = configFn({
+			a: [
 				{
-					uid: "contact",
-					on: "apply",
-					selector: {
+					type: "move",
+					target: {
 						type: "item",
 						itemUid: "target",
 					},
-					dragged: [
-						{
-							...lineFn("contact", [
-								lockFn("condition:nighttime"),
-								count,
-							]),
-							weight: 1,
-						},
-					],
 				},
-			];
-			Effect.runSync(
-				Effect.gen(function* () {
-					yield* spawnOwnerFx();
-					yield* spawnItemFx({
-						id: "partner",
-						itemUid: "target",
-						location: locationFn(1),
-					});
-					const before = unlock
-						? yield* applyLockOutcomeFx({
-								runtime: yield* readRuntimeFx(),
-								outcome: {
-									type: "lock",
-									pool: poolFn({
-										type: "interaction",
-										uid: "contact",
-										branch: "dragged",
-									}),
-									lineUid: "contact",
-									unlockConditionUid: "condition:daytime",
-								},
-							})
-						: yield* readRuntimeFx();
-					const applied = yield* attemptFx(before);
-					if (!unlock) expect(applied.runtime).toBe(before);
-					expect(applied.runtime.items[0].lineSelectionLocks).toBeUndefined();
-					expect(applied.runtime.items[0].counters).toEqual(before.items[0].counters);
-					expect(applied.runtime.items[0].interactionSequence).toBeUndefined();
-					expect(applied.runtime.items[0].location).toEqual(before.items[0].location);
-					expect(applied.facts).toEqual([]);
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			);
-		},
-	);
+				spawnFn("output", 20),
+			],
+		});
+		config.items.source.interactions = [
+			{
+				uid: "contact",
+				on: "apply",
+				selector: {
+					type: "item",
+					itemUid: "target",
+				},
+				dragged: [
+					{
+						...lineFn("contact", [
+							lockFn("condition:nighttime"),
+							count,
+						]),
+						weight: 1,
+					},
+				],
+			},
+		];
+		Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnOwnerFx();
+				yield* spawnItemFx({
+					id: "partner",
+					itemUid: "target",
+					location: locationFn(1),
+				});
+				const before = unlock
+					? yield* applyLockOutcomeFx({
+							runtime: yield* readRuntimeFx(),
+							outcome: {
+								type: "lock",
+								pool: poolFn({
+									type: "interaction",
+									uid: "contact",
+									branch: "dragged",
+								}),
+								lineUid: "contact",
+								unlockConditionUid: "condition:daytime",
+							},
+						})
+					: yield* readRuntimeFx();
+				const applied = yield* attemptFx(before);
+				expect(applied.runtime).toBe(before);
+				expect(applied.runtime.items[0].counters).toEqual(before.items[0].counters);
+				expect(applied.runtime.items[0].interactionSequence).toBeUndefined();
+				expect(applied.runtime.items[0].location).toEqual(before.items[0].location);
+				expect(applied.facts).toEqual([]);
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+	});
 	it.each([
 		"later-block",
 		"conflict",
@@ -127,12 +123,12 @@ describe("atomic Line selection locks", () => {
 	it.each([
 		"blocked",
 		"unavailable",
-	])("keeps a transient unlock through %s replacement, hydration and later retry", (failure) => {
+	])("restores old Locks on %s replacement, save/load and retry", (failure) => {
 		const config = configFn({
 			b: [
 				count,
 				lockFn("condition:nighttime"),
-				spawnFn("output:a", 14),
+				spawnFn("output:a", 13),
 			],
 		});
 		if (failure === "unavailable") {
@@ -145,6 +141,7 @@ describe("atomic Line selection locks", () => {
 				yield* spawnOwnerFx();
 				yield* spawnMarkerFx("blocker");
 				yield* spawnMarkerFx("output", 7);
+				yield* spawnMarkerFx("target", 5);
 				const before = yield* applyLockOutcomeFx({
 					runtime: yield* readRuntimeFx(),
 					outcome: {
@@ -155,7 +152,7 @@ describe("atomic Line selection locks", () => {
 					},
 				});
 				const applied = yield* attemptFx(before);
-				expect(applied.runtime.items[0].lineSelectionLocks).toBeUndefined();
+				expect(applied.runtime).toBe(before);
 				expect(applied.runtime.items[0].counters).toEqual(before.items[0].counters);
 				expect(applied.runtime.items).toHaveLength(before.items.length);
 				expect(applied.facts).toEqual([]);
@@ -168,8 +165,18 @@ describe("atomic Line selection locks", () => {
 					...hydrated,
 					items: hydrated.items.filter(({ item }) => item.uid !== "output"),
 				});
-				expect(next.runtime.items[0].counters?.count.value).toBe(1);
-				expect(Object.values(next.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
+				expect(next.runtime.items[0].counters?.count.value).toBe(0);
+				expect(next.runtime.items[0].lineSelectionLocks).toEqual(
+					before.items[0].lineSelectionLocks,
+				);
+				if (failure === "unavailable") return;
+				const permitted = {
+					...hydrated,
+					items: hydrated.items.filter(({ item }) => item.uid !== "target"),
+				};
+				const completed = yield* attemptFx(permitted);
+				expect(completed.runtime.items[0].counters?.count.value).toBe(1);
+				expect(Object.values(completed.runtime.items[0].lineSelectionLocks ?? {})).toEqual([
 					{
 						lineUid: "b",
 						unlockConditionUid: "condition:nighttime",

@@ -15,8 +15,7 @@ import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediate
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
+import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
 
 export namespace attemptImmediateLineFx {
 	export interface Candidate {
@@ -50,7 +49,7 @@ export namespace attemptImmediateLineFx {
 	}
 }
 
-/** One pinned attempt commits payments and Outcomes together; a block publishes no candidate state. */
+/** Pool preparation belongs inside the attempt so a rejection restores the pre-unlock snapshot. */
 export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	subjectItemId,
@@ -62,17 +61,11 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 	randomSeed,
 	selectionPool,
 }: attemptImmediateLineFx.Props) {
-	const unlocks = yield* LineSelectionUnlocksFx;
-	const rejectedFx = (type: "unavailable" | "block") =>
-		unlocks.reapplyFx(runtime).pipe(
-			Effect.map(
-				(runtime): attemptImmediateLineFx.Result => ({
-					type,
-					runtime,
-					facts: [],
-				}),
-			),
-		);
+	const rejectedFn = (type: "unavailable" | "block"): attemptImmediateLineFx.Result => ({
+		type,
+		runtime,
+		facts: [],
+	});
 	if (
 		// biome-ignore lint/plugin/review-long-condition: A Space execution can run only while its instance, authored Space and generation still match.
 		spaceExecution !== undefined &&
@@ -81,23 +74,40 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 				spaceExecution.generation ||
 			runtime.spaceUidByInstance[spaceExecution.space] !== definitions.uid)
 	)
-		return yield* rejectedFx("unavailable");
+		return rejectedFn("unavailable");
 	if (spaceExecution !== undefined)
 		yield* assertSpaceExecutionContextFx({
 			definition: definitions,
 			space: spaceExecution.space,
 		});
+	const prepared =
+		selectionPool === undefined
+			? {
+					runtime,
+					candidates,
+				}
+			: yield* prepareLineSelectionFx({
+					pool: selectionPool,
+					definitions,
+					candidates,
+					readLineUidFn: ({ line }) => line.uid,
+					origin,
+					runtime,
+					subjectItemId,
+					subject,
+				});
+	const attemptRuntime = prepared.runtime;
 	return yield* Effect.gen(function* () {
 		const selected = yield* selectImmediateLineFx({
 			definitions,
 			subjectItemId,
-			candidates,
+			candidates: prepared.candidates,
 			origin,
-			runtime,
+			runtime: attemptRuntime,
 			randomSeed,
 			conditionSubject: subject,
 		});
-		if (selected === undefined) return yield* rejectedFx("unavailable");
+		if (selected === undefined) return rejectedFn("unavailable");
 		const { line, executionUid, input } = selected;
 		const resolved =
 			line.outcome === undefined
@@ -107,7 +117,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 						ownerItemId: subjectItemId,
 						subject,
 						origin,
-						contextRuntime: runtime,
+						contextRuntime: attemptRuntime,
 						outcome: line.outcome,
 						spaceExecution,
 						selection:
@@ -126,7 +136,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 					executionUid,
 				},
 			],
-			runtime,
+			runtime: attemptRuntime,
 		});
 		if (resolved === undefined)
 			return {
@@ -137,7 +147,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 			outcome: resolved,
 			runtime: paid.runtime,
 		});
-		if (applied.type === "block") return yield* rejectedFx("block");
+		if (applied.type === "block") return rejectedFn("block");
 		return {
 			type: applied.runtime === runtime ? "noop" : "success",
 			runtime: applied.runtime,
@@ -157,12 +167,12 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 		} satisfies attemptImmediateLineFx.Result;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
-			read: Effect.succeed(runtime),
+			read: Effect.succeed(attemptRuntime),
 		}),
 		Random.withSeed(randomSeed),
 		Effect.catchTags({
-			InputRunPlanInvalidError: () => rejectedFx("block"),
-			JobOwnerBusyError: () => rejectedFx("block"),
+			InputRunPlanInvalidError: () => Effect.succeed(rejectedFn("block")),
+			JobOwnerBusyError: () => Effect.succeed(rejectedFn("block")),
 		}),
 	);
-}, withLineSelectionUnlocksFx);
+});

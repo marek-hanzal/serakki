@@ -5,8 +5,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 
 export namespace attemptJobCompletionFx {
 	export interface Props {
@@ -32,17 +30,12 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 	jobId,
 	runtime,
 }: attemptJobCompletionFx.Props) {
-	const unlocks = yield* LineSelectionUnlocksFx;
 	const blockedFx = (error: OutcomeBlock) =>
-		unlocks.reapplyFx(runtime).pipe(
-			Effect.map(
-				(runtime): attemptJobCompletionFx.Result => ({
-					type: "blocked",
-					error,
-					runtime,
-				}),
-			),
-		);
+		Effect.succeed({
+			type: "blocked",
+			error,
+			runtime,
+		} satisfies attemptJobCompletionFx.Result);
 	return yield* completeJobTransitionFx({
 		jobId,
 		runtime,
@@ -69,4 +62,4 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 			DropDestinationUnavailableError: blockedFx,
 		}),
 	);
-}, withLineSelectionUnlocksFx);
+});

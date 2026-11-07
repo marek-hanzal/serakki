@@ -175,7 +175,7 @@ describe("interaction Line selection locks", () => {
 		"new-lock",
 		"unlock",
 		"typed-unlock",
-	])("discards both branches' Outcomes while retaining observed releases (%s)", (mode) => {
+	])("discards both branches' Outcomes and lock changes on rejection (%s)", (mode) => {
 		const config = configFn({
 			a: [
 				lockFn(),
@@ -234,8 +234,7 @@ describe("interaction Line selection locks", () => {
 					});
 				} else expect((yield* dropFx()).kind).toBe("reject");
 				const after = yield* readRuntimeFx();
-				if (mode === "new-lock") expect(after).toBe(before);
-				expect(after.items[0].lineSelectionLocks).toBeUndefined();
+				expect(after).toBe(before);
 				expect(after.items[0].counters).toEqual(before.items[0].counters);
 				expect(after.items[0].interactionSequence).toBeUndefined();
 				expect(after.items[1]).toBe(before.items[1]);

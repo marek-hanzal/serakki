@@ -53,7 +53,7 @@ const oneOrTwoHops = {
 };
 ```
 
-**Pitfall:** weighted sets choose one alternative; ordered rolls coexist in that set. Each Move uses its own Wander or target selector; only an explicit Lock Outcome retains the selected Line in its weighted consumer pool. Each invocation advances at most one neighboring step/contact. It can invoke Apply/Receive or receiver transport. No legal route or rejected contact blocks the complete attempt, keeping a paid Job ready and consuming an Interval pulse. Earlier movement, payments and new Locks roll back with a later sibling rejection. An existing Lock released by a true Unlock Condition stays released even when that attempt fails. These values replace only the definition’s Outcome table. Retain its inputs and optional availability Condition; duration, Default and visibility remain on Production.
+**Pitfall:** weighted sets choose one alternative; ordered rolls coexist in that set. Each Move uses its own Wander or target selector; only an explicit Lock Outcome retains the selected Line in its weighted consumer pool. Each invocation advances at most one neighboring step/contact. It can invoke Apply/Receive or receiver transport. No legal route or rejected contact blocks the complete attempt, keeping a paid Job ready and consuming an Interval pulse. Earlier movement, payments and all Lock changes roll back with a later sibling rejection, restoring any original selection. These values replace only the definition’s Outcome table. Retain its inputs and optional availability Condition; duration, Default and visibility remain on Production.
 
 ## Send a physical completion marker to another world Space
 

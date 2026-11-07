@@ -14,15 +14,14 @@ import {
 	spawnOwnerFx,
 } from "~test/production-line/fx/LineSelectionLock.test/fixture";
 
-// Missing proof: Space callers must retain unlocks while consuming blocked Interval and Lifetime events.
-it("retains Space timer unlocks after blocked attempts without replaying the Lifetime", () => {
+it("rolls back Space timer unlocks after blocked attempts without replaying the Lifetime", () => {
 	const config = configFn({
 		a: [
 			lockFn("condition:daytime"),
 		],
 		b: [
 			lockFn("condition:nighttime"),
-			spawnFn("output:a", 14),
+			spawnFn("output:a", 13),
 		],
 	});
 	const home = config.spaces.find(({ uid }) => uid === "home")!;
@@ -36,6 +35,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 			yield* spawnOwnerFx();
 			yield* spawnMarkerFx("blocker");
 			yield* spawnMarkerFx("output", 7);
+			yield* spawnMarkerFx("target", 5);
 			let runtime = yield* readRuntimeFx();
 			const space = locationFn().space;
 			const generation = runtime.spaceExecutionByInstance![space].generation;
@@ -69,7 +69,9 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 				runtime,
 			});
 			const waiting = blocked.runtime.spaceExecutionByInstance![space];
-			expect(waiting.lineSelectionLocks).toBeUndefined();
+			expect(waiting.lineSelectionLocks).toEqual(
+				runtime.spaceExecutionByInstance![space].lineSelectionLocks,
+			);
 			expect(waiting.schedule).toMatchObject({
 				remainingDurationMs: 0,
 				pulseSequence: 1,
@@ -79,7 +81,7 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 			expect(blocked.facts).toEqual([]);
 			const freed = {
 				...blocked.runtime,
-				items: blocked.runtime.items.filter(({ item }) => item.uid !== "output"),
+				items: blocked.runtime.items.filter(({ item }) => item.uid !== "target"),
 			};
 			const retried = yield* advanceSpaceSchedulesFx({
 				stepStart: freed,
@@ -87,6 +89,8 @@ it("retains Space timer unlocks after blocked attempts without replaying the Lif
 			});
 			expect(retried.runtime.items).toHaveLength(16);
 			expect(retried.runtime.spaceExecutionByInstance![space].lineSelectionLocks).toEqual({
+				'["lifetime"]':
+					runtime.spaceExecutionByInstance![space].lineSelectionLocks!['["lifetime"]'],
 				'["interval"]': {
 					lineUid: "b",
 					unlockConditionUid: "condition:nighttime",

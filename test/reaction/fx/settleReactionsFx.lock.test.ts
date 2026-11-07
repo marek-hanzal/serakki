@@ -91,13 +91,12 @@ it("preserves independent Reaction locks across rearming and waits on unavailabl
 	);
 });
 
-// Missing proof: a waiting Reaction must adopt the released baseline even when its replacement blocks.
-it("retains a transient unlock while a blocked Reaction waits and later succeeds", () => {
+it("restores a waiting Reaction's old Lock after a blocked replacement and retries unlock normally", () => {
 	const config = configFn({
 		b: [
 			count,
 			lockFn("condition:nighttime"),
-			spawnFn("output:a", 14),
+			spawnFn("output:a", 13),
 		],
 	});
 	delete config.items.source.interval;
@@ -113,6 +112,7 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 			yield* spawnOwnerFx();
 			yield* spawnMarkerFx("blocker");
 			yield* spawnMarkerFx("output", 7);
+			yield* spawnMarkerFx("target", 5);
 			const runtime = yield* applyLockOutcomeFx({
 				runtime: yield* readRuntimeFx(),
 				outcome: {
@@ -126,13 +126,24 @@ it("retains a transient unlock while a blocked Reaction waits and later succeeds
 				},
 			});
 			const waiting = yield* settleReactionsFx(runtime);
-			expect(waiting.runtime.items[0].lineSelectionLocks).toBeUndefined();
+			expect(waiting.runtime.items[0].lineSelectionLocks).toEqual(
+				runtime.items[0].lineSelectionLocks,
+			);
 			expect(waiting.runtime.items[0].reactions?.r1.status).toBe("waiting");
 			expect(waiting.runtime.items[0].counters?.count.value).toBe(0);
 			expect(waiting.facts).toEqual([]);
-			const retried = yield* settleReactionsFx({
+			const transient = yield* settleReactionsFx({
 				...waiting.runtime,
 				items: waiting.runtime.items.filter(({ item }) => item.uid !== "output"),
+			});
+			expect(transient.runtime.items[0].reactions?.r1.status).toBe("waiting");
+			expect(transient.runtime.items[0].counters?.count.value).toBe(0);
+			expect(transient.runtime.items[0].lineSelectionLocks).toEqual(
+				runtime.items[0].lineSelectionLocks,
+			);
+			const retried = yield* settleReactionsFx({
+				...waiting.runtime,
+				items: waiting.runtime.items.filter(({ item }) => item.uid !== "target"),
 			});
 			expect(retried.runtime.items[0].reactions?.r1.status).toBe("fired");
 			expect(retried.runtime.items[0].counters?.count.value).toBe(1);

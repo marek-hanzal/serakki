@@ -12,10 +12,9 @@ import { readLineSelectionPoolUidFn } from "~/production-line/fn/readLineSelecti
 import { setLineSelectionLockFx } from "~/production-line/fx/setLineSelectionLockFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
 import type { LineSelection } from "~/production-line/type/LineSelection";
 
-/** Unlock precedes readiness and releases the old acquisition even when the following attempt blocks. */
+/** Unlock precedes readiness inside the owning attempt's rollback boundary. */
 export const prepareLineSelectionFx = Effect.fnUntraced(function* <Candidate>({
 	pool,
 	definitions,
@@ -94,7 +93,6 @@ export const prepareLineSelectionFx = Effect.fnUntraced(function* <Candidate>({
 		}),
 	);
 	if (unlocked.active) {
-		yield* (yield* LineSelectionUnlocksFx).recordFx(pool, lock);
 		return {
 			runtime: yield* setLineSelectionLockFx({
 				pool,

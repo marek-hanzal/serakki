@@ -1,4 +1,3 @@
-import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -12,7 +11,6 @@ import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
@@ -118,15 +116,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 					type,
 				},
 			};
-			const prepared = yield* prepareLineSelectionFx({
-				pool,
-				definitions: definition,
-				candidates: readTimerLinesFn(definition, type) ?? [],
-				readLineUidFn: ({ uid }) => uid,
-				runtime: draft,
-				origin,
-			});
-			const candidates = prepared.candidates.map((candidate) => ({
+			const candidates = (readTimerLinesFn(definition, type) ?? []).map((candidate) => ({
 				line: candidate,
 				weight: candidate.weight,
 				available: candidate.available,
@@ -139,7 +129,7 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				definitions: definition,
 				spaceExecution: execution,
 				origin,
-				runtime: prepared.runtime,
+				runtime: draft,
 				selectionPool: pool,
 				candidates,
 				randomSeed,
@@ -152,4 +142,4 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 		runtime: draft,
 		facts,
 	} satisfies RuntimeFactResult;
-}, withLineSelectionUnlocksFx);
+});

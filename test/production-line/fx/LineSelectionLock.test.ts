@@ -179,16 +179,9 @@ describe("Line selection Lock", () => {
 						runtime: cleared,
 						outcome,
 					});
-					expect(
-						yield* setLineSelectionLockFx({
-							pool: poolFn(),
-							expected:
-								locked.items[0].lineSelectionLocks?.[
-									readLineSelectionPoolUidFn(outcome.pool.source)
-								],
-							runtime: reacquired,
-						}),
-					).toBe(reacquired);
+					expect(reacquired.items[0].lineSelectionLocks).toEqual(
+						locked.items[0].lineSelectionLocks,
+					);
 				}).pipe(
 					useGameFx({
 						config: configFn(),

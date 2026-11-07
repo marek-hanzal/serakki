@@ -16,7 +16,6 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
 import { withOutcomeCascadeFx } from "~/outcome/fx/withOutcomeCascadeFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
@@ -295,5 +294,5 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			facts,
 		};
 	},
-	(program) => withLineSelectionUnlocksFx(withOutcomeCascadeFx(program)),
+	(program) => withOutcomeCascadeFx(program),
 );

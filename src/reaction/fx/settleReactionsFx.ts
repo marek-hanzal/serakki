@@ -1,4 +1,3 @@
-import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectionFx";
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
@@ -28,8 +27,6 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 
 type Identity =
@@ -479,8 +476,6 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	spaces?: ReadonlySet<string>,
 ) {
-	const unlocks = yield* LineSelectionUnlocksFx;
-	const discardPhaseReleasesFx = yield* unlocks.prepareRollbackFx;
 	const attempted = new Set<string>();
 	let observed = yield* observeReactionsFx(runtime, attempted, spaces);
 	const baseline = observed.runtime;
@@ -526,9 +521,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 						data,
 					});
 				else yield* Effect.logWarning("Reaction cascade rejected", data);
-				// Prevent the enclosing Tick from replaying releases from the rejected cascade.
-				yield* discardPhaseReleasesFx;
-				let quarantined = yield* unlocks.reapplyFx(baseline);
+				let quarantined = baseline;
 				for (const entryActivation of entry)
 					quarantined = yield* markActivationFx(quarantined, entryActivation, "faulted");
 				return {
@@ -577,17 +570,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 					)
 					.exhaustive(),
 			};
-			const prepared = yield* prepareLineSelectionFx({
-				pool,
-				definitions: owner.definitions,
-				candidates: reaction?.lines ?? [],
-				readLineUidFn: ({ uid }) => uid,
-				origin: owner.origin,
-				runtime: draft,
-				subject: owner.subject,
-				subjectItemId: owner.subject?.id,
-			});
-			const candidates = prepared.candidates.map((candidate) => ({
+			const candidates = (reaction?.lines ?? []).map((candidate) => ({
 				line: candidate,
 				weight: candidate.weight,
 				available: candidate.available,
@@ -624,7 +607,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 				candidates,
 				selectionPool: pool,
 				origin: owner.origin,
-				runtime: prepared.runtime,
+				runtime: draft,
 				randomSeed: match(activation.owner)
 					.with(
 						{
@@ -674,4 +657,4 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 		waves,
 		limited: false,
 	} satisfies settleReactionsFx.Result;
-}, withLineSelectionUnlocksFx);
+});

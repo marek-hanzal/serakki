@@ -91,7 +91,6 @@ export const advanceRuntimeElapsedFx: (
 			}),
 		{
 			navigationHistory: "settled",
-			onRejection: "rollback",
 			simulationElapsedMs: elapsedMs,
 		},
 	);

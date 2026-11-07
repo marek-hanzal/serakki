@@ -4,7 +4,6 @@ import { Effect, Random } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
@@ -72,4 +71,4 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 				runtime: prepared.runtime,
 				unlockEvaluation: prepared.unlockEvaluation,
 			};
-}, withLineSelectionUnlocksFx);
+});

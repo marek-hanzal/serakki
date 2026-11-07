@@ -1,5 +1,3 @@
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import { Effect, Random } from "effect";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -11,7 +9,7 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
-/** One readiness pass settles inputs and Outcomes atomically; rejection retains observed unlocks. */
+/** Selection, unlock, inputs and Outcomes share one attempt; the timer's pulse is already consumed. */
 export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	item,
 	type,
@@ -25,16 +23,10 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
 }) {
-	const unlocks = yield* LineSelectionUnlocksFx;
-	const rejectedFx = unlocks.reapplyFx(runtime).pipe(
-		Effect.map(
-			(runtime) =>
-				({
-					runtime,
-					facts: [],
-				}) satisfies RuntimeFactResult,
-		),
-	);
+	const rejected = {
+		runtime,
+		facts: [],
+	} satisfies RuntimeFactResult;
 	const selected = yield* selectItemLineFx({
 		item,
 		type,
@@ -42,7 +34,7 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 		runtime,
 		randomSeed,
 	});
-	if (selected.line === undefined) return yield* rejectedFx;
+	if (selected.line === undefined) return rejected;
 	const { line, pool, input, executionUid } = selected;
 	return yield* Effect.gen(function* () {
 		const outcome =
@@ -82,7 +74,7 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 			outcome,
 			runtime: paid.runtime,
 		});
-		if (applied.type === "block") return yield* rejectedFx;
+		if (applied.type === "block") return rejected;
 		return {
 			runtime: applied.runtime,
 			facts: [
@@ -109,8 +101,8 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 			]),
 		),
 		Effect.catchTags({
-			InputRunPlanInvalidError: () => rejectedFx,
-			JobOwnerBusyError: () => rejectedFx,
+			InputRunPlanInvalidError: () => Effect.succeed(rejected),
+			JobOwnerBusyError: () => Effect.succeed(rejected),
 		}),
 	);
-}, withLineSelectionUnlocksFx);
+});

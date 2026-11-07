@@ -6,8 +6,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
-import { LineSelectionUnlocksFx } from "~/production-line/context/LineSelectionUnlocksFx";
-import { withLineSelectionUnlocksFx } from "~/production-line/fx/withLineSelectionUnlocksFx";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
@@ -52,10 +50,8 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 			runtime,
 		});
 		if (applied.type === "block") {
-			// A nested interaction can release its existing Lock before rejecting.
-			const unlocks = yield* LineSelectionUnlocksFx;
 			return {
-				runtime: yield* unlocks.reapplyFx(runtime),
+				runtime,
 				facts: [],
 			} satisfies RuntimeFactResult;
 		}
@@ -79,12 +75,10 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 		} satisfies RuntimeFactResult;
 	},
 	(program, { runtime, randomSeed }) =>
-		withLineSelectionUnlocksFx(
-			program.pipe(
-				Effect.provideService(RuntimeFx, {
-					read: Effect.succeed(runtime),
-				}),
-				Random.withSeed(randomSeed),
-			),
+		program.pipe(
+			Effect.provideService(RuntimeFx, {
+				read: Effect.succeed(runtime),
+			}),
+			Random.withSeed(randomSeed),
 		),
 );
