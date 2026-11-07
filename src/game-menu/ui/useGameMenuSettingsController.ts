@@ -28,7 +28,7 @@ export const useGameMenuSettingsController = ({
 		() => false,
 	);
 	const onBackFx = useMemo(
-		() => Effect.sync(onCloseFn).pipe(Effect.asVoid),
+		() => Effect.sync(onCloseFn),
 		[
 			onCloseFn,
 		],

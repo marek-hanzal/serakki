@@ -65,7 +65,8 @@ export const useSettingsModel = ({
 	game,
 }: {
 	readonly game?: PlayableGame;
-	readonly onBackFx: Effect.Effect<void, unknown, never>;
+	/** A true host acknowledgement retires this exact view before accepted exit settlement. */
+	readonly onBackFx: Effect.Effect<void | boolean, unknown, never>;
 }): useSettingsModel.Output => {
 	const registry = useContext(RegistryContext);
 	const router = useRouter();
@@ -117,9 +118,17 @@ export const useSettingsModel = ({
 		if (!canActFn()) return;
 		runCommandFn({
 			action: "exit",
-			runFx: onBackFx,
+			runFx: onBackFx.pipe(
+				Effect.tap((closed) =>
+					Effect.sync(() => {
+						if (closed === true) admission.active = false;
+					}),
+				),
+				Effect.asVoid,
+			),
 		});
 	}, [
+		admission,
 		canActFn,
 		onBackFx,
 		runCommandFn,

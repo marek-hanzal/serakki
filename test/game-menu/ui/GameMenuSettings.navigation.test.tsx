@@ -24,6 +24,11 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { GameMenuSettings } from "~/game-menu/ui/GameMenuSettings";
+import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { createInstalledGameFixture } from "~test/installed-game/support/createInstalledGameFixture";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { CursorSizePreferences } from "~/application-settings/service/CursorSizePreferences";
@@ -101,7 +106,7 @@ afterAll(async () => {
 	RendererAtomRegistry.dispose();
 });
 
-const renderSettingsFn = async () => {
+const renderSettingsFn = async (actualReceipt = false) => {
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -116,15 +121,47 @@ const renderSettingsFn = async () => {
 		component: Outlet,
 	});
 	const closeFn = vi.fn(() => true);
+	const engine = actualReceipt
+		? Effect.runSync(createGameEngineResourceFx(gameIdentity)).game
+		: undefined;
+	let menuControl: GameMenuControl | undefined;
+	let settingsActions: useGameMenuActions.Output | undefined;
+	const SettingsReceiptHost = () => {
+		const menu = useGameMenuControl();
+		if (engine === undefined) throw new Error("Expected exact receipt Game.");
+		const actions = useGameMenuActions({
+			game: engine,
+			phase: menu.phase,
+			navigation: {
+				mainMenuFn: async () => {},
+				loadFn: async () => {},
+				hardResetFn: async () => {},
+			},
+		});
+		menuControl = menu;
+		settingsActions = actions;
+		return actions.panel === "settings" ? (
+			<GameMenuSettings
+				game={gameIdentity}
+				onCloseFn={() => closeFn() && actions.closePanelFn()}
+			/>
+		) : null;
+	};
 	const boardRoute = createRoute({
 		getParentRoute: () => gameRoute,
 		path: "/board",
 		component: () => (
 			<div data-ui="Board">
-				<GameMenuSettings
-					game={gameIdentity}
-					onCloseFn={closeFn}
-				/>
+				{actualReceipt ? (
+					<GameMenuProvider keyboardEnabled={false}>
+						<SettingsReceiptHost />
+					</GameMenuProvider>
+				) : (
+					<GameMenuSettings
+						game={gameIdentity}
+						onCloseFn={closeFn}
+					/>
+				)}
 			</div>
 		),
 	});
@@ -159,6 +196,17 @@ const renderSettingsFn = async () => {
 			</RegistryContext>,
 		);
 	});
+	if (actualReceipt) {
+		const menu = menuControl;
+		if (menu === undefined) throw new Error("Expected mounted Game menu.");
+		await act(async () => menu.openFn());
+		const enteringMenu = menuControl;
+		if (enteringMenu === undefined) throw new Error("Expected entering Game menu.");
+		await act(async () => enteringMenu.completeEnterFn());
+		const actions = settingsActions;
+		if (actions === undefined) throw new Error("Expected mounted Game menu actions.");
+		await act(async () => actions.openSettingsFn());
+	}
 	const commitFn = vi.spyOn(router, "commitLocation");
 	cleanups.push(async () => {
 		gate.resolve();
@@ -285,4 +333,28 @@ it("writes browser preferences without native services and rejects retained inpu
 			await departure.settled;
 		});
 	}
+});
+
+it("keeps a refused close usable and retires an acknowledged close before retained input", async () => {
+	const f = await renderSettingsFn(true);
+	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
+	const retained = readModelFn();
+	f.closeFn.mockReturnValueOnce(false);
+	await act(async () => retained.goBackFn());
+	expect(f.registry.get(SettingsCommandAtom)).toEqual({
+		kind: "idle",
+	});
+	expect(f.closeFn).toHaveBeenCalledOnce();
+	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
+	await act(async () => readModelFn().setSoundVolumeFn("master", 20));
+	await vi.waitFor(() => expect(soundWriteFn).toHaveBeenCalledExactlyOnceWith("master", 20));
+	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).not.toBeNull();
+	const accepted = readModelFn();
+	await act(async () => {
+		accepted.goBackFn();
+		accepted.setSoundVolumeFn("master", 35);
+	});
+	expect(f.closeFn).toHaveBeenCalledTimes(2);
+	expect(f.container.querySelector('[data-ui="GameMenuSettings"]')).toBeNull();
+	expect(soundWriteFn).toHaveBeenCalledExactlyOnceWith("master", 20);
 });
