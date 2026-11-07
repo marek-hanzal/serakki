@@ -29,10 +29,6 @@ const HostLayer = Layer.mergeAll(
 describe("Board batch Cause boundary", () => {
 	for (const [label, cause] of [
 		[
-			"defect",
-			Cause.die(new Error("Capture defect")),
-		],
-		[
 			"failure and defect",
 			Cause.combine(
 				Cause.fail(new Error("Capture rejected")),

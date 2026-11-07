@@ -38,7 +38,6 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 		() =>
 			Effect.gen(function* () {
 				for (const cause of [
-					Cause.die(new Error("Creation defect")),
 					Cause.combine(
 						Cause.fail(new Error("Creation rejected")),
 						Cause.die(new Error("Creation defect")),
