@@ -52,20 +52,29 @@ export const searchProjectFn = () => {
 		],
 	};
 
-	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
-		intervalMs: 1000,
-		lines: [
-			{
-				...lineFn("a", {
-					title: "Digest Food",
-				}),
-				weight: 15,
-			},
-		],
-	});
-	requireConfigItem(project.config, "A").lifetime = {
-		durationMs: 5000,
-		lines: [],
-	};
+	requireConfigItem(project.config, "A").interval = [
+		IntervalSchema.parse({
+			uid: "interval",
+			intervalMs: 1000,
+			lines: [
+				{
+					...lineFn("a", {
+						title: "Digest Food",
+					}),
+					weight: 15,
+				},
+			],
+		}),
+	];
+	requireConfigItem(project.config, "A").interval = [
+		...(requireConfigItem(project.config, "A").interval ?? []).filter(
+			(timer) => timer.uid !== "phase",
+		),
+		{
+			uid: "phase",
+			intervalMs: 5000,
+			lines: [],
+		},
+	];
 	return project;
 };

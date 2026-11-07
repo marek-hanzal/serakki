@@ -1,54 +1,24 @@
 import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
-import { match, P } from "ts-pattern";
 
-/** Removes a recipe wrapper only when its selection, inputs and identity have no effect. */
-export function optimizeTimerFn(
-	timer: IntervalSchema.Type | undefined,
+/** Retains Interval identity and phase duration while simplifying its action. */
+export const optimizeTimerFn = (
+	timer: IntervalSchema.Type,
 	translatedLineUids?: ReadonlySet<string>,
-): IntervalSchema.Type | undefined;
-export function optimizeTimerFn(
-	timer: LifetimeSchema.Type | undefined,
-	translatedLineUids?: ReadonlySet<string>,
-): LifetimeSchema.Type | undefined;
-export function optimizeTimerFn(
-	timer: IntervalSchema.Type | LifetimeSchema.Type | undefined,
-	translatedLineUids?: ReadonlySet<string>,
-): IntervalSchema.Type | LifetimeSchema.Type | undefined {
-	if (timer === undefined || timer.type !== undefined) return timer;
-	return match(timer)
-		.with(
-			{
-				intervalMs: P.number,
-			},
-			(interval) => {
-				const action = optimizeLinePoolFn(interval.lines, translatedLineUids, {
-					allowRolls: true,
-				});
-				return action === interval.lines
-					? interval
-					: {
-							intervalMs: interval.intervalMs,
-							...(Array.isArray(action)
-								? {
-										lines: action,
-									}
-								: action),
-						};
-			},
-		)
-		.otherwise((lifetime) => {
-			const action = optimizeLinePoolFn(lifetime.lines, translatedLineUids);
-			return action === lifetime.lines
-				? lifetime
-				: {
-						durationMs: lifetime.durationMs,
-						...(Array.isArray(action)
-							? {
-									lines: action,
-								}
-							: action),
-					};
-		});
-}
+): IntervalSchema.Type => {
+	if (timer.type !== undefined) return timer;
+	const action = optimizeLinePoolFn(timer.lines, translatedLineUids, {
+		allowRolls: true,
+	});
+	return action === timer.lines
+		? timer
+		: {
+				uid: timer.uid,
+				intervalMs: timer.intervalMs,
+				...(Array.isArray(action)
+					? {
+							lines: action,
+						}
+					: action),
+			};
+};

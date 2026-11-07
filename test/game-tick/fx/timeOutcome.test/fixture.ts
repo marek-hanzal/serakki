@@ -5,7 +5,7 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export type TimeOutcomePath = "job" | "interval" | "lifetime" | "reaction";
+export type TimeOutcomePath = "job" | "interval" | "reaction";
 
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomePlanSchema.parse({
@@ -172,27 +172,13 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						: undefined,
 				interval:
 					path === "interval"
-						? {
-								intervalMs: 200,
-								lines: [
-									{
-										...clockLine,
-										weight: 1,
-									},
-								],
-							}
-						: undefined,
-				lifetime:
-					path === "lifetime"
-						? {
-								durationMs: 200,
-								lines: [
-									{
-										...clockLine,
-										weight: 1,
-									},
-								],
-							}
+						? [
+								{
+									uid: "clock",
+									intervalMs: 200,
+									lines: references,
+								},
+							]
 						: undefined,
 				reactions:
 					path === "reaction"
@@ -247,7 +233,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			},
 			tool: {
 				...base.items.tool,
-
 				production: {
 					maxQueueSize: 1,
 					defaultLineUid: "work",
@@ -261,14 +246,18 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						},
 					],
 				},
-				lifetime: {
-					durationMs: 10000,
-					lines: [],
-				},
-				interval: {
-					intervalMs: 10000,
-					lines: [],
-				},
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 10000,
+						lines: [],
+					},
+					{
+						uid: "phase",
+						intervalMs: 10000,
+						lines: [],
+					},
+				],
 			},
 		},
 	});

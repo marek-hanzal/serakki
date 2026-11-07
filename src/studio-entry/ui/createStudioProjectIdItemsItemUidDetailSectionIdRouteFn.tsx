@@ -13,6 +13,7 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
+		readonly intervalUid?: string;
 		readonly productionUid?: string;
 		readonly interaction?: number;
 		readonly filter?: ItemConnectionFilterSchema.Type;
@@ -38,6 +39,10 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			reactionUid:
 				typeof search.reactionUid === "string" && search.reactionUid.length > 0
 					? search.reactionUid
+					: undefined,
+			intervalUid:
+				typeof search.intervalUid === "string" && search.intervalUid.length > 0
+					? search.intervalUid
 					: undefined,
 			interaction:
 				typeof search.interaction === "number" &&

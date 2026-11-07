@@ -68,17 +68,8 @@ export const readGraphFlowEvidenceFn = (
 						({ id, data }) => ({
 							kind: "interval" as const,
 							operationId: id,
+							intervalUid: data.uid,
 							intervalSeconds: data.intervalMs / 1000,
-						}),
-					)
-					.with(
-						{
-							kind: "lifetime",
-						},
-						({ id, data }) => ({
-							kind: "lifetime" as const,
-							operationId: id,
-							durationSeconds: data.durationMs / 1000,
 						}),
 					)
 					.otherwise(() => undefined);
@@ -88,7 +79,7 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution, interactionAvailableConditionUid }) => [
+			({ data, execution }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
 				...(execution?.weight === undefined
 					? []
@@ -114,16 +105,8 @@ export const readGraphFlowEvidenceFn = (
 					)
 					.with(
 						{
-							type: "interaction",
-						},
-						(use) => [
-							`Interaction branch=${use.interactionBranch}; interactionUid=${use.sourceUid}; weight=${use.weight}; immediate atomic interaction`,
-						],
-					)
-					.with(
-						{
 							ownerKind: "space",
-							type: P.union("interval", "lifetime"),
+							type: "interval",
 						},
 						(use) => [
 							`Consumer=${use.type}; trigger=${use.trigger}; executionUid=${use.uid}`,
@@ -141,18 +124,6 @@ export const readGraphFlowEvidenceFn = (
 									kind: "condition",
 									...logicOwner,
 									uid: execution.available,
-								}),
-							)}`,
-						]),
-				...(interactionAvailableConditionUid === undefined
-					? []
-					: [
-							`Interaction Available Condition: ${labelFn(
-								nodes,
-								readGraphLogicIdFn({
-									kind: "condition",
-									...logicOwner,
-									uid: interactionAvailableConditionUid,
 								}),
 							)}`,
 						]),
@@ -218,7 +189,6 @@ export const readGraphFlowEvidenceFn = (
 			({ data }) => [
 				`${data.on === "apply" ? "Apply" : "Receive"}; owner branch runs first; two exact Self branches settle atomically`,
 				`${data.on === "apply" ? "Target" : "Incoming"}: ${selectorFn(data.selector, nodes)}`,
-				`Dragged Lines=${readInteractionLinesFn(data.dragged).length}; Target Lines=${readInteractionLinesFn(data.receiver).length}`,
 			],
 		)
 		.with(
@@ -258,14 +228,6 @@ export const readGraphFlowEvidenceFn = (
 		)
 		.with(
 			{
-				kind: "lifetime",
-			},
-			({ data }) => [
-				`Lifetime timing; durationSeconds=${data.durationMs / 1000}`,
-			],
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			({ data }) => [
@@ -288,7 +250,7 @@ export const readGraphFlowEvidenceFn = (
 	const planConditionUid = match(operation)
 		.with(
 			{
-				kind: P.union("interval", "lifetime", "interaction-branch", "reaction"),
+				kind: P.union("interval", "interaction-branch", "reaction"),
 				data: {
 					type: P.union("sequence", "roll", "roll-set"),
 				},
@@ -471,4 +433,3 @@ export const readGraphFlowEvidenceFn = (
 		facts,
 	};
 };
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";

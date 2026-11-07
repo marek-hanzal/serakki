@@ -12,7 +12,6 @@ import {
 	attemptFx,
 	configFn,
 	count,
-	lineFn,
 	locationFn,
 	lockFn,
 	poolFn,
@@ -22,12 +21,10 @@ import {
 } from "./LineSelectionLock.test/fixture";
 
 describe("atomic Line selection locks", () => {
-	it.each([
-		false,
-		true,
-	])("rolls back nested Move-contact Outcomes and lock changes together (%s)", (unlock) => {
+	it("rolls back nested Move-contact Outcomes and the outer timer Lock together", () => {
 		const config = configFn({
 			a: [
+				lockFn(),
 				{
 					type: "move",
 					target: {
@@ -46,15 +43,12 @@ describe("atomic Line selection locks", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						...lineFn("contact", [
-							lockFn("condition:nighttime"),
-							count,
-						]),
-						weight: 1,
-					},
-				],
+				dragged: {
+					type: "sequence",
+					outcome: [
+						count,
+					],
+				},
 			},
 		];
 		Effect.runSync(
@@ -65,21 +59,7 @@ describe("atomic Line selection locks", () => {
 					itemUid: "target",
 					location: locationFn(1),
 				});
-				const before = unlock
-					? yield* applyLockOutcomeFx({
-							runtime: yield* readRuntimeFx(),
-							outcome: {
-								type: "lock",
-								pool: poolFn({
-									type: "interaction",
-									uid: "contact",
-									branch: "dragged",
-								}),
-								lineUid: "contact",
-								unlockConditionUid: "condition:daytime",
-							},
-						})
-					: yield* readRuntimeFx();
+				const before = yield* readRuntimeFx();
 				const applied = yield* attemptFx(before);
 				expect(applied.runtime).toBe(before);
 				expect(applied.runtime.items[0].counters).toEqual(before.items[0].counters);
@@ -132,7 +112,7 @@ describe("atomic Line selection locks", () => {
 			],
 		});
 		if (failure === "unavailable") {
-			const line = readTimerLinesFn(config.items.source, "interval")?.[1];
+			const line = readTimerLinesFn(config.items.source.interval?.[0])?.[1];
 			if (line === undefined) throw new Error("Missing locked Line");
 			line.available = "not-permitted";
 		}

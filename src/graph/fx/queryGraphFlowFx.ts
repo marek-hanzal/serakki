@@ -1,6 +1,6 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Clock, Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
@@ -27,7 +27,7 @@ const readSchedulerFn = (
 	match(operation)
 		.with(
 			{
-				kind: P.union("lifetime", "interval"),
+				kind: "interval",
 			},
 			(scheduler) => scheduler,
 		)
@@ -35,7 +35,7 @@ const readSchedulerFn = (
 			{
 				kind: "line",
 				execution: {
-					type: P.union("lifetime", "interval"),
+					type: "interval",
 				},
 			},
 			({ owner, execution }) =>
@@ -43,6 +43,7 @@ const readSchedulerFn = (
 					JSON.stringify([
 						owner,
 						execution.type,
+						execution.sourceUid,
 					]),
 				),
 		)
@@ -55,21 +56,27 @@ const readFlowResultFn = (
 	expansions: number,
 ): GraphFlowResult => {
 	const schedulers = new Map(
-		index.operations
-			.filter(
-				({ operation }) => operation.kind === "interval" || operation.kind === "lifetime",
-			)
-			.map(
-				({ operation }) =>
-					[
-						JSON.stringify([
-							operation.owner,
-							operation.kind,
-						]),
-						operation,
-					] as const,
-			),
+		index.operations.flatMap(({ operation }) =>
+			match(operation)
+				.with(
+					{
+						kind: "interval",
+					},
+					(timer) => [
+						[
+							JSON.stringify([
+								timer.owner,
+								"interval",
+								timer.data.uid,
+							]),
+							timer,
+						] as const,
+					],
+				)
+				.otherwise(() => []),
+		),
 	);
+
 	const truncated = reasons.size > 0;
 	return structuredClone({
 		// Render facts only for returned paths; unsuccessful search branches retain cheap references.

@@ -1,30 +1,20 @@
 # Build a house with a hammer
 
-Drag a hammer onto a foundation: nearby materials become a house.
+Drag Hammer onto Foundation to Order its **Build house** Production.
 
 Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Studio setup](../overview.md).
 
 ## Set it up
 
-1. Edit **Hammer → Behavior → Apply**, choose **Create Apply rule**, and set **Apply to → Item → Foundation**.
-2. Open **View target lines → Create Line**. Name it **Build house** and leave Weight at **1**.
-3. Open **View inputs → Create input** and add two **Materials — Consume** entries.
+1. Edit **Foundation → Production** and create **Build house** with zero Duration.
+2. Add Material Inputs for two Wood and one Stone with Search area **Close**.
+3. Add **Replace → House** to its Outcomes and save.
+4. Edit **Hammer → Behavior → Apply**, create a rule and select **Foundation**.
+5. In **Target Item**, open Outcomes, choose **Direct outcomes** and add **Order → Self → Build house**.
+6. Save and test with Hammer, Foundation, two Wood and one Stone around Foundation.
 
-   | Required item | Quantity | Search area |
-   | --- | --- | --- |
-   | Wood | 2 | Close |
-   | Stone | 1 | Close |
+The accepted Order enters Foundation's queue. Production consumes the complete Board supply when work starts, then replaces Foundation with House. Hammer survives.
 
-4. Under **Outcomes**, choose **Set up outcomes → Direct outcomes → Create outcome → Replace** and select **House**. Leave **Dragged Item** unconfigured and save.
+With one Wood missing, the accepted request waits for that ingredient. Add it beside Foundation to let work start. See [Order admission and completion](../orders.md#acceptance-is-not-completion).
 
-**Self now means the Foundation:** its cell is the material search origin, and a fresh House replaces it there. Hammer stays put. No Production is needed.
-
-## Try it
-
-Place a Foundation, two Wood, and one Stone. Keep the materials in the Foundation's surrounding cells; **Close includes diagonals**. Drag Hammer onto Foundation.
-
-The three materials disappear, the House appears, and the Hammer survives. Try with one Wood missing: nothing is spent. Add it and drag again.
-
-> **Pitfall:** Direction matters: drag Hammer onto Foundation. If you configured an empty Dragged Item pool, use **Clear empty branch**; an empty configured pool blocks the interaction.
-
-Next: [Outcomes](../outcomes.md) · [Lines and actions](../gameplay.md)
+Next [Outcomes](../outcomes.md) · [Production](../gameplay.md)

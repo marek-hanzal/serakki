@@ -433,7 +433,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 						runtime,
 					})
 				: [];
-		const lifetimeDurationMs = item.lifetime?.durationMs;
 		return {
 			watchId,
 			target,
@@ -465,22 +464,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							},
 						];
 			}),
-			lifetime:
-				lifetimeDurationMs === undefined
-					? undefined
-					: {
-							remainingMs:
-								retained?.schedule?.remainingDurationMs ?? lifetimeDurationMs,
-							totalMs: lifetimeDurationMs,
-						},
-			interval:
-				live === undefined || item.interval === undefined
-					? undefined
-					: {
-							remainingMs:
-								live.schedule?.remainingIntervalMs ?? item.interval.intervalMs,
-							durationMs: item.interval.intervalMs,
-						},
 			activeJob:
 				activeJob === undefined
 					? undefined

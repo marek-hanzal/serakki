@@ -39,33 +39,25 @@ const portalConfig = GameConfigSchema.parse({
 						type: "item",
 						itemUid: "portal",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:0f21604a7703c7654e8dd9fd:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		},
@@ -83,33 +75,25 @@ const portalConfig = GameConfigSchema.parse({
 						type: "item",
 						itemUid: "stone",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:0e75e83eaf3629c34ae65138:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 

@@ -95,41 +95,43 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 			temporaryPlain: {
 				...timeConditions,
 				...base.items.temporaryPlain,
-
-				lifetime: {
-					durationMs: markerDuration,
-					lines: [
-						{
-							uid: "expiry:temporaryPlain",
-							title: "Expiry",
-							description: "Expiry",
-							input: [],
-							outcome: outcome("blocker"),
-							weight: 1,
-						},
-					],
-				},
-
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: markerDuration,
+						lines: [
+							{
+								uid: "expiry:temporaryPlain",
+								title: "Expiry",
+								description: "Expiry",
+								input: [],
+								outcome: outcome("blocker"),
+								weight: 1,
+							},
+						],
+					},
+				],
 				...localLogic,
 			},
 			temporaryOutput: {
 				...timeConditions,
 				...base.items.temporaryOutput,
-
-				lifetime: {
-					durationMs: 600,
-					lines: [
-						{
-							uid: "expiry:temporaryOutput",
-							title: "Expiry",
-							description: "Expiry",
-							input: [],
-							outcome: outcome("result", true),
-							weight: 1,
-						},
-					],
-				},
-
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 600,
+						lines: [
+							{
+								uid: "expiry:temporaryOutput",
+								title: "Expiry",
+								description: "Expiry",
+								input: [],
+								outcome: outcome("result", true),
+								weight: 1,
+							},
+						],
+					},
+				],
 				...localLogic,
 			},
 			producer: {
@@ -154,8 +156,12 @@ export const createConfig = (path: OutputPath, markerDuration = 500) => {
 		},
 	});
 	const endingLines = [
-		readTimerLinesFn(config.items.temporaryPlain, "lifetime")![0],
-		readTimerLinesFn(config.items.temporaryOutput, "lifetime")![0],
+		readTimerLinesFn(
+			config.items.temporaryPlain.interval?.find((timer) => timer.uid === "phase"),
+		)![0],
+		readTimerLinesFn(
+			config.items.temporaryOutput.interval?.find((timer) => timer.uid === "phase"),
+		)![0],
 	];
 	for (const ending of endingLines)
 		for (const set of readOutcomeSetsFn(ending.outcome) ?? {

@@ -44,7 +44,7 @@ export const IdentitySection = () => {
 										icon: ChartNoAxesColumnIncreasing,
 										value: "default",
 										description:
-											"Show current Production or Lifetime progress on the Board.",
+											"Show current Production progress on the Board.",
 									},
 									{
 										label: "Hidden",

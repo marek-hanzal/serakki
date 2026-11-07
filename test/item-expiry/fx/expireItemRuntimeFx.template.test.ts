@@ -47,15 +47,19 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			],
 		},
 	});
-	config.items.forge.lifetime = {
-		durationMs: 100,
-		lines: [
-			{
-				...line,
-				weight: 1,
-			},
-		],
-	};
+	config.items.forge.interval = [
+		...(config.items.forge.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		{
+			uid: "phase",
+			intervalMs: 100,
+			lines: [
+				{
+					...line,
+					weight: 1,
+				},
+			],
+		},
+	];
 	Effect.runSync(
 		Effect.gen(function* () {
 			const earlier = yield* readRuntimeFx();
@@ -64,8 +68,8 @@ it("uses the timer attempt's Board origin when its owner did not exist in the am
 			expect(earlier.items).toEqual([]);
 			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
 			const attempted = yield* attemptItemTimerLineFx({
+				intervalUid: "phase",
 				item: owner,
-				type: "lifetime",
 				origin: owner.location,
 				runtime,
 				randomSeed: "entry-ancestry",

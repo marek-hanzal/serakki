@@ -6,11 +6,6 @@ import { readSpaceLineEntriesFn } from "./readSpaceLineEntriesFn";
 /** Enumerates Outcome plans relative to the exact Space definition. */
 export const readSpaceOutcomeEntriesFn = (space: readSpaceLineEntriesFn.Owner) =>
 	readOutcomePlanEntriesFn(readSpaceLineEntriesFn(space), [
-		...readTimerOutcomeEntriesFn(space).map(({ kind, outcome }) => ({
-			outcome,
-			path: [
-				kind,
-			],
-		})),
+		...readTimerOutcomeEntriesFn(space),
 		...readReactionOutcomeEntriesFn(space),
 	]);

@@ -106,10 +106,10 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 							item={item}
 						/>
 					))
-					.with("interval", "lifetime", (kind) => (
+					.with("interval", () => (
 						<TimerDetail
 							item={item}
-							kind={kind}
+							selectedUid={search.intervalUid}
 						/>
 					))
 					.with("conditions", () => (

@@ -1,7 +1,6 @@
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
@@ -43,12 +42,9 @@ export const useLineAuthoringItems = () => {
 				selfItem: P.nonNullable,
 				lineUid: P.string,
 			},
-			({ selfItem, lineUid }) =>
-				readItemLineSubjectsFn({
-					item: selfItem,
-					lineUid,
-					items,
-				}),
+			({ selfItem }) => [
+				selfItem,
+			],
 		)
 		.otherwise(() => []);
 	return {

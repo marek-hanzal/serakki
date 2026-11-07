@@ -13,7 +13,6 @@ export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"interaction",
 				"interaction-branch",
 				"reaction",
-				"lifetime",
 				"interval",
 			]),
 		)

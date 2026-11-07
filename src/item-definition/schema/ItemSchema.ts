@@ -9,7 +9,6 @@ import { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema
 import { ArtworkSchema } from "./ArtworkSchema";
 
 import { z } from "zod";
-import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
@@ -127,8 +126,14 @@ export const ItemSchema = z
 			.describe(
 				"Ordered Apply and Receive rules. First matching Apply on the source wins, then first matching Receive on the target. Apply Any shadows every Receive. A selected rejection never tries another rule or Swap.",
 			),
-		lifetime: LifetimeSchema.optional(),
-		interval: IntervalSchema.optional(),
+		interval: z
+			.array(IntervalSchema)
+			.nonempty()
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Interval UIDs must be unique within this owner.",
+			)
+			.optional(),
 		reactions: z
 			.array(ReactionSchema)
 			.refine(
@@ -184,7 +189,7 @@ export const ItemSchema = z
 	})
 	.meta({
 		id: "ItemSchema",
-		description: "An ordinary Item with Production, Lifetime, Interval and Reactions.",
+		description: "An ordinary Item with Production, Intervals and Reactions.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

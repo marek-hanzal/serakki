@@ -16,35 +16,27 @@ describe("readDeleteBlockersFn", () => {
 					type: "item" as const,
 					itemUid: "water",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:dc60d1824c68f8f5f153ea1c:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		};
 		const config = GameConfigSchema.parse({

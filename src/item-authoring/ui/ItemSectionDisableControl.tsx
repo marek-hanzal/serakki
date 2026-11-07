@@ -13,10 +13,8 @@ const CapabilityHelp = {
 	apply: "Removes this Item’s Apply rules and their recipes. Save keeps the removal. Discard restores the saved rules.",
 	receive:
 		"Removes this Item’s Receive rules and their recipes. Save keeps the removal. Discard restores the saved rules.",
-	lifetime:
-		"Removes the Lifetime timer and its recipes. Save keeps the removal. Discard restores the saved Lifetime.",
 	interval:
-		"Removes the Interval timer and its recipes. Save keeps the removal. Discard restores the saved Interval.",
+		"Removes all Intervals and their recipes. Save keeps the removal. Discard restores the saved Intervals.",
 } satisfies Record<OptionalCapability, string>;
 
 export const ItemSectionDisableControl = ({

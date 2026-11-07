@@ -24,7 +24,7 @@ export const readRuntimeInstancesFn = (
 				itemUid: item.item.uid,
 				title: item.item.title,
 				location: item.location,
-				remainingDurationMs: item.schedule?.remainingDurationMs ?? null,
+				schedule: item.schedule ?? null,
 			})),
 		missingItemIds: [
 			...(requested ?? []),

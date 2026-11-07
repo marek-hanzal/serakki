@@ -172,7 +172,6 @@ it("clears nested errors on unregistered collection edits and validates again on
 					type: "item",
 					itemUid: "",
 				},
-				dragged: [],
 			},
 		]),
 	);
@@ -211,7 +210,6 @@ it("clears nested errors on unregistered collection edits and validates again on
 			selector: {
 				type: "any",
 			},
-			dragged: [],
 		},
 	]);
 	expect(saved.production?.lines[0]).toMatchObject({

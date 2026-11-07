@@ -17,13 +17,7 @@ it("does not collapse repeated drops or lose Condition gates inside zero-chance 
 	const outputs = facts.edges.filter(
 		(edge) =>
 			edge.kind === "line-item-outcome" &&
-			facts.operations.find(({ id }) => id === edge.operationId)?.kind === "line" &&
-			!facts.operations.some(
-				(operation) =>
-					operation.id === edge.operationId &&
-					operation.kind === "line" &&
-					operation.execution?.type === "interaction",
-			),
+			facts.operations.find(({ id }) => id === edge.operationId)?.kind === "line",
 	);
 	expect(
 		outputs.map(({ from, to, annotations }) => [
@@ -408,31 +402,38 @@ it("retains authored interval and termination line outcomes", () => {
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					interval: {
-						intervalMs: 100,
-						lines: [
-							{
-								...lineFn("L", {
-									outcome: outputFn("B"),
-								}),
-								weight: 3,
-							},
-						],
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+							lines: [
+								{
+									...lineFn("L", {
+										outcome: outputFn("B"),
+									}),
+									weight: 3,
+								},
+							],
+						},
+					],
 				}),
 				B: itemFn("B", {
-					lifetime: {
-						durationMs: 100,
-						lines: [
-							{
-								...expiryLineFn("B-expiry", outputFn("A")),
-								weight: 1,
-							},
-						],
-					},
-					interval: {
-						intervalMs: 100,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+						},
+						{
+							uid: "phase",
+							intervalMs: 100,
+							lines: [
+								{
+									...expiryLineFn("B-expiry", outputFn("A")),
+									weight: 1,
+								},
+							],
+						},
+					],
 				}),
 			}),
 		),
@@ -515,36 +516,28 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 					selector: {
 						type: "any",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:cff0c07d4c12c9a73c9f0c14:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: "previous",
-													},
-												],
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: "previous",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		}),
@@ -580,8 +573,6 @@ it("preserves Previous Space as a dynamic destination with separate outcome and 
 		"interactions",
 		0,
 		"dragged",
-		0,
-		"outcome",
 		"sets",
 		0,
 		"roll",

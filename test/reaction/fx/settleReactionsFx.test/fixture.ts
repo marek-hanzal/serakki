@@ -95,35 +95,27 @@ export const createReactionConfigFn = ({
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: [
-				{
-					uid: "interaction-line:1910a1f251d920c999ff143a:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+			dragged: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
+										type: "item",
+										subject: "self",
+										placement: "drop",
 									},
 								],
 							},
 						],
 					},
-					weight: 1,
-				},
-			],
+				],
+			},
 		},
 	});
 	const sensor = conditionFn({
@@ -333,61 +325,45 @@ export const createReactionChanceConfigFn = () => {
 							type: "item",
 							itemUid: "source",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
+													type: "remove",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:afeaeaa6d49eb1e34a40c33f:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "source",
-														},
-													],
+													type: "replace",
+													itemUid: "source",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			},

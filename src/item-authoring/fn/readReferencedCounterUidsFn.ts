@@ -3,7 +3,6 @@ import { match } from "ts-pattern";
 import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
@@ -103,12 +102,9 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			item,
 		}))
 			readLineFn(use, () =>
-				readItemLineSubjectsFn({
+				[
 					item,
-					items,
-					lineUid: use.lineUid,
-					executionUid: use.uid,
-				}).some(({ uid }) => uid === draft.uid),
+				].some(({ uid }) => uid === draft.uid),
 			);
 		if (remaining.size === 0) return referenced;
 	}

@@ -60,7 +60,7 @@ it("joins Space Lines, local logic and candidate uses without rebinding equal It
 				owner_space_uid: "T",
 				uid: "space-line:lifetime:2",
 				gate: "Space gate",
-				use_type: "lifetime",
+				use_type: "interval",
 				runtime_ms: null,
 				is_default: null,
 				weight: 7,
@@ -95,23 +95,26 @@ it("joins Space Lines, local logic and candidate uses without rebinding equal It
 
 it("projects a direct Space pulse through its actual Interval operation and local gate", async () => {
 	const source = spaceConfigFn();
-	source.spaces[0].interval = {
-		type: "sequence",
-		intervalMs: 500,
-		available: "gate",
-		outcome: [
-			{
-				type: "item",
-				subject: "item",
-				itemUid: "B",
-				placement: "drop",
-				quantity: {
-					min: 1,
-					max: 1,
+	source.spaces[0].interval = [
+		{
+			uid: "interval",
+			type: "sequence",
+			intervalMs: 500,
+			available: "gate",
+			outcome: [
+				{
+					type: "item",
+					subject: "item",
+					itemUid: "B",
+					placement: "drop",
+					quantity: {
+						min: 1,
+						max: 1,
+					},
 				},
-			},
-		],
-	};
+			],
+		},
+	];
 	const config = prepareGameConfigFn(source);
 	const facts = compileGraphFactsFn(config);
 	const edge = facts.edges.find(({ kind }) => kind === "interval-item-outcome");
@@ -119,6 +122,7 @@ it("projects a direct Space pulse through its actual Interval operation and loca
 		"spaces",
 		0,
 		"interval",
+		0,
 		"outcome",
 		0,
 		"itemUid",

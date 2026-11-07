@@ -86,7 +86,6 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-
 		reactions: [
 			{
 				uid: "reaction",
@@ -102,28 +101,32 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				],
 			},
 		],
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					uid: "line:original:interval",
-					title: "Line",
-					input: [],
-					weight: 3,
-				},
-			],
-		},
-		lifetime: {
-			durationMs: 100,
-			lines: [
-				{
-					uid: "line:original:lifetime:2",
-					title: "Line",
-					input: [],
-					weight: 4,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "line:original:interval",
+						title: "Line",
+						input: [],
+						weight: 3,
+					},
+				],
+			},
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "line:original:lifetime:2",
+						title: "Line",
+						input: [],
+						weight: 4,
+					},
+				],
+			},
+		],
 	});
 	let previous = original;
 	const lineUids = new Set([
@@ -147,18 +150,15 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				],
 			},
 		]);
-		for (const kind of [
-			"interval",
-			"lifetime",
-		] as const) {
-			const candidate = readTimerLinesFn(copied, kind)![0];
+		for (const [timerIndex, timer] of (copied.interval ?? []).entries()) {
+			const candidate = readTimerLinesFn(timer)![0];
 			expect(lineUids.has(candidate.uid)).toBe(false);
 			expect(candidate.uid).not.toBe(lineUid);
-			expect(copied[kind]).toEqual({
-				...original[kind],
+			expect(timer).toEqual({
+				...original.interval?.[timerIndex],
 				lines: [
 					{
-						...readTimerLinesFn(original, kind)![0],
+						...readTimerLinesFn(original.interval?.[timerIndex])![0],
 						uid: candidate.uid,
 					},
 				],

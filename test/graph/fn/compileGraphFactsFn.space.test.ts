@@ -57,9 +57,9 @@ it("keeps Space behavior owner-qualified and preserves every consumer and author
 				trigger: "clock-interval",
 			}),
 			expect.objectContaining({
-				consumer: "lifetime",
+				consumer: "interval",
 				weight: 7,
-				trigger: "space-lifetime",
+				trigger: "clock-interval",
 			}),
 		]),
 	);

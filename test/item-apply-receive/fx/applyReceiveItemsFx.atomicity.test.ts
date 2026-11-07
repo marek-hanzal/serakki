@@ -7,12 +7,8 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import {
-	createInteractionTestConfig,
-	guaranteedInteractionOutput,
-} from "~test/item-apply-receive/support/createInteractionTestConfig";
-
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 
 const boardItem = (id: "source" | "target", itemId: "source" | "target", x: number) => ({
 	id: `runtime:${id}`,
@@ -94,141 +90,56 @@ describe("applyReceiveItemsFx atomicity", () => {
 	it.each([
 		"apply",
 		"receive",
-	] as const)(
-		"gives the %s owner first input claims and applies its Outcomes before the counterparty",
-		(on) => {
-			const ownerBranch = on === "apply" ? "dragged" : "target";
-			const lineFn = (branch: "dragged" | "target") =>
-				LineSchema.parse({
-					uid: branch,
-					title: branch,
-					input: [
+	] as const)("applies the %s owner's Outcomes before the counterparty", (on) => {
+		const config = createInteractionTestConfig({
+			rule: {
+				uid: "owner-first",
+				on,
+				selector: {
+					type: "item",
+					itemUid: on === "apply" ? "target" : "source",
+				},
+				dragged: {
+					type: "sequence",
+					outcome: [
 						{
-							type: "materials",
-							quantity: 1,
-							query: {
-								distance: "far",
-								selector:
-									branch === ownerBranch
-										? {
-												type: "item",
-												itemUid: "result",
-											}
-										: {
-												type: "group",
-												group: "material",
-											},
-							},
-						},
-					],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "time",
-												time: branch === ownerBranch ? 900 : 1000,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-				});
-			const config = createInteractionTestConfig({
-				rule: {
-					uid: "owner-first",
-					on,
-					selector: {
-						type: "item",
-						itemUid: on === "apply" ? "target" : "source",
-					},
-					dragged: [
-						{
-							...lineFn("dragged"),
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							...lineFn("target"),
-							weight: 1,
+							type: "time",
+							time: on === "apply" ? 900 : 1000,
 						},
 					],
 				},
-				board: {
-					width: 4,
-					height: 1,
-				},
-			});
-			config.items.result.groups = [
-				"material",
-			];
-			config.items.output.groups = [
-				"material",
-			];
-			if (on === "receive") {
-				config.items.target.interactions = config.items.source.interactions;
-				delete config.items.source.interactions;
-			}
-			const initial = blockedOutputState();
-			const space = readSpaceInstanceIdFn({
-				spaceUid: "home",
-			});
-			const result = Effect.runSync(
-				interactionAttemptFx().pipe(
-					useGameFx({
-						config,
-						state: {
-							...initial,
-							items: [
-								...initial.items.slice(0, 2),
-								{
-									id: "material:a",
-									itemUid: "result",
-									location: {
-										scope: "board",
-										space,
-										position: {
-											x: 2,
-											y: 0,
-										},
-									},
-								},
-								{
-									id: "material:b",
-									itemUid: "output",
-									location: {
-										scope: "board",
-										space,
-										position: {
-											x: 3,
-											y: 0,
-										},
-									},
-								},
-							],
+				receiver: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "time",
+							time: on === "apply" ? 1000 : 900,
 						},
-					}),
-				),
-			);
-			expect(Result.isSuccess(result.attempt)).toBe(true);
-			expect(result.after.time).toBe(1000);
-			expect(result.after.items.map(({ id }) => id).sort()).toEqual([
-				"runtime:source",
-				"runtime:target",
-			]);
-		},
-	);
+					],
+				},
+			},
+			board: {
+				width: 3,
+				height: 1,
+			},
+		});
+		if (on === "receive") {
+			config.items.target.interactions = config.items.source.interactions;
+			delete config.items.source.interactions;
+		}
+		const result = Effect.runSync(
+			interactionAttemptFx().pipe(
+				useGameFx({
+					config,
+					state: blockedOutputState(),
+				}),
+			),
+		);
+		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.after.time).toBe(1000);
+	});
 
-	it("rolls back a direct Remove and weighted input payment when the later output blocks", () => {
+	it("rolls back direct Remove and Counter debit when the later output blocks", () => {
 		const config = createInteractionTestConfig({
 			board: {
 				width: 3,
@@ -249,36 +160,75 @@ describe("applyReceiveItemsFx atomicity", () => {
 						},
 					],
 				},
-				receiver: [
-					{
-						uid: "interaction-line:924cd225c5f8cd3174be6799:target",
-						title: "target Apply/Receive",
-						input: [
-							{
-								type: "materials",
-								quantity: 1,
-								query: {
-									distance: "any",
-									selector: {
-										type: "item",
-										itemUid: "blocker",
-									},
-								},
+				receiver: {
+					type: "sequence",
+					available: "life-available",
+					outcome: [
+						{
+							type: "counter",
+							target: {
+								type: "self",
 							},
-						],
-						outcome: guaranteedInteractionOutput({
-							quantity: 3,
-						}),
-						weight: 1,
-					},
-				],
+							counterUid: "life",
+							delta: -1,
+						},
+						{
+							type: "item",
+							subject: "item",
+							itemUid: "output",
+							placement: "drop",
+							quantity: {
+								min: 3,
+								max: 3,
+							},
+						},
+					],
+				},
 			},
 		});
+		config.items.target.counters = [
+			{
+				uid: "life",
+				title: "Life",
+				initial: 1,
+				min: 0,
+			},
+		];
+		config.items.source.conditions.push(
+			ConditionSchema.parse({
+				uid: "life-available",
+				title: "Life available",
+				root: {
+					type: "counter",
+					counterUid: "life",
+					min: 1,
+				},
+			}),
+		);
+		const state = blockedOutputState();
+		const target = state.items.find(({ id }) => id === "runtime:target");
+		if (target === undefined) throw new Error("Missing target");
+		const withLife: StateSchema.Type = {
+			...state,
+			items: state.items.map((item) =>
+				item === target
+					? {
+							...item,
+							counters: {
+								life: {
+									value: 1,
+								},
+							},
+						}
+					: item,
+			),
+		};
+
 		const result = Effect.runSync(
 			interactionAttemptFx().pipe(
 				useGameFx({
 					config,
-					state: blockedOutputState(),
+					state: withLife,
 				}),
 			),
 		);
@@ -288,7 +238,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 			expect(result.attempt.failure).toMatchObject({
 				_tag: "PlacementUnavailableError",
 				itemUid: "output",
-				remainingQuantity: 1,
+				remainingQuantity: 2,
 			});
 		}
 		expect(result.after).toEqual(result.before);

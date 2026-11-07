@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -113,79 +113,63 @@ const factsFn = (count: number) =>
 								type: "item",
 								itemUid: "B",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:412b3e33699ab0e2d1dcaba2:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:412b3e33699ab0e2d1dcaba2:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: OutcomePlanSchema.parse({
-										type: "roll-set",
-										sets: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													roll: [
-														{
-															chance: 1,
-															outcome: Array.from(
-																{
-																	length: count,
-																},
-																() =>
-																	outputFn("D").sets[0].roll[0]
-																		.outcome[0],
-															),
-														},
-													],
-												},
-											],
-										}.sets.map((set) => ({
-											...set,
+								],
+							},
+							receiver: DirectOutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
 											roll: [
 												{
 													chance: 1,
-													outcome: [
+													outcome: Array.from(
 														{
-															type: "replace",
-															itemUid: "C",
+															length: count,
 														},
-													],
+														() =>
+															outputFn("D").sets[0].roll[0]
+																.outcome[0],
+													),
 												},
-												...set.roll,
 											],
-										})),
-									}),
-									weight: 1,
-								},
-							],
+										},
+									],
+								}.sets.map((set) => ({
+									...set,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "replace",
+													itemUid: "C",
+												},
+											],
+										},
+										...set.roll,
+									],
+								})),
+							}),
 						},
 					],
 				}),
@@ -201,14 +185,24 @@ const factsFn = (count: number) =>
 	);
 
 describe("compact graph discovery", () => {
-	it("keeps selected discovery constant as prose and unselected outcomes grow", () => {
+	it("keeps discovery compact while updating the exact authored Outcome count", () => {
 		const small = factsFn(1);
 		const large = factsFn(300);
 		const compact = readGraphDiscoveryFn(resultFn(small), "snapshot", small);
-		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual(compact);
+		expect(readGraphDiscoveryFn(resultFn(large), "snapshot", large)).toEqual({
+			...compact,
+			operations: compact.operations.map((operation) =>
+				operation.kind === "interaction"
+					? {
+							...operation,
+							targetOutcomeCount: 301,
+						}
+					: operation,
+			),
+		});
 	});
 
-	it("keeps receiver Apply/Receive headers separate from explicit Line summaries without selected edges", () => {
+	it("keeps receiver Apply/Receive headers separate from direct branch summaries without selected edges", () => {
 		const facts = compileGraphFactsFn(
 			prepareGameConfigFn(
 				configFn({
@@ -221,67 +215,51 @@ describe("compact graph discovery", () => {
 								selector: {
 									type: "any",
 								},
-								dragged: [
-									{
-										uid: "interaction-line:4b195fca8c3d96a94d01b49f:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
+								dragged: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "roll",
-													weight: 1,
-													roll: [
+													chance: 1,
+													outcome: [
 														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																	destination: {
-																		type: "space",
-																		spaceUid: "room-9",
-																	},
-																},
-															],
+															type: "item",
+															subject: "self",
+															placement: "drop",
+															destination: {
+																type: "space",
+																spaceUid: "room-9",
+															},
 														},
 													],
 												},
 											],
 										},
-										weight: 1,
-									},
-								],
-								receiver: [
-									{
-										uid: "interaction-line:4b195fca8c3d96a94d01b49f:target",
-										title: "target Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
+									],
+								},
+								receiver: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											weight: 1,
+											roll: [
 												{
-													type: "roll",
-													weight: 1,
-													roll: [
+													chance: 1,
+													outcome: [
 														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "replace",
-																	itemUid: "missing",
-																},
-															],
+															type: "replace",
+															itemUid: "missing",
 														},
 													],
 												},
 											],
 										},
-										weight: 1,
-									},
-								],
+									],
+								},
 							},
 						],
 					}),
@@ -301,14 +279,16 @@ describe("compact graph discovery", () => {
 			ownership: "receiver",
 			on: "receive",
 			selectorType: "any",
-			draggedLineCount: 1,
-			targetLineCount: 1,
+			draggedOutcomeCount: 1,
+			targetOutcomeCount: 1,
 		});
 		expect(result.nodes.map(({ id }) => id)).toContain("item:A");
 		expect(result.operations.find(({ kind }) => kind === "interaction")).not.toHaveProperty(
 			"replacement",
 		);
-		expect(result.operations.filter(({ kind }) => kind === "line")).toHaveLength(2);
+		expect(result.operations.filter(({ kind }) => kind === "interaction-branch")).toHaveLength(
+			2,
+		);
 	});
 });
 

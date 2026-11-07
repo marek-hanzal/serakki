@@ -1,14 +1,28 @@
-/** Shows the configured action without treating Outcomes as Line candidates. */
+import { match } from "ts-pattern";
+import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
+
+/** Summarizes the participant's actual Outcome plan. */
 export const readInteractionActionSummaryFn = (
-	action:
-		| unknown[]
-		| {
-				readonly outcome: readonly unknown[];
-		  }
-		| undefined,
-): string => {
-	if (action === undefined) return "Not configured";
-	if (Array.isArray(action)) return action.length === 1 ? "1 Line" : `${action.length} Lines`;
-	const count = action.outcome.length;
-	return count === 1 ? "1 Outcome" : `${count} Outcomes`;
-};
+	action: ProductionDraft.DirectOutcomePlan | undefined,
+): string =>
+	match(action)
+		.with(undefined, () => "Not configured")
+		.with(
+			{
+				type: "sequence",
+			},
+			({ outcome }) => (outcome.length === 1 ? "1 Outcome" : `${outcome.length} Outcomes`),
+		)
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) => (roll.length === 1 ? "1 Roll" : `${roll.length} Rolls`),
+		)
+		.with(
+			{
+				type: "roll-set",
+			},
+			({ sets }) => (sets.length === 1 ? "1 Weighted set" : `${sets.length} Weighted sets`),
+		)
+		.exhaustive();

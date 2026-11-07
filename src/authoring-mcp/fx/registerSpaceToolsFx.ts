@@ -14,7 +14,7 @@ import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPage
 import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -297,22 +297,9 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 	const atmosphereTitle =
 		project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ??
 		"Missing atmosphere";
-	const formatTimerFn = (timer: SpaceSchema.Type["interval" | "lifetime"]) => {
+	const formatTimerFn = (timer: NonNullable<SpaceSchema.Type["interval"]>[number]) => {
 		if (timer === undefined) return "none";
-		const duration = match(timer)
-			.with(
-				{
-					intervalMs: P.select(P.number),
-				},
-				(intervalMs) => intervalMs,
-			)
-			.with(
-				{
-					durationMs: P.select(P.number),
-				},
-				(durationMs) => durationMs,
-			)
-			.exhaustive();
+		const duration = timer.intervalMs;
 		const action = match(timer)
 			.with(
 				{
@@ -342,7 +329,7 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${readSingleLineValueFn(atmosphereTitle)} [${readSingleLineValueFn(space.atmosphereUid)}]`,
 		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
-		`Behavior: ${space.reactions?.length ?? 0} Reactions; Interval: ${formatTimerFn(space.interval)}; Lifetime: ${formatTimerFn(space.lifetime)}`,
+		`Behavior: ${space.reactions?.length ?? 0} Reactions; Intervals: ${(space.interval ?? []).map((timer) => `${readSingleLineValueFn(timer.uid)}: ${formatTimerFn(timer)}`).join("; ") || "none"}`,
 		...readBoardTextFn(space, project, region),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map(
@@ -451,7 +438,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval/lifetime/reactions accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
+			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval/reactions accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

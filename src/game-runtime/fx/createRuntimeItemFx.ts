@@ -23,19 +23,25 @@ export const createRuntimeItemFx = Effect.fnUntraced(function* ({
 	location,
 }: CreateRuntimeItemProps) {
 	const revision = yield* createRevisionFx();
-	const hasSchedule = item.lifetime !== undefined || item.interval !== undefined;
+	const intervals = item.interval ?? [];
 	return {
 		id,
 		item,
 		location,
 		counters: createCounterStatesFn(item.counters ?? []),
 		reactions: createReactionStatesFn(item.reactions ?? []),
-		schedule: !hasSchedule
-			? undefined
-			: {
-					remainingIntervalMs: item.interval?.intervalMs,
-					remainingDurationMs: item.lifetime?.durationMs,
-				},
+		schedule:
+			intervals.length === 0
+				? undefined
+				: Object.fromEntries(
+						intervals.map((timer) => [
+							timer.uid,
+							{
+								remainingMs: timer.intervalMs,
+								pulseSequence: 0,
+							},
+						]),
+					),
 		revision,
 	} satisfies RuntimeItemSchema.Type;
 });

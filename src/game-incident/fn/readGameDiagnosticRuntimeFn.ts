@@ -27,11 +27,7 @@ export const readGameDiagnosticRuntimeFn = ({
 		cheats: runtime.cheats,
 		items: runtime.items.map((item) => ({
 			item: readOwnerFn(item.id),
-			...(item.schedule?.remainingDurationMs === undefined
-				? {}
-				: {
-						remainingDurationMs: item.schedule?.remainingDurationMs,
-					}),
+			schedule: item.schedule,
 			location: toDiagnosticValueFn(item.location),
 		})),
 		jobs: runtime.jobs.map((job) => ({

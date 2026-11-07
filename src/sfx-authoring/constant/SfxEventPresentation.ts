@@ -71,12 +71,6 @@ export const SfxEventPresentation = [
 		description: "When one item is applied to another.",
 	},
 	{
-		event: GameEventEnumSchema.enum.ItemExpired,
-		group: "Item",
-		label: "Item expired",
-		description: "When an item's Lifetime reaches zero.",
-	},
-	{
 		event: GameEventEnumSchema.enum.ItemSpawned,
 		group: "Item",
 		label: "Item spawned",

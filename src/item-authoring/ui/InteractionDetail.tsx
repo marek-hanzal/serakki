@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -10,7 +9,6 @@ import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { DetailFact } from "./DetailFact";
 import { DetailFacts } from "./DetailFacts";
 import { SelectorDetail } from "./SelectorDetail";
-import { WeightedLinesDetail } from "./WeightedLinesDetail";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { Markdown } from "~/ui/ui/Markdown";
 import { OutcomeDetail } from "./OutcomeDetail";
@@ -33,6 +31,14 @@ export const InteractionDetail = ({
 	const project = useStudioProject();
 	const [branch, setBranchFn] = useState<InteractionSchema.Participant>("dragged");
 	const action = interaction[branch];
+	const subjects = readInteractionSubjectsFn({
+		item,
+		items: [
+			...project.config.itemById.values(),
+		],
+		interaction,
+		branch,
+	});
 	return (
 		<StudioRootCard dataUi="StudioItemInteractionDetailCard">
 			<ButtonLink
@@ -86,47 +92,15 @@ export const InteractionDetail = ({
 				]}
 				onChangeFn={setBranchFn}
 			/>
-			{match(action)
-				.with(undefined, () => <Markdown>No action configured.</Markdown>)
-				.with(
-					{
-						type: "sequence",
-					},
-					(outcome) => {
-						const subjects = readInteractionSubjectsFn({
-							item,
-							items: [
-								...project.config.itemById.values(),
-							],
-							interaction,
-							branch,
-						});
-						return (
-							<OutcomeDetail
-								item={item}
-								outcome={outcome}
-								selfItemUid={subjects.length === 1 ? subjects[0].uid : null}
-							/>
-						);
-					},
-				)
-				.with([], () => (
-					<Markdown>Empty Lines pool. This interaction will reject.</Markdown>
-				))
-				.otherwise((references) => (
-					<WeightedLinesDetail
-						item={item}
-						target={{
-							sectionId: direction,
-							interaction: index,
-						}}
-						value={references}
-						interactionUse={{
-							sourceUid: interaction.uid,
-							interactionBranch: branch === "dragged" ? "dragged" : "target",
-						}}
-					/>
-				))}
+			{action === undefined ? (
+				<Markdown>No action configured.</Markdown>
+			) : (
+				<OutcomeDetail
+					item={item}
+					outcome={action}
+					selfItemUid={subjects.length === 1 ? subjects[0].uid : null}
+				/>
+			)}
 		</StudioRootCard>
 	);
 };

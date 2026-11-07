@@ -2,18 +2,11 @@ import { useState } from "react";
 import { match } from "ts-pattern";
 import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import { TimerActionControl } from "~/production-authoring/ui/TimerActionControl";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { ReactionCollectionControl } from "~/reaction/ui/ReactionCollectionControl";
-import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
-import { StudioDurationControl } from "~/studio-control/ui/StudioDurationControl";
-import { StudioCapabilityTransition } from "~/studio-control/ui/StudioCapabilityTransition";
-import { StudioCapabilityStatus } from "~/studio-control/ui/StudioCapabilityStatus";
-import { Button } from "~/ui/ui/Button";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
-import { Clock, Hourglass } from "lucide-react";
 
-/** Space uses the same controlled definitions, schedules and weighted pools as Item authoring. */
+/** Space shares Condition and Reaction controls with Item authoring. */
 export const SpaceExecutionFields = ({
 	value,
 	section,
@@ -47,110 +40,5 @@ export const SpaceExecutionFields = ({
 				}
 			/>
 		))
-		.with("interval", "lifetime", (type) => {
-			const isLifetime = type === "lifetime";
-			const lifetime = isLifetime ? value.lifetime : undefined;
-			const interval = isLifetime ? undefined : value.interval;
-			const duration = lifetime?.durationMs ?? interval?.intervalMs;
-			return (
-				<StudioCapabilityTransition enabled={duration !== undefined}>
-					{duration === undefined ? (
-						<StudioCapabilityStatus
-							icon={isLifetime ? Hourglass : Clock}
-							title={`No ${isLifetime ? "Lifetime" : "Interval"} configured`}
-							summary={
-								isLifetime
-									? "One countdown and one attempt; the Space remains active."
-									: "Periodic attempts from this exact instance, including offscreen."
-							}
-							actionLabel="Enable"
-							onEnableFn={() =>
-								onChangeFn({
-									...value,
-									[type]: isLifetime
-										? {
-												durationMs: 1000,
-												lines: [],
-											}
-										: {
-												intervalMs: 1000,
-												lines: [],
-											},
-								})
-							}
-						/>
-					) : (
-						<div className="grid gap-4">
-							<StudioFormCard>
-								<StudioDurationControl
-									label="Duration (mm:ss)"
-									min={100}
-									step={100}
-									value={duration}
-									description={
-										isLifetime
-											? "Attempt once at zero. Missing inputs or blocked Outcomes consume the event; reaching zero does not destroy the Space."
-											: "Each pulse attempts once. Missing inputs or blocked Outcomes skip the pulse without spending inputs."
-									}
-									onChangeFn={(milliseconds) => {
-										if (lifetime !== undefined)
-											onChangeFn({
-												...value,
-												lifetime: {
-													...lifetime,
-													durationMs: milliseconds,
-												},
-											});
-										else if (interval !== undefined)
-											onChangeFn({
-												...value,
-												interval: {
-													...interval,
-													intervalMs: milliseconds,
-												},
-											});
-									}}
-								/>
-								<Button
-									data-action={`disable space ${type}`}
-									onClick={() =>
-										onChangeFn({
-											...value,
-											[type]: undefined,
-										})
-									}
-								>
-									Disable {isLifetime ? "Lifetime" : "Interval"}
-								</Button>
-							</StudioFormCard>
-							{lifetime === undefined ? null : (
-								<TimerActionControl
-									kind="lifetime"
-									value={lifetime}
-									onChangeFn={(lifetime) =>
-										onChangeFn({
-											...value,
-											lifetime,
-										})
-									}
-								/>
-							)}
-							{interval === undefined ? null : (
-								<TimerActionControl
-									kind="interval"
-									value={interval}
-									onChangeFn={(interval) =>
-										onChangeFn({
-											...value,
-											interval,
-										})
-									}
-								/>
-							)}
-						</div>
-					)}
-				</StudioCapabilityTransition>
-			);
-		})
 		.otherwise(() => null);
 };

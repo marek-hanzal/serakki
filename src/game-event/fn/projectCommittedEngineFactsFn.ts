@@ -187,11 +187,7 @@ export const projectCommittedEngineFactsFn = ({
 		if (
 			isMatching(
 				{
-					type: P.union(
-						"lifecycle:settled",
-						GameEventEnumSchema.enum.ItemExpired,
-						GameEventEnumSchema.enum.CounterChanged,
-					),
+					type: P.union("lifecycle:settled", GameEventEnumSchema.enum.CounterChanged),
 				},
 				candidate,
 			) &&
@@ -257,17 +253,6 @@ export const projectCommittedEngineFactsFn = ({
 				events.push(candidate);
 			continue;
 		}
-		const lifecycleEventType = match(candidate.cause)
-			.with("expired", () => GameEventEnumSchema.enum.ItemExpired)
-			.with("removed", () => undefined)
-			.exhaustive();
-		if (lifecycleEventType !== undefined)
-			events.push({
-				type: lifecycleEventType,
-				itemId: candidate.itemId,
-				itemUid: candidate.itemUid,
-				location: candidate.location,
-			});
 		if (
 			candidate.visible &&
 			!finalItemsById.has(candidate.itemId) &&

@@ -23,7 +23,6 @@ export const ItemPatchSchema = z
 		counters: editableFields.counters.nullable(),
 		reactions: editableFields.reactions.nullable(),
 		interactions: editableFields.interactions.nullable(),
-		lifetime: editableFields.lifetime.nullable(),
 		interval: editableFields.interval.nullable(),
 		production: editableFields.production.nullable(),
 	} satisfies Record<keyof typeof editableFields, z.ZodType>)

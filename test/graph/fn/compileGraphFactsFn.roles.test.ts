@@ -133,10 +133,9 @@ it("keeps shadowed directional headers and receiver branch ownership distinct", 
 	]);
 	const receiver = facts.operations.find(
 		(operation) =>
-			operation.kind === "line" &&
-			operation.execution?.type === "interaction" &&
-			operation.execution.interactionOn === "receive" &&
-			operation.execution.interactionBranch === "target",
+			operation.kind === "interaction-branch" &&
+			operation.interaction.on === "receive" &&
+			operation.branch === "receiver",
 	);
 	expect(receiver).toMatchObject({
 		owner: "item:A",

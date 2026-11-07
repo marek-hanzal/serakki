@@ -24,39 +24,31 @@ it("remote output drops around the destination center while navigation and rules
 			selector: {
 				type: "any",
 			},
-			dragged: [
-				{
-					uid: "interaction-line:8ab1a9544654db1c69f32a68:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+			dragged: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "home",
-												},
-											},
-										],
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "home",
+										},
 									},
 								],
 							},
 						],
 					},
-					weight: 1,
-				},
-			],
+				],
+			},
 		},
 	];
 	state.items = state.items.filter(({ id }) => id === "first" || id === "blocker:0");

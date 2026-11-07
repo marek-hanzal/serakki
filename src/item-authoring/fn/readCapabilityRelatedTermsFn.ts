@@ -8,7 +8,6 @@ import { readConditionItemUidsFn } from "~/condition/fn/readConditionItemUidsFn"
 import { match, P } from "ts-pattern";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 
 /** Search follows only authored local references, never the related Items' own behavior. */
@@ -53,17 +52,6 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.exhaustive();
-	const candidates = match(capability)
-		.with(
-			{
-				on: P.union("apply", "receive"),
-			},
-			(interaction) => [
-				...readInteractionLinesFn(interaction.dragged),
-				...readInteractionLinesFn(interaction.receiver),
-			],
-		)
-		.otherwise(() => []);
 	const lines = match(capability)
 		.with(
 			{
@@ -73,7 +61,7 @@ export const readCapabilityRelatedTermsFn = (
 				line,
 			],
 		)
-		.otherwise(() => candidates);
+		.otherwise(() => []);
 	const target = match(capability)
 		.with(
 			{
@@ -95,10 +83,12 @@ export const readCapabilityRelatedTermsFn = (
 				}).map(({ outcome }) => outcome),
 		)
 		.otherwise(() => []);
-	const sets = lines.flatMap((line) => readOutcomeSetsFn(line.outcome));
+	const sets = [
+		...lines.flatMap((line) => readOutcomeSetsFn(line.outcome)),
+		...direct.flatMap((plan) => readOutcomeSetsFn(plan)),
+	];
 	const outcomes = [
 		...sets.flatMap((set) => readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome)),
-		...direct.flatMap(({ outcome }) => outcome),
 	];
 	const conditionUids = new Set([
 		...useConditionUids,
@@ -120,25 +110,21 @@ export const readCapabilityRelatedTermsFn = (
 				],
 			)
 			.otherwise(() => []),
-		...candidates.flatMap(({ available }) =>
-			available === undefined
-				? []
-				: [
-						available,
-					],
+		...[
+			...lines.map(({ outcome }) => outcome),
+			...direct,
+		].flatMap((plan) =>
+			plan?.type === "roll-set"
+				? plan.sets.flatMap(({ available }) =>
+						available === undefined
+							? []
+							: [
+									available,
+								],
+					)
+				: [],
 		),
-		...sets.flatMap((set) =>
-			match(set)
-				.with(
-					{
-						available: P.string,
-					},
-					({ available }) => [
-						available,
-					],
-				)
-				.otherwise(() => []),
-		),
+
 		...outcomes.flatMap((outcome) => [
 			...(outcome.available === undefined
 				? []

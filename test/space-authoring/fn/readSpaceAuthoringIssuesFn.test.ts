@@ -37,17 +37,20 @@ it("validates the addressed Space's exact local references without blocking an u
 		...candidate,
 		uid: "unfinished",
 		reactions: undefined,
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					...requireReactionLinesFn(candidate.reactions?.[0])[0],
-					uid: "line:unfinished",
-					weight: 1,
-					available: "not-finished",
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...requireReactionLinesFn(candidate.reactions?.[0])[0],
+						uid: "line:unfinished",
+						weight: 1,
+						available: "not-finished",
+					},
+				],
+			},
+		],
 	};
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -70,7 +73,7 @@ it("validates the addressed Space's exact local references without blocking an u
 						lines: [
 							{
 								...requireReactionLinesFn(candidate.reactions?.[0])[0],
-								uid: peer.interval.lines[0].uid,
+								uid: peer.interval[0].lines[0].uid,
 							},
 						].map((line) => ({
 							...line,
@@ -122,24 +125,28 @@ it("validates the addressed Space's exact local references without blocking an u
 					})),
 				},
 			],
-			lifetime: {
-				durationMs: 100,
-				lines: [
-					{
-						...requireReactionLinesFn(candidate.reactions?.[0])[0],
-						uid: "line:lifetime",
-						available: "missing-condition",
-						weight: 1,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "phase",
+					intervalMs: 100,
+					lines: [
+						{
+							...requireReactionLinesFn(candidate.reactions?.[0])[0],
+							uid: "line:lifetime",
+							available: "missing-condition",
+							weight: 1,
+						},
+					],
+				},
+			],
 		},
 		config,
 	);
 	expect(issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
 			[
-				"lifetime",
+				"interval",
+				0,
 				"lines",
 				0,
 				"available",

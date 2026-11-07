@@ -618,12 +618,6 @@ describe("main reconciliation / snapshot ownership", () => {
 			harness.reconciler.reconcileFx(
 				transition(2, [
 					{
-						type: GameEventEnumSchema.enum.ItemExpired,
-						itemId: consumed.id,
-						itemUid: consumed.itemUid,
-						location: consumed.location,
-					},
-					{
 						type: GameEventEnumSchema.enum.ItemSpawned,
 						itemId: output.id,
 						itemUid: output.itemUid,

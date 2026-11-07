@@ -1,6 +1,5 @@
 import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -474,16 +473,19 @@ describe("item section form session", () => {
 					},
 				},
 			]);
-			session.form.setFieldValue("interval", {
-				intervalMs: 100,
-				type: "sequence",
-				available: "condition:stock",
-				outcome: [
-					{
-						type: "remove",
-					},
-				],
-			});
+			session.form.setFieldValue("interval", [
+				{
+					uid: "interval",
+					intervalMs: 100,
+					type: "sequence",
+					available: "condition:stock",
+					outcome: [
+						{
+							type: "remove",
+						},
+					],
+				},
+			]);
 		});
 		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
 		await clickFn('[data-action="open counter selection"]');
@@ -653,7 +655,7 @@ describe("item section form session", () => {
 		});
 	});
 
-	it("preserves interaction identity through Discard and hidden directions and participant Lines through Save", async () => {
+	it("preserves interaction identity through Discard and hidden directions and direct Outcomes through Save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const selectIndexFn = vi.fn();
 		const Probe = ({ direction }: { readonly direction: "apply" | "receive" }) => {
@@ -676,16 +678,25 @@ describe("item section form session", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: [],
-					receiver: [
-						{
-							uid: "shared-line",
-							title: "Shared",
-							input: [],
-							weight: 5,
-							available: "condition:daytime",
-						},
-					],
+					dragged: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
+					receiver: {
+						type: "sequence",
+						available: "condition:daytime",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
 				},
 				{
 					uid: "receive",
@@ -693,14 +704,15 @@ describe("item section form session", () => {
 					selector: {
 						type: "any",
 					},
-					receiver: [
-						{
-							uid: "shared-line:embedded:2",
-							title: "Shared",
-							input: [],
-							weight: 3,
-						},
-					],
+					receiver: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
 				},
 				{
 					uid: "apply-last",
@@ -709,7 +721,15 @@ describe("item section form session", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: [],
+					dragged: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
 				},
 				{
 					uid: "apply-selected",
@@ -772,49 +792,30 @@ describe("item section form session", () => {
 		);
 		await renderSection(apply, "apply", 0);
 		await clickFn(`${rowFn(0)} [data-action^="edit "]`);
-		const clearEmpty = '[data-action="clear empty dragged action"]';
-		await clickFn(clearEmpty);
-		const { dragged: _emptyDragged, ...unconfiguredFirst } = configured.interactions![0];
-		expect(session?.form.state.values.interactions?.[0]).toEqual(unconfiguredFirst);
-		expect(container.querySelector(clearEmpty)).toBeNull();
+		const draggedBranch = '[data-ui="StudioInteractionBranch"][data-branch="dragged"]';
+		const clear = `${draggedBranch} [data-action="clear line outcomes"]`;
+		await clickFn(clear);
+		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		await clickFn('[data-action="discard changes"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions);
-		await clickFn(clearEmpty);
-		const draggedAction = '[data-action="open dragged action"]';
-		await clickFn(draggedAction);
-		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="lines"]');
-		expect(container.querySelector(draggedAction)?.textContent).toContain("Not configured");
-		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
-		const draggedList = '[data-ui="StudioCollectionPanel"][data-ui-title="Lines"]';
-		await clickFn(`${draggedList} [data-action="create collection entry"]`);
-		const title = container.querySelector<HTMLInputElement>(
-			'input[name="interaction.line.title"]',
-		);
-		if (title === null) throw new Error("Missing embedded Line editor");
-		await changeInput(title, "Dragged recipe");
-		expect(container.querySelector(draggedAction)?.textContent).toContain("1 Line");
-		expect(session?.form.state.values.interactions?.[0].dragged).toEqual([
-			expect.objectContaining({
-				uid: expect.any(String),
-				title: "Dragged recipe",
-				input: [],
-				weight: 1,
-			}),
-		]);
+		await clickFn(clear);
+		await clickFn(`${draggedBranch} [data-action="open line outcomes"]`);
+		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]');
+		const outcomes = '[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"]';
+		await clickFn(`${outcomes} [data-action="create collection entry"]`);
+		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="time"]');
+		expect(session?.form.state.values.interactions?.[0].dragged).toMatchObject({
+			type: "sequence",
+			outcome: [
+				{
+					type: "time",
+				},
+			],
+		});
 		expect(session?.form.state.values.interactions?.slice(1)).toEqual(
 			configured.interactions?.slice(1),
 		);
-		await clickFn('[data-action="open line inputs"]');
-		await clickFn('[data-ui-title="Inputs"] [data-action="create collection entry"]');
-		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]');
-		expect(
-			readInteractionLinesFn(session?.form.state.values.interactions?.[0].dragged)[0]?.input,
-		).toHaveLength(1);
-		await clickFn('[data-action="clear line inputs"]');
-		expect(
-			readInteractionLinesFn(session?.form.state.values.interactions?.[0].dragged)[0]?.input,
-		).toEqual([]);
-		await clickFn(`${draggedList} [data-ui="StudioCollectionRemove"]`);
+		await clickFn(clear);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		expect(session?.form.state.values.interactions?.[0].receiver).toEqual(
 			configured.interactions?.[0].receiver,
@@ -826,7 +827,7 @@ describe("item section form session", () => {
 		await clickFn('[data-action="disable receive"]');
 		expect(session?.form.state.values.interactions).toEqual(configured.interactions?.slice(2));
 		await renderSection(apply, "apply", 0);
-		await clickFn(clearEmpty);
+		await clickFn(clear);
 		expect(session?.form.state.values.interactions?.[0]).not.toHaveProperty("dragged");
 		await clickFn(`${rowFn(0)} [data-ui="StudioCollectionMoveDown"]`);
 		const { dragged: _, ...clearedInteraction } = configured.interactions![2];
@@ -847,26 +848,32 @@ describe("item section form session", () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
-			return <TimerSection kind="interval" />;
+			return <TimerSection />;
 		};
 		const configured = ItemSchema.parse({
 			...item,
-			interval: {
-				intervalMs: 100,
-				lines: [
-					{
-						uid: "line",
-						title: "Existing",
-						input: [],
-						weight: 1,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 100,
+					lines: [
+						{
+							uid: "line",
+							title: "Existing",
+							input: [],
+							weight: 1,
+						},
+					],
+				},
+			],
 		});
 		state.persisted = configured;
 		setFixtureItem(configured);
 		const { container, renderSection } = await render(<Probe />);
 		await renderSection(<Probe />, "interval");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-action^="edit every "]')!.click(),
+		);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!
@@ -934,8 +941,8 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(option.isConnected).toBe(true);
-		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toEqual([]);
+		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.interval[0].lines[0].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
@@ -952,7 +959,7 @@ describe("item section form session", () => {
 		).toBe(entryPanel);
 		expect(option.closest("fieldset")?.disabled).toBe(true);
 		await act(async () => option.click());
-		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toEqual([
+		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 			}),
@@ -960,7 +967,7 @@ describe("item section form session", () => {
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
 			session!.form.setFieldValue(
-				"interval.lines[0].input[0].query.selector.itemUid",
+				"interval[0].lines[0].input[0].query.selector.itemUid",
 				item.uid,
 			);
 		});
@@ -979,7 +986,7 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toHaveLength(
+		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toHaveLength(
 			1,
 		);
 		await act(async () => open.click());
@@ -994,10 +1001,10 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to lines"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.title).toBe(
+		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.title).toBe(
 			"Changed before save",
 		);
-		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toHaveLength(
+		expect(readTimerLinesFn(session!.form.state.values.interval?.[0])?.[0]?.input).toHaveLength(
 			1,
 		);
 		await act(async () =>
@@ -1012,7 +1019,7 @@ describe("item section form session", () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.interval.lines[0].input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.interval[0].lines[0].input).toHaveLength(1);
 	});
 
 	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
@@ -1086,21 +1093,24 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
 		if (section === "reactions") return <ReactionsSection />;
-		return section === "production" ? <ProductionSection /> : <TimerSection kind="interval" />;
+		return section === "production" ? <ProductionSection /> : <TimerSection />;
 	};
 	const configured = ItemSchema.parse({
 		...item,
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					uid: "line:original",
-					title: "Original",
-					input: [],
-					weight: 1,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "line:original",
+						title: "Original",
+						input: [],
+						weight: 1,
+					},
+				],
+			},
+		],
 		production: {
 			maxQueueSize: 1,
 			defaultLineUid: "production:original",
@@ -1124,6 +1134,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	});
 	const { container, renderSection } = await render(<Probe />);
 	await renderSection(<Probe />, "interval");
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action^="edit every "]')!.click(),
+	);
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open interval action"]')!.click(),
 	);
@@ -1166,11 +1179,11 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			'[data-ui="StudioCollectionPanel"][data-ui-title="Inputs"] fieldset[data-ui-present="true"]',
 		),
 	).toBeNull();
-	const duplicateUid = readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.[1].uid;
+	const duplicateUid = readTimerLinesFn(session?.form.state.values.interval?.[0])?.[1].uid;
 	expect(duplicateUid).toBeTruthy();
 	expect(duplicateUid).not.toBe("line:original");
 	expect(
-		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
 	).toEqual([
 		[],
 		[],
@@ -1206,13 +1219,13 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		tempChoice.click();
 	});
 	expect(
-		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.uid),
+		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.uid),
 	).toEqual([
 		"line:original",
 		duplicateUid,
 	]);
 	expect(
-		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
 	).toEqual([
 		[],
 		[],
@@ -1248,13 +1261,13 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		movingChoice.click();
 	});
 	expect(
-		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.uid),
+		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.uid),
 	).toEqual([
 		duplicateUid,
 		"line:original",
 	]);
 	expect(
-		readTimerLinesFn(session?.form.state.values ?? {}, "interval")?.map((line) => line.input),
+		readTimerLinesFn(session?.form.state.values.interval?.[0])?.map((line) => line.input),
 	).toEqual([
 		[],
 		[],
@@ -1268,7 +1281,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	);
 
 	expect(session?.form.state.values.production?.lines).toEqual(configured.production?.lines);
-	await act(async () => session?.form.setFieldValue("interval.lines[1].title", "Draft action"));
+	await act(async () =>
+		session?.form.setFieldValue("interval[0].lines[1].title", "Draft action"),
+	);
 
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
@@ -1583,7 +1598,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.interval.lines[1].uid).toBe(duplicateUid);
+	expect(saved.interval[0].lines[1].uid).toBe(duplicateUid);
 	expect(saved.production.lines[0].available).toBe(conditionUid);
 	expect(
 		saved.conditions.find(({ uid }: { readonly uid: string }) => uid === conditionUid)?.title,

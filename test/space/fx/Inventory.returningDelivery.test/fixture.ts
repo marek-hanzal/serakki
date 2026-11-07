@@ -22,15 +22,19 @@ export const returningInventoryConfigFn = (expires = false) => {
 		],
 	};
 	if (expires)
-		config.items.warehouse!.lifetime = {
-			type: "sequence",
-			durationMs: 100,
-			outcome: [
-				{
-					type: "remove",
-				},
-			],
-		};
+		config.items.warehouse!.interval = [
+			...(config.items.warehouse!.interval ?? []).filter((timer) => timer.uid !== "phase"),
+			{
+				uid: "phase",
+				type: "sequence",
+				intervalMs: 100,
+				outcome: [
+					{
+						type: "remove",
+					},
+				],
+			},
+		];
 	return config;
 };
 

@@ -63,23 +63,27 @@ describe("checkRuntimeJobsFn", () => {
 			...owner,
 			item: {
 				...owner.item,
-				lifetime: {
-					durationMs: 100,
-					lines: [
-						{
-							...line,
-							weight: 1,
-						},
-					],
-				},
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 100,
+						lines: [
+							{
+								...line,
+								weight: 1,
+							},
+						],
+					},
+				],
 			},
 		};
 		const request = {
 			id: "terminal",
 			ownerItemId: owner.id,
 			executionUid: readItemLineUseUidFn({
-				type: "lifetime",
-				uid: line.uid,
+				type: "interval",
+				uid: "phase",
+				lineUid: line.uid,
 			}),
 		};
 		for (const candidate of [

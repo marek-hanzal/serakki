@@ -1,5 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
@@ -12,8 +13,8 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 
-export const createConfigFn = (small = false) =>
-	createInteractionTestConfig({
+export const createConfigFn = (small = false) => {
+	const config = createInteractionTestConfig({
 		board: {
 			width: small ? 4 : 20,
 			height: small ? 1 : 20,
@@ -25,35 +26,65 @@ export const createConfigFn = (small = false) =>
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: [
-				{
-					uid: "interaction-line:337f30eda5f621d5b8ef5fce:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: OutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: weightedInteractionOutput().sets.map((set) => ({
-							...set,
-							roll: [
-								...readOutcomeRollsFn(set),
+			dragged: DirectOutcomePlanSchema.parse({
+				type: "roll-set",
+				sets: weightedInteractionOutput().sets.map((set) => ({
+					...set,
+					roll: [
+						...readOutcomeRollsFn(set).map((roll) => ({
+							...roll,
+							chance: small ? 1 : 0.5,
+						})),
+						{
+							chance: 1,
+							outcome: [
 								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-										},
-									],
+									type: "item",
+									subject: "self",
+									placement: "drop",
 								},
 							],
-						})),
-					}),
-					weight: 1,
-				},
-			],
+						},
+					],
+				})),
+			}),
 		},
 	});
+	config.items.target.counters = [
+		{
+			uid: "life",
+			title: "Life",
+			initial: 32,
+			min: 0,
+		},
+	];
+	config.items.source.conditions.push(
+		ConditionSchema.parse({
+			uid: "life-available",
+			title: "Life available",
+			root: {
+				type: "counter",
+				counterUid: "life",
+				min: 1,
+			},
+		}),
+	);
+	config.items.source.interactions![0].receiver = {
+		type: "sequence",
+		available: "life-available",
+		outcome: [
+			{
+				type: "counter",
+				target: {
+					type: "self",
+				},
+				counterUid: "life",
+				delta: -1,
+			},
+		],
+	};
+	return config;
+};
 export const initialState = StateSchema.parse({
 	cheats: {
 		enabled: false,
@@ -90,6 +121,11 @@ export const initialState = StateSchema.parse({
 		{
 			id: "stable-target",
 			itemUid: "target",
+			counters: {
+				life: {
+					value: 32,
+				},
+			},
 
 			location: {
 				scope: "board",

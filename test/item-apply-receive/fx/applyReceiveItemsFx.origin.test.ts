@@ -1,5 +1,5 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -77,62 +77,46 @@ describe("interaction interaction origin", () => {
 						type: "item",
 						itemUid: "target",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:699d61617eb609a046e2ddf5:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput({
-									quantity: 3,
-								}).sets.map((set) => ({
-									...set,
-									roll: [
-										...readOutcomeRollsFn(set),
+					dragged: DirectOutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: guaranteedInteractionOutput({
+							quantity: 3,
+						}).sets.map((set) => ({
+							...set,
+							roll: [
+								...readOutcomeRollsFn(set),
+								{
+									chance: 1 as const,
+									outcome: [
 										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
 										},
 									],
-								})),
-							}),
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:699d61617eb609a046e2ddf5:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+								},
+							],
+						})),
+					}),
+					receiver: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			}),
 		);
@@ -172,59 +156,43 @@ describe("interaction interaction origin", () => {
 						type: "item",
 						itemUid: "target",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:5ec78399d07dbea380a721ae:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:5ec78399d07dbea380a721ae:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: guaranteedInteractionOutput().sets.map((set) => ({
-									...set,
-									roll: [
+						],
+					},
+					receiver: DirectOutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: guaranteedInteractionOutput().sets.map((set) => ({
+							...set,
+							roll: [
+								{
+									chance: 1 as const,
+									outcome: [
 										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "result",
-												},
-											],
+											type: "replace",
+											itemUid: "result",
 										},
-										...readOutcomeRollsFn(set),
 									],
-								})),
-							}),
-							weight: 1,
-						},
-					],
+								},
+								...readOutcomeRollsFn(set),
+							],
+						})),
+					}),
 				},
 			}),
 		);
@@ -257,60 +225,44 @@ describe("interaction interaction origin", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:8304509f9a82f34ed913489a:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: outcome.sets.map((set) => ({
-								...set,
-								roll: [
-									...readOutcomeRollsFn(set),
+				dragged: DirectOutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: outcome.sets.map((set) => ({
+						...set,
+						roll: [
+							...readOutcomeRollsFn(set),
+							{
+								chance: 1 as const,
+								outcome: [
 									{
-										chance: 1 as const,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
+										type: "item",
+										subject: "self",
+										placement: "drop",
 									},
 								],
-							})),
-						}),
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:8304509f9a82f34ed913489a:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+							},
+						],
+					})),
+				}),
+				receiver: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
+											type: "remove",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		} satisfies createInteractionTestConfig.Binding;
 		const config = createInteractionTestConfig({

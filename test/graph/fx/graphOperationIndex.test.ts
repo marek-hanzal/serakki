@@ -11,7 +11,7 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 	const project = searchProjectFn();
 	const item = requireConfigItem(project.config, "A");
 	const lines = [
-		...(readTimerLinesFn(item, "interval") ?? []),
+		...(readTimerLinesFn(item.interval?.[0]) ?? []),
 		...(item.production?.lines ?? []).map((line) => line),
 	];
 	const searchFn = createFuzzySearchFn({
@@ -229,7 +229,7 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						durationSeconds: {
+						intervalSeconds: {
 							gt: 4.999,
 							lt: 5.001,
 						},
@@ -239,7 +239,7 @@ it("combines scalar filters without treating missing fields as false and applies
 		),
 	);
 	expect(lifetime.operations.map((operation) => operation.kind)).toEqual([
-		"lifetime",
+		"interval",
 	]);
 	const excluded = await Effect.runPromise(
 		graph.publishFx(project).pipe(

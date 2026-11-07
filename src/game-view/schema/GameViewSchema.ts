@@ -246,20 +246,6 @@ const detailSchema = z
 				})
 				.strict(),
 		),
-		lifetime: z
-			.object({
-				remainingMs: TimeSchema,
-				totalMs: TimeSchema,
-			})
-			.strict()
-			.optional(),
-		interval: z
-			.object({
-				remainingMs: TimeSchema,
-				durationMs: TimeSchema,
-			})
-			.strict()
-			.optional(),
 		activeJob: z
 			.object({
 				jobId: IdSchema,

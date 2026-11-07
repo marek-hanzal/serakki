@@ -1,15 +1,16 @@
 import { z } from "zod";
-import { TimeSchema } from "~/game-value/schema/TimeSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 
-/** Save-backed phase and one-shot Lifetime receipt; zero means its stimulus was already consumed. */
+/** Each authored Interval UID owns its saved phase and next-attempt random cursor. */
 export const ScheduleStateSchema = z
-	.object({
-		pulseSequence: z.number().int().nonnegative().optional(),
-		remainingIntervalMs: PositiveIntegerSchema.optional(),
-		remainingDurationMs: TimeSchema.optional(),
-	})
-	.strict()
+	.record(
+		IdSchema,
+		z.strictObject({
+			remainingMs: PositiveIntegerSchema,
+			pulseSequence: z.number().int().nonnegative(),
+		}),
+	)
 	.meta({
 		id: "ScheduleStateSchema",
 	});

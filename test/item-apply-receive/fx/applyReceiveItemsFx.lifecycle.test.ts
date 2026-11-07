@@ -1,4 +1,3 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -118,52 +117,36 @@ const createLifecycleConfig = ({
 							type: "item",
 							itemUid: "target",
 						},
-						dragged: [
-							{
-								uid: "lifecycle-dragged",
-								title: "Dragged Item",
-								input: [],
-								weight: 1,
-								outcome: {
-									type: "sequence",
-									outcome: [
-										action === "consume"
-											? {
-													type: "remove",
-												}
-											: {
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-									],
-								},
-							},
-						],
+						dragged: {
+							type: "sequence",
+							outcome: [
+								action === "consume"
+									? {
+											type: "remove",
+										}
+									: {
+											type: "item",
+											subject: "self",
+											placement: "drop",
+										},
+							],
+						},
 						...(effect === "keep"
 							? {}
 							: {
-									receiver: [
-										{
-											uid: "lifecycle-target",
-											title: "Target Item",
-											input: [],
-											weight: 1,
-											outcome: {
-												type: "sequence",
-												outcome: [
-													effect === "replace"
-														? {
-																type: "replace",
-																itemUid: "result",
-															}
-														: {
-																type: "remove",
-															},
-												],
-											},
-										},
-									],
+									receiver: {
+										type: "sequence",
+										outcome: [
+											effect === "replace"
+												? {
+														type: "replace",
+														itemUid: "result",
+													}
+												: {
+														type: "remove",
+													},
+										],
+									},
 								}),
 					},
 				],
@@ -178,10 +161,13 @@ const createLifecycleConfig = ({
 				...(targetDurationMs === undefined
 					? {}
 					: {
-							lifetime: {
-								durationMs: targetDurationMs,
-								lines: [],
-							},
+							interval: [
+								{
+									uid: "phase",
+									intervalMs: targetDurationMs,
+									lines: [],
+								},
+							],
 						}),
 			},
 			child: {
@@ -194,10 +180,13 @@ const createLifecycleConfig = ({
 				...(resultDurationMs === undefined
 					? {}
 					: {
-							lifetime: {
-								durationMs: resultDurationMs,
-								lines: [],
-							},
+							interval: [
+								{
+									uid: "phase",
+									intervalMs: resultDurationMs,
+									lines: [],
+								},
+							],
 						}),
 			},
 		},
@@ -422,14 +411,21 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			action,
 			sourceProducer: true,
 		});
-		config.items.source.interval = {
-			intervalMs: 5_000,
-			lines: [],
-		};
-		config.items.source.lifetime = {
-			durationMs: 10_000,
-			lines: [],
-		};
+		config.items.source.interval = [
+			{
+				uid: "interval",
+				intervalMs: 5_000,
+				lines: [],
+			},
+		];
+		config.items.source.interval = [
+			...(config.items.source.interval ?? []).filter((timer) => timer.uid !== "phase"),
+			{
+				uid: "phase",
+				intervalMs: 10_000,
+				lines: [],
+			},
+		];
 		const inventory = readSpaceInstanceIdFn({
 			spaceUid: "home",
 			ownerItemId: "runtime:source",
@@ -441,9 +437,14 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 					home: inventory,
 				},
 				schedule: {
-					pulseSequence: 2,
-					remainingIntervalMs: 3_000,
-					remainingDurationMs: 8_000,
+					interval: {
+						remainingMs: 3_000,
+						pulseSequence: 2,
+					},
+					phase: {
+						remainingMs: 8_000,
+						pulseSequence: 2,
+					},
 				},
 			},
 			boardItem("runtime:target", "target", 3),
@@ -548,7 +549,7 @@ it("initializes replacement state through the canonical runtime-item constructor
 	];
 	const interaction = config.items.source.interactions?.[0];
 	if (interaction === undefined) throw new Error("Expected replacement interaction.");
-	readInteractionLinesFn(interaction.dragged)[0].outcome = {
+	interaction.dragged = {
 		type: "sequence",
 		outcome: [
 			{
@@ -613,7 +614,10 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 		{
 			...boardItem("runtime:target", "target", 1),
 			schedule: {
-				remainingDurationMs: 123_000,
+				phase: {
+					remainingMs: 123_000,
+					pulseSequence: 0,
+				},
 			},
 		},
 	]);
@@ -632,7 +636,10 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 	expect(Result.isSuccess(result.attempt)).toBe(true);
 	expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
 		schedule: {
-			remainingDurationMs: 10_000,
+			phase: {
+				remainingMs: 10_000,
+				pulseSequence: 0,
+			},
 		},
 	});
 });

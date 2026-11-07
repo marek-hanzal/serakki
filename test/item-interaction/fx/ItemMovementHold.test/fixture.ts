@@ -52,61 +52,45 @@ export const configFn = () =>
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: [
-				{
-					uid: "interaction-line:64cfe5d0e36554fe9044258f:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+			dragged: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "remove",
-											},
-										],
+										type: "remove",
 									},
 								],
 							},
 						],
 					},
-					weight: 1,
-				},
-			],
-			receiver: [
-				{
-					uid: "interaction-line:64cfe5d0e36554fe9044258f:target",
-					title: "target Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+				],
+			},
+			receiver: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "replace",
-												itemUid: "result",
-											},
-										],
+										type: "replace",
+										itemUid: "result",
 									},
 								],
 							},
 						],
 					},
-					weight: 1,
-				},
-			],
+				],
+			},
 		},
 	});
 

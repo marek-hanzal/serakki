@@ -7,7 +7,7 @@ import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 const InteractionHelp = () => (
 	<Markdown>
 		{
-			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits only its own rules. Both selectors offer **Item**, **Group** or **Any**.\n\nThe first matching Apply wins before the first matching Receive, in authored order. **Apply Any shadows every Receive**. A selected rule owns the attempt: unavailable Lines, failed Conditions, inputs or capacity never try another rule or Swap.\n\nUse optional **Available** to gate the whole selected interaction against the owning Item. Open **Dragged action** or **Target action** and choose **Lines** or **Outputs**. Each Line can have Inputs, an optional Available Condition and Weight. Outputs run in order. Their optional Available checks that participant as Self and can reject the interaction. Removing the last entry reopens the choice.\n\nThe **Target Item** is the receiver in both directions. The dragged Item owns the Apply rule and the target Item owns the Receive rule. Both branches use Conditions from the rule’s author, with their own participant as **Self**. Each candidate checks its Available Condition at that participant's original cell. Ordinary Drop Self uses the captured target cell. The rule owner claims inputs and applies Outcomes first: **Apply → Dragged Item**, **Receive → Target Item**. Both configured participants must succeed together; a blocked result never rerolls. Ordinary Outcomes determine every change.\n\n**Disable** removes the current direction’s rules and their recipes. Changes start working after **Save**; **Discard** restores the saved configuration."
+			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits its own ordered rules. Selectors offer **Item**, **Group** and **Any**.\n\nThe first matching Apply takes priority over Receive. A failed Condition or blocked result rejects that selected interaction.\n\nEach participant directly owns **Outcomes**, **Rolls** or **Weighted sets**. Its optional **Available** Condition is checked with that participant as Self before either branch applies. The header's Available uses the rule's author as Self.\n\nFor a tool charge, require **Uses ≥ 1** on the tool's branch and add **Counter → Self → Uses → −1**. A guaranteed Counter change outside a probabilistic group also applies on a missed roll.\n\nApply runs Dragged then Target. Receive runs Target then Dragged. Both plans resolve against the same starting facts and commit atomically with their nested effects. A later block rolls back the entire attempt.\n\n**Save** admits the complete Item draft. **Discard** restores its saved configuration."
 		}
 	</Markdown>
 );
@@ -20,7 +20,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			<>
 				<Markdown>
 					{
-						"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nApply and Receive can still work when Production, Lifetime or Interval is turned off."
+						"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nApply and Receive work independently of Production and Intervals."
 					}
 				</Markdown>
 				<Markdown>
@@ -91,22 +91,12 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		title: "Receive",
 		content: <InteractionHelp />,
 	},
-	lifetime: {
-		title: "Lifetime",
-		content: (
-			<Markdown>
-				{
-					"Lifetime gives each Item a countdown that continues in storage. Open **On expiry** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order at expiry, such as dropping Ash and removing a Campfire. The first entry sets the mode. A blocked attempt rolls back and consumes the expiry. The Item can remain at zero while its Interval and Production continue.\n\nDisabling Lifetime removes the timer and its action."
-				}
-			</Markdown>
-		),
-	},
 	interval: {
 		title: "Interval",
 		content: (
 			<Markdown>
 				{
-					"Interval lets an Item attempt an action repeatedly on the Board. Open **On pulse** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order on each pulse. The first entry sets the mode.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nDisabling Interval removes the timer and its action."
+					"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **On pulse** to choose **Lines** or **Outputs**. Lines can require inputs and are selected by weight. Outputs run in order on each pulse. Choose the action form inside each Interval.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
 				}
 			</Markdown>
 		),

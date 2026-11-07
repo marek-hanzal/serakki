@@ -19,7 +19,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			const config = yield* GameConfigFx;
 			const original = config.spaces.find(({ uid }) => uid === "room");
 			if (original === undefined) throw new Error("Missing room");
-			const interval = original.interval;
+			const interval = original.interval?.[0];
 			if (interval === undefined || interval.type !== undefined)
 				throw new Error("Missing timer pool");
 			const invalid = {
@@ -53,27 +53,29 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 						},
 					},
 				],
-				interval: {
-					...interval,
-					lines: interval.lines.map((candidate) => ({
-						...candidate,
-						input: [
-							{
-								type: "counter" as const,
-								target: {
-									type: "self" as const,
+				interval: [
+					{
+						...interval,
+						lines: interval.lines.map((candidate) => ({
+							...candidate,
+							input: [
+								{
+									type: "counter" as const,
+									target: {
+										type: "self" as const,
+									},
+									counterUid: "energy",
+									cost: 1,
 								},
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
-						outcome: tableFn([
-							{
-								type: "remove",
-							},
-						]),
-					})),
-				},
+							],
+							outcome: tableFn([
+								{
+									type: "remove",
+								},
+							]),
+						})),
+					},
+				],
 			};
 			const injected = {
 				...config,
@@ -122,6 +124,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								reason: "unsupported-input",
 								definitionPath: [
 									"interval",
+									0,
 									"lines",
 									0,
 									"input",
@@ -133,6 +136,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 								reason: "unsupported-outcome",
 								definitionPath: [
 									"interval",
+									0,
 									"lines",
 									0,
 									"outcome",
@@ -162,7 +166,7 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 			yield* checkFx(
 				attemptImmediateLineFx({
 					definitions: invalid,
-					candidates: invalid.interval.lines.map((candidate) => ({
+					candidates: invalid.interval[0].lines.map((candidate) => ({
 						line: candidate,
 						available: candidate.available,
 						weight: candidate.weight,

@@ -22,7 +22,6 @@ export namespace selectImmediateLineFx {
 		readonly randomSeed?: string;
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
-		readonly priorInput?: readonly InputRun.Plan[];
 	}
 }
 interface ReadyCandidate extends selectImmediateLineFx.Candidate {
@@ -39,7 +38,6 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 	runtime,
 	randomSeed,
 	definitions,
-	priorInput,
 	conditionRuntime,
 	conditionSubject,
 }: selectImmediateLineFx.Props) {
@@ -63,7 +61,6 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 			executionUid: candidate.executionUid,
 			origin,
 			runtime,
-			priorInput,
 			conditionRuntime,
 			subject: conditionSubject,
 		});

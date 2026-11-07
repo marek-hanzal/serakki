@@ -88,17 +88,20 @@ export const setupFn = async (interval?: IntervalSchema.Type) => {
 		...config.items.water.conditions,
 		condition,
 	];
-	config.items.forge.interval = interval ?? {
-		intervalMs: 1000,
-		lines: [
-			{
-				uid: "pulse:interval",
-				title: "Pulse",
-				input: [],
-				weight: 7,
-			},
-		],
-	};
+	config.items.forge.interval = [
+		interval ?? {
+			uid: "interval",
+			intervalMs: 1000,
+			lines: [
+				{
+					uid: "pulse:interval",
+					title: "Pulse",
+					input: [],
+					weight: 7,
+				},
+			],
+		},
+	];
 	const before = await Effect.runPromise(
 		repository.createProjectFx({
 			version: {

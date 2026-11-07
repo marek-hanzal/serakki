@@ -27,7 +27,6 @@ it("preserves independent Reaction locks across rearming and waits on unavailabl
 		],
 	});
 	delete config.items.source.interval;
-	delete config.items.source.lifetime;
 	config.items.source.reactions = config.items.source.reactions!.map((reaction) => ({
 		...reaction,
 		conditionUid: "permit",
@@ -100,7 +99,6 @@ it("restores a waiting Reaction's old Lock after a blocked replacement and retri
 		],
 	});
 	delete config.items.source.interval;
-	delete config.items.source.lifetime;
 	config.items.source.reactions = [
 		{
 			...config.items.source.reactions![0],
@@ -172,23 +170,26 @@ it("publishes the earlier Interval unlock while rolling back unlocks from an ove
 		lineUid: "down",
 		unlockConditionUid: "high",
 	};
-	config.items.source.interval = {
-		intervalMs: 100,
-		lines: [
-			{
-				uid: intervalLock.lineUid,
-				title: "Set world time",
-				input: [],
-				weight: 1,
-				outcome: outcomeTableFn([
-					{
-						type: "time",
-						time: 720,
-					},
-				]),
-			},
-		],
-	};
+	config.items.source.interval = [
+		{
+			uid: "interval",
+			intervalMs: 100,
+			lines: [
+				{
+					uid: intervalLock.lineUid,
+					title: "Set world time",
+					input: [],
+					weight: 1,
+					outcome: outcomeTableFn([
+						{
+							type: "time",
+							time: 720,
+						},
+					]),
+				},
+			],
+		},
+	];
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();

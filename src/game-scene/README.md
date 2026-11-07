@@ -97,8 +97,7 @@ authored Material or Engine state.
   A matching retained face reverses from the visible blend without new resources. Two faces
   blend at once; a third distinct target keeps only the latest pending replacement until that
   blend settles. Normal completion then publishes a ready pending face; explicit cancellation
-  settles it without starting another request. Job and lifetime progress follow the current
-  snapshot. Interval clocks appear only in Item Detail artwork previews.
+  settles it without starting another request. Production progress follows the current snapshot. Interval clocks have no progress indicator.
 - Tile Rendering always refreshes actor metadata from that projection, but writes Three.js geometry,
   badges and progress only when their rendered values change. Applied values belong to each
   physical face or actor; retained and loading faces still receive resize and palette updates.
@@ -110,7 +109,7 @@ authored Material or Engine state.
   samples a small height and launch-angle variation once. Cast shadows follow the ground path,
   and fake AO follows the Item and fades with height. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
-  Lifetime expiry. Missing or different-Space origin actors use destination
+  Interval actions. Missing or different-Space origin actors use destination
   pops. Only surviving committed identities animate; immediate placement interactions do not recreate
   consumed outputs. Canonical placement, interaction order and availability never wait for travel.
   A same-slot replacement without

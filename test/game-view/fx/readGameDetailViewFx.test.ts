@@ -224,7 +224,10 @@ it("follows replacements between publications and keeps the exact terminal subje
 	const terminal = RuntimeItemSchema.parse({
 		...replacement,
 		schedule: {
-			remainingDurationMs: 0,
+			phase: {
+				remainingMs: 100,
+				pulseSequence: 1,
+			},
 		},
 		counters: {
 			energy: {
@@ -276,7 +279,6 @@ it("follows replacements between publications and keeps the exact terminal subje
 			max: 10,
 		},
 	]);
-	expect(detail.lifetime?.remainingMs).toBe(0);
 	expect(detail.canMake).toBe(false);
 	expect(
 		detail.lines.every(

@@ -72,8 +72,8 @@ it("retires near-expiry Board material at start and finishes hydrated paid work 
 				elapsedMs: 500,
 			});
 			expect(
-				(yield* readRuntimeFx()).items.find(({ id }) => id === material.id)?.schedule
-					?.remainingDurationMs,
+				(yield* readRuntimeFx()).items.find(({ id }) => id === material.id)?.schedule?.phase
+					.remainingMs,
 			).toBe(100);
 			yield* startLineFx(start);
 			const started = yield* readRuntimeFx();
@@ -113,11 +113,7 @@ it("retires near-expiry Board material at start and finishes hydrated paid work 
 				),
 			).toBe(false);
 			expect(completed.events.filter(({ type }) => type === "job:completed")).toHaveLength(1);
-			expect(
-				completed.events.some(
-					({ type }) => type === "job:aborted" || type === "item:expired",
-				),
-			).toBe(false);
+			expect(completed.events.some(({ type }) => type === "job:aborted")).toBe(false);
 		}).pipe(
 			useGameFx({
 				config: createTemporaryMaterialLifecycleTestConfig(400),
@@ -126,28 +122,32 @@ it("retires near-expiry Board material at start and finishes hydrated paid work 
 	);
 });
 
-it("rolls back a blocked independent Board lifetime once while Production keeps earning time", () => {
+it("rolls back a blocked interval while Production keeps earning time", () => {
 	const config = createTemporaryMaterialLifecycleTestConfig();
 	config.items.owner.production!.lines[0].input = [];
-	config.items.temporary.lifetime = {
-		type: "sequence",
-		durationMs: 600,
-		outcome: [
-			{
-				type: "remove",
-			},
-			{
-				type: "item",
-				subject: "item",
-				itemUid: "residue",
-				placement: "drop",
-				quantity: {
-					min: 2,
-					max: 2,
+	config.items.temporary.interval = [
+		...(config.items.temporary.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		{
+			uid: "phase",
+			type: "sequence",
+			intervalMs: 600,
+			outcome: [
+				{
+					type: "remove",
 				},
-			},
-		],
-	};
+				{
+					type: "item",
+					subject: "item",
+					itemUid: "residue",
+					placement: "drop",
+					quantity: {
+						min: 2,
+						max: 2,
+					},
+				},
+			],
+		},
+	];
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -181,10 +181,12 @@ it("rolls back a blocked independent Board lifetime once while Production keeps 
 			expect(
 				later.runtime.items.find(({ id }) => id === "runtime:temporary")?.schedule,
 			).toEqual({
-				remainingDurationMs: 0,
+				phase: {
+					remainingMs: 400,
+					pulseSequence: 1,
+				},
 			});
 			expect(later.runtime.items.some(({ item }) => item.uid === "residue")).toBe(false);
-			expect(later.events.some(({ type }) => type === "item:expired")).toBe(false);
 		}).pipe(
 			useGameFx({
 				config,

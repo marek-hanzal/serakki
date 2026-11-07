@@ -10,7 +10,6 @@ import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 
@@ -27,8 +26,14 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 	),
 	conditions: z.array(ConditionSchema).default([]),
 	reactions: z.array(ReactionSchema).optional(),
-	interval: IntervalSchema.optional(),
-	lifetime: LifetimeSchema.optional(),
+	interval: z
+		.array(IntervalSchema)
+		.nonempty()
+		.refine(
+			(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+			"Interval UIDs must be unique within this owner.",
+		)
+		.optional(),
 })
 	.superRefine((space, context) => {
 		const rejectFn = (path: PropertyKey[], message: string) =>
@@ -74,7 +79,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 		if (
 			space.origin !== undefined ||
 			space.interval !== undefined ||
-			space.lifetime !== undefined ||
 			(space.reactions?.length ?? 0) > 0
 		) {
 			const position = space.origin ?? {

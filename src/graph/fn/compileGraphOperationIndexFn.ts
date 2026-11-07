@@ -49,15 +49,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				},
 				({ interaction }) => interaction.on,
 			)
-			.with(
-				{
-					kind: "line",
-					execution: {
-						type: "interaction",
-					},
-				},
-				({ execution }) => execution.interactionOn,
-			)
 			.otherwise(() => undefined);
 		if (on !== undefined)
 			addFn(operation.id, operation.owner, on === "apply" ? "source" : "target");
@@ -85,7 +76,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"line-item-outcome",
 				"interval-item-outcome",
 				"interaction-item-outcome",
-				"lifetime-item-outcome",
 				"reaction-item-outcome",
 				"move-outcome",
 				"self-drop-outcome",
@@ -175,7 +165,6 @@ export const compileGraphOperationIndexFn = (facts: GraphFacts): GraphOperationI
 				"line-item-outcome",
 				"interval-item-outcome",
 				"interaction-item-outcome",
-				"lifetime-item-outcome",
 				"reaction-item-outcome",
 				"space-outcome",
 				"space-reset-outcome",

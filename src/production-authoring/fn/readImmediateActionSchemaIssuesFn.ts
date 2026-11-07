@@ -1,6 +1,5 @@
 import { isMatching, match, P } from "ts-pattern";
 import type { z } from "zod";
-import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { readStudioFormValueAtPathFn } from "~/studio-control/fn/readStudioFormValueAtPathFn";
@@ -19,14 +18,9 @@ export const readImmediateActionSchemaIssuesFn = (
 			.with(
 				[
 					"interval",
+					P.number,
 				],
 				() => IntervalSchema.options,
-			)
-			.with(
-				[
-					"lifetime",
-				],
-				() => LifetimeSchema.options,
 			)
 			.with(
 				[

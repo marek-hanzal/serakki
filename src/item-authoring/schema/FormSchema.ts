@@ -34,22 +34,16 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 						lines: item.production.lines.map(normalizeLineDraftFn),
 					},
 				}),
-		...(item.interval === undefined || item.interval.type !== undefined
-			? {}
-			: {
-					interval: {
-						...item.interval,
-						lines: normalizeWeightedLinesFn(item.interval.lines),
-					},
-				}),
-		...(item.lifetime === undefined || item.lifetime.type === "sequence"
-			? {}
-			: {
-					lifetime: {
-						...item.lifetime,
-						lines: normalizeWeightedLinesFn(item.lifetime.lines),
-					},
-				}),
+		interval: item.interval?.length
+			? item.interval.map((timer) =>
+					timer.type === undefined
+						? {
+								...timer,
+								lines: normalizeWeightedLinesFn(timer.lines),
+							}
+						: timer,
+				)
+			: undefined,
 		...(item.interactions === undefined
 			? {}
 			: {

@@ -28,7 +28,6 @@ const emptyWorkFn = () => ({
 	moves: 0,
 	interactions: 0,
 	jobs: 0,
-	expiries: 0,
 	hits: 0,
 	spaceHits: 0,
 	evaluations: 0,
@@ -115,10 +114,10 @@ const runFx = Effect.gen(function* () {
 				"Collision fixture no longer collides; update its IDs for the new cadence policy",
 			);
 		}
-		// Seven background visits cover the fixture's longest repeating Lifetime.
+		// Seven background visits cover the fixture's longest periodic phase.
 		const cycleRotations = 7;
 		assert.equal(
-			config.items["stress:lifetime:0"].lifetime?.durationMs,
+			config.items["stress:lifetime:0"].interval?.[0].intervalMs,
 			cycleRotations * SimulationStepMs,
 		);
 		const measuredRotations = 2 * cycleRotations;
@@ -159,7 +158,6 @@ const runFx = Effect.gen(function* () {
 					activity.moves += Number(event.type === "item:moved");
 					activity.interactions += Number(event.type === "item:interacted");
 					activity.jobs += Number(event.type === "job:completed");
-					activity.expiries += Number(event.type === "item:expired");
 					if (event.type === "counter:changed") {
 						if (event.counterUid === "hits")
 							activity.hits += Math.max(0, event.state.value - event.previous.value);
@@ -175,7 +173,6 @@ const runFx = Effect.gen(function* () {
 			work.moves += activity.moves;
 			work.interactions += activity.interactions;
 			work.jobs += activity.jobs;
-			work.expiries += activity.expiries;
 			work.hits += activity.hits;
 			work.spaceHits += activity.spaceHits;
 			work.evaluations += activity.evaluations;
@@ -206,7 +203,6 @@ const runFx = Effect.gen(function* () {
 				"moves",
 				"interactions",
 				"jobs",
-				"expiries",
 				"hits",
 				"spaceHits",
 				"attempts",
@@ -236,7 +232,6 @@ const runFx = Effect.gen(function* () {
 			activeOwners: initial.items.filter(
 				({ item }) =>
 					item.interval !== undefined ||
-					item.lifetime !== undefined ||
 					item.production !== undefined ||
 					item.reactions?.length,
 			).length,

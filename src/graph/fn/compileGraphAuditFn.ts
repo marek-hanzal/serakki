@@ -99,9 +99,6 @@ export const compileGraphAuditFn = (
 			)
 			.with(
 				{
-					kind: "lifetime",
-				},
-				{
 					kind: "interval",
 				},
 				({ data }) => data.type !== undefined,

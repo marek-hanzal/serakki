@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -50,17 +51,12 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 							type: "item",
 							itemUid: "B",
 						},
-						receiver: [
-							{
-								...lineFn("L", {
-									outcome: outcomesFn({
-										type: "item",
-										itemUid: "B",
-									}),
-								}),
-								weight: 1,
-							},
-						],
+						receiver: DirectOutcomePlanSchema.parse(
+							outcomesFn({
+								type: "item",
+								itemUid: "B",
+							}),
+						),
 					},
 				],
 			}),
@@ -70,20 +66,23 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				],
 			}),
 			C: itemFn("C", {
-				interval: {
-					intervalMs: 100,
-					lines: [
-						lineFn("U", {
-							outcome: outcomesFn({
-								type: "group",
-								group: "Goals",
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 100,
+						lines: [
+							lineFn("U", {
+								outcome: outcomesFn({
+									type: "group",
+									group: "Goals",
+								}),
 							}),
-						}),
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
-				},
+						].map((line) => ({
+							...line,
+							weight: 1,
+						})),
+					},
+				],
 			}),
 		}),
 	);
@@ -136,8 +135,6 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 		"interactions",
 		0,
 		"receiver",
-		0,
-		"outcome",
 		"sets",
 		0,
 		"roll",
@@ -199,7 +196,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: "SELECT s.subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,l.source_json AS line_source,il.source_json AS candidate_source FROM outcomes o JOIN line_use_subjects s ON s.operation_id=o.operation_id JOIN graph_operations g ON g.id=o.operation_id JOIN lines l ON l.uid=g.line_uid LEFT JOIN interaction_lines il ON il.owner_item_uid=l.item_uid AND il.line_uid=l.uid WHERE o.type='move' ORDER BY s.subject_item_uid",
+				query: "SELECT s.value AS subject_item_uid,o.move_selector_type,o.move_item_uid,o.move_group_name,g.source_json AS operation_source FROM outcomes o JOIN graph_operations g ON g.id=o.operation_id JOIN json_each(g.json,'$.selfItemUids') s WHERE o.type='move' ORDER BY s.value",
 			}),
 		);
 		expect(
@@ -213,21 +210,12 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				move_selector_type: "item",
 				move_item_uid: "B",
 				move_group_name: null,
-				line_source: JSON.stringify([
+				operation_source: JSON.stringify([
 					"items",
 					"A",
 					"interactions",
 					0,
 					"receiver",
-					0,
-				]),
-				candidate_source: JSON.stringify([
-					"items",
-					"A",
-					"interactions",
-					0,
-					"receiver",
-					0,
 				]),
 			},
 			{
@@ -235,14 +223,14 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				move_selector_type: "group",
 				move_item_uid: null,
 				move_group_name: "Goals",
-				line_source: JSON.stringify([
+				operation_source: JSON.stringify([
 					"items",
 					"C",
 					"interval",
+					0,
 					"lines",
 					0,
 				]),
-				candidate_source: null,
 			},
 		]);
 	} finally {

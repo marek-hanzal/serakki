@@ -12,7 +12,7 @@ export const readGraphOperationOutcomeFn = (operation: GraphOperation) =>
 		)
 		.with(
 			{
-				kind: P.union("interval", "lifetime", "interaction-branch", "reaction"),
+				kind: P.union("interval", "interaction-branch", "reaction"),
 				data: {
 					type: P.union("sequence", "roll", "roll-set"),
 				},

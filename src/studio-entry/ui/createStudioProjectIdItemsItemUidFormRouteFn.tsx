@@ -23,6 +23,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
+		readonly intervalUid?: string;
 		readonly productionUid?: string;
 		readonly input?: number;
 		readonly rule?: number;
@@ -39,10 +40,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			defaultTitle: readTextFn(search.defaultTitle),
 			enable: match(search.enable)
 				.returnType<OptionalCapability | undefined>()
-				.with(
-					P.union("apply", "receive", "lifetime", "interval", "production"),
-					(value) => value,
-				)
+				.with(P.union("apply", "receive", "interval", "production"), (value) => value)
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
 			lineUid: readTextFn(search.lineUid),
@@ -50,6 +48,7 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			conditionUid: readTextFn(search.conditionUid),
 			counterUid: readTextFn(search.counterUid),
 			reactionUid: readTextFn(search.reactionUid),
+			intervalUid: readTextFn(search.intervalUid),
 			productionUid: readTextFn(search.productionUid),
 			input: readIndexFn(search.input),
 			rule: readIndexFn(search.rule),

@@ -116,13 +116,11 @@ export const SpaceExecutionDetail = ({
 			{renderOutcomesFn(line.outcome)}
 		</StudioRootCard>
 	);
-	const renderActionFn = (
-		action: NonNullable<SpaceSchema.Type["interval" | "lifetime"]> | ReactionSchema.Type,
-	) =>
+	const renderActionFn = (action: ReactionSchema.Type) =>
 		match(action)
 			.with(
 				{
-					type: P.union("sequence", "roll", "roll-set"),
+					type: "sequence",
 				},
 				(plan) => (
 					<>
@@ -171,25 +169,6 @@ export const SpaceExecutionDetail = ({
 					{renderActionFn(reaction)}
 				</StudioRootCard>
 			)),
-		)
-		.with("interval", () =>
-			space.interval === undefined ? null : (
-				<StudioRootCard dataUi="SpaceIntervalDetail">
-					<p>Every {space.interval.intervalMs / 1000} seconds; one attempt per pulse.</p>
-					{renderActionFn(space.interval)}
-				</StudioRootCard>
-			),
-		)
-		.with("lifetime", () =>
-			space.lifetime === undefined ? null : (
-				<StudioRootCard dataUi="SpaceLifetimeDetail">
-					<p>
-						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
-						remains active.
-					</p>
-					{renderActionFn(space.lifetime)}
-				</StudioRootCard>
-			),
 		)
 		.otherwise(() => null);
 	return (

@@ -24,7 +24,6 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 				readonly trigger: "manual";
 				readonly artwork?: ProductionLineSchema.Type["artwork"];
 				readonly visible?: IdSchema.Type;
-				readonly terminationCause?: never;
 		  }
 		| {
 				readonly type: "interval";
@@ -35,31 +34,6 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 				readonly trigger: "clock-interval";
 				readonly artwork?: never;
 				readonly visible?: never;
-				readonly terminationCause?: never;
-		  }
-		| {
-				readonly type: "lifetime";
-				readonly runtimeMs: 0;
-				readonly default: false;
-				readonly ui: "simple";
-				readonly weight: WeightedLinesSchema.Candidate["weight"];
-				readonly trigger: "item-termination";
-				readonly terminationCause: "expired";
-				readonly artwork?: never;
-				readonly visible?: never;
-		  }
-		| {
-				readonly type: "interaction";
-				readonly trigger: "interaction";
-				readonly interactionOn: "apply" | "receive";
-				readonly interactionBranch: "dragged" | "target";
-				readonly runtimeMs?: never;
-				readonly default?: never;
-				readonly ui?: never;
-				readonly weight: WeightedLinesSchema.Candidate["weight"];
-				readonly artwork?: never;
-				readonly visible?: never;
-				readonly terminationCause?: never;
 		  }
 		| {
 				readonly type: "reaction";
@@ -72,6 +46,5 @@ export type ItemLineUse<Outcome = LineSchema.Type["outcome"]> = Omit<
 				readonly weight: WeightedLinesSchema.Candidate["weight"];
 				readonly artwork?: never;
 				readonly visible?: never;
-				readonly terminationCause?: never;
 		  }
 	);

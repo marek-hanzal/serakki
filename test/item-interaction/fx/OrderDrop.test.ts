@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -24,12 +25,7 @@ it("returns a blocked public Apply/Receive drop when no Order target accepts, wi
 				type: "item",
 				itemUid: "tool",
 			},
-			dragged: [
-				{
-					...orderLine,
-					weight: 1,
-				},
-			],
+			dragged: DirectOutcomePlanSchema.parse(orderLine.outcome),
 		},
 	];
 	const result = Effect.runSync(

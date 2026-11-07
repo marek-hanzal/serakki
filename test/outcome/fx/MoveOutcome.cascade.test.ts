@@ -67,12 +67,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			spaceUid: "room-7",
 		}),
 	);
-	expect(
-		result.first.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
-	).toBe(128);
-	expect(
-		result.second.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
-	).toBe(256);
+	expect(result.second.events.filter(({ type }) => type === "item:interacted")).toHaveLength(128);
 	expect(result.second.runtime.jobs).toEqual([]);
 	expect(result.second.runtime.jobQueue).toEqual([]);
 });
@@ -158,9 +153,7 @@ it("rolls back a rejected cascade and restores its invocation-local allowance fo
 			_tag: "PlacementUnavailableError",
 		},
 	});
-	expect(
-		result.after.runtime.items.find((item) => item.id === "moving")?.interactionSequence,
-	).toBe(128);
+	expect(result.after.events.filter(({ type }) => type === "item:interacted")).toHaveLength(128);
 });
 
 it("discards a cancelled draft and its partially consumed allowance without leaking either to the next command", async () => {
@@ -201,7 +194,5 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			Effect.timeout(5000),
 		),
 	);
-	expect(result.runtime.items.find((item) => item.id === "moving")?.interactionSequence).toBe(
-		128,
-	);
+	expect(result.events.filter(({ type }) => type === "item:interacted")).toHaveLength(128);
 });

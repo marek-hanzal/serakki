@@ -103,61 +103,45 @@ it("keeps every group member and repeated occurrence without multiplying operati
 					uid: "interaction:d3e8856d50dba86feb7e4110",
 					on: "apply" as const,
 					selector: selector,
-					dragged: [
-						{
-							uid: "interaction-line:d3e8856d50dba86feb7e4110:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:d3e8856d50dba86feb7e4110:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+						],
+					},
+					receiver: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "D",
-													},
-												],
+												type: "replace",
+												itemUid: "D",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		}),
@@ -299,9 +283,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 	});
 	const targetLine = index.operations.find(
 		({ operation }) =>
-			operation.kind === "line" &&
-			operation.execution?.type === "interaction" &&
-			operation.execution.interactionBranch === "target",
+			operation.kind === "interaction-branch" && operation.branch === "receiver",
 	)!;
 	expect(targetLine.operation).toMatchObject({
 		selfItemUids: [
@@ -332,7 +314,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		],
 		index.nodes,
 	);
-	expect(evidence.facts.join("\n")).toContain("Interaction branch=target");
+	expect(evidence.facts.join("\n")).toContain("Apply Target Outputs");
 	config.items.B!.groups!.reverse();
 	const reordered = compileGraphFactsFn(prepareGameConfigFn(config));
 	expect(reordered.edges.map(({ id }) => id)).toEqual(facts.edges.map(({ id }) => id));
@@ -397,10 +379,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 		selectorType: "any",
 	});
 	const dragged = anyFacts.operations.find(
-		(operation) =>
-			operation.kind === "line" &&
-			operation.execution?.type === "interaction" &&
-			operation.execution.interactionBranch === "dragged",
+		(operation) => operation.kind === "interaction-branch" && operation.branch === "dragged",
 	);
 	expect(dragged).toMatchObject({
 		selfItemUids: [

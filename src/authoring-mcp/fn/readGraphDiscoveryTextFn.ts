@@ -75,13 +75,6 @@ const operationDetailsFn = (
 			(line) => [
 				`line=${titleFn(line.title)}`,
 				`lineUid=${identityFn(line.lineUid)}`,
-				...(line.interactionUid === undefined
-					? []
-					: [
-							`interactionUid=${identityFn(line.interactionUid)}`,
-							`branch=${line.interactionBranch}`,
-							`Self=${line.selfItemUids === undefined ? "exact incoming Item" : line.selfItemUids.map((uid) => labelFn(`item:${uid}`)).join(" | ")}`,
-						]),
 				...(line.consumer === undefined
 					? []
 					: [
@@ -119,11 +112,6 @@ const operationDetailsFn = (
 					: [
 							`trigger=${line.trigger}`,
 						]),
-				...(line.terminationCause === undefined
-					? []
-					: [
-							`terminationCause=${line.terminationCause}`,
-						]),
 				...(line.weight !== undefined
 					? [
 							`weight=${line.weight}`,
@@ -138,11 +126,6 @@ const operationDetailsFn = (
 					? []
 					: [
 							`available Condition=${labelFn(readConditionIdFn(line.owner, line.availableConditionUid))}`,
-						]),
-				...(line.interactionAvailableConditionUid === undefined
-					? []
-					: [
-							`interaction available Condition=${labelFn(readConditionIdFn(line.owner, line.interactionAvailableConditionUid))}`,
 						]),
 				`outcomes=${line.hasOutcomes}`,
 				...(line.outcomeForm === undefined
@@ -163,8 +146,6 @@ const operationDetailsFn = (
 					: [
 							`available Condition=${labelFn(readConditionIdFn(interaction.owner, interaction.availableConditionUid))}`,
 						]),
-				`draggedLines=${interaction.draggedLineCount}`,
-				`targetLines=${interaction.targetLineCount}`,
 				...(interaction.draggedOutcomeCount === undefined
 					? []
 					: [
@@ -218,17 +199,10 @@ const operationDetailsFn = (
 		)
 		.with(
 			{
-				kind: "lifetime",
-			},
-			(lifetime) => [
-				`durationSeconds=${lifetime.durationSeconds}`,
-			],
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			(interval) => [
+				`intervalUid=${identityFn(interval.intervalUid)}`,
 				`intervalSeconds=${interval.intervalSeconds}`,
 			],
 		)
@@ -459,16 +433,6 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 				.map((node) =>
 					[
 						`- ${labelFn(node.id)}; kind=${node.kind}`,
-						...(node.intervalSeconds === undefined
-							? []
-							: [
-									`intervalSeconds=${node.intervalSeconds}`,
-								]),
-						...(node.lifetimeSeconds === undefined
-							? []
-							: [
-									`lifetimeSeconds=${node.lifetimeSeconds}`,
-								]),
 					].join("; "),
 				)
 				.join("\n"),
@@ -497,13 +461,6 @@ const bodyFn = (result: GraphDiscoveryResult, query: Query): string => {
 												},
 												(value) =>
 													`Interval; intervalSeconds=${value.intervalSeconds}`,
-											)
-											.with(
-												{
-													kind: "lifetime",
-												},
-												(value) =>
-													`Lifetime; durationSeconds=${value.durationSeconds}`,
 											)
 											.exhaustive()}; operationId=${identityFn(step.evidence.scheduling.operationId)}`,
 									]),

@@ -34,39 +34,31 @@ it.each([
 				selector: {
 					type: "any",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:7633afc1a10d59d458ec1123:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "home",
-													},
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "home",
+											},
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		];
 		for (const item of state.items) {

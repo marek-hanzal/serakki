@@ -23,11 +23,8 @@ import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/Diagn
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
@@ -191,13 +188,9 @@ const validateLineReferencesFn = ({
 						config,
 						groups,
 						target,
-						selfItems: readItemLineSubjectsFn({
+						selfItems: [
 							item,
-							lineUid: line.uid,
-							items: [
-								...config.itemById.values(),
-							],
-						}),
+						],
 						counterUid,
 						path: [
 							...path,
@@ -209,14 +202,6 @@ const validateLineReferencesFn = ({
 			)
 			.exhaustive(),
 	);
-	const uses = readItemLineUsesFn({
-		item,
-	}).filter((use) => use.lineUid === line.uid);
-	const requiresOrdinaryContext =
-		uses.length === 0 || uses.some(({ type }) => type !== "interaction");
-	const targetSelfUse = uses.some(
-		(use) => use.type === "interaction" && use.interactionBranch === "target",
-	);
 	inputDiagnostics.push(
 		...validateOutcomeContextFn({
 			plan: line.outcome,
@@ -225,8 +210,8 @@ const validateLineReferencesFn = ({
 				"outcome",
 			],
 			source,
-			requiresOrdinaryContext,
-			targetSelfUse,
+			requiresOrdinaryContext: true,
+			targetSelfUse: false,
 		}),
 	);
 	return inputDiagnostics;
@@ -924,26 +909,6 @@ const validateItemLineUsesFn = ({
 				source,
 			}),
 		);
-		for (const branch of [
-			"dragged",
-			"receiver",
-		] as const)
-			for (const [candidateIndex, { uid, available }] of readInteractionLinesFn(
-				interaction[branch],
-			).entries())
-				diagnostics.push(
-					...validateConditionReferencesFn({
-						item,
-						available,
-						label: `Line use ${uid}`,
-						path: [
-							...path,
-							branch,
-							candidateIndex,
-						],
-						source,
-					}),
-				);
 	}
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
 		diagnostics.push(
@@ -1229,17 +1194,6 @@ const validateItemOutcomeReferencesFn = ({
 						items,
 						interaction: interaction.rule,
 						branch: interaction.branch,
-					}),
-			)
-			.with(
-				{
-					line: P.nonNullable,
-				},
-				({ line }) =>
-					readItemLineSubjectsFn({
-						item,
-						items,
-						lineUid: line.uid,
 					}),
 			)
 			.otherwise(() => [

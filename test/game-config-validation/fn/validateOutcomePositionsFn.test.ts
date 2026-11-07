@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
@@ -43,28 +44,23 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					type: "item",
 					itemUid: "producer",
 				},
-				dragged: [
-					{
-						...createLine({
-							uid: "line:test:interaction",
-							outcome,
-						}),
-						weight: 1,
-					},
-				],
+				dragged: DirectOutcomePlanSchema.parse(outcome),
 			},
 		],
-		interval: {
-			intervalMs: 100,
-			lines: [
-				createLine({
-					outcome,
-				}),
-			].map((line) => ({
-				...line,
-				weight: 1,
-			})),
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					createLine({
+						outcome,
+					}),
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
+		],
 		production: {
 			maxQueueSize: 1,
 			lines: [
@@ -123,17 +119,19 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 				"production",
 				"lines",
 				0,
+				"outcome",
+			],
+			[
+				"interval",
+				0,
+				"lines",
+				0,
+				"outcome",
 			],
 			[
 				"interactions",
 				0,
 				"dragged",
-				0,
-			],
-			[
-				"interval",
-				"lines",
-				0,
 			],
 		].flatMap((prefix) =>
 			[
@@ -144,7 +142,6 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					"items",
 					"producer",
 					...prefix,
-					"outcome",
 					"outcome",
 					0,
 					"target",
@@ -172,46 +169,49 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 it("rejects a missing named destination instead of applying the project dimension preset", async () => {
 	const item = ItemSchema.parse({
 		...createSimpleItem("producer"),
-		interval: {
-			intervalMs: 100,
-			lines: [
-				createLine({
-					outcome: OutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "producer",
-												quantity: {
-													min: 1,
-													max: 1,
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					createLine({
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "producer",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													target: {
+														type: "position",
+														spaceUid: "target",
+														x: 2,
+														y: 2,
+													},
 												},
-												target: {
-													type: "position",
-													spaceUid: "target",
-													x: 2,
-													y: 2,
-												},
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						}),
 					}),
-				}),
-			].map((line) => ({
-				...line,
-				weight: 1,
-			})),
-		},
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
+		],
 		production: {
 			maxQueueSize: 1,
 			lines: [

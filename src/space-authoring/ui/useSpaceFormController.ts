@@ -59,20 +59,16 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 		...value,
 		board: readSpaceSaveBoardFn(value),
 		reactions: value.reactions?.map(normalizeReactionDraftFn),
-		interval:
-			value.interval === undefined || value.interval.type !== undefined
-				? value.interval
-				: {
-						...value.interval,
-						lines: value.interval.lines.map(normalizeLineDraftFn),
-					},
-		lifetime:
-			value.lifetime !== undefined && value.lifetime.type !== "sequence"
-				? {
-						...value.lifetime,
-						lines: value.lifetime.lines.map(normalizeLineDraftFn),
-					}
-				: value.lifetime,
+		interval: value.interval?.length
+			? value.interval.map((timer) =>
+					timer.type === undefined
+						? {
+								...timer,
+								lines: timer.lines.map(normalizeLineDraftFn),
+							}
+						: timer,
+				)
+			: undefined,
 	};
 };
 

@@ -32,12 +32,7 @@ export const readItemOutcomeEntriesFn = ({
 			item,
 		}),
 		[
-			...readTimerOutcomeEntriesFn(item).map(({ kind, outcome }) => ({
-				outcome,
-				path: [
-					kind,
-				],
-			})),
+			...readTimerOutcomeEntriesFn(item),
 			...readReactionOutcomeEntriesFn(item),
 		].map(({ outcome, path }) => ({
 			outcome,

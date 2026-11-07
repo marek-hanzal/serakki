@@ -76,83 +76,86 @@ describe("weighted Clock admission", () => {
 					min: 0,
 				},
 			],
-			interval: {
-				intervalMs: 100,
-				lines: [
-					{
-						uid: "pulse",
-						title: "Pulse",
-						weight: 7,
-						input: [],
-						available: "condition:clock:self",
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 2,
-									available: "condition:clock:self",
-									roll: [
-										{
-											chance: 0,
-											outcome: [
-												incrementFn(1000),
-											],
-										},
-										{
-											chance: 0.45,
-											outcome: [
-												incrementFn(1),
-											],
-										},
-										{
-											chance: 1,
-											outcome: [
-												incrementFn(10),
-											],
-										},
-										{
-											chance: 0.5,
-											outcome: [
-												incrementFn(2),
-											],
-										},
-									],
-								},
-								{
-									type: "roll",
-									weight: 5,
-									roll: [
-										{
-											chance: 0.7,
-											outcome: [
-												incrementFn(3),
-											],
-										},
-										{
-											chance: 1,
-											outcome: [
-												incrementFn(4),
-											],
-										},
-									],
-								},
-								{
-									type: "sequence",
-									weight: 99,
-									available: "condition:clock:not-self",
-									outcome: [
-										incrementFn(1000),
-									],
-								},
-							],
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 100,
+					lines: [
+						{
+							uid: "pulse",
+							title: "Pulse",
+							weight: 7,
+							input: [],
+							available: "condition:clock:self",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 2,
+										available: "condition:clock:self",
+										roll: [
+											{
+												chance: 0,
+												outcome: [
+													incrementFn(1000),
+												],
+											},
+											{
+												chance: 0.45,
+												outcome: [
+													incrementFn(1),
+												],
+											},
+											{
+												chance: 1,
+												outcome: [
+													incrementFn(10),
+												],
+											},
+											{
+												chance: 0.5,
+												outcome: [
+													incrementFn(2),
+												],
+											},
+										],
+									},
+									{
+										type: "roll",
+										weight: 5,
+										roll: [
+											{
+												chance: 0.7,
+												outcome: [
+													incrementFn(3),
+												],
+											},
+											{
+												chance: 1,
+												outcome: [
+													incrementFn(4),
+												],
+											},
+										],
+									},
+									{
+										type: "sequence",
+										weight: 99,
+										available: "condition:clock:not-self",
+										outcome: [
+											incrementFn(1000),
+										],
+									},
+								],
+							},
 						},
-					},
-				],
-			},
+					],
+				},
+			],
 		});
 		const optimized = optimizeGameConfigFn(config);
-		expect(optimized.items.clock.interval).toMatchObject({
+		expect(optimized.items.clock.interval?.[0]).toMatchObject({
 			type: "roll-set",
 			available: "condition:clock:self",
 		});
@@ -178,7 +181,7 @@ describe("weighted Clock admission", () => {
 				}),
 			),
 		);
-		expect(state.items[0]?.schedule?.pulseSequence).toBe(3);
+		expect(state.items[0]?.schedule?.interval.pulseSequence).toBe(3);
 
 		const replay = Effect.gen(function* () {
 			const { facts, runtime } = yield* replayRuntimeStepsFx({
@@ -210,7 +213,7 @@ describe("weighted Clock admission", () => {
 		);
 		expect(weighted.facts.length).toBeGreaterThanOrEqual(30);
 		expect(direct).toEqual(weighted);
-		expect(direct.state.items[0]?.schedule?.pulseSequence).toBe(33);
+		expect(direct.state.items[0]?.schedule?.interval.pulseSequence).toBe(33);
 	});
 
 	it("evaluates the selected Item timer Line's gates once while settling its output", () => {
@@ -230,8 +233,8 @@ describe("weighted Clock admission", () => {
 				Effect.gen(function* () {
 					const owner = yield* spawnClockItemFx();
 					const result = yield* attemptItemTimerLineFx({
+						intervalUid: "interval",
 						item: owner,
-						type: "interval",
 						origin: owner.location,
 						runtime: yield* readRuntimeFx(),
 						randomSeed: "single-gate-pulse",
@@ -244,16 +247,19 @@ describe("weighted Clock admission", () => {
 					useGameFx({
 						config: createClockConfig({
 							production: undefined,
-							interval: {
-								intervalMs: 100,
-								lines: [
-									{
-										...weightedLines[0],
-										available: "condition:clock:self",
-										weight: 1,
-									},
-								],
-							},
+							interval: [
+								{
+									uid: "interval",
+									intervalMs: 100,
+									lines: [
+										{
+											...weightedLines[0],
+											available: "condition:clock:self",
+											weight: 1,
+										},
+									],
+								},
+							],
 						}),
 					}),
 				),
@@ -268,7 +274,7 @@ describe("weighted Clock admission", () => {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
 				return (yield* selectItemLineFx({
-					type: "interval",
+					intervalUid: "interval",
 					origin: owner.location,
 					randomSeed: "single-eligible-pulse",
 					runtime,
@@ -278,29 +284,32 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...weightedLines[0],
-									uid: "gated",
-									available: "condition:clock:permit",
-									weight: 999,
-								},
-								{
-									...weightedLines[0],
-									uid: "vetoed",
-									available: "condition:clock:not-self",
-									weight: 999,
-								},
-								{
-									...weightedLines[0],
-									uid: "hidden",
-									available: "condition:clock:self",
-									weight: 1,
-								},
-							],
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...weightedLines[0],
+										uid: "gated",
+										available: "condition:clock:permit",
+										weight: 999,
+									},
+									{
+										...weightedLines[0],
+										uid: "vetoed",
+										available: "condition:clock:not-self",
+										weight: 999,
+									},
+									{
+										...weightedLines[0],
+										uid: "hidden",
+										available: "condition:clock:self",
+										weight: 1,
+									},
+								],
+							},
+						],
 					}),
 				}),
 			),
@@ -322,7 +331,7 @@ describe("weighted Clock admission", () => {
 				for (let pulseSequence = 0; pulseSequence < 300; pulseSequence++) {
 					const randomSeed = `pulse:${pulseSequence}`;
 					const line = yield* selectItemLineFx({
-						type: "interval",
+						intervalUid: "interval",
 						origin: owner.location,
 						randomSeed,
 						runtime,
@@ -330,15 +339,18 @@ describe("weighted Clock admission", () => {
 							...owner,
 							schedule: {
 								...owner.schedule,
-								pulseSequence,
+								interval: {
+									...owner.schedule!.interval,
+									pulseSequence,
+								},
 							},
 						},
 					});
 					if (line.line !== undefined) {
 						draws.push(line.line.uid);
 						const attempted = yield* attemptItemTimerLineFx({
+							intervalUid: "interval",
 							item: owner,
-							type: "interval",
 							origin: owner.location,
 							runtime,
 							randomSeed,
@@ -349,7 +361,7 @@ describe("weighted Clock admission", () => {
 						});
 					}
 					const lifetimeLine = yield* selectItemLineFx({
-						type: "lifetime",
+						intervalUid: "phase",
 						origin: owner.location,
 						randomSeed,
 						runtime,
@@ -386,35 +398,38 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-						lifetime: {
-							durationMs: 10_000,
-							lines: [
-								{
-									...chanceLines[0],
-									uid: "lifetime:light",
-									weight: 9,
-								},
-								{
-									...chanceLines[1],
-									uid: "lifetime:heavy",
-									weight: 1,
-								},
-							],
-						},
-
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...chanceLines[0],
-									weight: 1,
-								},
-								{
-									...chanceLines[1],
-									weight: 9,
-								},
-							],
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...chanceLines[0],
+										weight: 1,
+									},
+									{
+										...chanceLines[1],
+										weight: 9,
+									},
+								],
+							},
+							{
+								uid: "phase",
+								intervalMs: 10_000,
+								lines: [
+									{
+										...chanceLines[0],
+										uid: "lifetime:light",
+										weight: 9,
+									},
+									{
+										...chanceLines[1],
+										uid: "lifetime:heavy",
+										weight: 1,
+									},
+								],
+							},
+						],
 					}),
 				}),
 			),
@@ -446,7 +461,7 @@ describe("weighted Clock admission", () => {
 			})),
 		);
 		expect(result.resumed.items[0].schedule).toEqual(result.uninterrupted.items[0].schedule);
-		expect(result.resumed.items[0].schedule?.pulseSequence).toBe(20);
+		expect(result.resumed.items[0].schedule?.interval.pulseSequence).toBe(20);
 	});
 
 	it("consumes an empty or rejected pulse without falling back to a runnable sibling", () => {
@@ -455,7 +470,7 @@ describe("weighted Clock admission", () => {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
 				const selected = yield* selectItemLineFx({
-					type: "interval",
+					intervalUid: "interval",
 					origin: owner.location,
 					randomSeed: `serakki:interval:v2:${owner.id}:${owner.item.uid}:0`,
 					item: owner,
@@ -463,7 +478,7 @@ describe("weighted Clock admission", () => {
 				});
 				if (selected.line === undefined) throw new Error("Expected a selected line");
 				const selectedLine = selected.line;
-				const interval = owner.item.interval;
+				const interval = owner.item.interval?.[0];
 				if (interval === undefined || interval.type !== undefined)
 					throw new Error("Missing timer pool");
 				// Only the drawn Line overflows capacity; the sibling can still place its output.
@@ -474,27 +489,29 @@ describe("weighted Clock admission", () => {
 							...owner,
 							item: {
 								...owner.item,
-								interval: {
-									...interval,
-									lines: interval.lines.map((candidate) =>
-										candidate.uid === selectedLine.uid
-											? {
-													...candidate,
-													...candidate,
-													outcome: createOutput(
-														Array.from(
-															{
-																length: 13,
-															},
-															() => ({
-																itemUid: "result",
-															}),
+								interval: [
+									{
+										...interval,
+										lines: interval.lines.map((candidate) =>
+											candidate.uid === selectedLine.uid
+												? {
+														...candidate,
+														...candidate,
+														outcome: createOutput(
+															Array.from(
+																{
+																	length: 13,
+																},
+																() => ({
+																	itemUid: "result",
+																}),
+															),
 														),
-													),
-												}
-											: candidate,
-									),
-								},
+													}
+												: candidate,
+										),
+									},
+								],
 							},
 						},
 					],
@@ -510,13 +527,15 @@ describe("weighted Clock admission", () => {
 							...owner,
 							item: {
 								...owner.item,
-								interval: {
-									...interval,
-									lines: interval.lines.map((reference) => ({
-										...reference,
-										available: "condition:nighttime",
-									})),
-								},
+								interval: [
+									{
+										...interval,
+										lines: interval.lines.map((reference) => ({
+											...reference,
+											available: "condition:nighttime",
+										})),
+									},
+								],
 							},
 						},
 					],
@@ -533,20 +552,22 @@ describe("weighted Clock admission", () => {
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...weightedLines[0],
-									weight: 1,
-								},
-								{
-									...weightedLines[1],
-									weight: 9,
-								},
-							],
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...weightedLines[0],
+										weight: 1,
+									},
+									{
+										...weightedLines[1],
+										weight: 9,
+									},
+								],
+							},
+						],
 					}),
 				}),
 			),
@@ -558,7 +579,7 @@ describe("weighted Clock admission", () => {
 			expect(step.runtime.jobQueue).toEqual([]);
 			expect(step.runtime.items).toHaveLength(1);
 			expect(step.runtime.items[0].item.uid).toBe("clock");
-			expect(step.runtime.items[0].schedule?.pulseSequence).toBe(1);
+			expect(step.runtime.items[0].schedule?.interval.pulseSequence).toBe(1);
 		}
 	});
 });

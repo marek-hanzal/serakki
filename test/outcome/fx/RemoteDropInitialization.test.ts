@@ -1,4 +1,3 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -124,7 +123,6 @@ it("rolls cold initialization, every spawn and its Apply/Receive facts back when
 it("keeps outer queries pinned while a newly initialized target supplies real Apply/Receive context", () => {
 	const base = coldConfigFn();
 	const source = base.items.source;
-	const draggedLine = readInteractionLinesFn(source.interactions?.[0]?.dragged)[0]?.uid;
 	const config = GameConfigSchema.parse({
 		...base,
 		items: {
@@ -161,13 +159,13 @@ it("keeps outer queries pinned while a newly initialized target supplies real Ap
 				],
 				interactions: source.interactions?.map((interaction) => ({
 					...interaction,
-					dragged: readInteractionLinesFn(interaction.dragged).map((reference) => ({
-						...reference,
-						available:
-							reference.uid === draggedLine
-								? "condition:receiver"
-								: reference.available,
-					})),
+					dragged:
+						interaction.dragged === undefined
+							? undefined
+							: {
+									...interaction.dragged,
+									available: "condition:receiver",
+								},
 				})),
 			},
 		},

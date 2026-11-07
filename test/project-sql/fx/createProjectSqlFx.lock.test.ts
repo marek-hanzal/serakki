@@ -13,8 +13,8 @@ it("retains Lock unlock as an exact local reference without making it an output 
 	const source = configFn();
 	const owner = source.items.source;
 	delete owner.interactions;
-	delete owner.lifetime;
 	delete owner.reactions;
+	owner.interval = owner.interval?.filter(({ uid }) => uid !== "phase");
 	const lines = [
 		{
 			...lineFn("a"),
@@ -61,13 +61,16 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			},
 		},
 	];
-	owner.interval = {
-		intervalMs: 100,
-		lines: lines.map((line) => ({
-			...LineSchema.parse(line),
-			weight: 1,
-		})),
-	};
+	owner.interval = [
+		{
+			uid: "interval",
+			intervalMs: 100,
+			lines: lines.map((line) => ({
+				...LineSchema.parse(line),
+				weight: 1,
+			})),
+		},
+	];
 	const config = prepareGameConfigFn(source);
 	const facts = compileGraphFactsFn(config);
 	const unlocks = facts.edges.filter(({ kind }) => kind === "lock-unlock-condition");
@@ -84,6 +87,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"items",
 		"source",
 		"interval",
+		0,
 		"lines",
 		0,
 		"outcome",
@@ -100,6 +104,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"items",
 		"source",
 		"interval",
+		0,
 		"lines",
 		1,
 		"outcome",
@@ -123,6 +128,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 			"items",
 			"source",
 			"interval",
+			0,
 			"lines",
 			1,
 			"outcome",
@@ -152,6 +158,7 @@ it("retains Lock unlock as an exact local reference without making it an output 
 		"items",
 		"source",
 		"interval",
+		0,
 		"lines",
 		1,
 		"outcome",

@@ -17,15 +17,10 @@ export namespace GraphLineUse {
 		readonly ui?: never;
 		readonly artwork?: never;
 		readonly visible?: never;
-		readonly terminationCause?: never;
 	} & (
 		| {
 				readonly type: "interval";
 				readonly trigger: "clock-interval";
-		  }
-		| {
-				readonly type: "lifetime";
-				readonly trigger: "space-lifetime";
 		  }
 		| {
 				readonly type: "reaction";

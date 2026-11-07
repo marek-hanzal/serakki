@@ -29,10 +29,14 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 			},
 		],
 	});
-	config.items.water.lifetime = {
-		durationMs: 10000,
-		lines: [],
-	};
+	config.items.water.interval = [
+		...(config.items.water.interval ?? []).filter((timer) => timer.uid !== "phase"),
+		{
+			uid: "phase",
+			intervalMs: 10000,
+			lines: [],
+		},
+	];
 	const home = readSpaceInstanceIdFn({
 		spaceUid: "home",
 	});
@@ -71,7 +75,10 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 							home: room,
 						},
 						schedule: {
-							remainingDurationMs: 10000,
+							phase: {
+								remainingMs: 10000,
+								pulseSequence: 0,
+							},
 						},
 						location: {
 							scope: "board",

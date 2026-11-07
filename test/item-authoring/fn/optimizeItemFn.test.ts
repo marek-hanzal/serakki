@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
@@ -45,7 +46,6 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 
 it.each([
 	"interval",
-	"lifetime",
 	"reaction",
 ] as const)(
 	"collapses a deterministic %s while retaining meaningful Line selection and metadata",
@@ -81,10 +81,8 @@ it.each([
 				conditionUid: "condition:daytime",
 			},
 			interval: {
+				uid: "interval",
 				intervalMs: 600,
-			},
-			lifetime: {
-				durationMs: 600,
 			},
 		}[kind];
 		const withLinesFn = (lines: readonly unknown[]) =>
@@ -100,14 +98,16 @@ it.each([
 							],
 						}
 					: {
-							[kind]: {
-								...identity,
-								lines,
-							},
+							interval: [
+								{
+									...identity,
+									lines,
+								},
+							],
 						}),
 			});
 		const actionFn = (item: ItemSchema.Type) =>
-			kind === "reaction" ? item.reactions?.[0] : item[kind];
+			kind === "reaction" ? item.reactions?.[0] : item.interval?.[0];
 		const weighted = withLinesFn([
 			line,
 		]);
@@ -322,27 +322,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			selector: {
 				type: "any",
 			},
-			dragged: [
-				{
-					...weighted.lines[0],
-					uid: "embedded",
-					weight: 2,
-				},
-			],
-			receiver: [
-				{
-					...weighted.lines[0],
-					uid: "locked",
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "lock",
-							},
-						],
-					},
-				},
-			],
+			dragged: DirectOutcomePlanSchema.parse(weighted.lines[0].outcome),
 		},
 	];
 	const baseline = structuredClone(item);

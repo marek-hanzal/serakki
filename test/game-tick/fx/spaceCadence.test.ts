@@ -28,7 +28,6 @@ const config = GameConfigSchema.parse({
 		...multiSpaceTestConfig.items,
 		worker: {
 			...multiSpaceTestConfig.items.worker,
-
 			production: {
 				maxQueueSize: 1,
 				lines: [
@@ -38,14 +37,18 @@ const config = GameConfigSchema.parse({
 					},
 				],
 			},
-			interval: {
-				intervalMs: 100,
-				lines: [],
-			},
-			lifetime: {
-				durationMs: 100_000,
-				lines: [],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 100,
+					lines: [],
+				},
+				{
+					uid: "phase",
+					intervalMs: 100_000,
+					lines: [],
+				},
+			],
 			reactions: [
 				{
 					uid: "watch",
@@ -78,15 +81,18 @@ const config = GameConfigSchema.parse({
 			: {
 					...space,
 					...timeConditions,
-
-					interval: {
-						intervalMs: 100,
-						lines: [],
-					},
-					lifetime: {
-						durationMs: 100_000,
-						lines: [],
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+							lines: [],
+						},
+						{
+							uid: "phase",
+							intervalMs: 100_000,
+							lines: [],
+						},
+					],
 					reactions: [
 						{
 							uid: "watch",
@@ -181,8 +187,10 @@ it("credits every background owner once per rotation and the current room exactl
 					100_000 - 100 * visits,
 				);
 				expect(runtime.items.find((item) => item.id === space)?.schedule).toMatchObject({
-					remainingDurationMs: 100_000 - 100 * visits,
-					pulseSequence: visits,
+					phase: {
+						remainingMs: 100_000 - 100 * visits,
+						pulseSequence: 0,
+					},
 				});
 				expect(
 					runtime.items.find((item) => item.id === space)?.reactions?.watch.status,
@@ -192,8 +200,10 @@ it("credits every background owner once per rotation and the current room exactl
 				});
 			}
 			expect(runtime.spaceExecutionByInstance?.[remote]?.schedule).toMatchObject({
-				remainingDurationMs: 99_900,
-				pulseSequence: 1,
+				phase: {
+					remainingMs: 99_900,
+					pulseSequence: 0,
+				},
 			});
 			expect(runtime.spaceExecutionByInstance?.[remote]?.reactions?.watch.status).toBe(
 				"fired",
@@ -262,8 +272,8 @@ it("preserves a partial rotation through JSON save/load and resumes a newly curr
 				entered.runtime.jobs.find((job) => job.ownerItemId === remote)?.remainingMs,
 			).toBe((before ?? 0) - 100);
 			expect(
-				entered.runtime.items.find((item) => item.id === remote)?.schedule
-					?.remainingDurationMs,
+				entered.runtime.items.find((item) => item.id === remote)?.schedule?.phase
+					.remainingMs,
 			).toBe((before ?? 0) - 100);
 		}).pipe(
 			useGameFx({

@@ -55,23 +55,6 @@ const readLineOriginFn = (
 				reactionUid: sourceUid,
 			}),
 		)
-		.with(
-			{
-				type: "interaction",
-			},
-			({ interactionOn }) => ({
-				sectionId: interactionOn,
-				interaction: Number(operation.source[3]),
-			}),
-		)
-		.with(
-			{
-				type: "lifetime",
-			},
-			() => ({
-				sectionId: "lifetime",
-			}),
-		)
 		.exhaustive();
 };
 
@@ -89,6 +72,23 @@ export const GraphOriginLink = ({
 
 	const project = useStudioProject();
 	const annotations = edge.annotations;
+	const intervalUid = match(operation)
+		.with(
+			{
+				kind: "interval",
+			},
+			({ data }) => data.uid,
+		)
+		.with(
+			{
+				kind: "line",
+				execution: {
+					type: "interval",
+				},
+			},
+			({ execution }) => execution.sourceUid,
+		)
+		.otherwise(() => undefined);
 	const className =
 		"min-h-0 min-w-0 justify-start border-0 bg-transparent p-0 text-left text-xs text-muted shadow-none hover:bg-transparent hover:text-accent";
 	return match({
@@ -118,13 +118,7 @@ export const GraphOriginLink = ({
 						{
 							kind: "interval",
 						},
-						() => "interval" as const,
-					)
-					.with(
-						{
-							kind: "lifetime",
-						},
-						() => "lifetime" as const,
+						() => "general" as const,
 					)
 					.with(
 						{
@@ -132,7 +126,7 @@ export const GraphOriginLink = ({
 						},
 						(line) =>
 							match(readLineOriginFn(line).sectionId)
-								.with("reactions", "interval", "lifetime", (section) => section)
+								.with("reactions", (section) => section)
 								.otherwise(() => "general" as const),
 					)
 					.otherwise(() => "general" as const);
@@ -157,7 +151,7 @@ export const GraphOriginLink = ({
 							outcomeIndex: match(operation)
 								.with(
 									{
-										kind: P.union("interval", "lifetime", "reaction"),
+										kind: P.union("interval", "reaction"),
 										data: {
 											type: P.union("sequence", "roll", "roll-set"),
 										},
@@ -237,14 +231,6 @@ export const GraphOriginLink = ({
 					)
 					.with(
 						{
-							kind: "lifetime",
-						},
-						() => ({
-							sectionId: "lifetime" as const,
-						}),
-					)
-					.with(
-						{
 							kind: "interval",
 						},
 						() => ({
@@ -274,12 +260,6 @@ export const GraphOriginLink = ({
 							},
 							({ branch }) =>
 								branch === "dragged" ? "Dragged Outputs" : "Target Outputs",
-						)
-						.with(
-							{
-								kind: "lifetime",
-							},
-							() => "Lifetime",
 						)
 						.with(
 							{
@@ -331,6 +311,7 @@ export const GraphOriginLink = ({
 						}}
 						search={{
 							lineUid: operation.kind === "line" ? operation.data.uid : undefined,
+							intervalUid,
 							productionUid: match(target)
 								.with(
 									{

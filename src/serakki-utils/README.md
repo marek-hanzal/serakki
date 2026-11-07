@@ -10,7 +10,7 @@ owns the unshipped boundary.
 - `fx/runEngineBenchmarkFx.ts`: minified runner build, fixed sequential cases, child cleanup, source binding and atomic report publication.
 - `engineBenchmark.node.ts`: one fresh Node process owns one canonical Runtime, warmup, timed commits, per-rotation activity and teardown.
 - `constant/EngineBenchmarkScenarios.ts`: named shapes, density, active fraction, paired viewpoints and an eight-hub collision fixture.
-- `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, Reactions, lifetimes and Space consumers from the portable synthetic template.
+- `fn/createEngineBenchmarkConfigFn.ts`: repeatable movement lanes and repeating Jobs, couriers, Reactions, phase timers and Space consumers from the portable synthetic template.
 - `schema/EngineBenchmarkInputSchema.ts` and `schema/EngineBenchmarkResultSchema.ts`: exact process value boundaries.
 - `fn/renderEngineBenchmarkReportFn.ts`: one numeric results table; no commentary, history registry or application-facing API.
 

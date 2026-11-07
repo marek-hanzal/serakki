@@ -47,7 +47,8 @@ describe("enqueueLineFx", () => {
 						ownerItemId: owner.id,
 						executionUid: readItemLineUseUidFn({
 							type: "interval",
-							uid: "a",
+							uid: "interval",
+							lineUid: "a",
 						}),
 					}),
 				);

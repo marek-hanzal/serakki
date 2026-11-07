@@ -30,9 +30,6 @@ export const readVisibleGameAudioCuesFn = (
 			)
 			.with(
 				{
-					type: GameEventEnumSchema.enum.ItemExpired,
-				},
-				{
 					type: GameEventEnumSchema.enum.ItemSpawned,
 				},
 				{

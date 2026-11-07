@@ -7,7 +7,6 @@ import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIs
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioAddChoiceOptions } from "~/studio-control/ui/StudioAddChoiceOptions";
-import { StudioClearButton } from "~/studio-control/ui/StudioClearButton";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
@@ -27,8 +26,6 @@ interface SharedProps {
 	readonly error?: string;
 	readonly initialOutcomeIndex?: number;
 	readonly directOwnerIsSelf?: boolean;
-	readonly emptyPoolRejects?: boolean;
-	readonly lineName?: string;
 }
 
 type Props = SharedProps &
@@ -79,8 +76,6 @@ export const ImmediateActionControl = (props: Props) => {
 		initialOutcomeIndex,
 		onChangeFn,
 		directOwnerIsSelf = false,
-		emptyPoolRejects = false,
-		lineName,
 	} = props;
 	const authoring = useLineAuthoring();
 	const panels = useContext(StudioFormPanelsContext);
@@ -90,7 +85,7 @@ export const ImmediateActionControl = (props: Props) => {
 	const lines = Array.isArray(value) ? value : undefined;
 	const direct = Array.isArray(value) ? undefined : value;
 	const sequence = direct?.type === "sequence" ? direct : undefined;
-	const hasLines = (lines?.length ?? 0) > 0 || (emptyPoolRejects && lines !== undefined);
+	const hasLines = (lines?.length ?? 0) > 0;
 	const linesMode = hasLines ? "lines" : undefined;
 	const authoredMode = direct === undefined ? linesMode : "outputs";
 	const mode = authoredMode ?? emptyMode;
@@ -140,7 +135,6 @@ export const ImmediateActionControl = (props: Props) => {
 		.with("lines", () => (
 			<WeightedLinesControl
 				inline
-				name={lineName}
 				value={lines}
 				error={readStudioFormValidationErrorFn(issues)}
 				onChangeFn={(lines) => {
@@ -262,18 +256,7 @@ export const ImmediateActionControl = (props: Props) => {
 									{trigger}
 								</StudioValueField>
 							);
-						return emptyPoolRejects && lines?.length === 0 ? (
-							<div className="grid min-w-0 grid-cols-[1fr_auto] items-start gap-2">
-								{trigger}
-								<StudioClearButton
-									data-action={`clear empty ${label.toLowerCase()}`}
-									title="Clear empty branch"
-									onClick={() => onChangeFn(undefined)}
-								/>
-							</div>
-						) : (
-							trigger
-						);
+						return trigger;
 					}}
 				>
 					{() => collection}

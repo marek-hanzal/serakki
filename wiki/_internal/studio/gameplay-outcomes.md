@@ -16,11 +16,11 @@ A Line’s Direct Sequence (`type: "sequence", outcome[]`) applies its outcomes 
 
 ## Explicit removal
 
-Hint: Remove Outcome, Exact Owner, Lifetime
+Hint: Remove Outcome, Exact Owner, Interval
 
 `RemoveOutcomeSchema` is `{ type: 'remove' }`. It removes the operation's captured exact owner, with no selector, target Item UID or quantity. A Line attached to a Campfire can explicitly remove that Campfire; it cannot use this Outcome to select some other nearby Item.
 
-Lifetime reaching zero is an event, not implicit removal. If an Item should disappear at that point, author Remove in its ending Line. Without it, the owner can remain with its other capabilities. An earlier transformation never retargets a later Remove to a newly created replacement.
+An Interval pulse does not imply removal. If an Item should disappear at that point, author Remove in its action. Without it, the owner and its periodic intervals remain active. An earlier transformation never retargets a later Remove to a newly created replacement.
 
 ## Background playlists
 
@@ -67,7 +67,7 @@ const notifyHome = {
 };
 ```
 
-**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Apply/Receive against a different occupant at the authored address. Keep at least one free cell for one output even if its Apply/Receive consumes it. No matching rule retains ordinary placement; a matching Apply/Receive that cannot settle blocks the owning attempt. Production may await its result under normal completion policy, while a blocked timer event is consumed without automatic retry. Placement-born interactions and nested Move/reaction interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` with an explicit global/Inventory/Previous destination to start nearest-free placement at the actual destination geometry center, without portal introspection, portal RNG, player navigation or a Space reset; capacity still matters. Arrival alone does not run Receive. Omitting `destination` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, use a one-shot Lifetime response, or explicitly Remove the producer as part of its intended Production result. Room revisits do not reset its state. The marker must have a consumer in its destination Space.
+**Pitfall:** both zero-based coordinates must fit the initial target dimensions when saving (selected Space definition). The selected origin may be occupied. Ordinary placement and its full-quantity capacity check happen first; the new Items then attempt Apply/Receive against a different occupant at the authored address. Keep at least one free cell for one output even if its Apply/Receive consumes it. No matching rule retains ordinary placement; a matching Apply/Receive that cannot settle blocks the owning attempt. Production may await its result under normal completion policy, while a blocked Interval pulse is consumed and the action is attempted again next period. Placement-born interactions and nested Move/reaction interactions share a finite work allowance; exhaustion leaves ordinary placement in place. A later runtime Space can shrink the Board; ordinary nearest-empty placement still applies, with unchanged pending/discard capacity rules. Omit `position` with an explicit global/Inventory/Previous destination to start nearest-free placement at the actual destination geometry center, without portal introspection, portal RNG, player navigation or a Space reset; capacity still matters. Arrival alone does not run Receive. Omitting `destination` uses the captured physical origin, even when a preceding outcome navigates the player. Discover the actual home Space UID from project reads. To emit once, explicitly Remove or Replace the producer in the same Interval or Production result. Room revisits do not reset its state. The marker must have a consumer in its destination Space.
 
 ## An actor retires when that marker arrives
 

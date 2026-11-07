@@ -39,10 +39,13 @@ it("admits a complete Board cohort at the boundary, settles instant work once, a
 						},
 						...(withInterval
 							? {
-									interval: {
-										intervalMs: 100,
-										lines: [],
-									},
+									interval: [
+										{
+											uid: "interval",
+											intervalMs: 100,
+											lines: [],
+										},
+									],
 								}
 							: {}),
 					},
@@ -70,8 +73,10 @@ it("admits a complete Board cohort at the boundary, settles instant work once, a
 										...(withInterval
 											? {
 													schedule: {
-														remainingIntervalMs: 100,
-														pulseSequence: 0,
+														interval: {
+															remainingMs: 100,
+															pulseSequence: 0,
+														},
 													},
 												}
 											: {}),

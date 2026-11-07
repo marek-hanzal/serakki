@@ -10,14 +10,20 @@ const previous = {
 		{
 			...base.items[0],
 			schedule: {
-				remainingDurationMs: 1_000,
+				phase: {
+					remainingMs: 1_000,
+					pulseSequence: 0,
+				},
 			},
 			item: {
 				...base.items[0].item,
-				lifetime: {
-					durationMs: 8_000,
-					lines: [],
-				},
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 8_000,
+						lines: [],
+					},
+				],
 			},
 		},
 	],
@@ -28,7 +34,10 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 	const final = {
 		...owner,
 		schedule: {
-			remainingDurationMs: 0,
+			phase: {
+				remainingMs: 100,
+				pulseSequence: 1,
+			},
 		},
 		revision: "terminal-revision",
 		interactionSequence: 7,
@@ -45,7 +54,10 @@ it("reads the whole terminal snapshot without reconstructing it from the previou
 				{
 					...owner,
 					schedule: {
-						remainingDurationMs: 5_000,
+						phase: {
+							remainingMs: 5_000,
+							pulseSequence: 0,
+						},
 					},
 				},
 			],

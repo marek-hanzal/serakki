@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -16,39 +17,8 @@ export const move = {
 	type: "move",
 } satisfies OutcomeSchema.Type;
 export const createCascadeConfig = (branches = 1, renewTarget = true) => {
-	const branch = LineSchema.parse({
-		uid: "cascade-dragged",
-		title: "Dragged cascade",
-		input: renewTarget
-			? [
-					{
-						type: "materials",
-						quantity: 1,
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
-							distance: "close",
-						},
-					},
-				]
-			: [],
-		outcome: tableFn([
-			...(renewTarget
-				? [
-						{
-							subject: "item" as const,
-							type: "item",
-							itemUid: "target",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-						} satisfies OutcomeSchema.Type,
-					]
-				: []),
+	const branch = DirectOutcomePlanSchema.parse(
+		tableFn([
 			...Array.from(
 				{
 					length: branches,
@@ -63,7 +33,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 				},
 			},
 		]),
-	});
+	);
 	const base = createInteractionTestConfig({
 		board: {
 			width: 2,
@@ -71,19 +41,27 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 		},
 		rule: {
 			uid: "cascade",
-			on: "apply",
+			on: "receive",
 			selector: {
 				type: "item",
-				itemUid: "target",
+				itemUid: "source",
 			},
-			dragged: [
-				{
-					...branch,
-					weight: 1,
-				},
-			],
+			dragged: branch,
+			receiver: renewTarget
+				? {
+						type: "sequence",
+						outcome: [
+							{
+								type: "replace",
+								itemUid: "target",
+							},
+						],
+					}
+				: undefined,
 		},
 	});
+	base.items.target.interactions = base.items.source.interactions;
+	delete base.items.source.interactions;
 	return GameConfigSchema.parse({
 		...base,
 		items: {

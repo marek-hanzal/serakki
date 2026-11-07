@@ -34,7 +34,7 @@ An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leav
 
 **Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
 
-For the [hammer Apply / Receive](examples/hammer-house.md), create a separate **Wear hammer** Line with **Counter cost → Self → Durability → 1** and no Outcomes. Assign it to **Dragged Item**, keeping **Build house** in **Target Item**. This pays from Hammer; putting that cost on Build house would instead address Foundation.
+For the [hammer interaction](examples/hammer-house.md), require **Durability ≥ 1** in the Dragged Item branch's Available Condition and add **Counter → Self → Durability → −1**. The Target branch can Order Foundation's Production. A Target Self Counter change would address Foundation.
 
 ## Make zero mean something
 

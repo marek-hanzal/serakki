@@ -109,44 +109,48 @@ describe("Inventory settlement", () => {
 
 	it("a Lifetime Line cannot create an Inventory after explicitly removing its owner", () => {
 		const config = inventoryTestConfigFn();
-		config.items.warehouse!.lifetime = {
-			durationMs: 100,
-			lines: [
-				{
-					...LineSchema.parse({
-						uid: "expiry:warehouse",
-						title: "Close the warehouse",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-												{
-													type: "space",
-													space: {
-														type: "inventory",
-														spaceUid: "room",
+		config.items.warehouse!.interval = [
+			...(config.items.warehouse!.interval ?? []).filter((timer) => timer.uid !== "phase"),
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [
+					{
+						...LineSchema.parse({
+							uid: "expiry:warehouse",
+							title: "Close the warehouse",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
 													},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-					weight: 1,
-				},
-			],
-		};
+													{
+														type: "space",
+														space: {
+															type: "inventory",
+															spaceUid: "room",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						}),
+						weight: 1,
+					},
+				],
+			},
+		];
 		const state = inventoryStateFn([
 			{
 				id: "first",
@@ -155,7 +159,10 @@ describe("Inventory settlement", () => {
 			},
 		]);
 		state.items[0]!.schedule = {
-			remainingDurationMs: 100,
+			phase: {
+				remainingMs: 100,
+				pulseSequence: 0,
+			},
 		};
 		const result = Effect.runSync(
 			Effect.gen(function* () {

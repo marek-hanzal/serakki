@@ -520,7 +520,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 	});
 	expect(
 		facts.edges.filter(
-			(edge) => edge.kind === "rule-reference" && edge.source[2] === "lifetime",
+			(edge) => edge.kind === "rule-reference" && edge.source[2] === "interval",
 		),
 	).toHaveLength(0);
 	const shared = facts.edges.filter(
@@ -611,8 +611,8 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 	).toBe(false);
 	for (const operation of facts.operations.filter(
 		(operation) =>
-			operation.kind === "line" &&
-			(operation.data.uid === "A-expiry" || operation.execution?.type === "interaction"),
+			(operation.kind === "line" && operation.data.uid === "A-expiry") ||
+			operation.kind === "interaction-branch",
 	)) {
 		expect(
 			facts.edges.filter(
@@ -657,12 +657,16 @@ it("retains unresolved authoring references and self output without importing ru
 								ui: "default",
 							})),
 						},
-						lifetime: {
-							durationMs: 100,
-						},
-						interval: {
-							intervalMs: 100,
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+							},
+							{
+								uid: "phase",
+								intervalMs: 100,
+							},
+						],
 						interactions: [
 							{
 								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
@@ -672,36 +676,30 @@ it("retains unresolved authoring references and self output without importing ru
 									type: "item",
 									itemUid: "A",
 								},
-								dragged: [
-									{
-										uid: "interaction-line:d062b6d6b5e0b2b30f3ea793:dragged",
-										title: "dragged Apply/Receive",
-										input: [],
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "item",
-																	subject: "self",
-																	placement: "drop",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-										available: "missing-condition",
-										weight: 1,
+								dragged: {
+									...{
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												weight: 1,
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "item",
+																subject: "self",
+																placement: "drop",
+															},
+														],
+													},
+												],
+											},
+										],
 									},
-								],
+									available: "missing-condition",
+								},
 							},
 						],
 					}),
@@ -747,13 +745,12 @@ it("retains unresolved authoring references and self output without importing ru
 			({ source }) => source.join(".") === "items.A.interactions.0.available",
 		),
 	).toBe(true);
-	expect(facts.edges.find(({ kind }) => kind === "line-condition")?.source).toEqual([
+	expect(facts.edges.find(({ kind }) => kind === "outcome-set-condition")?.source).toEqual([
 		"items",
 		"A",
 		"interactions",
 		0,
 		"dragged",
-		0,
 		"available",
 	]);
 	expect(facts.edges).toEqual(
@@ -847,17 +844,20 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		"production",
 		boundUid,
 	]);
-	config.items[a]!.interval = {
-		intervalMs: 100,
-		lines: [
-			{
-				...lineFn(collisionUid, {
-					outcome: outputFn("B"),
-				}),
-				weight: 1,
-			},
-		],
-	};
+	config.items[a]!.interval = [
+		{
+			uid: "interval",
+			intervalMs: 100,
+			lines: [
+				{
+					...lineFn(collisionUid, {
+						outcome: outputFn("B"),
+					}),
+					weight: 1,
+				},
+			],
+		},
+	];
 	config.items[a]!.production = {
 		maxQueueSize: 2,
 		defaultLineUid: boundUid,
@@ -1044,6 +1044,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 				JSON.stringify([
 					"line-execution",
 					JSON.stringify([
+						"interval",
 						"interval",
 						collisionUid,
 					]),

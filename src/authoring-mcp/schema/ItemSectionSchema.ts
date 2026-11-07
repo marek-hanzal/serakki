@@ -7,11 +7,8 @@ export const ItemSectionSchema = z
 		"conditions",
 		"reactions",
 		"production.lines",
-		"interval.lines",
-		"lifetime.lines",
 		"production",
 		"interval",
-		"lifetime",
 	])
 	.meta({
 		id: "urn:serakki:schema:mcp:item-section",

@@ -206,19 +206,22 @@ it("pages groups by descending whole-scope counts and binds continuation to aggr
 it("groups repeated line titles and keeps inapplicable properties distinct without dropping authored operations", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
-	requireConfigItem(project.config, "B").interval = {
-		intervalMs: 1000,
-		lines: [
-			{
-				...LineSchema.parse(
-					lineFn("digest-b", {
-						title: "Digest",
-					}),
-				),
-				weight: 1,
-			},
-		],
-	};
+	requireConfigItem(project.config, "B").interval = [
+		{
+			uid: "interval",
+			intervalMs: 1000,
+			lines: [
+				{
+					...LineSchema.parse(
+						lineFn("digest-b", {
+							title: "Digest",
+						}),
+					),
+					weight: 1,
+				},
+			],
+		},
+	];
 	const titles = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

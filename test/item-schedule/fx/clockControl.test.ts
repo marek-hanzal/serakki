@@ -34,10 +34,13 @@ it("does not age a Clock created by a job completion until the next simulation b
 				},
 			],
 		},
-		interval: {
-			intervalMs: 1000,
-			lines: [],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 1000,
+				lines: [],
+			},
+		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -54,10 +57,10 @@ it("does not age a Clock created by a job completion until the next simulation b
 	);
 	expect(result.items).toHaveLength(2);
 	expect(
-		result.items.find((item) => item.id === "runtime:clock")?.schedule?.remainingIntervalMs,
+		result.items.find((item) => item.id === "runtime:clock")?.schedule?.interval.remainingMs,
 	).toBe(800);
 	expect(
-		result.items.find((item) => item.id !== "runtime:clock")?.schedule?.remainingIntervalMs,
+		result.items.find((item) => item.id !== "runtime:clock")?.schedule?.interval.remainingMs,
 	).toBe(1000);
 });
 
@@ -76,21 +79,25 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 				},
 			],
 		},
-		interval: {
-			intervalMs: 500,
-			lines: [
-				{
-					...createLine({
-						uid: "automatic",
-					}),
-					weight: 1,
-				},
-			],
-		},
-		lifetime: {
-			durationMs: 2000,
-			lines: [],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 500,
+				lines: [
+					{
+						...createLine({
+							uid: "automatic",
+						}),
+						weight: 1,
+					},
+				],
+			},
+			{
+				uid: "phase",
+				intervalMs: 2000,
+				lines: [],
+			},
+		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -144,16 +151,24 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		},
 	]);
 	expect(result.pulse.jobQueue).toEqual([]);
-	expect(result.pulse.items[0].schedule?.pulseSequence).toBe(1);
+	expect(result.pulse.items[0].schedule?.interval.pulseSequence).toBe(1);
 	expect(result.pulse.items[0].schedule).toMatchObject({
-		remainingIntervalMs: 500,
-		remainingDurationMs: 1500,
+		interval: {
+			remainingMs: 500,
+		},
+		phase: {
+			remainingMs: 1500,
+		},
 	});
 	expect(result.drained.jobs).toHaveLength(0);
 	expect(result.drained.jobQueue).toHaveLength(0);
 	expect(result.drained.items[0].schedule).toMatchObject({
-		remainingIntervalMs: 100,
-		remainingDurationMs: 1100,
+		interval: {
+			remainingMs: 100,
+		},
+		phase: {
+			remainingMs: 1100,
+		},
 	});
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
@@ -165,7 +180,11 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		},
 	]);
 	expect(result.manualWhilePaused.items[0].schedule).toMatchObject({
-		remainingIntervalMs: 500,
-		remainingDurationMs: 1000,
+		interval: {
+			remainingMs: 500,
+		},
+		phase: {
+			remainingMs: 1000,
+		},
 	});
 });

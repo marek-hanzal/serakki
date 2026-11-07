@@ -157,8 +157,8 @@ it("rechecks a retained Unlock for another Self, snapshot or configuration witho
 			const owner = runtime.items.find(({ id }) => id === "owner");
 			if (owner === undefined) throw new Error("Expected locked owner.");
 			const selected = yield* selectItemLineFx({
+				intervalUid: "interval",
 				item: owner,
-				type: "interval",
 				origin,
 				runtime,
 				randomSeed: "retained-unlock",

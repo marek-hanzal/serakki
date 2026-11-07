@@ -32,19 +32,19 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 						),
 					},
 		),
-		interval:
-			copy.interval === undefined || copy.interval.type !== undefined
-				? copy.interval
+		interval: copy.interval?.map((timer) =>
+			timer.type !== undefined
+				? timer
 				: {
-						...copy.interval,
-						lines: rekeyLinesFn("interval", copy.interval.lines),
+						...timer,
+						lines: rekeyLinesFn(
+							JSON.stringify([
+								"interval",
+								timer.uid,
+							]),
+							timer.lines,
+						),
 					},
-		lifetime:
-			copy.lifetime === undefined || copy.lifetime.type === "sequence"
-				? copy.lifetime
-				: {
-						...copy.lifetime,
-						lines: rekeyLinesFn("lifetime", copy.lifetime.lines),
-					},
+		),
 	};
 };

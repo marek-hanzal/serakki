@@ -48,7 +48,6 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 			space,
 		});
 		const advanced = advanceScheduleFn({
-			lifetime: definition.lifetime,
 			interval: definition.interval,
 			state: state.schedule,
 		});
@@ -63,11 +62,9 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				},
 			},
 		};
-		for (const type of [
-			"interval",
-			"lifetime",
-		] as const) {
-			if (!(type === "interval" ? advanced.pulse : advanced.lifetimeDue)) continue;
+		for (const { uid, pulseSequence } of advanced.due) {
+			const timer = definition.interval?.find((entry) => entry.uid === uid);
+			if (timer === undefined) continue;
 			if (draft.spaceExecutionByInstance?.[space]?.generation !== state.generation) break;
 			const execution = {
 				space,
@@ -79,13 +76,12 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 			});
 			const randomSeed = JSON.stringify([
 				"space-timer",
-				type,
+				uid,
 				space,
 				state.generation,
-				state.schedule.pulseSequence ?? 0,
+				pulseSequence,
 			]);
-			const timer = definition[type];
-			if (timer?.type !== undefined) {
+			if (timer.type !== undefined) {
 				const attempted = yield* attemptDirectOutcomePlanFx({
 					definitions: definition,
 					spaceExecution: execution,
@@ -105,16 +101,18 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 					spaceUid: definition.uid,
 				},
 				source: {
-					type,
+					type: "interval",
+					uid,
 				},
 			};
-			const candidates = (readTimerLinesFn(definition, type) ?? []).map((candidate) => ({
+			const candidates = (readTimerLinesFn(timer) ?? []).map((candidate) => ({
 				line: candidate,
 				weight: candidate.weight,
 				available: candidate.available,
 				executionUid: readItemLineUseUidFn({
-					type,
-					uid: candidate.uid,
+					type: "interval",
+					uid,
+					lineUid: candidate.uid,
 				}),
 			}));
 			const attempted = yield* attemptImmediateLineFx({

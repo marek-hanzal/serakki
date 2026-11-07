@@ -123,17 +123,6 @@ const itemInteractedEventSchema = z
 	})
 	.strict();
 
-const itemExpiredEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"ItemExpired",
-		]),
-		itemId: IdSchema,
-		itemUid: IdSchema,
-		location: BoardLocationSchema,
-	})
-	.strict();
-
 const itemSpawnedEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
@@ -255,7 +244,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	jobCompletedEventSchema,
 	jobAbortedEventSchema,
 	itemInteractedEventSchema,
-	itemExpiredEventSchema,
 	itemSpawnedEventSchema,
 	itemPlacedEventSchema,
 	itemMovedEventSchema,

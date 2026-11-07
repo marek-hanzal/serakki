@@ -9,6 +9,7 @@ export namespace LineEditLink {
 		readonly sectionId: SectionId;
 		readonly productionUid?: string;
 		readonly reactionUid?: string;
+		readonly intervalUid?: string;
 		readonly interaction?: number;
 	}
 }
@@ -22,6 +23,7 @@ export const LineEditLink = ({
 	lineUid,
 	productionUid,
 	reactionUid,
+	intervalUid,
 	interaction,
 	sectionId,
 }: PropsWithChildren<
@@ -50,6 +52,7 @@ export const LineEditLink = ({
 				lineUid: productionUid === undefined ? lineUid : undefined,
 				productionUid,
 				reactionUid,
+				intervalUid,
 				interaction,
 			}}
 			className="group inline-flex min-h-0 w-fit max-w-full flex-none items-center justify-start rounded-none border-0 bg-transparent p-0 text-left text-[inherit] font-[inherit] decoration-accent/55 underline-offset-4 shadow-none hover:border-transparent hover:bg-transparent hover:text-accent hover:underline active:bg-transparent"

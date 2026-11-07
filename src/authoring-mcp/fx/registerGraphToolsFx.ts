@@ -220,13 +220,11 @@ const readGraphCallsFn = (
 				kind: "search",
 			},
 			() =>
-				nodes.map(({ id, title, kind, missing, intervalSeconds, lifetimeSeconds }) => ({
+				nodes.map(({ id, title, kind, missing }) => ({
 					id,
 					title,
 					kind,
 					missing: missing === true,
-					intervalSeconds,
-					lifetimeSeconds,
 				})),
 		)
 		.with(

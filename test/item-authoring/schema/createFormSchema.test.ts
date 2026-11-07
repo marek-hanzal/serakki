@@ -61,26 +61,30 @@ describe("createFormSchema", () => {
 
 		const result = schema.safeParse({
 			...values,
-			interval: {
-				intervalMs: 1000,
-				lines: [
-					{
-						...timerLine,
-						uid: "line:interval",
-						weight: 1,
-					},
-				],
-			},
-			lifetime: {
-				durationMs: 1000,
-				lines: [
-					{
-						...timerLine,
-						uid: "line:lifetime",
-						weight: 1,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [
+						{
+							...timerLine,
+							uid: "line:interval",
+							weight: 1,
+						},
+					],
+				},
+				{
+					uid: "phase",
+					intervalMs: 1000,
+					lines: [
+						{
+							...timerLine,
+							uid: "line:lifetime",
+							weight: 1,
+						},
+					],
+				},
+			],
 		});
 		expect(result.success).toBe(true);
 	});
@@ -117,38 +121,44 @@ describe("createFormSchema", () => {
 							...space,
 							...(use === "input"
 								? {
-										interval: {
-											intervalMs: 100,
-											lines: [
-												{
-													weight: 1,
-													uid: "space:stock",
-													title: "Spend stock",
-													input: [
-														{
-															type: "counter",
-															target,
-															counterUid: "stock",
-															cost: 1,
-														},
-													],
-												},
-											],
-										},
+										interval: [
+											{
+												uid: "interval",
+												intervalMs: 100,
+												lines: [
+													{
+														weight: 1,
+														uid: "space:stock",
+														title: "Spend stock",
+														input: [
+															{
+																type: "counter",
+																target,
+																counterUid: "stock",
+																cost: 1,
+															},
+														],
+													},
+												],
+											},
+										],
 									}
 								: {
-										interval: {
-											intervalMs: 100,
-											type: "sequence",
-											outcome: [
-												{
-													type: "counter",
-													target,
-													counterUid: "stock",
-													delta: 1,
-												},
-											],
-										},
+										interval: [
+											{
+												uid: "interval",
+												intervalMs: 100,
+												type: "sequence",
+												outcome: [
+													{
+														type: "counter",
+														target,
+														counterUid: "stock",
+														delta: 1,
+													},
+												],
+											},
+										],
 									}),
 						}
 					: space,

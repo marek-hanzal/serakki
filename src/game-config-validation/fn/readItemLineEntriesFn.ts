@@ -1,5 +1,4 @@
 import { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readTimerLineEntriesFn } from "~/item-schedule/fn/readTimerLineEntriesFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -27,29 +26,6 @@ export const readItemLineEntriesFn = ({ itemUid, item }: readItemLineEntriesFn.P
 					index,
 				],
 			}) satisfies ItemLineEntrySchema.Type,
-	),
-	...(item.interactions ?? []).flatMap((interaction, interactionIndex) =>
-		(
-			[
-				"dragged",
-				"receiver",
-			] as const
-		).flatMap((branch) =>
-			readInteractionLinesFn(interaction[branch]).map(
-				(line, candidateIndex) =>
-					({
-						line,
-						path: [
-							"items",
-							itemUid,
-							"interactions",
-							interactionIndex,
-							branch,
-							candidateIndex,
-						],
-					}) satisfies ItemLineEntrySchema.Type,
-			),
-		),
 	),
 	...[
 		...readReactionLineEntriesFn(item),

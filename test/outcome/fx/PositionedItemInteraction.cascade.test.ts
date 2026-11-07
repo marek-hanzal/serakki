@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { expect, it } from "vitest";
@@ -22,58 +23,44 @@ const cascadeConfigFn = (moves = false) =>
 				uid: "interaction:8886305aeb84afdc45140888",
 				on: "apply" as const,
 				selector: replaceRule.rule.selector,
-				dragged: [
-					{
-						uid: "interaction-line:8886305aeb84afdc45140888:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-												...(moves
-													? [
-															{
-																type: "move",
-															} satisfies OutcomeSchema.Type,
-														]
-													: []),
-											],
+											type: "remove",
 										},
+										...(moves
+											? [
+													{
+														type: "move",
+													} satisfies OutcomeSchema.Type,
+												]
+											: []),
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:8886305aeb84afdc45140888:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: tableFn([
-							dropFn(),
-							{
+					],
+				},
+				receiver: DirectOutcomePlanSchema.parse(
+					tableFn([
+						dropFn(),
+						{
+							type: "space",
+							space: {
 								type: "space",
-								space: {
-									type: "space",
-									spaceUid: "room-7",
-								},
+								spaceUid: "room-7",
 							},
-						]),
-						weight: 1,
-					},
-				],
+						},
+					]),
+				),
 			},
 		},
 		3,

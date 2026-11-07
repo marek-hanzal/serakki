@@ -1,6 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
-import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
@@ -25,7 +24,7 @@ const ItemInfoProgress = ({
 	fraction,
 	value,
 }: {
-	readonly dataUi: "ItemLifetimeProgress" | "ItemJobProgress";
+	readonly dataUi: "ItemJobProgress";
 	readonly fraction: number;
 	readonly value: string;
 }) => {
@@ -69,15 +68,6 @@ export const ItemInfo = ({
 	const { translate } = useGameTranslation();
 	const { translateItemFn, translateCounterFn } = useGamePackTranslation();
 
-	const lifetimeProgress =
-		detail.lifetime === undefined ||
-		detail.lifetime.remainingMs >= detail.lifetime.totalMs ? null : (
-			<ItemInfoProgress
-				dataUi="ItemLifetimeProgress"
-				fraction={detail.lifetime.remainingMs / detail.lifetime.totalMs}
-				value={formatDurationFn(detail.lifetime.remainingMs, "countdown")}
-			/>
-		);
 	const jobProgress = match(detail)
 		.with(
 			{
@@ -96,16 +86,12 @@ export const ItemInfo = ({
 		.otherwise(() => null);
 	const simple = layout === "simple";
 	const artworkProgress =
-		[
-			{
-				key: "job",
-				content: jobProgress,
-			},
-			{
-				key: "lifetime",
-				content: lifetimeProgress,
-			},
-		].find(({ content }) => content !== null) ?? null;
+		jobProgress === null
+			? null
+			: {
+					key: "job",
+					content: jobProgress,
+				};
 	return (
 		<section
 			className="group/item-info flex items-center justify-center p-6 data-[ui-interface=default]:p-5 data-[ui-interface=default]:h-[calc(var(--ak-item-detail-intro-height)+2.5rem)] data-[ui-interface=default]:shrink-0 data-[ui-interface=default]:transition-none group-data-[ui-measured=true]/item-detail-layout:data-[ui-interface=default]:transition-[height] data-[ui-interface=default]:duration-300 data-[ui-interface=default]:ease-in-out"
@@ -126,13 +112,6 @@ export const ItemInfo = ({
 						itemUid={detail.itemUid}
 						material={detail.artworkMaterial}
 					/>
-					{!stale && detail.interval !== undefined ? (
-						<ItemClockProgress
-							className="absolute top-8 left-8 z-30 size-12"
-							remainingMs={detail.interval.remainingMs}
-							durationMs={detail.interval.durationMs}
-						/>
-					) : null}
 					{!stale && simple ? (
 						<AnimatePresence
 							initial={false}
@@ -236,9 +215,6 @@ export const ItemInfo = ({
 						</Scrollable>
 					) : null}
 
-					{!simple && !stale && lifetimeProgress !== null ? (
-						<div className="grid gap-3">{lifetimeProgress}</div>
-					) : null}
 					{children}
 				</div>
 			</div>

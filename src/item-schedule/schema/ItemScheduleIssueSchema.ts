@@ -14,7 +14,6 @@ export const ItemScheduleIssueSchema = z
 			"missing-state",
 			"invalid-phase",
 			"invalid-line",
-			"invalid-lifetime",
 			"invalid-location",
 		]),
 	})

@@ -106,33 +106,25 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 						type: "item",
 						itemUid: "interactionTarget",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:d7d0caee3bc39f74b1222d8c:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		},
@@ -168,34 +160,36 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 			...baseItem({
 				id: "temporary",
 			}),
-
-			lifetime: {
-				durationMs: 600,
-				lines: [
-					{
-						uid: "expiry:temporary",
-						title: "Expiry",
-						description: "Expiry",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: guaranteedOutput("log").sets.map((set) => ({
-								...set,
-								roll: set.roll.map((roll) => ({
-									...roll,
-									outcome: [
-										{
-											type: "remove",
-										},
-										...roll.outcome,
-									],
+			interval: [
+				{
+					uid: "phase",
+					intervalMs: 600,
+					lines: [
+						{
+							uid: "expiry:temporary",
+							title: "Expiry",
+							description: "Expiry",
+							input: [],
+							outcome: {
+								type: "roll-set",
+								sets: guaranteedOutput("log").sets.map((set) => ({
+									...set,
+									roll: set.roll.map((roll) => ({
+										...roll,
+										outcome: [
+											{
+												type: "remove",
+											},
+											...roll.outcome,
+										],
+									})),
 								})),
-							})),
+							},
+							weight: 1,
 						},
-						weight: 1,
-					},
-				],
-			},
+					],
+				},
+			],
 		},
 	},
 	spaces: [

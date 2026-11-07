@@ -89,9 +89,9 @@ export const formatGameRuntimeDiffTextFn = ({
 		formatFn: (item) => formatGameDiagnosticItemReferenceTextFn(item.item),
 		formatChangeFn: (previous, item) =>
 			formatChangesFn([
-				previous.remainingDurationMs === item.remainingDurationMs
+				JSON.stringify(previous.schedule) === JSON.stringify(item.schedule)
 					? null
-					: `remaining duration ${previous.remainingDurationMs ?? "none"} → ${item.remainingDurationMs ?? "none"} ms`,
+					: `intervals ${JSON.stringify(previous.schedule) ?? "none"} → ${JSON.stringify(item.schedule) ?? "none"}`,
 				JSON.stringify(previous.location) === JSON.stringify(item.location)
 					? null
 					: `location ${formatInlineDiagnosticValueFn(previous.location)} → ${formatInlineDiagnosticValueFn(item.location)}`,

@@ -66,11 +66,8 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 							}
 						/>
 					))
-					.with("lifetime", () => {
-						return <TimerSection kind="lifetime" />;
-					})
 					.with("interval", () => {
-						return <TimerSection kind="interval" />;
+						return <TimerSection />;
 					})
 					.with("conditions", () => <ConditionsSection />)
 					.with("reactions", () => <ReactionsSection />)

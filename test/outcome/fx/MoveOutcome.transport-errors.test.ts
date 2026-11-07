@@ -1,4 +1,3 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -16,7 +15,7 @@ import { DropDestinationUnavailableError } from "~/outcome/error/DropDestination
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { LineSchema } from "~/production-line/schema/LineSchema";
-import { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -31,52 +30,52 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 		type: "inventory",
 		spaceUid: "room",
 	});
-	const incomingLine = readInteractionLinesFn(config.items.portal.interactions?.[0].dragged)[0];
-	if (incomingLine?.outcome === undefined) throw new Error("Missing incoming transport.");
-	const transport = OutcomeRollsSchema.parse({
+	const interaction = config.items.portal.interactions?.[0];
+	if (interaction?.dragged === undefined) throw new Error("Missing incoming transport.");
+	const transport = DirectOutcomePlanSchema.options[1].parse({
 		type: "roll",
-		roll: readOutcomeRollsFn(readOutcomeSetsFn(incomingLine.outcome)[0]),
+		roll: readOutcomeRollsFn(readOutcomeSetsFn(interaction.dragged)[0]),
 	});
-	incomingLine.outcome = transport;
-	transport.roll.push(
-		...readOutcomeRollsFn(
-			readOutcomeSetsFn(
-				tableFn([
-					{
-						subject: "item" as const,
-						type: "item",
-						itemUid: "reward",
-						quantity: {
-							min: 2,
-							max: 2,
-						},
-						placement: "drop",
-					},
-				]),
-			)[0],
-		),
-	);
+	interaction.dragged = transport;
+	transport.roll.push({
+		chance: 1,
+		outcome: [
+			{
+				type: "item",
+				subject: "item",
+				itemUid: "reward",
+				placement: "drop",
+				quantity: {
+					min: 2,
+					max: 2,
+				},
+			},
+		],
+	});
 	config.items.blocker = {
 		...config.items.reward,
 		uid: "blocker",
-		lifetime: {
-			durationMs: 300,
-			lines: [
-				{
-					...LineSchema.parse({
-						uid: "blocker-expiry",
-						title: "Expire",
-						input: [],
-						outcome: tableFn([
-							{
-								type: "remove",
-							},
-						]),
-					}),
-					weight: 1,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "phase",
+				intervalMs: 300,
+				lines: [
+					{
+						...LineSchema.parse({
+							uid: "blocker-expiry",
+							title: "Expire",
+							input: [],
+							outcome: tableFn([
+								{
+									type: "remove",
+								},
+							]),
+						}),
+						weight: 1,
+					},
+				],
+			},
+		],
 	};
 	const result = Effect.runSync(
 		Effect.gen(function* () {

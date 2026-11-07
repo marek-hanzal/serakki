@@ -158,30 +158,33 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						itemUid: "bank",
 					},
 				],
-
-				interval: {
-					intervalMs: 200,
-					lines: [
-						{
-							...transform,
-							weight: 1,
-						},
-					],
-				},
-				lifetime: {
-					durationMs: 300,
-					lines: [
-						{
-							uid: "space:spark",
-							title: "Spark",
-							input: [],
-							outcome: tableFn([
-								spawnFn("spark"),
-							]),
-							weight: 1,
-						},
-					],
-				},
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 200,
+						lines: [
+							{
+								...transform,
+								weight: 1,
+							},
+						],
+					},
+					{
+						uid: "phase",
+						intervalMs: 300,
+						lines: [
+							{
+								uid: "space:spark",
+								title: "Spark",
+								input: [],
+								outcome: tableFn([
+									spawnFn("spark"),
+								]),
+								weight: 1,
+							},
+						],
+					},
+				],
 				reactions: [
 					{
 						uid: "weather",
@@ -220,21 +223,23 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 				atmosphereUid: "atmosphere:default",
 				...logic,
 				board: [],
-
-				interval: {
-					intervalMs: 100,
-					lines: [
-						{
-							uid: "alternate:spawn",
-							title: "Spawn",
-							input: [],
-							outcome: tableFn([
-								spawnFn("spark"),
-							]),
-							weight: 1,
-						},
-					],
-				},
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 100,
+						lines: [
+							{
+								uid: "alternate:spawn",
+								title: "Spawn",
+								input: [],
+								outcome: tableFn([
+									spawnFn("spark"),
+								]),
+								weight: 1,
+							},
+						],
+					},
+				],
 			},
 		],
 	});

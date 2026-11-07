@@ -15,62 +15,67 @@ it("guards both memory write paths and dimension edits without blocking unrelate
 	);
 	const positioned = ItemSchema.parse({
 		...studioTestPayload.config.items.water,
-		interval: {
-			intervalMs: 100,
-			lines: [
-				createLine({
-					outcome: OutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "water",
-												quantity: {
-													min: 1,
-													max: 1,
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					createLine({
+						outcome: OutcomePlanSchema.parse({
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "water",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													target: {
+														type: "position",
+														spaceUid: "initial",
+														x: 1,
+														y: 1,
+													},
 												},
-												target: {
-													type: "position",
-													spaceUid: "initial",
-													x: 1,
-													y: 1,
-												},
-											},
-										],
-									},
-								],
-							},
-						],
+											],
+										},
+									],
+								},
+							],
+						}),
 					}),
-				}),
-			].map((line) => ({
-				...line,
-				weight: 1,
-			})),
-		},
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
+		],
 		production: undefined,
 	});
-	const interval = positioned.interval;
+	const interval = positioned.interval?.[0];
 	if (interval === undefined || interval.type !== undefined)
 		throw new Error("Missing timer pool");
 	const unfinished = ItemSchema.parse({
 		...positioned,
 		uid: "unfinished",
-		interval: {
-			...interval,
-			lines: interval.lines.map((candidate) => ({
-				...candidate,
-				...candidate,
-				uid: "unfinished:line",
-			})),
-		},
+		interval: [
+			{
+				...interval,
+				lines: interval.lines.map((candidate) => ({
+					...candidate,
+					...candidate,
+					uid: "unfinished:line",
+				})),
+			},
+		],
 	});
 	const project = await Effect.runPromise(
 		repository.createProjectFx({

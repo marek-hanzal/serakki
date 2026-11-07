@@ -40,14 +40,18 @@ describe("Clock lifetime boundaries", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lifetime: {
-						durationMs: 600,
-						lines: [],
-					},
-					interval: {
-						intervalMs: 100,
-						lines: [],
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+							lines: [],
+						},
+						{
+							uid: "phase",
+							intervalMs: 600,
+							lines: [],
+						},
+					],
 				},
 			},
 		});
@@ -115,9 +119,14 @@ describe("Clock lifetime boundaries", () => {
 			expect(
 				resultStep.runtime.items.find((item) => item.id === "material")?.schedule,
 			).toEqual({
-				remainingIntervalMs: 100,
-				pulseSequence: 1,
-				remainingDurationMs: 500,
+				interval: {
+					remainingMs: 100,
+					pulseSequence: 1,
+				},
+				phase: {
+					remainingMs: 500,
+					pulseSequence: 0,
+				},
 			});
 		}
 	});
@@ -134,7 +143,6 @@ describe("Clock lifetime boundaries", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-
 					production: {
 						maxQueueSize: 1,
 						lines: [
@@ -161,36 +169,39 @@ describe("Clock lifetime boundaries", () => {
 							},
 						],
 					},
-					lifetime: {
-						durationMs: 100,
-						lines: [
-							{
-								...createLine({
-									uid: "remove",
-									outcome: {
-										type: "roll-set",
-										sets: [
-											{
-												type: "roll",
-												weight: 1,
-												roll: [
-													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
-													},
-												],
-											},
-										],
-									},
-								}),
-								weight: 1,
-							},
-						],
-					},
+					interval: [
+						{
+							uid: "phase",
+							intervalMs: 100,
+							lines: [
+								{
+									...createLine({
+										uid: "remove",
+										outcome: {
+											type: "roll-set",
+											sets: [
+												{
+													type: "roll",
+													weight: 1,
+													roll: [
+														{
+															chance: 1,
+															outcome: [
+																{
+																	type: "remove",
+																},
+															],
+														},
+													],
+												},
+											],
+										},
+									}),
+									weight: 1,
+								},
+							],
+						},
+					],
 				},
 			},
 		});
@@ -272,15 +283,22 @@ describe("Clock lifetime boundaries", () => {
 				temporary: {
 					...timeConditions,
 					...base.items.temporary,
-					lifetime: {
-						durationMs: 100,
-						lines: [
-							{
-								...readTimerLinesFn(base.items.temporary, "lifetime")![0],
-								weight: 1,
-							},
-						],
-					},
+					interval: [
+						{
+							uid: "phase",
+							intervalMs: 100,
+							lines: [
+								{
+									...readTimerLinesFn(
+										base.items.temporary.interval?.find(
+											(timer) => timer.uid === "phase",
+										),
+									)![0],
+									weight: 1,
+								},
+							],
+						},
+					],
 				},
 			},
 		});

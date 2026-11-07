@@ -10,9 +10,12 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		prepareGameConfigFn(
 			configFn({
 				A: itemFn("A", {
-					lifetime: {
-						durationMs: 1000,
-					},
+					interval: [
+						{
+							uid: "phase",
+							intervalMs: 1000,
+						},
+					],
 					production: {
 						maxQueueSize: 1,
 						lines: [
@@ -49,61 +52,45 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:ea8a83bb65401990e94b62f9:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:ea8a83bb65401990e94b62f9:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+								],
+							},
+							receiver: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "replacement",
-															},
-														],
+														type: "replace",
+														itemUid: "replacement",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 						{
 							uid: "interaction:ec705bf9ed7049193eed318b",
@@ -111,39 +98,31 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 							selector: {
 								type: "any",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:ec705bf9ed7049193eed318b:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	type: "space",
-																	spaceUid: "room-9",
-																},
-															},
-														],
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "room-9",
+														},
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					],
 				}),
@@ -160,7 +139,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 		rolesFn(
 			JSON.stringify([
 				"item:A",
-				"lifetime",
+				"interval",
+				"phase",
 			]),
 		),
 	).toEqual([
@@ -238,22 +218,25 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 								},
 							],
 						},
-						interval: {
-							intervalMs: 100,
-							lines: [
-								lineFn("active", {
-									input: [
-										input,
-										input,
-									],
-									outcome: outputFn("product"),
-								}),
-								lineFn("outputless"),
-							].map((line) => ({
-								...line,
-								weight: 1,
-							})),
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									lineFn("active", {
+										input: [
+											input,
+											input,
+										],
+										outcome: outputFn("product"),
+									}),
+									lineFn("outputless"),
+								].map((line) => ({
+									...line,
+									weight: 1,
+								})),
+							},
+						],
 					}),
 					provider: itemFn("provider"),
 					product: itemFn("product"),

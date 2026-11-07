@@ -1,4 +1,3 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 
@@ -150,10 +149,8 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 
 	const interactionId = matches.find(({ kind }) => kind === "interaction")?.id;
 	assert.isDefined(interactionId);
-	const line = readInteractionLinesFn(config.items.puppy!.interactions![0].dragged)[0];
-	const lineId = matches.find(({ lineUid }) => lineUid === line.uid)?.id;
-	expect(lineId).toBeDefined();
-	expect(discovery.lineUids).toContain(line.uid);
+	const branchId = matches.find(({ kind }) => kind === "interaction-branch")?.id;
+	assert.isDefined(branchId);
 	const pinned = {
 		revision: discovery.revision,
 		snapshotId: discovery.snapshotId,
@@ -165,7 +162,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 				...pinned,
 				operationIds: [
 					interactionId,
-					lineId,
+					branchId,
 					interactionId,
 					"absent-operation",
 				],
@@ -176,7 +173,7 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 	expect(hydrated.snapshotId).toBe(discovery.snapshotId);
 	expect(hydrated.operations.map(({ id }) => id)).toEqual([
 		interactionId,
-		lineId,
+		branchId,
 	]);
 	expect(hydrated.operations[0]).toMatchObject({
 		kind: "interaction",
@@ -192,18 +189,20 @@ it("hydrates only selected canonical operations and rejects a revision changed s
 				hydrated.operations[0].data.uid === uid,
 		),
 	).toBe(true);
-	expect(hydrated.operations[1]).toMatchObject({
-		kind: "line",
-		data: line,
-		executionSource: [
-			"items",
-			"puppy",
-			"interactions",
-			0,
-			"dragged",
-			0,
-		],
-	});
+	const hydratedBranch = hydrated.operations[1];
+	assert(hydratedBranch.kind === "interaction-branch");
+	const interactionIndex = hydratedBranch.source[3];
+	assert(typeof interactionIndex === "number");
+	const authored = config.items.puppy!.interactions![interactionIndex];
+	expect(hydratedBranch.interaction.uid).toBe(authored.uid);
+	expect(hydratedBranch.data).toEqual(authored[hydratedBranch.branch]);
+	expect(hydratedBranch.source).toEqual([
+		"items",
+		"puppy",
+		"interactions",
+		interactionIndex,
+		hydratedBranch.branch,
+	]);
 	expect(hydrated.issues).toEqual([
 		{
 			operationId: "absent-operation",
@@ -424,7 +423,7 @@ it("returns grouped rows in display order and replays their focused and batch co
 	});
 	const fullContent = full.structuredContent;
 	assert(isMatching(grouped, fullContent));
-	expect(fullContent.groups).toHaveLength(2);
+	expect(fullContent.groups).toHaveLength(3);
 	expect(
 		graphTextFn(full)
 			.text.split("\n")
@@ -477,13 +476,27 @@ it("returns grouped rows in display order and replays their focused and batch co
 		batchContent.queries[0],
 	]) {
 		expect(entry.groups).toEqual(fullContent.groups.slice(0, 1));
-		const next = await client.callTool(entry.continue);
-		expect(graphTextFn(next).snapshotId).toBe(graphTextFn(full).snapshotId);
-		expect(next.structuredContent).toMatchObject({
-			by: "kind",
-			groups: fullContent.groups.slice(1),
-		});
-		expect(next.structuredContent).not.toHaveProperty("continue");
+		let nextCall: typeof entry.continue | undefined = entry.continue;
+		for (const expected of fullContent.groups.slice(1)) {
+			assert.isDefined(nextCall);
+			const next = await client.callTool(nextCall);
+			expect(graphTextFn(next).snapshotId).toBe(graphTextFn(full).snapshotId);
+			const nextContent = next.structuredContent;
+			assert(
+				isMatching(
+					{
+						...grouped,
+						continue: P.optional(continuation),
+					},
+					nextContent,
+				),
+			);
+			expect(nextContent.groups).toEqual([
+				expected,
+			]);
+			nextCall = nextContent.continue;
+		}
+		expect(nextCall).toBeUndefined();
 	}
 });
 

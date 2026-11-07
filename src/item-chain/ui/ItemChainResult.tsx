@@ -139,7 +139,6 @@ const OperationSummary = ({
 	readonly result: GraphResult;
 }) => {
 	const project = useStudioProject();
-	const owner = result.nodes.find((node) => node.id === operation.owner);
 	const logicOwner = readLogicOwnerFn(operation.owner);
 	const ownerItem = match(logicOwner)
 		.with(
@@ -154,7 +153,7 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids, interactionAvailableConditionUid }) => {
+			({ data, execution, selfItemUids }) => {
 				const conditions = [
 					...(execution?.available === undefined
 						? []
@@ -162,14 +161,6 @@ const OperationSummary = ({
 								{
 									field: "available",
 									uid: execution.available,
-								},
-							]),
-					...(interactionAvailableConditionUid === undefined
-						? []
-						: [
-								{
-									field: "interaction available",
-									uid: interactionAvailableConditionUid,
 								},
 							]),
 					...match(execution)
@@ -219,21 +210,7 @@ const OperationSummary = ({
 									{
 										type: "interval",
 									},
-									({ weight }) =>
-										`${owner?.intervalSeconds === undefined ? "On Interval" : `Every ${formatDurationFn(owner.intervalSeconds * 1000)}`} · Weight ${weight}`,
-								)
-								.with(
-									{
-										type: "lifetime",
-									},
-									({ weight }) => `When Lifetime ends · Weight ${weight}`,
-								)
-								.with(
-									{
-										type: "interaction",
-									},
-									(use) =>
-										`Apply/Receive · ${use.interactionBranch === "dragged" ? "Dragged Item" : "Target Item"} · Weight ${use.weight}`,
+									({ weight }) => `On Interval · Weight ${weight}`,
 								)
 								.with(
 									{
@@ -332,17 +309,6 @@ const OperationSummary = ({
 				kind: "reaction",
 			},
 			({ data }) => <h4 className="font-semibold">{data.title}</h4>,
-		)
-		.with(
-			{
-				kind: "lifetime",
-			},
-			({ data }) => (
-				<>
-					<h4 className="font-semibold">Lifetime</h4>
-					<p className="text-xs text-muted">{formatDurationFn(data.durationMs)}</p>
-				</>
-			),
 		)
 		.with(
 			{

@@ -395,7 +395,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 							)}
 						</>
 					))
-					.with("conditions", "reactions", "interval", "lifetime", (section) => (
+					.with("conditions", "reactions", (section) => (
 						<SpaceExecutionFields
 							key={`${section}:${selection.conditionUid ?? ""}`}
 							section={section}

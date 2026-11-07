@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -23,9 +24,8 @@ it("leaves a request queued when a preceding placement interaction moves its own
 		...replaceRule,
 		rule: {
 			...replaceRule.rule,
-			receiver: replaceRule.rule.receiver.map((candidate) => ({
-				...candidate,
-				outcome: tableFn([
+			receiver: DirectOutcomePlanSchema.parse(
+				tableFn([
 					{
 						type: "item",
 						subject: "self",
@@ -36,7 +36,7 @@ it("leaves a request queued when a preceding placement interaction moves its own
 						},
 					},
 				]),
-			})),
+			),
 		},
 	});
 	const productionFn = (line: LineSchema.Type, runtimeMs: number) => ({

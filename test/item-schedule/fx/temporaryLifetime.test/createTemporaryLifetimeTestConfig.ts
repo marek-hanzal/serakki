@@ -106,32 +106,36 @@ export const createTemporaryLifetimeTestConfig = () =>
 				...baseItem({
 					id: "temporaryPlain",
 				}),
-
-				lifetime: {
-					durationMs: 600,
-					lines: [],
-				},
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 600,
+						lines: [],
+					},
+				],
 			},
 			temporaryOutput: {
 				...timeConditions,
 				...baseItem({
 					id: "temporaryOutput",
 				}),
-
-				lifetime: {
-					durationMs: 600,
-					lines: [
-						{
-							...expiryLineFn(
-								"expiry:temporaryOutput",
-								guaranteedOutput({
-									itemId: "result",
-								}),
-							),
-							weight: 1,
-						},
-					],
-				},
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 600,
+						lines: [
+							{
+								...expiryLineFn(
+									"expiry:temporaryOutput",
+									guaranteedOutput({
+										itemId: "result",
+									}),
+								),
+								weight: 1,
+							},
+						],
+					},
+				],
 			},
 			producer: {
 				...timeConditions,

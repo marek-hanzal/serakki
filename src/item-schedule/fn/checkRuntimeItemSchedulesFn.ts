@@ -4,7 +4,7 @@ import type { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemSchedul
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-/** Validates phase/lifetime against the immutable schedule, including saved countdowns whose one-shot stimulus already fired. */
+/** Validates each saved Interval receipt against its exact authored UID and period. */
 export const checkRuntimeItemSchedulesFn = (
 	runtime: RuntimeSchema.Type,
 	items: readonly RuntimeItemSchema.Type[] = runtime.items,
@@ -13,7 +13,6 @@ export const checkRuntimeItemSchedulesFn = (
 	for (const item of items) {
 		const reason = readScheduleStateIssueFn({
 			interval: item.item.interval,
-			lifetime: item.item.lifetime,
 			state: item.schedule,
 		});
 		if (reason !== undefined)

@@ -32,9 +32,10 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 | Trigger | How materials are used |
 | --- | --- |
 | **Production** | Waits for complete Board supply, then pays Counter costs and consumes all ingredients atomically at start. |
-| **Reaction / Apply / Receive** | Consumes eligible Board materials atomically with Outcomes. A blocked attempt spends nothing. |
-| **Item Interval / Lifetime** | Takes ready Board materials and pays Counter costs atomically with Outcomes. Missing inputs skip this event. |
-| **Space Interval / Lifetime** | Can use direct Board materials and query Counter costs. |
+| **Reaction** | Consumes eligible Board materials atomically with Outcomes. A blocked attempt spends nothing. |
+| **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change. |
+| **Item Intervals** | Takes ready Board materials and pays Counter costs atomically with Outcomes. Missing inputs skip this event. |
+| **Space Intervals** | Can use direct Board materials and query Counter costs. |
 
 **Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.
 

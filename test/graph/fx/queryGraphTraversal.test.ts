@@ -268,39 +268,31 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 			selector: {
 				type: "any",
 			},
-			dragged: [
-				{
-					uid: "interaction-line:fe9ecfb61b77412944702800:dragged",
-					title: "dragged Apply/Receive",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
+			dragged: {
+				type: "roll-set",
+				sets: [
+					{
+						type: "roll",
+						weight: 1,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: {
-													type: "space",
-													spaceUid: "second",
-												},
-											},
-										],
+										type: "item",
+										subject: "self",
+										placement: "drop",
+										destination: {
+											type: "space",
+											spaceUid: "second",
+										},
 									},
 								],
 							},
 						],
 					},
-					weight: 1,
-				},
-			],
+				],
+			},
 		},
 	];
 	const graph = await Effect.runPromise(createProjectGraphFx());
@@ -331,8 +323,6 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		"interactions",
 		0,
 		"dragged",
-		0,
-		"outcome",
 		"sets",
 		0,
 		"roll",
@@ -342,13 +332,12 @@ it("keeps shared spaces, receiver transport and disconnected spaces distinct", a
 		"subject",
 	]);
 	expect(connected.operations.find(({ id }) => id === movedSubject?.operationId)).toMatchObject({
-		kind: "line",
+		kind: "interaction-branch",
 		owner: "item:portal",
-		execution: {
-			type: "interaction",
-			interactionOn: "receive",
-			interactionBranch: "dragged",
+		interaction: {
+			on: "receive",
 		},
+		branch: "dragged",
 	});
 	const spatial = await Effect.runPromise(
 		graph.publishFx(project).pipe(

@@ -45,6 +45,7 @@ describe("Line selection Lock", () => {
 					expect(second.runtime.items[0].counters?.count.value).toBe(2);
 					const interval = readLineSelectionPoolUidFn({
 						type: "interval",
+						uid: "interval",
 					});
 					expect(second.runtime.items[0].lineSelectionLocks?.[interval]).toEqual({
 						lineUid: "a",
@@ -53,7 +54,8 @@ describe("Line selection Lock", () => {
 					let runtime = second.runtime;
 					const sources = [
 						{
-							type: "lifetime" as const,
+							type: "interval" as const,
+							uid: "phase",
 							lineUid: "lifetime:b",
 						},
 						{
@@ -66,18 +68,6 @@ describe("Line selection Lock", () => {
 							lineUid: "reaction:b",
 							uid: "r2",
 						},
-						{
-							type: "interaction" as const,
-							uid: "interaction",
-							branch: "dragged" as const,
-							lineUid: "interaction:a",
-						},
-						{
-							type: "interaction" as const,
-							uid: "interaction",
-							branch: "target" as const,
-							lineUid: "interaction:b",
-						},
 					];
 					for (const { lineUid, ...source } of sources)
 						runtime = yield* applyLockOutcomeFx({
@@ -89,7 +79,7 @@ describe("Line selection Lock", () => {
 								unlockConditionUid: "condition:nighttime",
 							},
 						});
-					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(6);
+					expect(Object.keys(runtime.items[0].lineSelectionLocks ?? {})).toHaveLength(4);
 					expect(runtime.items[0].lineSelectionLocks?.[interval]?.lineUid).toBe("a");
 					expect(runtime.items[1].lineSelectionLocks).toBeUndefined();
 				}).pipe(

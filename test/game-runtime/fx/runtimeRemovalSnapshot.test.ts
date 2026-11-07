@@ -14,10 +14,13 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const configFn = () =>
 	createClockConfig({
-		lifetime: {
-			durationMs: 100,
-			lines: [],
-		},
+		interval: [
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [],
+			},
+		],
 	});
 
 describe("committed runtime removal snapshots", () => {
@@ -33,8 +36,10 @@ describe("committed runtime removal snapshots", () => {
 
 								interactionSequence: 7,
 								schedule: {
-									...initial.schedule!,
-									remainingDurationMs: 0,
+									phase: {
+										remainingMs: 0,
+										pulseSequence: 0,
+									},
 								},
 							},
 						});
@@ -86,7 +91,10 @@ describe("committed runtime removal snapshots", () => {
 
 			interactionSequence: 7,
 			schedule: {
-				remainingDurationMs: 0,
+				phase: {
+					remainingMs: 0,
+					pulseSequence: 0,
+				},
 			},
 		});
 	});

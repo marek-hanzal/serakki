@@ -1,6 +1,6 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -36,70 +36,54 @@ const base = createInteractionTestConfig({
 			type: "item",
 			itemUid: "source",
 		},
-		dragged: [
-			{
-				uid: "interaction-line:51abcb9704d700cd711e5d49:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: readOutcomeSetsFn(
-						tableFn([
+		dragged: DirectOutcomePlanSchema.parse({
+			type: "roll-set",
+			sets: readOutcomeSetsFn(
+				tableFn([
+					{
+						type: "space-reset",
+						spaceUid: "cleared",
+						targetSpaceUid: "cleared",
+					},
+					output,
+				]),
+			).map((set) => ({
+				type: "roll",
+				weight: 1,
+				roll: [
+					...readOutcomeRollsFn(set),
+					{
+						chance: 1,
+						outcome: [
 							{
-								type: "space-reset",
-								spaceUid: "cleared",
-								targetSpaceUid: "cleared",
-							},
-							output,
-						]),
-					).map((set) => ({
-						type: "roll",
-						weight: 1,
-						roll: [
-							...readOutcomeRollsFn(set),
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "item",
-										subject: "self",
-										placement: "drop",
-									},
-								],
+								type: "item",
+								subject: "self",
+								placement: "drop",
 							},
 						],
-					})),
-				}),
-				weight: 1,
-			},
-		],
-		receiver: [
-			{
-				uid: "interaction-line:51abcb9704d700cd711e5d49:target",
-				title: "target Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
+					},
+				],
+			})),
+		}),
+		receiver: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
 						{
-							type: "roll",
-							weight: 1,
-							roll: [
+							chance: 1,
+							outcome: [
 								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-										},
-									],
+									type: "remove",
 								},
 							],
 						},
 					],
 				},
-				weight: 1,
-			},
-		],
+			],
+		},
 	},
 });
 base.items.target.interactions = base.items.source.interactions;
@@ -180,42 +164,34 @@ export const config = GameConfigSchema.parse({
 					selector: {
 						type: "any",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:4b0b133ecb3f7dc473546282:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															...{
-																type: "inventory",
-																spaceUid: "room",
-															},
-															owner: "interaction-target",
-														},
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													...{
+														type: "inventory",
+														spaceUid: "room",
 													},
-												],
+													owner: "interaction-target",
+												},
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		},

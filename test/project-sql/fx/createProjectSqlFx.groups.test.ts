@@ -48,61 +48,45 @@ it("retains authored group selectors separately from expanded definition members
 						uid: "interaction:f80e11681e372cb23b14dcc7",
 						on: "apply" as const,
 						selector: selector,
-						dragged: [
-							{
-								uid: "interaction-line:f80e11681e372cb23b14dcc7:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
+													type: "remove",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:f80e11681e372cb23b14dcc7:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "D",
-														},
-													],
+													type: "replace",
+													itemUid: "D",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			}),

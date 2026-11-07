@@ -282,21 +282,17 @@ export const useFormController = ({
 		form,
 		schema,
 	]);
-	const enableLifetimeFn = useCallback(() => {
-		if (form.state.values.lifetime !== undefined) return;
-		form.setFieldValue("lifetime", {
-			durationMs: 900_000,
-			lines: [],
-		});
-	}, [
-		form,
-	]);
 	const enableIntervalFn = useCallback(() => {
 		if (form.state.values.interval !== undefined) return;
-		form.setFieldValue("interval", {
-			intervalMs: 5_000,
-			lines: [],
-		});
+		form.setFieldValue("interval", [
+			{
+				uid: RendererRuntime.runSync(
+					Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
+				),
+				intervalMs: 5000,
+				lines: [],
+			},
+		]);
 	}, [
 		form,
 	]);
@@ -316,9 +312,6 @@ export const useFormController = ({
 		match(enableCapability)
 			.with("production", () => {
 				enableProductionFn();
-			})
-			.with("lifetime", () => {
-				enableLifetimeFn();
 			})
 			.with("interval", () => {
 				enableIntervalFn();
@@ -341,7 +334,6 @@ export const useFormController = ({
 	}, [
 		enableCapability,
 		enableProductionFn,
-		enableLifetimeFn,
 		enableIntervalFn,
 		form,
 	]);
@@ -495,7 +487,6 @@ export const useFormController = ({
 			rootRef,
 			confirmation: session.confirmation,
 			discardFn,
-			enableLifetimeFn,
 			enableIntervalFn,
 			enableProductionFn,
 			error: session.error ?? persistenceError,
@@ -510,7 +501,6 @@ export const useFormController = ({
 		[
 			discardFn,
 			session.confirmation,
-			enableLifetimeFn,
 			enableIntervalFn,
 			enableProductionFn,
 			dirty,

@@ -73,46 +73,38 @@ export const createConfigFn = (
 						selector: {
 							type: "any",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:a01e0ea11341be0232ac5a5d:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: match(space)
-																.with(
-																	{
-																		type: "inventory",
-																	},
-																	(inventory) => ({
-																		...inventory,
-																		owner: "interaction-target" as const,
-																	}),
-																)
-																.otherwise(() => space),
-														},
-													],
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: match(space)
+														.with(
+															{
+																type: "inventory",
+															},
+															(inventory) => ({
+																...inventory,
+																owner: "interaction-target" as const,
+															}),
+														)
+														.otherwise(() => space),
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			},

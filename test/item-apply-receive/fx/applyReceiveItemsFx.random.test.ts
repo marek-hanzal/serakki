@@ -39,7 +39,26 @@ describe("interaction random stream lifecycle", () => {
 		);
 		// Fixed saved participant identities make this an exact reproducible stream,
 		// not a statistical sample of ambient randomness.
-		expect(new Set(live.first.flat()).size).toBe(2);
+		expect(
+			new Set(
+				[
+					...live.first,
+					...live.second,
+				].flat(),
+			).size,
+		).toBe(2);
+		expect(
+			[
+				...live.first,
+				...live.second,
+			].some((output) => output.length === 0),
+		).toBe(true);
+		expect(
+			live.saved.items.find(({ id }) => id === "stable-target")?.counters?.life.value,
+		).toBe(24);
+		expect(
+			live.runtime.items.find(({ id }) => id === "stable-target")?.counters?.life.value,
+		).toBe(16);
 		expect(live.runtime.items.find((item) => item.id === "reusable-source")).toMatchObject({
 			interactionSequence: 16,
 		});
@@ -118,61 +137,45 @@ describe("interaction random stream lifecycle", () => {
 								type: "item",
 								itemUid: "source",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:aa1da81bdba7cfc10d356ab9:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+								],
+							},
+							receiver: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "result",
-															},
-														],
+														type: "replace",
+														itemUid: "result",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					],
 				},

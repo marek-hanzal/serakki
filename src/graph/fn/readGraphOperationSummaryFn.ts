@@ -4,7 +4,6 @@ import { match } from "ts-pattern";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 import { readGraphOperationOutcomeFn } from "./readGraphOperationOutcomeFn";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 
 /** Bounded operation semantics shared by discovery and snapshot filter indexes. */
 export const readGraphOperationSummaryFn = (
@@ -25,7 +24,7 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids, interactionAvailableConditionUid }) => {
+			({ data, execution, selfItemUids }) => {
 				const executionSummary = match(execution)
 					.returnType<
 						Partial<
@@ -43,15 +42,6 @@ export const readGraphOperationSummaryFn = (
 						},
 						({ artwork }) => ({
 							artworkUid: artwork,
-						}),
-					)
-					.with(
-						{
-							type: "interaction",
-						},
-						({ sourceUid, interactionBranch }) => ({
-							interactionUid: sourceUid,
-							interactionBranch,
 						}),
 					)
 					.with(
@@ -76,18 +66,11 @@ export const readGraphOperationSummaryFn = (
 						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
 					executionUid: execution?.uid,
 					consumer: execution?.type,
-					interactionUid: executionSummary.interactionUid,
-					interactionAvailableConditionUid,
-					interactionBranch: executionSummary.interactionBranch,
 					reactionTitle: executionSummary.reactionTitle,
 					reactionConditionUid: executionSummary.reactionConditionUid,
+					intervalUid: execution?.type === "interval" ? execution.sourceUid : undefined,
 					default: execution?.default,
 					trigger: execution?.trigger,
-					...(execution?.terminationCause === undefined
-						? {}
-						: {
-								terminationCause: execution?.terminationCause,
-							}),
 					weight: execution?.weight,
 					visibleConditionUid: execution?.visible,
 					availableConditionUid: execution?.available,
@@ -104,14 +87,18 @@ export const readGraphOperationSummaryFn = (
 				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
 				availableConditionUid: data.available,
-				draggedLineCount: readInteractionLinesFn(data.dragged).length,
-				targetLineCount: readInteractionLinesFn(data.receiver).length,
-				draggedOutcomeCount: Array.isArray(data.dragged)
-					? undefined
-					: data.dragged?.outcome.length,
-				targetOutcomeCount: Array.isArray(data.receiver)
-					? undefined
-					: data.receiver?.outcome.length,
+				draggedOutcomeCount:
+					data.dragged === undefined
+						? undefined
+						: readOutcomeSetsFn(data.dragged).flatMap((set) =>
+								readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+							).length,
+				targetOutcomeCount:
+					data.receiver === undefined
+						? undefined
+						: readOutcomeSetsFn(data.receiver).flatMap((set) =>
+								readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+							).length,
 				ownership: data.on === "receive" ? "receiver" : "source",
 				selectorType: data.selector.type,
 				...match(data.selector)
@@ -149,7 +136,7 @@ export const readGraphOperationSummaryFn = (
 				kind: "interaction-branch",
 				title: `${ownerTitle} · ${interaction.on === "apply" ? "Apply" : "Receive"} · ${branch === "dragged" ? "Dragged" : "Target"} Outputs`,
 				on: interaction.on,
-				outcomeForm: "sequence",
+				outcomeForm: data.type,
 				interactionUid: interaction.uid,
 				interactionBranch: branch === "dragged" ? "dragged" : "target",
 				availableConditionUid: data.available,
@@ -178,23 +165,13 @@ export const readGraphOperationSummaryFn = (
 		)
 		.with(
 			{
-				kind: "lifetime",
-			},
-			({ data }) => ({
-				...base,
-				kind: "lifetime",
-				title: `${ownerTitle} · Lifetime`,
-				durationSeconds: data.durationMs / 1000,
-			}),
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			({ data }) => ({
 				...base,
 				kind: "interval",
 				title: `${ownerTitle} · Interval`,
+				intervalUid: data.uid,
 				intervalSeconds: data.intervalMs / 1000,
 				outcomeForm: data.type,
 				availableConditionUid: data.type === undefined ? undefined : data.available,

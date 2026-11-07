@@ -50,7 +50,7 @@ const countsFn = (runtime: RuntimeSchema.Type, space: string) =>
 	);
 
 // Missing proof: Space-owned clocks/activation must survive exact-instance hydration, without duplicate consumers.
-it("runs one shared definition in three offscreen instances, pays Board inputs, and preserves phase and one-shots through save/load", () =>
+it("runs one shared definition in three offscreen instances, pays Board inputs, and preserves independent interval phases through save/load", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			const initial = yield* initializeFx();
@@ -145,9 +145,14 @@ it("runs one shared definition in three offscreen instances, pays Board inputs, 
 					)?.counters?.fuel?.value,
 				).toBe(1);
 				expect(resumed.spaceExecutionByInstance?.[space]?.schedule).toMatchObject({
-					remainingDurationMs: 0,
-					remainingIntervalMs: 200,
-					pulseSequence: 2,
+					phase: {
+						remainingMs: 200,
+						pulseSequence: 1,
+					},
+					interval: {
+						remainingMs: 200,
+						pulseSequence: 2,
+					},
 				});
 				expect(resumed.spaceExecutionByInstance?.[space]?.reactions?.weather).toEqual({
 					status: "fired",
@@ -218,7 +223,9 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 				fog: 0,
 				spark: 0,
 			});
-			expect(runtime.spaceExecutionByInstance?.[globalRoom]?.schedule?.pulseSequence).toBe(2);
+			expect(
+				runtime.spaceExecutionByInstance?.[globalRoom]?.schedule?.interval.pulseSequence,
+			).toBe(2);
 			expect(runtime.spaceExecutionByInstance?.[globalRoom]?.reactions?.weather.status).toBe(
 				"waiting",
 			);
@@ -248,16 +255,18 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 				config: configFn(
 					{
 						width: 3,
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...transform,
-									weight: 1,
-								},
-							],
-						},
-						lifetime: undefined,
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...transform,
+										weight: 1,
+									},
+								],
+							},
+						],
 						reactions: [
 							{
 								uid: "weather",
@@ -279,7 +288,7 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 // Missing proof: a reset keeps the address but retires the exact old schedule and remaining table tail.
 it.each([
 	"interval",
-	"lifetime",
+	"phase",
 ] as const)("retires a generation reset by %s before its remaining timer work", (kind) => {
 	const reset: DirectOutcomeSequenceSchema.Type = {
 		type: "sequence",
@@ -299,7 +308,7 @@ it.each([
 			expect(first.spaceUidByInstance[globalRoom]).toBe("alternate");
 			expect(first.spaceExecutionByInstance?.[globalRoom]?.generation).not.toBe(token);
 			expect(
-				first.spaceExecutionByInstance?.[globalRoom]?.schedule?.remainingIntervalMs,
+				first.spaceExecutionByInstance?.[globalRoom]?.schedule?.interval.remainingMs,
 			).toBe(100);
 			expect(countsFn(first, globalRoom).spark).toBe(0);
 			const next = (yield* advanceRuntimeStepFx(first)).runtime;
@@ -353,24 +362,28 @@ it.each([
 				config: configFn({
 					interval:
 						kind === "interval"
-							? {
-									...reset,
-									intervalMs: 100,
-								}
-							: undefined,
-					lifetime:
-						kind === "lifetime"
-							? {
-									...reset,
-									durationMs: 100,
-								}
-							: {
-									type: "sequence",
-									durationMs: 100,
-									outcome: [
-										spawnFn("spark"),
-									],
-								},
+							? [
+									{
+										uid: "interval",
+										...reset,
+										intervalMs: 100,
+									},
+									{
+										uid: "phase",
+										type: "sequence",
+										intervalMs: 100,
+										outcome: [
+											spawnFn("spark"),
+										],
+									},
+								]
+							: [
+									{
+										uid: "phase",
+										...reset,
+										intervalMs: 100,
+									},
+								],
 					reactions: [],
 				}),
 			}),
@@ -383,7 +396,6 @@ it("rejects a mixed Space-to-Item-to-reset cascade as one phase", () => {
 	const base = configFn({
 		board: [],
 		interval: undefined,
-		lifetime: undefined,
 		reactions: [
 			{
 				uid: "weather",
@@ -466,37 +478,39 @@ it("preserves weighted and Chance pulse results across a split save/load run", (
 	const config = configFn({
 		board: [],
 		width: 16,
-		lifetime: undefined,
 		reactions: [],
-		interval: {
-			intervalMs: 100,
-			lines: [
-				"fog",
-				"spark",
-			].map((uid) => ({
-				weight: uid === "fog" ? 2 : 5,
-				uid: `space:${uid}`,
-				title: uid,
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
-						{
-							type: "roll",
-							weight: 1,
-							roll: [
-								{
-									chance: 0.65,
-									outcome: [
-										spawnFn(uid),
-									],
-								},
-							],
-						},
-					],
-				},
-			})),
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					"fog",
+					"spark",
+				].map((uid) => ({
+					weight: uid === "fog" ? 2 : 5,
+					uid: `space:${uid}`,
+					title: uid,
+					input: [],
+					outcome: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
+									{
+										chance: 0.65,
+										outcome: [
+											spawnFn(uid),
+										],
+									},
+								],
+							},
+						],
+					},
+				})),
+			},
+		],
 	});
 	let ordinal = 0;
 	Effect.runSync(

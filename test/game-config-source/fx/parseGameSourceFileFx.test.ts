@@ -35,7 +35,7 @@ describe("parseGameSourceFileFx", () => {
 		expect(result.source?.value).not.toHaveProperty("version");
 	});
 
-	it("rejects Counter and Reaction identities that would lose their state on reload", () => {
+	it("rejects Counter, Reaction and Interval identities that would lose their state on reload", () => {
 		const config = studioTestPayload.config;
 		const item = config.items.water;
 		const space = config.spaces[0];
@@ -57,6 +57,13 @@ describe("parseGameSourceFileFx", () => {
 		});
 		const water = {
 			...item,
+			interval: [
+				{
+					uid: "__proto__",
+					intervalMs: 100,
+					lines: [],
+				},
+			],
 			counters: [
 				{
 					uid: "__proto__",
@@ -71,6 +78,13 @@ describe("parseGameSourceFileFx", () => {
 		};
 		const initial = {
 			...space,
+			interval: [
+				{
+					uid: "__proto__",
+					intervalMs: 100,
+					lines: [],
+				},
+			],
 			conditions: item.conditions,
 			reactions: [
 				createReactionFn("line:observe-space"),
@@ -108,7 +122,9 @@ describe("parseGameSourceFileFx", () => {
 			result.diagnostics.map(({ code, path }) => `${code} ${path.join(".")}`).sort(),
 		).toEqual([
 			`${code} config.items.water.counters.0.uid`,
+			`${code} config.items.water.interval.0.uid`,
 			`${code} config.items.water.reactions.0.uid`,
+			`${code} config.spaces.0.interval.0.uid`,
 			`${code} config.spaces.0.reactions.0.uid`,
 		]);
 	});

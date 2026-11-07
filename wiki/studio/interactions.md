@@ -1,6 +1,6 @@
 # Apply / Receive
 
-**Apply and Receive author one immediate interaction between the dragged Item and the receiving Item.** It can spend materials, change both participants, and create results without a Production job.
+**Apply and Receive author one immediate interaction between the dragged Item and the receiving Item.** Each participant can run direct Outcomes to change Counters, replace or move itself, create results or Order Production.
 
 ## What a player drop chooses
 
@@ -11,7 +11,7 @@
 | No Apply selector matches, but a **Receive** selector on the target matches the incoming Item | Use the first matching Receive rule in authored order. |
 | Neither side supplies a binding | Swap the two Items. |
 
-**A selected binding never falls through.** If its requirements, materials, or results fail, the interaction rejects. It does not try another binding, the receiver, or Swap. Dropping an ingredient onto a producer therefore does not automatically feed Production.
+**A selected binding never falls through.** If its requirements or results fail, the interaction rejects. It does not try another binding, the receiver, or Swap. Dropping an ingredient onto a producer therefore does not automatically feed Production.
 
 **Apply Any shadows every Receive rule on the target.** Any still follows the selected population and never chooses an output definition. Create or replace an Item with its exact definition; Counter queries and Order also retain their exact definition namespace.
 
@@ -19,20 +19,19 @@
 
 Edit **Behavior → Apply** to select a target with **Apply to**, or **Behavior → Receive** to select an incoming Item with **Receive from**. Choose a rule from its list or use **Create Apply rule** or **Create Receive rule**. Both selectors offer **Item**, **Group** and **Any**. The rule’s optional **Available** checks its owning Item.
 
-- Open **Dragged action** or **Target action**. Choose **Lines** to author weighted recipes with Inputs, or **Outputs** to run Outcomes in order. Each participant chooses independently. A direct sequence can require an **Available** Condition for that participant.
-- **Self** means the actual participant of that branch. In a Hammer-authored Target branch, Self means Foundation.
-- The rule owner runs first. Apply runs Dragged then Target. Receive runs Target then Dragged. This order controls material claims and Outcomes.
-- Each Line candidate has its own optional **Available** and **Weight**. The Condition belongs to the author and is evaluated for the branch’s actual participant. Ready Inputs and Available filter the list before the weighted choice. A branch with no eligible Line rejects the interaction.
-- Removing the last entry reopens the choice of action. To clear an explicitly empty Lines pool, use **Clear empty branch**.
+- In **Dragged Item** or **Target Item**, open Outcomes and choose **Direct outcomes**, **Rolls** or **Weighted sets**.
+- **Self** means the exact participant. A Hammer-authored Target branch uses Foundation as Self.
+- Each configured branch can require an **Available** Condition on its participant. Failure rejects the complete interaction before either branch changes anything.
+- Apply runs Dragged then Target. Receive runs Target then Dragged. Outcomes apply in that order after both plans have been resolved.
 - Save applies edits to the Item. Discard restores its saved rules.
 
 [Build a house with a hammer](examples/hammer-house.md) · [Store a dragged Item inside a chest](inventories.md#put-a-fruit-into-it)
 
-## Materials and atomic results
+## Counter changes and atomic results
 
-Each weighted branch must have a complete input plan for its exact material quantities. They cannot share the same material identity, even when one only Reserves it. Counter costs share the available balances. The second branch must use what remains after the first branch’s claims; the engine does not backtrack to choose different material identities.
+To spend a tool's Durability, require **Durability ≥ 1** in its branch's Available Condition and add **Counter → Self → Durability → −1**. Place this change outside any probabilistic group when a missed roll should still spend a charge.
 
-**The whole interaction commits together:** both input plans, payments, branch Outcomes, nested interactions, and any queued [Orders](orders.md). If a later result cannot fit, earlier changes are undone too.
+Both branches and their nested effects commit together. A later blocked placement also rolls back an earlier Remove, Counter change or accepted Order.
 
 > **Keep the other branch’s participant available.** If an earlier effect removes, stores, or replaces the Item whose configured branch still needs to run, the complete interaction rejects. Replace always creates a different copy, even for the same definition. Ordinary Board relocation preserves eligibility.
 

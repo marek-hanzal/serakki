@@ -65,52 +65,36 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 						selector: {
 							type: "any",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:80cb8a8b7408a50a86cc8549:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination:
-																typeof space === "object" &&
-																space.type === "inventory"
-																	? {
-																			...space,
-																			owner: "interaction-target" as const,
-																		}
-																	: space,
-														},
-													],
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination:
+														typeof space === "object" &&
+														space.type === "inventory"
+															? {
+																	...space,
+																	owner: "interaction-target" as const,
+																}
+															: space,
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:80cb8a8b7408a50a86cc8549:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: outcome,
-								weight: 1,
-							},
-						],
+							],
+						},
+						receiver: outcome,
 					},
 				],
 			},
@@ -159,8 +143,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				"interactions",
 				0,
 				"dragged",
-				0,
-				"outcome",
 				"sets",
 				0,
 				"roll",
@@ -176,8 +158,6 @@ it("blocks deleting a generated-room space referenced by Production, interaction
 				"interactions",
 				0,
 				"receiver",
-				0,
-				"outcome",
 				"sets",
 				0,
 				"roll",

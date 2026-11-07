@@ -37,61 +37,45 @@ it("reports authored paths even when a later operation names an earlier consumed
 							type: "item",
 							itemUid: "B",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:f96006943641dcb92b3ca990:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
+													type: "remove",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:f96006943641dcb92b3ca990:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "C",
-														},
-													],
+													type: "replace",
+													itemUid: "C",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			}),

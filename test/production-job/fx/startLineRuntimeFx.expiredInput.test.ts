@@ -11,7 +11,7 @@ import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
-it("consumes Board material whose Lifetime already fired without replaying expiration", () => {
+it("consumes Board material with saved interval receipts without replaying its Outcomes", () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
@@ -45,15 +45,18 @@ it("consumes Board material whose Lifetime already fired without replaying expir
 			},
 			water: {
 				...base.items.water,
-				lifetime: {
-					type: "sequence",
-					durationMs: 10000,
-					outcome: [
-						{
-							type: "remove",
-						},
-					],
-				},
+				interval: [
+					{
+						uid: "phase",
+						type: "sequence",
+						intervalMs: 10000,
+						outcome: [
+							{
+								type: "remove",
+							},
+						],
+					},
+				],
 			},
 		},
 	});
@@ -89,17 +92,20 @@ it("consumes Board material whose Lifetime already fired without replaying expir
 			...[
 				[
 					"stale",
-					0,
+					5000,
 				],
 				[
 					"usable",
 					10000,
 				],
-			].map(([id, remainingDurationMs], index) => ({
+			].map(([id, remainingMs], index) => ({
 				id,
 				itemUid: "water",
 				schedule: {
-					remainingDurationMs,
+					phase: {
+						remainingMs,
+						pulseSequence: 1,
+					},
 				},
 				location: {
 					scope: "board",

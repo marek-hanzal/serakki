@@ -108,23 +108,16 @@ const PlaylistReferenceLink = ({
 			)
 			.with(
 				[
-					P.union("interval", "lifetime"),
+					"interval",
+					P.number,
 					"lines",
 					P.number,
 					...P.array(),
 				],
-				([kind, , index]) => readTimerLinesFn(item, kind)?.[index],
-			)
-			.with(
-				[
-					"interactions",
-					P.number,
-					P.union("dragged", "receiver"),
-					P.number,
-					...P.array(),
-				],
-				([, interactionIndex, branch, index]) =>
-					readInteractionLinesFn(item.interactions?.[interactionIndex]?.[branch])[index],
+				([, timerIndex, , index]) => {
+					const timer = item.interval?.[timerIndex];
+					return timer === undefined ? undefined : readTimerLinesFn(timer)?.[index];
+				},
 			)
 			.otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
@@ -155,6 +148,16 @@ const PlaylistReferenceLink = ({
 				},
 				search: {
 					lineUid: line?.uid,
+					intervalUid: match(suffix)
+						.with(
+							[
+								"interval",
+								P.number,
+								...P.array(),
+							],
+							([, index]) => item.interval?.[index]?.uid,
+						)
+						.otherwise(() => undefined),
 					productionUid: production?.uid,
 					reactionUid:
 						suffix[0] === "reactions" && typeof suffix[1] === "number"
@@ -173,7 +176,6 @@ const PlaylistReferenceLink = ({
 								"interactions",
 								P.number,
 								P.select(P.union("dragged", "receiver")),
-								"outcome",
 								...P.array(),
 							],
 							(branch) => branch,
@@ -462,4 +464,3 @@ export const StudioPlaylistForm = createClientOnlyFn(
 		);
 	},
 );
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";

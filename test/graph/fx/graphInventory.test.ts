@@ -55,39 +55,31 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						selector: {
 							type: "any",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:077e12363eeabad3e1ebab2f:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																...space,
-																owner: "interaction-target" as const,
-															},
-														},
-													],
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														...space,
+														owner: "interaction-target" as const,
+													},
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -99,42 +91,34 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 						selector: {
 							type: "any",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:b98c46884837e6d111a44184:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																...{
-																	type: "inventory",
-																	spaceUid: "missing",
-																},
-																owner: "interaction-target",
-															},
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														...{
+															type: "inventory",
+															spaceUid: "missing",
 														},
-													],
+														owner: "interaction-target",
+													},
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			}),
@@ -207,8 +191,6 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					"interactions",
 					0,
 					"dragged",
-					0,
-					"outcome",
 					"sets",
 					0,
 					"roll",
@@ -283,7 +265,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	]);
 	expect(operations.operations.find(({ owner }) => owner === "item:B")).toMatchObject({
 		owner: "item:B",
-		consumer: "interaction",
+		kind: "interaction-branch",
 		interactionBranch: "dragged",
 	});
 	expect(operations.nodes.find(({ id }) => id === recipeId)).toMatchObject({
@@ -395,8 +377,8 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 	);
 	expect(participations.operations.map(({ owner, kind }) => `${owner}:${kind}`).sort()).toEqual([
 		"item:B:interaction",
-		"item:B:line",
+		"item:B:interaction-branch",
 		"item:C:interaction",
-		"item:C:line",
+		"item:C:interaction-branch",
 	]);
 });

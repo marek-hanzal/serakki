@@ -137,42 +137,34 @@ export const inventoryTestConfigFn = () =>
 						selector: {
 							type: "any",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:3e2849d9c223f23d23cf083d:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-															destination: {
-																...{
-																	type: "inventory",
-																	spaceUid: "room",
-																},
-																owner: "interaction-target",
-															},
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													destination: {
+														...{
+															type: "inventory",
+															spaceUid: "room",
 														},
-													],
+														owner: "interaction-target",
+													},
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 
@@ -224,61 +216,45 @@ export const inventoryTestConfigFn = () =>
 							type: "item",
 							itemUid: "warehouse",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
+													type: "remove",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:82f1b99b32b4adbe37b2ef2a:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: "warehouse",
-														},
-													],
+													type: "replace",
+													itemUid: "warehouse",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 			},

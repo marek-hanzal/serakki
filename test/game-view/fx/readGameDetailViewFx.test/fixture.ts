@@ -30,7 +30,6 @@ const materialLineFn = (uid: string) => ({
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
-
 	production: {
 		maxQueueSize: 4,
 		defaultLineUid: "hidden-default",
@@ -65,10 +64,13 @@ export const producer = ItemSchema.parse({
 			max: 10,
 		},
 	],
-	lifetime: {
-		durationMs: 8000,
-		lines: [],
-	},
+	interval: [
+		{
+			uid: "phase",
+			intervalMs: 8000,
+			lines: [],
+		},
+	],
 });
 const { itemById, ...configFields } = queueConfig;
 export const config = prepareGameConfigFn({
@@ -87,7 +89,10 @@ export const owner = RuntimeItemSchema.parse({
 		},
 	},
 	schedule: {
-		remainingDurationMs: 900,
+		phase: {
+			remainingMs: 900,
+			pulseSequence: 0,
+		},
 	},
 });
 export const activeExecutionUid = readItemLineUseUidFn({

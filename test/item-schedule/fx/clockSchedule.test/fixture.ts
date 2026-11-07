@@ -3,7 +3,6 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -97,9 +96,8 @@ const localLogic = {
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const createClockConfig = (
-	overrides: Omit<Partial<ItemSchema.Type>, "lifetime" | "interval"> & {
-		lifetime?: Partial<LifetimeSchema.Type>;
-		interval?: Partial<IntervalSchema.Type>;
+	overrides: Omit<Partial<ItemSchema.Type>, "interval"> & {
+		interval?: Partial<IntervalSchema.Type>[];
 	} = {},
 ) =>
 	GameConfigSchema.parse({
@@ -164,11 +162,20 @@ export const createClockConfig = (
 					],
 				},
 				...overrides,
-				interval:
-					overrides.interval?.type !== undefined ||
-					(Object.hasOwn(overrides, "interval") && overrides.interval === undefined)
-						? overrides.interval
+				interval: (Object.hasOwn(overrides, "interval")
+					? overrides.interval
+					: [
+							{},
+						]
+				)?.map((timer) =>
+					timer.type !== undefined
+						? {
+								...timer,
+								uid: timer.uid ?? "interval",
+								intervalMs: timer.intervalMs ?? 250,
+							}
 						: {
+								uid: "interval",
 								intervalMs: 250,
 								lines: [
 									{
@@ -183,8 +190,9 @@ export const createClockConfig = (
 										weight: 1,
 									},
 								],
-								...overrides.interval,
+								...timer,
 							},
+				),
 
 				...localLogic,
 			},

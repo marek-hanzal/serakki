@@ -54,8 +54,6 @@ export namespace useItemDetailSceneController {
 		readonly defaultLineBlockingHint?: GameViewSchema.RuleHint;
 		readonly defaultLinePlayReady: boolean;
 		readonly title: string;
-		readonly lifetime?: GameViewSchema.Detail["lifetime"];
-		readonly interval?: GameViewSchema.Detail["interval"];
 		readonly activeJob?: GameViewSchema.Detail["activeJob"];
 	}
 	export interface Output {
@@ -208,8 +206,6 @@ export const useItemDetailSceneController = ({
 			defaultLineDisabled: defaultLine === null || !defaultLine.enabled,
 			defaultLineBlockingHint: defaultLine?.blockingHint,
 			defaultLinePlayReady: defaultLine?.playReady ?? false,
-			lifetime: projection.lifetime,
-			interval: projection.interval,
 			activeJob: projection.activeJob,
 		},
 	};

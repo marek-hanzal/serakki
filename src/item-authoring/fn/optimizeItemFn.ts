@@ -1,18 +1,30 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
-import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
+import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import { optimizeTimerFn } from "~/item-schedule/fn/optimizeTimerFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
 
 const optimizeInteractionsFn = (
 	interactions: ItemSchema.Type["interactions"],
-	translatedLineUids?: ReadonlySet<string>,
 ): ItemSchema.Type["interactions"] => {
 	if (interactions === undefined) return undefined;
-	const optimizeBranchFn = (branch: InteractionSchema.Branch | undefined) =>
-		Array.isArray(branch) ? optimizeLinePoolFn(branch, translatedLineUids) : branch;
+	const optimizeBranchFn = (branch: DirectOutcomePlanSchema.Type | undefined) => {
+		if (branch === undefined) return branch;
+		const optimized = optimizeOutcomeTableFn(branch);
+		if (optimized === branch) return branch;
+		const parsed = DirectOutcomePlanSchema.safeParse({
+			...optimized,
+			...(branch.available === undefined
+				? {}
+				: {
+						available: branch.available,
+					}),
+		});
+		return parsed.success ? parsed.data : branch;
+	};
 	const optimizeFn = (interaction: InteractionSchema.Type): InteractionSchema.Type => {
 		const dragged = optimizeBranchFn(interaction.dragged);
 		const receiver = optimizeBranchFn(interaction.receiver);
@@ -52,12 +64,15 @@ export const optimizeItemFn = (
 					...item.production,
 					lines: productions,
 				};
-	const interactions = optimizeInteractionsFn(item.interactions, translatedLineUids);
-	const interval = optimizeTimerFn(item.interval, translatedLineUids);
-	const lifetime = optimizeTimerFn(item.lifetime, translatedLineUids);
+	const interactions = optimizeInteractionsFn(item.interactions);
+	const optimizedIntervals = item.interval?.map((timer) =>
+		optimizeTimerFn(timer, translatedLineUids),
+	);
+	const interval = optimizedIntervals?.every((value, index) => value === item.interval?.[index])
+		? item.interval
+		: optimizedIntervals;
 	return conditions === item.conditions &&
 		interval === item.interval &&
-		lifetime === item.lifetime &&
 		reactions === item.reactions &&
 		production === item.production &&
 		interactions === item.interactions
@@ -69,6 +84,5 @@ export const optimizeItemFn = (
 				production,
 				interactions,
 				interval,
-				lifetime,
 			};
 };

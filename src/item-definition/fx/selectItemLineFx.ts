@@ -11,13 +11,13 @@ import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 /** Selects a ready recipe directly from the Item timer's pool. */
 export const selectItemLineFx = Effect.fnUntraced(function* ({
 	item,
-	type,
+	intervalUid,
 	origin,
 	runtime,
 	randomSeed,
 }: {
 	readonly item: RuntimeItemSchema.Type;
-	readonly type: "interval" | "lifetime";
+	readonly intervalUid: string;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
@@ -29,13 +29,15 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 			itemUid: item.item.uid,
 		},
 		source: {
-			type,
+			type: "interval",
+			uid: intervalUid,
 		},
 	};
+	const timer = item.item.interval?.find(({ uid }) => uid === intervalUid);
 	const prepared = yield* prepareLineSelectionFx({
 		pool,
 		definitions: item.item,
-		candidates: readTimerLinesFn(item.item, type) ?? [],
+		candidates: timer === undefined ? [] : (readTimerLinesFn(timer) ?? []),
 		readLineUidFn: ({ uid }) => uid,
 		origin,
 		runtime,
@@ -47,8 +49,9 @@ export const selectItemLineFx = Effect.fnUntraced(function* ({
 		weight: candidate.weight,
 		available: candidate.available,
 		executionUid: readItemLineUseUidFn({
-			type,
-			uid: candidate.uid,
+			type: "interval",
+			uid: intervalUid,
+			lineUid: candidate.uid,
 		}),
 	}));
 	const selected = yield* selectImmediateLineFx({

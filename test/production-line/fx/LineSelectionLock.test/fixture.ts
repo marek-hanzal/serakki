@@ -25,14 +25,14 @@ export const lockFn = (unlock = "permit"): OutcomeSchema.Type => ({
 	type: "lock",
 	unlock,
 });
-export const count: OutcomeSchema.Type = {
+export const count = {
 	type: "counter",
 	target: {
 		type: "self",
 	},
 	counterUid: "count",
 	delta: 1,
-};
+} satisfies OutcomeSchema.Type;
 export const spawnFn = (itemUid: string, quantity = 1): OutcomeSchema.Type => ({
 	type: "item",
 	subject: "item",
@@ -86,20 +86,6 @@ export const configFn = ({
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: [
-				{
-					...lineFn("interaction:a", a),
-					available: "unblocked",
-					weight: 1,
-				},
-			],
-			receiver: [
-				{
-					...lineFn("interaction:b", b),
-					available: "blocked",
-					weight: 1,
-				},
-			],
 		},
 	});
 	const conditions = [
@@ -162,37 +148,40 @@ export const configFn = ({
 				max: 100,
 			},
 		],
-
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					...lineFn("a", a),
-					available: "unblocked",
-					weight: 1,
-				},
-				{
-					...lineFn("b", b),
-					available: "blocked",
-					weight: 1,
-				},
-			],
-		},
-		lifetime: {
-			durationMs: 100,
-			lines: [
-				{
-					...lineFn("lifetime:a", a),
-					available: "unblocked",
-					weight: 1,
-				},
-				{
-					...lineFn("lifetime:b", b),
-					available: "blocked",
-					weight: 1,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...lineFn("a", a),
+						available: "unblocked",
+						weight: 1,
+					},
+					{
+						...lineFn("b", b),
+						available: "blocked",
+						weight: 1,
+					},
+				],
+			},
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [
+					{
+						...lineFn("lifetime:a", a),
+						available: "unblocked",
+						weight: 1,
+					},
+					{
+						...lineFn("lifetime:b", b),
+						available: "blocked",
+						weight: 1,
+					},
+				],
+			},
+		],
 		reactions: [
 			"r1",
 			"r2",
@@ -243,6 +232,7 @@ export const spawnMarkerFx = (itemUid: string, x = 6) =>
 export const poolFn = (
 	source: LineSelectionPool.Source = {
 		type: "interval",
+		uid: "interval",
 	},
 	itemId = "owner",
 ): LineSelectionPool => ({
@@ -255,12 +245,12 @@ export const poolFn = (
 });
 export const attemptFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
-	type: "interval" | "lifetime" = "interval",
+	intervalUid = "interval",
 ) {
 	const item = runtime.items.find(({ id }) => id === "owner")!;
 	return yield* attemptItemTimerLineFx({
 		item,
-		type,
+		intervalUid,
 		origin: locationFn(),
 		runtime,
 		randomSeed: "lock-attempt",

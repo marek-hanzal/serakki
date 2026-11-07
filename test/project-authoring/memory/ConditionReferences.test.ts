@@ -60,63 +60,22 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 						},
 					],
 				},
-				interval: {
-					intervalMs: 100,
-					lines: [
-						...[
-							{
-								...createLine({
-									uid: "line:water",
-								}),
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											available: "outcome-only",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-															available: "has-water",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
-				},
-				interactions: [
+				interval: [
 					{
-						uid: "interaction:4551bc04345cdc344e262198",
-						on: "apply" as const,
-						selector: {
-							type: "item",
-							itemUid: "water",
-						},
-						dragged: [
-							{
-								uid: "interaction-line:4551bc04345cdc344e262198:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: OutcomePlanSchema.parse({
-									type: "roll-set",
-									sets: {
+						uid: "interval",
+						intervalMs: 100,
+						lines: [
+							...[
+								{
+									...createLine({
+										uid: "line:water",
+									}),
+									outcome: {
 										type: "roll-set",
 										sets: [
 											{
 												type: "roll",
-												available: "interaction-only",
+												available: "outcome-only",
 												weight: 1,
 												roll: [
 													{
@@ -131,28 +90,66 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 												],
 											},
 										],
-									}.sets.map((set) => ({
-										...set,
-										roll: [
-											...set.roll,
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														available: "has-water",
-													},
-												],
-											},
-										],
-									})),
-								}),
-								available: "has-water",
-								weight: 1,
-							},
-						],
+									},
+								},
+							],
+						].map((line) => ({
+							...line,
+							weight: 1,
+						})),
+					},
+				],
+				interactions: [
+					{
+						uid: "interaction:4551bc04345cdc344e262198",
+						on: "apply" as const,
+						selector: {
+							type: "item",
+							itemUid: "water",
+						},
+						dragged: {
+							...OutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											available: "interaction-only",
+											weight: 1,
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "remove",
+															available: "has-water",
+														},
+													],
+												},
+											],
+										},
+									],
+								}.sets.map((set) => ({
+									...set,
+									roll: [
+										...set.roll,
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+													available: "has-water",
+												},
+											],
+										},
+									],
+								})),
+							}),
+							available: "has-water",
+						},
 					},
 				],
 				conditions: [
@@ -403,7 +400,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 		),
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
-	const interval = config.items.water.interval;
+	const interval = config.items.water.interval?.[0];
 	if (interval === undefined || interval.type !== undefined)
 		throw new Error("Missing timer pool");
 	const line = interval.lines[0];
@@ -460,16 +457,18 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 					expectedRevision: created.revision,
 					item: {
 						...config.items.water,
-						interval: {
-							...interval,
-							lines: [
-								{
-									...interval.lines[0],
-									...linePatch,
-									weight: 1,
-								},
-							],
-						},
+						interval: [
+							{
+								...interval,
+								lines: [
+									{
+										...interval.lines[0],
+										...linePatch,
+										weight: 1,
+									},
+								],
+							},
+						],
 					},
 				}),
 			),
@@ -478,6 +477,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 				"items",
 				"water",
 				"interval",
+				0,
 				"lines",
 				0,
 				...path,

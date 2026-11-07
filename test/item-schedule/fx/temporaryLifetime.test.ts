@@ -64,7 +64,7 @@ const spawnBlockerFx = Effect.fn("spawnBlockerFx")(function* (id: string, x: num
 });
 
 describe("temporary item lifetime", () => {
-	it("starts at authored duration and consumes an empty Lifetime without implicit removal", () => {
+	it("restarts an empty periodic interval without implicit removal", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const spawned = yield* spawnTemporaryFx({});
@@ -96,29 +96,25 @@ describe("temporary item lifetime", () => {
 			),
 		);
 
-		expect(result.spawned.schedule?.remainingDurationMs).toBe(600);
-		expect(result.first.runtime.items[0]?.schedule?.remainingDurationMs).toBe(500);
+		expect(result.spawned.schedule?.phase.remainingMs).toBe(600);
+		expect(result.first.runtime.items[0]?.schedule?.phase.remainingMs).toBe(500);
 		expect(result.first.runtime.items[0]?.revision).toBe(result.spawned.revision);
-		expect(result.second.runtime.items[0]?.schedule?.remainingDurationMs).toBe(400);
-		expect(result.third.runtime.items[0]?.schedule?.remainingDurationMs).toBe(300);
-		expect(result.fourth.runtime.items[0]?.schedule?.remainingDurationMs).toBe(200);
-		expect(result.fifth.runtime.items[0]?.schedule?.remainingDurationMs).toBe(100);
+		expect(result.second.runtime.items[0]?.schedule?.phase.remainingMs).toBe(400);
+		expect(result.third.runtime.items[0]?.schedule?.phase.remainingMs).toBe(300);
+		expect(result.fourth.runtime.items[0]?.schedule?.phase.remainingMs).toBe(200);
+		expect(result.fifth.runtime.items[0]?.schedule?.phase.remainingMs).toBe(100);
 		expect(result.sixth.runtime.items).toHaveLength(1);
 		expect(result.sixth.runtime.items[0]).toMatchObject({
 			id: result.spawned.id,
 			revision: result.spawned.revision,
 			schedule: {
-				remainingDurationMs: 0,
+				phase: {
+					remainingMs: 600,
+					pulseSequence: 1,
+				},
 			},
 		});
-		expect(result.sixthEvents).toEqual([
-			{
-				type: GameEventEnumSchema.enum.ItemExpired,
-				itemId: result.spawned.id,
-				itemUid: result.spawned.item.uid,
-				location: result.spawned.location,
-			},
-		]);
+		expect(result.sixthEvents).toEqual([]);
 	});
 
 	it("keeps a temporary item draggable across passive lifetime ticks", () => {
@@ -174,7 +170,7 @@ describe("temporary item lifetime", () => {
 				},
 			},
 		});
-		expect(result.runtime.items[0]?.schedule?.remainingDurationMs).toBe(500);
+		expect(result.runtime.items[0]?.schedule?.phase.remainingMs).toBe(500);
 	});
 
 	it("persists and restores the remaining duration with a fresh revision", () => {
@@ -203,12 +199,12 @@ describe("temporary item lifetime", () => {
 			),
 		);
 
-		expect(result.state?.schedule?.remainingDurationMs).toBe(400);
-		expect(result.restored?.schedule?.remainingDurationMs).toBe(400);
+		expect(result.state?.schedule?.phase.remainingMs).toBe(400);
+		expect(result.restored?.schedule?.phase.remainingMs).toBe(400);
 		expect(result.restored?.revision).not.toBe(result.spawned.revision);
 	});
 
-	it("publishes a one-shot timer output without implicit removal or a Production Job", () => {
+	it("publishes an interval output without implicit removal or a Production Job", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const temporary = yield* spawnTemporaryFx({
@@ -244,12 +240,6 @@ describe("temporary item lifetime", () => {
 		);
 
 		expect(result.expiryEvents).toEqual([
-			{
-				type: GameEventEnumSchema.enum.ItemExpired,
-				itemId: result.temporary.id,
-				itemUid: result.temporary.item.uid,
-				location: result.temporary.location,
-			},
 			{
 				type: GameEventEnumSchema.enum.ItemSpawned,
 				itemId: result.outcome.id,
@@ -309,7 +299,10 @@ describe("temporary item lifetime", () => {
 					uid: "temporaryPlain",
 				}),
 				schedule: {
-					remainingDurationMs: 600,
+					phase: {
+						remainingMs: 600,
+						pulseSequence: 0,
+					},
 				},
 			}),
 		);
@@ -328,7 +321,10 @@ describe("temporary item lifetime", () => {
 								? {
 										...item,
 										schedule: {
-											remainingDurationMs: 400,
+											phase: {
+												remainingMs: 400,
+												pulseSequence: 0,
+											},
 										},
 									}
 								: item,

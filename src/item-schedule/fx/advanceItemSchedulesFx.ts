@@ -1,4 +1,3 @@
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -9,9 +8,9 @@ import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
+import { match, P } from "ts-pattern";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The fixed cohort shares one clock scratch and slot map. Advancing schedules and applying their Outcomes must keep that snapshot order.
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 	stepStart,
 	runtime,
@@ -75,12 +74,11 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 		// Replacement earns no time from the replaced identity's boundary.
 		if (state === undefined || state !== snapshot.schedule) continue;
 		const advanced = advanceScheduleFn({
-			lifetime: item.item.lifetime,
 			interval: item.item.interval,
 			state,
 		});
 		if (advanced === undefined) continue;
-		const { schedule, pulse, lifetimeDue } = advanced;
+		const { schedule, due } = advanced;
 		// Clock-only writes share fresh scratch until a reader pins it; never mutate that snapshot later.
 		if (items === draft.items)
 			items = [
@@ -90,60 +88,50 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			...item,
 			schedule,
 		};
-		// biome-ignore lint/plugin/review-if-heavy-block: Slot, identity and clock guards precede the clock write. Lifetime expiry independently pins that draft before reading its physical origin.
-		if (lifetimeDue) {
-			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
-			draft = withClockUpdatesFn(draft, items);
-			facts.push({
-				type: GameEventEnumSchema.enum.ItemExpired,
-				itemId: item.id,
-				itemUid: item.item.uid,
-				location: item.location,
-			});
-		}
-		const due = [
-			...(pulse
-				? [
-						"interval" as const,
-					]
-				: []),
-			...(lifetimeDue
-				? [
-						"lifetime" as const,
-					]
-				: []),
-		];
-		for (const type of due) {
+		for (const { uid, pulseSequence } of due) {
 			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
-			const timer = current.item[type];
-			if (timer?.type === undefined && readTimerLinesFn(current.item, type)?.length === 0)
-				continue;
+			const timer = current.item.interval?.find((entry) => entry.uid === uid);
+			if (timer === undefined) continue;
+			if (timer.type === undefined && readTimerLinesFn(timer)?.length === 0) continue;
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			const origin = current.location;
-			const randomSeed = `serakki:${type}:v2:${item.id}:${item.item.uid}:${state.pulseSequence ?? 0}`;
-			const attempted =
-				timer?.type === undefined
-					? yield* attemptItemTimerLineFx({
-							item: current,
-							type,
-							origin,
-							runtime: draft,
-							randomSeed,
-						})
-					: yield* attemptDirectOutcomePlanFx({
+			const randomSeed = JSON.stringify([
+				"item-interval",
+				item.id,
+				item.item.uid,
+				uid,
+				pulseSequence,
+			]);
+			const attempted = yield* match(timer)
+				.with(
+					{
+						type: P.union("sequence", "roll", "roll-set"),
+					},
+					(outcome) =>
+						attemptDirectOutcomePlanFx({
 							definitions: current.item,
 							subject: current,
 							origin,
-							outcome: timer,
+							outcome,
 							runtime: draft,
 							randomSeed: JSON.stringify([
 								"timer-outcome",
 								randomSeed,
 							]),
-						});
+						}),
+				)
+				.otherwise(() =>
+					attemptItemTimerLineFx({
+						item: current,
+						intervalUid: uid,
+						origin,
+						runtime: draft,
+						randomSeed,
+					}),
+				);
 			items = attempted.runtime.items;
 			draft = attempted.runtime;
 			facts.push(...attempted.facts);

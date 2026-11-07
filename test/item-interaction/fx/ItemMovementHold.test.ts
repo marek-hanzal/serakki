@@ -18,46 +18,49 @@ import { locationFn, moveFx, configFn, acquireFx } from "./ItemMovementHold.test
 describe("player movement hold", () => {
 	it("keeps the canonical cell, skips the whole held Move pulse and resumes after release", () => {
 		const config = configFn();
-		config.items.source.interval = {
-			intervalMs: 100,
-			lines: [
-				{
-					uid: "wander",
-					title: "Wander",
-					input: [],
-					outcome: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "move",
-											},
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "output",
-												quantity: {
-													min: 1,
-													max: 1,
+		config.items.source.interval = [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "wander",
+						title: "Wander",
+						input: [],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "move",
 												},
-												placement: "drop",
-											},
-										],
-									},
-								],
-							},
-						],
+												{
+													subject: "item" as const,
+													type: "item",
+													itemUid: "output",
+													quantity: {
+														min: 1,
+														max: 1,
+													},
+													placement: "drop",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+						weight: 1,
 					},
-					weight: 1,
-				},
-			],
-		};
+				],
+			},
+		];
 		config.items.source.production = undefined;
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -177,60 +180,44 @@ describe("player movement hold", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:a651187b1dc52798f0747d50:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
+											type: "remove",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:a651187b1dc52798f0747d50:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+					],
+				},
+				receiver: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
+											type: "remove",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		});
 		Effect.runSync(

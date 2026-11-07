@@ -1,7 +1,7 @@
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 export const RuntimeInstancesSchema = z
 	.object({
@@ -13,9 +13,7 @@ export const RuntimeInstancesSchema = z
 					itemUid: IdSchema,
 					title: z.string(),
 					location: BoardLocationSchema,
-					remainingDurationMs: NonNegativeIntegerSchema.nullable().describe(
-						"Remaining one-shot Lifetime duration; zero means it has fired, null means no Lifetime schedule.",
-					),
+					schedule: ScheduleStateSchema.nullable(),
 				})
 				.strict(),
 		),

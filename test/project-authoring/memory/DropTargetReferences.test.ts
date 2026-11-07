@@ -56,15 +56,18 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		items: {
 			water: {
 				...source.items.water,
-				interval: {
-					intervalMs: 100,
-					lines: [
-						line,
-					].map((line) => ({
-						...line,
-						weight: 1,
-					})),
-				},
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 100,
+						lines: [
+							line,
+						].map((line) => ({
+							...line,
+							weight: 1,
+						})),
+					},
+				],
 			},
 			receiver: {
 				...source.items.water,
@@ -109,7 +112,7 @@ it("rejects dangling spawn targets on Save and protects remote target definition
 		),
 	).rejects.toThrow();
 	const invalid = structuredClone(config.items.water);
-	const plan = readTimerLinesFn(invalid, "interval")?.[0].outcome;
+	const plan = readTimerLinesFn(invalid.interval?.[0])?.[0].outcome;
 	if (plan === undefined) throw new Error("Missing timer Line Outcome");
 	readOutcomeRollsFn(readOutcomeSetsFn(plan)[0]!)[0]!.outcome[0] = {
 		type: "item",

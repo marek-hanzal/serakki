@@ -15,7 +15,6 @@ export type FormValues = Omit<
 	| "reactions"
 	| "production"
 	| "interval"
-	| "lifetime"
 > & {
 	readonly conditions: ConditionDraft[];
 	readonly description: string;
@@ -23,8 +22,7 @@ export type FormValues = Omit<
 	readonly production?: Omit<NonNullable<ItemSchema.Type["production"]>, "lines"> & {
 		readonly lines: ProductionDraft.Production[];
 	};
-	readonly interval?: ProductionDraft.Interval;
-	readonly lifetime?: ProductionDraft.Lifetime;
+	readonly interval?: ProductionDraft.Interval[];
 	readonly interactions?: ProductionDraft.Interaction[];
 	readonly counters: CounterSchema.Type[];
 	readonly reactions: ProductionDraft.Reaction[];

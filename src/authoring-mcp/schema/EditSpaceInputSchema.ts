@@ -18,7 +18,6 @@ export const EditSpaceInputSchema = z
 			conditions: SpaceSchema.shape.conditions.unwrap().optional(),
 			reactions: SpaceSchema.shape.reactions.nullable(),
 			interval: SpaceSchema.shape.interval.nullable(),
-			lifetime: SpaceSchema.shape.lifetime.nullable(),
 			width: SpaceSchema.shape.width.optional(),
 			height: SpaceSchema.shape.height.optional(),
 			board: SpaceSchema.shape.board

@@ -1,11 +1,9 @@
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { Markdown } from "~/ui/ui/Markdown";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
@@ -16,24 +14,13 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 export const ProductionLineDetail = ({
 	item,
 	line,
-	executionUid,
 	target,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: LineSchema.Type;
-	readonly executionUid?: string;
 	readonly target: LineEditLink.Target;
 }) => {
-	const project = useStudioProject();
-	const subjects = readItemLineSubjectsFn({
-		item,
-		lineUid: line.uid,
-		items: [
-			...project.config.itemById.values(),
-		],
-		executionUid,
-	});
-	const selfItemUid = subjects.length === 1 ? subjects[0].uid : null;
+	const selfItemUid = item.uid;
 	return (
 		<StudioRootCard
 			dataUi="StudioProductionLineDetail"

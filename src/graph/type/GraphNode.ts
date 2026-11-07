@@ -20,7 +20,4 @@ export interface GraphNode {
 	readonly source: readonly (string | number)[];
 	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */
 	readonly spaceUid?: string;
-	/** Authored Item or Space scheduling, converted without rounding or evaluating rules. */
-	readonly lifetimeSeconds?: number;
-	readonly intervalSeconds?: number;
 }

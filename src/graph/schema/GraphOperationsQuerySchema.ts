@@ -2,7 +2,6 @@ import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
-import { LineUseCauseSchema } from "~/item-definition/schema/LineUseCauseSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
 	.object({
@@ -70,7 +69,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"interaction",
 				"interaction-branch",
 				"reaction",
-				"lifetime",
 				"interval",
 			]),
 		)
@@ -133,13 +131,7 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					"receiver",
 				])
 				.optional(),
-			trigger: z
-				.union([
-					LineTriggerEnumSchema,
-					z.literal("space-lifetime"),
-				])
-				.optional(),
-			terminationCause: LineUseCauseSchema.optional(),
+			trigger: LineTriggerEnumSchema.optional(),
 			default: z.boolean().optional(),
 			visibleConditionUid: IdSchema.optional(),
 			availableConditionUid: IdSchema.optional(),
@@ -147,7 +139,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			reactionConditionUid: IdSchema.optional(),
 			runtimeSeconds: NumericRangeSchema.optional(),
 			weight: NumericRangeSchema.optional(),
-			durationSeconds: NumericRangeSchema.optional(),
 			intervalSeconds: NumericRangeSchema.optional(),
 		})
 		.strict()

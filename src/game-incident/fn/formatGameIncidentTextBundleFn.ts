@@ -34,10 +34,10 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 			"",
 			`### ${formatGameDiagnosticItemReferenceTextFn(item.item)}`,
 			"",
-			...(item.remainingDurationMs === undefined
+			...(item.schedule === undefined
 				? []
 				: [
-						`- Remaining duration: ${item.remainingDurationMs} ms`,
+						`- Intervals: ${JSON.stringify(item.schedule)}`,
 					]),
 			"- Location:",
 			indentTextFn(formatGameDiagnosticValueTextFn(item.location)),

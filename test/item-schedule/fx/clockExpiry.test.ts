@@ -23,7 +23,7 @@ it.each([
 		available: "condition:clock:not-self",
 		expectedExpiries: 0,
 	},
-])("settles direct Lifetime under $available", ({ available, expectedExpiries }) => {
+])("repeats a direct interval under $available", ({ available, expectedExpiries }) => {
 	const config = createClockConfig({
 		production: {
 			maxQueueSize: 1,
@@ -38,34 +38,38 @@ it.each([
 				},
 			],
 		},
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					...createLine({
-						uid: "pulse",
-					}),
-					weight: 1,
-				},
-			],
-		},
-		lifetime: {
-			type: "sequence",
-			durationMs: 100,
-			available,
-			outcome: [
-				{
-					type: "item",
-					subject: "item",
-					itemUid: "expired",
-					quantity: {
-						min: 1,
-						max: 1,
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...createLine({
+							uid: "pulse",
+						}),
+						weight: 1,
 					},
-					placement: "drop",
-				},
-			],
-		},
+				],
+			},
+			{
+				uid: "phase",
+				type: "sequence",
+				intervalMs: 100,
+				available,
+				outcome: [
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "expired",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop",
+					},
+				],
+			},
+		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -127,63 +131,84 @@ it.each([
 			remainingMs: 300,
 		},
 	]);
-	for (const runtime of Object.values(result)) {
+	for (const [runtime, pulses] of [
+		[
+			result.fired,
+			1,
+		],
+		[
+			result.finished,
+			4,
+		],
+		[
+			result.restarted,
+			5,
+		],
+		[
+			result.resumed,
+			8,
+		],
+	] as const) {
 		expect(
-			runtime.items.find((item) => item.id === "runtime:clock")?.schedule
-				?.remainingDurationMs,
-		).toBe(0);
+			runtime.items.find((item) => item.id === "runtime:clock")?.schedule?.phase.remainingMs,
+		).toBe(100);
 		expect(runtime.items.filter((item) => item.item.uid === "expired")).toHaveLength(
-			expectedExpiries,
+			expectedExpiries * pulses,
 		);
 		expect(runtime.jobQueue).toEqual([]);
 	}
 	expect(
-		result.resumed.items.find((item) => item.id === "runtime:clock")?.schedule?.pulseSequence,
+		result.resumed.items.find((item) => item.id === "runtime:clock")?.schedule?.interval
+			.pulseSequence,
 	).toBe(8);
 	expect(result.resumed.jobs).toEqual([]);
 });
 
-it("consumes blocked timer stimuli without queuing work or retrying a fired Lifetime", () => {
+it("retries blocked intervals at the next period without queuing work", () => {
 	const config = createClockConfig({
 		production: undefined,
-
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					...createLine({
-						uid: "attempt",
-						input: [],
-						outcome: createOutput([
-							{
-								itemUid: "result",
-							},
-						]),
-					}),
-					weight: 1,
-				},
-			],
-		},
-		lifetime: {
-			type: "sequence",
-			durationMs: 100,
-			outcome: [
-				{
-					type: "time",
-					time: 0,
-				},
-				{
-					type: "item",
-					subject: "item",
-					itemUid: "result",
-					quantity: {
-						min: 1,
-						max: 1,
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...createLine({
+							uid: "attempt",
+							input: [],
+							outcome: createOutput([
+								{
+									itemUid: "result",
+								},
+							]),
+						}),
+						available: "condition:clock:not-self",
+						weight: 1,
 					},
-					placement: "drop",
-				},
-			],
-		},
+				],
+			},
+			{
+				uid: "phase",
+				type: "sequence",
+				intervalMs: 100,
+				outcome: [
+					{
+						type: "time",
+						time: 0,
+					},
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "result",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						placement: "drop",
+					},
+				],
+			},
+		],
 	});
 	const result = Effect.runSync(
 		Effect.gen(function* () {
@@ -225,12 +250,21 @@ it("consumes blocked timer stimuli without queuing work or retrying a fired Life
 	);
 	const owner = result.blocked.items.find((item) => item.id === "runtime:clock")!;
 	expect(owner.schedule).toMatchObject({
-		remainingDurationMs: 0,
-		pulseSequence: 1,
-		remainingIntervalMs: 100,
+		phase: {
+			remainingMs: 100,
+			pulseSequence: 1,
+		},
+		interval: {
+			remainingMs: 100,
+			pulseSequence: 1,
+		},
 	});
 	expect(result.blocked.items.some((item) => item.item.uid === "result")).toBe(false);
 	expect(result.blocked.time).toBeCloseTo(720.0375);
+	expect(result.succeeded.time).toBeLessThan(1);
+	expect(
+		result.later.items.find(({ id }) => id === "runtime:clock")?.schedule?.phase.pulseSequence,
+	).toBe(4);
 	for (const runtime of [
 		result.succeeded,
 		result.later,

@@ -8,22 +8,20 @@ import { createReactionStatesFn } from "~/reaction/fn/createReactionStatesFn";
 export const createSpaceExecutionStateFx = Effect.fnUntraced(function* (
 	definition: SpaceSchema.Type,
 ) {
-	if (
-		definition.interval === undefined &&
-		definition.lifetime === undefined &&
-		!definition.reactions?.length
-	)
-		return undefined;
+	if (definition.interval === undefined && !definition.reactions?.length) return undefined;
 	return {
 		generation: `runtime:space-execution:${yield* (yield* RuntimeIdentityFx)}`,
-		schedule:
-			definition.interval === undefined && definition.lifetime === undefined
-				? undefined
-				: {
-						remainingDurationMs: definition.lifetime?.durationMs,
-						remainingIntervalMs: definition.interval?.intervalMs,
-						pulseSequence: 0,
-					},
+		schedule: !definition.interval?.length
+			? undefined
+			: Object.fromEntries(
+					definition.interval.map((timer) => [
+						timer.uid,
+						{
+							remainingMs: timer.intervalMs,
+							pulseSequence: 0,
+						},
+					]),
+				),
 		reactions: createReactionStatesFn(definition.reactions ?? []),
 		reactionSequence: 0,
 	} satisfies SpaceExecutionStateSchema.Type;

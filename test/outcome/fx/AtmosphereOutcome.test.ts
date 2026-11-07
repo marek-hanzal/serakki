@@ -367,10 +367,13 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 				: {
 						...entry,
 						conditions: timeConditions.conditions,
-						lifetime: {
-							durationMs: 1000,
-							lines: [],
-						},
+						interval: [
+							{
+								uid: "phase",
+								intervalMs: 1000,
+								lines: [],
+							},
+						],
 					},
 		),
 	});

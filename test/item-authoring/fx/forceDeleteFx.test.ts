@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -40,24 +41,8 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: [
-						{
-							...createExpiryLine(waterOutput, "expiry:clock:dragged"),
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							...createExpiryLine(waterOutput, "expiry:clock:receiver"),
-							weight: 5,
-						},
-						{
-							...createLine({
-								uid: "safe:clock:embedded:1",
-							}),
-							weight: 2,
-						},
-					],
+					dragged: DirectOutcomePlanSchema.parse(waterOutput),
+					receiver: DirectOutcomePlanSchema.parse(waterOutput),
 				},
 				{
 					uid: "interaction:retained",
@@ -65,25 +50,39 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: [
+					dragged: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
+				},
+			],
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [
 						{
-							...createLine({
-								uid: "safe:clock:embedded:2",
-							}),
-							weight: 3,
+							...createExpiryLine(waterOutput, "expiry:clock:interval:2"),
+							weight: 1,
+						},
+					],
+				},
+				{
+					uid: "phase",
+					intervalMs: 1000,
+					lines: [
+						{
+							...createExpiryLine(waterOutput, "expiry:clock:lifetime"),
+							weight: 1,
 						},
 					],
 				},
 			],
-			lifetime: {
-				durationMs: 1000,
-				lines: [
-					{
-						...createExpiryLine(waterOutput, "expiry:clock:lifetime"),
-						weight: 1,
-					},
-				],
-			},
 			reactions: [
 				{
 					uid: "reaction:clock",
@@ -114,15 +113,6 @@ describe("forceDeleteFx", () => {
 					],
 				},
 			],
-			interval: {
-				intervalMs: 1000,
-				lines: [
-					{
-						...createExpiryLine(waterOutput, "expiry:clock:interval:2"),
-						weight: 1,
-					},
-				],
-			},
 			production: {
 				maxQueueSize: 1,
 				defaultLineUid: "production:clock",
@@ -157,15 +147,6 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: undefined,
-					receiver: [
-						{
-							...createLine({
-								uid: "safe:clock:embedded:1",
-							}),
-							weight: 2,
-						},
-					],
 				},
 				{
 					uid: "interaction:retained",
@@ -173,14 +154,15 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: [
-						{
-							...createLine({
-								uid: "safe:clock:embedded:2",
-							}),
-							weight: 3,
-						},
-					],
+					dragged: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "time",
+								time: 720,
+							},
+						],
+					},
 				},
 			],
 			reactions: [
@@ -196,16 +178,20 @@ describe("forceDeleteFx", () => {
 					],
 				},
 			],
-			lifetime: {
-				durationMs: 1000,
-				lines: [],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [],
+				},
+				{
+					uid: "phase",
+					intervalMs: 1000,
+					lines: [],
+				},
+			],
 			production: {
 				maxQueueSize: 1,
-				lines: [],
-			},
-			interval: {
-				intervalMs: 1000,
 				lines: [],
 			},
 		});
@@ -240,35 +226,27 @@ describe("forceDeleteFx", () => {
 								type: "item",
 								itemUid: "water",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:78a679b599fa757fcb45726c:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-															},
-														],
+														type: "item",
+														subject: "self",
+														placement: "drop",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					],
 				},
@@ -292,10 +270,13 @@ describe("forceDeleteFx", () => {
 				partner: {
 					...createSimpleItem("partner"),
 					...timeConditions,
-					interval: {
-						intervalMs: 1000,
-						...waterOutput,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 1000,
+							...waterOutput,
+						},
+					],
 					reactions: [
 						{
 							uid: "replace-with-water",
@@ -327,14 +308,15 @@ describe("forceDeleteFx", () => {
 									},
 								],
 							},
-							receiver: [
-								{
-									uid: "keep",
-									title: "Keep",
-									weight: 1,
-									input: [],
-								},
-							],
+							receiver: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "time",
+										time: 720,
+									},
+								],
+							},
 						},
 					],
 				},
@@ -354,18 +336,25 @@ describe("forceDeleteFx", () => {
 		expect(result.config.itemById.get("oil")?.interactions).toBeUndefined();
 		expect(result.config.itemById.get("partner")?.interactions?.[0]).toMatchObject({
 			uid: "mixed",
-			receiver: [
-				{
-					uid: "keep",
-				},
-			],
+			receiver: {
+				type: "sequence",
+				outcome: [
+					{
+						type: "time",
+						time: 720,
+					},
+				],
+			},
 		});
 		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
 		expect(result.config.itemById.get("partner")?.reactions).toEqual([]);
-		expect(result.config.itemById.get("partner")?.interval).toEqual({
-			intervalMs: 1000,
-			lines: [],
-		});
+		expect(result.config.itemById.get("partner")?.interval).toEqual([
+			{
+				uid: "interval",
+				intervalMs: 1000,
+				lines: [],
+			},
+		]);
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [

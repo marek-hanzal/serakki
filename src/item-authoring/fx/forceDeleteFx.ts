@@ -1,7 +1,5 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
-import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
@@ -15,17 +13,11 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
-	readonly interactionLines: Map<
-		number,
-		{
-			dragged: Set<number | "outcome">;
-			receiver: Set<number | "outcome">;
-		}
-	>;
+	readonly interactionBranches: Map<number, Set<InteractionSchema.Participant>>;
 	readonly reactionActions: Map<number, Set<number>>;
 	readonly productionIndexes: Set<number>;
-	readonly timerIndexes: Record<"interval" | "lifetime", Set<number>>;
-	clearIntervalOutputs: boolean;
+	readonly timerIndexes: Map<number, Set<number>>;
+	readonly clearIntervalOutputs: Set<number>;
 }
 
 export namespace forceDeleteFx {
@@ -70,78 +62,50 @@ export namespace forceDeleteFx {
 
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
-	interactionLines: new Map(),
+	interactionBranches: new Map(),
 	reactionActions: new Map(),
 	productionIndexes: new Set(),
-	clearIntervalOutputs: false,
-	timerIndexes: {
-		interval: new Set(),
-		lifetime: new Set(),
-	},
+	clearIntervalOutputs: new Set(),
+	timerIndexes: new Map(),
 });
 
-/** Prunes exact candidates without changing the priority of surviving rules. */
+/** Removing one participant plan preserves the priority of surviving rules. */
 const pruneInteractionsFn = (
 	interactions: readonly InteractionSchema.Type[],
-	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionLines">,
+	cleanup: Pick<ItemCleanup, "interactionIndexes" | "interactionBranches">,
 ) => {
-	const removedLines: WeightedLinesSchema.Candidate[] = [];
 	const removedRuleNumbers: number[] = [];
 	const removedBranches: {
 		ruleNumber: number;
 		branch: InteractionSchema.Participant;
 	}[] = [];
-	const pruneBranchFn = (
-		action: InteractionSchema.Branch | undefined,
-		removals: ReadonlySet<number | "outcome">,
-		ruleNumber: number,
-		branch: InteractionSchema.Participant,
-	) => {
-		if (removals.size === 0 || action === undefined) return action;
-		if (!Array.isArray(action)) {
-			if (!removals.has("outcome")) return action;
-			removedBranches.push({
-				ruleNumber,
-				branch,
-			});
-			return undefined;
-		}
-		const retained = action.filter((line, index) => {
-			if (!removals.has(index)) return true;
-			removedLines.push(line);
-			return false;
-		});
-		return retained.length === 0 ? undefined : retained;
-	};
 	const retained = interactions.flatMap((interaction, index) => {
 		if (cleanup.interactionIndexes.has(index)) {
 			removedRuleNumbers.push(index + 1);
 			return [];
 		}
-		const removals = cleanup.interactionLines.get(index);
+		const removals = cleanup.interactionBranches.get(index);
+		if (removals === undefined)
+			return [
+				interaction,
+			];
+		const retained = {
+			...interaction,
+		};
+		for (const branch of removals) {
+			if (retained[branch] === undefined) continue;
+			delete retained[branch];
+			removedBranches.push({
+				ruleNumber: index + 1,
+				branch,
+			});
+		}
 		return [
-			removals === undefined
-				? interaction
-				: {
-						...interaction,
-						dragged: pruneBranchFn(
-							interaction.dragged,
-							removals.dragged,
-							index + 1,
-							"dragged",
-						),
-						receiver: pruneBranchFn(
-							interaction.receiver,
-							removals.receiver,
-							index + 1,
-							"receiver",
-						),
-					},
+			retained,
 		];
 	});
 	return {
 		interactions: retained.length === 0 ? undefined : retained,
-		removedLines,
 		removedRuleNumbers,
 		removedBranches,
 	};
@@ -195,7 +159,6 @@ const pruneReactionsFn = (
 };
 
 /** Removes supported direct uses of one Item; Item references inside Condition Rules always block deletion. */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The guards handle independent reference types. Keeping each Item cleanup beside its impact entry ties the delete preview to the same replacement config.
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	config,
 	itemUid,
@@ -244,17 +207,16 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					"interactions",
 					P.select("rule", P.number),
 					P.select("branch", P.union("dragged", "receiver")),
-					P.select("entry", P.union(P.number, "outcome")),
+					P.union("outcome", "roll", "sets"),
 					...P.array(),
 				],
-				({ owner, rule, branch, entry }) => {
+				({ owner, rule, branch }) => {
 					const cleanup = cleanupForFn(owner);
-					const removals = cleanup.interactionLines.get(rule) ?? {
-						dragged: new Set<number | "outcome">(),
-						receiver: new Set<number | "outcome">(),
-					};
-					removals[branch].add(entry);
-					cleanup.interactionLines.set(rule, removals);
+					const removals =
+						cleanup.interactionBranches.get(rule) ??
+						new Set<InteractionSchema.Participant>();
+					removals.add(branch);
+					cleanup.interactionBranches.set(rule, removals);
 				},
 			)
 			.with(
@@ -289,24 +251,31 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				[
 					"items",
 					P.select("owner", P.string),
-					P.select("kind", P.union("interval", "lifetime")),
+					"interval",
+					P.select("timer", P.number),
 					"lines",
 					P.select("index", P.number),
 					...P.array(),
 				],
-				({ owner, kind, index }) => cleanupForFn(owner).timerIndexes[kind].add(index),
+				({ owner, timer, index }) => {
+					const removals = cleanupForFn(owner).timerIndexes;
+					const indexes = removals.get(timer) ?? new Set<number>();
+					indexes.add(index);
+					removals.set(timer, indexes);
+				},
 			)
 			.with(
 				[
 					"items",
-					P.select(P.string),
+					P.select("owner", P.string),
 					"interval",
+					P.select("timer", P.number),
 					P.union("roll", "sets"),
 					P.number,
 					...P.array(),
 				],
-				(owner) => {
-					cleanupForFn(owner).clearIntervalOutputs = true;
+				({ owner, timer }) => {
+					cleanupForFn(owner).clearIntervalOutputs.add(timer);
 				},
 			)
 			.otherwise(() => {
@@ -338,15 +307,9 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		const candidate: Record<string, unknown> = {
 			...owner,
 		};
-		if (cleanup.interactionIndexes.size > 0 || cleanup.interactionLines.size > 0) {
+		if (cleanup.interactionIndexes.size > 0 || cleanup.interactionBranches.size > 0) {
 			const pruned = pruneInteractionsFn(owner.interactions ?? [], cleanup);
 			candidate.interactions = pruned.interactions;
-			for (const { uid: lineUid, title } of pruned.removedLines)
-				removedLines.push({
-					ownerItemUid,
-					lineUid,
-					title,
-				});
 			for (const ruleNumber of pruned.removedRuleNumbers)
 				removedInteractionRules.push({
 					ownerItemUid,
@@ -388,35 +351,40 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					});
 			}
 		}
-		if (owner.interval?.type !== undefined && cleanup.clearIntervalOutputs) {
-			candidate.interval = {
-				intervalMs: owner.interval.intervalMs,
-				lines: [],
-			};
-			clearedIntervalOutputs.push(ownerItemUid);
-		}
-		for (const kind of [
-			"interval",
-			"lifetime",
-		] as const) {
-			const timer = owner[kind];
-			const candidates = readTimerLinesFn(owner, kind);
-			const indexes = cleanup.timerIndexes[kind];
-			if (timer === undefined || candidates === undefined || indexes.size === 0) continue;
-			const lines = candidates.filter((line, index) => {
-				if (!indexes.has(index)) return true;
-				removedLines.push({
-					ownerItemUid,
-					lineUid: line.uid,
-					title: line.title,
-				});
-				return false;
-			});
-			candidate[kind] = {
-				...timer,
-				lines,
-			};
-		}
+		candidate.interval = owner.interval?.map((timer, timerIndex) =>
+			match(timer)
+				.with(
+					{
+						type: P.union("sequence", "roll", "roll-set"),
+					},
+					(timer) => {
+						if (!cleanup.clearIntervalOutputs.has(timerIndex)) return timer;
+						if (!clearedIntervalOutputs.includes(ownerItemUid))
+							clearedIntervalOutputs.push(ownerItemUid);
+						return {
+							uid: timer.uid,
+							intervalMs: timer.intervalMs,
+							lines: [],
+						};
+					},
+				)
+				.otherwise((timer) => {
+					const indexes = cleanup.timerIndexes.get(timerIndex);
+					if (indexes === undefined) return timer;
+					return {
+						...timer,
+						lines: timer.lines.filter((line, index) => {
+							if (!indexes.has(index)) return true;
+							removedLines.push({
+								ownerItemUid,
+								lineUid: line.uid,
+								title: line.title,
+							});
+							return false;
+						}),
+					};
+				}),
+		);
 		items.set(ownerItemUid, candidate);
 	}
 

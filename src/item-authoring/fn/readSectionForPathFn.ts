@@ -17,7 +17,6 @@ export const readSectionForPathFn = (
 		.with("interactions", () =>
 			typeof path[1] === "number" ? (item.interactions?.[path[1]]?.on ?? "apply") : "apply",
 		)
-		.with("lifetime", () => "lifetime")
 		.with("interval", () => "interval")
 		.with("conditions", () => "conditions")
 		.with("production", () => "production")

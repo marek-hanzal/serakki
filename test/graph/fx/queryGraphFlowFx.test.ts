@@ -177,75 +177,62 @@ it("follows interaction replacement and expiry through exact operations", async 
 						type: "item",
 						itemUid: "unlit",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:045b153df4c09550c2f23ad4:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:045b153df4c09550c2f23ad4:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+						],
+					},
+					receiver: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "lit",
-													},
-												],
+												type: "replace",
+												itemUid: "lit",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		}),
 		unlit: itemFn("unlit"),
 		lit: itemFn("lit", {
-			lifetime: {
-				durationMs: 1000,
-				lines: [
-					{
-						...expiryLineFn("lit-expiry", outputFn("ash")),
-						weight: 1,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "phase",
+					intervalMs: 1000,
+					lines: [
+						{
+							...expiryLineFn("lit-expiry", outputFn("ash")),
+							weight: 1,
+						},
+					],
+				},
+			],
 		}),
 		ash: itemFn("ash"),
 		portal: itemFn("portal", {
@@ -256,74 +243,63 @@ it("follows interaction replacement and expiry through exact operations", async 
 					selector: {
 						type: "any",
 					},
-					dragged: [
-						{
-							uid: "interaction-line:40bda70f6b034c4349e77a9b:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+					dragged: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "item",
-														subject: "self",
-														placement: "drop",
-														destination: {
-															type: "space",
-															spaceUid: "room-9",
-														},
-													},
-												],
+												type: "item",
+												subject: "self",
+												placement: "drop",
+												destination: {
+													type: "space",
+													spaceUid: "room-9",
+												},
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+						],
+					},
+					receiver: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "replace",
-														itemUid: "ash",
-													},
-												],
+												type: "replace",
+												itemUid: "ash",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			],
 		}),
 	});
 	const index = compileGraphOperationIndexFn(compileGraphFactsFn(prepareGameConfigFn(config)));
-	const result = await readFn(index, "item:unlit", "item:ash");
-	const chain = result.flows.find(({ nodes }) => nodes.length === 3 && nodes[1] === "item:lit");
+	const result = await readFn(index, "item:unlit", "item:ash", {
+		limit: 20,
+	});
+	const chain = result.flows.find(
+		({ nodes, steps }) =>
+			nodes.length === 3 && nodes[1] === "item:lit" && steps[1].kind === "line",
+	);
 	if (chain === undefined) throw new Error("Missing Apply replacement and Lifetime chain.");
 	expect(chain.nodes).toEqual([
 		"item:unlit",
@@ -331,7 +307,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 		"item:ash",
 	]);
 	expect(chain.steps.map((step) => step.kind)).toEqual([
-		"line",
+		"interaction-branch",
 		"line",
 	]);
 	expect(chain.steps[0].evidence).toMatchObject({
@@ -347,11 +323,11 @@ it("follows interaction replacement and expiry through exact operations", async 
 			?.operation,
 	).toMatchObject({
 		owner: "item:match",
-		execution: {
-			type: "interaction",
-			interactionOn: "apply",
-			interactionBranch: "target",
+		kind: "interaction-branch",
+		interaction: {
+			on: "apply",
 		},
+		branch: "receiver",
 	});
 	expect(
 		index.operations.find(({ operation }) => operation.id === chain.steps[1].operationId)
@@ -359,7 +335,7 @@ it("follows interaction replacement and expiry through exact operations", async 
 	).toMatchObject({
 		owner: "item:lit",
 		execution: {
-			type: "lifetime",
+			type: "interval",
 		},
 	});
 	const direct = result.flows.find(({ nodes }) => nodes.length === 2);
@@ -379,18 +355,15 @@ it("follows interaction replacement and expiry through exact operations", async 
 			?.operation,
 	).toMatchObject({
 		owner: "item:portal",
-		data: {
-			uid: "interaction-line:40bda70f6b034c4349e77a9b:target",
+		kind: "interaction-branch",
+		interaction: {
+			uid: "interaction:40bda70f6b034c4349e77a9b",
+			on: "receive",
 		},
+		branch: "receiver",
 		selfItemUids: [
 			"portal",
 		],
-		execution: {
-			type: "interaction",
-			sourceUid: "interaction:40bda70f6b034c4349e77a9b",
-			interactionOn: "receive",
-			interactionBranch: "target",
-		},
 	});
 	expect((await readFn(index, "item:match", "item:lit")).status).toBe("yes");
 	expect((await readFn(index, "item:lit", "item:unlit")).status).toBe("no");
@@ -418,32 +391,36 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 					},
 				],
 			},
-			interval: {
-				intervalMs: 1000,
-				lines: [
-					expiryLineFn("A-expiry", outputFn("B")),
-					lineFn("parallel", {
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										chanceFn(0),
-										chanceFn(0.25),
-									],
-								},
-							],
-						},
-					}),
-				].map((line) => ({
-					...line,
-					weight: 1,
-				})),
-			},
-			lifetime: {
-				durationMs: 1000,
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [
+						expiryLineFn("A-expiry", outputFn("B")),
+						lineFn("parallel", {
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										roll: [
+											chanceFn(0),
+											chanceFn(0.25),
+										],
+									},
+								],
+							},
+						}),
+					].map((line) => ({
+						...line,
+						weight: 1,
+					})),
+				},
+				{
+					uid: "phase",
+					intervalMs: 1000,
+				},
+			],
 		}),
 		B: itemFn("B"),
 	});
@@ -458,6 +435,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 				JSON.stringify([
 					"line-execution",
 					JSON.stringify([
+						"interval",
 						"interval",
 						"parallel",
 					]),

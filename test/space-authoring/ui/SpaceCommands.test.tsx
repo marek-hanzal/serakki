@@ -152,41 +152,6 @@ const expected = new ProjectOperationError({
 	message: "Cannot save this space.",
 });
 
-it("keeps an invalid timer Counter issue on its Change field when Save rejects", async () => {
-	await mountFn();
-	await act(async () => {
-		form.setValueFn((value) => ({
-			...value,
-			interval: {
-				type: "sequence",
-				intervalMs: 5000,
-				outcome: [
-					{
-						type: "counter",
-						target: {
-							type: "query",
-							itemUid: "water",
-							distance: "any",
-						},
-						counterUid: "water",
-						delta: Number.NaN,
-					},
-				],
-			},
-		}));
-	});
-	await act(async () => {
-		expect(await form.saveFn()).toBe(false);
-	});
-	expect(form.issues.map(({ path }) => path)).toContainEqual([
-		"interval",
-		"outcome",
-		0,
-		"delta",
-	]);
-	expect(state.writeFn).not.toHaveBeenCalled();
-});
-
 it("keeps an isolated typed save failure recoverable", async () => {
 	state.write.current = Effect.fail(expected);
 	await mountFn();

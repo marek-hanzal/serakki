@@ -104,7 +104,7 @@ const readStudioGameDiagnosticTargetsFn = (
 						kind: "item",
 						itemUid: item.uid,
 						sectionId:
-							pathSection === "lifetime" || pathSection === "interval"
+							pathSection === "interval"
 								? pathSection
 								: (itemSection ?? pathSection ?? "identity"),
 						label: item.title,

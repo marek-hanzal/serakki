@@ -60,7 +60,6 @@ export const createProducerItem = ({
 	outcome,
 	lines,
 	production,
-	lifetime,
 	interval,
 }: {
 	id: string;
@@ -68,14 +67,12 @@ export const createProducerItem = ({
 	outcome?: OutcomePlanSchema.Type;
 	lines?: ReadonlyArray<LineSchema.Type>;
 	production?: ItemSchema.Type["production"];
-	lifetime?: ItemSchema.Type["lifetime"];
 	interval?: ItemSchema.Type["interval"];
 }) =>
 	ItemSchema.parse({
 		...createSimpleItem(id),
 		ui: "production",
 		trigger: "open",
-		lifetime,
 		interval,
 		production:
 			lines === undefined

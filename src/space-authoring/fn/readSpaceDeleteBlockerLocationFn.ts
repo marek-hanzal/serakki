@@ -1,5 +1,4 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { match, P } from "ts-pattern";
@@ -7,6 +6,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
+import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -14,7 +14,6 @@ const sectionLabelById: Partial<Record<SectionId, string>> = {
 	reactions: "Reactions",
 	production: "Production",
 	interval: "Interval",
-	lifetime: "Lifetime",
 	apply: "Apply",
 	receive: "Receive",
 };
@@ -32,8 +31,9 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
-				readonly sectionId: "general" | "reactions" | "interval" | "lifetime";
+				readonly sectionId: "general" | "reactions";
 				readonly reactionUid?: string;
+				readonly intervalUid?: string;
 				readonly lineUid?: string;
 				readonly outcomeSet?: number;
 				readonly outcomeRoll?: number;
@@ -52,6 +52,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly lineUid?: string;
 					readonly productionUid?: string;
 					readonly reactionUid?: string;
+					readonly intervalUid?: string;
 					readonly interaction?: number;
 					readonly interactionBranch?: InteractionSchema.Participant;
 					readonly outcomeSet?: number;
@@ -60,6 +61,16 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				};
 		  }
 		| undefined;
+}
+
+interface SpaceRecipeLocation {
+	readonly line?: WeightedLinesSchema.Candidate;
+	readonly sectionId: "general" | "reactions";
+	readonly reactionUid?: string;
+	readonly intervalUid?: string;
+	readonly outcomeSet?: number;
+	readonly outcomeRoll?: number;
+	readonly outcomeIndex?: number;
 }
 
 const readPathIndexFn = (path: readonly PropertyKey[], field: string) => {
@@ -110,6 +121,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				const space = config.spaces[index];
 				if (space === undefined) return undefined;
 				const recipe = match(path.slice(2))
+					.returnType<SpaceRecipeLocation>()
 					.with(
 						[
 							"reactions",
@@ -148,29 +160,35 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 					.with(
 						[
-							P.union("interval", "lifetime"),
+							"interval",
+							P.number,
 							"lines",
 							P.number,
 							...P.array(),
 						],
-						([kind, , index]) => ({
-							line: readTimerLinesFn(space, kind)?.[index],
-							sectionId: kind,
-							reactionUid: undefined,
-							outcomeIndex: undefined,
-						}),
+						([, timerIndex, , index]) => {
+							const timer = space.interval?.[timerIndex];
+							return {
+								line:
+									timer === undefined
+										? undefined
+										: readTimerLinesFn(timer)?.[index],
+								sectionId: "general",
+								intervalUid: timer?.uid,
+							};
+						},
 					)
 					.with(
 						[
-							P.union("interval", "lifetime"),
+							"interval",
+							P.number,
 							P.union("outcome", "roll", "sets"),
 							P.number,
 							...P.array(),
 						],
 						(path) => ({
-							line: undefined,
-							sectionId: path[0],
-							reactionUid: undefined,
+							sectionId: "general",
+							intervalUid: space.interval?.[path[1]]?.uid,
 							outcomeSet: readPathIndexFn(path, "sets"),
 							outcomeRoll: readPathIndexFn(path, "roll"),
 							outcomeIndex: readPathIndexFn(path, "outcome"),
@@ -188,8 +206,9 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
 					reactionUid: recipe.reactionUid,
-					outcomeSet: "outcomeSet" in recipe ? recipe.outcomeSet : undefined,
-					outcomeRoll: "outcomeRoll" in recipe ? recipe.outcomeRoll : undefined,
+					intervalUid: recipe.intervalUid,
+					outcomeSet: recipe.outcomeSet,
+					outcomeRoll: recipe.outcomeRoll,
 					...(recipe.outcomeIndex === undefined
 						? {}
 						: {
@@ -214,6 +233,16 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				if (item === undefined) return undefined;
 				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
 				const itemPath = path.slice(2);
+				const intervalUid = match(itemPath)
+					.with(
+						[
+							"interval",
+							P.number,
+							...P.array(),
+						],
+						([, index]) => item.interval?.[index]?.uid,
+					)
+					.otherwise(() => undefined);
 				const reaction = match(itemPath)
 					.with(
 						[
@@ -265,30 +294,15 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					)
 					.with(
 						{
-							0: "interactions",
-							1: P.select("interactionIndex", P.number),
-							2: P.select("branch", P.union("dragged", "receiver")),
+							0: "interval",
+							1: P.select("timerIndex", P.number),
+							2: "lines",
 							3: P.select("index", P.number),
 						},
-						({ interactionIndex, branch, index }) => {
-							const line = readInteractionLinesFn(
-								item.interactions?.[interactionIndex]?.[branch],
-							)[index];
-							return {
-								label: line?.title || `Line ${index + 1}`,
-								lineUid: line?.uid,
-								productionUid: undefined,
-							};
-						},
-					)
-					.with(
-						{
-							0: P.select("kind", P.union("interval", "lifetime")),
-							1: "lines",
-							2: P.select("index", P.number),
-						},
-						({ kind, index }) => {
-							const line = readTimerLinesFn(item, kind)?.[index];
+						({ timerIndex, index }) => {
+							const timer = item.interval?.[timerIndex];
+							const line =
+								timer === undefined ? undefined : readTimerLinesFn(timer)?.[index];
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,
@@ -307,7 +321,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							"interactions",
 							P.number,
 							P.select(P.union("dragged", "receiver")),
-							"outcome",
 							...P.array(),
 						],
 						(branch) => branch,
@@ -389,6 +402,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						lineUid: recipe?.lineUid,
 						productionUid: recipe?.productionUid,
 						reactionUid: reaction?.uid,
+						intervalUid,
 						interaction: interactionIndex,
 						interactionBranch,
 						outcomeSet,

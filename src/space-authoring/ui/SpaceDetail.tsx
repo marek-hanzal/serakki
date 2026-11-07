@@ -302,7 +302,7 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
-					.with("conditions", "reactions", "interval", "lifetime", (section) => (
+					.with("conditions", "reactions", (section) => (
 						<SpaceExecutionDetail
 							conditionUid={search.conditionUid}
 							space={space}

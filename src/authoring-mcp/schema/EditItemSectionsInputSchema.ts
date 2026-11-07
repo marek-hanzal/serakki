@@ -5,16 +5,13 @@ import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
 import { ItemCollectionSectionSchema } from "./ItemCollectionSectionSchema";
 
 const capabilitySection = ItemSectionSchema.extract([
 	"production",
 	"interval",
-	"lifetime",
 ]);
 const writeOperation = z.enum([
 	"create",
@@ -44,11 +41,8 @@ const definitionWrite = z.discriminatedUnion("section", [
 	}),
 	z.strictObject({
 		operation: writeOperation,
-		section: ItemSectionSchema.extract([
-			"interval.lines",
-			"lifetime.lines",
-		]),
-		value: WeightedLinesSchema.element,
+		section: z.literal("interval"),
+		value: IntervalSchema,
 	}),
 ]);
 
@@ -57,16 +51,6 @@ const configure = z.discriminatedUnion("section", [
 		operation: z.literal("configure"),
 		section: z.literal("production"),
 		maxQueueSize: ItemSchema.shape.production.unwrap().shape.maxQueueSize.removeDefault(),
-	}),
-	z.strictObject({
-		operation: z.literal("configure"),
-		section: z.literal("interval"),
-		intervalMs: IntervalSchema.options[0].shape.intervalMs,
-	}),
-	z.strictObject({
-		operation: z.literal("configure"),
-		section: z.literal("lifetime"),
-		durationMs: LifetimeSchema.options[0].shape.durationMs,
 	}),
 ]);
 
@@ -102,7 +86,7 @@ export const EditItemSectionsInputSchema = z
 	.meta({
 		id: "urn:serakki:schema:mcp:edit-item-sections-input",
 		description:
-			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only the named capability scalar, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Line collections address the authored Line UID. Final canonical and reference admission runs before one guarded commit.",
+			"One atomic Item-local batch. Create requires an explicit unused stable UID. Replace supplies a complete definition with its existing UID; omitted optional fields clear/default. Unaddressed peers and fields stay. Configure changes only Production settings, creating an empty capability when absent. Clear removes that capability and its bindings. Order requires every current identity exactly once. Intervals address their stable local UID; each replacement includes the complete action. Production Lines address the authored Line UID. Final canonical and reference admission runs before one guarded commit.",
 	});
 export type EditItemSectionsInputSchema = typeof EditItemSectionsInputSchema;
 export namespace EditItemSectionsInputSchema {

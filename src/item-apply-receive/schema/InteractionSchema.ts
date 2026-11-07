@@ -1,24 +1,18 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
-import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
-
-const BranchSchema = z.union([
-	WeightedLinesSchema,
-	DirectOutcomeSequenceSchema,
-]);
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 const BranchesSchema = z.object({
 	uid: IdSchema,
 	available: IdSchema.optional().describe(
 		"Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
 	),
-	dragged: BranchSchema.optional().describe(
-		"Weighted Lines or ordered Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
+	dragged: DirectOutcomePlanSchema.optional().describe(
+		"Direct Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
 	),
-	receiver: BranchSchema.optional().describe(
-		"Weighted Lines or ordered Outcomes with the target Item instance as Self. Conditions resolve from the Item that defines the interaction.",
+	receiver: DirectOutcomePlanSchema.optional().describe(
+		"Direct Outcomes with the target Item instance as Self. Conditions resolve from the Item that defines the interaction.",
 	),
 });
 export const InteractionSchema = BranchesSchema.extend({
@@ -38,11 +32,10 @@ export const InteractionSchema = BranchesSchema.extend({
 	.meta({
 		id: "InteractionSchema",
 		description:
-			"One atomic immediate interaction with two exact Self subjects. Each branch owns its weighted Lines or ordered Outcomes.",
+			"One atomic immediate interaction with two exact Self subjects. Each branch owns its direct Outcomes.",
 	});
 export type InteractionSchema = typeof InteractionSchema;
 export namespace InteractionSchema {
 	export type Type = z.infer<InteractionSchema>;
-	export type Branch = z.infer<typeof BranchSchema>;
 	export type Participant = "dragged" | "receiver";
 }

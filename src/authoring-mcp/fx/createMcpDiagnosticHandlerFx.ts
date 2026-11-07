@@ -41,7 +41,6 @@ const graphArgumentKeys = new Set([
 	"enable",
 	"runtimeSeconds",
 	"weight",
-	"durationSeconds",
 	"intervalSeconds",
 	"gte",
 	"lte",

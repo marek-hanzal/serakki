@@ -497,7 +497,7 @@ Every measured call advances one real serialized engine quantum with commit,
 validation and public event projection. Startup and whole-process times remain
 visible; there is no overhead subtraction. Seven warmup and fourteen measured
 complete background rotations cover two measured renewal cycles of the longest
-repeating Lifetime. The runner uses the
+periodic phase timer. The runner uses the
 production MessageChannel scheduler, but executes in Node without Worker/client
 transport, UI or the renderer: its absolute timings start a new comparison series.
 Run on AC with other CPU work stopped. Compare matching workload hashes and

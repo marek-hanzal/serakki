@@ -114,17 +114,6 @@ const GraphOperationDetails = ({
 						)
 						.with(
 							{
-								type: "lifetime",
-							},
-							() => (
-								<DetailFact
-									label="When it runs"
-									value="When Lifetime ends"
-								/>
-							),
-						)
-						.with(
-							{
 								type: "reaction",
 							},
 							(reaction) => (
@@ -144,17 +133,6 @@ const GraphOperationDetails = ({
 										nodes={nodes}
 									/>
 								</>
-							),
-						)
-						.with(
-							{
-								type: "interaction",
-							},
-							(use) => (
-								<DetailFact
-									label="Interaction branch"
-									value={`${use.interactionBranch} · Weight ${use.weight}`}
-								/>
 							),
 						)
 						.exhaustive()}
@@ -240,19 +218,6 @@ const GraphOperationDetails = ({
 						conditionUid={data.available}
 						owner={operation.owner}
 						nodes={nodes}
-					/>
-				</DetailFacts>
-			),
-		)
-		.with(
-			{
-				kind: "lifetime",
-			},
-			(operation) => (
-				<DetailFacts columns={3}>
-					<DetailFact
-						label="Lifetime"
-						value={formatDurationFn(operation.data.durationMs)}
 					/>
 				</DetailFacts>
 			),

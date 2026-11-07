@@ -103,8 +103,8 @@ export const StudioAtmosphereDelete = ({
 										)
 										.with(
 											[
-												P._,
 												"interval",
+												P.number,
 											],
 											() => "Interval",
 										)
@@ -122,7 +122,7 @@ export const StudioAtmosphereDelete = ({
 											],
 											() => "Target Outputs",
 										)
-										.otherwise(() => "Lifetime")
+										.otherwise(() => "Outcomes")
 								}`}
 								detail={
 									<>

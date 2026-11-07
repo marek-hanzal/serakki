@@ -17,7 +17,6 @@ export namespace resolveLineInputsFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Exact subject from this input Runtime, never from an older Condition snapshot. */
 		readonly subject?: RuntimeItemSchema.Type;
-		readonly priorInput?: readonly InputRun.Plan[];
 	}
 	export type Result = readonly InputRun.Resolution[];
 }
@@ -29,28 +28,17 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 	origin,
 	runtime,
 	subject,
-	priorInput = [],
 }: resolveLineInputsFx.Props) {
 	if (inputs.length === 0) return [];
 	const materials = inputs.some(({ type }) => type === "materials")
 		? resolveQueryMaterialInputsFn({
 				inputs,
-				priorInput,
 				ownerItemId,
 				origin,
 				runtime,
 			})
 		: undefined;
 	const spent = new Map<string, number>();
-	for (const plan of priorInput) {
-		if (plan.type !== "counter") continue;
-		const key = JSON.stringify([
-			plan.itemId,
-			plan.itemUid,
-			plan.counterUid,
-		]);
-		spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
-	}
 	const resolved: InputRun.Resolution[] = [];
 	for (const [inputIndex, input] of inputs.entries()) {
 		const result = yield* match(input)

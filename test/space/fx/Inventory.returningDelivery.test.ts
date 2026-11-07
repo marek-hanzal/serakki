@@ -27,7 +27,10 @@ it.each([
 		const state = returningInventoryStateFn();
 		if (mode === "expire")
 			state.items[0]!.schedule = {
-				remainingDurationMs: 100,
+				phase: {
+					remainingMs: 100,
+					pulseSequence: 0,
+				},
 			};
 		Effect.runSync(
 			Effect.gen(function* () {
@@ -158,7 +161,10 @@ effectIt.effect(
 		Effect.gen(function* () {
 			const state = returningInventoryStateFn();
 			state.items[0]!.schedule = {
-				remainingDurationMs: 100,
+				phase: {
+					remainingMs: 100,
+					pulseSequence: 0,
+				},
 			};
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(returningInventoryConfigFn(true)),

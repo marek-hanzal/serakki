@@ -18,11 +18,16 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	const spaces = config.spaces.map((space) => {
 		const conditions = optimizeConditionsFn(space.conditions);
 		const reactions = optimizeReactionsFn(space.reactions, translatedLineUids);
-		const interval = optimizeTimerFn(space.interval, translatedLineUids);
-		const lifetime = optimizeTimerFn(space.lifetime, translatedLineUids);
+		const optimizedIntervals = space.interval?.map((timer) =>
+			optimizeTimerFn(timer, translatedLineUids),
+		);
+		const interval = optimizedIntervals?.every(
+			(value, index) => value === space.interval?.[index],
+		)
+			? space.interval
+			: optimizedIntervals;
 		return conditions === space.conditions &&
 			interval === space.interval &&
-			lifetime === space.lifetime &&
 			reactions === space.reactions
 			? space
 			: {
@@ -30,7 +35,6 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 					conditions,
 					reactions,
 					interval,
-					lifetime,
 				};
 	});
 	return entries.every(([uid, item]) => item === config.items[uid]) &&

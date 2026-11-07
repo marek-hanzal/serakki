@@ -1,4 +1,5 @@
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import { match, P } from "ts-pattern";
 
 export namespace readTimerLinesFn {
 	export type Action<Line> =
@@ -11,14 +12,16 @@ export namespace readTimerLinesFn {
 		  };
 }
 
-/** Reads authored timer pools, including incomplete Studio Line drafts. */
+/** Reads one Interval's pool, including incomplete Studio Line drafts. */
 export const readTimerLinesFn = <Line>(
-	owner: {
-		readonly interval?: readTimerLinesFn.Action<Line>;
-		readonly lifetime?: readTimerLinesFn.Action<Line>;
-	},
-	kind: "interval" | "lifetime",
-): readonly Line[] | undefined => {
-	const timer = owner[kind];
-	return timer?.type === undefined ? timer?.lines : undefined;
-};
+	timer: readTimerLinesFn.Action<Line> | undefined,
+): readonly Line[] | undefined =>
+	match(timer)
+		.with(undefined, () => undefined)
+		.with(
+			{
+				type: P.union("sequence", "roll", "roll-set"),
+			},
+			() => undefined,
+		)
+		.otherwise(({ lines }) => lines);

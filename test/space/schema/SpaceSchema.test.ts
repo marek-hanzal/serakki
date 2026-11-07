@@ -35,49 +35,52 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 				},
 			},
 		],
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					uid: "unused",
-					title: "Unused",
-					input: [
-						{
-							type: "counter",
-							target: {
-								type: "self",
-							},
-							counterUid: "energy",
-							cost: 1,
-						},
-					],
-					outcome: {
-						type: "roll-set",
-						sets: [
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "unused",
+						title: "Unused",
+						input: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-											},
-										],
-									},
-								],
+								type: "counter",
+								target: {
+									type: "self",
+								},
+								counterUid: "energy",
+								cost: 1,
 							},
 						],
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "item",
+													subject: "self",
+													placement: "drop",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
 					},
-				},
-			].map((line) => ({
-				...line,
-				weight: 1,
-			})),
-		},
+				].map((line) => ({
+					...line,
+					weight: 1,
+				})),
+			},
+		],
 	});
 	expect(result.success).toBe(false);
 	if (result.success) throw new Error("Item-only Space context was admitted.");
@@ -92,6 +95,7 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			],
 			[
 				"interval",
+				0,
 				"lines",
 				0,
 				"input",
@@ -100,6 +104,7 @@ it("rejects Item-only requirements, payments and Outcomes even when the timer ca
 			],
 			[
 				"interval",
+				0,
 				"lines",
 				0,
 				"outcome",
@@ -123,10 +128,13 @@ it("requires an explicit enabled origin when an active Space's geometric center 
 				y: 2,
 			},
 		],
-		interval: {
-			intervalMs: 100,
-			lines: [],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [],
+			},
+		],
 	};
 	const result = SpaceSchema.safeParse(source);
 	expect(result.success).toBe(false);

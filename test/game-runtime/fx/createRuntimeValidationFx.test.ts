@@ -230,8 +230,10 @@ const invalidLocalStates: readonly [
 		"Schedule",
 		{
 			schedule: {
-				remainingIntervalMs: Infinity,
-				pulseSequence: 0,
+				interval: {
+					remainingMs: Infinity,
+					pulseSequence: 0,
+				},
 			},
 		},
 	],
@@ -241,6 +243,7 @@ const invalidLocalStates: readonly [
 			lineSelectionLocks: {
 				[readLineSelectionPoolUidFn({
 					type: "interval",
+					uid: "interval",
 				})]: {
 					lineUid: "missing",
 					unlockConditionUid: "condition:nighttime",
@@ -437,7 +440,10 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						[space]: {
 							generation: "generation:start",
 							schedule: {
-								remainingIntervalMs: Infinity,
+								interval: {
+									remainingMs: Infinity,
+									pulseSequence: 0,
+								},
 							},
 						},
 					},

@@ -25,7 +25,7 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 | Are materials in reach? | **Close** includes the eight neighboring cells. **Any** searches this Space. |
 | Is there room? | Item drops need free cells. |
 | Did a Reaction already finish? | Make its Condition false, then true again. |
-| Did a Lifetime expire? | Zero alone does not remove the Item. Add a Remove Outcome if needed. |
+| Did an Interval pulse pass? | A blocked action waits for the next period. Use Remove or Replace to end its phase. |
 | Did a Counter reach its limit? | Check its value, costs and fixed limits on the Item definition. Zero has no implicit consequence. |
 
 Use the Item’s **Explore → Diagnostics** for additional authoring checks.

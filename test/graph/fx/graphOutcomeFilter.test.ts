@@ -134,16 +134,19 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	owner.production!.lines = owner.production!.lines.filter(
 		(production) => production.uid !== line.uid,
 	);
-	owner.interval = {
-		intervalMs: 100,
-		lines: [
-			{
-				...line,
-				available: "available",
-				weight: 1,
-			},
-		],
-	};
+	owner.interval = [
+		{
+			uid: "interval",
+			intervalMs: 100,
+			lines: [
+				{
+					...line,
+					available: "available",
+					weight: 1,
+				},
+			],
+		},
+	];
 	const filtered = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

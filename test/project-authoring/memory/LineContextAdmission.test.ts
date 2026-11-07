@@ -61,13 +61,17 @@ it.each([
 	{
 		name: "weighted Interval",
 		fields: {
-			interval: {
-				intervalMs: 100,
-				lines: pool,
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 100,
+					lines: pool,
+				},
+			],
 		},
 		path: [
 			"interval",
+			0,
 			"lines",
 			0,
 			"outcome",
@@ -96,13 +100,17 @@ it.each([
 	{
 		name: "direct Interval",
 		fields: {
-			interval: {
-				...transport,
-				intervalMs: 100,
-			},
+			interval: [
+				{
+					uid: "interval",
+					...transport,
+					intervalMs: 100,
+				},
+			],
 		},
 		path: [
 			"interval",
+			0,
 		],
 	},
 ] satisfies {

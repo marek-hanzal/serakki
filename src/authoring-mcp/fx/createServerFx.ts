@@ -411,49 +411,11 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		"production.lines",
 		formatLineCountFn(item.production?.lines.length),
 	);
-	for (const section of [
+	addCollectionFn(
+		"Intervals",
 		"interval",
-		"lifetime",
-	] as const) {
-		const timer = item[section];
-		if (timer === undefined) continue;
-		const label = section === "interval" ? "Interval" : "Lifetime";
-		if (timer.type === undefined) {
-			addCollectionFn(label, `${section}.lines`, formatLineCountFn(timer.lines.length));
-			continue;
-		}
-		sections.push({
-			label,
-			summary: match(timer)
-				.with(
-					{
-						type: "sequence",
-					},
-					({ outcome }) => formatCountFn(outcome.length, "Outcome"),
-				)
-				.with(
-					{
-						type: "roll",
-					},
-					({ roll }) => formatCountFn(roll.length, "Roll"),
-				)
-				.with(
-					{
-						type: "roll-set",
-					},
-					({ sets }) => formatCountFn(sets.length, "Weighted set"),
-				)
-				.exhaustive(),
-			read: {
-				name: "item_section_read",
-				arguments: {
-					itemUid: item.uid,
-					token,
-					section,
-				},
-			},
-		});
-	}
+		item.interval === undefined ? undefined : formatCountFn(item.interval.length, "Interval"),
+	);
 
 	if (item.reactions?.length) {
 		const lineCount = item.reactions.reduce(
@@ -472,18 +434,15 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		);
 	}
 	if (item.interactions !== undefined) {
-		const lineCount = item.interactions.reduce(
-			(count, interaction) =>
-				count +
-				readInteractionLinesFn(interaction.dragged).length +
-				readInteractionLinesFn(interaction.receiver).length,
-			0,
-		);
 		sections.push({
 			label: "Apply/Receive",
-			summary: `${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(lineCount, "Line")}, ${formatCountFn(
+			summary: `${formatCountFn(item.interactions.length, "rule")}, ${formatCountFn(
 				readInteractionOutcomeEntriesFn(item).reduce(
-					(count, { outcome }) => count + outcome.outcome.length,
+					(count, { outcome }) =>
+						count +
+						readOutcomeSetsFn(outcome).flatMap((set) =>
+							readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
+						).length,
 					0,
 				),
 				"direct Outcome",
@@ -2151,6 +2110,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 			} as const;
 		}),
 );
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";

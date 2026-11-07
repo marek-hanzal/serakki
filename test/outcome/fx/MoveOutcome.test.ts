@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -156,61 +157,45 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:ff0dd005b78f3c92d0812611:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:ff0dd005b78f3c92d0812611:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+								],
+							},
+							receiver: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "result",
-															},
-														],
+														type: "replace",
+														itemUid: "result",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					}),
 				}),
@@ -268,61 +253,45 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:771412ce39e58419fcf6ad0a:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:771412ce39e58419fcf6ad0a:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+								],
+							},
+							receiver: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "replace",
-																itemUid: "result",
-															},
-														],
+														type: "replace",
+														itemUid: "result",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					}),
 				}),
@@ -364,33 +333,25 @@ describe("Move outcome", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:de3fb8add23d88cff104fa32:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
+											type: "remove",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		});
 		config.items.target.interactions = [
@@ -400,39 +361,31 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:defcdce9298144b18cd91ec3:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-7",
-													},
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "room-7",
+											},
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		];
 		const result = Effect.runSync(
@@ -487,33 +440,25 @@ describe("Move outcome", () => {
 					type: "item",
 					itemUid: "result",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:7c6f06e3bf99e2602fbf50fa:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
+											type: "remove",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		});
 		config.items.target.interactions = [
@@ -523,36 +468,28 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:c2f29fe0e388e213c7502662:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: "previous",
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		];
 		const result = Effect.runSync(
@@ -607,51 +544,35 @@ describe("Move outcome", () => {
 					type: "item",
 					itemUid: "source",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-								...set,
-								roll: [
-									...readOutcomeRollsFn(set),
-								],
-							})),
-						}),
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:dab0fe8e7bf15bc96abf85dd:target",
-						title: "target Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: DirectOutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: readOutcomeSetsFn(tableFn()).map((set) => ({
+						...set,
+						roll: [
+							...readOutcomeRollsFn(set),
+						],
+					})),
+				}),
+				receiver: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "result",
-												},
-											],
+											type: "replace",
+											itemUid: "result",
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		});
 		config.items.target.interactions = config.items.source.interactions;
@@ -664,39 +585,31 @@ describe("Move outcome", () => {
 				selector: {
 					type: "any",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:f0d742404f098741c987776b:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "roll",
-									weight: 1,
-									roll: [
+									chance: 1,
+									outcome: [
 										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination: {
-														type: "space",
-														spaceUid: "room-7",
-													},
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: {
+												type: "space",
+												spaceUid: "room-7",
+											},
 										},
 									],
 								},
 							],
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		];
 		const result = Effect.runSync(
@@ -766,53 +679,39 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:d411c50ad94ff03290516df8:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
-							receiver: [
-								{
-									uid: "interaction-line:d411c50ad94ff03290516df8:target",
-									title: "target Apply/Receive",
-									input: [],
-									outcome: tableFn([
-										{
-											subject: "item" as const,
-											type: "item",
-											itemUid: "output",
-											quantity: {
-												min: 2,
-												max: 2,
-											},
-											placement: "drop",
+								],
+							},
+							receiver: DirectOutcomePlanSchema.parse(
+								tableFn([
+									{
+										subject: "item" as const,
+										type: "item",
+										itemUid: "output",
+										quantity: {
+											min: 2,
+											max: 2,
 										},
-									]),
-									weight: 1,
-								},
-							],
+										placement: "drop",
+									},
+								]),
+							),
 						},
 					}),
 				}),
@@ -862,33 +761,25 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:3e5259138379966f51bca538:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "remove",
-															},
-														],
+														type: "remove",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					}),
 				}),
@@ -938,33 +829,25 @@ describe("Move outcome", () => {
 								type: "item",
 								itemUid: "target",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:5c85757919787e1ac31f58a2:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: OutcomePlanSchema.parse({
-										type: "roll-set",
-										sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-											...set,
-											roll: [
-												...readOutcomeRollsFn(set),
+							dragged: DirectOutcomePlanSchema.parse({
+								type: "roll-set",
+								sets: readOutcomeSetsFn(tableFn()).map((set) => ({
+									...set,
+									roll: [
+										...readOutcomeRollsFn(set),
+										{
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "item",
-															subject: "self",
-															placement: "drop",
-														},
-													],
+													type: "item",
+													subject: "self",
+													placement: "drop",
 												},
 											],
-										})),
-									}),
-									weight: 1,
-								},
-							],
+										},
+									],
+								})),
+							}),
 						},
 					}),
 				}),

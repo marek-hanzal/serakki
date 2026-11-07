@@ -20,13 +20,7 @@ export const createStudioProjectIdSpacesSpaceUidDetailSectionIdViewFn = createCl
 						section={match(sectionId)
 							.with("board", () => "board" as const)
 							.with("atmosphere", () => "atmosphere" as const)
-							.with(
-								"conditions",
-								"reactions",
-								"interval",
-								"lifetime",
-								(section) => section,
-							)
+							.with("conditions", "reactions", (section) => section)
 							.with("delete", () => "delete" as const)
 							.otherwise(() => "general" as const)}
 					/>

@@ -43,13 +43,8 @@ const FormSections = [
 	},
 	{
 		id: "interval",
-		label: "Interval",
+		label: "Intervals",
 		shortcut: "t",
-	},
-	{
-		id: "lifetime",
-		label: "Lifetime",
-		shortcut: "f",
 	},
 	{
 		id: "reactions",

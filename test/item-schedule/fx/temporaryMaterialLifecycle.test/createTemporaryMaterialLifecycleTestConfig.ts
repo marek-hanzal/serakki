@@ -115,34 +115,36 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			temporary: {
 				...timeConditions,
 				...baseItem("temporary"),
-
-				lifetime: {
-					durationMs: 600,
-					lines: [
-						{
-							uid: "expiry:temporary",
-							title: "Expiry",
-							description: "Expiry",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: guaranteedOutput("residue").sets.map((set) => ({
-									...set,
-									roll: set.roll.map((roll) => ({
-										...roll,
-										outcome: [
-											{
-												type: "remove",
-											},
-											...roll.outcome,
-										],
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 600,
+						lines: [
+							{
+								uid: "expiry:temporary",
+								title: "Expiry",
+								description: "Expiry",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: guaranteedOutput("residue").sets.map((set) => ({
+										...set,
+										roll: set.roll.map((roll) => ({
+											...roll,
+											outcome: [
+												{
+													type: "remove",
+												},
+												...roll.outcome,
+											],
+										})),
 									})),
-								})),
+								},
+								weight: 1,
 							},
-							weight: 1,
-						},
-					],
-				},
+						],
+					},
+				],
 			},
 			residue: {
 				...timeConditions,

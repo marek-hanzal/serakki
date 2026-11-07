@@ -21,7 +21,7 @@ import {
 } from "./LineSelectionLock.test/fixture";
 
 describe("Line selection lock lifecycle", () => {
-	it("does not interrupt simultaneous Interval and Lifetime and preserves saved locks without expiring them", () =>
+	it("keeps simultaneous intervals independent and preserves saved locks without expiring them", () =>
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -37,6 +37,7 @@ describe("Line selection lock lifecycle", () => {
 				state.items[0].lineSelectionLocks![
 					readLineSelectionPoolUidFn({
 						type: "interval",
+						uid: "interval",
 					})
 				].unlockConditionUid = "condition:daytime";
 				const hydrated = yield* fromStateFx({
@@ -49,7 +50,7 @@ describe("Line selection lock lifecycle", () => {
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
-				expect((yield* readRuntimeFx()).items[0].counters?.count.value).toBe(3);
+				expect((yield* readRuntimeFx()).items[0].counters?.count.value).toBe(4);
 			}).pipe(
 				useGameFx({
 					config: configFn(),
@@ -78,13 +79,13 @@ describe("Line selection lock lifecycle", () => {
 						"missing-pool",
 					],
 					[
-						'["interaction","interaction","dragged"]',
+						'["reaction","r1"]',
 						"b",
 						"permit",
 						"missing-line",
 					],
 					[
-						'["interval"]',
+						'["interval","interval"]',
 						"a",
 						"missing",
 						"missing-condition",
@@ -174,28 +175,35 @@ describe("Line selection lock lifecycle", () => {
 		const config = configFn();
 		const home = config.spaces.find(({ uid }) => uid === "home")!;
 		home.conditions = config.items.target.conditions;
-		home.interval = {
-			intervalMs: 100,
-			lines: [
-				{
-					...lineFn("space:lock", [
-						lockFn("condition:nighttime"),
-					]),
-					weight: 1,
-				},
-			],
-		};
-		home.lifetime = {
-			durationMs: 100,
-			lines: [
-				{
-					...lineFn("space:lock:lifetime:2", [
-						lockFn("condition:nighttime"),
-					]),
-					weight: 1,
-				},
-			],
-		};
+		home.interval = [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...lineFn("space:lock", [
+							lockFn("condition:nighttime"),
+						]),
+						weight: 1,
+					},
+				],
+			},
+		];
+		home.interval = [
+			...(home.interval ?? []).filter((timer) => timer.uid !== "phase"),
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [
+					{
+						...lineFn("space:lock:lifetime:2", [
+							lockFn("condition:nighttime"),
+						]),
+						weight: 1,
+					},
+				],
+			},
+		];
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -241,6 +249,7 @@ describe("Line selection lock lifecycle", () => {
 								},
 								source: {
 									type: "interval",
+									uid: "interval",
 								},
 							},
 							lineUid: "space:lock",

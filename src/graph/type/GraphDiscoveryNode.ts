@@ -8,7 +8,5 @@ export interface GraphDiscoveryNode {
 	readonly ownerSpaceUid?: string;
 	readonly localUid?: string;
 	readonly missing?: boolean;
-	readonly lifetimeSeconds?: number;
-	readonly intervalSeconds?: number;
 	readonly spaceUid?: string;
 }

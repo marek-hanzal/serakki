@@ -21,7 +21,6 @@ import { createTimeOutcomeConfigFn, type TimeOutcomePath } from "./timeOutcome.t
 it.each<TimeOutcomePath>([
 	"job",
 	"interval",
-	"lifetime",
 	"reaction",
 ])(
 	"retains a %s Time assignment with pinned gates, later observations and deterministic replay",
@@ -120,8 +119,12 @@ it.each<TimeOutcomePath>([
 				expect(
 					assigned.runtime.items.find(({ id }) => id === "tool")?.schedule,
 				).toMatchObject({
-					remainingDurationMs: 9800,
-					remainingIntervalMs: 9800,
+					phase: {
+						remainingMs: 9800,
+					},
+					interval: {
+						remainingMs: 9800,
+					},
 				});
 				expect(assigned.runtime.atmosphereBySpace?.[remote]?.transition?.elapsed).toBe(0);
 

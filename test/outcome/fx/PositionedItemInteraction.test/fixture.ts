@@ -1,7 +1,7 @@
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
@@ -69,61 +69,45 @@ export const replaceRule = {
 			type: "item",
 			itemUid: "target",
 		},
-		dragged: [
-			{
-				uid: "interaction-line:e209771915300fefa928c18f:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
+		dragged: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
 						{
-							type: "roll",
-							weight: 1,
-							roll: [
+							chance: 1,
+							outcome: [
 								{
-									chance: 1,
-									outcome: [
-										{
-											type: "remove",
-										},
-									],
+									type: "remove",
 								},
 							],
 						},
 					],
 				},
-				weight: 1,
-			},
-		],
-		receiver: [
-			{
-				uid: "interaction-line:e209771915300fefa928c18f:target",
-				title: "target Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
+			],
+		},
+		receiver: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
 						{
-							type: "roll",
-							weight: 1,
-							roll: [
+							chance: 1,
+							outcome: [
 								{
-									chance: 1,
-									outcome: [
-										{
-											type: "replace",
-											itemUid: "result",
-										},
-									],
+									type: "replace",
+									itemUid: "result",
 								},
 							],
 						},
 					],
 				},
-				weight: 1,
-			},
-		],
+			],
+		},
 	},
 } satisfies createInteractionTestConfig.Binding;
 export const targetOutcomeBindingFn = (
@@ -132,20 +116,13 @@ export const targetOutcomeBindingFn = (
 	...replaceRule,
 	rule: {
 		...replaceRule.rule,
-		receiver: replaceRule.rule.receiver.map((candidate) => ({
-			...candidate,
-			outcome: OutcomePlanSchema.parse({
-				type: "roll-set",
-				sets: readOutcomeSetsFn(outcome).map((set) => ({
-					type: "roll",
-					weight: 1,
-					roll: [
-						...(candidate.outcome.sets[0].roll ?? []),
-						...readOutcomeRollsFn(set),
-					],
-				})),
-			}),
-		})),
+		receiver: DirectOutcomePlanSchema.parse({
+			type: "roll",
+			roll: [
+				...replaceRule.rule.receiver.sets[0].roll,
+				...readOutcomeRollsFn(outcome),
+			],
+		}),
 	},
 });
 export const draggedOutcomeBindingFn = (
@@ -156,15 +133,7 @@ export const draggedOutcomeBindingFn = (
 		...replaceRule.rule,
 		on: "apply",
 		selector: target,
-		dragged: [
-			{
-				uid: "custom-dragged",
-				title: "Dragged results",
-				input: [],
-				outcome,
-				weight: 1,
-			},
-		],
+		dragged: DirectOutcomePlanSchema.parse(outcome),
 	},
 });
 export const secondReplacementBinding: createInteractionTestConfig.Binding = {
@@ -176,20 +145,14 @@ export const secondReplacementBinding: createInteractionTestConfig.Binding = {
 			type: "item",
 			itemUid: "result",
 		},
-		receiver: [
-			{
-				uid: "second-replace",
-				title: "Second replacement",
-				input: [],
-				outcome: tableFn([
-					{
-						type: "replace",
-						itemUid: "output",
-					},
-				]),
-				weight: 1,
-			},
-		],
+		receiver: DirectOutcomePlanSchema.parse(
+			tableFn([
+				{
+					type: "replace",
+					itemUid: "output",
+				},
+			]),
+		),
 	},
 };
 export const configFn = (

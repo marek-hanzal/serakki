@@ -62,7 +62,7 @@ export const pulseLine = LineSchema.parse({
 });
 
 export const createConfigFn = (
-	timer: Pick<ItemSchema.Type, "lifetime" | "interval">,
+	timer: Pick<ItemSchema.Type, "interval">,
 	sameDefinition = false,
 ) => {
 	const replacement = itemFn(sameDefinition ? "old" : "new", {
@@ -135,61 +135,45 @@ export const createConfigFn = (
 							type: "item",
 							itemUid: "old",
 						},
-						dragged: [
-							{
-								uid: "interaction-line:26f92694327e9efd3d6b81cd:dragged",
-								title: "dragged Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-													],
+													type: "remove",
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
-						receiver: [
-							{
-								uid: "interaction-line:26f92694327e9efd3d6b81cd:target",
-								title: "target Apply/Receive",
-								input: [],
-								outcome: {
-									type: "roll-set",
-									sets: [
+							],
+						},
+						receiver: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
 										{
-											type: "roll",
-											weight: 1,
-											roll: [
+											chance: 1,
+											outcome: [
 												{
-													chance: 1,
-													outcome: [
-														{
-															type: "replace",
-															itemUid: replacement.uid,
-														},
-													],
+													type: "replace",
+													itemUid: replacement.uid,
 												},
 											],
 										},
 									],
 								},
-								weight: 1,
-							},
-						],
+							],
+						},
 					},
 				],
 
@@ -231,14 +215,18 @@ export const createConfigFn = (
 			old: sameDefinition
 				? replacement
 				: itemFn("old", {
-						lifetime: {
-							durationMs: 10000,
-							lines: [],
-						},
-						interval: {
-							intervalMs: 10000,
-							lines: [],
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 10000,
+								lines: [],
+							},
+							{
+								uid: "phase",
+								intervalMs: 10000,
+								lines: [],
+							},
+						],
 					}),
 			...(sameDefinition
 				? {}

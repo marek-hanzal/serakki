@@ -107,8 +107,7 @@ export const KnowledgeCatalog = [
 	{
 		topic: "gameplay-lines",
 		parent: "gameplay",
-		description:
-			"Line inputs, Production Jobs and queues, immediate consumers, Lifetime and Interval.",
+		description: "Line inputs, Production Jobs and queues, immediate consumers, Intervals.",
 		text: knowledgeGameplayLines,
 	},
 	{

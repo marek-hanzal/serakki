@@ -14,9 +14,9 @@ An Inventory is a Space owned by one Item instance: two boxes never share conten
 
 ## Space Line behavior
 
-Hint: Space Reactions Interval Lifetime Origin Inputs
+Hint: Space Reactions Interval Origin Inputs
 
-A Space owns its Conditions, Reactions, Interval and Lifetime. Reactions and timers each choose between weighted Lines and direct Outcomes. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Lifetime is one countdown-to-attempt, never implicit room removal. Interval skips unavailable or blocked pulses; Reactions retain their normal waiting policy and share the Item/Space wave budget.
+A Space owns its Conditions and Reactions. Canonical configuration and MCP also retain Space Intervals; Studio has no Space timer editor. Reactions and timers each choose between weighted Lines and direct Outcomes. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Each Interval has its own UID and saved phase, retries on later pulses, and never implies room removal; Reactions retain their normal waiting policy and share the Item/Space wave budget.
 
 Space material inputs select direct Board candidates and query Counter inputs pay one exact Item instance through ordinary immediate atomic planning. Item timers share this immediate input policy and additionally support exact Self Counter costs. Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop with `subject: "item"`, queried Counter operations, global/Previous navigation, Space reset, Time, Playlist and Lock for the current weighted pool. Self Drop, Move, Remove, Replace, Counter Self and Inventory destinations reject canonical admission.
 
@@ -43,12 +43,11 @@ Schemas: `InteractionSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `L
 ```js
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };
 const carryIntoBag = {
-  uid: carryIntoBagLineUid, title: 'Carry into bag', input: [],
-  outcome: { type: 'sequence', outcome: [
+  type: 'sequence', outcome: [
     { type: 'item', subject: 'self', placement: 'drop', destination: { ...destination, owner: 'interaction-target' } }
-  ] }
+  ]
 };
-const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryIntoBag, weight: 1 }] };
+const bagTransport = { uid: bagInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: carryIntoBag };
 const enterBag = {
   uid: openBagProductionUid, title: 'Open bag',
   input: [],
@@ -57,12 +56,11 @@ const enterBag = {
   ] }
 };
 const carryOutside = {
-  ...carryIntoBag, uid: carryOutsideLineUid, title: 'Carry outside',
-  outcome: { type: 'sequence', outcome: [
+  type: 'sequence', outcome: [
     { type: 'item', subject: 'self', placement: 'drop', destination: 'previous' }
-  ] }
+  ]
 };
-const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: [{ ...carryOutside, weight: 1 }] };
+const windowTransport = { uid: windowInteractionUid, on: 'receive', selector: { type: 'any' }, dragged: carryOutside };
 const leaveBag = {
   uid: lookOutsideProductionUid, title: 'Look outside',
   input: [],
@@ -80,6 +78,6 @@ const leaveBagProduction = {
 };
 ```
 
-Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each rule and Production already contains its Line. Set each owner’s `production.defaultLineUid` to its portal Line UID. Retain existing peer definitions and bindings when replacing arrays.
+Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each interaction owns direct Outcomes. Each Production owns its Line. Set each owner’s `production.defaultLineUid` to its portal Line UID. Retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.

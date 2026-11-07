@@ -53,11 +53,8 @@ export const checkSpaceExecutionStatesFn = ({
 				reactionUid,
 			});
 		if (
-			// biome-ignore lint/plugin/review-long-condition: A persisted execution belongs only to a known Space definition with at least one timer or Reaction.
 			definition === undefined ||
-			(definition.interval === undefined &&
-				definition.lifetime === undefined &&
-				!definition.reactions?.length)
+			(definition.interval === undefined && !definition.reactions?.length)
 		) {
 			if (state !== undefined) addFn("unexpected-state");
 			continue;
@@ -83,7 +80,6 @@ export const checkSpaceExecutionStatesFn = ({
 			addFn("invalid-origin");
 		const scheduleIssue = readScheduleStateIssueFn({
 			interval: definition.interval,
-			lifetime: definition.lifetime,
 			state: state.schedule,
 		});
 		if (scheduleIssue !== undefined) addFn(scheduleIssue);

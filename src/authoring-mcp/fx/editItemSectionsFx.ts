@@ -193,43 +193,13 @@ const editDefinitionsFn = (
 		)
 		.with(
 			{
-				section: "interval.lines",
+				section: "interval",
 			},
-			(op) => {
-				const interval = item.interval;
-				return interval === undefined || interval.type !== undefined
-					? {
-							success: false,
-							message: "Interval must use Lines before its pool can be edited.",
-						}
-					: updateFn(interval.lines, op, readUidFn, (lines) => ({
-							...item,
-							interval: {
-								...interval,
-								lines,
-							},
-						}));
-			},
-		)
-		.with(
-			{
-				section: "lifetime.lines",
-			},
-			(op) => {
-				const lifetime = item.lifetime;
-				return lifetime === undefined || lifetime.type === "sequence"
-					? {
-							success: false,
-							message: "Lifetime must use Lines before its pool can be edited.",
-						}
-					: updateFn(lifetime.lines, op, readUidFn, (lines) => ({
-							...item,
-							lifetime: {
-								...lifetime,
-								lines,
-							},
-						}));
-			},
+			(op) =>
+				updateFn(item.interval ?? [], op, readUidFn, (interval) => ({
+					...item,
+					interval: interval.length ? interval : undefined,
+				})),
 		)
 		.exhaustive();
 };
@@ -253,50 +223,6 @@ const applyOperationFn = (
 						maxQueueSize,
 						lines: item.production?.lines ?? [],
 					},
-				},
-			}),
-		)
-		.with(
-			{
-				operation: "configure",
-				section: "interval",
-			},
-			({ intervalMs }) => ({
-				success: true as const,
-				value: {
-					...item,
-					interval:
-						item.interval === undefined
-							? {
-									intervalMs,
-									lines: [],
-								}
-							: {
-									...item.interval,
-									intervalMs,
-								},
-				},
-			}),
-		)
-		.with(
-			{
-				operation: "configure",
-				section: "lifetime",
-			},
-			({ durationMs }) => ({
-				success: true as const,
-				value: {
-					...item,
-					lifetime:
-						item.lifetime === undefined
-							? {
-									durationMs,
-									lines: [],
-								}
-							: {
-									...item.lifetime,
-									durationMs,
-								},
 				},
 			}),
 		)
@@ -399,11 +325,8 @@ export const editItemSectionsFx = Effect.fn("editItemSectionsFx")(function* ({
 			.with("production", "production.lines", () => {
 				patch.production = item.production ?? null;
 			})
-			.with("interval", "interval.lines", () => {
+			.with("interval", () => {
 				patch.interval = item.interval ?? null;
-			})
-			.with("lifetime", "lifetime.lines", () => {
-				patch.lifetime = item.lifetime ?? null;
 			})
 			.otherwise((section) => {
 				Object.assign(patch, {

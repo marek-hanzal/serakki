@@ -12,13 +12,13 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 /** Selection, unlock, inputs and Outcomes share one attempt; the timer's pulse is already consumed. */
 export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	item,
-	type,
+	intervalUid,
 	origin,
 	runtime,
 	randomSeed,
 }: {
 	readonly item: RuntimeItemSchema.Type;
-	readonly type: "interval" | "lifetime";
+	readonly intervalUid: string;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly randomSeed: string;
@@ -29,7 +29,7 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 	} satisfies RuntimeFactResult;
 	const selected = yield* selectItemLineFx({
 		item,
-		type,
+		intervalUid,
 		origin,
 		runtime,
 		randomSeed,

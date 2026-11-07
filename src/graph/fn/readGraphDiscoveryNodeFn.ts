@@ -23,16 +23,6 @@ export const readGraphDiscoveryNodeFn = (node: GraphNode): GraphDiscoveryNode =>
 		: {
 				spaceUid: node.spaceUid,
 			}),
-	...(node.lifetimeSeconds === undefined
-		? {}
-		: {
-				lifetimeSeconds: node.lifetimeSeconds,
-			}),
-	...(node.intervalSeconds === undefined
-		? {}
-		: {
-				intervalSeconds: node.intervalSeconds,
-			}),
 	...(node.missing
 		? {
 				missing: true,

@@ -11,7 +11,6 @@ import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
 import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -59,29 +58,19 @@ const orderFn = (
 
 const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Space[] => {
 	const uses: GraphLineUse.Space[] = [];
-	for (const type of [
-		"interval",
-		"lifetime",
-	] as const)
-		for (const reference of readTimerLinesFn(space, type) ?? [])
+	for (const timer of space.interval ?? [])
+		for (const reference of readTimerLinesFn(timer) ?? [])
 			uses.push({
 				ownerKind: "space",
-				...match(type)
-					.with("interval", () => ({
-						type: "interval" as const,
-						trigger: "clock-interval" as const,
-					}))
-					.with("lifetime", () => ({
-						type: "lifetime" as const,
-						trigger: "space-lifetime" as const,
-					}))
-					.exhaustive(),
+				type: "interval",
+				trigger: "clock-interval",
 				uid: readItemLineUseUidFn({
-					type,
-					uid: reference.uid,
+					type: "interval",
+					uid: timer.uid,
+					lineUid: reference.uid,
 				}),
 				lineUid: reference.uid,
-				sourceUid: reference.uid,
+				sourceUid: timer.uid,
 				weight: reference.weight,
 				available: reference.available,
 			});
@@ -190,16 +179,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 									"items",
 									key,
 								],
-					...(item?.lifetime === undefined
-						? {}
-						: {
-								lifetimeSeconds: item.lifetime.durationMs / 1000,
-							}),
-					...(item?.interval === undefined
-						? {}
-						: {
-								intervalSeconds: item.interval.intervalMs / 1000,
-							}),
 				};
 			})
 			.with("space", () => {
@@ -208,16 +187,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					...base,
 					title: space?.title ?? key,
 					missing: space === undefined,
-					...(space?.lifetime === undefined
-						? {}
-						: {
-								lifetimeSeconds: space.lifetime.durationMs / 1000,
-							}),
-					...(space?.interval === undefined
-						? {}
-						: {
-								intervalSeconds: space.interval.intervalMs / 1000,
-							}),
 				};
 			})
 			.with("material", () => {
@@ -417,7 +386,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				{
 					kind: "line",
 					execution: {
-						type: P.union("reaction", "interaction"),
+						type: "reaction",
 					},
 				},
 				({ executionSource }) =>
@@ -454,10 +423,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind === "rule-counter" ||
 				isMatching(
 					{
-						kind: "line",
-						execution: {
-							type: "interaction",
-						},
+						kind: "interaction-branch",
 					},
 					operation,
 				)
@@ -1252,7 +1218,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				.with(
 					{
 						execution: {
-							type: P.union("reaction", "interaction"),
+							type: "reaction",
 						},
 					},
 					({ execution }) => [
@@ -1266,23 +1232,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					execution.uid,
 				]),
 		);
-		const interaction = match(execution)
-			.with(
-				{
-					type: "interaction",
-				},
-				({ sourceUid }) => authoredItem?.interactions?.find(({ uid }) => uid === sourceUid),
-			)
-			.otherwise(() => undefined);
 		const selfSubjects =
 			authoredItem === undefined
 				? []
-				: readItemLineSubjectsFn({
-						item: authoredItem,
-						lineUid: line.uid,
-						items,
-						executionUid: execution.uid,
-					}).map(({ uid }) => `item:${uid}`);
+				: [
+						authoredItem,
+					].map(({ uid }) => `item:${uid}`);
 		// Each embedded Line has one canonical occurrence, shared by its execution metadata.
 		operationFn({
 			id,
@@ -1292,12 +1247,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			data: line,
 			execution,
 			executionSource: source,
-			interactionAvailableConditionUid: interaction?.available,
 			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
-
-		if (interaction !== undefined)
-			interactionReferencesFn(definition.uid, owner, id, interaction, source.slice(0, -2));
 
 		if (
 			isMatching(
@@ -1497,7 +1448,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				"receiver",
 			] as const) {
 				const action = interaction[branch];
-				if (action === undefined || Array.isArray(action)) continue;
+				if (action === undefined) continue;
 				const branchId = JSON.stringify([
 					owner,
 					"interaction",
@@ -1589,50 +1540,35 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	};
 	const compileScheduleFactsFn = (
-		definition: Pick<ItemSchema.Type, "interval" | "lifetime">,
+		definition: Pick<ItemSchema.Type, "interval">,
 		owner: string,
 		base: Source,
 	) => {
-		for (const timer of [
-			{
-				kind: "lifetime",
-				data: definition.lifetime,
-			},
-			{
-				kind: "interval",
-				data: definition.interval,
-			},
-		] as const) {
-			if (
-				!isMatching(
-					{
-						data: P.nonNullable,
-					},
-					timer,
-				)
-			)
-				continue;
+		for (const [index, timer] of (definition.interval ?? []).entries()) {
 			const source = [
 				...base,
-				timer.kind,
+				"interval",
+				index,
 			];
 			const id = JSON.stringify([
 				owner,
-				timer.kind,
+				"interval",
+				timer.uid,
 			]);
 			operationFn({
 				id,
 				owner,
 				source,
-				...timer,
+				kind: "interval",
+				data: timer,
 			});
-			if (timer.data.type !== undefined)
+			if (timer.type !== undefined)
 				outcomeFn(
 					owner,
 					id,
-					timer.data,
+					timer,
 					source,
-					`${timer.kind}-item-outcome`,
+					"interval-item-outcome",
 					owner.startsWith("item:")
 						? [
 								owner,

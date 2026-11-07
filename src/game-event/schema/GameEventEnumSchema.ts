@@ -12,7 +12,6 @@ export const GameEventEnumSchema = z
 		JobCompleted: "job:completed",
 		JobAborted: "job:aborted",
 		ItemInteracted: "item:interacted",
-		ItemExpired: "item:expired",
 		ItemSpawned: "item:spawned",
 		ItemPlaced: "item:placed",
 		ItemMoved: "item:moved",

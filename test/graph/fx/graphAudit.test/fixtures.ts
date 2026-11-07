@@ -198,14 +198,20 @@ export const factualAuditProjectFn = () => ({
 		configFn(
 			{
 				emptyClock: itemFn("emptyClock", {
-					interval: {
-						intervalMs: 100,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+						},
+					],
 				}),
 				emptyLifetime: itemFn("emptyLifetime", {
-					lifetime: {
-						durationMs: 100,
-					},
+					interval: [
+						{
+							uid: "phase",
+							intervalMs: 100,
+						},
+					],
 				}),
 				emptyLine: itemFn("emptyLine", {
 					production: {
@@ -232,15 +238,21 @@ export const factualAuditProjectFn = () => ({
 							ui: "default",
 						})),
 					},
-					lifetime: {
-						durationMs: 100,
-					},
+					interval: [
+						{
+							uid: "phase",
+							intervalMs: 100,
+						},
+					],
 				}),
 				product: itemFn("product"),
 				battery: itemFn("battery", {
-					interval: {
-						intervalMs: 100,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+						},
+					],
 				}),
 				factory: itemFn("factory", {
 					...referenceCatalog,
@@ -290,9 +302,12 @@ export const factualAuditProjectFn = () => ({
 					},
 				}),
 				reference: itemFn("reference", {
-					interval: {
-						intervalMs: 100,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+						},
+					],
 				}),
 				templateOnly: itemFn("templateOnly"),
 				interactionSource: itemFn("interactionSource", {
@@ -304,35 +319,27 @@ export const factualAuditProjectFn = () => ({
 								type: "item",
 								itemUid: "interactionTarget",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:6f94c3f46e9cf1747a900628:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-															},
-														],
+														type: "item",
+														subject: "self",
+														placement: "drop",
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					],
 				}),
@@ -346,39 +353,31 @@ export const factualAuditProjectFn = () => ({
 								type: "item",
 								itemUid: "interactionSource",
 							},
-							dragged: [
-								{
-									uid: "interaction-line:d4255aaced5772b59784e2ce:dragged",
-									title: "dragged Apply/Receive",
-									input: [],
-									outcome: {
-										type: "roll-set",
-										sets: [
+							dragged: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
 											{
-												type: "roll",
-												weight: 1,
-												roll: [
+												chance: 1,
+												outcome: [
 													{
-														chance: 1,
-														outcome: [
-															{
-																type: "item",
-																subject: "self",
-																placement: "drop",
-																destination: {
-																	type: "space",
-																	spaceUid: "remote",
-																},
-															},
-														],
+														type: "item",
+														subject: "self",
+														placement: "drop",
+														destination: {
+															type: "space",
+															spaceUid: "remote",
+														},
 													},
 												],
 											},
 										],
 									},
-									weight: 1,
-								},
-							],
+								],
+							},
 						},
 					],
 				}),

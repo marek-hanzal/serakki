@@ -1,4 +1,4 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
@@ -82,12 +82,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 							type: "item",
 							itemUid: "bakery",
 						},
-						dragged: [
-							{
-								...interactionLine,
-								weight: 1,
-							},
-						],
+						dragged: DirectOutcomePlanSchema.parse(interactionLine.outcome),
 					},
 				],
 			},
@@ -114,18 +109,21 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				? {
 						...space,
 						conditions: source.items.water.conditions,
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...orderLine,
-									uid: "space-order",
-								},
-							].map((line) => ({
-								...line,
-								weight: 1,
-							})),
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...orderLine,
+										uid: "space-order",
+									},
+								].map((line) => ({
+									...line,
+									weight: 1,
+								})),
+							},
+						],
 					}
 				: space,
 		),
@@ -174,7 +172,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining('["spaces",0,"interval","lines",0,'),
+				message: expect.stringContaining('["spaces",0,"interval",0,"lines",0,'),
 			}),
 		]),
 	);
@@ -227,9 +225,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 	).rejects.toThrow();
 	const invalid = serializeGameConfigFn(saved.config);
 	readOutcomeRollsFn(
-		readOutcomeSetsFn(
-			readInteractionLinesFn(invalid.items.water.interactions![0].dragged)[0].outcome!,
-		)[0]!,
+		readOutcomeSetsFn(invalid.items.water.interactions![0].dragged)[0]!,
 	)[0]!.outcome[0] = {
 		type: "order",
 		target: {

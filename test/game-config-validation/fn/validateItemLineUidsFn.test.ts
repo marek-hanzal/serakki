@@ -96,17 +96,20 @@ describe("validateItemLineUidsFn", () => {
 		});
 		const second = createProducerItem({
 			id: "producer:advanced-sawmill",
-			interval: {
-				intervalMs: 1000,
-				lines: [
-					{
-						...createLine({
-							uid: "line:plank",
-						}),
-						weight: 1,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [
+						{
+							...createLine({
+								uid: "line:plank",
+							}),
+							weight: 1,
+						},
+					],
+				},
+			],
 		});
 
 		expect(
@@ -124,6 +127,7 @@ describe("validateItemLineUidsFn", () => {
 					"items",
 					second.uid,
 					"interval",
+					0,
 					"lines",
 					0,
 					"uid",
@@ -141,6 +145,7 @@ describe("validateItemLineUidsFn", () => {
 						"items",
 						second.uid,
 						"interval",
+						0,
 						"lines",
 						0,
 						"uid",
@@ -153,23 +158,26 @@ describe("validateItemLineUidsFn", () => {
 	it("accepts multiple weighted Clock lines", async () => {
 		const owner = createProducerItem({
 			id: "producer:sawmill",
-			interval: {
-				intervalMs: 1000,
-				lines: [
-					{
-						...createLine({
-							uid: "line:plank",
-						}),
-						weight: 1,
-					},
-					{
-						...createLine({
-							uid: "line:beam",
-						}),
-						weight: 3,
-					},
-				],
-			},
+			interval: [
+				{
+					uid: "interval",
+					intervalMs: 1000,
+					lines: [
+						{
+							...createLine({
+								uid: "line:plank",
+							}),
+							weight: 1,
+						},
+						{
+							...createLine({
+								uid: "line:beam",
+							}),
+							weight: 3,
+						},
+					],
+				},
+			],
 		});
 		const result = await Effect.runPromise(
 			compileGameSourceFx(

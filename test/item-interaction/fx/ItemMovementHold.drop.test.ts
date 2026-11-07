@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -83,41 +83,33 @@ describe("held item drop", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: [
-					{
-						uid: "interaction-line:50c5ff215b8b77397c186fc3:dragged",
-						title: "dragged Apply/Receive",
-						input: [],
-						outcome: OutcomePlanSchema.parse({
-							type: "roll-set",
-							sets: {
-								type: "roll-set",
-								sets: [
+				dragged: DirectOutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "move",
-													},
-												],
+												type: "move",
 											},
 										],
 									},
 								],
-							}.sets.map((set) => ({
-								...set,
-								roll: [
-									...set.roll,
-								],
-							})),
-						}),
-						weight: 1,
-					},
-				],
+							},
+						],
+					}.sets.map((set) => ({
+						...set,
+						roll: [
+							...set.roll,
+						],
+					})),
+				}),
 			},
 		});
 		Effect.runSync(

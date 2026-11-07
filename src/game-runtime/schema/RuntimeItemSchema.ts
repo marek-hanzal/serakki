@@ -50,11 +50,11 @@ export const RuntimeItemSchema = z
 		/**
 		 * Opaque optimistic-concurrency token replaced after command-relevant mutations.
 		 *
-		 * Passive lifetime aging preserves the token so a pending semantic intent does not become
+		 * Passive schedule aging preserves the token so a pending semantic intent does not become
 		 * stale every fixed tick. Lifecycle Outcomes still mutate the exact identity atomically.
 		 */
 		revision: RevisionSchema.describe(
-			"The optimistic-concurrency revision of this live runtime item; passive lifetime aging preserves it.",
+			"The optimistic-concurrency revision of this live runtime item; passive schedule aging preserves it.",
 		),
 	})
 	.strict()

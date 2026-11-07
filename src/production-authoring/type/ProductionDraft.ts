@@ -8,7 +8,6 @@ import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSche
 import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
@@ -60,16 +59,14 @@ export namespace ProductionDraft {
 				readonly lines: WeightedLine[];
 		  };
 
-	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> &
+	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs"> &
 		ActionFields<DirectOutcomePlan>;
-
-	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & ActionFields;
 
 	export type Reaction = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
 		ActionFields;
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
-		readonly dragged?: ImmediateAction;
-		readonly receiver?: ImmediateAction;
+		readonly dragged?: DirectOutcomePlan;
+		readonly receiver?: DirectOutcomePlan;
 	};
 }

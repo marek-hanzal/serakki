@@ -1,3 +1,4 @@
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { draggedOutcomeBindingFn } from "./PositionedItemInteraction.test/fixture";
@@ -27,71 +28,55 @@ it("replays nested Move interaction randomness against two fresh participants ac
 					uid: "interaction:aa4b34fdd0c037cbbbed43c1",
 					on: "apply" as const,
 					selector: replaceRule.rule.selector,
-					dragged: [
-						{
-							uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:dragged",
-							title: "dragged Apply/Receive",
-							input: [],
-							outcome: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: readOutcomeSetsFn(
-									tableFn([
+					dragged: DirectOutcomePlanSchema.parse({
+						type: "roll-set",
+						sets: readOutcomeSetsFn(
+							tableFn([
+								{
+									...untargetedDropFn(),
+									itemUid: "blocker",
+								},
+								{
+									type: "move",
+								},
+							]),
+						).map((set) => ({
+							type: "roll",
+							weight: 1,
+							roll: [
+								...readOutcomeRollsFn(set),
+								{
+									chance: 1 as const,
+									outcome: [
 										{
-											...untargetedDropFn(),
-											itemUid: "blocker",
-										},
-										{
-											type: "move",
-										},
-									]),
-								).map((set) => ({
-									type: "roll",
-									weight: 1,
-									roll: [
-										...readOutcomeRollsFn(set),
-										{
-											chance: 1 as const,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
+											type: "item",
+											subject: "self",
+											placement: "drop",
 										},
 									],
-								})),
-							}),
-							weight: 1,
-						},
-					],
-					receiver: [
-						{
-							uid: "interaction-line:aa4b34fdd0c037cbbbed43c1:target",
-							title: "target Apply/Receive",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
+								},
+							],
+						})),
+					}),
+					receiver: {
+						type: "roll-set",
+						sets: [
+							{
+								type: "roll",
+								weight: 1,
+								roll: [
 									{
-										type: "roll",
-										weight: 1,
-										roll: [
+										chance: 1,
+										outcome: [
 											{
-												chance: 1,
-												outcome: [
-													{
-														type: "remove",
-													},
-												],
+												type: "remove",
 											},
 										],
 									},
 								],
 							},
-							weight: 1,
-						},
-					],
+						],
+					},
 				},
 			},
 			draggedOutcomeBindingFn(

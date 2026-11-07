@@ -25,7 +25,6 @@ export const SpaceExecutionIssueSchema = z
 			"invalid-state",
 			"invalid-origin",
 			"invalid-phase",
-			"invalid-lifetime",
 			"invalid-reaction",
 			"unsupported-rule",
 			"unsupported-input",

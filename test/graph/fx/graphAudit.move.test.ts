@@ -62,9 +62,12 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 					},
 				}),
 				mover: itemFn("mover", {
-					interval: {
-						intervalMs: 1000,
-					},
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 1000,
+						},
+					],
 					production: {
 						maxQueueSize: 1,
 						lines: [

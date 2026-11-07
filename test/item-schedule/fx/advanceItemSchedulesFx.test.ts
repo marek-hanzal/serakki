@@ -6,9 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import * as ItemLineSelector from "~/item-definition/fx/selectItemLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { createPulseConfigFn, spawnFx } from "./advanceItemSchedulesFx.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig } from "./clockSchedule.test/fixture";
@@ -16,27 +14,15 @@ import { createClockConfig } from "./clockSchedule.test/fixture";
 it("ages all eligible timers without mutating the input or replacing untouched identities", () => {
 	const base = createClockConfig({
 		production: undefined,
-
-		interval: undefined,
-		lifetime: {
-			durationMs: 1000,
-			lines: [],
-		},
-	});
-	const config = GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			result: {
-				...timeConditions,
-				...base.items.result,
-				lifetime: {
-					durationMs: 1000,
-					lines: [],
-				},
+		interval: [
+			{
+				uid: "phase",
+				intervalMs: 1000,
+				lines: [],
 			},
-		},
+		],
 	});
+	const config = base;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnFx("b-timer", "clock", 0);
@@ -51,19 +37,7 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 			yield* spawnFx("paused", "result", 1);
 			yield* spawnFx("passive", "permit", 2);
 			const initial = yield* readRuntimeFx();
-			const runtime = {
-				...initial,
-				items: initial.items.map((item) =>
-					item.id === "paused"
-						? {
-								...item,
-								schedule: {
-									remainingDurationMs: 0,
-								},
-							}
-						: item,
-				),
-			};
+			const runtime = initial;
 			const original = structuredClone(runtime);
 			const advanced = yield* advanceItemSchedulesFx({
 				stepStart: runtime,
@@ -76,7 +50,7 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 			for (const [index, item] of advanced.runtime.items.entries()) {
 				const before = runtime.items[index];
 				if (item.item.uid === "clock") {
-					expect(item.schedule?.remainingDurationMs).toBe(900);
+					expect(item.schedule?.phase.remainingMs).toBe(900);
 					expect(item).not.toBe(before);
 					expect(item.schedule).not.toBe(before.schedule);
 					expect(item.item).toBe(before.item);
@@ -109,36 +83,39 @@ it.each([
 	},
 ])("a pulse observes earlier aging, not the final batch ($sourceId)", ({ sourceId, emitted }) => {
 	const config = createPulseConfigFn({
-		lifetime: {
-			durationMs: 100,
-			lines: [
-				{
-					...createLine({
-						uid: "remove",
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-					weight: 1,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "phase",
+				intervalMs: 100,
+				lines: [
+					{
+						...createLine({
+							uid: "remove",
+							outcome: {
+								type: "roll-set",
+								sets: [
+									{
+										type: "roll",
+										weight: 1,
+										roll: [
+											{
+												chance: 1,
+												outcome: [
+													{
+														type: "remove",
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						}),
+						weight: 1,
+					},
+				],
+			},
+		],
 	});
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -161,16 +138,18 @@ it.each([
 			expect(advanced.runtime.items.some((item) => item.id === sourceId)).toBe(false);
 			for (const item of advanced.runtime.items)
 				if (item.item.uid === "result" && item.id !== "zz-tail")
-					expect(item.schedule?.remainingDurationMs).toBe(1000);
+					expect(item.schedule?.phase.remainingMs).toBe(1000);
 			expect(
-				advanced.runtime.items.find((item) => item.id === "zz-tail")?.schedule
-					?.remainingDurationMs,
+				advanced.runtime.items.find((item) => item.id === "zz-tail")?.schedule?.phase
+					.remainingMs,
 			).toBe(900);
 			expect(
 				advanced.runtime.items.find((item) => item.id === "m-clock")?.schedule,
 			).toMatchObject({
-				remainingIntervalMs: 100,
-				pulseSequence: 1,
+				interval: {
+					remainingMs: 100,
+					pulseSequence: 1,
+				},
 			});
 			expect(runtime).toEqual(original);
 		}).pipe(
@@ -214,91 +193,96 @@ it("keeps pinned pulse snapshots intact while a timer attempt changes cohort pos
 					stepStart: runtime,
 					runtime,
 				});
-				expect(spy.mock.calls.map(([props]) => `${props.item.id}:${props.type}`)).toEqual([
+				expect(
+					spy.mock.calls.map(([props]) => `${props.item.id}:${props.intervalUid}`),
+				).toEqual([
 					"first:interval",
-					"first:lifetime",
+					"first:phase",
 					"second:interval",
-					"second:lifetime",
+					"second:phase",
 				]);
 				expect(reads[1].expected.items.map((item) => item.id)).toEqual([
 					"first",
 					"second",
 				]);
-				expect(reads[1].expected.items[0].schedule?.remainingDurationMs).toBe(0);
-				expect(reads[1].expected.items[1].schedule?.remainingDurationMs).toBe(100);
+				expect(reads[1].expected.items[0].schedule?.phase.remainingMs).toBe(100);
+				expect(reads[1].expected.items[1].schedule?.phase.remainingMs).toBe(100);
 				for (const read of reads) expect(read.actual).toEqual(read.expected);
 				for (const item of advanced.runtime.items)
-					expect(item.schedule?.remainingDurationMs).toBe(0);
+					expect(item.schedule?.phase.remainingMs).toBe(100);
 				expect(advanced.runtime.jobQueue).toEqual([]);
 			}).pipe(
 				useGameFx({
 					config: createClockConfig({
 						production: undefined,
-
-						interval: {
-							intervalMs: 100,
-							lines: [
-								{
-									...createLine({
-										uid: "pulse",
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "space-reset",
-																	targetSpaceUid: "remote",
-																	spaceUid: "remote",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									}),
-									weight: 1,
-								},
-							],
-						},
-						lifetime: {
-							durationMs: 100,
-							lines: [
-								{
-									...createLine({
-										uid: "pulse:lifetime:2",
-										outcome: {
-											type: "roll-set",
-											sets: [
-												{
-													type: "roll",
-													weight: 1,
-													roll: [
-														{
-															chance: 1,
-															outcome: [
-																{
-																	type: "space-reset",
-																	targetSpaceUid: "remote",
-																	spaceUid: "remote",
-																},
-															],
-														},
-													],
-												},
-											],
-										},
-									}),
-									weight: 1,
-								},
-							],
-						},
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								lines: [
+									{
+										...createLine({
+											uid: "pulse",
+											outcome: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														weight: 1,
+														roll: [
+															{
+																chance: 1,
+																outcome: [
+																	{
+																		type: "space-reset",
+																		targetSpaceUid: "remote",
+																		spaceUid: "remote",
+																	},
+																],
+															},
+														],
+													},
+												],
+											},
+										}),
+										weight: 1,
+									},
+								],
+							},
+							{
+								uid: "phase",
+								intervalMs: 100,
+								lines: [
+									{
+										...createLine({
+											uid: "pulse:lifetime:2",
+											outcome: {
+												type: "roll-set",
+												sets: [
+													{
+														type: "roll",
+														weight: 1,
+														roll: [
+															{
+																chance: 1,
+																outcome: [
+																	{
+																		type: "space-reset",
+																		targetSpaceUid: "remote",
+																		spaceUid: "remote",
+																	},
+																],
+															},
+														],
+													},
+												],
+											},
+										}),
+										weight: 1,
+									},
+								],
+							},
+						],
 					}),
 				}),
 			),

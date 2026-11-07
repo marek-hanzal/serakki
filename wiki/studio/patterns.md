@@ -6,7 +6,7 @@ Choose a result you want, then follow its short setup.
 | --- | --- |
 | [A lever opens a door](examples/lever-door.md) | Production, a Condition, a Reaction, and Replace. |
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
-| [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive, material Inputs, and a Target Item branch. |
+| [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive sends an Order to Foundation's Production. |
 | [A Space comes alive](examples/living-space.md) | Space Interval spawns wildlife; a Space Reaction changes the lighting. |
 | [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Production is available. |
 
@@ -15,7 +15,7 @@ Choose a result you want, then follow its short setup.
 - **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates a Line in an Interval.
 - **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
 - **A gate opens at night:** a [Time of day range](rules.md#time) of **22:00–06:00** supplies the Reaction’s Condition.
-- **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
+- **A torch burns out:** [Interval](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
 - **A creature changes appearance at night:** [conditional Materials](materials.md#change-appearance-with-a-condition) switch its picture without losing health or work.
 - **A tool wears out:** [Counter costs](counters.md#change-a-value-or-charge-for-an-action) charge one durability point per use.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.

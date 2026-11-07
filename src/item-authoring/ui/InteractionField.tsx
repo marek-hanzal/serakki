@@ -6,8 +6,9 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
+import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
-import { ImmediateActionControl } from "~/production-authoring/ui/ImmediateActionControl";
+import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 
@@ -20,7 +21,7 @@ const BranchAction = ({
 	readonly branch: InteractionSchema.Participant;
 	readonly interaction: ProductionDraft.Interaction;
 	readonly thisItemLabel?: string;
-	readonly onChangeFn: (value: ProductionDraft.ImmediateAction | undefined) => void;
+	readonly onChangeFn: (value: ProductionDraft.DirectOutcomePlan | undefined) => void;
 }) => {
 	const authoring = useLineAuthoring();
 	const value = interaction[branch];
@@ -31,11 +32,20 @@ const BranchAction = ({
 				rule: interaction,
 				branch,
 			},
+			allowsLockOutcome: false,
 			selection: {
 				...authoring.selection,
 				outcomeIndex:
-					Array.isArray(value) || authoring.selection.interactionBranch === branch
+					authoring.selection.interactionBranch === branch
 						? authoring.selection.outcomeIndex
+						: undefined,
+				outcomeSetIndex:
+					authoring.selection.interactionBranch === branch
+						? authoring.selection.outcomeSetIndex
+						: undefined,
+				outcomeRollIndex:
+					authoring.selection.interactionBranch === branch
+						? authoring.selection.outcomeRollIndex
 						: undefined,
 			},
 		}),
@@ -43,12 +53,15 @@ const BranchAction = ({
 			authoring,
 			interaction,
 			branch,
-			value,
 		],
 	);
+	const issues = useFormValidationIssues(value);
 	const dragged = branch === "dragged";
 	return (
-		<StudioFormCard>
+		<StudioRootCard
+			dataUi="StudioInteractionBranch"
+			data-branch={branch}
+		>
 			<StudioFormSectionDivider
 				title={dragged ? "Dragged Item" : "Target Item"}
 				afterTitle={
@@ -63,19 +76,37 @@ const BranchAction = ({
 				}
 			/>
 			<LineAuthoringContext value={branchAuthoring}>
-				<ImmediateActionControl
-					label={dragged ? "Dragged action" : "Target action"}
-					openAction={dragged ? "open dragged action" : "open target action"}
-					outcomesDescription="Run this participant's Outcomes in order."
-					availableDescription="Require this Condition with this participant as Self. A failed Condition rejects the whole interaction."
-					lineName="interaction.line"
-					emptyPoolRejects
+				{value === undefined ? null : (
+					<ConditionControl
+						label="Available"
+						optional
+						value={value.available}
+						error={readStudioFormValidationErrorFn(issues, "available")}
+						description="Require this Condition with this participant as Self. A failed Condition rejects the whole interaction."
+						onChangeFn={(available) =>
+							onChangeFn({
+								...value,
+								available,
+							})
+						}
+					/>
+				)}
+				<OutcomeControl
 					value={value}
-					initialOutcomeIndex={branchAuthoring.selection.outcomeIndex}
-					onChangeFn={onChangeFn}
+					initialOpen={authoring.selection.interactionBranch === branch}
+					onChangeFn={(plan) =>
+						onChangeFn(
+							plan === undefined
+								? undefined
+								: {
+										...plan,
+										available: value?.available,
+									},
+						)
+					}
 				/>
 			</LineAuthoringContext>
-		</StudioFormCard>
+		</StudioRootCard>
 	);
 };
 

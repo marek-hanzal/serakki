@@ -23,19 +23,19 @@ A named Condition stores one `root` Rule or a group `{ type: "group", uid, title
 
 ## Focused Item sections and atomic bindings
 
-Hint: item_section_read edit_item_sections Counter RuleSet Condition Reaction Production Interval Lifetime Default atomic batch ordering clear preserve
+Hint: item_section_read edit_item_sections Counter RuleSet Condition Reaction Production Interval Default atomic batch ordering clear preserve
 
-Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`; equal Counter/Logic UIDs on different Items are independent. Read sections are `counters`, `conditions`, `reactions`, `production`, `production.lines`, `interval`, `interval.lines`, `lifetime`, `lifetime.lines`. A missing optional section returns `value: null`; a requested unknown UID fails. On collections, `uid` selects one definition, including a Production's own UID. Timer pool entries use their own `uid` as identity. Singleton capabilities do not accept `uid`. Reaction records include the complete candidate pool.
+Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`. Read sections are `counters`, `conditions`, `reactions`, `production`, `production.lines`, and `interval`. `uid` selects one collection definition. An Interval record owns its period and complete Lines/direct plan; create/replace/delete/order use the Interval UID. Production alone is a singleton. Missing optional sections return null or an empty index; unknown UIDs reject.
 
 `edit_item_sections({ input: JSON.stringify({ itemUid, token, operations }) })` accepts 1–20 operations on one Item:
 
 | Operation | Payload and meaning |
 | --- | --- |
-| `create` / `replace` | `{ operation, section, value }` for one collection definition. `value` is the complete canonical definition with its UID, or `{ uid, title, description?, input, outcome?, weight, available? }` for a timer pool. Create appends an unused caller-supplied stable identity; replace requires the existing identity and retains its position. |
+| `create` / `replace` | `{ operation, section, value }` for one collection definition. `value` is the complete canonical definition with its UID, or `{ uid, intervalMs, ...action }` for an Interval. Create appends an unused caller-supplied stable identity; replace requires the existing identity and retains its position. |
 | `delete` | `{ operation: "delete", section, uid }` removes exactly one existing definition/reference; it does not cascade. |
 | `order` | `{ operation: "order", section, uids }` supplies every current identity exactly once. It preserves definitions and rejects incomplete, duplicate or unknown identities. |
-| `configure` | `{ operation: "configure", section: "production", maxQueueSize }`, or `section: "interval", intervalMs`, or `section: "lifetime", durationMs`. Changes only that scalar and preserves the pool; an absent capability is created with an empty pool. Configure it before adding its first candidate in the same batch. |
-| `clear` | `{ operation: "clear", section: "production" | "interval" | "lifetime" }` removes the existing capability and its owned recipes. An absent target rejects. |
+| `configure` | `{ operation: "configure", section: "production", maxQueueSize }` changes Production settings while preserving its Lines; an absent Production is created with an empty pool. Intervals use complete definition replacements. |
+| `clear` | `{ operation: "clear", section: "production" | "interval" }` removes the existing capability and its owned recipes. An absent target rejects. |
 
 Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply. Nested arrays/objects in that definition are complete values. Use `delete` or `clear` to remove collections or capabilities. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` when intentionally replacing/clearing a whole top-level field.
 

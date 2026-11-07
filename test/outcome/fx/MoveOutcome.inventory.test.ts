@@ -1,4 +1,4 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -23,9 +23,7 @@ it.each([
 	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
-		const set = readOutcomeSetsFn(
-			readInteractionLinesFn(current.items.target.interactions![0].dragged)[0].outcome!,
-		)[0];
+		const set = readOutcomeSetsFn(current.items.target.interactions![0].dragged)[0];
 		if (set.type !== "roll") throw new Error("Expected ordered transport Rolls.");
 		if (separateRolls) {
 			const [reset, drop] = readOutcomeRollsFn(set)[0].outcome;
@@ -137,12 +135,14 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			not: true,
 		},
 	});
-	readInteractionLinesFn(current.items.target.interactions![0].dragged)[0].outcome = tableFn([
-		{
-			...output,
-			available: "condition:target-not-close",
-		},
-	]);
+	current.items.target.interactions![0].dragged = DirectOutcomePlanSchema.parse(
+		tableFn([
+			{
+				...output,
+				available: "condition:target-not-close",
+			},
+		]),
+	);
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* setupFx;

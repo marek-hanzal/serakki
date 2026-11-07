@@ -15,10 +15,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { spawnClockItemFx } from "./clockSchedule.test/fixture";
 import { configFn, costs } from "./ImmediateTimerInputs.test/fixture";
 
-it.each([
-	"interval",
-	"lifetime",
-] as const)("%s consumes both Board Materials and pays its Self Counter once", (type) =>
+it("interval consumes both Board Materials and pays its Self Counter once", () =>
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();
@@ -43,26 +40,16 @@ it.each([
 				(yield* readRuntimeFx()).items.find(({ item }) => item.uid === "clock")?.counters
 					?.fuel.value,
 			).toBe(1);
-			if (type === "lifetime") {
-				yield* spawnClockItemFx("permit", 5);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				expect(
-					(yield* readRuntimeFx()).items.some(({ item }) => item.uid === "permit"),
-				).toBe(true);
-			}
 		}).pipe(
 			useGameFx({
-				config: configFn(type),
+				config: configFn(),
 			}),
 		),
-	),
-);
+	));
 
 it("filters a high-weight Line with unavailable inputs before selecting a ready sibling", () => {
 	const config = configFn();
-	const interval = config.items.clock.interval;
+	const interval = config.items.clock.interval?.[0];
 	if (interval === undefined || interval.type !== undefined)
 		throw new Error("Missing timer pool");
 	const pool = interval.lines;
@@ -100,7 +87,7 @@ it("filters a high-weight Line with unavailable inputs before selecting a ready 
 
 it("rolls back timer payment and a new Lock when its selected output blocks", () => {
 	const config = configFn();
-	const line = readTimerLinesFn(config.items.clock, "interval")?.[0];
+	const line = readTimerLinesFn(config.items.clock.interval?.[0])?.[0];
 	if (line === undefined) throw new Error("Missing timer Line");
 	line.outcome = createOutput(
 		Array.from(
@@ -124,7 +111,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 			const before = yield* readRuntimeFx();
 			const attempted = yield* attemptItemTimerLineFx({
 				item: owner,
-				type: "interval",
+				intervalUid: "interval",
 				origin: owner.location,
 				runtime: before,
 				randomSeed: "blocked-paid-pulse",
@@ -141,7 +128,7 @@ it("rolls back timer payment and a new Lock when its selected output blocks", ()
 
 it("pays input-only timer Lines even when they have no Outcomes", () => {
 	const config = configFn();
-	const line = readTimerLinesFn(config.items.clock, "interval")?.[0];
+	const line = readTimerLinesFn(config.items.clock.interval?.[0])?.[0];
 	if (line === undefined) throw new Error("Missing timer Line");
 	delete line.outcome;
 	Effect.runSync(
@@ -167,8 +154,8 @@ it("pays input-only timer Lines even when they have no Outcomes", () => {
 });
 
 it("uses the exact Board timer origin for Materials and its own identity for Self costs", () => {
-	const config = configFn("lifetime");
-	readTimerLinesFn(config.items.clock, "lifetime")![0].input = [
+	const config = configFn();
+	readTimerLinesFn(config.items.clock.interval?.[0])![0].input = [
 		costs[0],
 		costs[2],
 	];

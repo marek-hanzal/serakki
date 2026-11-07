@@ -1,3 +1,4 @@
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -244,4 +245,82 @@ it("resolves a retained diagnostic against the current starting assignment and c
 			],
 		}),
 	).toBeUndefined();
+});
+
+// A direct branch has no Line path between its participant and the weighted plan.
+it("opens the exact Target weighted plan for a Space deletion blocker", () => {
+	const current = {
+		...config,
+		itemById: new Map([
+			[
+				"water",
+				ItemSchema.parse({
+					...item,
+					interactions: [
+						{
+							uid: "interaction:space",
+							on: "apply" as const,
+							selector: {
+								type: "item" as const,
+								itemUid: "water",
+							},
+							receiver: {
+								type: "roll-set" as const,
+								sets: [
+									{
+										type: "roll" as const,
+										weight: 1,
+										roll: [
+											{
+												chance: 0.5,
+												outcome: [
+													{
+														type: "space" as const,
+														space: {
+															type: "space" as const,
+															spaceUid: "initial",
+														},
+													},
+												],
+											},
+										],
+									},
+								],
+							},
+						},
+					],
+				}),
+			],
+		]),
+	};
+	expect(
+		readSpaceDeleteBlockerLocationFn({
+			config: current,
+			path: [
+				"items",
+				"water",
+				"interactions",
+				0,
+				"receiver",
+				"sets",
+				0,
+				"roll",
+				0,
+				"outcome",
+				0,
+				"space",
+				"spaceUid",
+			],
+		}),
+	).toMatchObject({
+		kind: "item",
+		sectionId: "apply",
+		search: {
+			interaction: 0,
+			interactionBranch: "receiver",
+			outcomeSet: 0,
+			outcomeRoll: 0,
+			outcomeIndex: 0,
+		},
+	});
 });

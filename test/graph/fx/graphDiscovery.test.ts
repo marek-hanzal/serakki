@@ -18,20 +18,23 @@ it("discovers indexed operations without a root, including owners with no relati
 			"B",
 		],
 	]);
-	requireConfigItem(project.config, "A").interval = IntervalSchema.parse({
-		intervalMs: 1000,
-		lines: [
-			{
-				...LineSchema.parse({
-					uid: "idle",
-					title: "Idle",
-					description: "Idle operation",
-					input: [],
-				}),
-				weight: 1,
-			},
-		],
-	});
+	requireConfigItem(project.config, "A").interval = [
+		IntervalSchema.parse({
+			uid: "interval",
+			intervalMs: 1000,
+			lines: [
+				{
+					...LineSchema.parse({
+						uid: "idle",
+						title: "Idle",
+						description: "Idle operation",
+						input: [],
+					}),
+					weight: 1,
+				},
+			],
+		}),
+	];
 	const operations = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -303,35 +306,27 @@ it("keeps every batch query on one captured snapshot during interleaved revision
 			type: "item",
 			itemUid: "C",
 		},
-		dragged: [
-			{
-				uid: "interaction-line:97ea18da8ce40e440a15acab:dragged",
-				title: "dragged Apply/Receive",
-				input: [],
-				outcome: {
-					type: "roll-set",
-					sets: [
+		dragged: {
+			type: "roll-set",
+			sets: [
+				{
+					type: "roll",
+					weight: 1,
+					roll: [
 						{
-							type: "roll",
-							weight: 1,
-							roll: [
+							chance: 1,
+							outcome: [
 								{
-									chance: 1,
-									outcome: [
-										{
-											type: "item",
-											subject: "self",
-											placement: "drop",
-										},
-									],
+									type: "item",
+									subject: "self",
+									placement: "drop",
 								},
 							],
 						},
 					],
 				},
-				weight: 1,
-			},
-		],
+			],
+		},
 	};
 	const [batch, latest] = await Promise.all([
 		Effect.runPromise(

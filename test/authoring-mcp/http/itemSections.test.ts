@@ -247,7 +247,7 @@ it("admits forward local references and removes bindings plus definitions in one
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const production = original?.production?.lines[0];
-	const pulse = readTimerLinesFn(original ?? {}, "interval")?.[0];
+	const pulse = readTimerLinesFn(original?.interval?.[0])?.[0];
 	if (production === undefined || pulse === undefined) throw new Error("Missing fixture Lines.");
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
@@ -288,31 +288,33 @@ it("admits forward local references and removes bindings plus definitions in one
 			maxQueueSize: 8,
 		},
 		{
-			operation: "configure",
-			section: "interval",
-			intervalMs: 2000,
-		},
-		{
 			operation: "replace",
-			section: "interval.lines",
+			section: "interval",
 			value: {
-				...pulse,
-				uid: "pulse:interval",
-				weight: 3,
+				uid: "interval",
+				intervalMs: 2000,
+				lines: [
+					{
+						...pulse,
+						uid: "pulse:interval",
+						weight: 3,
+					},
+				],
 			},
 		},
 		{
-			operation: "configure",
-			section: "lifetime",
-			durationMs: 4000,
-		},
-		{
 			operation: "create",
-			section: "lifetime.lines",
+			section: "interval",
 			value: {
-				...pulse,
-				uid: "pulse:lifetime",
-				weight: 4,
+				uid: "phase",
+				intervalMs: 4000,
+				lines: [
+					{
+						...pulse,
+						uid: "pulse:lifetime",
+						weight: 4,
+					},
+				],
 			},
 		},
 	]);
@@ -333,24 +335,28 @@ it("admits forward local references and removes bindings plus definitions in one
 				},
 			],
 		},
-		interval: {
-			intervalMs: 2000,
-			lines: [
-				{
-					uid: "pulse:interval",
-					weight: 3,
-				},
-			],
-		},
-		lifetime: {
-			durationMs: 4000,
-			lines: [
-				{
-					uid: "pulse:lifetime",
-					weight: 4,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 2000,
+				lines: [
+					{
+						uid: "pulse:interval",
+						weight: 3,
+					},
+				],
+			},
+			{
+				uid: "phase",
+				intervalMs: 4000,
+				lines: [
+					{
+						uid: "pulse:lifetime",
+						weight: 4,
+					},
+				],
+			},
+		],
 	});
 	expect(requireReactionLinesFn(after.config.itemById.get("forge")?.reactions?.[0])[0].uid).toBe(
 		"pulse",
@@ -395,13 +401,18 @@ it("admits forward local references and removes bindings plus definitions in one
 				value: production,
 			},
 			{
-				operation: "delete",
-				section: "interval.lines",
-				uid: "pulse:interval",
+				operation: "replace",
+				section: "interval",
+				value: {
+					uid: "interval",
+					intervalMs: 2000,
+					lines: [],
+				},
 			},
 			{
-				operation: "clear",
-				section: "lifetime",
+				operation: "delete",
+				section: "interval",
+				uid: "phase",
 			},
 		],
 		receipt.token,
@@ -415,10 +426,13 @@ it("admits forward local references and removes bindings plus definitions in one
 			...original?.production,
 			maxQueueSize: 8,
 		},
-		interval: {
-			intervalMs: 2000,
-			lines: [],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 2000,
+				lines: [],
+			},
+		],
 	});
 	expect(writeSpy).toHaveBeenCalledTimes(2);
 	expect(notifyFn).toHaveBeenCalledTimes(2);
@@ -456,8 +470,9 @@ it("admits forward local references and removes bindings plus definitions in one
 	expect(writeSpy).toHaveBeenCalledTimes(3);
 });
 
-it("changes Interval timing without losing its Outputs and rejects Line edits on that branch", async () => {
+it("replaces Interval timing without losing its Outcomes and rejects duplicate identities", async () => {
 	const interval = {
+		uid: "interval",
 		type: "sequence",
 		intervalMs: 1000,
 		outcome: [
@@ -470,34 +485,34 @@ it("changes Interval timing without losing its Outputs and rejects Line edits on
 	const { callFn, readFn } = await setupFn(interval);
 	const updated = await callFn([
 		{
-			operation: "configure",
+			operation: "replace",
 			section: "interval",
-			intervalMs: 2000,
+			value: {
+				...interval,
+				intervalMs: 2000,
+			},
 		},
 	]);
 	expect(updated.isError, textFn(updated)).not.toBe(true);
 	const saved = await readFn();
-	expect(saved.config.itemById.get("forge")?.interval).toEqual({
-		...interval,
-		intervalMs: 2000,
-	});
+	expect(saved.config.itemById.get("forge")?.interval).toEqual([
+		{
+			...interval,
+			intervalMs: 2000,
+		},
+	]);
 	const rejected = await callFn(
 		[
 			{
 				operation: "create",
-				section: "interval.lines",
-				value: {
-					uid: "extra",
-					title: "Extra",
-					input: [],
-					weight: 1,
-				},
+				section: "interval",
+				value: interval,
 			},
 		],
 		receiptFn(updated).token,
 	);
 	expect(rejected.isError).toBe(true);
-	expect(textFn(rejected)).toContain("Interval must use Lines");
+	expect(textFn(rejected)).toContain("already exists");
 	expect(await readFn()).toEqual(saved);
 });
 

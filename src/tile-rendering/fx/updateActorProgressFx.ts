@@ -17,7 +17,7 @@ export namespace updateActorProgressFx {
 	}
 }
 
-/** Updates job/lifetime progress independently from the retained tile faces. */
+/** Updates Production progress independently from the retained tile faces. */
 export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	actor,
 	frames,

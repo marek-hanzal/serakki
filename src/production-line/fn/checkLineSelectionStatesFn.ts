@@ -23,23 +23,18 @@ export const checkLineSelectionStatesFn = ({
 	const issues: LineSelectionStateIssueSchema.Type[] = [];
 	const inspectFn = (
 		owner: LineSelectionStateIssueSchema.Type["owner"],
-		definition: Pick<
-			ItemSchema.Type,
-			"conditions" | "interval" | "lifetime" | "reactions" | "interactions"
-		>,
+		definition: Pick<ItemSchema.Type, "conditions" | "interval" | "reactions">,
 		locks: Readonly<Record<string, LineSelectionLockSchema.Type>> | undefined,
 	) => {
 		if (locks === undefined) return;
 		const pools = new Map<string, readonly IdSchema.Type[]>();
-		for (const type of [
-			"interval",
-			"lifetime",
-		] as const) {
-			const lines = readTimerLinesFn(definition, type);
+		for (const timer of definition.interval ?? []) {
+			const lines = readTimerLinesFn(timer);
 			if (lines !== undefined)
 				pools.set(
 					readLineSelectionPoolUidFn({
-						type,
+						type: "interval",
+						uid: timer.uid,
 					}),
 					lines.map(({ uid }) => uid),
 				);
@@ -53,26 +48,6 @@ export const checkLineSelectionStatesFn = ({
 				}),
 				reaction.lines.map(({ uid }) => uid),
 			);
-		}
-		for (const interaction of definition.interactions ?? []) {
-			if (Array.isArray(interaction.dragged))
-				pools.set(
-					readLineSelectionPoolUidFn({
-						type: "interaction",
-						uid: interaction.uid,
-						branch: "dragged",
-					}),
-					interaction.dragged.map(({ uid }) => uid),
-				);
-			if (Array.isArray(interaction.receiver))
-				pools.set(
-					readLineSelectionPoolUidFn({
-						type: "interaction",
-						uid: interaction.uid,
-						branch: "target",
-					}),
-					interaction.receiver.map(({ uid }) => uid),
-				);
 		}
 		for (const [poolUid, lock] of Object.entries(locks)) {
 			const pool = pools.get(poolUid);

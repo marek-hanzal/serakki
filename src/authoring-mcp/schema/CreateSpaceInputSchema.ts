@@ -19,7 +19,6 @@ export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
 	conditions: SpaceSchema.shape.conditions,
 	reactions: SpaceSchema.shape.reactions,
 	interval: SpaceSchema.shape.interval,
-	lifetime: SpaceSchema.shape.lifetime,
 }).meta({
 	...SpaceLayoutSchema.meta(),
 	id: "urn:serakki:schema:mcp:create-space-input",

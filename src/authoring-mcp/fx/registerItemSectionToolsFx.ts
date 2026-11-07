@@ -78,7 +78,7 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Pass structuredContent.reads entries to callTool to open exact definitions. Sections: counters, conditions, reactions, production, production.lines, interval, interval.lines, lifetime, lifetime.lines. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
+				"Read one Item section or an exact local definition as compact JSON {itemUid,token,section,uid?,value}. Use view:index without uid to list only {uid,title} in authored order for a collection. Pass structuredContent.reads entries to callTool to open exact definitions. Sections: counters, conditions, reactions, production, production.lines, interval. An absent optional section is null or an empty index. Use edit_item_sections for focused edits.",
 			inputSchema: yield* createCatalogInputSchemaFx(ItemSectionReadInputSchema),
 		},
 		async (input) =>
@@ -103,12 +103,30 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 					if (item === undefined) return yield* failFx("Item does not exist.");
 					const value = readItemSectionFn(item, input.section);
 					if (input.view === "index") {
-						const index = Array.isArray(value)
-							? value.map(({ uid, title }) => ({
-									uid,
-									title,
-								}))
-							: [];
+						const index = match(value)
+							.with(
+								P.array({
+									uid: P.string,
+									intervalMs: P.number,
+								}),
+								(entries) =>
+									entries.map(({ uid, intervalMs }) => ({
+										uid,
+										title: `Every ${intervalMs / 1000} s`,
+									})),
+							)
+							.with(
+								P.array({
+									uid: P.string,
+									title: P.string,
+								}),
+								(entries) =>
+									entries.map(({ uid, title }) => ({
+										uid,
+										title,
+									})),
+							)
+							.otherwise(() => []);
 						const text = JSON.stringify({
 							...input,
 							token: project.token,

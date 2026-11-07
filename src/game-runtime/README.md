@@ -72,7 +72,7 @@ When scoped Job work selects the step-start Item cohort, Item timers reuse that 
 | `simulation-time` | Fixed simulation quantum | [`../simulation-time/constant/SimulationStepMs.ts`](../simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Game-minute scalar and fixed-step clock calculation | [`../game-time/schema/GameTimeSchema.ts`](../game-time/schema/GameTimeSchema.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle order | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
-| `item-schedule` | Interval pulses, one-shot Lifetime on living Board identities and atomic timer reactions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
+| `item-schedule` | Independent periodic Intervals on living Board identities and atomic timer actions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `reaction` | Exact-instance waiting windows and bounded immediate waves of direct Outcomes or weighted Lines | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
@@ -196,7 +196,7 @@ Hard Replace uses the same identity cleanup, then admits its fresh successor at 
 
 
 
-The explicit Remove Outcome uses the same identity and recursive Inventory cleanup. There are no held materials to return and no return-capacity failure. Lifetime never chooses removal implicitly; only authored Outcomes remove or replace. Removal, outputs and facts stay in the enclosing unpublished transaction.
+The explicit Remove Outcome uses the same identity and recursive Inventory cleanup. There are no held materials to return and no return-capacity failure. Interval scheduling never chooses removal implicitly; only authored Outcomes remove or replace. Removal, outputs and facts stay in the enclosing unpublished transaction.
 
 
 ### Installed save slots

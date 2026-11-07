@@ -44,17 +44,19 @@ const pulseLine = {
 export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 	const base = createClockConfig({
 		production: undefined,
-
-		interval: {
-			intervalMs: 100,
-			lines: [
-				{
-					...pulseLine,
-					available: "condition:clock:permit",
-					weight: 1,
-				},
-			],
-		},
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...pulseLine,
+						available: "condition:clock:permit",
+						weight: 1,
+					},
+				],
+			},
+		],
 	});
 	return GameConfigSchema.parse({
 		...base,
@@ -68,10 +70,13 @@ export const createPulseConfigFn = (source: Partial<ItemSchema.Type>) => {
 			result: {
 				...timeConditions,
 				...base.items.result,
-				lifetime: {
-					durationMs: 1000,
-					lines: [],
-				},
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 1000,
+						lines: [],
+					},
+				],
 			},
 		},
 	});

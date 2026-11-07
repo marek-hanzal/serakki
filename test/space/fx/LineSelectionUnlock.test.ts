@@ -27,9 +27,7 @@ it("rolls back Space timer unlocks after blocked attempts without replaying the 
 	const home = config.spaces.find(({ uid }) => uid === "home")!;
 	home.conditions = config.items.source.conditions;
 	home.interval = config.items.source.interval;
-	home.lifetime = config.items.source.lifetime;
 	delete config.items.source.interval;
-	delete config.items.source.lifetime;
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -39,10 +37,7 @@ it("rolls back Space timer unlocks after blocked attempts without replaying the 
 			let runtime = yield* readRuntimeFx();
 			const space = locationFn().space;
 			const generation = runtime.spaceExecutionByInstance![space].generation;
-			for (const type of [
-				"interval",
-				"lifetime",
-			] as const)
+			for (const timer of home.interval ?? [])
 				runtime = yield* applyLockOutcomeFx({
 					runtime,
 					outcome: {
@@ -57,10 +52,11 @@ it("rolls back Space timer unlocks after blocked attempts without replaying the 
 								},
 							},
 							source: {
-								type,
+								type: "interval",
+								uid: timer.uid,
 							},
 						},
-						lineUid: readTimerLinesFn(home, type)![0].uid,
+						lineUid: readTimerLinesFn(timer)![0].uid,
 						unlockConditionUid: "permit",
 					},
 				});
@@ -73,8 +69,10 @@ it("rolls back Space timer unlocks after blocked attempts without replaying the 
 				runtime.spaceExecutionByInstance![space].lineSelectionLocks,
 			);
 			expect(waiting.schedule).toMatchObject({
-				remainingDurationMs: 0,
-				pulseSequence: 1,
+				phase: {
+					remainingMs: 100,
+					pulseSequence: 1,
+				},
 			});
 			expect(waiting.generation).toBe(generation);
 			expect(blocked.runtime.items).toBe(runtime.items);
@@ -89,9 +87,11 @@ it("rolls back Space timer unlocks after blocked attempts without replaying the 
 			});
 			expect(retried.runtime.items).toHaveLength(16);
 			expect(retried.runtime.spaceExecutionByInstance![space].lineSelectionLocks).toEqual({
-				'["lifetime"]':
-					runtime.spaceExecutionByInstance![space].lineSelectionLocks!['["lifetime"]'],
-				'["interval"]': {
+				'["interval","phase"]':
+					runtime.spaceExecutionByInstance![space].lineSelectionLocks![
+						'["interval","phase"]'
+					],
+				'["interval","interval"]': {
 					lineUid: "b",
 					unlockConditionUid: "condition:nighttime",
 				},

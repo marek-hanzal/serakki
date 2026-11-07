@@ -28,7 +28,6 @@ const configFn = () => {
 						initial: 0,
 					},
 				],
-
 				production: {
 					maxQueueSize: 2,
 					defaultLineUid: "make",
@@ -42,40 +41,43 @@ const configFn = () => {
 						},
 					],
 				},
-				interval: {
-					intervalMs: 100,
-					lines: [
-						{
-							uid: "charge",
-							title: "Charge",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "counter",
-														target: {
-															type: "self",
+				interval: [
+					{
+						uid: "interval",
+						intervalMs: 100,
+						lines: [
+							{
+								uid: "charge",
+								title: "Charge",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "counter",
+															target: {
+																type: "self",
+															},
+															counterUid: "charge",
+															delta: 1,
 														},
-														counterUid: "charge",
-														delta: 1,
-													},
-												],
-											},
-										],
-									},
-								],
+													],
+												},
+											],
+										},
+									],
+								},
+								weight: 1,
 							},
-							weight: 1,
-						},
-					],
-				},
+						],
+					},
+				],
 			},
 		},
 	});

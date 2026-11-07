@@ -1,4 +1,4 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
@@ -12,22 +12,16 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const toolReturnLineFn = (uid: string): LineSchema.Type => ({
-	uid,
-	title: "Dragged interaction",
-
-	input: [],
-	outcome: {
-		type: "sequence",
-		outcome: [
-			{
-				type: "item",
-				subject: "self",
-				placement: "drop",
-			},
-		],
-	},
-});
+const ToolReturnOutcome: DirectOutcomePlanSchema.Type = {
+	type: "sequence",
+	outcome: [
+		{
+			type: "item",
+			subject: "self",
+			placement: "drop",
+		},
+	],
+};
 
 const ItemUid = {
 	axe: "axe",
@@ -72,29 +66,16 @@ const items = {
 					type: "item",
 					itemUid: ItemUid.log,
 				},
-				dragged: [
-					{
-						...toolReturnLineFn("interaction-line:cb70162a8ae3194597d9d417:dragged"),
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:cb70162a8ae3194597d9d417:target",
-						title: "Target interaction",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: ItemUid.wood,
-								},
-							],
+				dragged: ToolReturnOutcome,
+				receiver: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "replace",
+							itemUid: ItemUid.wood,
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		],
 	},
@@ -145,29 +126,16 @@ const items = {
 					type: "item",
 					itemUid: ItemUid.camp,
 				},
-				dragged: [
-					{
-						...toolReturnLineFn("interaction-line:11f39633032b9647763d383b:dragged"),
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:11f39633032b9647763d383b:target",
-						title: "Target interaction",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: ItemUid.fire,
-								},
-							],
+				dragged: ToolReturnOutcome,
+				receiver: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "replace",
+							itemUid: ItemUid.fire,
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		],
 	},
@@ -209,25 +177,28 @@ const items = {
 			scale: 1,
 			materialUid: "puppy-art",
 		},
-		interval: {
-			intervalMs: 2800,
-			lines: [
-				{
-					uid: "puppy-wander",
-					title: "Explore the surroundings",
-					input: [],
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								type: "move",
-							},
-						],
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 2800,
+				lines: [
+					{
+						uid: "puppy-wander",
+						title: "Explore the surroundings",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "move",
+								},
+							],
+						},
+						weight: 1,
 					},
-					weight: 1,
-				},
-			],
-		},
+				],
+			},
+		],
 	},
 	[ItemUid.pillow]: {
 		...logic,
@@ -250,39 +221,23 @@ const items = {
 					type: "item",
 					itemUid: ItemUid.puppy,
 				},
-				dragged: [
-					{
-						uid: "interaction-line:c03080739c523d3eaea168ba:dragged",
-						title: "Dragged interaction",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "remove",
-								},
-							],
+				dragged: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "remove",
 						},
-						weight: 1,
-					},
-				],
-				receiver: [
-					{
-						uid: "interaction-line:c03080739c523d3eaea168ba:target",
-						title: "Target interaction",
-						input: [],
-						outcome: {
-							type: "sequence",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: ItemUid.playfulPuppy,
-								},
-							],
+					],
+				},
+				receiver: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "replace",
+							itemUid: ItemUid.playfulPuppy,
 						},
-						weight: 1,
-					},
-				],
+					],
+				},
 			},
 		],
 	},
@@ -298,42 +253,39 @@ const items = {
 			scale: 1,
 			materialUid: "playful-puppy-art",
 		},
-		lifetime: {
-			durationMs: 2000,
-			lines: [
-				{
-					uid: "puppy-finish-playing",
-					title: "Finish the masterpiece",
-					input: [],
-					outcome: {
-						type: "sequence",
-						outcome: [
-							{
-								subject: "item",
-								type: "item",
-								itemUid: ItemUid.puppy,
-								quantity: {
-									min: 1,
-									max: 1,
+		interval: [
+			{
+				uid: "phase",
+				intervalMs: 2000,
+				lines: [
+					{
+						uid: "puppy-finish-playing",
+						title: "Finish the masterpiece",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: ItemUid.puppy,
 								},
-								placement: "drop",
-							},
-							{
-								subject: "item",
-								type: "item",
-								itemUid: ItemUid.fluff,
-								quantity: {
-									min: 1,
-									max: 1,
+								{
+									subject: "item",
+									type: "item",
+									itemUid: ItemUid.fluff,
+									quantity: {
+										min: 1,
+										max: 1,
+									},
+									placement: "drop",
 								},
-								placement: "drop",
-							},
-						],
+							],
+						},
+						weight: 1,
 					},
-					weight: 1,
-				},
-			],
-		},
+				],
+			},
+		],
 	},
 	[ItemUid.fluff]: {
 		...logic,

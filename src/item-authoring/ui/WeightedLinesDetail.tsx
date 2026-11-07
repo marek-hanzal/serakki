@@ -1,7 +1,4 @@
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
-import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
@@ -16,42 +13,13 @@ import { FactList } from "~/ui/ui/FactList";
 export const WeightedLinesDetail = ({
 	item,
 	value,
-	interactionUse,
 	target,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly interactionUse?: Pick<
-		Extract<
-			ItemLineUse,
-			{
-				type: "interaction";
-			}
-		>,
-		"sourceUid" | "interactionBranch"
-	>;
 	readonly value: readonly WeightedLinesSchema.Candidate[];
 	readonly target: LineEditLink.Target;
 }) => {
 	const project = useStudioProject();
-	const selfItemUidFn = (lineUid: string) => {
-		const subjects = readItemLineSubjectsFn({
-			item,
-			lineUid,
-			items: [
-				...project.config.itemById.values(),
-			],
-			executionUid:
-				interactionUse === undefined
-					? undefined
-					: readItemLineUseUidFn({
-							type: "interaction",
-							uid: interactionUse.sourceUid,
-							branch: interactionUse.interactionBranch,
-							lineUid,
-						}),
-		});
-		return subjects.length === 1 ? subjects[0].uid : null;
-	};
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioWeightedLinesDetail"
@@ -82,7 +50,7 @@ export const WeightedLinesDetail = ({
 			renderItemContentFn={(index, label) => (
 				<ProductionLineOption
 					ownerItem={item}
-					selfItemUid={selfItemUidFn(value[index].uid)}
+					selfItemUid={item.uid}
 					line={value[index]}
 					label={label}
 					items={project.config.itemById}
@@ -113,16 +81,6 @@ export const WeightedLinesDetail = ({
 							item={item}
 							line={line}
 							target={target}
-							executionUid={
-								interactionUse === undefined
-									? undefined
-									: readItemLineUseUidFn({
-											type: "interaction",
-											uid: interactionUse.sourceUid,
-											branch: interactionUse.interactionBranch,
-											lineUid: line.uid,
-										})
-							}
 						/>
 					</div>
 				);

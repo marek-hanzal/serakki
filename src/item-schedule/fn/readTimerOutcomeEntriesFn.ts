@@ -3,38 +3,32 @@ import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlan
 type Direct = {
 	readonly type: DirectOutcomePlanSchema.Type["type"];
 };
-type Action =
-	| Direct
-	| {
-			readonly type?: never;
-	  };
+type Action = {
+	readonly uid: string;
+	readonly type?: DirectOutcomePlanSchema.Type["type"];
+};
+const isDirectFn = <Timer extends Action>(timer: Timer): timer is Extract<Timer, Direct> =>
+	timer.type !== undefined;
 
-const isDirectFn = <Timer extends Action>(
-	timer: Timer | undefined,
-): timer is Extract<Timer, Direct> => timer?.type !== undefined;
-
-/** Direct plans belong to the timer itself. Their paths never traverse a Line. */
-export const readTimerOutcomeEntriesFn = <Interval extends Action, Lifetime extends Action>({
+/** Direct plans belong to their exact Interval; paths never traverse a Line. */
+export const readTimerOutcomeEntriesFn = <Timer extends Action>({
 	interval,
-	lifetime,
 }: {
-	readonly interval?: Interval;
-	readonly lifetime?: Lifetime;
-}) => [
-	...(isDirectFn(interval)
-		? [
-				{
-					kind: "interval" as const,
-					outcome: interval,
-				},
-			]
-		: []),
-	...(isDirectFn(lifetime)
-		? [
-				{
-					kind: "lifetime" as const,
-					outcome: lifetime,
-				},
-			]
-		: []),
-];
+	readonly interval?: readonly Timer[];
+}) =>
+	(interval ?? []).flatMap((timer, index) =>
+		isDirectFn(timer)
+			? [
+					{
+						kind: "interval" as const,
+						uid: timer.uid,
+						index,
+						outcome: timer,
+						path: [
+							"interval",
+							index,
+						] satisfies Array<string | number>,
+					},
+				]
+			: [],
+	);

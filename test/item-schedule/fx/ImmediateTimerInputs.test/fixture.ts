@@ -37,7 +37,7 @@ export const costs: InputSchema.Type[] = [
 		cost: 1,
 	},
 ];
-export const configFn = (type: "interval" | "lifetime" = "interval") =>
+export const configFn = () =>
 	createClockConfig({
 		production: undefined,
 		counters: [
@@ -49,44 +49,24 @@ export const configFn = (type: "interval" | "lifetime" = "interval") =>
 				max: 5,
 			},
 		],
-		interval:
-			type === "interval"
-				? {
-						intervalMs: 100,
-						lines: [
-							{
-								...createLine({
-									uid: "paid",
-									input: costs,
-									outcome: createOutput([
-										{
-											itemUid: "expired",
-										},
-									]),
-								}),
-								weight: 1,
-							},
-						],
-					}
-				: undefined,
-		lifetime:
-			type === "lifetime"
-				? {
-						durationMs: 100,
-						lines: [
-							{
-								...createLine({
-									uid: "paid:lifetime:2",
-									input: costs,
-									outcome: createOutput([
-										{
-											itemUid: "expired",
-										},
-									]),
-								}),
-								weight: 1,
-							},
-						],
-					}
-				: undefined,
+		interval: [
+			{
+				uid: "interval",
+				intervalMs: 100,
+				lines: [
+					{
+						...createLine({
+							uid: "paid",
+							input: costs,
+							outcome: createOutput([
+								{
+									itemUid: "expired",
+								},
+							]),
+						}),
+						weight: 1,
+					},
+				],
+			},
+		],
 	});

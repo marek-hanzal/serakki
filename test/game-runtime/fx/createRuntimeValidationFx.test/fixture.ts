@@ -26,7 +26,12 @@ export const loaded = prepareGameConfigFn({
 		...startTestConfig.items,
 		tree: {
 			...startTestConfig.items.tree,
-			interval,
+			interval: [
+				{
+					uid: "interval",
+					...interval,
+				},
+			],
 
 			counters: [
 				{
@@ -58,16 +63,19 @@ export const loaded = prepareGameConfigFn({
 			? {
 					...definition,
 					conditions: startTestConfig.items.tree.conditions,
-					interval: {
-						...interval,
-						lines: [
-							{
-								...line,
-								uid: "space:repeat",
-								weight: 1,
-							},
-						],
-					},
+					interval: [
+						{
+							uid: "interval",
+							...interval,
+							lines: [
+								{
+									...line,
+									uid: "space:repeat",
+									weight: 1,
+								},
+							],
+						},
+					],
 				}
 			: definition,
 	),
@@ -88,8 +96,10 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		[space]: {
 			generation: "generation:start",
 			schedule: {
-				remainingIntervalMs: 100,
-				pulseSequence: 0,
+				interval: {
+					remainingMs: 100,
+					pulseSequence: 0,
+				},
 			},
 		},
 	},
@@ -110,8 +120,10 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 			},
 		},
 		schedule: {
-			remainingIntervalMs: 100,
-			pulseSequence: 0,
+			interval: {
+				remainingMs: 100,
+				pulseSequence: 0,
+			},
 		},
 		counters: {
 			energy: {

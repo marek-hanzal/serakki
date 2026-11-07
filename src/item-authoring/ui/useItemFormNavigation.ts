@@ -16,6 +16,7 @@ export namespace useItemFormNavigation {
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
 		readonly reactionUid?: string;
+		readonly intervalUid?: string;
 		readonly productionUid?: string;
 		readonly defaultTitle?: string;
 		readonly create?: boolean;
@@ -44,6 +45,7 @@ export const useItemFormNavigation = ({
 	conditionUid,
 	counterUid,
 	reactionUid,
+	intervalUid,
 	productionUid,
 	defaultTitle,
 	create,
@@ -126,6 +128,7 @@ export const useItemFormNavigation = ({
 						conditionUid,
 						counterUid,
 						reactionUid,
+						intervalUid,
 						productionUid,
 						interaction: interactionIndex,
 					},
@@ -143,6 +146,7 @@ export const useItemFormNavigation = ({
 			conditionUid,
 			counterUid,
 			reactionUid,
+			intervalUid,
 			productionUid,
 		],
 	);
@@ -182,6 +186,7 @@ export const useItemFormNavigation = ({
 						conditionUid,
 						counterUid,
 						reactionUid,
+						intervalUid,
 						productionUid,
 						interaction,
 					},
@@ -201,6 +206,7 @@ export const useItemFormNavigation = ({
 			conditionUid,
 			counterUid,
 			reactionUid,
+			intervalUid,
 			productionUid,
 		],
 	);

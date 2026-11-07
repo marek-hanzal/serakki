@@ -49,12 +49,11 @@ Missing authored references are configuration errors, not an invitation to try a
 | **Manual Apply / Receive** | Undo the whole interaction and its immediate payments. The player can retry. |
 | **Reaction** | Undo the attempt and keep waiting while its Condition is true. False rearms it. |
 | **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
-| **Lifetime** | Undo the attempt and consume the single event. No automatic retry or removal. |
 | **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
 
 Space timers and Reactions also roll back their immediate material and Counter payments. Consumed timer events and elapsed simulation time are not an input refund.
 
-All Lock changes roll back with a failed attempt, including releasing an existing Lock after a true Unlock Condition. No ready Line, a blocked result or a later Apply / Receive branch failure restores the original selection. Both branches commit their inputs, Outcomes and Lock changes together on success or no-op. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
+Lock changes in Intervals or Reaction attempts roll back with a failed enclosing attempt, including a rejected nested interaction. Both Apply / Receive branches commit their direct Outcomes together. See [Line selection](outcomes.md#keep-a-line-selected) and [Movement](movement.md).
 
 ## Production already paid at start
 

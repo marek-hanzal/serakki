@@ -14,7 +14,7 @@
 
 For Drop, **Place → Self** relocates the existing Item instead of creating copies. **Destination** can select a global Space, an Inventory, or the Previous Space. Transporting an Item does not move the player’s view.
 
-> **Who is Self?** Usually the Item running the Line. In an Apply / Receive’s **Target Item** branch, it is the receiving Item—even when the Line was defined on the dragged tool.
+> **Who is Self?** Usually the Item running the Line. In an Apply / Receive’s **Target Item** branch, it is the receiving Item—even when the interaction was defined on the dragged tool.
 
 [Compare Replace and Remove](item-lifecycle.md) · [Movement and targeted drops](movement.md)
 
@@ -51,11 +51,11 @@ Space Lines can **drop new Items**, change **Counters on selected Items**, **Ord
 
 **Lock** keeps the current weighted pool’s chosen Line until **Unlock when** passes. Use it for a creature that keeps hunting instead of switching between hunting and wandering on every Interval pulse. Leave **Unlock when** unset for a permanent Lock. The selected reference’s Available Condition and the Line’s Inputs still apply: if it cannot run, the pool waits rather than selecting another Line.
 
-Interval, Lifetime, each Reaction and each Apply / Receive participant pool keep separate choices, even when they share a Line. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
+Intervals and each Reaction pool keep separate choices. **Production cannot use Lock** because it already runs a fixed Line. Space timers and Reactions can use it.
 
-Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. The release commits with an accepted activity, including a no-op. If no Line is ready or the activity fails, the original Lock is restored. The next ordinary opportunity checks Unlock again before Line readiness. Unlock does not restart a completed Lifetime or Reaction. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
+Unlock is checked before the next ordinary Line choice. When it passes, the pool makes one normal selection; it may choose the same Line. The release commits with an accepted activity, including a no-op. If no Line is ready or the activity fails, the original Lock is restored. The next ordinary opportunity checks Unlock again before Line readiness. Unlock leaves Interval timing and Reaction activation unchanged. If the Condition already passes when Lock runs, no lock is stored. Repeating the same Lock makes no additional change; conflicting active Locks block the complete attempt.
 
-Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Apply / Receive stores the choice on its author, while unlock uses the current participant and origin. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes both releases and new Locks together with its other Outcomes, including when a later participant or enclosing interaction fails.
+Lock keeps the **Line**, not its Outcome set, chance result, Move target Item or route. Those resolve normally on every attempt. Saving preserves the choice; Remove, Replace and Space reset discard that owner’s choices. A blocked attempt undoes both releases and new Locks together with its other Outcomes, including when a later participant or enclosing interaction fails.
 
 For example, a tree keeps Line A until a dwarf appears. At the next choice the dwarf is present, so the pool selects again. Line B is selected but its output does not fit: the failed activity restores A's Lock. If the dwarf leaves before the next choice, the tree keeps A. If the dwarf stays, Unlock passes again and the pool may choose B; a successful attempt commits the release and any new Lock.
 

@@ -122,7 +122,6 @@ export const createItemAuthoringValidatorFn = (
 							"reactions",
 							"production",
 							"interval",
-							"lifetime",
 							"interactions",
 						),
 						...P.array(),
@@ -154,7 +153,8 @@ export const createItemAuthoringValidatorFn = (
 						[
 							"spaces",
 							P.number,
-							P.union("interval", "lifetime"),
+							"interval",
+							P.number,
 							"lines",
 							P.number,
 							...P.array(),
@@ -162,7 +162,8 @@ export const createItemAuthoringValidatorFn = (
 						[
 							"spaces",
 							P.number,
-							P.union("interval", "lifetime"),
+							"interval",
+							P.number,
 							"outcome",
 							P.number,
 							...P.array(),

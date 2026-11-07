@@ -1,7 +1,7 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { isMatching, P } from "ts-pattern";
 
@@ -185,7 +185,12 @@ export const guaranteedInteractionOutput = ({
 	itemUid?: string;
 	placement?: "drop" | "random";
 	quantity?: number;
-} = {}): WeightedOutcomesSchema.Type => ({
+} = {}): Extract<
+	DirectOutcomePlanSchema.Type,
+	{
+		type: "roll-set";
+	}
+> => ({
 	type: "roll-set",
 	sets: [
 		{
@@ -212,7 +217,12 @@ export const guaranteedInteractionOutput = ({
 	],
 });
 
-export const weightedInteractionOutput = (): WeightedOutcomesSchema.Type => ({
+export const weightedInteractionOutput = (): Extract<
+	DirectOutcomePlanSchema.Type,
+	{
+		type: "roll-set";
+	}
+> => ({
 	type: "roll-set",
 	sets: [
 		{

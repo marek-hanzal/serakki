@@ -48,43 +48,46 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 						max: 10,
 					},
 				],
-				lifetime: {
-					durationMs: 100,
-					lines: [
-						{
-							uid: "line:expire",
-							title: "Expire",
-							input: [],
-							outcome: {
-								type: "roll-set",
-								sets: [
-									{
-										type: "roll",
-										roll: [
-											{
-												chance: 1,
-												outcome: [
-													{
-														type: "counter",
-														target: {
-															type: "self",
+				interval: [
+					{
+						uid: "phase",
+						intervalMs: 100,
+						lines: [
+							{
+								uid: "line:expire",
+								title: "Expire",
+								input: [],
+								outcome: {
+									type: "roll-set",
+									sets: [
+										{
+											type: "roll",
+											roll: [
+												{
+													chance: 1,
+													outcome: [
+														{
+															type: "counter",
+															target: {
+																type: "self",
+															},
+															counterUid: "energy",
+															delta: -1,
 														},
-														counterUid: "energy",
-														delta: -1,
-													},
-													{
-														type: "remove",
-													},
-												],
-											},
-										],
-									},
-								],
+														{
+															type: "remove",
+														},
+													],
+												},
+											],
+										},
+									],
+								},
+								weight: 1,
 							},
-							weight: 1,
-						},
-					],
-				},
+						],
+					},
+				],
 			},
 		},
 	});
@@ -191,10 +194,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 	]);
 	expect(split.commits[1]?.events).toEqual(
 		expect.arrayContaining([
-			expect.objectContaining({
-				type: "item:expired",
-				itemUid: "completionOutput",
-			}),
 			expect.objectContaining({
 				type: "item:removed",
 				snapshot: expect.objectContaining({

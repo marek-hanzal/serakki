@@ -69,12 +69,7 @@ const readProgressRatioFn = ({
 	if (item.item.progress === "hidden") return undefined;
 	if (activeJob !== undefined && activeJob.durationMs > 0)
 		return clampRatioFn(1 - activeJob.remainingMs / activeJob.durationMs);
-	const durationMs = item.item.lifetime?.durationMs;
-	if (durationMs === undefined) return undefined;
-	const remainingMs = item.schedule?.remainingDurationMs ?? durationMs;
-	// A dormant conditional Lifetime is not a countdown until it actually advances.
-	if (remainingMs >= durationMs) return undefined;
-	return durationMs <= 0 ? 0 : clampRatioFn(remainingMs / durationMs);
+	return undefined;
 };
 
 /** Projects compact canonical actors for one exact Space; media and animation remain host-owned. */
