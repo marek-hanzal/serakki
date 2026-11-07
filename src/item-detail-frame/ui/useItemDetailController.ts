@@ -454,19 +454,36 @@ export const useItemDetailController = ({
 	);
 	const completeExitFx = useCallback(
 		(generation: number) =>
-			Effect.suspend(() =>
-				owner.active
-					? controller.completeExitFx(generation).pipe(
-							Effect.tap(() =>
-								Effect.sync(() => {
-									if (controller.getSnapshotFn().phase !== "closed") return;
-									owner.watch?.closeFn();
-									owner.watch = undefined;
-								}),
-							),
-						)
-					: Effect.void,
-			),
+			Effect.suspend(() => {
+				if (!owner.active) return Effect.void;
+				return match(controller.getSnapshotFn())
+					.with(
+						{
+							phase: "exiting",
+							generation,
+						},
+						({ target }) => {
+							// A newer open may already own a watch while this target is still fading out.
+							const watch =
+								owner.watch?.watchId === target.watchId ? owner.watch : undefined;
+							return controller.completeExitFx(generation).pipe(
+								Effect.tap(() =>
+									Effect.sync(() => {
+										if (
+											controller.getSnapshotFn().phase !== "closed" ||
+											watch === undefined ||
+											owner.watch !== watch
+										)
+											return;
+										watch.closeFn();
+										owner.watch = undefined;
+									}),
+								),
+							);
+						},
+					)
+					.otherwise(() => Effect.void);
+			}),
 		[
 			owner,
 			controller,

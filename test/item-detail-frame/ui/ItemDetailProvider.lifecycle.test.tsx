@@ -184,3 +184,77 @@ it("keeps the latest accepted Detail watch when an older initial projection arri
 	expect(closeSecondFn).not.toHaveBeenCalled();
 	expect(playSfxEventFn).toHaveBeenCalledOnce();
 });
+
+it("keeps a newer pending Detail watch through the previous target's exit completion", async () => {
+	const second = Promise.withResolvers<GameViewSchema.Detail>();
+	const closeFirstFn = vi.fn(),
+		closeSecondFn = vi.fn();
+	let call = 0;
+	const first = createDetailProjectionFn("water", "first");
+	const { readControl, publishDetailFn } = await renderProvider({
+		observeDetailFn: () =>
+			++call === 1
+				? {
+						watchId: 1,
+						ready: Promise.resolve(first),
+						closeFn: closeFirstFn,
+					}
+				: {
+						watchId: 2,
+						ready: second.promise,
+						closeFn: closeSecondFn,
+					},
+	});
+	await act(async () => {
+		publishDetailFn(first);
+		expect(
+			await openItemDetail(readControl(), {
+				itemId: "first",
+			}),
+		).toBe(true);
+	});
+	const entering = readControl().state;
+	if (entering.phase !== "entering") throw new Error("Expected first Detail entry.");
+	let closing: Promise<void> | undefined, opening: Promise<boolean> | undefined;
+	await act(async () => {
+		closing = close(readControl());
+		opening = openItemDetail(readControl(), {
+			itemId: "second",
+		});
+	});
+	expect(readControl().state.phase).toBe("exiting");
+	expect(closeFirstFn).toHaveBeenCalledOnce();
+	await act(async () => {
+		completeExit(readControl(), entering.generation);
+		await closing;
+	});
+	expect(readControl().state.phase).toBe("closed");
+	expect(closeSecondFn).not.toHaveBeenCalled();
+	await act(async () => completeExit(readControl(), entering.generation));
+	expect(closeSecondFn).not.toHaveBeenCalled();
+	await act(async () => {
+		const detail = {
+			...createDetailProjectionFn("water", "second"),
+			watchId: 2,
+		};
+		publishDetailFn(detail);
+		second.resolve(detail);
+		expect(await opening).toBe(true);
+	});
+	expect(readControl().state).toMatchObject({
+		phase: "entering",
+		target: {
+			itemId: "second",
+			watchId: 2,
+		},
+	});
+	const successor = readControl().state;
+	if (successor.phase !== "entering") throw new Error("Expected successor Detail entry.");
+	await act(async () => {
+		closing = close(readControl());
+		completeExit(readControl(), successor.generation);
+		await closing;
+	});
+	expect(readControl().state.phase).toBe("closed");
+	expect(closeSecondFn).toHaveBeenCalledOnce();
+});
