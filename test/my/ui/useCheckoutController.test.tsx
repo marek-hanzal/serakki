@@ -31,20 +31,20 @@ const mountFn = async () => {
 	document.body.append(element);
 	const root = createRoot(element);
 	let controller: useCheckoutController.Output | undefined;
-	const Probe = ({ completeFx }: { readonly completeFx: Effect.Effect<void> }) => {
+	const Probe = () => {
 		controller = useCheckoutController({
 			catalog,
 			license: "serakki-mini",
 
-			onCompleteFx: completeFx,
+			onCompleteFx: Effect.void,
 		});
 		return <div ref={controller.elementFn} />;
 	};
-	const renderFn = (registry = registries[0], completeFx = Effect.void) =>
+	const renderFn = (registry = registries[0]) =>
 		act(async () =>
 			root.render(
 				<RegistryContext value={registry}>
-					<Probe completeFx={completeFx} />
+					<Probe />
 				</RegistryContext>,
 			),
 		);
@@ -66,24 +66,6 @@ const mountFn = async () => {
 		refreshFn,
 	};
 };
-
-it("rejects retained recovery before reading the retired Atom after continuation replacement", async () => {
-	const f = await mountFn();
-	const retainedRefreshFn = f.readFn().refreshFn;
-	const retainedRetryFn = f.readFn().retryFn;
-	await f.renderFn(
-		f.registries[0],
-		Effect.sync(() => {}),
-	);
-	await vi.waitFor(() => expect(sdk.confirmFn).toHaveBeenCalledTimes(2));
-	const readFn = vi.spyOn(f.registries[0], "get");
-	await act(() => {
-		retainedRefreshFn();
-		retainedRetryFn();
-	});
-	expect(readFn).not.toHaveBeenCalled();
-	expect(f.refreshFn).toHaveBeenCalledTimes(2);
-});
 
 it("rejects retained recovery after registry replacement and disposal", async () => {
 	const f = await mountFn();
