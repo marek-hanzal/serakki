@@ -1,19 +1,24 @@
-import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Group } from "three/webgpu";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
+import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
+import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
+import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
+import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
+import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
+import { createItemFn, palette } from "~test/tile-rendering/fx/TileActorUpdates.test/fixture";
 import {
 	createDragActor,
 	createItem,
@@ -83,6 +88,7 @@ const harness = () => {
 	return {
 		animator,
 		createActor,
+		frames,
 		presentation,
 		tweens,
 	};
@@ -135,61 +141,124 @@ describe("scene presentation requests", () => {
 		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 	});
 
-	it("retargets artwork from the live blend and settles it on scene cancellation", () => {
+	it("bounds live artwork reversals and coalesces distinct replacements without restarting a canceled scene", async () => {
 		const scene = harness();
-		const actor = scene.createActor("runtime:interaction");
-		const first = actor.currentVisual;
-		const replaceFn = () => {
-			const incoming = {
-				...first,
-				container: new Group(),
-			} satisfies ActorVisual;
-			incoming.opacity = 0;
-			actor.visuals.add(incoming);
-			actor.currentVisual = incoming;
-			const outgoing = [
-				...actor.visuals,
-			].filter((visual) => visual !== incoming);
-			const completed = vi.fn(() => {
-				for (const visual of outgoing) {
-					actor.visuals.delete(visual);
-					Effect.runSync(destroyActorVisualFx(visual));
-				}
-				incoming.opacity = 1;
-			});
+		const texture = createTestTexture();
+		const releases: Array<ReturnType<typeof vi.fn>> = [];
+		const textures = {
+			acquireMaterialFn: () => {
+				const releaseFn = vi.fn();
+				releases.push(releaseFn);
+				return {
+					releaseFn,
+					textureFx: Effect.succeed(texture),
+					shadowTextureFx: Effect.succeed(undefined),
+					occlusionTextureFx: Effect.succeed(undefined),
+				};
+			},
+			closeFx: Effect.void,
+		} satisfies TextureStore;
+		const firstItem = createItemFn(0.8);
+		const nextItemFn = (name: string): TileActorItem => ({
+			...firstItem,
+			material: createTestArtworkMaterial(`resource:${name}`),
+		});
+		const secondItem = nextItemFn("second");
+		const actor = Effect.runSync(
+			createTileActorFx({
+				frames: scene.frames,
+				item: firstItem,
+				palette,
+				textures,
+			}),
+		);
+		const updateFn = (item: TileActorItem) =>
 			Effect.runSync(
-				scene.presentation.crossfadeArtworkFx({
+				updateTileActorFx({
 					actor,
-					onCompleteFn: completed,
+					crossfadeArtworkFx: scene.presentation.crossfadeArtworkFx,
+					frames: scene.frames,
+					item,
+					palette,
+					size: 100,
+					textures,
 				}),
 			);
-			return {
-				incoming,
-				completed,
-			};
-		};
-		const second = replaceFn();
-		scene.tweens[0]?.updateFn(0.4);
-		const third = replaceFn();
-		expect(scene.tweens[0]?.stopped).toHaveBeenCalledOnce();
-		scene.tweens[0]?.completeFn();
-		expect(second.completed).not.toHaveBeenCalled();
-		scene.tweens[1]?.updateFn(0.5);
-		const pending = {
-			...first,
-			container: new Group(),
-		} satisfies ActorVisual;
-		actor.pendingVisual = pending;
-		actor.visuals.add(pending);
-		Effect.runSync(scene.presentation.cancelAllFx);
-		expect(third.completed).toHaveBeenCalledOnce();
-		expect(first.closed).toBe(true);
-		expect(second.incoming.closed).toBe(true);
-		expect(third.incoming.opacity).toBe(1);
-		expect(actor.visuals.has(pending)).toBe(true);
-		expect(pending.closed).toBe(false);
-		scene.tweens[1]?.completeFn();
-		expect(third.completed).toHaveBeenCalledOnce();
+		try {
+			await vi.waitFor(() => expect(actor.currentVisual.textureState).toBe("ready"));
+			updateFn(firstItem);
+			const first = actor.currentVisual;
+			updateFn(secondItem);
+			await vi.waitFor(() =>
+				expect(actor.currentVisual.item.material).toBe(secondItem.material),
+			);
+			const second = actor.currentVisual;
+			scene.tweens.at(-1)?.updateFn(0.4);
+			for (let index = 0; index < 64; index++) {
+				const firstOpacity = first.opacity,
+					secondOpacity = second.opacity;
+				const previous = scene.tweens.at(-1);
+				const reverse = index % 2 === 0;
+				updateFn(reverse ? firstItem : secondItem);
+				expect(actor.visuals.size).toBe(2);
+				expect(actor.currentVisual).toBe(reverse ? first : second);
+				expect(actor.pendingVisual).toBeNull();
+				expect(previous?.stopped).toHaveBeenCalledOnce();
+				previous?.completeFn();
+				scene.tweens.at(-1)?.updateFn(0);
+				expect(first.opacity).toBe(firstOpacity);
+				expect(second.opacity).toBe(secondOpacity);
+				scene.tweens.at(-1)?.updateFn(0.35);
+			}
+			expect(releases).toHaveLength(2);
+			const active = actor.currentVisual;
+			const activeOpacity = active.opacity;
+			const oldTween = scene.tweens.at(-1);
+			const tweenCount = scene.tweens.length;
+			updateFn(nextItemFn("superseded"));
+			const superseded = actor.pendingVisual;
+			await vi.waitFor(() => expect(superseded?.textureState).toBe("ready"));
+			expect(actor.currentVisual).toBe(active);
+			expect(active.opacity).toBe(activeOpacity);
+			expect(scene.tweens).toHaveLength(tweenCount);
+			const latestItem = nextItemFn("latest");
+			updateFn(latestItem);
+			expect(superseded?.closed).toBe(true);
+			const latest = actor.pendingVisual;
+			await vi.waitFor(() => expect(latest?.textureState).toBe("ready"));
+			expect(actor.visuals.size).toBe(3);
+			expect(actor.currentVisual).toBe(active);
+			expect(scene.tweens).toHaveLength(tweenCount);
+			oldTween?.updateFn(1);
+			oldTween?.completeFn();
+			expect(actor.currentVisual).toBe(latest);
+			expect(actor.pendingVisual).toBeNull();
+			expect(actor.visuals.size).toBe(2);
+			expect(active.opacity).toBe(1);
+			expect(latest?.opacity).toBe(0);
+			expect(scene.tweens).toHaveLength(tweenCount + 1);
+			scene.tweens.at(-1)?.updateFn(0.25);
+			updateFn(nextItemFn("canceled"));
+			const pending = actor.pendingVisual;
+			await vi.waitFor(() => expect(pending?.textureState).toBe("ready"));
+			Effect.runSync(scene.presentation.cancelAllFx);
+			expect(actor.currentVisual).toBe(pending);
+			expect(actor.visuals.size).toBe(1);
+			expect(pending?.closed).toBe(false);
+			expect(pending?.opacity).toBe(1);
+			expect(active.closed).toBe(true);
+			expect(latest?.closed).toBe(true);
+			expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
+			for (const tween of scene.tweens) tween.completeFn();
+			expect(scene.tweens).toHaveLength(tweenCount + 1);
+			Effect.runSync(destroyTileActorFx(actor));
+			for (const releaseFn of releases) expect(releaseFn).toHaveBeenCalledOnce();
+		} finally {
+			Effect.runSync(scene.presentation.closeFx);
+			Effect.runSync(scene.animator.closeFx);
+			Effect.runSync(destroyTileActorFx(actor));
+			texture.dispose();
+		}
 	});
 
 	it("detaches superseded and canceled appearances before late artwork readiness", () => {

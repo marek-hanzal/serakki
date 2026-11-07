@@ -547,6 +547,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				}),
 				crossfadeArtworkFx: Effect.fn("PresentationRuntime.crossfadeArtworkFx")(function* ({
 					actor,
+					onCancelFn,
 					onCompleteFn,
 				}) {
 					const request = yield* beginFx(
@@ -559,12 +560,14 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						1,
 					);
 					if (request === null) {
-						onCompleteFn();
+						(onCancelFn ?? onCompleteFn)();
 						return;
 					}
-					// The successor inherits every visible face at its live opacity. Explicit cancellation settles it.
+					// A successor inherits the live blend. Explicit cancellation must not
+					// continue a coalesced replacement in a new animation request.
 					request.onRetireFn = (replacementSlots) => {
-						if (!replacementSlots.includes(slotFn(actor, "artwork"))) onCompleteFn();
+						if (!replacementSlots.includes(slotFn(actor, "artwork")))
+							(onCancelFn ?? onCompleteFn)();
 					};
 					yield* animator.animateFx({
 						actor,

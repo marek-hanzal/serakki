@@ -94,7 +94,11 @@ authored Material or Engine state.
   replacing one another in a slot, or travel toward a live target. Artwork
   replacement waits for a complete texture and then
   crossfades through the same presentation owner, including interactions that keep their runtime ID.
-  A newer replacement continues from the visible blend. Job and lifetime progress follow the current snapshot. Interval clocks appear only in Item Detail artwork previews.
+  A matching retained face reverses from the visible blend without new resources. Two faces
+  blend at once; a third distinct target keeps only the latest pending replacement until that
+  blend settles. Normal completion then publishes a ready pending face; explicit cancellation
+  settles it without starting another request. Job and lifetime progress follow the current
+  snapshot. Interval clocks appear only in Item Detail artwork previews.
 - Tile Rendering always refreshes actor metadata from that projection, but writes Three.js geometry,
   badges and progress only when their rendered values change. Applied values belong to each
   physical face or actor; retained and loading faces still receive resize and palette updates.

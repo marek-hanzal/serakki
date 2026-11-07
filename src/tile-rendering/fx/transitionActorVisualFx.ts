@@ -16,6 +16,7 @@ export namespace transitionActorVisualFx {
 		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: (props: {
 			readonly actor: TileActor;
+			readonly onCancelFn?: () => void;
 			readonly onCompleteFn: () => void;
 		}) => Effect.Effect<void>;
 		readonly frames: DemandFrameLoop;
@@ -25,6 +26,43 @@ export namespace transitionActorVisualFx {
 		readonly textures: TextureStore;
 	}
 }
+
+const publishPendingVisualFx = Effect.fn("publishPendingVisualFx")(function* (
+	props: Pick<transitionActorVisualFx.Props, "actor" | "crossfadeArtworkFx" | "frames">,
+	animate = true,
+): Effect.fn.Return<void> {
+	const { actor, crossfadeArtworkFx, frames } = props;
+	const incoming = actor.pendingVisual;
+	if (actor.closed || incoming === null || incoming.textureState !== "ready") return;
+	const outgoing = [
+		...actor.visuals,
+	].filter((visual) => visual !== incoming);
+	// A retained face can reverse the live blend. A third distinct face waits for it
+	// to settle, so newer targets replace one pending face rather than extend history.
+	if (animate && outgoing.some((visual) => visual !== actor.currentVisual)) return;
+	actor.currentVisual = incoming;
+	actor.pendingVisual = null;
+	const context = yield* Effect.context();
+	const runSyncFn = Effect.runSyncWith(context);
+	const finishFx = Effect.fn("publishPendingVisualFx.finishFx")(function* (
+		continueTransitions: boolean,
+	) {
+		if (actor.closed) return;
+		for (const visual of outgoing) {
+			actor.visuals.delete(visual);
+			yield* destroyActorVisualFx(visual);
+		}
+		incoming.opacity = 1;
+		yield* frames.invalidateFx;
+		yield* publishPendingVisualFx(props, continueTransitions);
+	});
+	if (!animate) return yield* finishFx(false);
+	yield* crossfadeArtworkFx({
+		actor,
+		onCancelFn: () => runSyncFn(finishFx(false)),
+		onCompleteFn: () => runSyncFn(finishFx(true)),
+	});
+});
 
 /** Keeps the old face visible until the complete replacement is ready to publish. */
 export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(function* ({
@@ -57,18 +95,33 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		return;
 	}
 
-	const incoming = yield* createActorVisualFx({
-		frames,
-		item,
-		palette,
-		size,
-		textures,
-	});
-	incoming.opacity = 0;
-	actor.visuals.add(incoming);
+	const retained = [
+		...actor.visuals,
+	].find(
+		(visual) => visual.textureState === "ready" && isSameTileActorArtworkFn(visual.item, item),
+	);
+	const incoming =
+		retained ??
+		(yield* createActorVisualFx({
+			frames,
+			item,
+			palette,
+			size,
+			textures,
+		}));
+	if (retained === undefined) {
+		incoming.opacity = 0;
+		actor.visuals.add(incoming);
+		actor.visualLayer.add(incoming.container);
+	} else
+		yield* updateActorVisualFx({
+			item,
+			palette,
+			size,
+			visual: incoming,
+		});
 	actor.pendingVisual = incoming;
-	actor.visualLayer.add(incoming.container);
-	if (superseded !== null) {
+	if (superseded !== null && superseded !== incoming) {
 		actor.visuals.delete(superseded);
 		yield* destroyActorVisualFx(superseded);
 	}
@@ -89,23 +142,11 @@ export const transitionActorVisualFx = Effect.fn("transitionActorVisualFx")(func
 		},
 		onReadyFn: () => {
 			if (!ownsIncomingFn()) return;
-			actor.currentVisual = incoming;
-			actor.pendingVisual = null;
-			const outgoing = [
-				...actor.visuals,
-			].filter((visual) => visual !== incoming);
 			runSyncFn(
-				crossfadeArtworkFx({
+				publishPendingVisualFx({
 					actor,
-					onCompleteFn: () => {
-						if (actor.closed) return;
-						for (const visual of outgoing) {
-							actor.visuals.delete(visual);
-							runSyncFn(destroyActorVisualFx(visual));
-						}
-						incoming.opacity = 1;
-						runSyncFn(frames.invalidateFx);
-					},
+					crossfadeArtworkFx,
+					frames,
 				}),
 			);
 		},

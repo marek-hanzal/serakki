@@ -16,6 +16,7 @@ export namespace updateTileActorFx {
 		readonly actor: TileActor;
 		readonly crossfadeArtworkFx: (props: {
 			readonly actor: TileActor;
+			readonly onCancelFn?: () => void;
 			readonly onCompleteFn: () => void;
 		}) => Effect.Effect<void>;
 		readonly frames: DemandFrameLoop;

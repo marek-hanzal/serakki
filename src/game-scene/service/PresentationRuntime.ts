@@ -39,6 +39,7 @@ export interface PresentationRuntime {
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeArtworkFx: (props: {
 		readonly actor: TileActor;
+		readonly onCancelFn?: () => void;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly travelFx: (props: {
