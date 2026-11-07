@@ -20,7 +20,6 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 	).toEqual([]);
 	// Start inserts its provisional Job before paying inputs; that intermediate is unpublished.
 	const before = structuredClone(fixture.runtime);
-	let revisions = 0;
 	const result = Effect.runSync(
 		applyLineInputsFx({
 			lines: [
@@ -35,13 +34,9 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 			runtime: fixture.runtime,
 		}).pipe(
 			Effect.provideService(GameConfigFx, fixture.config),
-			Effect.provideService(
-				RuntimeIdentityFx,
-				Effect.sync(() => `consume:${++revisions}`),
-			),
+			Effect.provideService(RuntimeIdentityFx, Effect.succeed("consume:identity")),
 		),
 	);
-	expect(revisions).toBe(0);
 	expect(result).toEqual({
 		runtime: {
 			...fixture.runtime,

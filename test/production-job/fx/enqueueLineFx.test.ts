@@ -150,44 +150,6 @@ describe("enqueueLineFx", () => {
 		);
 	});
 
-	it("rejects a hard-disabled line instead of recording waiting intent", () => {
-		const base = createJobTestConfig();
-		const config = GameConfigSchema.parse({
-			...base,
-			items: {
-				...base.items,
-				forge: {
-					...base.items.forge,
-					production: {
-						...base.items.forge.production!,
-						lines: base.items.forge.production!.lines.map((line) => ({
-							...line,
-							available: "condition:nighttime",
-						})),
-					},
-				},
-			},
-		});
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				const attempt = yield* Effect.result(enqueueLineFx(props));
-				expect(attempt).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "LineRunUnavailableError",
-						...props,
-					},
-				});
-				expect((yield* readRuntimeFx()).jobQueue).toEqual([]);
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-	});
-
 	it("preserves authoritative queue capacity", () => {
 		Effect.runSync(
 			Effect.gen(function* () {

@@ -26,7 +26,6 @@ const config = GameConfigSchema.parse({
 				...workshop.production!,
 				lines: workshop.production!.lines.map((production) => ({
 					...production,
-					...production,
 					input: [
 						"A",
 						"B",

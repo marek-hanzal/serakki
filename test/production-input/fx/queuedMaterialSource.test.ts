@@ -31,7 +31,6 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 					lines: [
 						{
 							...workshop.production!.lines[0],
-							...workshop.production!.lines[0],
 							input: [
 								{
 									type: "materials",
