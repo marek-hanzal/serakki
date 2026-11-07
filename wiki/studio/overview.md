@@ -6,9 +6,9 @@
 
 1. In **Items**, create **Fruit**, choose its picture under **Visuals → Artwork**, and **Save**.
 2. Create a second Item named **Tree** and choose its picture.
-3. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production Line**. Name it **Grow fruit**.
-4. In that Production’s **Outcomes**, choose **Set up outcomes → Direct outcomes → Create outcome → Drop - Local** and select **Fruit**.
-5. Set **Default → Yes** on this Production and enter **0** in **Duration (mm:ss)** for an instant test.
+3. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production action → Outcomes**.
+4. Choose **Create outcome → Drop - Local** and select **Fruit**.
+5. Return to **Production Line**, name it **Grow fruit**, and set **Default → Yes**.
 6. Under **Item**, set **Primary activation → Default Production**. **Save**, paint Tree onto a Space’s Board, then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
 
 Leave Available unset and Inputs empty for this first test.

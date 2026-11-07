@@ -20,7 +20,7 @@ A material slot accepts only its configured quantity. Production can collect a p
 
 Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 
-1. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production Line**. Name it **Cook fish**.
+1. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production action → Line**. Name it **Cook fish**.
 2. Add **Materials — Consume → Raw fish**, Quantity **1**.
 3. Add **Materials — Reserve → Pan**, Quantity **1**.
 4. Set both Search areas to **Close** and add **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Select **Cooked fish** and set both quantity bounds to **1**.

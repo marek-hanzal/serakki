@@ -18,6 +18,7 @@ import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton
 
 interface Props {
 	readonly value: ProductionDraft.OutcomeTable | undefined;
+	readonly initialOpen?: boolean;
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 }
 
@@ -131,7 +132,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 };
 
 /** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
-export const OutcomeControl = ({ value, onChangeFn }: Props) => {
+export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection, values, validationIssues, submissionAttempts } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
@@ -184,6 +185,7 @@ export const OutcomeControl = ({ value, onChangeFn }: Props) => {
 				.otherwise(() => Sparkles)}
 			selectionKey="outcomes"
 			initialOpen={
+				initialOpen === true ||
 				selection.outcomeSetIndex !== undefined ||
 				selection.outcomeRollIndex !== undefined ||
 				selection.outcomeIndex !== undefined

@@ -23,12 +23,14 @@ export const LineFields = ({
 	label,
 	name = "line",
 	selectionFields,
+	initialOutcomesOpen,
 	onChangeFn,
 }: {
 	readonly value: ProductionDraft.Line;
 	readonly label?: string | null;
 	readonly name?: string;
 	readonly selectionFields?: ReactNode;
+	readonly initialOutcomesOpen?: boolean;
 	readonly onChangeFn: (change: LineFields.Change) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
@@ -99,6 +101,7 @@ export const LineFields = ({
 						/>
 						<OutcomeControl
 							value={value.outcome}
+							initialOpen={initialOutcomesOpen}
 							onChangeFn={(outcome) =>
 								onChangeFn({
 									outcome,
