@@ -150,12 +150,16 @@ export const GraphOriginLink = ({
 						}}
 						search={{
 							lineUid: operation.kind === "line" ? operation.data.uid : undefined,
+							outcomeSet:
+								operation.kind === "interval" ? annotations.setIndex : undefined,
+							outcomeRoll:
+								operation.kind === "interval" ? annotations.rollIndex : undefined,
 							outcomeIndex: match(operation)
 								.with(
 									{
 										kind: P.union("interval", "lifetime", "reaction"),
 										data: {
-											type: "sequence",
+											type: P.union("sequence", "roll", "roll-set"),
 										},
 									},
 									() => annotations.outcomeIndex,

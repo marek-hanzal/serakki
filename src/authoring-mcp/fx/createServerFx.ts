@@ -418,13 +418,32 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		const timer = item[section];
 		if (timer === undefined) continue;
 		const label = section === "interval" ? "Interval" : "Lifetime";
-		if (timer.type !== "sequence") {
+		if (timer.type === undefined) {
 			addCollectionFn(label, `${section}.lines`, formatLineCountFn(timer.lines.length));
 			continue;
 		}
 		sections.push({
 			label,
-			summary: formatCountFn(timer.outcome.length, "Outcome"),
+			summary: match(timer)
+				.with(
+					{
+						type: "sequence",
+					},
+					({ outcome }) => formatCountFn(outcome.length, "Outcome"),
+				)
+				.with(
+					{
+						type: "roll",
+					},
+					({ roll }) => formatCountFn(roll.length, "Roll"),
+				)
+				.with(
+					{
+						type: "roll-set",
+					},
+					({ sets }) => formatCountFn(sets.length, "Weighted set"),
+				)
+				.exhaustive(),
 			read: {
 				name: "item_section_read",
 				arguments: {

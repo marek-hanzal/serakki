@@ -27,7 +27,7 @@ import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { GraphLineUse } from "~/graph/type/GraphLineUse";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -1087,13 +1087,25 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	const outcomeFn = (
 		owner: string,
 		operationId: string,
-		table: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type | undefined,
+		table: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type | undefined,
 		path: Source,
 		itemKind: GraphEdge["kind"],
 		selfSubjects: readonly string[] = [
 			owner,
 		],
 	) => {
+		if (
+			isMatching(
+				{
+					type: "roll-set",
+					available: P.string,
+				},
+				table,
+			)
+		)
+			outcomeConditionFn(owner, operationId, table.available, path, "outcome-set-condition", {
+				outcomeForm: table.type,
+			});
 		const sets = readOutcomeSetsFn(table);
 		for (const [setIndex, set] of sets.entries()) {
 			const setPath = [
@@ -1664,7 +1676,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				source,
 				...timer,
 			});
-			if (timer.data.type === "sequence")
+			if (timer.data.type !== undefined)
 				outcomeFn(
 					owner,
 					id,

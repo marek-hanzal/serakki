@@ -336,6 +336,7 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 			`- Lines removed: ${formatListFn(impact.removedLines.map(({ ownerItemUid, lineUid }) => `${readSingleLineValueFn(ownerItemUid)}/${readSingleLineValueFn(lineUid)}`))}`,
 			`- Interaction rules removed: ${formatListFn(impact.removedInteractionRules.map(({ ownerItemUid, ruleNumber }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}`))}`,
 			`- Interaction Outputs removed: ${formatListFn(impact.removedInteractionBranches.map(({ ownerItemUid, ruleNumber, branch }) => `${readSingleLineValueFn(ownerItemUid)}#${ruleNumber}/${branch === "dragged" ? "dragged" : "target"}`))}`,
+			`- Interval Outputs cleared: ${formatListFn(impact.clearedIntervalOutputs.map(readSingleLineValueFn))}`,
 			...impact.removedSpaceEntries.map(
 				(space) =>
 					`- Space ${readSingleLineValueFn(space.title)} (${readSingleLineValueFn(space.spaceUid)}): ${space.count} placements removed`,

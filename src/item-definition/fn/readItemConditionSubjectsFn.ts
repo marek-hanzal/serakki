@@ -10,9 +10,18 @@ import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInt
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 const readOutcomeConditionUidsFn = (
-	outcome: ProductionDraft.OutcomeTable | ProductionDraft.DirectOutcomeSequence | undefined,
+	outcome: ProductionDraft.OutcomeTable | ProductionDraft.DirectOutcomePlan | undefined,
 ): readonly string[] =>
 	[
+		match(outcome)
+			.with(
+				{
+					type: "roll-set",
+					available: P.string,
+				},
+				({ available }) => available,
+			)
+			.otherwise(() => undefined),
 		...readOutcomeSetsFn(outcome).flatMap((set) => [
 			match(set)
 				.with(

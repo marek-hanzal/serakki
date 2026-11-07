@@ -1,6 +1,5 @@
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
@@ -11,7 +10,7 @@ import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
-import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Item timers precede this stable instance cohort; resets/new rooms first earn time next step. */
@@ -85,20 +84,13 @@ export const advanceSpaceSchedulesFx = Effect.fnUntraced(function* ({
 				state.generation,
 				state.schedule.pulseSequence ?? 0,
 			]);
-			const sequence = match(definition[type])
-				.with(
-					{
-						type: "sequence",
-					},
-					(sequence) => sequence,
-				)
-				.otherwise(() => undefined);
-			if (sequence !== undefined) {
-				const attempted = yield* attemptDirectOutcomeSequenceFx({
+			const timer = definition[type];
+			if (timer?.type !== undefined) {
+				const attempted = yield* attemptDirectOutcomePlanFx({
 					definitions: definition,
 					spaceExecution: execution,
 					origin,
-					outcome: sequence,
+					outcome: timer,
 					runtime: draft,
 					randomSeed,
 				});

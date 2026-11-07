@@ -1,6 +1,5 @@
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect, Option } from "effect";
-import { match } from "ts-pattern";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -8,7 +7,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
-import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
@@ -118,22 +117,15 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
-			const sequence = match(current.item[type])
-				.with(
-					{
-						type: "sequence",
-					},
-					(sequence) => sequence,
-				)
-				.otherwise(() => undefined);
-			if (sequence === undefined && readTimerLinesFn(current.item, type)?.length === 0)
+			const timer = current.item[type];
+			if (timer?.type === undefined && readTimerLinesFn(current.item, type)?.length === 0)
 				continue;
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
 			const origin = current.location;
 			const randomSeed = `serakki:${type}:v2:${item.id}:${item.item.uid}:${state.pulseSequence ?? 0}`;
 			const attempted =
-				sequence === undefined
+				timer?.type === undefined
 					? yield* attemptItemTimerLineFx({
 							item: current,
 							type,
@@ -141,11 +133,11 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 							runtime: draft,
 							randomSeed,
 						})
-					: yield* attemptDirectOutcomeSequenceFx({
+					: yield* attemptDirectOutcomePlanFx({
 							definitions: current.item,
 							subject: current,
 							origin,
-							outcome: sequence,
+							outcome: timer,
 							runtime: draft,
 							randomSeed: JSON.stringify([
 								"timer-outcome",

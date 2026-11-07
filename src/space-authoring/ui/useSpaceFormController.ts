@@ -60,7 +60,7 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 		board: readSpaceSaveBoardFn(value),
 		reactions: value.reactions?.map(normalizeReactionDraftFn),
 		interval:
-			value.interval === undefined || value.interval.type === "sequence"
+			value.interval === undefined || value.interval.type !== undefined
 				? value.interval
 				: {
 						...value.interval,

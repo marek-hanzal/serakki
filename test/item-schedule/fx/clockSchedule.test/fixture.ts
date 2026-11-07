@@ -167,7 +167,7 @@ export const createClockConfig = (
 				},
 				...overrides,
 				interval:
-					overrides.interval?.type === "sequence" ||
+					overrides.interval?.type !== undefined ||
 					(Object.hasOwn(overrides, "interval") && overrides.interval === undefined)
 						? overrides.interval
 						: {

@@ -28,7 +28,7 @@ import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
 import { resolveSpaceOutcomeFx } from "./resolveSpaceOutcomeFx";
 import type { LineSelection } from "~/production-line/type/LineSelection";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 export namespace resolveOutcomeTableFx {
 	export type Props = {
@@ -47,7 +47,7 @@ export namespace resolveOutcomeTableFx {
 				readonly direct?: never;
 		  }
 		| {
-				readonly outcome: DirectOutcomeSequenceSchema.Type;
+				readonly outcome: DirectOutcomePlanSchema.Type;
 				readonly selection?: never;
 				readonly direct: true;
 		  }

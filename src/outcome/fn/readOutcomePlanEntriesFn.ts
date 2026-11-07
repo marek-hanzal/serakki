@@ -1,4 +1,4 @@
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 
@@ -7,7 +7,7 @@ type Line = Pick<LineSchema.Type, "uid" | "title" | "outcome">;
 
 export namespace readOutcomePlanEntriesFn {
 	export interface Entry {
-		readonly outcome: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type;
+		readonly outcome: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type;
 		readonly path: Path;
 		readonly line?: Line;
 	}
@@ -19,8 +19,8 @@ export const readOutcomePlanEntriesFn = (
 		readonly line: Line;
 		readonly path: Path;
 	}[],
-	sequences: readonly {
-		readonly outcome: DirectOutcomeSequenceSchema.Type;
+	direct: readonly {
+		readonly outcome: DirectOutcomePlanSchema.Type;
 		readonly path: Path;
 	}[],
 ) => {
@@ -35,6 +35,6 @@ export const readOutcomePlanEntriesFn = (
 				],
 				line,
 			});
-	entries.push(...sequences);
+	entries.push(...direct);
 	return entries;
 };

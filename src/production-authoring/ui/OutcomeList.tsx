@@ -264,13 +264,11 @@ const readOutcomeAddOptionsFn = (
 };
 
 export const OutcomeList = ({
-	allowLock = true,
 	inline = false,
 	initialOutcomeIndex,
 	onChangeFn,
 	value,
 }: {
-	readonly allowLock?: boolean;
 	readonly inline?: boolean;
 	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (outcomes: OutcomeSchema.Type[]) => void;
@@ -281,6 +279,7 @@ export const OutcomeList = ({
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
+		allowsLockOutcome = true,
 		definitions: { conditions },
 	} = useLineAuthoring();
 	const items = project.config.itemById;
@@ -316,7 +315,7 @@ export const OutcomeList = ({
 		catalog,
 		appendOutcomeFn,
 		ownerItem !== undefined,
-		allowLock,
+		allowsLockOutcome,
 	);
 	return (
 		<section className="grid min-h-0 min-w-0 gap-3">

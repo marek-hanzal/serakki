@@ -1,7 +1,7 @@
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { match, P } from "ts-pattern";
 
-/** Direct sequences are Outcome plans at their own operation paths. */
+/** Direct Outcome plans live at their own operation paths. */
 export const readGraphOperationOutcomeFn = (operation: GraphOperation) =>
 	match(operation)
 		.with(
@@ -14,7 +14,7 @@ export const readGraphOperationOutcomeFn = (operation: GraphOperation) =>
 			{
 				kind: P.union("interval", "lifetime", "interaction-branch", "reaction"),
 				data: {
-					type: "sequence",
+					type: P.union("sequence", "roll", "roll-set"),
 				},
 			},
 			({ data }) => data,

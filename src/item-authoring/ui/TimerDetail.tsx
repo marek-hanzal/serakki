@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 import { Clock, Hourglass } from "lucide-react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { DetailFact } from "~/item-authoring/ui/DetailFact";
@@ -64,7 +64,7 @@ export const TimerDetail = ({
 				.with(undefined, () => null)
 				.with(
 					{
-						type: "sequence",
+						type: P.union("sequence", "roll", "roll-set"),
 					},
 					(outcome) => (
 						<StudioRootCard dataUi={`Studio${title}OutcomesCard`}>

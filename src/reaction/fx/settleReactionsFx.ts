@@ -22,7 +22,7 @@ import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionCo
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
-import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
+import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
@@ -532,7 +532,7 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 			reaction,
 		)
 	)
-		return yield* attemptDirectOutcomeSequenceFx({
+		return yield* attemptDirectOutcomePlanFx({
 			...context,
 			...execution,
 			outcome: reaction,

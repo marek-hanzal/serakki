@@ -100,6 +100,8 @@ const SpaceDeleteBlockerLink = ({
 						search: {
 							lineUid: target.lineUid,
 							reactionUid: target.reactionUid,
+							outcomeSet: target.outcomeSet,
+							outcomeRoll: target.outcomeRoll,
 							outcomeIndex: target.outcomeIndex,
 						},
 					}}

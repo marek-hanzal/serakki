@@ -14,68 +14,100 @@ import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsCon
 import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { LineAuthoringContext } from "./LineAuthoringContext";
+import { OutcomeControl } from "./OutcomeControl";
 import { OutcomeList } from "./OutcomeList";
 import { useLineAuthoring } from "./useLineAuthoring";
 import { WeightedLinesControl } from "./WeightedLinesControl";
 
-interface Props {
+interface SharedProps {
 	readonly label: string;
 	readonly openAction: string;
 	readonly outcomesDescription: string;
 	readonly availableDescription: string;
-	readonly value: ProductionDraft.ImmediateAction | undefined;
 	readonly error?: string;
 	readonly initialOutcomeIndex?: number;
-	readonly onChangeFn: (action: ProductionDraft.ImmediateAction | undefined) => void;
 	readonly directOwnerIsSelf?: boolean;
 	readonly emptyPoolRejects?: boolean;
 	readonly lineName?: string;
 }
 
-/** The provisional choice becomes authored only when the first entry is added. */
-export const ImmediateActionControl = ({
-	label,
-	openAction,
-	outcomesDescription,
-	availableDescription,
-	value,
-	error,
-	initialOutcomeIndex,
-	onChangeFn,
-	directOwnerIsSelf = false,
-	emptyPoolRejects = false,
-	lineName,
-}: Props) => {
-	const authoring = useLineAuthoring();
-	const panels = useContext(StudioFormPanelsContext);
-	const issues = useFormValidationIssues(value);
-	const [emptyMode, setEmptyModeFn] = useState<"lines" | "outputs">();
-	const lines = Array.isArray(value) ? value : undefined;
-	const sequence = Array.isArray(value) ? undefined : value;
-	const count = sequence?.outcome.length ?? lines?.length ?? 0;
-	const authoredMode = match(value)
-		.returnType<typeof emptyMode>()
+type Props = SharedProps &
+	(
+		| {
+				readonly allowRolls: true;
+				readonly value: ProductionDraft.IntervalAction | undefined;
+				readonly onChangeFn: (action: ProductionDraft.IntervalAction | undefined) => void;
+		  }
+		| {
+				readonly allowRolls?: false;
+				readonly value: ProductionDraft.ImmediateAction | undefined;
+				readonly onChangeFn: (action: ProductionDraft.ImmediateAction | undefined) => void;
+		  }
+	);
+
+const readPlanEntriesFn = (plan: ProductionDraft.OutcomeTable | undefined) =>
+	match(plan)
 		.with(
 			{
 				type: "sequence",
 			},
-			() => "outputs",
+			({ outcome }) => outcome,
 		)
-		.when(
-			() => count > 0 || (emptyPoolRejects && lines !== undefined),
-			() => "lines",
+		.with(
+			{
+				type: "roll",
+			},
+			({ roll }) => roll,
+		)
+		.with(
+			{
+				type: "roll-set",
+			},
+			({ sets }) => sets,
 		)
 		.otherwise(() => undefined);
+
+/** The provisional choice becomes authored only when the first entry is added. */
+export const ImmediateActionControl = (props: Props) => {
+	const {
+		label,
+		openAction,
+		outcomesDescription,
+		availableDescription,
+		value,
+		error,
+		initialOutcomeIndex,
+		onChangeFn,
+		directOwnerIsSelf = false,
+		emptyPoolRejects = false,
+		lineName,
+	} = props;
+	const authoring = useLineAuthoring();
+	const panels = useContext(StudioFormPanelsContext);
+	const issues = useFormValidationIssues(value);
+	const [emptyMode, setEmptyModeFn] = useState<"lines" | "outputs">();
+	const [emptyPlan, setEmptyPlanFn] = useState<ProductionDraft.OutcomeTable>();
+	const lines = Array.isArray(value) ? value : undefined;
+	const direct = Array.isArray(value) ? undefined : value;
+	const sequence = direct?.type === "sequence" ? direct : undefined;
+	const hasLines = (lines?.length ?? 0) > 0 || (emptyPoolRejects && lines !== undefined);
+	const linesMode = hasLines ? "lines" : undefined;
+	const authoredMode = direct === undefined ? linesMode : "outputs";
 	const mode = authoredMode ?? emptyMode;
 	const entryLabel = mode === "outputs" ? "Outcome" : "Line";
 	const collectionTitle = `${entryLabel}s`;
-	const countSummary =
-		count === 0 ? collectionTitle : `${count} ${count === 1 ? entryLabel : collectionTitle}`;
-	const focus = useFormValidationFocus(sequence?.outcome ?? lines);
+	const entries = readPlanEntriesFn(direct) ?? lines;
+	const countNoun = match(direct?.type)
+		.with("roll", () => "Roll")
+		.with("roll-set", () => "Weighted set")
+		.otherwise(() => entryLabel);
+	const countSummary = formatCountFn(entries?.length ?? 0, countNoun);
+	const focus = useFormValidationFocus(entries);
 	const directAuthoring = useMemo(
 		() => ({
 			...authoring,
 			ownerIsSelf: directOwnerIsSelf,
+			allowsLockOutcome: false,
 		}),
 		[
 			authoring,
@@ -117,43 +149,72 @@ export const ImmediateActionControl = ({
 				}}
 			/>
 		))
-		.with("outputs", () => (
-			<OutcomeList
-				inline
-				allowLock={false}
-				value={sequence?.outcome ?? []}
-				initialOutcomeIndex={initialOutcomeIndex}
-				onChangeFn={(outcome) => {
-					setEmptyModeFn(undefined);
-					onChangeFn(
-						outcome.length === 0
-							? undefined
-							: {
-									type: "sequence",
-									available: sequence?.available,
-									outcome,
-								},
-					);
-				}}
-			/>
-		))
+		.with("outputs", () =>
+			props.allowRolls === true ? (
+				<OutcomeControl
+					inline
+					value={direct ?? emptyPlan}
+					onChangeFn={(plan) => {
+						const hasEntries = (readPlanEntriesFn(plan)?.length ?? 0) > 0;
+						if (direct === undefined && !hasEntries) {
+							setEmptyPlanFn(plan);
+							return;
+						}
+						setEmptyModeFn(undefined);
+						setEmptyPlanFn(undefined);
+						props.onChangeFn(
+							!hasEntries || plan === undefined
+								? undefined
+								: {
+										...plan,
+										available: direct?.available,
+									},
+						);
+					}}
+				/>
+			) : (
+				<OutcomeList
+					inline
+					value={sequence?.outcome ?? []}
+					initialOutcomeIndex={initialOutcomeIndex}
+					onChangeFn={(outcome) => {
+						setEmptyModeFn(undefined);
+						onChangeFn(
+							outcome.length === 0
+								? undefined
+								: {
+										type: "sequence",
+										available: sequence?.available,
+										outcome,
+									},
+						);
+					}}
+				/>
+			),
+		)
 		.exhaustive();
 	return (
 		<LineAuthoringContext value={mode === "outputs" ? directAuthoring : authoring}>
-			{sequence === undefined ? null : (
+			{direct === undefined ? null : (
 				<StudioFormCard>
 					<ConditionControl
 						label="Available"
 						optional
-						value={sequence.available}
+						value={direct.available}
 						error={readStudioFormValidationErrorFn(issues, "available")}
 						description={availableDescription}
-						onChangeFn={(available) =>
-							onChangeFn({
-								...sequence,
-								available,
-							})
-						}
+						onChangeFn={(available) => {
+							if (props.allowRolls === true)
+								props.onChangeFn({
+									...direct,
+									available,
+								});
+							else if (sequence !== undefined)
+								props.onChangeFn({
+									...sequence,
+									available,
+								});
+						}}
 					/>
 				</StudioFormCard>
 			)}
@@ -165,9 +226,11 @@ export const ImmediateActionControl = ({
 					icon={mode === "outputs" ? Sparkles : Workflow}
 					selectionKey={mode ?? "choose"}
 					initialOpen={
-						sequence === undefined
+						direct === undefined
 							? lines?.some(({ uid }) => uid === authoring.selection.lineUid)
-							: initialOutcomeIndex !== undefined
+							: initialOutcomeIndex !== undefined ||
+								authoring.selection.outcomeSetIndex !== undefined ||
+								authoring.selection.outcomeRollIndex !== undefined
 					}
 					focusAttempt={focus?.attempt}
 					fill
@@ -181,7 +244,10 @@ export const ImmediateActionControl = ({
 									authoredMode === undefined ? "Not configured" : countSummary
 								}
 								onOpenFn={() => {
-									if (openFn()) setEmptyModeFn(undefined);
+									if (openFn()) {
+										setEmptyModeFn(undefined);
+										setEmptyPlanFn(undefined);
+									}
 								}}
 							/>
 						);
@@ -216,3 +282,5 @@ export const ImmediateActionControl = ({
 		</LineAuthoringContext>
 	);
 };
+
+const formatCountFn = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;

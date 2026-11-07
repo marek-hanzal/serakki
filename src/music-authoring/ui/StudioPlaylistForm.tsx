@@ -76,6 +76,8 @@ const PlaylistReferenceLink = ({
 					search: {
 						lineUid: target.lineUid,
 						reactionUid: target.reactionUid,
+						outcomeSet: target.outcomeSet,
+						outcomeRoll: target.outcomeRoll,
 						outcomeIndex: target.outcomeIndex,
 					},
 				}}
@@ -126,12 +128,9 @@ const PlaylistReferenceLink = ({
 			)
 			.otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
-	const outcomeSet =
-		tablePosition < 0
-			? undefined
-			: match(suffix[tablePosition + 1])
-					.with("sets", () => suffix[tablePosition + 2])
-					.otherwise(() => 0);
+	const setsPosition = suffix.indexOf("sets");
+	const implicitSet = tablePosition < 0 ? undefined : 0;
+	const outcomeSet = setsPosition >= 0 ? suffix[setsPosition + 1] : implicitSet;
 	const outcomeRoll = suffix[suffix.indexOf("roll") + 1];
 	const outcomeIndex = suffix[suffix.lastIndexOf("outcome") + 1];
 	return (

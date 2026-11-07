@@ -1,5 +1,7 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
+import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -55,6 +57,162 @@ const chanceLines = weightedLines.map((line) =>
 );
 
 describe("weighted Clock admission", () => {
+	it("keeps ordered weighted rolls on the same pulse seeds when optimized and hydrated", () => {
+		const incrementFn = (delta: number) => ({
+			type: "counter" as const,
+			target: {
+				type: "self" as const,
+			},
+			counterUid: "pulses",
+			delta,
+		});
+		const config = createClockConfig({
+			production: undefined,
+			counters: [
+				{
+					uid: "pulses",
+					title: "Pulses",
+					initial: 0,
+					min: 0,
+				},
+			],
+			interval: {
+				intervalMs: 100,
+				lines: [
+					{
+						uid: "pulse",
+						title: "Pulse",
+						weight: 7,
+						input: [],
+						available: "condition:clock:self",
+						outcome: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 2,
+									available: "condition:clock:self",
+									roll: [
+										{
+											chance: 0,
+											outcome: [
+												incrementFn(1000),
+											],
+										},
+										{
+											chance: 0.45,
+											outcome: [
+												incrementFn(1),
+											],
+										},
+										{
+											chance: 1,
+											outcome: [
+												incrementFn(10),
+											],
+										},
+										{
+											chance: 0.5,
+											outcome: [
+												incrementFn(2),
+											],
+										},
+									],
+								},
+								{
+									type: "roll",
+									weight: 5,
+									roll: [
+										{
+											chance: 0.7,
+											outcome: [
+												incrementFn(3),
+											],
+										},
+										{
+											chance: 1,
+											outcome: [
+												incrementFn(4),
+											],
+										},
+									],
+								},
+								{
+									type: "sequence",
+									weight: 99,
+									available: "condition:clock:not-self",
+									outcome: [
+										incrementFn(1000),
+									],
+								},
+							],
+						},
+					},
+				],
+			},
+		});
+		const optimized = optimizeGameConfigFn(config);
+		expect(optimized.items.clock.interval).toMatchObject({
+			type: "roll-set",
+			available: "condition:clock:self",
+		});
+		const state = Effect.runSync(
+			Effect.gen(function* () {
+				yield* spawnClockItemFx();
+				const first = yield* replayRuntimeStepsFx({
+					runtime: yield* readRuntimeFx(),
+					elapsedMs: 300,
+				});
+				return StateSchema.parse(
+					JSON.parse(
+						JSON.stringify(
+							fromRuntimeFn({
+								runtime: first.runtime,
+							}),
+						),
+					),
+				);
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(state.items[0]?.schedule?.pulseSequence).toBe(3);
+
+		const replay = Effect.gen(function* () {
+			const { facts, runtime } = yield* replayRuntimeStepsFx({
+				runtime: yield* readRuntimeFx(),
+				elapsedMs: 3000,
+			});
+			return {
+				facts,
+				state: fromRuntimeFn({
+					runtime,
+				}),
+			};
+		});
+		const weighted = Effect.runSync(
+			replay.pipe(
+				useGameFx({
+					config,
+					state,
+				}),
+			),
+		);
+		const direct = Effect.runSync(
+			replay.pipe(
+				useGameFx({
+					config: optimized,
+					state,
+				}),
+			),
+		);
+		expect(weighted.facts.length).toBeGreaterThanOrEqual(30);
+		expect(direct).toEqual(weighted);
+		expect(direct.state.items[0]?.schedule?.pulseSequence).toBe(33);
+	});
+
 	it("evaluates the selected Item timer Line's gates once while settling its output", () => {
 		let evaluations = 0;
 		const evaluateFx = ConditionGate.evaluateConditionGateFx;
@@ -306,7 +464,7 @@ describe("weighted Clock admission", () => {
 				if (selected.line === undefined) throw new Error("Expected a selected line");
 				const selectedLine = selected.line;
 				const interval = owner.item.interval;
-				if (interval === undefined || interval.type === "sequence")
+				if (interval === undefined || interval.type !== undefined)
 					throw new Error("Missing timer pool");
 				// Only the drawn Line overflows capacity; the sibling can still place its output.
 				const blocked: RuntimeSchema.Type = {

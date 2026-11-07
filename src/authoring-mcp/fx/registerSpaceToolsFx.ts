@@ -313,10 +313,26 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 				(durationMs) => durationMs,
 			)
 			.exhaustive();
-		const action =
-			timer.type === "sequence"
-				? `${timer.outcome.length} Outcomes`
-				: `${timer.lines.length} Lines`;
+		const action = match(timer)
+			.with(
+				{
+					type: "sequence",
+				},
+				({ outcome }) => `${outcome.length} Outcomes`,
+			)
+			.with(
+				{
+					type: "roll",
+				},
+				({ roll }) => `${roll.length} Rolls`,
+			)
+			.with(
+				{
+					type: "roll-set",
+				},
+				({ sets }) => `${sets.length} Weighted sets`,
+			)
+			.otherwise(({ lines }) => `${lines.length} Lines`);
 		return `${duration} ms (${action})`;
 	};
 	return [

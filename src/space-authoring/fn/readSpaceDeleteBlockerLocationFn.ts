@@ -35,6 +35,8 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly sectionId: "general" | "reactions" | "interval" | "lifetime";
 				readonly reactionUid?: string;
 				readonly lineUid?: string;
+				readonly outcomeSet?: number;
+				readonly outcomeRoll?: number;
 				readonly outcomeIndex?: number;
 				readonly location: string;
 		  }
@@ -59,6 +61,12 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		  }
 		| undefined;
 }
+
+const readPathIndexFn = (path: readonly PropertyKey[], field: string) => {
+	const position = path.lastIndexOf(field);
+	const value = path[position + 1];
+	return position >= 0 && typeof value === "number" ? value : undefined;
+};
 
 /** Resolves a diagnostic against its current snapshot; indexed prefixes ignore length and trailing cells. */
 export const readSpaceDeleteBlockerLocationFn = ({
@@ -155,15 +163,17 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					.with(
 						[
 							P.union("interval", "lifetime"),
-							"outcome",
+							P.union("outcome", "roll", "sets"),
 							P.number,
 							...P.array(),
 						],
-						([kind, , outcomeIndex]) => ({
+						(path) => ({
 							line: undefined,
-							sectionId: kind,
+							sectionId: path[0],
 							reactionUid: undefined,
-							outcomeIndex,
+							outcomeSet: readPathIndexFn(path, "sets"),
+							outcomeRoll: readPathIndexFn(path, "roll"),
+							outcomeIndex: readPathIndexFn(path, "outcome"),
 						}),
 					)
 					.otherwise(() => ({
@@ -178,6 +188,8 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
 					reactionUid: recipe.reactionUid,
+					outcomeSet: "outcomeSet" in recipe ? recipe.outcomeSet : undefined,
+					outcomeRoll: "outcomeRoll" in recipe ? recipe.outcomeRoll : undefined,
 					...(recipe.outcomeIndex === undefined
 						? {}
 						: {
@@ -316,23 +328,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							);
 				const ruleSet = rule?.parent;
 				const ruleIndex = rule?.index;
-				const readIndexFn = (name: string) => {
-					const position = itemPath.indexOf(name);
-					const value = itemPath[position + 1];
-					return position >= 0 && typeof value === "number" ? value : undefined;
-				};
-				const tablePosition = itemPath.indexOf("outcome");
-				const setValue =
-					itemPath[tablePosition + 1] === "sets" ? itemPath[tablePosition + 2] : 0;
-				const outcomePosition = itemPath.lastIndexOf("outcome");
-				const outcomeValue = itemPath[outcomePosition + 1];
-				const outcomeSet =
-					tablePosition >= 0 && typeof setValue === "number" ? setValue : undefined;
-				const outcomeRoll = readIndexFn("roll");
-				const outcomeIndex =
-					outcomePosition >= 0 && typeof outcomeValue === "number"
-						? outcomeValue
-						: undefined;
+				const setIndex = readPathIndexFn(itemPath, "sets");
+				const outcomeSet = setIndex ?? (itemPath.includes("outcome") ? 0 : undefined);
+				const outcomeRoll = readPathIndexFn(itemPath, "roll");
+				const outcomeIndex = readPathIndexFn(itemPath, "outcome");
 				const location = [
 					...(ruleSet === undefined
 						? []
@@ -361,10 +360,10 @@ export const readSpaceDeleteBlockerLocationFn = ({
 									? "Dragged Outputs"
 									: "Target Outputs",
 							]),
-					...(outcomeSet === undefined || itemPath[tablePosition + 1] !== "sets"
+					...(setIndex === undefined
 						? []
 						: [
-								`Outcome set ${outcomeSet + 1}`,
+								`Outcome set ${setIndex + 1}`,
 							]),
 					...(outcomeRoll === undefined
 						? []

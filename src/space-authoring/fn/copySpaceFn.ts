@@ -33,7 +33,7 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 					},
 		),
 		interval:
-			copy.interval === undefined || copy.interval.type === "sequence"
+			copy.interval === undefined || copy.interval.type !== undefined
 				? copy.interval
 				: {
 						...copy.interval,

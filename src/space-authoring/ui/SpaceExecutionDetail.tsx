@@ -60,6 +60,9 @@ export const SpaceExecutionDetail = ({
 							});
 							return (
 								<li key={index}>
+									{set.type === "roll"
+										? `Roll ${rollIndex + 1} · ${Number((roll.chance * 100).toFixed(6))}% · `
+										: null}
 									{presentation.label} · {presentation.summary}
 								</li>
 							);
@@ -119,23 +122,22 @@ export const SpaceExecutionDetail = ({
 		match(action)
 			.with(
 				{
-					type: "sequence",
+					type: P.union("sequence", "roll", "roll-set"),
 				},
-				(sequence) => (
+				(plan) => (
 					<>
-						{sequence.available === undefined ? null : (
+						{plan.available === undefined ? null : (
 							<DetailFacts>
 								<DetailFact
 									label="Available"
 									value={
-										space.conditions.find(
-											({ uid }) => uid === sequence.available,
-										)?.title ?? sequence.available
+										space.conditions.find(({ uid }) => uid === plan.available)
+											?.title ?? plan.available
 									}
 								/>
 							</DetailFacts>
 						)}
-						{renderOutcomesFn(sequence)}
+						{renderOutcomesFn(plan)}
 					</>
 				),
 			)

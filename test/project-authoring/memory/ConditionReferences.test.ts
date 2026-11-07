@@ -418,7 +418,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	).rejects.toThrow("references missing");
 	expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(created);
 	const interval = config.items.water.interval;
-	if (interval === undefined || interval.type === "sequence")
+	if (interval === undefined || interval.type !== undefined)
 		throw new Error("Missing timer pool");
 	const line = interval.lines[0];
 	for (const { linePatch, path } of [

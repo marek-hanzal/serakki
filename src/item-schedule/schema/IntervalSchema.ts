@@ -1,14 +1,21 @@
 import { z } from "zod";
 import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
-import { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
 const intervalMs = TimeSchema.min(100);
+const [sequence, rolls, sets] = DirectOutcomePlanSchema.options;
 
 /** One atomic attempt at each active-time pulse. */
 export const IntervalSchema = z
 	.union([
-		DirectOutcomeSequenceSchema.extend({
+		sequence.extend({
+			intervalMs,
+		}),
+		rolls.extend({
+			intervalMs,
+		}),
+		sets.extend({
 			intervalMs,
 		}),
 		z.strictObject({

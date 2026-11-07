@@ -294,6 +294,10 @@ describe("forceDeleteFx", () => {
 				partner: {
 					...createSimpleItem("partner"),
 					...timeConditions,
+					interval: {
+						intervalMs: 1000,
+						...waterOutput,
+					},
 					reactions: [
 						{
 							uid: "replace-with-water",
@@ -360,6 +364,10 @@ describe("forceDeleteFx", () => {
 		});
 		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
 		expect(result.config.itemById.get("partner")?.reactions).toEqual([]);
+		expect(result.config.itemById.get("partner")?.interval).toEqual({
+			intervalMs: 1000,
+			lines: [],
+		});
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [
@@ -401,6 +409,9 @@ describe("forceDeleteFx", () => {
 					reactionUid: "replace-with-water",
 					title: "Replace with water",
 				},
+			],
+			clearedIntervalOutputs: [
+				"partner",
 			],
 		});
 	});

@@ -41,15 +41,19 @@ export const readImmediateActionSchemaIssuesFn = (
 				issue,
 			];
 		const action = readStudioFormValueAtPathFn(owner, issue.path);
-		const [sequence, lines] = options;
-		const schema = isMatching(
+		const type = isMatching(
 			{
-				type: "sequence",
+				type: P.string,
 			},
 			action,
 		)
-			? sequence
-			: lines;
+			? action.type
+			: undefined;
+		const schema = options.find((option) => option.shape.type.safeParse(type).success);
+		if (schema === undefined)
+			return [
+				issue,
+			];
 		const parsed = schema.safeParse(action);
 		return parsed.success
 			? [

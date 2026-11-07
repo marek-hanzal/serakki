@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793963934130,
+	"revision": 1794018960418,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -27657,70 +27657,60 @@
 				],
 				"interval": {
 					"intervalMs": 2000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "vnmrxx3m6ocn4ckh2oxd95q3",
-							"title": "Float On Again",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "c30c68d3-c192-52bf-9cff-4b0b4fd4bcd5",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "2c69ed4d-453c-5e5e-b23b-638184a3cd1f",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "b52db663-bd1b-5923-9c7c-63f7cb0a558a"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "cgmj1aeeufe4l2a4o7zsm40z",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "f8da2eb6-a326-5a34-854c-77b6c0b84fae",
+								}
+							],
+							"available": "c30c68d3-c192-52bf-9cff-4b0b4fd4bcd5",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "xlrs1ydj0c01xmg3a1ikzmjc",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "2c69ed4d-453c-5e5e-b23b-638184a3cd1f",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "b52db663-bd1b-5923-9c7c-63f7cb0a558a",
 							"weight": 1
 						}
-					]
+					],
+					"available": "f8da2eb6-a326-5a34-854c-77b6c0b84fae"
 				},
 				"reactions": [
 					{
@@ -34130,80 +34120,70 @@
 				],
 				"interval": {
 					"intervalMs": 5000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "kmot00mb82qjah1s9gqlvcgy",
-							"title": "A Peaceful Night",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "paf737c79tf2v48u5mvgghys",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											},
-											{
-												"type": "item",
-												"itemUid": "y1gx6ltz9l1yxx0r7git8z74",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "a7b9a09b-110d-5bbb-9aa0-7a050bf8809c",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "aez20jwcugfcfxzg6e95llja",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "aae36fe9-5d51-55b9-bb2c-116e322fea1f",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "4a5c3a07-6475-5513-b271-e714a3fff7aa"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "paf737c79tf2v48u5mvgghys",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "ce0c37d7-694e-5e24-b8b4-1db02c933ec2",
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "y1gx6ltz9l1yxx0r7git8z74",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "a7b9a09b-110d-5bbb-9aa0-7a050bf8809c",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "aez20jwcugfcfxzg6e95llja",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "aae36fe9-5d51-55b9-bb2c-116e322fea1f",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "4a5c3a07-6475-5513-b271-e714a3fff7aa",
 							"weight": 1
 						}
-					]
+					],
+					"available": "ce0c37d7-694e-5e24-b8b4-1db02c933ec2"
 				},
 				"reactions": [
 					{
@@ -37319,44 +37299,34 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "o8csf56xdilw63shzvzk9xit",
-							"title": "Hop Around",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 70
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 25
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 5
-									}
-								]
-							},
-							"weight": 1
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 70
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 25
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 5
 						}
 					]
 				},
@@ -42630,70 +42600,60 @@
 				],
 				"interval": {
 					"intervalMs": 2000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "nmjtxy38tuvq7vswfbfpzffl",
-							"title": "Float On Again",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "sfmybw9fccsej21856u3rz1x",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "ad1883e0-9f55-589e-8b31-3a7fb0f4c9ba",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "4ca1f1d3-8865-5b08-be58-23f3290e6eec",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "0efe7c8c-4e13-5f13-908d-1691a7a55b9d"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "sfmybw9fccsej21856u3rz1x",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "db754ba0-5a76-596d-a0f9-a10c7bb889f2",
+								}
+							],
+							"available": "ad1883e0-9f55-589e-8b31-3a7fb0f4c9ba",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "e4cmll2a8hb91nl3sq6hhk2e",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "4ca1f1d3-8865-5b08-be58-23f3290e6eec",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "0efe7c8c-4e13-5f13-908d-1691a7a55b9d",
 							"weight": 1
 						}
-					]
+					],
+					"available": "db754ba0-5a76-596d-a0f9-a10c7bb889f2"
 				},
 				"reactions": [
 					{
@@ -48120,44 +48080,34 @@
 				],
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "swpq4b8n2dy6ajc6a94ra28w",
-							"title": "Hop Around",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 70
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 25
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 5
-									}
-								]
-							},
-							"weight": 1
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 70
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 25
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 5
 						}
 					]
 				}
@@ -56779,70 +56729,60 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "k5z1rjmmaznjfgr51l2tvocu",
-							"title": "Back To Our Posts",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "random",
-												"subject": "item"
-											}
-										],
-										"available": "bc742d9f-6fef-5674-92ad-6d203851489a",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "random",
-												"subject": "item"
-											}
-										],
-										"available": "13bb2320-2450-5d27-bc93-6868599237ad",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "da7b38b6-33bd-5f73-bd0c-15f7ff328913"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "bpz2jj6b20tg68zkhxfsok95",
+									"quantity": {
+										"min": 2,
+										"max": 2
 									}
-								]
-							},
-							"available": "0f7cf0b3-ecd8-51c1-ba13-fbd91f89136b",
+								}
+							],
+							"available": "bc742d9f-6fef-5674-92ad-6d203851489a",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								}
+							],
+							"available": "13bb2320-2450-5d27-bc93-6868599237ad",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "da7b38b6-33bd-5f73-bd0c-15f7ff328913",
 							"weight": 1
 						}
-					]
+					],
+					"available": "0f7cf0b3-ecd8-51c1-ba13-fbd91f89136b"
 				},
 				"reactions": [
 					{
@@ -57761,33 +57701,23 @@
 				],
 				"interval": {
 					"intervalMs": 1500,
-					"lines": [
+					"type": "roll",
+					"roll": [
 						{
-							"uid": "cnltp2uc90jo4w4ppluvb83i",
-							"title": "Wander Around",
-							"input": [],
-							"outcome": {
-								"type": "roll",
-								"roll": [
-									{
-										"chance": 1,
-										"outcome": [
-											{
-												"type": "move"
-											}
-										]
-									},
-									{
-										"chance": 0.5,
-										"outcome": [
-											{
-												"type": "move"
-											}
-										]
-									}
-								]
-							},
-							"weight": 1
+							"chance": 1,
+							"outcome": [
+								{
+									"type": "move"
+								}
+							]
+						},
+						{
+							"chance": 0.5,
+							"outcome": [
+								{
+									"type": "move"
+								}
+							]
 						}
 					]
 				},
@@ -67158,44 +67088,34 @@
 				],
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "gkd5ljgsgbvmotqx7wwy5olw",
-							"title": "Hop Around",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 70
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 25
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 5
-									}
-								]
-							},
-							"weight": 1
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 70
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 25
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 5
 						}
 					]
 				}
@@ -74685,44 +74605,34 @@
 				],
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "p56xqzvwfhgmal3vkvbqlv8y",
-							"title": "Hop Around",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 70
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 25
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "move"
-											}
-										],
-										"weight": 5
-									}
-								]
-							},
-							"weight": 1
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 70
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 25
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "move"
+								}
+							],
+							"weight": 5
 						}
 					]
 				}
@@ -81159,70 +81069,60 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 2000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "edb6rol65wzoge6pifz4enth",
-							"title": "Enough Tickling",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "91d49be5-450e-5471-a0f1-569778e39b8d",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "c23acde2-512f-58fa-9974-5f0b5e8d1894",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "61478bad-aa0b-5cdb-a1e3-15f6623303c3"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "rl33mllo3lzgmbu70qkpuzgr",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "63260562-1ab6-58d1-8081-989b330303a5",
+								}
+							],
+							"available": "91d49be5-450e-5471-a0f1-569778e39b8d",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "rx4fkx38pr5ic2ynezjemjgi",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "c23acde2-512f-58fa-9974-5f0b5e8d1894",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "61478bad-aa0b-5cdb-a1e3-15f6623303c3",
 							"weight": 1
 						}
-					]
+					],
+					"available": "63260562-1ab6-58d1-8081-989b330303a5"
 				},
 				"reactions": [
 					{
@@ -83801,90 +83701,80 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "dm08rzlb1b10xebbyl8wkjw8",
-							"title": "That Was Not A Sword",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "drop",
-												"subject": "item"
-											},
-											{
-												"type": "item",
-												"itemUid": "n46rf7fmriur7jzjmkgt31zn",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "7756c1b2-7913-57b5-b20a-7ee3be785373",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "drop",
-												"subject": "item"
-											},
-											{
-												"type": "item",
-												"itemUid": "n46rf7fmriur7jzjmkgt31zn",
-												"quantity": {
-													"min": 2,
-													"max": 2
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "038ba426-bbf9-567c-9490-38224c806098",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "40db3c96-5329-5d03-a171-5b09d9a7e362"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "bpz2jj6b20tg68zkhxfsok95",
+									"quantity": {
+										"min": 2,
+										"max": 2
 									}
-								]
-							},
-							"available": "8eb94375-8b1e-5a5e-a598-6f377aef057c",
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "n46rf7fmriur7jzjmkgt31zn",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								}
+							],
+							"available": "7756c1b2-7913-57b5-b20a-7ee3be785373",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "n46rf7fmriur7jzjmkgt31zn",
+									"quantity": {
+										"min": 2,
+										"max": 2
+									}
+								}
+							],
+							"available": "038ba426-bbf9-567c-9490-38224c806098",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "40db3c96-5329-5d03-a171-5b09d9a7e362",
 							"weight": 1
 						}
-					]
+					],
+					"available": "8eb94375-8b1e-5a5e-a598-6f377aef057c"
 				},
 				"reactions": [
 					{
@@ -95873,90 +95763,80 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 2000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "gworekuvb9ra7klalsknved4",
-							"title": "Enough Tickling",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "eanju3y84trvnrqagssocy0x",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "7c3669ac-d115-5da5-bea9-f3756871f8db",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "6c013d9d-3cdd-588b-86ef-823de3305412",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "drop",
-												"subject": "item"
-											}
-										],
-										"available": "a6c075da-d94d-5905-971d-b86466476e15",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "df67eaee-6a6c-5045-9c44-90bd30a5ee1f"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "eanju3y84trvnrqagssocy0x",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "c1123432-4c37-5314-ae1f-2ce2b6db48fe",
+								}
+							],
+							"available": "7c3669ac-d115-5da5-bea9-f3756871f8db",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "bpz2jj6b20tg68zkhxfsok95",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "6c013d9d-3cdd-588b-86ef-823de3305412",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "drop",
+									"subject": "item",
+									"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "a6c075da-d94d-5905-971d-b86466476e15",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "df67eaee-6a6c-5045-9c44-90bd30a5ee1f",
 							"weight": 1
 						}
-					]
+					],
+					"available": "c1123432-4c37-5314-ae1f-2ce2b6db48fe"
 				},
 				"reactions": [
 					{
@@ -101613,90 +101493,80 @@
 				"trigger": "open",
 				"interval": {
 					"intervalMs": 3000,
-					"lines": [
+					"type": "roll-set",
+					"sets": [
 						{
-							"uid": "a5sogk8vo4erivopk3lncgd2",
-							"title": "Part With A Bouquet",
-							"input": [],
-							"outcome": {
-								"type": "roll-set",
-								"sets": [
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "bpz2jj6b20tg68zkhxfsok95",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "random",
-												"subject": "item"
-											},
-											{
-												"type": "item",
-												"itemUid": "xsqbtjfksqbkbjjbpwwoqbce",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "random",
-												"subject": "item"
-											}
-										],
-										"available": "5a6a9ed9-9a16-5b0d-a462-5289e4d4d656",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											},
-											{
-												"type": "item",
-												"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "random",
-												"subject": "item"
-											},
-											{
-												"type": "item",
-												"itemUid": "xsqbtjfksqbkbjjbpwwoqbce",
-												"quantity": {
-													"min": 1,
-													"max": 1
-												},
-												"placement": "random",
-												"subject": "item"
-											}
-										],
-										"available": "722eadc0-e2c9-5179-9f94-23c71d41762a",
-										"weight": 1
-									},
-									{
-										"type": "sequence",
-										"outcome": [
-											{
-												"type": "remove"
-											}
-										],
-										"weight": 1,
-										"available": "64005cfa-cfba-5763-a762-e01fcd2176a4"
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "bpz2jj6b20tg68zkhxfsok95",
+									"quantity": {
+										"min": 1,
+										"max": 1
 									}
-								]
-							},
-							"available": "9af88746-f428-567e-8980-b1e77358c59b",
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "xsqbtjfksqbkbjjbpwwoqbce",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "5a6a9ed9-9a16-5b0d-a462-5289e4d4d656",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "p2d7yb1zlrfkih60lm3dfugd",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								},
+								{
+									"type": "item",
+									"placement": "random",
+									"subject": "item",
+									"itemUid": "xsqbtjfksqbkbjjbpwwoqbce",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									}
+								}
+							],
+							"available": "722eadc0-e2c9-5179-9f94-23c71d41762a",
+							"weight": 1
+						},
+						{
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							],
+							"available": "64005cfa-cfba-5763-a762-e01fcd2176a4",
 							"weight": 1
 						}
-					]
+					],
+					"available": "9af88746-f428-567e-8980-b1e77358c59b"
 				},
 				"reactions": [
 					{

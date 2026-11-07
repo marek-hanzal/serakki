@@ -68,5 +68,7 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "interval";
 			readonly intervalSeconds: number;
+			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
+			readonly availableConditionUid?: string;
 	  }
 );

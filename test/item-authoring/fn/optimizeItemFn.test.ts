@@ -139,6 +139,30 @@ it.each([
 			});
 		else expect(actionFn(optimizedGate)).toHaveProperty("lines");
 		expect(optimizeItemFn(optimizedGate)).toBe(optimizedGate);
+		const roll = {
+			type: "roll",
+			roll: [
+				{
+					chance: 0.5,
+					outcome: [
+						drop,
+					],
+				},
+			],
+		};
+		const rolled = withLinesFn([
+			{
+				...line,
+				outcome: roll,
+			},
+		]);
+		const optimizedRoll = actionFn(optimizeItemFn(rolled));
+		if (kind === "interval")
+			expect(optimizedRoll).toEqual({
+				...identity,
+				...roll,
+			});
+		else expect(optimizedRoll).toHaveProperty("lines");
 		expect(
 			actionFn(
 				optimizeItemFn(
@@ -179,22 +203,6 @@ it.each([
 						outcome: [
 							{
 								type: "lock",
-							},
-						],
-					},
-				},
-			],
-			[
-				{
-					...line,
-					outcome: {
-						type: "roll",
-						roll: [
-							{
-								chance: 0.5,
-								outcome: [
-									drop,
-								],
 							},
 						],
 					},

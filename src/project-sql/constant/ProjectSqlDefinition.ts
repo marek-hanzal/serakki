@@ -103,10 +103,15 @@ CREATE TABLE interaction_lines AS SELECT m.item_uid AS owner_item_uid, m.uid AS 
  json_each(CASE WHEN json_type(m.json,'$.'||b.value)='array' THEN json_extract(m.json,'$.'||b.value) END) l;
 CREATE UNIQUE INDEX interaction_lines_owner_branch_uid ON interaction_lines(owner_item_uid,interaction_uid,branch,line_uid);
 
-CREATE TABLE outcome_sets AS SELECT o.id AS operation_id, CASE WHEN substr(o.owner_id,1,5)='item:' THEN CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(o.owner_id,1,6)='space:' THEN CAST(substr(CAST(o.owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, o.owner_id, json_extract(o.json,'$.data.outcome.type') AS outcome_form, s.key AS set_index,
+CREATE TABLE outcome_sets AS WITH plans AS (
+ SELECT id,owner_id,CASE kind WHEN 'line' THEN json_extract(json,'$.data.outcome')
+ WHEN 'interval' THEN json_extract(json,'$.data') END AS plan
+ FROM graph_operations WHERE kind IN ('line','interval')
+)
+ SELECT o.id AS operation_id, CASE WHEN substr(o.owner_id,1,5)='item:' THEN CAST(substr(CAST(o.owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(o.owner_id,1,6)='space:' THEN CAST(substr(CAST(o.owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, o.owner_id, json_extract(o.plan,'$.type') AS outcome_form, s.key AS set_index,
  json_extract(s.value,'$.weight') AS weight,
  json_extract(s.value,'$.available') AS available_condition_uid, s.value AS json
- FROM graph_operations o, json_each(CASE json_extract(o.json,'$.data.outcome.type') WHEN 'roll' THEN json_array(json_set(json_extract(o.json,'$.data.outcome'),'$.weight',1)) WHEN 'roll-set' THEN json_extract(o.json,'$.data.outcome.sets') END) s;
+ FROM plans o, json_each(CASE json_extract(o.plan,'$.type') WHEN 'roll' THEN json_array(json_set(json_remove(o.plan,'$.available','$.intervalMs'),'$.weight',1)) WHEN 'roll-set' THEN json_extract(o.plan,'$.sets') END) s;
 CREATE TABLE outcome_rolls AS SELECT s.operation_id, s.owner_item_uid, s.owner_space_uid, s.owner_id, s.outcome_form, s.set_index, r.key AS roll_index,
  json_extract(r.value,'$.chance') AS chance, r.value AS json
  FROM outcome_sets s, json_each(s.json,'$.roll') r;

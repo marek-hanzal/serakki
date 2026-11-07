@@ -105,7 +105,7 @@ export const compileGraphAuditFn = (
 				{
 					kind: "interval",
 				},
-				({ data }) => data.type === "sequence",
+				({ data }) => data.type !== undefined,
 			)
 			.exhaustive();
 		addFn(operation.owner, behavior ? "behavior" : "configuration-only", operation.id);

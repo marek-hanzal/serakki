@@ -197,7 +197,7 @@ const editDefinitionsFn = (
 			},
 			(op) => {
 				const interval = item.interval;
-				return interval === undefined || interval.type === "sequence"
+				return interval === undefined || interval.type !== undefined
 					? {
 							success: false,
 							message: "Interval must use Lines before its pool can be edited.",

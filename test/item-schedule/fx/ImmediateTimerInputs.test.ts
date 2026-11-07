@@ -63,7 +63,7 @@ it.each([
 it("filters a high-weight Line with unavailable inputs before selecting a ready sibling", () => {
 	const config = configFn();
 	const interval = config.items.clock.interval;
-	if (interval === undefined || interval.type === "sequence")
+	if (interval === undefined || interval.type !== undefined)
 		throw new Error("Missing timer pool");
 	const pool = interval.lines;
 	pool[0].weight = 999;

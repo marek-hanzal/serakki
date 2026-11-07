@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { ImmediateActionControl } from "./ImmediateActionControl";
 import { useLineAuthoring } from "./useLineAuthoring";
@@ -19,54 +18,48 @@ type Props =
 export const TimerActionControl = (props: Props) => {
 	const { kind, value } = props;
 	const { selection } = useLineAuthoring();
-	const interval = kind === "interval";
+	if (kind === "interval")
+		return (
+			<ImmediateActionControl
+				allowRolls
+				label="On pulse"
+				openAction="open interval action"
+				outcomesDescription="Run Outcomes on each pulse. Use rolls or weighted sets for chance."
+				availableDescription="On each pulse, run the Outcomes only if this Condition passes."
+				value={value.type === undefined ? value.lines : value}
+				initialOutcomeIndex={selection.outcomeIndex}
+				directOwnerIsSelf
+				onChangeFn={(action) =>
+					props.onChangeFn({
+						...(Array.isArray(action) || action === undefined
+							? {
+									lines: action ?? [],
+								}
+							: action),
+						intervalMs: value.intervalMs,
+					})
+				}
+			/>
+		);
 	return (
 		<ImmediateActionControl
-			label={interval ? "On pulse" : "On expiry"}
-			openAction={`open ${kind} action`}
-			outcomesDescription={
-				interval
-					? "Run Outcomes in order on each pulse."
-					: "Run Outcomes in order when the timer ends."
-			}
-			availableDescription={
-				interval
-					? "On each pulse, run the Outcomes only if this Condition passes."
-					: "Run the Outcomes only when this Condition passes at expiry."
-			}
+			label="On expiry"
+			openAction="open lifetime action"
+			outcomesDescription="Run Outcomes in order when the timer ends."
+			availableDescription="Run the Outcomes only when this Condition passes at expiry."
 			value={value.type === "sequence" ? value : value.lines}
 			initialOutcomeIndex={selection.outcomeIndex}
 			directOwnerIsSelf
-			onChangeFn={(action) => {
-				const fields =
-					Array.isArray(action) || action === undefined
+			onChangeFn={(action) =>
+				props.onChangeFn({
+					...(Array.isArray(action) || action === undefined
 						? {
 								lines: action ?? [],
 							}
-						: action;
-				match(props)
-					.with(
-						{
-							kind: "interval",
-						},
-						({ value, onChangeFn }) =>
-							onChangeFn({
-								...fields,
-								intervalMs: value.intervalMs,
-							}),
-					)
-					.with(
-						{
-							kind: "lifetime",
-						},
-						({ value, onChangeFn }) =>
-							onChangeFn({
-								...fields,
-								durationMs: value.durationMs,
-							}),
-					)
-					.exhaustive();
-			}}
+						: action),
+					durationMs: value.durationMs,
+				})
+			}
 		/>
 	);
 };

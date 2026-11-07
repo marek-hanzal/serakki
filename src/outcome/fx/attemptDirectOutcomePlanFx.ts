@@ -5,19 +5,19 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 
-export namespace attemptDirectOutcomeSequenceFx {
+export namespace attemptDirectOutcomePlanFx {
 	export interface Result extends RuntimeFactResult {
 		readonly type: "success" | "noop" | "unavailable" | "block";
 	}
 }
 
 /** One pinned immediate attempt, with the same rollback as the weighted path. */
-export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
+export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 	function* ({
 		definitions,
 		subject,
@@ -28,7 +28,7 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 	}: {
 		readonly definitions: ConditionDefinitions;
 		readonly origin: BoardLocationSchema.Type;
-		readonly outcome: DirectOutcomeSequenceSchema.Type;
+		readonly outcome: DirectOutcomePlanSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly randomSeed: string;
 	} & (
@@ -56,7 +56,7 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 				type: "unavailable",
 				runtime,
 				facts: [],
-			} satisfies attemptDirectOutcomeSequenceFx.Result;
+			} satisfies attemptDirectOutcomePlanFx.Result;
 		const applied = yield* applyOutcomeTableFx({
 			outcome: resolved,
 			runtime,
@@ -66,7 +66,7 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 				type: "block",
 				runtime,
 				facts: [],
-			} satisfies attemptDirectOutcomeSequenceFx.Result;
+			} satisfies attemptDirectOutcomePlanFx.Result;
 		}
 		return {
 			type: applied.type,
@@ -86,7 +86,7 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 								effects: applied.effects,
 							},
 						],
-		} satisfies attemptDirectOutcomeSequenceFx.Result;
+		} satisfies attemptDirectOutcomePlanFx.Result;
 	},
 	(program, { runtime, randomSeed }) =>
 		program.pipe(

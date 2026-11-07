@@ -25,6 +25,7 @@ interface ItemCleanup {
 	readonly reactionActions: Map<number, Set<number>>;
 	readonly productionIndexes: Set<number>;
 	readonly timerIndexes: Record<"interval" | "lifetime", Set<number>>;
+	clearIntervalOutputs: boolean;
 }
 
 export namespace forceDeleteFx {
@@ -48,6 +49,7 @@ export namespace forceDeleteFx {
 			readonly reactionUid: string;
 			readonly title: string;
 		}>;
+		readonly clearedIntervalOutputs: readonly string[];
 		readonly removedSpaceEntries: ReadonlyArray<{
 			readonly spaceUid: string;
 			readonly title: string;
@@ -71,6 +73,7 @@ const createItemCleanupFn = (): ItemCleanup => ({
 	interactionLines: new Map(),
 	reactionActions: new Map(),
 	productionIndexes: new Set(),
+	clearIntervalOutputs: false,
 	timerIndexes: {
 		interval: new Set(),
 		lifetime: new Set(),
@@ -192,6 +195,7 @@ const pruneReactionsFn = (
 };
 
 /** Removes supported direct uses of one Item; Item references inside Condition Rules always block deletion. */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: The guards handle independent reference types. Keeping each Item cleanup beside its impact entry ties the delete preview to the same replacement config.
 export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	config,
 	itemUid,
@@ -292,6 +296,19 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				],
 				({ owner, kind, index }) => cleanupForFn(owner).timerIndexes[kind].add(index),
 			)
+			.with(
+				[
+					"items",
+					P.select(P.string),
+					"interval",
+					P.union("roll", "sets"),
+					P.number,
+					...P.array(),
+				],
+				(owner) => {
+					cleanupForFn(owner).clearIntervalOutputs = true;
+				},
+			)
 			.otherwise(() => {
 				throw new Error(
 					`Unsupported item delete reference path ${formatDiagnosticPathFn(path)}.`,
@@ -311,6 +328,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		forceDeleteFx.Impact["removedInteractionBranches"][number]
 	> = [];
 	const removedReactions: Array<forceDeleteFx.Impact["removedReactions"][number]> = [];
+	const clearedIntervalOutputs: string[] = [];
 	const items = new Map<string, unknown>(config.itemById);
 	items.delete(itemUid);
 
@@ -370,6 +388,13 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					});
 			}
 		}
+		if (owner.interval?.type !== undefined && cleanup.clearIntervalOutputs) {
+			candidate.interval = {
+				intervalMs: owner.interval.intervalMs,
+				lines: [],
+			};
+			clearedIntervalOutputs.push(ownerItemUid);
+		}
 		for (const kind of [
 			"interval",
 			"lifetime",
@@ -423,6 +448,7 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			removedInteractionRules,
 			removedInteractionBranches,
 			removedReactions,
+			clearedIntervalOutputs,
 		},
 	};
 });

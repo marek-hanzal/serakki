@@ -15,7 +15,7 @@ export const createStudioProjectIdSpacesSpaceUidFormViewFn = createClientOnlyFn(
 		return {
 			component: () => {
 				const { spaceUid } = getRouteApi(routeId).useParams();
-				const selection = getRouteApi(routeId).useSearch();
+				const { outcomeSet, outcomeRoll, ...selection } = getRouteApi(routeId).useSearch();
 				const params = useParams({
 					strict: false,
 				});
@@ -34,7 +34,11 @@ export const createStudioProjectIdSpacesSpaceUidFormViewFn = createClientOnlyFn(
 					<SpaceForm
 						key={spaceUid}
 						space={seed}
-						selection={selection}
+						selection={{
+							...selection,
+							outcomeSetIndex: outcomeSet,
+							outcomeRollIndex: outcomeRoll,
+						}}
 						section={match(params.sectionId)
 							.with("board", () => "board" as const)
 							.with("atmosphere", () => "atmosphere" as const)

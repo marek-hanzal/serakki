@@ -196,6 +196,8 @@ export const readGraphOperationSummaryFn = (
 				kind: "interval",
 				title: `${ownerTitle} · Interval`,
 				intervalSeconds: data.intervalMs / 1000,
+				outcomeForm: data.type,
+				availableConditionUid: data.type === undefined ? undefined : data.available,
 			}),
 		)
 		.exhaustive();

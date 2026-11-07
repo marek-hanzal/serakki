@@ -11,6 +11,7 @@ export namespace LineAuthoringContext {
 	export interface Value {
 		readonly lineUid?: string;
 		readonly ownerIsSelf?: boolean;
+		readonly allowsLockOutcome?: boolean;
 		readonly interaction?: {
 			readonly rule: Pick<InteractionSchema.Type, "on" | "selector">;
 			readonly branch: InteractionSchema.Participant;

@@ -1,3 +1,5 @@
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
+
 export namespace readTimerLinesFn {
 	export type Action<Line> =
 		| {
@@ -5,7 +7,7 @@ export namespace readTimerLinesFn {
 				readonly lines: readonly Line[];
 		  }
 		| {
-				readonly type: "sequence";
+				readonly type: DirectOutcomePlanSchema.Type["type"];
 		  };
 }
 
@@ -18,5 +20,5 @@ export const readTimerLinesFn = <Line>(
 	kind: "interval" | "lifetime",
 ): readonly Line[] | undefined => {
 	const timer = owner[kind];
-	return timer?.type === "sequence" ? undefined : timer?.lines;
+	return timer?.type === undefined ? timer?.lines : undefined;
 };

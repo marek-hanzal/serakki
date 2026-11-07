@@ -5,7 +5,7 @@ import { OutcomeSequenceSchema } from "./OutcomeSequenceSchema";
 
 export const DirectOutcomeSequenceSchema = OutcomeSequenceSchema.extend({
 	available: IdSchema.optional().describe(
-		"Optional owner-local Condition required to attempt the direct sequence.",
+		"Optional owner-local Condition required to attempt the direct Outcomes.",
 	),
 	outcome: z
 		.tuple(

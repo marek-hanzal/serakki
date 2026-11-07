@@ -30,7 +30,7 @@ import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionS
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
@@ -633,12 +633,25 @@ const validateOutcomeReferencesFn = ({
 }: {
 	config: GameConfig;
 	item: Pick<ItemSchema.Type, "conditions">;
-	outcome: OutcomePlanSchema.Type | DirectOutcomeSequenceSchema.Type;
+	outcome: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
-	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const diagnostics = validateConditionReferencesFn({
+		item,
+		available: match(outcome)
+			.with(
+				{
+					type: "roll-set",
+					available: P.string,
+				},
+				({ available }) => available,
+			)
+			.otherwise(() => undefined),
+		path,
+		source,
+	});
 
 	for (const [setIndex, set] of readOutcomeSetsFn(outcome).entries()) {
 		diagnostics.push(

@@ -47,17 +47,21 @@ export namespace ProductionDraft {
 
 	export type DirectOutcomeSequence = OutcomeSequence &
 		Pick<DirectOutcomeSequenceSchema.Type, "available">;
+	export type DirectOutcomePlan = OutcomeTable &
+		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 
 	export type ImmediateAction = WeightedLine[] | DirectOutcomeSequence;
+	export type IntervalAction = WeightedLine[] | DirectOutcomePlan;
 
-	type ActionFields =
-		| DirectOutcomeSequence
+	type ActionFields<Direct = DirectOutcomeSequence> =
+		| Direct
 		| {
 				readonly type?: never;
 				readonly lines: WeightedLine[];
 		  };
 
-	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> & ActionFields;
+	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> &
+		ActionFields<DirectOutcomePlan>;
 
 	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & ActionFields;
 

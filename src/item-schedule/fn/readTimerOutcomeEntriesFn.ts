@@ -1,31 +1,40 @@
-import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 
-type Action<Outcomes> =
+type Direct = {
+	readonly type: DirectOutcomePlanSchema.Type["type"];
+};
+type Action =
+	| Direct
 	| {
 			readonly type?: never;
-	  }
-	| (Omit<DirectOutcomeSequenceSchema.Type, "outcome"> & {
-			readonly outcome: Outcomes;
-	  });
+	  };
 
-/** Direct sequences belong to the timer itself. Their paths never traverse a Line. */
-export const readTimerOutcomeEntriesFn = <Outcomes>(owner: {
-	readonly interval?: Action<Outcomes>;
-	readonly lifetime?: Action<Outcomes>;
-}) =>
-	(
-		[
-			"interval",
-			"lifetime",
-		] as const
-	).flatMap((kind) => {
-		const outcome = owner[kind];
-		return outcome?.type === "sequence"
-			? [
-					{
-						kind,
-						outcome,
-					},
-				]
-			: [];
-	});
+const isDirectFn = <Timer extends Action>(
+	timer: Timer | undefined,
+): timer is Extract<Timer, Direct> => timer?.type !== undefined;
+
+/** Direct plans belong to the timer itself. Their paths never traverse a Line. */
+export const readTimerOutcomeEntriesFn = <Interval extends Action, Lifetime extends Action>({
+	interval,
+	lifetime,
+}: {
+	readonly interval?: Interval;
+	readonly lifetime?: Lifetime;
+}) => [
+	...(isDirectFn(interval)
+		? [
+				{
+					kind: "interval" as const,
+					outcome: interval,
+				},
+			]
+		: []),
+	...(isDirectFn(lifetime)
+		? [
+				{
+					kind: "lifetime" as const,
+					outcome: lifetime,
+				},
+			]
+		: []),
+];

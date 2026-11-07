@@ -18,12 +18,13 @@ import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton
 
 interface Props {
 	readonly value: ProductionDraft.OutcomeTable | undefined;
+	readonly inline?: boolean;
 	readonly initialOpen?: boolean;
 	readonly onChangeFn: (value: ProductionDraft.OutcomeTable | undefined) => void;
 }
 
 /** Root forms expose only their authored selection and probability layers. */
-const OutcomeFields = ({ value, onChangeFn }: Props) => {
+const OutcomeFields = ({ value, onChangeFn, inline }: Props) => {
 	const { selection } = useLineAuthoring();
 	return match(value)
 		.with(undefined, () => (
@@ -115,6 +116,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 					data-ui="StudioOutcomeRollFields"
 				>
 					<RollList
+						inline={inline}
 						value={root.roll}
 						initialRollIndex={selection.outcomeRollIndex}
 						initialOutcomeIndex={selection.outcomeIndex}
@@ -132,7 +134,7 @@ const OutcomeFields = ({ value, onChangeFn }: Props) => {
 };
 
 /** A direct sequence opens its Outcome list in the root pane, without a Roll pane. */
-export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
+export const OutcomeControl = ({ value, inline, initialOpen, onChangeFn }: Props) => {
 	const panels = useContext(StudioFormPanelsContext);
 	const { selection, values, validationIssues, submissionAttempts } = useLineAuthoring();
 	const issues = useFormValidationIssues(value);
@@ -167,6 +169,7 @@ export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
 				>
 					<StudioPanelControls className="grid min-h-0 min-w-0 border-0 p-0">
 						<OutcomeFields
+							inline={inline}
 							value={value}
 							onChangeFn={onChangeFn}
 						/>
@@ -175,7 +178,7 @@ export const OutcomeControl = ({ value, initialOpen, onChangeFn }: Props) => {
 			</AnimatePresence>
 		</div>
 	);
-	if (panels === undefined) return fields;
+	if (inline || panels === undefined) return fields;
 	return (
 		<StudioFormDetailPanel
 			title="Outcomes"

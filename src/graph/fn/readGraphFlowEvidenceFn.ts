@@ -302,28 +302,37 @@ export const readGraphFlowEvidenceFn = (
 		);
 	const { setIndex, rollIndex, outcomeIndex, outcome } = output.annotations;
 	const set = table[setIndex ?? 0];
-	const setConditionUid = match(operation)
+	const planConditionUid = match(operation)
 		.with(
 			{
-				kind: P.union("interval", "lifetime", "interaction-branch"),
+				kind: P.union("interval", "lifetime", "interaction-branch", "reaction"),
 				data: {
-					type: "sequence",
+					type: P.union("sequence", "roll", "roll-set"),
 				},
 			},
 			({ data }) => data.available,
 		)
-		.otherwise(() =>
-			root?.type === "roll-set" ? root.sets[setIndex ?? 0]?.available : undefined,
+		.otherwise(() => undefined);
+	if (planConditionUid !== undefined)
+		facts.push(
+			`Outcome plan available Condition: ${labelFn(
+				nodes,
+				readGraphLogicIdFn({
+					kind: "condition",
+					...logicOwner,
+					uid: planConditionUid,
+				}),
+			)}`,
 		);
-	if (root?.type === "roll-set" && setConditionUid !== undefined)
+	const setConditionUid =
+		root?.type === "roll-set" ? root.sets[setIndex ?? 0]?.available : undefined;
+	if (root?.type === "roll-set")
 		facts.push(
 			`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
 		);
 	if (setConditionUid !== undefined) {
-		const label =
-			root?.type === "roll-set" ? `Output set ${(setIndex ?? 0) + 1}` : "Outcome plan";
 		facts.push(
-			`${label} available Condition: ${labelFn(
+			`Output set ${(setIndex ?? 0) + 1} available Condition: ${labelFn(
 				nodes,
 				readGraphLogicIdFn({
 					kind: "condition",
