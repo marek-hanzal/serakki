@@ -13,6 +13,34 @@ pub mod game_time;
 #[path = "game_worker/service/engine.rs"]
 pub mod game_worker;
 
+#[path = "production_input/fn/allocate_materials.rs"]
+pub mod allocate_materials;
+#[path = "condition/service/evaluate_condition.rs"]
+pub mod condition;
+#[path = "counter/schema/counter.rs"]
+pub mod counter;
+#[path = "game_config/schema/game_config.rs"]
+pub mod game_config;
+#[path = "game_event/schema/game_event.rs"]
+pub mod game_event;
+#[path = "item_location/schema/board_location.rs"]
+pub mod item_location;
+#[path = "item_query/schema/query.rs"]
+pub mod item_query;
+#[path = "production_job/schema/job.rs"]
+pub mod job;
+#[path = "production_input/service/line_inputs.rs"]
+pub mod line_inputs;
+#[path = "production/schema/production.rs"]
+pub mod production;
+#[path = "production_job/service/start_line.rs"]
+pub mod production_job;
+#[path = "runtime_identity/service/runtime_identity.rs"]
+pub mod runtime_identity;
+#[path = "game_runtime/schema/runtime_item.rs"]
+pub mod runtime_item;
+#[path = "space/service/remove_item.rs"]
+pub mod space;
 #[cfg(target_arch = "wasm32")]
 #[path = "game_worker/worker/wasm_engine.rs"]
 mod wasm_engine;

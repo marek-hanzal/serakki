@@ -1,8 +1,10 @@
 use serakki_engine_experiment::engine_error::{EngineError, ErrorCode};
+use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::Checkpoint;
 use serakki_engine_experiment::game_random::SeededRandom;
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_worker::{Engine, Outcome};
+use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serde_json::json;
 
 fn checkpoint() -> Checkpoint {
@@ -13,8 +15,14 @@ fn checkpoint() -> Checkpoint {
             "simpleMode": false,
             "entrySeen": false,
             "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
-            "items": [{ "id": "opaque-item", "counters": { "units": { "value": 3 } } }],
-            "jobs": [{ "id": "opaque-job", "remainingMs": 123 }]
+            "currentSpace": "home",
+            "spaceUidByInstance": { "home": "home" },
+            "items": [{
+                "id": "opaque-item", "itemUid": "tool",
+                "location": { "scope": "board", "space": "home", "position": { "x": 0, "y": 0 } },
+                "counters": { "units": { "value": 3 } }
+            }],
+            "jobs": [{ "id": "opaque-job", "ownerItemId": "opaque-item", "productionUid": "line", "durationMs": 123, "remainingMs": 123 }]
         }
     }))
     .unwrap()
@@ -26,8 +34,8 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     let mut runtime = Runtime::new(initial.clone(), "transaction-seed").unwrap();
     let mut expected_random = SeededRandom::new("transaction-seed");
     let failed: Result<(), _> = runtime.transact(|before, draft, random| {
-        draft.simple_mode = true;
-        draft.cheats.ever_enabled = true;
+        draft.state.simple_mode = true;
+        draft.state.cheats.ever_enabled = true;
         assert!(!before.simple_mode);
         assert!(!before.cheats.ever_enabled);
         let _ = random.next_u64();
@@ -37,7 +45,7 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     assert_eq!(runtime.checkpoint(), &initial);
     let draw = runtime
         .transact(|before, draft, random| {
-            draft.simple_mode = true;
+            draft.state.simple_mode = true;
             assert!(!before.simple_mode);
             Ok(random.next_u64())
         })
@@ -57,8 +65,17 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
 
 #[test]
 fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
-    let initial = checkpoint();
-    let mut engine = Engine::new(initial.clone(), "coverage-seed").unwrap();
+    let mut initial = checkpoint();
+    initial.state.items[0].revision = "revision:opaque".into();
+    let config =
+        GameConfig::from_value(json!({"items":{},"start":{"currentSpaceUid":"home"}})).unwrap();
+    let mut engine = Engine::new(
+        initial.clone(),
+        config,
+        "coverage-seed",
+        RuntimeIdentity::new("coverage"),
+    )
+    .unwrap();
     let unsupported = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
     assert!(matches!(
         unsupported.outcome,

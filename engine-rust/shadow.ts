@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
-import { z } from "zod";
 import { match } from "ts-pattern";
 
 import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
@@ -9,7 +8,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
@@ -18,23 +16,11 @@ import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { RustAppliedSchema } from "./RustAppliedSchema";
 
-const CheckpointSchema = z.strictObject({
-	sequence: z.number().int().nonnegative(),
-	state: StateSchema,
-});
-const AppliedSchema = CheckpointSchema.extend({
-	outcome: z.discriminatedUnion("kind", [
-		z.strictObject({
-			kind: z.literal("ok"),
-			result: z.unknown(),
-		}),
-		z.strictObject({
-			kind: z.literal("error"),
-			error: GameWorkerErrorSchema,
-		}),
-	]),
+const CheckpointSchema = RustAppliedSchema.pick({
+	sequence: true,
+	state: true,
 });
 
 const operations = [
@@ -228,7 +214,20 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (config: unknown) 
 				1,
 				"Replay must preserve one real Item's opaque state",
 			);
-			const rust = new WasmEngine(JSON.stringify(checkpoint), "serakki-rust-shadow:initial");
+			const rust = new WasmEngine(
+				JSON.stringify({
+					checkpoint,
+					config: replayConfig,
+					revisions: Object.fromEntries(
+						initial.runtime.items.map((item) => [
+							item.id,
+							item.revision,
+						]),
+					),
+					seed: "serakki-rust-shadow:initial",
+					identityNamespace: "scalar-controls",
+				}),
+			);
 			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
 			assert.deepEqual(
 				CheckpointSchema.parse(JSON.parse(rust.checkpoint_json())),
@@ -243,9 +242,10 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (config: unknown) 
 				const previous = yield* store.read;
 				const result = yield* runOperationFx(operation).pipe(Effect.result);
 				const reference = yield* store.read;
-				const observed = AppliedSchema.parse(
+				const observed = RustAppliedSchema.parse(
 					JSON.parse(rust.apply_json(JSON.stringify(operation))),
 				);
+				assert.deepEqual(observed.events, [], "Scalar replay emitted an unexpected event");
 				assert.equal(
 					observed.sequence,
 					reference.sequence,

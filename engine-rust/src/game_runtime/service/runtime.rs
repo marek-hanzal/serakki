@@ -1,4 +1,5 @@
 use crate::engine_error::{EngineError, ErrorCode};
+use crate::game_event::{EngineFact, GameEvent, project_committed_facts};
 use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_random::SeededRandom;
 
@@ -8,6 +9,12 @@ const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
 pub struct Runtime {
     checkpoint: Checkpoint,
     random: SeededRandom,
+    events: Vec<GameEvent>,
+}
+
+pub struct RuntimeDraft {
+    pub state: CheckpointState,
+    pub facts: Vec<EngineFact>,
 }
 
 impl Runtime {
@@ -21,11 +28,16 @@ impl Runtime {
         Ok(Self {
             checkpoint,
             random: SeededRandom::new(seed),
+            events: Vec::new(),
         })
     }
 
     pub fn checkpoint(&self) -> &Checkpoint {
         &self.checkpoint
+    }
+
+    pub fn events(&self) -> &[GameEvent] {
+        &self.events
     }
 
     /// Reads stay pinned to `before`; rejected candidates discard both writes and entropy.
@@ -34,15 +46,27 @@ impl Runtime {
         &mut self,
         operation: impl FnOnce(
             &CheckpointState,
-            &mut CheckpointState,
+            &mut RuntimeDraft,
             &mut SeededRandom,
         ) -> Result<T, EngineError>,
     ) -> Result<T, EngineError> {
         let before = &self.checkpoint.state;
-        let mut draft = before.clone();
+        let mut draft = RuntimeDraft {
+            state: before.clone(),
+            facts: Vec::new(),
+        };
         let mut random = self.random.clone();
         let result = operation(before, &mut draft, &mut random)?;
-        let changed = draft != *before;
+        if draft.state.current_space != before.current_space
+            && draft
+                .state
+                .space_uid_by_instance
+                .contains_key(&before.current_space)
+        {
+            draft.state.previous_space = Some(before.current_space.clone());
+        }
+        let events = project_committed_facts(before, &draft.state, draft.facts);
+        let changed = draft.state != *before || !events.is_empty();
         if changed && self.checkpoint.sequence == MAX_SEQUENCE {
             return Err(EngineError::new(
                 ErrorCode::InvalidRuntime,
@@ -52,8 +76,9 @@ impl Runtime {
         if changed {
             self.checkpoint = Checkpoint {
                 sequence: self.checkpoint.sequence + 1,
-                state: draft,
+                state: draft.state,
             };
+            self.events = events;
         }
         self.random = random;
         Ok(result)

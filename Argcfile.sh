@@ -456,7 +456,7 @@ rust-check() {
 # @cmd Format only the isolated Rust experiment and its comparison entrypoints
 rust-format() {
 	run_engine_rust cargo fmt
-	biome format --write engine-rust/shadow.ts engine-rust/shadow-runner.ts engine-rust/tsconfig.json
+	biome format --write engine-rust/*.ts engine-rust/tsconfig.json
 }
 
 # @cmd Build the experimental Rust engine as Node and browser WASM modules
@@ -472,7 +472,7 @@ rust-build() {
 	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web
 }
 
-# @cmd Replay the initial deterministic TS and Rust/WASM parity slice without changing the active Game
+# @cmd Compare current TS and Rust/WASM scalar controls and paid Production starts
 rust-shadow() {
 	rust-build
 	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters

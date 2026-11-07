@@ -17,6 +17,7 @@ const fingerprintFn = async () => {
 			"--",
 			"src",
 			"engine-rust",
+			"test/engine-rust",
 			"package-lock.json",
 			"benchmark/engine-template.json",
 		],
@@ -81,14 +82,19 @@ const dirty = execFileSync(
 		encoding: "utf8",
 	},
 );
-const [{ Effect }, { runShadowFx }] = await Promise.all([
+const [{ Effect }, { runShadowFx }, { runProductionShadowFx }] = await Promise.all([
 	import("effect"),
 	import("./shadow.ts"),
+	import("./production-shadow.ts"),
 ]);
 const template: unknown = JSON.parse(
 	await readFile(resolve(root, "benchmark/engine-template.json"), "utf8"),
 );
 const rows = await Effect.runPromise(runShadowFx(template));
+const productionFixture: unknown = JSON.parse(
+	await readFile(resolve(root, "test/engine-rust/production-start.json"), "utf8"),
+);
+const production = await Effect.runPromise(runProductionShadowFx(productionFixture));
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
 const output = resolve(root, ".out/engine-rust/shadow");
@@ -102,13 +108,17 @@ await writeFile(
 			head,
 			dirty,
 			sourceHash: before,
-			coverage: "deterministic-core-controls",
+			coverage: [
+				"deterministic-core-controls",
+				"positive-duration-production-start",
+			],
 			operations: rows,
+			production,
 		},
 		null,
 		2,
 	),
 );
 console.log(
-	`TS ↔ Rust/WASM: ${rows.length} operations matched. Gameplay, Worker lifecycle and performance are not covered.`,
+	`TS ↔ Rust/WASM: ${rows.length} controls and ${production.operations.length} Production operations matched. Tick, Worker lifecycle and performance are not covered.`,
 );

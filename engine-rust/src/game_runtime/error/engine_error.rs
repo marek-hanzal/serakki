@@ -7,12 +7,17 @@ pub enum ErrorCode {
     InvalidRuntime,
     CheatsDisabled,
     UnsupportedOperation,
+    AdmissionRejected,
+    OwnerUnavailable,
+    ControlUnavailable,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct EngineError {
     pub code: ErrorCode,
     pub message: String,
+    #[serde(rename = "domainTag", skip_serializing_if = "Option::is_none")]
+    pub domain_tag: Option<String>,
 }
 
 impl EngineError {
@@ -20,6 +25,20 @@ impl EngineError {
         Self {
             code,
             message: message.into(),
+            domain_tag: None,
+        }
+    }
+
+    pub fn domain(tag: &str, message: impl Into<String>) -> Self {
+        Self {
+            code: match tag {
+                "ItemNotFoundError" => ErrorCode::OwnerUnavailable,
+                "ProductionLineNotFoundError" => ErrorCode::ControlUnavailable,
+                "CounterEvaluationError" | "InputRunPlanInvalidError" => ErrorCode::InvalidRuntime,
+                _ => ErrorCode::AdmissionRejected,
+            },
+            message: message.into(),
+            domain_tag: Some(tag.to_owned()),
         }
     }
 }

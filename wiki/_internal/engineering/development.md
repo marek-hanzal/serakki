@@ -73,7 +73,8 @@ builds, browser and Node bindings and comparison results stay under
 
 `argc rust-format` formats this experiment. `argc rust-build` emits both Node and
 browser WASM modules; `argc rust-shadow` builds them, typechecks the replay entrypoints
-and compares current TS core operations with Rust/WASM. It does not launch or alter
+and compares current TS scalar controls, paid Production starts, State and ordered events
+with Rust/WASM over shared synthetic content. It does not launch or alter
 the active Game. Browser/Electron Worker execution and performance require later,
 separate validation. The ordinary application check does not require Rust yet.
 

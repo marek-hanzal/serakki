@@ -12,6 +12,14 @@ crate-type = ["cdylib", "rlib"]
 name = "transactions"
 path = "../test/engine-rust/transactions.rs"
 
+[[test]]
+name = "production_start"
+path = "../test/engine-rust/production_start.rs"
+
+[[test]]
+name = "conditions"
+path = "../test/engine-rust/conditions.rs"
+
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip"] }

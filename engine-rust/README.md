@@ -1,81 +1,110 @@
 # Experimental Rust engine
 
-This is a standalone, partial backend beside the current TypeScript engine. The active
-Game and Studio still use the existing Worker. No application entry imports this crate
-or its replay utilities. It has no save writer, resource catalog or host authority.
+This standalone partial backend runs beside the TypeScript reference. Game and Studio
+still use their existing Worker. This crate has no application import, save writer,
+resource catalog or presentation authority.
 
-The first executable slice imports one normalized, TS-admitted portable State checkpoint
-and independently applies five existing core operations: `game.setSimpleMode`,
-`game.acknowledgeEntry`, `cheat.setEnabled`, `cheat.setSpeedUp` and `cheat.setWorldTime`.
-The JSON operation/result vocabulary follows
-[`GameWorkerProtocolSchema`](../src/game-worker/schema/GameWorkerProtocolSchema.ts).
-This is not yet an implementation of Worker envelopes, admission, views or lifecycle.
+The core supports the five saved scalar controls and positive-duration Production start:
+Self Counter payments, complete disjoint Board material allocation, recursive Inventory
+destruction, paid Job creation and ordered committed events. Available supports Item-local
+AND/OR/NOT trees over Self Counter and world-time Rules. Bootstrap requires one normalized,
+TS-validated State, the same immutable Config, exact live Item revisions and an independent
+identity namespace. This is not yet standalone Rust Config/State admission.
 
 ## Ownership and Rust grammar
 
-Marek's 2026-11-07 decision authorizes an independent Rust experiment with the same flat
-semantic ownership as the TS engine. Rust uses `src/<domain>/<kind>/<snake_case>.rs`;
-domain paths use Rust's `snake_case` spelling. `schema`, `service`, `error` and the exact
-WASM `worker` entry retain their concrete roles. `lib.rs` only declares these exact
-modules through paths; there are no catch-all barrels or generic engine framework.
-Rust structs, enums, methods and `Result` use native grammar rather than emulating
-JS `Fn`/`Fx` names, classes or an Effect interpreter. Additional independent policies
-belong to peer domains, never nested sub-engines or a shared utility pile.
+Marek's 2026-11-07 decision authorizes the same flat semantic ownership as the TS engine.
+Rust uses src/<domain>/<kind>/<snake_case>.rs; domains use Rust's snake_case spelling.
+lib.rs only declares exact module owners through paths. Structs, enums, methods and
+Result retain native grammar; there is no Effect interpreter, catch-all barrel or
+generic backend framework. New independent policies belong to peer semantic domains.
 
-| Domain | Exact owner | Contract |
+| Domain | Exact entrypoint | Owns |
 | --- | --- | --- |
-| `game_runtime` | [`Runtime`](src/game_runtime/service/runtime.rs) | One committed checkpoint, pinned reads, private candidate and atomic assignment |
-| `game_runtime` | [`EngineError`](src/game_runtime/error/engine_error.rs) | Finite typed rejection codes |
-| `game_persistence` | [`Checkpoint`](src/game_persistence/schema/checkpoint.rs) | Portable bootstrap/comparison values; unported fields deliberately remain opaque |
-| `game_time` | [`GameTime`](src/game_time/schema/game_time.rs) | Four-decimal game minutes represented by integer units |
-| `game_cheat` | [`CheatState`](src/game_cheat/schema/cheat_state.rs) | Persisted cheat switches |
-| `game_random` | [`SeededRandom`](src/game_random/service/seeded_random.rs) | Explicit seed, deterministic draws; distinct from future identity entropy |
-| `game_worker` | [`Engine`](src/game_worker/service/engine.rs) | Finite core dispatch and continuous-coverage admission |
-| `game_worker` | [`WasmEngine`](src/game_worker/worker/wasm_engine.rs) | WASM ownership and JSON boundary only |
+| game_runtime | [Runtime](src/game_runtime/service/runtime.rs), [RuntimeItem](src/game_runtime/schema/runtime_item.rs) | One checkpoint, unpublished draft, transient revisions and atomic state/event assignment |
+| game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs) | Portable codec; unported saved fields remain opaque |
+| game_config | [GameConfig](src/game_config/schema/game_config.rs) | Immutable Config source and prepared Item fields |
+| counter | [CounterNumber/State](src/counter/schema/counter.rs) | Exact hundredths and fixed technical bounds |
+| condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Local boolean admission, ordered preflight and supported Rule evaluation |
+| item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
+| production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
+| production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
+| production_job | [start_line](src/production_job/service/start_line.rs), [Job](src/production_job/schema/job.rs) | Complete immediate paid start and captured work duration |
+| space | [remove_item](src/space/service/remove_item.rs) | Destructive Inventory lifetime, interior work/default cleanup and evacuation |
+| game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
+| runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs) | Host-supplied unique namespace and monotonic identity allocation outside rollback |
+| game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes and saved switches |
+| game_worker | [Engine](src/game_worker/service/engine.rs), [WasmEngine](src/game_worker/worker/wasm_engine.rs) | Finite core dispatch, coverage admission and JSON/WASM lifetime |
 
-The whole checkpoint and random cursor are cloned into a private transaction candidate.
-The closure gets the immutable predecessor separately from its mutable draft. Failure
-discards both writes and draws. A changed successful candidate advances the commit
-sequence once; an unchanged candidate does not. This is a correctness baseline, not a
-memory-layout or performance experiment. Only ported fields have Rust value contracts;
-opaque Items, Jobs, Spaces and other state do not acquire Rust gameplay validation by
-passing through a checkpoint. Full Runtime admission and event publication remain unported.
+## Transactions and paid starts
 
-## Shadow comparison
+Runtime clones one private state/gameplay-random candidate and buffers its facts. Reads
+receive the immutable predecessor separately. A rejected parent discards all payments,
+destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
+remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
+publication coalesces navigation and filters transient work/removal facts against the
+final state, then advances the sequence once. Event-free unchanged work publishes nothing.
 
-[`shadow-runner.ts`](shadow-runner.ts) fingerprints current source/dependencies, the
-synthetic benchmark template and generated WASM before importing current TS operations.
-[`shadow.ts`](shadow.ts) starts the real TS Runtime, exports one initial State checkpoint,
-then sends the same deterministic operations to TS and Rust/WASM. Rust is never refreshed
-from TS between operations. Every result, rejection code, state and commit sequence is
-compared; successful scalar transitions must still carry no events. A source change
-during replay rejects the evidence. Results and dirty/source identity stay under `.out/`.
+Production resolves Available and every input before busy-owner admission. Repeated Self
+costs share an integer-hundredths budget above the authored minimum. Material reach is
+Chebyshev; ordering is Manhattan, y, x and ID. One stable narrow-first matching uses
+alternating paths across overlapping selectors. Busy producers, Self and other Spaces
+cannot supply material. A provisional Job precedes payment, every Counter pays before
+material destruction, and nested Inventories lose contents, work, Defaults and Atmospheres
+without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
+input buffer, reservation or payment journal enters State.
 
-An unsupported operation ends continuous coverage in that Rust Engine instance. Later
-supported operations cannot silently resume passing against a stale world. An explicit
-new checkpoint starts a new comparison interval; it does not prove the missing interval.
-The current utility is headless and does not yet tap live Game traffic. Connecting live
-traffic requires explicit ordering of commands, automatic Tick and commit checkpoints;
-UI commands alone cannot replay a running world.
+Whole-world cloning and per-call Condition preparation are correctness baselines, not
+performance results. Ported fields have Rust contracts; opaque fields gain no additional
+gameplay validation merely by crossing the checkpoint codec.
 
-Seeded RNG need not match Effect's algorithm. Preserve reproducible attempts, rejection
-rollback and stable retry streams as gameplay is ported; never derive gameplay outcomes
-from fresh identity entropy. Exact state equality is only required for deterministic
-traces or deliberately aligned random decisions. Randomized traces need named gameplay
-property proofs; arbitrary normalization of differing worlds is not parity.
+## Continuous comparison
+
+[shadow-runner.ts](shadow-runner.ts) hashes current source, dependencies, fixtures and
+generated WASM before importing TS owners and rejects evidence if those inputs change.
+[shadow.ts](shadow.ts) exercises saved scalar controls.
+[production-shadow.ts](production-shadow.ts) hydrates the shared synthetic world, then
+independently advances TS and Rust/WASM through start/refusal/retry operations. It compares
+complete State, commit sequences, result/error tags and the entire ordered event stream,
+including exact removed Runtime snapshots. Identity entropy is aligned explicitly;
+no Job IDs, revisions or terminal snapshots are erased to manufacture equality. Rust's
+paid State also passes the current TS save hydration boundary.
+
+Rust is never refreshed from TS between operations. Unsupported work permanently ends
+continuous coverage in that Engine instance. An explicit new checkpoint opens another
+interval and proves nothing about the missing interval. Gameplay RNG may use a different
+algorithm from Effect; randomized traces require aligned decisions or named property
+proofs, including retry determinism and independence from Tick grouping.
+
+The utility is headless. The Production request uses the shared operation vocabulary
+and a tool-shaped explicit selection to exercise the core; Worker UI-origin/default
+admission, envelopes and lifecycle are not implemented. Connecting real Game traffic
+later requires ordered automatic Tick as well as commands and committed checkpoints.
 
 ## Validation scope
 
-[`test/engine-rust/transactions.rs`](../test/engine-rust/transactions.rs) protects two
-critical risks not exercised by existing TS tests: a rejected Rust candidate leaking
-writes/entropy/sequence, and a missing Rust operation falsely preserving continuous parity.
-The executable WASM replay covers the supported scalar behavior across the actual binding,
-including no-ops, monotonic entry, cheat history and rejected world-time assignment.
+Existing TS proofs remain authoritative for the reference. They cannot establish the new
+Rust transaction, allocator or evaluator behavior, so the smallest native counterparts live
+under [test/engine-rust](../test/engine-rust):
 
-No Tick, Production, Conditions, placement, Reactions, projections, host saves, cancellation
-or close parity is claimed. No engine-performance conclusion follows from this slice.
-The next coherent gameplay slice is deterministic Production start with Counter payment,
-disjoint material consumption, Job creation and complete rollback after a blocked tail.
+- transactions.rs: rejected draft/entropy/sequence and lost unsupported coverage.
+- production_start.rs: full late rejection after payment, nested destructive cleanup,
+  provisional work and evacuation, preserving earlier receipts and issuing a fresh retry
+  identity; disjoint stock, insufficient funds/materials and busy-owner refusal.
+- conditions.rs: local scope, nested negation, exact Counter/clock boundaries and ordered
+  admission errors that boolean short-circuiting must not hide.
 
-Setup, build and validation commands live in
-[`Argcfile.sh`](../Argcfile.sh); see [development](../wiki/_internal/engineering/development.md#experimental-rust-engine).
+The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
+current-format content used by native tests and actual WASM comparison. No fixture depends
+on official projects. Spatial/lighting Conditions, zero-duration completion, Tick, Outcomes,
+Reactions, views, host saves, cancellation and session close remain explicitly unported.
+No performance or browser/Electron Worker execution conclusion follows from this slice.
+
+The current JSON adapter has a 127-container nesting budget. Deeper TS-admitted Config
+ends coverage with a typed unsupported-operation error before the parser can classify it
+as invalid data. This is an explicit unported transport boundary, not a gameplay/authoring
+limit. The WASM comparison proves that TS accepts an 80-group time Condition while this
+adapter reports unsupported; its evaluator itself remains iterative.
+
+Commands live in [Argcfile.sh](../Argcfile.sh); see
+[development](../wiki/_internal/engineering/development.md#experimental-rust-engine).

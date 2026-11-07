@@ -1,0 +1,73 @@
+use std::collections::BTreeMap;
+
+use serde::Deserialize;
+use serde_json::Value;
+
+use crate::counter::CounterDefinition;
+use crate::engine_error::{EngineError, ErrorCode};
+use crate::production::Production;
+
+/// One immutable TS-admitted Config. Unported authored values remain in the exact source.
+pub struct GameConfig {
+    pub items: BTreeMap<String, ItemDefinition>,
+    pub home_instance: String,
+}
+
+pub struct ItemDefinition {
+    pub source: Value,
+    pub groups: Vec<String>,
+    pub counters: Vec<CounterDefinition>,
+    pub production: Option<Production>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Start {
+    current_space_uid: String,
+}
+
+#[derive(Deserialize)]
+struct ConfigSource {
+    start: Start,
+    items: BTreeMap<String, Value>,
+}
+
+#[derive(Deserialize)]
+struct ItemFields {
+    #[serde(default)]
+    groups: Vec<String>,
+    #[serde(default)]
+    counters: Vec<CounterDefinition>,
+    production: Option<Production>,
+}
+
+impl GameConfig {
+    pub fn from_value(source: Value) -> Result<Self, EngineError> {
+        let source: ConfigSource = serde_json::from_value(source)
+            .map_err(|error| EngineError::new(ErrorCode::InvalidRuntime, error.to_string()))?;
+        let items = source
+            .items
+            .into_iter()
+            .map(|(uid, source)| {
+                let fields: ItemFields =
+                    serde_json::from_value(source.clone()).map_err(|error| {
+                        EngineError::new(ErrorCode::InvalidRuntime, error.to_string())
+                    })?;
+                Ok((
+                    uid,
+                    ItemDefinition {
+                        source,
+                        groups: fields.groups,
+                        counters: fields.counters,
+                        production: fields.production,
+                    },
+                ))
+            })
+            .collect::<Result<_, EngineError>>()?;
+        Ok(Self {
+            items,
+            home_instance: serde_json::to_string(&["global", &source.start.current_space_uid])
+                .expect("String arrays serialize"),
+        })
+    }
+}

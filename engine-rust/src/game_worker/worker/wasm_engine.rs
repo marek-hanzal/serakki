@@ -1,7 +1,12 @@
 use wasm_bindgen::prelude::*;
 
-use crate::game_persistence::Checkpoint;
 use crate::game_worker::Engine;
+
+#[wasm_bindgen]
+extern "C" {
+    #[wasm_bindgen(js_namespace = JSON, js_name = parse)]
+    fn parse_error_json(source: &str) -> JsValue;
+}
 
 #[wasm_bindgen]
 pub struct WasmEngine {
@@ -11,10 +16,13 @@ pub struct WasmEngine {
 #[wasm_bindgen]
 impl WasmEngine {
     #[wasm_bindgen(constructor)]
-    pub fn new(checkpoint_json: &str, seed: &str) -> Result<WasmEngine, JsError> {
-        let checkpoint: Checkpoint = serde_json::from_str(checkpoint_json)?;
+    pub fn new(bootstrap_json: &str) -> Result<WasmEngine, JsValue> {
         Ok(Self {
-            engine: Engine::new(checkpoint, seed)?,
+            engine: Engine::from_bootstrap_json(bootstrap_json).map_err(|error| {
+                parse_error_json(
+                    &serde_json::to_string(&error).expect("Typed Engine errors serialize"),
+                )
+            })?,
         })
     }
 
