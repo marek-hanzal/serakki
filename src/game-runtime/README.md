@@ -109,7 +109,7 @@ GameConfig or State
 → PlayableGame / InstalledGame (host media + directory/save identity)
 ```
 
-Runtime commits are immediate. Worker Tick, persistence and diagnostics observe committed facts. Audio and Pixi consume bounded semantic publications and may lag without becoming truth.
+Runtime commits are immediate. Worker Tick, persistence and diagnostics observe committed facts. Audio and Three.js consume bounded semantic publications and may lag without becoming truth.
 
 [`replayRuntimeStepsFx`](../game-tick/fx/replayRuntimeStepsFx.ts) owns the background rotation, using [`selectSimulationSpacesFn`](../game-tick/fn/selectSimulationSpacesFn.ts) and the code-only [`BackgroundSimulationWindowMs`](../game-tick/constant/BackgroundSimulationWindowMs.ts). Runtime/State preserve only `spaceSimulationCursor`, the next slot; initialization, navigation and destruction maintain no second membership registry. Each step freezes current instance plus one stable ID-hashed slot. [`advanceRuntimeStepFx`](../game-tick/fx/advanceRuntimeStepFx.ts) and its local phases accept an explicit owner scope; standalone omission means all owners. Production replay always supplies its selected set. [`readRuntimeSpaceItemsFx`](fx/readRuntimeSpaceItemsFx.ts) reuses direct-root membership topology and reads Board locations from the exact snapshot. The scope selects execution, never a smaller Runtime for queries. Every visit earns 100 ms, with no entry catch-up. Job/Item timer credit uses step-start physical ownership; queue and Reaction attempts check live ownership. Other instances' direct effects and cleanup still finish atomically. World time remains global; local Atmosphere transition progress follows the selected instances.
 
@@ -159,7 +159,7 @@ Usually not affected:
 
 - Portable Studio project persistence and Version object storage.
 - Authored source parsing, compiler diagnostics or playable-directory admission/provenance.
-- Pixi geometry and motion tuning unless the committed Runtime/Event projection changes.
+- Three.js geometry and motion tuning unless the committed Runtime/Event projection changes.
 
 If a Runtime schema changes, the last two groups can become affected through State, game-directory or renderer contracts. Follow the changed field rather than trusting this default.
 
