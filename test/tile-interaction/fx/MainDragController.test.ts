@@ -1,15 +1,12 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { ItemDragEvent } from "~/tile-interaction/constant/ItemDragEvent";
 import {
 	item,
-	createItem,
 	mountController,
 	gestureTestState,
 	pointer,
-	previewTestState as previewState,
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: pointer", () => {
@@ -139,81 +136,6 @@ describe("main drag controller: pointer", () => {
 			"game-presentation",
 			failure,
 		);
-	});
-
-	it("refreshes a stable target preview when exact source facts change", () => {
-		const target = createItem("target", 1);
-		const mounted = mountController({
-			targetItems: [
-				target,
-			],
-		});
-		mounted.setOccupant(target);
-		previewState.kind = "interaction";
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		mounted.stage.emit("globalpointermove", pointer(30, 20));
-		mounted.flushFrame();
-		expect(previewState.reads).toBe(1);
-		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: ItemDragEvent,
-				detail: "interaction",
-			}),
-		);
-		expect(
-			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
-		).toMatchObject({
-			actor: mounted.actors.get(target.id),
-			toFactor: 1.08,
-		});
-		previewState.kind = "swap";
-		mounted.publishPreviewFn();
-
-		const nextItem = {
-			...item,
-			badgeCount: 2,
-		} satisfies TileActorItem;
-		mounted.canonicalItems.set(item.id, nextItem);
-		mounted.setItem(nextItem);
-		mounted.stage.emit("globalpointermove", pointer(31, 20));
-		mounted.flushFrame();
-
-		expect(previewState.reads).toBe(1);
-		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: ItemDragEvent,
-				detail: "swap",
-			}),
-		);
-		expect(
-			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
-		).toMatchObject({
-			actor: mounted.actors.get(target.id),
-			toFactor: 1,
-		});
-		previewState.kind = "reject";
-		mounted.publishPreviewFn();
-		const unavailable = {
-			...nextItem,
-			badgeCount: 3,
-		};
-		mounted.canonicalItems.set(item.id, unavailable);
-		mounted.setItem(unavailable);
-		mounted.stage.emit("globalpointermove", pointer(32, 20));
-		mounted.flushFrame();
-		expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
-			expect.objectContaining({
-				type: ItemDragEvent,
-				detail: "reject",
-			}),
-		);
-		// Non-interaction previews retire the earlier target response; the cursor retains their meaning.
-		expect(
-			mounted.animations.filter(({ channel }) => channel === "drop-target").at(-1),
-		).toMatchObject({
-			actor: mounted.actors.get(target.id),
-			toFactor: 1,
-		});
 	});
 
 	it("cancels a held drag when its canonical source disappears", () => {

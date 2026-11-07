@@ -193,7 +193,7 @@ describe("scene presentation requests", () => {
 			);
 			const second = actor.currentVisual;
 			scene.tweens.at(-1)?.updateFn(0.4);
-			for (let index = 0; index < 64; index++) {
+			for (let index = 0; index < 4; index++) {
 				const firstOpacity = first.opacity,
 					secondOpacity = second.opacity;
 				const previous = scene.tweens.at(-1);

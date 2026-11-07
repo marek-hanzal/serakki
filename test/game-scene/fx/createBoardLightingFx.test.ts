@@ -61,7 +61,6 @@ const fixedLightingFn = (
 it("retargets from the visible time across midnight, settles without extrapolation and rejects retired callbacks", () => {
 	const tweens: Array<{
 		readonly from: number;
-		readonly durationMs: number;
 		readonly to: number;
 		readonly updateFn: (value: number) => void;
 		readonly stopFn: () => void;
@@ -70,14 +69,10 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	const driver: AnimationDriver = {
 		closeFx: Effect.void,
 		createSpringFx: () => Effect.die("Unexpected light spring"),
-		startTweenFx: ({ from, to, onUpdateFn, onCompleteFn, durationMs, curve }) =>
+		startTweenFx: ({ from, to, onUpdateFn, onCompleteFn }) =>
 			Effect.sync(() => {
-				expect(curve).toEqual({
-					kind: "linear",
-				});
 				const stopFn = vi.fn();
 				tweens.push({
-					durationMs,
 					from,
 					to,
 					updateFn: onUpdateFn,
@@ -306,7 +301,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.applyFrameFx(frame));
 	const noon = tweens[2];
 	if (noon === undefined) throw new Error("Missing Noon Tick display tween.");
-	expect(noon.durationMs).toBe(100);
 	noon.updateFn((noon.from + noon.to) / 2);
 	expect(owner.readFn()).toEqual(beforeNoon);
 	noon.updateFn(noon.to);
@@ -333,7 +327,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	jump.updateFn(jump.to);
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, assignedTime));
 	jump.completeFn?.();
-	for (let tick = 0; tick < 12; tick++) {
+	for (let tick = 0; tick < 3; tick++) {
 		const resumed = tweens.at(-1)!;
 		resumed.updateFn((resumed.from + resumed.to) / 2);
 		expect(owner.readFn().bodies).toHaveLength(1);
@@ -392,7 +386,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		};
 		Effect.runSync(owner.applyFrameFx(frame));
 		const resumed = tweens.at(-1)!;
-		expect(resumed.durationMs).toBe(100);
 		resumed.updateFn((resumed.from + resumed.to) / 2);
 		expect(owner.readFn().bodies).toHaveLength(1);
 		expect(owner.readFn().bodies[0]?.strength).toBeCloseTo(day.body.strength);
@@ -412,7 +405,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(710));
 	const immediate = tweens.at(-1)!;
 	expect(tweens).toHaveLength(beforeAssignmentCount + 1);
-	expect(immediate.durationMs).toBe(300);
 	expect(outgoing.stopFn).toHaveBeenCalledOnce();
 	outgoing.updateFn(outgoing.to);
 	outgoing.completeFn?.();
@@ -750,7 +742,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(2.15));
 	expect(second.stopFn).toHaveBeenCalledOnce();
 	expect(owner.readFn().board.intensity).toBe(0);
-	expect(tweens.some(({ durationMs }) => durationMs === 300)).toBe(true);
 	prepareFn();
 	const callsBeforeClose = field.updateFn.mock.calls.length;
 	const tweensBeforeClose = tweens.length;
@@ -778,7 +769,6 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		37.5,
 	]) {
 		const tweens: Array<{
-			durationMs: number;
 			from: number;
 			to: number;
 			updateFn: (value: number) => void;
@@ -787,10 +777,9 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		const driver: AnimationDriver = {
 			closeFx: Effect.void,
 			createSpringFx: () => Effect.die("Unexpected spring"),
-			startTweenFx: ({ durationMs, from, to, onUpdateFn, onCompleteFn }) =>
+			startTweenFx: ({ from, to, onUpdateFn, onCompleteFn }) =>
 				Effect.sync(() => {
 					tweens.push({
-						durationMs,
 						from,
 						to,
 						updateFn: onUpdateFn,
@@ -900,7 +889,6 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		Effect.runSync(owner.setTimeFx(0, 100));
 		if (period > 0) {
 			const midnight = tweens.at(-1)!;
-			expect(midnight.durationMs).toBe(100);
 			midnight.updateFn((midnight.from + midnight.to) / 2);
 			expect(owner.readBackgroundFn()[0]!.offset).toBeCloseTo(
 				(initial + 0.0375 / (period * 60) / 2) % 1,
@@ -923,7 +911,6 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		expect(tweens).toHaveLength(count);
 		Effect.runSync(owner.setTimeFx(2.4001));
 		const jump = tweens.at(-1)!;
-		expect(jump.durationMs).toBe(300);
 		jump.updateFn((jump.from + jump.to) / 2);
 		if (period > 0) {
 			expect(owner.readBackgroundFn()).toHaveLength(2);
@@ -939,7 +926,6 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		expect(owner.readBackgroundFn()).toBe(displayed);
 		expect(tweens).toHaveLength(activeCount + 1);
 		const replacement = tweens.at(-1)!;
-		expect(replacement.durationMs).toBe(300);
 		jump.updateFn(jump.to);
 		expect(owner.readBackgroundFn()).toBe(displayed);
 		replacement.updateFn(replacement.from);

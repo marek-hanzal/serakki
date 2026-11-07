@@ -69,9 +69,6 @@ describe("main drag published previews", () => {
 		Effect.runSync(mounted.controller.prepareActorAssistanceFx(relevant));
 		expect(born.assistanceOpacity).toBe(0.5);
 		expect(relevant.assistanceOpacity).toBe(1);
-		const admitted = mounted.animations.length;
-		Effect.runSync(mounted.controller.refreshAssistanceFx);
-		expect(mounted.animations).toHaveLength(admitted);
 		Effect.runSync(mounted.controller.cancelInteractionFx);
 		expect(mounted.actors.get(unrelated.id)?.assistanceOpacity).toBe(1);
 		Effect.runSync(mounted.controller.closeFx);

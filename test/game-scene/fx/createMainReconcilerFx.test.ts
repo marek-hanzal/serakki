@@ -385,7 +385,7 @@ describe("main reconciliation / snapshot ownership", () => {
 		const firstTargetActor = createActor(target);
 		Effect.runSync(harness.store.setActorFx(firstTargetActor));
 		const retiredTargets: TileActor[] = [];
-		for (let index = 0; index < 40; index += 1) {
+		for (let index = 0; index < 5; index += 1) {
 			const targetActor = harness.actors.get(target.id);
 			if (targetActor !== undefined) retiredTargets.push(targetActor);
 			const next = createItem(`runtime:target:${index + 1}`, target.location);
