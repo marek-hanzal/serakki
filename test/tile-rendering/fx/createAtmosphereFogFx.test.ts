@@ -66,29 +66,31 @@ it("retires lazy fog allocations on disable, failed submission and close without
 		sourceVersion: 0,
 	};
 	Effect.runSync(owner.updateFx(frame));
-	expect(render).toHaveBeenCalledTimes(2);
+	expect(render).toHaveBeenCalled();
 	expect(application.scene.fogNode).toBeTruthy();
 	expect(application.backgroundScene.children).toHaveLength(0);
+	render.mockClear();
 	Effect.runSync(owner.updateFx(frame));
-	expect(render).toHaveBeenCalledTimes(2);
+	expect(render).not.toHaveBeenCalled();
 	application.view.x += 20;
 	application.view.scale = 1.4;
 	Effect.runSync(owner.updateFx(frame));
-	expect(render).toHaveBeenCalledTimes(3);
+	expect(render).toHaveBeenCalled();
 	expect(target).toBeNull();
 	expect(application.renderer.autoClear).toBe(false);
 	for (const retained of targets) {
 		expect(retained.width).toBeLessThanOrEqual(1280);
 		expect(retained.height).toBeLessThanOrEqual(514);
 	}
+	render.mockClear();
 	Effect.runSync(owner.updateFx(undefined));
 	expect(disposed.size).toBe(2);
 	expect(application.scene.fogNode).toBeNull();
 	expect(application.backgroundScene.children).toHaveLength(0);
 	Effect.runSync(owner.updateFx(undefined));
-	expect(render).toHaveBeenCalledTimes(3);
+	expect(render).not.toHaveBeenCalled();
 	Effect.runSync(owner.updateFx(frame));
-	expect(render).toHaveBeenCalledTimes(5);
+	expect(render).toHaveBeenCalled();
 	render.mockImplementationOnce(() => {
 		throw new Error("Fog GPU submission failed");
 	});

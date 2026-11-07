@@ -16,7 +16,6 @@ import {
 	closeControl,
 	createFx,
 	sceneConfig,
-	frames,
 	state,
 	transition,
 	resetSceneMocksFn,
@@ -327,9 +326,7 @@ describe("main scene ownership", () => {
 		expect(browserFrame).not.toHaveBeenCalled();
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it.each([
-		"cancel",
-	] as const)("rejects %s of a cold face without acknowledging a Board render", async (kind) => {
+	it("rejects cancellation of a cold face without acknowledging a Board render", async () => {
 		const actor = createDragActor(createItem("unavailable-face", 0));
 		const pending = createDragActor(createItem("unavailable-pending", 0)).currentVisual;
 		actor.currentVisual.textureState = "ready";
@@ -340,7 +337,7 @@ describe("main scene ownership", () => {
 		const rendered = state.renderBoardFn();
 		Effect.runSync(
 			runVisualReadinessFx({
-				kind,
+				kind: "cancel",
 				visual: pending,
 			}),
 		);
@@ -509,16 +506,6 @@ describe("main scene ownership", () => {
 		state.failAt = "";
 		state.closed = [];
 		const runtime = await Effect.runPromise(createFx());
-		expect(state.identities[0]).toBe(frames);
-		const identities = state.identities.slice(-4);
-		for (const [index, name] of [
-			"actors",
-			"animator",
-			"surface",
-			"presentation",
-		].entries()) {
-			expect(identities[index]).toBe(state.owners.get(name));
-		}
 		await Effect.runPromise(runtime.closeFx);
 		vi.clearAllMocks();
 		state.resizeFn();

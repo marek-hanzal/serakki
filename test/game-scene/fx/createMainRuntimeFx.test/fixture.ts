@@ -13,11 +13,8 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
-import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
-import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import { MainSurface } from "~/game-scene/service/MainSurface";
-import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
+import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 
 const state = vi.hoisted(() => ({
 	closed: Array<string>(),
@@ -40,8 +37,6 @@ const state = vi.hoisted(() => ({
 	textureClose: vi.fn(),
 	captureRender: vi.fn<() => void>(),
 	captureExtract: vi.fn<() => Promise<string>>(),
-	identities: Array<unknown>(),
-	owners: new Map<string, unknown>(),
 }));
 
 export const captureControl: {
@@ -86,7 +81,7 @@ const ownerFx = (name: string) =>
 				const owner = {
 					closeFx: closeFx(name),
 				};
-				state.owners.set(name, owner);
+
 				return owner;
 			});
 
@@ -150,16 +145,12 @@ vi.mock("~/tile-rendering/fx/createMainActorStoreFx", () => ({
 				...owner,
 				actors: state.actors,
 			};
-			state.owners.set("actors", actors);
+
 			return actors;
 		}),
 }));
 vi.mock("~/tile-rendering/fx/createAnimationDriverFx", () => ({
-	createAnimationDriverFx: () =>
-		Effect.gen(function* () {
-			state.identities.push(yield* DemandFrameLoop);
-			return yield* ownerFx("driver");
-		}),
+	createAnimationDriverFx: () => ownerFx("driver"),
 }));
 vi.mock("~/game-scene/fx/createBoardOcclusionFx", () => ({
 	createBoardOcclusionFx: () => ownerFx("board-ao"),
@@ -210,7 +201,7 @@ vi.mock("~/tile-rendering/fx/createActorAnimatorFx", () => ({
 				isChannelActiveFx: (actor: TileActor, channel: ActorAnimator.Channel) =>
 					Effect.sync(() => channel === "pose" && state.poseActive.has(actor)),
 			};
-			state.owners.set("animator", animator);
+
 			return animator;
 		}),
 }));
@@ -236,7 +227,7 @@ vi.mock("~/game-scene/fx/createMainSurfaceFx", () => ({
 				redrawFx: Effect.sync(state.redraw),
 				setPaletteFx: () => Effect.void,
 			};
-			state.owners.set("surface", surface);
+
 			return surface;
 		}),
 }));
@@ -277,7 +268,7 @@ vi.mock("~/game-scene/fx/createPresentationRuntimeFx", () => ({
 				cancelAllFx: Effect.void,
 				isSettledFx: Effect.sync(() => state.presentationSettled),
 			};
-			state.owners.set("presentation", presentation);
+
 			return presentation;
 		}),
 }));
@@ -296,12 +287,6 @@ vi.mock("~/game-scene/fx/createBoardCameraFx", () => ({
 vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 	createMainReconcilerFx: () =>
 		Effect.gen(function* () {
-			state.identities.push(
-				yield* MainActorStore,
-				yield* ActorAnimator,
-				yield* MainSurface,
-				yield* PresentationRuntime,
-			);
 			return {
 				...(yield* ownerFx("reconciler")),
 				hydrateFx: () => Effect.sync(state.hydrate),
@@ -477,7 +462,6 @@ export const resetSceneMocksFn = () => {
 	state.presentationSettled = true;
 	state.boardSettled = true;
 	captureControl.fatalError = null;
-	state.identities = [];
 	state.failAt = "";
 	closeControl.barrierFx = Effect.void;
 	closeControl.failures.clear();

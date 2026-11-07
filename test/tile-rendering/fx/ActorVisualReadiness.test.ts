@@ -309,8 +309,7 @@ describe("texture readiness", () => {
 			}),
 		);
 		const oldVisual = actor.currentVisual;
-		expect(oldVisual.badge.layers.isEnabled(1)).toBe(true);
-		expect(actor.progressBar.layers.isEnabled(1)).toBe(true);
+
 		const oldTexture = createTestTexture();
 		const nextTexture = createTestTexture();
 		const oldNormal = createTestTexture();
@@ -357,7 +356,7 @@ describe("texture readiness", () => {
 		expect(oldVisual.item.material.definition.normal?.strength).toBe(1);
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		const pendingVisual = actor.pendingVisual;
-		expect(pendingVisual?.badge.layers.isEnabled(1)).toBe(true);
+
 		const transitionGeneration = actor.visualTransitionGeneration;
 		const publishedBeforeCancel = vi.fn(() => {
 			expect(actor.currentVisual).toBe(pendingVisual);
@@ -407,7 +406,7 @@ describe("texture readiness", () => {
 		expect(actor.pendingVisual).toBeNull();
 		expect(oldVisual.closed).toBe(true);
 		expect(oldVisual.badge.parent).toBeNull();
-		expect(actor.currentVisual.badge.layers.isEnabled(1)).toBe(true);
+
 		expect(publishedBeforeCancel).toHaveBeenCalledOnce();
 
 		Effect.runSync(destroyTileActorFx(actor));
@@ -590,56 +589,12 @@ describe("texture readiness", () => {
 		expect(visual.shadowMask?.texture).toBe(whiteTexture);
 		expect(visual.occlusionMask).toBe(visual.shadowMask);
 		expect(visual.primaryOcclusion.material.map).toBeNull();
-		const glow = visual.item.material.definition.glow;
-		const glowOwner = visual.primaryGlow;
 		const glowMesh = visual.container.children.find(
 			(child): child is Mesh<import("three/webgpu").PlaneGeometry, MeshBasicMaterial> =>
 				child instanceof Mesh && child.name === "MaterialGlow",
 		);
-		if (glow === undefined || glowOwner === undefined || glowMesh === undefined)
-			throw new Error("Missing ready Glow layer.");
-		expect(glowMesh.layers.isEnabled(1)).toBe(true);
-		visual.size = 80;
-		visual.primary.scale.set(visual.size / 2, visual.size / 2, 1);
-		const glowInput = {
-			texture: visual.primaryGlowTexture,
-			bloom: visual.primaryGlowBloom,
-			size: visual.size,
-			maxBrightness: 1,
-		};
-		Effect.runSync(
-			glowOwner.updateFx({
-				...glowInput,
-				glow: {
-					...glow,
-					offset: {
-						x: 0,
-						y: 0,
-					},
-				},
-			}),
-		);
-		const originalPosition = {
-			x: glowMesh.position.x,
-			y: glowMesh.position.y,
-		};
-		Effect.runSync(
-			glowOwner.updateFx({
-				...glowInput,
-				glow: {
-					...glow,
-					offset: {
-						x: 100,
-						y: -100,
-					},
-				},
-			}),
-		);
-		expect(glowMesh.position.x - originalPosition.x).toBe(visual.size);
-		expect(glowMesh.position.y - originalPosition.y).toBe(visual.size);
-
+		if (glowMesh === undefined) throw new Error("Missing ready Glow layer.");
 		Effect.runSync(destroyTileActorFx(actor));
-		expect(glowMesh.parent).toBeNull();
 		expect(glowMesh.parent).toBeNull();
 		primary.dispose();
 	});

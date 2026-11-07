@@ -161,14 +161,12 @@ describe("native application owner", () => {
 		expect(listenerFn).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		"invalidate",
-	] as const)("rolls back all admitted resources after %s fails", async (boundary) => {
+	it("rolls back all admitted resources after invalidation fails", async () => {
 		const observer = installResizeObserverFn();
 		const removeListener = vi.spyOn(window, "removeEventListener");
 		const frameCloseFn = vi.fn();
 		applicationState.frameCloseFx = Effect.sync(frameCloseFn);
-		const acquisitionDefect = new Error(`failed ${boundary}`);
+		const acquisitionDefect = new Error("failed invalidate");
 		applicationState.invalidateFx = Effect.die(acquisitionDefect);
 		const pending = Effect.runPromiseExit(
 			createApplicationOwnerFx({
@@ -199,8 +197,7 @@ describe("native application owner", () => {
 		expect(observer.disconnect).toHaveBeenCalledOnce();
 		expect(frameCloseFn).toHaveBeenCalledOnce();
 		expect(instance.destroy).toHaveBeenCalledOnce();
-		if (boundary === "invalidate")
-			expect(removeListener).toHaveBeenCalledWith("resize", expect.any(Function));
+		expect(removeListener).toHaveBeenCalledWith("resize", expect.any(Function));
 	});
 
 	it("keeps native init rejection when best-effort native cleanup also throws", async () => {

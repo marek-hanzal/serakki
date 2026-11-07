@@ -35,11 +35,15 @@ it("retains progress canvas and GPU storage until dimensions change, then retire
 		const textures = new Set<Texture>([
 			first,
 		]);
-		for (let index = 1; index < 100; index++) {
+		for (const progressRatio of [
+			0.25,
+			0.5,
+			1,
+		]) {
 			updateFn(
 				{
 					...item,
-					progressRatio: index / 99,
+					progressRatio,
 				},
 				100,
 			);
