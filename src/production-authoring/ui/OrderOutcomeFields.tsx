@@ -9,7 +9,6 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Markdown } from "~/ui/ui/Markdown";
-import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
 /** Item and Space plans share exact Production-use authoring; Self follows the actual consumer. */
@@ -101,7 +100,7 @@ export const OrderOutcomeFields = ({
 						<Markdown>
 							{selfProductions.length === 0
 								? "The actual Self definitions do not share an enqueuable Production. Choose Selected Item or change the Line's consumers."
-								: `Self uses ${selfSubjects.map(({ title }) => title).join(", ")}. Only exact Productions available on every possible Self definition are listed.`}
+								: `Self uses ${selfSubjects.map(({ title }) => title).join(", ")}.`}
 						</Markdown>
 					),
 				)
@@ -158,7 +157,18 @@ export const OrderOutcomeFields = ({
 				clearLabel="Clear"
 				value={value.productionUid}
 				error={readStudioFormValidationErrorFn(issues, "productionUid")}
-				description="Choose one timed Line from the target's Production. Renaming the Line keeps this reference."
+				description={match(value.target)
+					.with(
+						{
+							type: "self",
+						},
+						() =>
+							"Choose one timed Line from the target's Production. Renaming the Line keeps this reference. Only exact Productions available on every possible Self definition are listed.",
+					)
+					.otherwise(
+						() =>
+							"Choose one timed Line from the target's Production. Renaming the Line keeps this reference.",
+					)}
 				options={productions.map((production) => ({
 					id: production.uid,
 					label: `${production.title || production.uid} · ${formatDurationFn(production.runtimeMs)}`,
@@ -185,7 +195,6 @@ export const OrderOutcomeFields = ({
 			{value.productionUid === "" ? null : (
 				<p className="text-xs text-muted">Production UID: {value.productionUid}</p>
 			)}
-			<OrderHelp />
 		</div>
 	);
 };

@@ -1,3 +1,8 @@
+import { useContext } from "react";
+import { readFormValuePathFn } from "~/item-authoring/fn/readFormValuePathFn";
+import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
+import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
+import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
@@ -121,118 +126,165 @@ const DropTargetFields = ({
 	readonly onChangeFn: (target: DropTargetSchema.Type) => void;
 }) => {
 	const project = useStudioProject();
-	const spaceField =
-		target.type === "query" ? null : (
-			<SpaceSelector
-				spaces={project.config.spaces}
-				value={target.spaceUid}
-				error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
-				onChangeFn={(spaceUid) =>
-					onChangeFn({
-						...target,
-						spaceUid,
-					})
-				}
-			/>
-		);
-	if (target.type === "position")
-		return (
-			<>
-				{spaceField}
-				<div
-					className="grid grid-cols-2 gap-4"
-					data-ui="OutcomeDropOriginFields"
-				>
-					{(
-						[
-							"x",
-							"y",
-						] as const
-					).map((axis) => (
-						<StudioNumberControl
-							key={axis}
-							label={`Drop origin ${axis.toUpperCase()}`}
-							min={0}
-							value={target[axis]}
-							clearLabel="Clear"
-							error={readStudioFormValidationErrorFn(issues, "target", axis)}
-							onChangeFn={(coordinate) =>
-								onChangeFn({
-									...target,
-									[axis]: coordinate,
-								})
-							}
-						/>
-					))}
-				</div>
-			</>
-		);
-	const selector = target.type === "query" ? target.query.selector : target.selector;
-	const selectorPath =
-		target.type === "query"
-			? [
-					"target",
-					"query",
-					"selector",
-				]
-			: [
-					"target",
-					"selector",
-				];
-	return (
-		<>
-			{spaceField}
-			<SelectorControl
-				label="Target"
-				value={selector}
-				error={readStudioFormValidationErrorFn(
-					issues,
-					...selectorPath,
-					selector.type === "item" ? "itemUid" : "group",
-				)}
-				onChangeFn={(selector) =>
-					onChangeFn(
-						target.type === "query"
-							? {
-									...target,
-									query: {
-										...target.query,
-										selector,
-									},
+	const panels = useContext(StudioFormPanelsContext);
+	const { values, validationIssues, submissionAttempts } = useLineAuthoring();
+	const path = readFormValuePathFn(values, target);
+	const firstIssue = validationIssues[0];
+	const focusAttempt =
+		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
+			? submissionAttempts
+			: undefined;
+	const fields = match(target)
+		.with(
+			{
+				type: "position",
+			},
+			(target) => (
+				<>
+					<SpaceSelector
+						spaces={project.config.spaces}
+						value={target.spaceUid}
+						error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+						onChangeFn={(spaceUid) =>
+							onChangeFn({
+								...target,
+								spaceUid,
+							})
+						}
+					/>
+					<div
+						className="grid grid-cols-2 gap-4"
+						data-ui="OutcomeDropOriginFields"
+					>
+						{(
+							[
+								"x",
+								"y",
+							] as const
+						).map((axis) => (
+							<StudioNumberControl
+								key={axis}
+								label={`Drop origin ${axis.toUpperCase()}`}
+								min={0}
+								value={target[axis]}
+								clearLabel="Clear"
+								error={readStudioFormValidationErrorFn(issues, "target", axis)}
+								onChangeFn={(coordinate) =>
+									onChangeFn({
+										...target,
+										[axis]: coordinate,
+									})
 								}
-							: {
-									...target,
+							/>
+						))}
+					</div>
+				</>
+			),
+		)
+		.with(
+			{
+				type: "query",
+			},
+			(target) => (
+				<>
+					<SelectorControl
+						label="Target"
+						value={target.query.selector}
+						description="Capture the nearest matching Board Item from the action's actual origin, with stable ties. The placement anchor does not change this search."
+						error={readStudioFormValidationErrorFn(
+							issues,
+							"target",
+							"query",
+							"selector",
+							target.query.selector.type === "item" ? "itemUid" : "group",
+						)}
+						onChangeFn={(selector) =>
+							onChangeFn({
+								...target,
+								query: {
+									...target.query,
 									selector,
 								},
-					)
-				}
-			/>
-			{target.type === "query" ? (
-				<QueryDistanceControl
-					value={target.query.distance}
-					error={readStudioFormValidationErrorFn(issues, "target", "query", "distance")}
-					onChangeFn={(distance) =>
-						onChangeFn({
-							...target,
-							query: {
-								...target.query,
-								distance,
-							},
-						})
-					}
+							})
+						}
+					/>
+					<QueryDistanceControl
+						value={target.query.distance}
+						error={readStudioFormValidationErrorFn(
+							issues,
+							"target",
+							"query",
+							"distance",
+						)}
+						onChangeFn={(distance) =>
+							onChangeFn({
+								...target,
+								query: {
+									...target.query,
+									distance,
+								},
+							})
+						}
+					/>
+				</>
+			),
+		)
+		.with(
+			{
+				type: "space",
+			},
+			(target) => (
+				<>
+					<SpaceSelector
+						spaces={project.config.spaces}
+						value={target.spaceUid}
+						error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+						onChangeFn={(spaceUid) =>
+							onChangeFn({
+								...target,
+								spaceUid,
+							})
+						}
+					/>
+					<SelectorControl
+						label="Target"
+						value={target.selector}
+						description="Capture one matching Board Item in this global Space, ordered by Y, X and identity. First use initializes a missing Space in the same transaction before selection. There is no relative distance or invented origin."
+						error={readStudioFormValidationErrorFn(
+							issues,
+							"target",
+							"selector",
+							target.selector.type === "item" ? "itemUid" : "group",
+						)}
+						onChangeFn={(selector) =>
+							onChangeFn({
+								...target,
+								selector,
+							})
+						}
+					/>
+				</>
+			),
+		)
+		.exhaustive();
+	if (panels === undefined) return fields;
+	return (
+		<StudioFormDetailPanel
+			title="Target settings"
+			icon={Target}
+			selectionKey={`drop-target:${target.type}`}
+			focusAttempt={focusAttempt}
+			triggerFn={(openFn) => (
+				<StudioPanelOpenButton
+					data-action="open drop target settings"
+					label="Edit target"
+					icon={Target}
+					onOpenFn={openFn}
 				/>
-			) : null}
-			<Markdown>
-				{target.type === "query"
-					? "Capture the nearest matching Board Item from the action's actual origin, with stable ties. The placement anchor does not change this search."
-					: "Capture one matching Board Item in this global Space, ordered by Y, X and identity. First use initializes a missing Space in the same transaction before selection. There is no relative distance or invented origin."}
-			</Markdown>
-			<Markdown>
-				{
-					"The complete quantity must fit before only its first new Item attempts ordinary Apply/Receive interaction with this exact target. No rule leaves an ordinary spawn. Missing, moved or changed targets and rejected interactions roll back the complete attempt. Siblings do not retry. See Lines help for details."
-				}
-			</Markdown>
-		</>
+			)}
+		>
+			{() => fields}
+		</StudioFormDetailPanel>
 	);
 };
 
@@ -581,7 +633,7 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 												label: "Target Item",
 												icon: Target,
 												description:
-													"Requires an Apply/Receive Line use. The captured target owns this exact room.",
+													"Requires an Apply/Receive interaction. The captured target owns this exact room.",
 											},
 										]}
 										onChangeFn={(owner) =>
@@ -622,7 +674,7 @@ const ReplaceOutcomeFields = ({
 	return (
 		<StudioItemReferenceControl
 			label="Item"
-			description="Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup; unused material still needs space. Later Self operations keep the retired original ID and do nothing."
+			description="Remove Self and create a fresh Item in this exact cell. Work and Inventory rooms use ordinary removal cleanup. Later Self operations keep the retired original ID and do nothing."
 			error={readStudioFormValidationErrorFn(validationIssues, "itemUid")}
 			value={value.itemUid}
 			onChangeFn={(itemUid) =>

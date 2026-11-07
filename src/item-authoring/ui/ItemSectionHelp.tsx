@@ -1,3 +1,5 @@
+import { DropHelp } from "~/production-authoring/ui/DropHelp";
+import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
 import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
 import { Markdown } from "~/ui/ui/Markdown";
@@ -52,15 +54,28 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			</Markdown>
 		),
 	},
-	reactions: ReactionHelp,
+	reactions: {
+		title: ReactionHelp.title,
+		content: (
+			<>
+				{ReactionHelp.content}
+				<DropHelp />
+				<OrderHelp />
+			</>
+		),
+	},
 	production: {
 		title: "Production",
 		content: (
-			<Markdown>
-				{
-					"**Production** gives the Item a shared work queue. Choose **Create Production action**, then **Outcomes** to start with a direct sequence and zero duration or **Line** to set up a recipe. Both use the same work queue and Line settings.\n\nFor example, create **Cook fish** with its ingredients, result and a fixed 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** sets the authored starting choice for **Simple Production** and the **Default Production** trigger. A player can override that choice for a live Item.\n- **Available** must pass for admission and continued work. **Visible** independently controls display and never pauses work. Leaving either Condition empty permits it.\n- The **Default** interface shows ingredients. **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Duration** is fixed and captured when a job starts. Conditions do not change its speed.\n\nDuplicating a Production Line gives the copy a fresh UID and keeps the authored Default on its original Line. Removing the selected Line clears the authored Default. Save keeps your changes. Discard restores the saved configuration."
-				}
-			</Markdown>
+			<>
+				<Markdown>
+					{
+						"**Production** gives the Item a shared work queue. Choose **Create Production action**, then **Outcomes** to start with a direct sequence and zero duration or **Line** to set up a recipe. Both use the same work queue and Line settings.\n\nFor example, create **Cook fish** with its ingredients, result and a fixed 20-second duration.\n\n- **Queue capacity** limits accepted work, including the active job.\n- **Default** sets the authored starting choice for **Simple Production** and the **Default Production** trigger. A player can override that choice for a live Item.\n- **Available** must pass for admission and continued work. **Visible** independently controls display and never pauses work. Leaving either Condition empty permits it.\n- The **Default** interface shows ingredients. **Simple** keeps the controls and hides the ingredients. The requirements still apply.\n- **Duration** is fixed and captured when a job starts. Conditions do not change its speed.\n\nDuplicating a Production Line gives the copy a fresh UID and keeps the authored Default on its original Line. Removing the selected Line clears the authored Default. Save keeps your changes. Discard restores the saved configuration."
+					}
+				</Markdown>
+				<DropHelp />
+				<OrderHelp />
+			</>
 		),
 	},
 	notes: {
@@ -85,20 +100,36 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 	},
 	apply: {
 		title: "Apply",
-		content: <InteractionHelp />,
+		content: (
+			<>
+				<InteractionHelp />
+				<DropHelp />
+				<OrderHelp />
+			</>
+		),
 	},
 	receive: {
 		title: "Receive",
-		content: <InteractionHelp />,
+		content: (
+			<>
+				<InteractionHelp />
+				<DropHelp />
+				<OrderHelp />
+			</>
+		),
 	},
 	interval: {
 		title: "Interval",
 		content: (
-			<Markdown>
-				{
-					"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
-				}
-			</Markdown>
+			<>
+				<Markdown>
+					{
+						"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
+					}
+				</Markdown>
+				<DropHelp />
+				<OrderHelp />
+			</>
 		),
 	},
 	lighting: {
