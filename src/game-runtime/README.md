@@ -72,7 +72,7 @@ When scoped Job work already selects the step-start Item cohort, Item timers reu
 | `game-time` | Game-minute scalar and fixed-step clock calculation | [`../game-time/schema/GameTimeSchema.ts`](../game-time/schema/GameTimeSchema.ts), [`../game-time/fn/advanceGameTimeFn.ts`](../game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle order | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Interval pulses, one-shot Lifetime across storage and atomic timer reactions | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `reaction` | Exact-instance waiting windows and bounded immediate weighted Line waves | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
+| `reaction` | Exact-instance waiting windows and bounded immediate waves of direct Outcomes or weighted Lines | [`../reaction/fx/settleReactionsFx.ts`](../reaction/fx/settleReactionsFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
 | `game-worker` | Finite process contract, session lifecycle and bounded projection publication | [`../game-worker/README.md`](../game-worker/README.md) |

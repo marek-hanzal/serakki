@@ -6,7 +6,7 @@ import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { Effect, Option } from "effect";
 import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -535,7 +535,7 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 			)
 			.exhaustive(),
 	};
-	if (reaction?.type === "sequence")
+	if (isMatching({ type: "sequence" }, reaction))
 		return yield* attemptDirectOutcomeSequenceFx({
 			...context,
 			...execution,
@@ -597,7 +597,7 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 	});
 });
 
-/** All Item/Space waves share the one Tick budget and unpublished draft before final Counter limits. */
+/** All Item and Space waves share the same Tick budget and unpublished draft. */
 export const settleReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	spaces?: ReadonlySet<string>,
@@ -665,7 +665,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 			const applied = yield* attemptReactionFx(owner, activation, draft);
 			changed ||= applied.runtime !== draft;
 			draft = applied.runtime;
-			if (applied.type === "success" || applied.type === "noop")
+			if (isMatching({ type: P.union("success", "noop") }, applied))
 				draft = yield* markActivationFx(draft, activation, "fired");
 			facts.push(...applied.facts);
 		}
