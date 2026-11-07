@@ -1,5 +1,5 @@
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { z } from "zod";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
@@ -173,8 +173,8 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let openReady = false;
 	let opening: PendingRequest | null = null;
 	let publication: createGameWorkerPublicationFx.Output | null = null;
-	let interaction: Effect.Success<ReturnType<typeof createGameWorkerInteractionFx>> | null = null;
-	let diagnostics: Effect.Success<ReturnType<typeof createGameWorkerDiagnosticsFx>> | null = null;
+	let interaction: createGameWorkerInteractionFx.Output | null = null;
+	let diagnostics: createGameWorkerDiagnosticsFx.Output | null = null;
 	let lifecycle: GameWorkerProtocolSchema.Control["lifecycle"] = "prepared";
 	let activated = false;
 	let statusRevision = 0;
@@ -534,26 +534,38 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				config,
 				startPaused: true,
 				speedUpMultiplier: payload.simulation.speedUpMultiplier,
-				...(payload.initial.kind === "restore"
-					? {
-							state: payload.initial.state,
-						}
-					: {}),
-				...(payload.persistence.kind === "host"
-					? {
+				...match(payload.initial)
+					.with(
+						{
+							kind: "restore",
+							state: P.select(),
+						},
+						(state) => ({
+							state,
+						}),
+					)
+					.otherwise(() => ({})),
+				...match(payload.persistence)
+					.with(
+						{
+							kind: "host",
+							autosaveIntervalMs: P.select(),
+						},
+						(intervalMs) => ({
 							save: {
-								intervalMs: payload.persistence.autosaveIntervalMs,
+								intervalMs,
 								isEnabledFn: () => activated,
 								writeFx: (
 									state: StateSchema.Type,
 									metadata: RuntimeSaveFx.Metadata,
 								) => writeHostFx("current", state, metadata).pipe(Effect.asVoid),
 							},
-						}
-					: {}),
+						}),
+					)
+					.otherwise(() => ({})),
 			});
 			session = created;
-			const unsubscribeFatal = created.subscribeFatalErrorFn(() => {
+			const unsubscribeFatalFn = created.subscribeFatalErrorFn(() => {
 				const error = created.getFatalErrorFn();
 				if (error !== null)
 					freezeFn(
@@ -564,7 +576,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 							.otherwise(() => "invalid-runtime" as const),
 					);
 			});
-			yield* Scope.addFinalizer(ownerScope, Effect.sync(unsubscribeFatal));
+			yield* Scope.addFinalizer(ownerScope, Effect.sync(unsubscribeFatalFn));
 			publication = yield* createGameWorkerPublicationFx({
 				session: created,
 				config,
@@ -618,10 +630,18 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					identity: payload.diagnostics,
 					restored: payload.initial.kind === "restore",
 				}).pipe(Scope.provide(ownerScope));
-			if (payload.initial.kind === "new") {
-				yield* created.runFx(startFx());
-				yield* created.runFx(setSimpleModeFx(payload.initial.simpleMode));
-			}
+			yield* match(payload.initial)
+				.with(
+					{
+						kind: "new",
+					},
+					(initial) =>
+						Effect.gen(function* () {
+							yield* created.runFx(startFx());
+							yield* created.runFx(setSimpleModeFx(initial.simpleMode));
+						}),
+				)
+				.otherwise(() => Effect.void);
 			if (payload.simulation.enableCheats)
 				yield* created.runFx(
 					setCheatEnabledFx({
@@ -1027,18 +1047,25 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				},
 				(reply) => {
 					if (hostWrite?.id !== reply.hostRequestId) return;
-					if (
-						reply.outcome.kind === "ok" &&
-						reply.outcome.receipt.slot !== hostWrite.slot
-					)
-						Deferred.doneUnsafe(
-							hostWrite.result,
-							Effect.fail({
-								code: "save-failed",
-								message: "The host acknowledged a different save slot.",
-							}),
-						);
-					else Deferred.doneUnsafe(hostWrite.result, Effect.succeed(reply.outcome));
+					const settlementFx = match(reply.outcome)
+						.returnType<
+							Effect.Effect<HostReply["outcome"], GameWorkerErrorSchema.Type>
+						>()
+						.with(
+							{
+								kind: "ok",
+								receipt: {
+									slot: P.not(hostWrite.slot),
+								},
+							},
+							() =>
+								Effect.fail({
+									code: "save-failed",
+									message: "The host acknowledged a different save slot.",
+								}),
+						)
+						.otherwise((outcome) => Effect.succeed(outcome));
+					Deferred.doneUnsafe(hostWrite.result, settlementFx);
 				},
 			)
 			.with(

@@ -18,6 +18,12 @@ import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticVa
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { TickFx } from "~/game-tick/service/TickFx";
 
+export namespace createGameWorkerDiagnosticsFx {
+	export interface Output {
+		readonly captureFn: () => GameWorkerProtocolSchema.DiagnosticCapture;
+	}
+}
+
 /** Bounded evidence lives beside canonical state; only an explicit capture crosses the transport. */
 export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnosticsFx")(function* ({
 	config,
@@ -202,5 +208,5 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 							],
 			};
 		},
-	};
+	} satisfies createGameWorkerDiagnosticsFx.Output;
 });

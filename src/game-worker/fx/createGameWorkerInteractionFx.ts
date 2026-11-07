@@ -17,6 +17,7 @@ import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovement
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
+import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 
 interface Interaction {
 	readonly id: number;
@@ -25,6 +26,29 @@ interface Interaction {
 	target: GameWorkerProtocolSchema.InteractionDestination | null;
 	targetRevision: number;
 	invalidated: "source-unavailable" | "source-moved" | null;
+}
+
+export namespace createGameWorkerInteractionFx {
+	export interface Output {
+		readonly startFx: (
+			payload: GameWorkerProtocolSchema.BoardItem & {
+				readonly interactionId: number;
+			},
+			onCommitFn: () => boolean,
+		) => Effect.Effect<boolean, unknown>;
+		readonly cancelFn: (interactionId: number) => void;
+		readonly cancelFx: (interactionId: number) => Effect.Effect<void>;
+		readonly executeFx: (
+			payload: GameWorkerProtocolSchema.InteractionExecution,
+			onCommitFn: () => boolean,
+		) => Effect.Effect<DropItemResult, unknown>;
+		readonly setTargetFn: (payload: GameWorkerProtocolSchema.InteractionTarget) => void;
+		readonly followFn: (runtime: RuntimeSchema.Type) => void;
+		readonly readViewFx: (
+			runtime: RuntimeSchema.Type,
+		) => Effect.Effect<GameViewSchema.Interaction | null, unknown>;
+		readonly closeFx: Effect.Effect<void>;
+	}
 }
 
 /** One pending item operation owns its exact source and movement hold, independently of input and presentation. */
@@ -298,5 +322,5 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		followFn,
 		readViewFx,
 		closeFx,
-	};
+	} satisfies createGameWorkerInteractionFx.Output;
 });
