@@ -257,8 +257,26 @@ const readRuleAdmissionFn = (
 				type: "atmosphere-point",
 			},
 			({ space, atmosphereUid, pointUid }) => {
-				const spatial = space.type === "origin";
-				const spaceUid = space.type === "space" ? space.spaceUid : undefined;
+				const { spatial, spaceUid } = match(space)
+					.with(
+						{
+							type: "origin",
+						},
+						() => ({
+							spatial: true,
+							spaceUid: undefined,
+						}),
+					)
+					.with(
+						{
+							type: "space",
+						},
+						({ spaceUid }) => ({
+							spatial: false,
+							spaceUid,
+						}),
+					)
+					.exhaustive();
 				const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
 				let reason:
 					| "missing-space"

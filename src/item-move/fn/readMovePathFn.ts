@@ -17,7 +17,7 @@ export namespace readMovePathFn {
 	export interface Props {
 		readonly geometry: SpaceGeometry;
 		readonly origin: PositionSchema.Type;
-		/** Canonical occupants and delivery leases in this exact Space, excluding Self. */
+		/** Canonical occupants in this exact Space, excluding Self. */
 		readonly claims: readonly PositionSchema.Type[];
 		readonly goal:
 			| {
