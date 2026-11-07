@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { matchesItemSelectorFn } from "./matchesItemSelectorFn";
@@ -14,15 +15,29 @@ export const readInteractionSubjectsFn = <Item extends Pick<ItemSchema.Type, "ui
 	readonly interaction: Pick<InteractionSchema.Type, "on" | "selector">;
 	readonly branch: InteractionSchema.Participant;
 }): readonly Item[] => {
-	const ownerBranch = interaction.on === "apply" ? "dragged" : "receiver";
-	return branch === ownerBranch
-		? [
+	return match({
+		on: interaction.on,
+		branch,
+	})
+		.with(
+			{
+				on: "apply",
+				branch: "dragged",
+			},
+			{
+				on: "receive",
+				branch: "receiver",
+			},
+			() => [
 				item,
-			]
-		: items.filter((item) =>
+			],
+		)
+		.otherwise(() =>
+			items.filter((item) =>
 				matchesItemSelectorFn({
 					item,
 					selector: interaction.selector,
 				}),
-			);
+			),
+		);
 };

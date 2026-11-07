@@ -116,12 +116,15 @@ export const CounterPicker = ({
 										options={commonCounters.map(({ uid, title }) => ({
 											id: uid,
 											label: title || "Unnamed Counter",
+											meta: "Local Counter shared by every matching Self Item.",
 											terms: [
 												uid,
 											],
 										}))}
 										value={value}
-										renderPreviewFn={() => null}
+										renderPreviewFn={() => (
+											<Gauge className="size-5 text-accent" />
+										)}
 										onChangeFn={onChangeFn}
 									/>
 								),

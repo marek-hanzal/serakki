@@ -23,7 +23,16 @@ const readOutcomeConditionUidsFn = (
 				({ available }) => available,
 			)
 			.otherwise(() => undefined),
-		...readOutcomeSetsFn(outcome?.type === undefined ? undefined : outcome).flatMap((set) => [
+		...readOutcomeSetsFn(
+			match(outcome)
+				.with(
+					P.select({
+						type: P.not(undefined),
+					}),
+					(outcome) => outcome,
+				)
+				.otherwise(() => undefined),
+		).flatMap((set) => [
 			match(set)
 				.with(
 					{

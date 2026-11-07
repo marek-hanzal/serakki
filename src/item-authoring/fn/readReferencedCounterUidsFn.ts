@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
@@ -11,10 +12,6 @@ import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEn
 import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 
-type CounterReference = {
-	readonly counterUid: string;
-};
-
 /** Checks exact Counter namespaces in the draft and in the other accepted definitions. */
 export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValues) => {
 	const remaining = new Set(draft.counters.map(({ uid }) => uid));
@@ -26,7 +23,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		remaining.delete(counterUid);
 		referenced.add(counterUid);
 	};
-	const markFn = ({ counterUid }: CounterReference, isSelfFn: () => boolean) => {
+	const markFn = (counterUid: string, isSelfFn: () => boolean) => {
 		if (remaining.has(counterUid) && isSelfFn()) markCounterFn(counterUid);
 	};
 	const readOutcomesFn = (
@@ -36,24 +33,47 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		for (const set of readOutcomeSetsFn(plan))
 			for (const roll of readOutcomeRollsFn(set))
 				for (const outcome of roll.outcome)
-					if (outcome.type === "counter") markFn(outcome, isSelfFn);
+					match(outcome)
+						.with(
+							{
+								type: "counter",
+								counterUid: P.select(),
+							},
+							(counterUid) => markFn(counterUid, isSelfFn),
+						)
+						.otherwise(() => undefined);
 	};
 	const readLineFn = (
 		line: Pick<ProductionDraft.Line, "input" | "outcome">,
 		isSelfFn: () => boolean,
 	) => {
-		for (const input of line.input) if (input.type === "counter") markFn(input, isSelfFn);
+		for (const input of line.input)
+			match(input)
+				.with(
+					{
+						type: "counter",
+						counterUid: P.select(),
+					},
+					(counterUid) => markFn(counterUid, isSelfFn),
+				)
+				.otherwise(() => undefined);
 		readOutcomesFn(line.outcome, isSelfFn);
 	};
 	for (const item of items) {
 		for (const { uid: conditionUid, root } of item.conditions) {
 			const counterUids = readConditionNodesFn(root)
 				.flatMap(({ node }) =>
-					node.type === "counter"
-						? [
-								node.counterUid,
-							]
-						: [],
+					match(node)
+						.with(
+							{
+								type: "counter",
+								counterUid: P.select(),
+							},
+							(counterUid) => [
+								counterUid,
+							],
+						)
+						.otherwise(() => []),
 				)
 				.filter((uid) => remaining.has(uid));
 			if (counterUids.length === 0) continue;
@@ -69,7 +89,14 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			...readReactionOutcomeEntriesFn(item),
 		])
 			readOutcomesFn(
-				outcome.type === undefined ? undefined : outcome,
+				match(outcome)
+					.with(
+						P.select({
+							type: P.not(undefined),
+						}),
+						(outcome) => outcome,
+					)
+					.otherwise(() => undefined),
 				() => item.uid === draft.uid,
 			);
 		for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item))
