@@ -1,10 +1,5 @@
-import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
-import { selectDropTargetFn } from "~/outcome/fn/selectDropTargetFn";
-import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
-import type { EngineFact } from "~/game-event/type/EngineFact";
 import { resolveDropPlacementFx } from "./resolveDropPlacementFx";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -15,7 +10,6 @@ import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { applyPositionedItemInteractionsFx } from "./applyPositionedItemInteractionsFx";
-import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 
 export namespace applyItemOutcomeFx {
@@ -36,110 +30,23 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
-	const prepared = yield* match(drop.target)
-		.with(
-			{
-				type: "space",
-			},
-			(target) =>
-				Effect.gen(function* () {
-					const destination = yield* resolveSpaceInstanceFx({
-						runtime,
-						spaceUid: target.spaceUid,
-					});
-					if (destination === undefined)
-						return yield* new DropDestinationUnavailableError({
-							reason: "missing-target",
-						});
-					return {
-						runtime: destination.runtime,
-						destination: drop.destination,
-						target: selectDropTargetFn({
-							candidates: destination.runtime.items.filter(
-								(item) =>
-									item.location.space === destination.space &&
-									matchesItemSelectorFn({
-										item: item.item,
-										selector: target.selector,
-									}),
-							),
-						}),
-						facts:
-							destination.initialization === undefined
-								? []
-								: [
-										{
-											type: "space:rebuilt",
-											effect: destination.initialization,
-										} satisfies EngineFact,
-									],
-					};
-				}),
-		)
-		.with(
-			{
-				type: "position",
-			},
-			(destination) =>
-				Effect.succeed({
-					runtime,
-					target: undefined,
-					destination,
-					facts: [],
-				}),
-		)
-		.otherwise((target) =>
-			Effect.succeed({
-				runtime,
-				target,
-				destination: drop.destination,
-				facts: [],
-			}),
-		);
-	if (prepared.target === null)
-		return yield* new DropDestinationUnavailableError({
-			reason: "missing-target",
-		});
-	const target = prepared.target;
-	const selected =
-		target === undefined
-			? undefined
-			: prepared.runtime.items.find(
-					(item) =>
-						item.id === target.itemId &&
-						item.item.uid === target.itemUid &&
-						isSameGridLocationFn({
-							left: item.location,
-							right: target.location,
-						}),
-				);
-	if (
-		target !== undefined &&
-		(selected === undefined ||
-			!Object.hasOwn(prepared.runtime.spaceUidByInstance, target.location.space))
-	)
-		return yield* new DropDestinationUnavailableError({
-			reason: "changed-target",
-			targetItemId: target.itemId,
-		});
 	const destination = yield* resolveDropPlacementFx({
-		destination: prepared.destination,
-		origin: target?.location ?? origin,
+		destination: drop.target ?? drop.destination,
+		origin,
 		placement: drop.placement,
-		runtime: prepared.runtime,
+		runtime,
 	});
 	const placementOrigin = destination.origin;
 	const destinationRuntime = destination.runtime;
 	const interactionTarget =
-		selected ??
-		(prepared.destination?.type !== "position"
+		drop.target === undefined
 			? undefined
 			: destinationRuntime.items.find((item) =>
 					isSameGridLocationFn({
 						left: item.location,
 						right: placementOrigin,
 					}),
-				));
+				);
 	let draft = destinationRuntime;
 	const results: PlacementPlan[] = [];
 	let quantity = drop.quantity;
@@ -194,7 +101,6 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 		plan,
 		interacted.runtime,
 		[
-			...prepared.facts,
 			...destination.facts,
 			...interacted.facts,
 		],

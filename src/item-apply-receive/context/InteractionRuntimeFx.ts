@@ -1,5 +1,4 @@
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
-import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -44,7 +43,6 @@ export type InteractionRuntimeError =
 	| MoveBlockedError
 	| InteractionUnavailableError
 	| AtmosphereTransitionError
-	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
 	| OutcomeContextError

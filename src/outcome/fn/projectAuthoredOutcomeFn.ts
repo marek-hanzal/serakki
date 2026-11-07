@@ -253,7 +253,6 @@ const projectOutcomeFn = (
 						? undefined
 						: readDropTargetLabelFn({
 								target: outcome.target,
-								items,
 								spaces,
 							}),
 				destination: outcome.destination,

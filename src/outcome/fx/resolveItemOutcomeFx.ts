@@ -11,7 +11,6 @@ import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx"
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { rollQuantityFx } from "./rollQuantityFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { resolveDropTargetFx } from "./resolveDropTargetFx";
 
 /** A rejected item consumes no quantity randomness and is never replaced. */
 export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
@@ -132,13 +131,7 @@ export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
 						itemUid: outcome.itemUid,
 						placement: outcome.placement,
 						destination,
-						target:
-							outcome.target === undefined
-								? undefined
-								: yield* resolveDropTargetFx({
-										target: outcome.target,
-										origin,
-									}),
+						target: outcome.target,
 						quantity: yield* rollQuantityFx({
 							quantity: outcome.quantity,
 						}),

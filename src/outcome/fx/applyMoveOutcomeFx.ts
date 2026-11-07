@@ -1,5 +1,4 @@
 import { match } from "ts-pattern";
-import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -41,7 +40,6 @@ type MoveOutcomeError =
 	| MoveBlockedError
 	| AtmosphereTransitionError
 	| InteractionUnavailableError
-	| DropTargetReferenceError
 	| OrderReferenceError
 	| OrderUnavailableError
 	| OutcomeContextError

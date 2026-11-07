@@ -28,7 +28,6 @@ export const readItemConnectionQueryFn = (
 			"artwork-condition",
 			"rule-reference",
 			"order-outcome",
-			"drop-target",
 			"move-target",
 			"rule-counter",
 			"item-counter",

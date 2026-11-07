@@ -398,7 +398,6 @@ const Relationship = ({
 						{itemOutcome.target?.type === "position"
 							? ` · ${readDropTargetLabelFn({
 									target: itemOutcome.target,
-									items: project.config.itemById,
 									spaces: project.config.spaces,
 								})}`
 							: ""}

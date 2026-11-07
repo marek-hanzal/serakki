@@ -235,11 +235,6 @@ const edgeDetailsFn = (
 	});
 	const note = match(edge.kind)
 		.with(
-			"drop-target",
-			() =>
-				"Drop target: reference only; complete quantity placement precedes at most the first new Item Interaction",
-		)
-		.with(
 			"order-outcome",
 			() => "Order: one ordinary queue intent; nearest accepting candidate",
 		)

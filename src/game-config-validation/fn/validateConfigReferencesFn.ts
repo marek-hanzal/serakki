@@ -573,32 +573,6 @@ const validateOutcomeFn = ({
 				subject: "item",
 			},
 			(outcome) => {
-				if (
-					outcome.type === "item" &&
-					outcome.target !== undefined &&
-					outcome.target.type !== "position"
-				) {
-					const target = outcome.target;
-					diagnostics.push(
-						...validateSelectorReferenceFn({
-							config,
-							groups,
-							selector:
-								target.type === "query" ? target.query.selector : target.selector,
-							path: [
-								...path,
-								"target",
-								...(target.type === "query"
-									? [
-											"query",
-										]
-									: []),
-								"selector",
-							],
-							source,
-						}),
-					);
-				}
 				if (config.itemById.has(outcome.itemUid)) return;
 				diagnostics.push({
 					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

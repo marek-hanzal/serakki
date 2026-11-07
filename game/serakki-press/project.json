@@ -40798,26 +40798,6 @@
 						"type": "sequence",
 						"outcome": [
 							{
-								"type": "item",
-								"subject": "item",
-								"itemUid": "lmqhjqasfkennt7lk2kgb1og",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"target": {
-									"type": "query",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "nlghiey9a334j7of20ygiu0d"
-										},
-										"distance": "any"
-									}
-								}
-							},
-							{
 								"type": "replace",
 								"itemUid": "wl5s2jkr5jf009rl3rglra5d"
 							}
@@ -59037,24 +59017,6 @@
 								},
 								{
 									"type": "item",
-									"itemUid": "wt3snxfmsj8jzywo2iwu0hq2",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"placement": "drop",
-									"subject": "item",
-									"target": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
-										"selector": {
-											"type": "item",
-											"itemUid": "q0lku9x86y32q801n8cm8mwj"
-										}
-									}
-								},
-								{
-									"type": "item",
 									"itemUid": "jitv527kiwjyym0f8tzsnka1",
 									"quantity": {
 										"min": 1,
@@ -71779,26 +71741,6 @@
 						"type": "sequence",
 						"outcome": [
 							{
-								"type": "item",
-								"subject": "item",
-								"itemUid": "mm5kiirlkuc01639fd69ihy1",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"target": {
-									"type": "query",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "tn84hjsqq8n0ed5nohdhbq2g"
-										},
-										"distance": "any"
-									}
-								}
-							},
-							{
 								"type": "replace",
 								"itemUid": "h4l5smwktzfwqo5kkytlx7d3"
 							}
@@ -73223,24 +73165,6 @@
 									},
 									"placement": "drop",
 									"subject": "item"
-								},
-								{
-									"type": "item",
-									"itemUid": "wrl85s7diyywo3ms84hhq90i",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"placement": "drop",
-									"subject": "item",
-									"target": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
-										"selector": {
-											"type": "item",
-											"itemUid": "q0lku9x86y32q801n8cm8mwj"
-										}
-									}
 								},
 								{
 									"type": "item",
@@ -94968,24 +94892,6 @@
 								},
 								{
 									"type": "item",
-									"itemUid": "wt3snxfmsj8jzywo2iwu0hq2",
-									"quantity": {
-										"min": 1,
-										"max": 1
-									},
-									"placement": "drop",
-									"subject": "item",
-									"target": {
-										"type": "space",
-										"spaceUid": "ocorn4h6vnhdzj601ydz39h8",
-										"selector": {
-											"type": "item",
-											"itemUid": "q0lku9x86y32q801n8cm8mwj"
-										}
-									}
-								},
-								{
-									"type": "item",
 									"itemUid": "jitv527kiwjyym0f8tzsnka1",
 									"quantity": {
 										"min": 1,
@@ -100541,26 +100447,6 @@
 						"intervalMs": 1000,
 						"type": "sequence",
 						"outcome": [
-							{
-								"type": "item",
-								"subject": "item",
-								"itemUid": "erouwd1yj3bmwr8kvj40rxdb",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"target": {
-									"type": "query",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "r7iubq0y4knwac5bjln17kh1"
-										},
-										"distance": "any"
-									}
-								}
-							},
 							{
 								"type": "replace",
 								"itemUid": "qumkdyy8xizwhvs28mdouy8v"

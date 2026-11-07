@@ -325,7 +325,6 @@ export const readOutcomePresentationFn = ({
 							? ""
 							: ` · Target: ${readDropTargetLabelFn({
 									target: value.target,
-									items: items ?? new Map(),
 									spaces,
 								})}`
 					}`,

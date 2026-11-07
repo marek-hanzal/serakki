@@ -10,7 +10,7 @@
 2. Direct outcomes need no Chance check. For Rolls, resolve groups in authored order; each Chance is shared by its whole group. **100%** passes without a random draw; separate rolls are independent.
 3. Check each result’s optional **Available** Condition, resolve admitted quantities and targets, then apply all resolved results in order. An unset Available field requires no Condition evaluation.
 
-All selected results resolve before the first change. A targeted Drop into a global Space absent at that point selects its target after initializing the room when applied. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
+All selected results resolve before the first change. An unavailable set, failed Chance, or disabled result does not select a replacement or reroll. A 100% roll still needs enough room for placement.
 
 ## Fixed facts, ordered changes
 
@@ -19,7 +19,7 @@ All selected results resolve before the first change. A targeted Drop into a glo
 | Outcome Conditions, Order recipient requirements, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
 | Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route |
 
-The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.
+A positioned Drop reads its addressed cell’s current occupant during application, after ordinary destination initialization.
 
 For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. Use a Reaction to observe the resulting state.
 

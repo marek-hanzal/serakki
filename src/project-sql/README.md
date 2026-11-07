@@ -33,7 +33,7 @@ In Space Rules remain in `rule_sets.json` as `type: "in-space"` and `spaceUid`. 
 
 Space definitions project geometry, initial placements and Atmosphere assignment. Item definitions own all behavior, Conditions and RuleSets.
 
-The `outcomes` table exposes signed `counter_delta` with `counter_target_type` and `counter_distance`. Targeted Item Drops expose `drop_target_type`, `drop_target_space_uid`, and `drop_target_x` and `drop_target_y` for exact coordinates. Move targets live directly on `outcomes`: `move_selector_type`, `move_item_uid` and `move_group_name` retain the optional Item/Group/Any selector. NULL selector means Wander. The operation's `selfItemUids` identifies actual Self independently of the Move target. Move has no catalogue table. These projections contain no route or concrete runtime target.
+The `outcomes` table exposes signed `counter_delta` with `counter_target_type` and `counter_distance`. Positioned Item Drops expose `drop_target_type`, `drop_target_space_uid`, and `drop_target_x` and `drop_target_y` for exact coordinates. Move targets live directly on `outcomes`: `move_selector_type`, `move_item_uid` and `move_group_name` retain the optional Item/Group/Any selector. NULL selector means Wander. The operation's `selfItemUids` identifies actual Self independently of the Move target. Move has no catalogue table. These projections contain no route or concrete runtime target.
 
 `line_uses.is_default` projects whether the owning Production’s `defaultLineUid` equals that Line’s UID.
 

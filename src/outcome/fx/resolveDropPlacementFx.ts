@@ -16,7 +16,7 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 	placement,
 	runtime,
 }: {
-	readonly destination?: ResolvedOutcome.DropDestination | DropTargetSchema.Position;
+	readonly destination?: ResolvedOutcome.DropDestination | DropTargetSchema.Type;
 	readonly placement: "drop" | "random";
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;

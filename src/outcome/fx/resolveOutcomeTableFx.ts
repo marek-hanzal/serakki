@@ -2,7 +2,6 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
-import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -91,8 +90,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					| evaluateConditionFx.Error
 					| CounterEvaluationError
 					| OutcomeContextError
-					| OrderReferenceError
-					| DropTargetReferenceError,
+					| OrderReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
 					match(entry)

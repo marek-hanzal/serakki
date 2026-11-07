@@ -5,8 +5,6 @@ import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsCon
 import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
-import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
@@ -39,7 +37,6 @@ import {
 	Map as MapIcon,
 	MapPin,
 	Move,
-	Search,
 	Target,
 } from "lucide-react";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -134,139 +131,47 @@ const DropTargetFields = ({
 		firstIssue !== undefined && path?.every((part, index) => firstIssue.path[index] === part)
 			? submissionAttempts
 			: undefined;
-	const fields = match(target)
-		.with(
-			{
-				type: "position",
-			},
-			(target) => (
-				<>
-					<SpaceSelector
-						spaces={project.config.spaces}
-						value={target.spaceUid}
-						error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
-						onChangeFn={(spaceUid) =>
+	const fields = (
+		<>
+			<SpaceSelector
+				spaces={project.config.spaces}
+				value={target.spaceUid}
+				error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
+				onChangeFn={(spaceUid) =>
+					onChangeFn({
+						...target,
+						spaceUid,
+					})
+				}
+			/>
+			<div
+				className="grid grid-cols-2 gap-4"
+				data-ui="OutcomeDropOriginFields"
+			>
+				{(
+					[
+						"x",
+						"y",
+					] as const
+				).map((axis) => (
+					<StudioNumberControl
+						key={axis}
+						label={`Drop origin ${axis.toUpperCase()}`}
+						min={0}
+						value={target[axis]}
+						clearLabel="Clear"
+						error={readStudioFormValidationErrorFn(issues, "target", axis)}
+						onChangeFn={(coordinate) =>
 							onChangeFn({
 								...target,
-								spaceUid,
+								[axis]: coordinate,
 							})
 						}
 					/>
-					<div
-						className="grid grid-cols-2 gap-4"
-						data-ui="OutcomeDropOriginFields"
-					>
-						{(
-							[
-								"x",
-								"y",
-							] as const
-						).map((axis) => (
-							<StudioNumberControl
-								key={axis}
-								label={`Drop origin ${axis.toUpperCase()}`}
-								min={0}
-								value={target[axis]}
-								clearLabel="Clear"
-								error={readStudioFormValidationErrorFn(issues, "target", axis)}
-								onChangeFn={(coordinate) =>
-									onChangeFn({
-										...target,
-										[axis]: coordinate,
-									})
-								}
-							/>
-						))}
-					</div>
-				</>
-			),
-		)
-		.with(
-			{
-				type: "query",
-			},
-			(target) => (
-				<>
-					<SelectorControl
-						label="Target"
-						value={target.query.selector}
-						description="Capture the nearest matching Board Item from the action's actual origin, with stable ties. The placement anchor does not change this search."
-						error={readStudioFormValidationErrorFn(
-							issues,
-							"target",
-							"query",
-							"selector",
-							target.query.selector.type === "item" ? "itemUid" : "group",
-						)}
-						onChangeFn={(selector) =>
-							onChangeFn({
-								...target,
-								query: {
-									...target.query,
-									selector,
-								},
-							})
-						}
-					/>
-					<QueryDistanceControl
-						value={target.query.distance}
-						error={readStudioFormValidationErrorFn(
-							issues,
-							"target",
-							"query",
-							"distance",
-						)}
-						onChangeFn={(distance) =>
-							onChangeFn({
-								...target,
-								query: {
-									...target.query,
-									distance,
-								},
-							})
-						}
-					/>
-				</>
-			),
-		)
-		.with(
-			{
-				type: "space",
-			},
-			(target) => (
-				<>
-					<SpaceSelector
-						spaces={project.config.spaces}
-						value={target.spaceUid}
-						error={readStudioFormValidationErrorFn(issues, "target", "spaceUid")}
-						onChangeFn={(spaceUid) =>
-							onChangeFn({
-								...target,
-								spaceUid,
-							})
-						}
-					/>
-					<SelectorControl
-						label="Target"
-						value={target.selector}
-						description="Capture one matching Board Item in this global Space, ordered by Y, X and identity. First use initializes a missing Space in the same transaction before selection. There is no relative distance or invented origin."
-						error={readStudioFormValidationErrorFn(
-							issues,
-							"target",
-							"selector",
-							target.selector.type === "item" ? "itemUid" : "group",
-						)}
-						onChangeFn={(selector) =>
-							onChangeFn({
-								...target,
-								selector,
-							})
-						}
-					/>
-				</>
-			),
-		)
-		.exhaustive();
+				))}
+			</div>
+		</>
+	);
 	if (panels === undefined) return fields;
 	return (
 		<StudioFormDetailPanel
@@ -455,20 +360,6 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 										icon: Target,
 										description: "Address coordinates in a global Space.",
 									},
-									{
-										value: "query",
-										label: "Query",
-										icon: Search,
-										description:
-											"Address one matching Board Item from the action origin.",
-									},
-									{
-										value: "space",
-										label: "Space",
-										icon: MapIcon,
-										description:
-											"Address one matching Board Item in an explicit global Space.",
-									},
 								]}
 								onChangeFn={(type) =>
 									onChangeFn(
@@ -492,30 +383,6 @@ const ItemOutcomeFields = ({ onChangeFn, value }: OutcomeFieldProps<ItemOutcomeS
 														.otherwise(() => ""),
 													x: 0,
 													y: 0,
-												},
-											}))
-											.with("query", () => ({
-												...spawn,
-												target: {
-													type: "query",
-													query: {
-														selector: {
-															type: "item",
-															itemUid: "",
-														},
-														distance: "any",
-													},
-												},
-											}))
-											.with("space", () => ({
-												...spawn,
-												target: {
-													type: "space",
-													spaceUid: "",
-													selector: {
-														type: "item",
-														itemUid: "",
-													},
 												},
 											}))
 											.exhaustive(),

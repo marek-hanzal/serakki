@@ -2780,92 +2780,32 @@
 			]
 		},
 		"DropTargetSchema": {
-			"oneOf": [
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "query"
-						},
-						"query": {
-							"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-						}
-					},
-					"required": [
-						"type",
-						"query"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "space"
-						},
-						"spaceUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"selector": {
-							"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-						}
-					},
-					"required": [
-						"type",
-						"spaceUid",
-						"selector"
-					],
-					"additionalProperties": false
-				},
-				{
-					"type": "object",
-					"properties": {
-						"type": {
-							"type": "string",
-							"const": "position"
-						},
-						"spaceUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
-						"x": {
-							"description": "The zero-based horizontal grid coordinate.",
-							"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-						},
-						"y": {
-							"description": "The zero-based vertical grid coordinate.",
-							"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
-						}
-					},
-					"required": [
-						"type",
-						"spaceUid",
-						"x",
-						"y"
-					],
-					"additionalProperties": false
-				}
-			],
-			"description": "Position addresses an exact cell in a global Space. Query selects the nearest Board Item from the action origin; Space selects a Board Item by y/x/ID in a global Space. First use initializes a missing Space transactionally. Missing or changed Item targets block the owning attempt."
-		},
-		"QuerySchema": {
 			"type": "object",
 			"properties": {
-				"selector": {
-					"description": "One exact Item or one definition-membership group used to select candidates.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				"type": {
+					"type": "string",
+					"const": "position"
 				},
-				"distance": {
-					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				"spaceUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"x": {
+					"description": "The zero-based horizontal grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
+				},
+				"y": {
+					"description": "The zero-based vertical grid coordinate.",
+					"$ref": "urn:serakki:schema:project#/$defs/NonNegativeIntegerSchema"
 				}
 			},
 			"required": [
-				"selector",
-				"distance"
+				"type",
+				"spaceUid",
+				"x",
+				"y"
 			],
 			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
+			"description": "Addresses an exact cell in a global Space. Its current occupant receives the first newly placed Item through ordinary Apply/Receive."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",
@@ -3677,6 +3617,24 @@
 			],
 			"additionalProperties": false,
 			"description": "A material Line Input consumed directly from the Board at start."
+		},
+		"QuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "One exact Item or one definition-membership group used to select candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
 		},
 		"input.CounterSchema": {
 			"type": "object",

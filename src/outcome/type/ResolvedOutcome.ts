@@ -24,11 +24,6 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Counter
 	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
-	export interface DropTarget {
-		readonly itemId: IdSchema.Type;
-		readonly itemUid: IdSchema.Type;
-		readonly location: BoardLocationSchema.Type;
-	}
 	export interface Order {
 		readonly type: "order";
 		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */
@@ -118,17 +113,8 @@ export namespace ResolvedOutcome {
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
-		/** Item targets stay pinned; a first-use remote selector binds after initialization. Position keeps its exact address until application. */
-		readonly target?:
-			| DropTarget
-			| DropTargetSchema.Position
-			| Extract<
-					DropTargetSchema.Type,
-					{
-						type: "space";
-					}
-			  >
-			| null;
+		/** The addressed cell resolves its current occupant during application. */
+		readonly target?: DropTargetSchema.Type;
 	}
 	export interface Space {
 		readonly type: "space";

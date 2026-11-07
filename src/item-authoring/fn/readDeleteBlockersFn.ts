@@ -64,8 +64,6 @@ export const readDeleteBlockersFn = ({
 					reference: reference.reference,
 					path: reference.path,
 					spacePath,
-					queryDropTarget: reference.path.slice(-4),
-					dropTarget: reference.path.slice(-3),
 				})
 					.with(
 						{
@@ -90,13 +88,6 @@ export const readDeleteBlockersFn = ({
 					)
 					.with(
 						{
-							dropTarget: [
-								"target",
-								"selector",
-								"itemUid",
-							],
-						},
-						{
 							spacePath: {
 								0: "spaces",
 								2: P.optional(P.not("board")),
@@ -113,14 +104,6 @@ export const readDeleteBlockersFn = ({
 								P.number,
 								"root",
 								...P.array(),
-							],
-						},
-						{
-							queryDropTarget: [
-								"target",
-								"query",
-								"selector",
-								"itemUid",
 							],
 						},
 						() => false,

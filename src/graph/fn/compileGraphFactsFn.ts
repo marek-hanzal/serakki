@@ -396,7 +396,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 		);
 	};
-	/** Target references are distinct from the spawned definition and keep their own selector provenance. */
+	/** An addressed spawn references its global Space independently of the spawned Item. */
 	const dropTargetFn = (
 		owner: string,
 		operationId: string,
@@ -404,70 +404,19 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		outcomePath: Source,
 		annotations: GraphEdge["annotations"],
 	) => {
-		const reference = match(target)
-			.with(
-				{
-					type: "query",
-				},
-				({ query }) => ({
-					selector: query.selector,
-					path: [
-						...outcomePath,
-						"target",
-						"query",
-						"selector",
-					],
-				}),
-			)
-			.with(
-				{
-					type: P.union("space", "position"),
-				},
-				(remote) => {
-					const spaceSource = [
-						...outcomePath,
-						"target",
-						"spaceUid",
-					];
-					edgeFn(
-						owner,
-						nodeFn("space", remote.spaceUid, spaceSource),
-						"item-space",
-						spaceSource,
-						operationId,
-						annotations,
-					);
-					return match(remote)
-						.with(
-							{
-								type: "space",
-							},
-							({ selector }) => ({
-								selector,
-								path: [
-									...outcomePath,
-									"target",
-									"selector",
-								],
-							}),
-						)
-						.with(
-							{
-								type: "position",
-							},
-							() => undefined,
-						)
-						.exhaustive();
-				},
-			)
-			.exhaustive();
-		if (reference === undefined) return;
-		const targetSource = selectorSourceFn(reference.selector, reference.path);
-		for (const node of selectorNodesFn(reference.selector, targetSource))
-			edgeFn(owner, node, "drop-target", targetSource, operationId, {
-				...annotations,
-				selector: reference.selector,
-			});
+		const source = [
+			...outcomePath,
+			"target",
+			"spaceUid",
+		];
+		edgeFn(
+			owner,
+			nodeFn("space", target.spaceUid, source),
+			"item-space",
+			source,
+			operationId,
+			annotations,
+		);
 	};
 	/** Projects one leaf; table/roll iteration owns its exact authored provenance. */
 	const compileOutcomeLeafFn = ({
@@ -524,9 +473,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					{
 						type: "item",
 					},
-					({ destination, target }) =>
-						destination === undefined &&
-						(target === undefined || target.type === "query"),
+					({ destination, target }) => destination === undefined && target === undefined,
 				)
 				.with(
 					{

@@ -12,8 +12,6 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Item → alternative visual Material. Exact artwork.alternatives[index] source paths preserve priority. These are presentation references, never gameplay inputs or acquisition sources; base Material assignments remain available through the Item catalogue.",
 	"artwork-condition":
 		"Item → its local appearance Condition. Exact artwork.alternatives[index].conditionUid paths retain first-match priority; no runtime Condition is evaluated. No operation, gameplay input or output is implied.",
-	"drop-target":
-		"Authored Item/Group/Any selector for targeted spawn; complete placement precedes at most the first new identity's ordinary Interaction. Never an Item output.",
 	"order-outcome":
 		"Line author → selected Item definition whose exact Production recipe is ordered. Compact metadata retains productionUid, target type and query reach; Self endpoints follow the operation's actual subject namespace. This requests one ordinary queue intent on the nearest accepting live candidate, never an Item producer or acquisition-flow output.",
 	"background-material":

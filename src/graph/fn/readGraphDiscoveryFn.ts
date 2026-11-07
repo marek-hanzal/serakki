@@ -77,19 +77,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
-				kind: "drop-target",
-				outcome: {
-					type: "item",
-					subject: "item",
-					target: {
-						type: "query",
-					},
-				},
-			},
-			({ outcome }) => outcome.target.query.distance,
-		)
-		.with(
-			{
 				kind: "order-outcome",
 				outcome: {
 					type: "order",
@@ -188,37 +175,12 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						subject: "item",
 						target: P.nonNullable,
 					},
-					({ target }) =>
-						match(target)
-							.with(
-								{
-									type: "query",
-								},
-								({ type }) => ({
-									dropTarget: type,
-								}),
-							)
-							.with(
-								{
-									type: "space",
-								},
-								({ type, spaceUid }) => ({
-									dropTarget: type,
-									targetSpaceUid: spaceUid,
-								}),
-							)
-							.with(
-								{
-									type: "position",
-								},
-								({ type, spaceUid, x, y }) => ({
-									dropTarget: type,
-									targetSpaceUid: spaceUid,
-									x,
-									y,
-								}),
-							)
-							.exhaustive(),
+					({ target: { type, spaceUid, x, y } }) => ({
+						dropTarget: type,
+						targetSpaceUid: spaceUid,
+						x,
+						y,
+					}),
 				)
 				.with(
 					{
