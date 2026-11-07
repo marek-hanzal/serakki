@@ -12,7 +12,7 @@
 In **Replace**, choose the new definition with **Item**. Even choosing the same definition creates a new copy:
 
 - Counters start at their **Initial values**; timers and Reactions start fresh.
-- Old Jobs and queued requests are cancelled. Player Default selections and interaction history do not transfer.
+- Old Jobs are cancelled. Player Default selections and interaction history do not transfer.
 - Owned Inventories and their nested contents are destroyed.
 - Replacing an Item held by the player ends that drag.
 

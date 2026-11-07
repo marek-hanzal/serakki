@@ -19,7 +19,13 @@ If the container owning your current room is destroyed, its room and contents di
 
 Go exploring. Work and activity carry on in places you leave behind, just much more slowly. That includes rooms inside containers. The starting tutorial shows how much slower they run in your version of the game.
 
-Come back and things pick up speed again. Returning does not make up for time spent elsewhere, so a long trip will not instantly finish a workshop's queue. Day and night carry on as usual; a brief opportunity in another place can pass while you are away.
+Come back and things pick up speed again. Returning resumes ordinary pacing for work still in progress. Day and night carry on as usual; a brief opportunity in another place can pass while you are away.
+
+## From one job to a working factory
+
+Early on, click to start one recipe when the machine and its ingredients are ready. Later, your world may offer physical order tickets with a requested quantity. Put them near the right workshop and keep it supplied.
+
+Automation can let the factory attempt new work itself. Its setup decides whether it fulfils nearby tickets or keeps producing from available stock. Tickets and automation modules are authored Items whose effects depend on that world.
 
 ## When an action will not run
 

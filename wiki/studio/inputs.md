@@ -13,7 +13,7 @@ Open **Behavior â†’ Production**, select the recipe, then choose **View inputs â
 
 For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Quantity** and **Search area**. Quantity is the exact positive number of matching Items needed for one run.
 
-Every material input needs its complete quantity. Different material inputs cannot spend the same identity. Queued Production waits without collecting or claiming a partial batch.
+Every material input needs its complete quantity. Different material inputs cannot spend the same identity. An incomplete recipe cannot start and retains no pending request; its materials remain available on the Board.
 
 ## Cook fish with a reusable pan
 

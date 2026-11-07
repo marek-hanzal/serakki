@@ -255,6 +255,8 @@ Choose a named homeland Space as the initial global destination; point shared re
 
 Hint: Production, Order Item, Line Inputs
 
-Represent a product request as a physical Order Item. Include it with the recipe's material Inputs, for example a corn Order, water and seeds. The player or an Interval's Order Outcome requests that exact Production recipe. Its queue waits for complete Board supply, then start consumes the Order Item and other materials atomically with payment and Job creation.
+Represent a product request as a physical Order Item. Include it with the recipe's material Inputs, for example a corn Order, water and seeds. The player or an Interval's Order Outcome attempts that exact Production recipe. A complete supply is required now: successful start consumes the Order Item and other materials atomically with payment and Job creation. A failed Interval leaves the physical Order intact and retries at its next pulse without retaining an engine request.
+
+For progression, start with manual Production, then add physical tickets carrying a Units Counter, and finally let an automation module gate a factory Interval with Order Self. Charge a ticket through the recipe's Counter Input so one eligible payer funds exactly one start. The ticket's own zero-Units Reaction can remove it while the paid Job finishes. [Build the three stages](../../studio/examples/production-orders.md).
 
 Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

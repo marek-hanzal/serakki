@@ -30,7 +30,7 @@ Save, then inspect an instance on the Board to see its value and limits.
 | Regenerate | An Item **Interval** of five seconds with a direct **Counter → Self → Health → Change 1** Outcome. |
 | Spend durability | **View inputs → Create input → Counter cost**, **Self**, Durability, **Cost → 1**. |
 
-An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount without crossing the fixed Minimum; it never makes a partial payment. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
+An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount without crossing the fixed Minimum; it never makes a partial payment. An immediate Production start pays the complete cost atomically. A refused start pays nothing, and cancelling started work does not refund it.
 
 **Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
 

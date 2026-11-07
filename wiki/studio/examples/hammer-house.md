@@ -13,8 +13,8 @@ Create **Hammer**, **Foundation**, **House**, **Wood**, and **Stone** using [Stu
 5. In **Target Item**, open Outcomes, choose **Direct outcomes** and add **Order → Self → Build house**.
 6. Save and test with Hammer, Foundation, two Wood and one Stone around Foundation.
 
-The accepted Order enters Foundation's queue. Production consumes the complete Board supply when work starts, then replaces Foundation with House. Hammer survives.
+Order starts Foundation only when the complete Board supply is ready. Start consumes all inputs atomically; completion then replaces Foundation with House. A refused attempt retains no request. Hammer survives.
 
-With one Wood missing, the accepted request waits for that ingredient. Add it beside Foundation to let work start. See [Order admission and completion](../orders.md#acceptance-is-not-completion).
+With one Wood missing, the attempt leaves Foundation and its materials in place. Add the missing Wood beside Foundation, then drag Hammer onto it again. See [Order start and completion](../orders.md#start-and-completion).
 
 Next [Outcomes](../outcomes.md) · [Production](../gameplay.md)

@@ -81,7 +81,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-input` | Complete disjoint Board material planning and Counter-first payment | [`resolveLineInputsFx`](../../../src/production-input/fx/resolveLineInputsFx.ts) |
 | `production` | Complete Production recipes and Condition/input evaluation | [`src/production/README.md`](../../../src/production/README.md) |
-| `production-job` | Intent queue, atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |
+| `production-job` | Immediate atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/startLineFx.ts`](../../../src/production-job/fx/startLineFx.ts) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../src/production-authoring/ui/LineFields.tsx) |
 
 ## Gameplay presentation
@@ -92,7 +92,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `tile-rendering` | Three.js WebGPU application, native actors, visuals and animation channels | [`src/tile-rendering/fx/createApplicationOwnerFx.ts`](../../../src/tile-rendering/fx/createApplicationOwnerFx.ts) |
 | `tile-interaction` | Pointer gestures, drop execution and command admission | [`src/tile-interaction/fx/createMainDragControllerFx.ts`](../../../src/tile-interaction/fx/createMainDragControllerFx.ts) |
 | `game-scene` | Concrete Board scene, transition sequencing and feedback requests | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
-| `item-detail-read` | Shared framework-neutral detail reads | [`src/item-detail-read/fx/readItemDetailQueueFx.ts`](../../../src/item-detail-read/fx/readItemDetailQueueFx.ts) |
+| `item-detail-read` | Shared framework-neutral detail reads | [`src/item-detail-read/fx/readItemDetailJobsFx.ts`](../../../src/item-detail-read/fx/readItemDetailJobsFx.ts) |
 | `item-detail-frame` | Visible detail target and modal lifecycle | [`src/item-detail-frame/fx/createItemDetailControllerFx.ts`](../../../src/item-detail-frame/fx/createItemDetailControllerFx.ts) |
 | `item-detail` | Item Detail shell, independent Detail/Production/Simple Production compositions and live Line controls | [`ItemDetailModal`](../../../src/item-detail/ui/ItemDetailModal.tsx), [`ItemDetailDefault`](../../../src/item-detail/ui/ItemDetailDefault.tsx), [`ItemDetailSimple`](../../../src/item-detail/ui/ItemDetailSimple.tsx), [`ItemLines`](../../../src/item-detail/ui/ItemLines.tsx) |
 | `game-presentation` | Mounted-Game React capability, authored Markdown/media and command settlement | [`GameEngineProvider`](../../../src/game-presentation/ui/GameEngineProvider.tsx), [`GameMarkdown`](../../../src/game-presentation/ui/GameMarkdown.tsx) |

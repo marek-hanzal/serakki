@@ -6,15 +6,15 @@ Use `board_command` to operate the ephemeral Studio Board. Before executing the 
 
 ## Ordered commands and exact identities
 
-Run up to 64 commands. Once Board is open, use them to: switch the visible Studio Board to Manual, rebuild an exact instance with `reset_space` and `data: { spaceUid, space }`, cheat one Item onto an exact free Space/x/y cell with `spawn_item`, enqueue one production request with `enqueue_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick` (up to 600000 ms per command in whole 100 ms steps), reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `enqueue_line.result.requestId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema({ format: "json",id: "BoardCommandStepSchema"})` for exact result shapes.
+Run up to 64 commands. Once Board is open, use them to: switch the visible Studio Board to Manual, rebuild an exact instance with `reset_space` and `data: { spaceUid, space }`, cheat one Item onto an exact free Space/x/y cell with `spawn_item`, immediately start one Production with `start_line`, drop a live Item instance onto a Space/x/y cell with `move`, advance simulation time with `tick` (up to 600000 ms per command in whole 100 ms steps), reset to the authored start state with `reset`, and request Board text, full Runtime data, or compact live instances in one ordered batch. Give every command a unique top-level `id`. Read successful data from `structuredContent.steps[].result`, narrowed by step `type`; failed/skipped steps contain `error`. Use `spawn_item.result.itemId` and `start_line.result.jobId` directly for subsequent calls. Each result describes its exact step, before later commands change the runtime. Full runtime data is in the structured result; the Markdown log remains concise. Read `schema({ format: "json",id: "BoardCommandStepSchema"})` for exact result shapes.
 
 ## Request settlement and cancellation
 
 Request-level failures still have structuredContent: status failed, executionStatus not_started (no commands admitted) or unknown (execution settlement unconfirmed), empty steps, and failure with code, message, optional native requestId and cancellation state. Read BoardCommandRequestFailureSchema for that shape. Native requests time out after 120 seconds. cancellation requested only means cancel was sent; confirmed requires a renderer response after its operation stopped. Unknown execution may have committed effects, so do not blindly retry or assume the runtime mutation slot is free. Late renderer responses are recorded in diagnostics separately.
 
-## Spawning, queue admission and movement
+## Spawning, immediate Production starts and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `enqueue_line` takes `ownerItemId` and optionally a `productionUid` copied from `line_status.lines`; omission selects the current Default Production. Acceptance returns the request ID, runtime owner ID and exact authored Production recipe UID. Input coverage is read separately. It neither advances time nor starts a Job. Use `tick` to dispatch, then `line_status` or a Runtime read for current Board input readiness. Missing supply can wait without claiming partial materials. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and optionally a `productionUid` copied from `line_status.lines`; omission uses the current Default. The owner must be idle, Available must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. A zero-duration start attempts its result synchronously. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -26,22 +26,20 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 
 ## Remove a live instance
 
-`remove_item` takes `data: { itemId }` with an exact live Board identity and requires Manual mode. It uses canonical cheat removal and returns `itemId`, `itemUid` and `previousLocation` only after commit. Ordinary active or queued work blocks removal; use `cancel_job` and `clear_queue` first. Removal destroys the owner’s Inventory Spaces and their contents/work without expiry or completion reactions. Consumed identities no longer exist, and no buffer or reserved tool must be returned. Removal does not advance time, reset the Board or edit authored data.
+`remove_item` takes `data: { itemId }` with an exact live Board identity and requires Manual mode. It uses canonical cheat removal and returns `itemId`, `itemUid` and `previousLocation` only after commit. Ordinary active work blocks removal; use `cancel_job` first. Removal destroys the owner’s Inventory Spaces and their contents/work without expiry or completion reactions. Consumed identities no longer exist, and no buffer or reserved tool must be returned. Removal does not advance time, reset the Board or edit authored data.
 
 ## Production controls
 
 For production, use read-only `line_status({ ownerItemId })` with an exact live Board owner. It returns readable text and compact `structuredContent` matching `BoardLineStatusSchema`, without Item definitions. The same projection is the `result` of an ordered `line_status` step in `board_command`. Read `schema({ format: "json", id: "BoardLineStatusSchema" })` for the exact shape.
 
-- `defaultProductionUid` is the effective Default recipe UID, or null. Commands, requests, Jobs and status rows use that same raw authored UID as `productionUid`, qualified by the runtime owner.
-- `queue` reports `used`, `capacity` and `available`; an owner without Production has `queue: null`, even if it owns Reactions or timers. Both active Jobs and pending Production requests occupy slots.
-- `lines` evaluates Production recipes, including hidden ones: `productionUid`, `shown`, `enabled`, fixed `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
-- `enqueue.allowed` describes admission of a new request. Missing material may wait; Conditions, Counter affordability and queue capacity can reject it. `start.allowed` describes a new start, also accounting for a busy owner and missing material. Existing-request dispatch releases that request’s own queue slot. Material input summaries expose `availableQuantity` from current Board supply, not stored or incoming stock.
-- `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Available controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job and queue slot until successful settlement; blocked output does not refund or charge again.
-- `requests` contains accepted `requestId` and `productionUid` identities only. Waiting intent has no payment, selected material plan or partial claim. Missing supply for another start never means a running Job is unpaid.
+- `defaultProductionUid` is the effective Default recipe UID, or null. Commands, Jobs and status rows use that same raw authored UID as `productionUid`, qualified by the runtime owner.
+- `lines` evaluates Production recipes, including hidden ones: `productionUid`, `shown`, `enabled`, fixed `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and a `start` object with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
+- `start.allowed` describes a new immediate start, accounting for Available, complete inputs and a busy owner. Material input summaries expose availableQuantity from current Board supply without claiming it.
+- `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Available controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job until successful settlement; blocked output does not refund or charge again.
 
-Status is one pinned read, not a claim or output-success prediction. `clear_queue` removes pending intent, optionally narrowed by `productionUid` or exact `requestId`, leaving active work alone. `cancel_job` requires the exact active `jobId` and `ownerItemId` and discards paid work without refund or return placement. Both mutations require Manual mode. There are no autofill/withdraw commands. Use `tick` and a subsequent pinned read to observe progression.
+Status is one pinned read, not a claim or output-success prediction. `cancel_job` requires the exact active `jobId` and `ownerItemId`, requires Manual mode and discards paid work without refunds or return placement. Use `tick` and a subsequent pinned read to observe progression.
 
-Intervals do not appear as Production requests or Jobs. Item timers run direct atomic Outcome plans without input payments. Ordinary Available Conditions express reusable tools. Inspect live instances or a focused Runtime snapshot after advancing time.
+Intervals own no Production Jobs. Their direct atomic Outcome plans may use Order to start ordinary paid Production. Ordinary Available Conditions express reusable tools. Inspect live instances or a focused Runtime snapshot after advancing time.
 
 ## Address one Production recipe
 
@@ -49,12 +47,12 @@ Copy an exact `productionUid` from `line_status.lines`. Each recipe has one auth
 
 ```js
 const result = settled(await board_command({ commands: [
-  { id: 'queue-recipe', type: 'enqueue_line', data: { ownerItemId, productionUid } },
+  { id: 'start-recipe', type: 'start_line', data: { ownerItemId, productionUid } },
   { id: 'inspect-recipe', type: 'line_status', data: { ownerItemId } }
 ] }));
 ```
 
-This accepts a Production request without advancing time. Copy its `requestId` from the successful `enqueue_line` step when cancelling that exact request later. A timer's raw Line UID is not an enqueue target.
+This attempts an immediate Production start without advancing the world clock. Copy `jobId` from the successful `start_line` step when cancelling work that still exists. Instant completion may already have retired that Job. An Interval UID is not a Production target.
 
 ## Compact live instances
 
@@ -62,7 +60,7 @@ Use `runtime_instances_json` for compact live identities, definition UIDs/titles
 
 ## Full Board and runtime snapshots
 
-Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish active, defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, queues, Item Reaction and timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
+Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish active, defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, Item Reaction and timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
 
 # Cookbook: typed live proof
 
@@ -95,15 +93,14 @@ if (bags?.status !== 'success' || bags.type !== 'instances'
     || bags.result.instances.length !== 1) throw new Error('Select one exact bag instance');
 const ownerItemId = bags.result.instances[0].itemId;
 const observed = settled(await board_command({ commands: [
-  { id: 'open-bag', type: 'enqueue_line', data: { ownerItemId } },
-  { id: 'dispatch', type: 'tick', data: { elapsedMs: 100 } },
+  { id: 'open-bag', type: 'start_line', data: { ownerItemId } },
   { id: 'read-board', type: 'board', data: {} },
   { id: 'read-items', type: 'instances', data: {} },
   { id: 'capture', type: 'screenshot' }
 ] }));
 ```
 
-**Pitfall:** omitting `productionUid` uses the live owner's Default Production, which must exist and be available. `enqueue_line.result.requestId` proves queue admission, rather than completion. Even a zero-duration Production needs dispatch. The 100 ms Tick is one canonical step; timed Production or missing materials may need further observation with `line_status` and additional whole 100 ms steps. With no explicit Space filter, the `board` step's `result.space` identifies the current Board; compare it and instance locations with the intended Inventory, rather than merely accepting the helper's execution success. `instances` filters intersect; use singular `itemUid`. Authoring writes/reset invalidate previously observed runtime identities. Every command has a unique ID; `board` requires `data: {}`.
+**Pitfall:** omitting `productionUid` uses the live owner's effective Default, which must exist and satisfy immediate start readiness. `start_line.result.jobId` proves accepted paid start, not completed output. Zero-duration work attempts completion before the command returns; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
 
 ## Spawn an adaptive fixture, then use its returned identity
 
@@ -135,7 +132,7 @@ const interaction = dropped.result;
 
 A step failure leaves earlier successful steps committed and later ones skipped; even a failing step may have applied effects. Read the runtime before recovery. Screenshot publication errors are separate from execution and do not turn successful steps into failed execution. Request `executionStatus: 'not_started'` proves no command execution was admitted; `'unknown'` leaves settlement unconfirmed. Cancellation `requested` is not `confirmed`. Do not retry unknown execution or assume another mutation can safely run yet.
 
-To clean up one surviving fixture in Manual mode, use `{ id: 'remove-fixture', type: 'remove_item', data: { itemId } }` with its exact live identity. Ordinary queued/active work blocks removal: clear its queue and cancel exact Jobs first. Destroying a container also destroys its owned rooms and contents. For an intentionally disposable whole-Board test, finish with reset and restore Default mode:
+To clean up one surviving fixture in Manual mode, use `{ id: 'remove-fixture', type: 'remove_item', data: { itemId } }` with its exact live identity. Ordinary active work blocks removal: cancel exact Jobs first. Destroying a container also destroys its owned rooms and contents. For an intentionally disposable whole-Board test, finish with reset and restore Default mode:
 
 ```js
 await board_command({ commands: [

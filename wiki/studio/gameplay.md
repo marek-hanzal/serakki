@@ -37,7 +37,7 @@ Open **Behavior → Production → Enable → View Production Lines → Create P
 
 Each recipe has a fixed **Duration**, **Available** and **Visible**. Start captures its duration. Available controls admission and continued pause/resume. Visible controls display. Leave a Condition unset to permit it.
 
-Set the shared **Queue capacity** on the Production page. Select a row in **View Production Lines** to open its recipe and work settings. Create, duplicate, remove and reorder recipes from the list.
+Select a row in **View Production Lines** to open its recipe and work settings. Create, duplicate, remove and reorder recipes from the list.
 
 A blocked action follows its trigger's timing. Ready Production retains earned work; an Interval tries again at the next period. To stop an Item's intervals, use Replace to enter another Item phase. For example, a dry seed has no interval; watering replaces it with a growing seed, whose growth interval replaces it with a plant. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
 
@@ -53,8 +53,10 @@ In the Item’s **Item** section, choose **Item interface**:
 
 **Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production; use the full Production interface when players need several choices.
 
-Each Production has its own **Duration**, **Queue capacity** belongs to Production as a whole, and its **Interface → Simple** hides ingredients while keeping their requirements. **Visible** controls visibility; that Production’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
 
 [Restrict a workbench to the workshop.](examples/workshop-only.md)
+
+[Progress from manual clicks to tickets and factory automation.](examples/production-orders.md)
 
 [Choose an Outcome](outcomes.md) · [Build a complete example](patterns.md)

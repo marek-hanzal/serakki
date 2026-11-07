@@ -45,7 +45,7 @@ Moving an Item earlier in the Outcomes does not move that already captured ancho
 
 ## Work and repeated attempts
 
-**Apply** needs an idle dragged Item, with no active or queued work. **Receive** can carry a busy Item while preserving its work.
+**Apply** needs an idle dragged Item, with no active work. **Receive** can carry a busy Item while preserving its work.
 
 An unchanged rejected attempt keeps the same random choices. A committed interaction advances its surviving owner’s selection for the next interaction. Save/load preserves that history; Replace starts a fresh copy with new history.
 

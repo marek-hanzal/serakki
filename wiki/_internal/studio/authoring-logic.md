@@ -34,10 +34,9 @@ Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before w
 | `create` / `replace` | `{ operation, section, value }` for one collection definition. `value` is the complete canonical definition with its UID, or `{ uid, intervalMs, ...action }` for an Interval. Create appends an unused caller-supplied stable identity; replace requires the existing identity and retains its position. |
 | `delete` | `{ operation: "delete", section, uid }` removes exactly one existing definition/reference; it does not cascade. |
 | `order` | `{ operation: "order", section, uids }` supplies every current identity exactly once. It preserves definitions and rejects incomplete, duplicate or unknown identities. |
-| `configure` | `{ operation: "configure", section: "production", maxQueueSize }` changes Production settings while preserving its Lines; an absent Production is created with an empty pool. Intervals use complete definition replacements. |
 | `clear` | `{ operation: "clear", section: "production" | "interval" }` removes the existing capability and its owned recipes. An absent target rejects. |
 
-Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply. Nested arrays/objects in that definition are complete values. Use `delete` or `clear` to remove collections or capabilities. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` when intentionally replacing/clearing a whole top-level field.
+Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply. Nested arrays/objects in that definition are complete values. Use `delete` or `clear` to remove collections or capabilities. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` to enable Production or intentionally replace/clear a whole top-level field.
 
 Read/change one Counter without echoing its peers:
 

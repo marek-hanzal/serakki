@@ -7,6 +7,7 @@ Choose a result you want, then follow its short setup.
 | [A lever opens a door](examples/lever-door.md) | Production, a Condition, a Reaction, and Replace. |
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
 | [A wolf chooses its prey](examples/hunting-wolf.md) | Weighted Outcomes choose a visible hunting form; Move and Apply catch prey; a Reaction returns the wolf. |
+| [Manual work becomes automated production](examples/production-orders.md) | Start one job, issue a batch ticket, then let a factory dispatch its own work. |
 | [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive sends an Order to Foundation's Production. |
 | [A Space comes alive](examples/living-space.md) | An Item Interval spawns wildlife. |
 | [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Production is available. |
@@ -22,7 +23,7 @@ Choose a result you want, then follow its short setup.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 - **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
-- **Tickets assign work automatically:** a [Item Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
+- **Tickets assign work automatically:** an [Item Interval and Order](orders.md#dispatch-tickets-to-a-machine) spend a ticket when a ready machine starts work.
 - **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Apply / Receive rules, with no Swap.
 - **An exhausted device resets completely:** [Replace](item-lifecycle.md) creates a fresh copy with its initial Counters and timers.
 
