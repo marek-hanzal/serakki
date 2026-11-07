@@ -15,6 +15,48 @@ type LifecycleFact = Extract<
 >;
 type Candidate = GameEventSchema.Type | LifecycleFact;
 
+/** Only receipt participants need previous membership; finding them all proves the rest irrelevant. */
+const readPreviousIdsFn = (
+	previousItems: readonly RuntimeItemSchema.Type[],
+	candidates: readonly Candidate[],
+) => {
+	const requestedIds = new Set<IdSchema.Type>();
+	for (const candidate of candidates) {
+		// biome-ignore lint/plugin/no-switch: Profiled receipt hot path: matchers dominated small-Board membership preparation.
+		switch (candidate.type) {
+			case "lifecycle:settled":
+			case GameEventEnumSchema.enum.CounterChanged:
+				requestedIds.add(candidate.itemId);
+				continue;
+			case GameEventEnumSchema.enum.ItemRemoved:
+				requestedIds.add(candidate.snapshot.id);
+				continue;
+			case GameEventEnumSchema.enum.SpaceReset:
+			case GameEventEnumSchema.enum.CurrentSpaceChanged:
+			case GameEventEnumSchema.enum.JobStarted:
+			case GameEventEnumSchema.enum.JobCompleted:
+			case GameEventEnumSchema.enum.JobAborted:
+			case GameEventEnumSchema.enum.ItemInteracted:
+			case GameEventEnumSchema.enum.ItemSpawned:
+			case GameEventEnumSchema.enum.ItemPlaced:
+			case GameEventEnumSchema.enum.ItemMoved:
+			case GameEventEnumSchema.enum.ItemSwapped:
+			case GameEventEnumSchema.enum.ItemConsumed:
+			case GameEventEnumSchema.enum.ItemDisappeared:
+				continue;
+		}
+		candidate satisfies never;
+	}
+	const previousIds = new Set<IdSchema.Type>();
+	if (requestedIds.size === 0) return previousIds;
+	for (const item of previousItems) {
+		if (!requestedIds.has(item.id)) continue;
+		previousIds.add(item.id);
+		if (previousIds.size === requestedIds.size) break;
+	}
+	return previousIds;
+};
+
 const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 	facts.flatMap((fact): EngineFact[] =>
 		match(fact)
@@ -172,7 +214,7 @@ export const projectCommittedEngineFactsFn = ({
 			});
 	}
 
-	const previousIds = new Set(previousRuntime.items.map((item) => item.id));
+	const previousIds = readPreviousIdsFn(previousRuntime.items, candidates);
 	const liveOrSettledJobIds = new Set(runtime.jobs.map((job) => job.id));
 	for (const candidate of candidates) {
 		if (
@@ -278,17 +320,21 @@ export const projectCommittedEngineFactsFn = ({
 	if (previousRuntime.currentSpace !== runtime.currentSpace) {
 		// Only destruction of the published view needs an explanation. Draft-only visits stay hidden;
 		// later explicit navigation still determines the destination of this one public event.
-		const evacuation = candidates.find(
-			(candidate) =>
-				candidate.type === GameEventEnumSchema.enum.CurrentSpaceChanged &&
-				candidate.previousSpace === previousRuntime.currentSpace &&
-				candidate.destroyedSpaceUid !== undefined,
+		const evacuation = candidates.find((candidate) =>
+			isMatching(
+				{
+					type: GameEventEnumSchema.enum.CurrentSpaceChanged,
+					previousSpace: previousRuntime.currentSpace,
+					destroyedSpaceUid: P.not(undefined),
+				},
+				candidate,
+			),
 		);
 		events.push({
 			type: GameEventEnumSchema.enum.CurrentSpaceChanged,
 			previousSpace: previousRuntime.currentSpace,
 			currentSpace: runtime.currentSpace,
-			...(evacuation?.type === GameEventEnumSchema.enum.CurrentSpaceChanged &&
+			...(evacuation !== undefined &&
 			!Object.hasOwn(runtime.spaceUidByInstance, previousRuntime.currentSpace)
 				? {
 						destroyedSpaceUid: evacuation.destroyedSpaceUid,
