@@ -189,20 +189,37 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 						subject: "item",
 						target: P.nonNullable,
 					},
-					({ target }) => ({
-						dropTarget: target.type,
-						...(target.type !== "query"
-							? {
-									targetSpaceUid: target.spaceUid,
-								}
-							: {}),
-						...(target.type === "position"
-							? {
-									x: target.x,
-									y: target.y,
-								}
-							: {}),
-					}),
+					({ target }) =>
+						match(target)
+							.with(
+								{
+									type: "query",
+								},
+								({ type }) => ({
+									dropTarget: type,
+								}),
+							)
+							.with(
+								{
+									type: "space",
+								},
+								({ type, spaceUid }) => ({
+									dropTarget: type,
+									targetSpaceUid: spaceUid,
+								}),
+							)
+							.with(
+								{
+									type: "position",
+								},
+								({ type, spaceUid, x, y }) => ({
+									dropTarget: type,
+									targetSpaceUid: spaceUid,
+									x,
+									y,
+								}),
+							)
+							.exhaustive(),
 				)
 				.with(
 					{

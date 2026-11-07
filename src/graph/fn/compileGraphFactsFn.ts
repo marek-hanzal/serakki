@@ -548,38 +548,69 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		outcomePath: Source,
 		annotations: GraphEdge["annotations"],
 	) => {
-		if (target.type !== "query") {
-			const spaceSource = [
-				...outcomePath,
-				"target",
-				"spaceUid",
-			];
-			edgeFn(
-				owner,
-				nodeFn("space", target.spaceUid, spaceSource),
-				"item-space",
-				spaceSource,
-				operationId,
-				annotations,
-			);
-		}
-		if (target.type === "position") return;
-		const selector = target.type === "query" ? target.query.selector : target.selector;
-		const targetPath = [
-			...outcomePath,
-			"target",
-			...(target.type === "query"
-				? [
+		const reference = match(target)
+			.with(
+				{
+					type: "query",
+				},
+				({ query }) => ({
+					selector: query.selector,
+					path: [
+						...outcomePath,
+						"target",
 						"query",
-					]
-				: []),
-			"selector",
-		];
-		const targetSource = selectorSourceFn(selector, targetPath);
-		for (const node of selectorNodesFn(selector, targetSource))
+						"selector",
+					],
+				}),
+			)
+			.with(
+				{
+					type: P.union("space", "position"),
+				},
+				(remote) => {
+					const spaceSource = [
+						...outcomePath,
+						"target",
+						"spaceUid",
+					];
+					edgeFn(
+						owner,
+						nodeFn("space", remote.spaceUid, spaceSource),
+						"item-space",
+						spaceSource,
+						operationId,
+						annotations,
+					);
+					return match(remote)
+						.with(
+							{
+								type: "space",
+							},
+							({ selector }) => ({
+								selector,
+								path: [
+									...outcomePath,
+									"target",
+									"selector",
+								],
+							}),
+						)
+						.with(
+							{
+								type: "position",
+							},
+							() => undefined,
+						)
+						.exhaustive();
+				},
+			)
+			.exhaustive();
+		if (reference === undefined) return;
+		const targetSource = selectorSourceFn(reference.selector, reference.path);
+		for (const node of selectorNodesFn(reference.selector, targetSource))
 			edgeFn(owner, node, "drop-target", targetSource, operationId, {
 				...annotations,
-				selector,
+				selector: reference.selector,
 			});
 	};
 	/** Projects one leaf; table/roll iteration owns its exact authored provenance. */

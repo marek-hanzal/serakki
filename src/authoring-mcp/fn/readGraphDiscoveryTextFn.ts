@@ -188,7 +188,7 @@ const operationDetailsFn = (
 				`branch=${branch.interactionBranch}`,
 				`interactionUid=${identityFn(branch.interactionUid)}`,
 				`Self=${branch.selfItemUids.map((uid) => labelFn(`item:${uid}`)).join(" | ") || "no matching Item definition"}`,
-				"outcomeForm=sequence",
+				`outcomeForm=${branch.outcomeForm}`,
 				...(branch.availableConditionUid === undefined
 					? []
 					: [

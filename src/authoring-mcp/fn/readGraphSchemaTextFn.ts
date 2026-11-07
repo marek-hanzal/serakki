@@ -31,7 +31,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"interval-item-outcome": "Interval owner → Item spawned by a direct pulse plan.",
 	"interaction-item-outcome":
-		"Interaction author → Item spawned by a direct Dragged or Target sequence.",
+		"Interaction author → Item spawned by a direct Dragged or Target Outcome plan.",
 	"lifetime-item-outcome": "Lifetime owner → directly spawned Item at expiry.",
 	"reaction-item-outcome": "Reaction owner → Item spawned by its direct sequence.",
 	"line-condition":
@@ -118,7 +118,7 @@ export const readGraphSchemaTextFn = () =>
 			lifetime:
 				"The owner's finite duration with a direct Outcome sequence or weighted candidates containing embedded Lines.",
 			interval:
-				"The owner's recurring interval period and ordered pool of embedded Lines. Each candidate can have its own availability Condition.",
+				"The owner's recurring interval period with a direct sequence, roll or roll-set Outcome plan, or a weighted pool of embedded Lines. Direct plans and individual Line candidates can have their own availability Condition.",
 		},
 		admission: {
 			jsonSchemaComplete: false,

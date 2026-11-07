@@ -1,6 +1,6 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Clock, Effect } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
@@ -23,44 +23,30 @@ interface FlowPath {
 const readSchedulerFn = (
 	operation: GraphOperation,
 	schedulers: ReadonlyMap<string, GraphOperation>,
-): GraphOperation | undefined => {
-	if (operation.kind === "lifetime" || operation.kind === "interval") return operation;
-	if (operation.kind !== "line") return undefined;
-	const kind = match(operation.execution)
+): GraphOperation | undefined =>
+	match(operation)
 		.with(
 			{
-				type: "production",
+				kind: P.union("lifetime", "interval"),
 			},
-			{
-				type: "reaction",
-			},
-			{
-				type: "interaction",
-			},
-			() => undefined,
+			(scheduler) => scheduler,
 		)
 		.with(
 			{
-				type: "interval",
+				kind: "line",
+				execution: {
+					type: P.union("lifetime", "interval"),
+				},
 			},
-			() => "interval" as const,
+			({ owner, execution }) =>
+				schedulers.get(
+					JSON.stringify([
+						owner,
+						execution.type,
+					]),
+				),
 		)
-		.with(
-			{
-				type: "lifetime",
-			},
-			() => "lifetime" as const,
-		)
-		.exhaustive();
-	return kind === undefined
-		? undefined
-		: schedulers.get(
-				JSON.stringify([
-					operation.owner,
-					kind,
-				]),
-			);
-};
+		.otherwise(() => undefined);
 
 const readFlowResultFn = (
 	index: GraphOperationIndex,
