@@ -30,8 +30,12 @@ export const createRuntimeValidationFx = () =>
 						// Item-local proofs survive other successful worlds under this exact Config; weak entries retain no Item history.
 						const validatedItems =
 							baseline?.validatedItems ?? new WeakSet<RuntimeItemSchema.Type>();
-						if (baseline?.runtime.items !== runtime.items)
-							for (const item of runtime.items) validatedItems.add(item);
+						const previousItems = baseline?.runtime.items;
+						if (previousItems !== runtime.items)
+							for (let index = 0; index < runtime.items.length; index += 1) {
+								const item = runtime.items[index];
+								if (previousItems?.[index] !== item) validatedItems.add(item);
+							}
 						validated.set(runtime, {
 							runtime,
 							config,

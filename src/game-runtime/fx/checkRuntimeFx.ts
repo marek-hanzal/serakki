@@ -71,9 +71,12 @@ const readCheckScopeFx = (
 				sameLocations,
 				sameInventories,
 			};
-		for (const [index, item] of runtime.items.entries()) {
-			if (!baseline.validatedItems.has(item)) items.push(item);
+		for (let index = 0; index < runtime.items.length; index += 1) {
+			const item = runtime.items[index];
 			const before = previous.items[index];
+			// The successful predecessor already proves an identical immutable Item here.
+			if (before === item) continue;
+			if (!baseline.validatedItems.has(item)) items.push(item);
 			if (before === undefined || before.id !== item.id) {
 				sameIds = false;
 				sameDefinitions = false;
@@ -81,7 +84,6 @@ const readCheckScopeFx = (
 				sameInventories = false;
 				continue;
 			}
-			if (before === item) continue;
 			if (before.item !== item.item) sameDefinitions = false;
 			if (before.inventories !== item.inventories) sameInventories = false;
 			// Definition, Inventory and location reuse have separate immutable-input proofs.
