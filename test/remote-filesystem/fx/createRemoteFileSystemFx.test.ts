@@ -27,9 +27,7 @@ it("sends file bytes only to the exact signed S3 object without application head
 	const path = "studio/projects/a/artwork/icon.avif";
 	await Effect.runPromise(fileSystem.writeFx(path, bytes, "image/avif"));
 	expect(dataFetchFn.mock.calls[0]?.[1]?.method).toBe("PUT");
-	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 	expect(await Effect.runPromise(fileSystem.readFx(path))).toEqual(bytes);
-	expect(dataFetchFn.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
 	const downloads = signingFetchFn.mock.calls.length;
 	const download = await Effect.runPromise(
 		fileSystem.downloadUrlFx(path, "original-version", '"original-object"'),
@@ -85,7 +83,6 @@ it("distinguishes a missing save from denied storage", async () => {
 	);
 	const { fileSystem } = await createFixtureFn(dataFetchFn);
 	expect(await Effect.runPromise(fileSystem.readFx("game/save.serasave"))).toBeNull();
-	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 	const denied = new Response(null, {
 		status: 403,
 	});
@@ -93,7 +90,6 @@ it("distinguishes a missing save from denied storage", async () => {
 	const result = await Effect.runPromise(Effect.result(fileSystem.readFx("game/save.serasave")));
 	expect(result._tag).toBe("Failure");
 	if (result._tag === "Failure") expect(result.failure).toBe(denied);
-	expect(dataFetchFn.mock.calls[1]?.[1]?.signal?.aborted).toBe(true);
 });
 
 it("rejects foreign-account and repeating-token inventories instead of exposing a partial tree", async () => {

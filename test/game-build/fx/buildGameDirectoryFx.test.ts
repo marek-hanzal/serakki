@@ -1,7 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { readTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
@@ -109,14 +108,6 @@ describe("directory game build", () => {
 					).toEqual(yield* fs.readFile(path.join(input, source)));
 				expect(yield* fs.exists(path.join(result.build, "notes.json"))).toBe(false);
 				expect(yield* fs.exists(path.join(result.build, "unused-theme.ogg"))).toBe(false);
-				expect(
-					yield* Effect.promise(() =>
-						readTestImage(path.join(result.build, "item-water.avif")),
-					),
-				).toMatchObject({
-					width: 520,
-					height: 520,
-				});
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 

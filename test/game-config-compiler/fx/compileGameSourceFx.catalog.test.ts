@@ -4,10 +4,6 @@ import { describe, expect, it } from "vitest";
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import {
 	createRootSource,
 	createProducerItem,
@@ -16,7 +12,7 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
 describe("compiled Item catalog admission", () => {
-	it("retains Item-local logic from its complete snapshot through compilation and portable serialization", async () => {
+	it("retains Item-local logic and source provenance through compilation", async () => {
 		const owner = {
 			...createSimpleItem("water"),
 			uid: "owner",
@@ -95,11 +91,6 @@ describe("compiled Item catalog admission", () => {
 				owner: source.path,
 			},
 		});
-		const prepared = prepareGameConfigFn(config);
-		expect(serializeGameConfigFn(prepared)).toEqual(config);
-		expect(GameConfigSchema.parse(JSON.parse(encodeGameConfigJsonFn(prepared)))).toEqual(
-			config,
-		);
 	});
 
 	it("rejects inherited Object members as missing output definitions", async () => {

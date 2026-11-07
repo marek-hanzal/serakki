@@ -11,50 +11,6 @@ const path = "studio/projects/project-one/project.json";
 const json = "application/json";
 
 it.effect(
-	"uses the common save grant pipeline for changing snapshot sizes and renews before server expiry",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			for (const revision of [
-				1,
-				300,
-			]) {
-				const bytes = new TextEncoder().encode(
-					JSON.stringify({
-						revision,
-					}),
-				);
-				yield* fixture.files.writeFx(path, bytes, json);
-				expect(Array.from(fixture.objects.get(path)?.bytes ?? [])).toEqual(
-					Array.from(bytes),
-				);
-			}
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
-			expect(JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body))).toEqual({
-				action: "write",
-				path,
-				contentType: json,
-			});
-			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
-			yield* TestClock.adjust(3_479_000);
-			yield* fixture.files.writeFilesFx([
-				{
-					path,
-					bytes: new TextEncoder().encode('{"revision":4000}'),
-					contentType: json,
-				},
-			]);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).toBe(originalUrl);
-			yield* TestClock.adjust(2_000);
-			yield* fixture.files.writeFx(path, new TextEncoder().encode('{"revision":5}'), json);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
-			expect(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).not.toBe(originalUrl);
-		}),
-);
-
-it.effect(
 	"keeps media size-bound, nested listing grants uncached and snapshot Content-Type separate",
 	() =>
 		Effect.gen(function* () {

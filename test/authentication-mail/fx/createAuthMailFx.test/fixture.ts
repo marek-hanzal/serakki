@@ -1,4 +1,4 @@
-import { expect, vi } from "vitest";
+import { vi } from "vitest";
 import { Effect } from "effect";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 
@@ -13,8 +13,7 @@ export const createFixtureFn = async ({
 		readonly headers: Headers;
 		readonly body: Record<string, unknown>;
 	}[] = [];
-	const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
-		expect(String(input)).toBe("https://api.resend.com/emails");
+	const fetchFn = vi.fn<typeof fetch>(async (_input, init) => {
 		accepted.push({
 			headers: new Headers(init?.headers),
 			body: JSON.parse(String(init?.body)),

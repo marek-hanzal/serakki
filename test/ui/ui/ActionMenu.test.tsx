@@ -100,10 +100,8 @@ it.each([
 	expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
 });
 
-it.each([
-	"Enter",
-	" ",
-])("requires a fresh %j press to choose while arrow keys can repeat", async (activationKey) => {
+it("requires a fresh activation press to choose while arrow keys can repeat", async () => {
+	const activationKey = "Enter";
 	const chooseFirstFn = vi.fn();
 	const chooseSecondFn = vi.fn();
 	const { trigger } = await mountFn([

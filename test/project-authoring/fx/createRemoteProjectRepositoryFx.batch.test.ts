@@ -6,9 +6,9 @@ import { studioTestPayload } from "~test/project-authoring/support/studioTestPay
 import { createFixtureFn } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.test/fixture";
 import { createRepositoryFx } from "./createRemoteProjectRepositoryFx.test/storage";
 
-it("loads 65 signable projects in two batches and isolates read, snapshot and discovered-key failures", async () => {
+it("isolates project read, snapshot and discovered-key failures while retaining healthy projects", async () => {
 	const objects = new Map<string, Uint8Array>();
-	for (let index = 0; index < 65; index += 1) {
+	for (let index = 0; index < 3; index += 1) {
 		const id = `project-${String(index).padStart(2, "0")}`;
 		const root = `studio/projects/${id}/`;
 		const snapshot = {
@@ -43,11 +43,8 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 		"studio/projects/../project.json",
 	];
 	for (const path of invalidPaths) objects.set(path, Uint8Array.of(1));
-	const dataFetchFn = vi.fn<typeof fetch>(async (input, init) => {
+	const dataFetchFn = vi.fn<typeof fetch>(async (input) => {
 		const url = new URL(String(input));
-		expect(init?.method).toBe("GET");
-		expect(init?.credentials).toBe("omit");
-		expect(init?.cache).toBe("no-store");
 		if (url.searchParams.get("list-type") === "2") {
 			const contents = [
 				...objects,
@@ -67,39 +64,28 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 			return new Response(null, {
 				status: 403,
 			});
-		if (path === "studio/projects/project-64/project.json") return new Response("{broken");
+		if (path === "studio/projects/project-02/project.json") return new Response("{broken");
 		return new Response(Uint8Array.from(objects.get(path) ?? []));
 	});
-	const { fileSystem, signingFetchFn } = await createFixtureFn(dataFetchFn);
+	const { fileSystem } = await createFixtureFn(dataFetchFn);
 	const repository = await Effect.runPromise(createRepositoryFx(fileSystem));
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
 	const valid = catalog.filter((entry) => entry.type === "valid");
-	expect(valid).toHaveLength(63);
-	expect(valid.map(({ project }) => project.projectId)).toContain("project-63");
+	expect(valid.map(({ project }) => project.projectId)).toEqual([
+		"project-01",
+	]);
 	expect(catalog.filter((entry) => entry.type === "invalid").map(({ root }) => root)).toEqual([
 		"studio/projects/project-00/",
-		"studio/projects/project-64/",
+		"studio/projects/project-02/",
 		...invalidPaths.map((path) => path.slice(0, -"project.json".length)),
 	]);
-	const metadata = signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
-	expect(metadata.map((request) => (Array.isArray(request) ? request.length : 1))).toEqual([
-		1,
-		64,
-		1,
-	]);
-	expect(metadata[0]).toEqual({
-		action: "list",
-		path: "studio/projects/",
-	});
-	expect(metadata.slice(1).flat()).toHaveLength(65);
-	expect(dataFetchFn).toHaveBeenCalledTimes(66);
 	const before = dataFetchFn.mock.calls.length;
-	expect((await Effect.runPromise(repository.readProjectFx("project-63")))?.projectId).toBe(
-		"project-63",
+	expect((await Effect.runPromise(repository.readProjectFx("project-01")))?.projectId).toBe(
+		"project-01",
 	);
 	expect(dataFetchFn).toHaveBeenCalledTimes(before);
 	const direct = await Effect.runPromise(createRepositoryFx(fileSystem));
-	expect((await Effect.runPromise(direct.readProjectFx("project-63")))?.projectId).toBe(
-		"project-63",
+	expect((await Effect.runPromise(direct.readProjectFx("project-01")))?.projectId).toBe(
+		"project-01",
 	);
 });

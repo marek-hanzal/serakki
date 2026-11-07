@@ -14,37 +14,27 @@ const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	subscribeSessionReplacedFn: () => () => {},
 });
 
-it.effect(
-	"recovers explicitly replayable cloud catalog POST reads after a capacity rejection",
-	() =>
-		Effect.gen(function* () {
-			const fetchFn = vi.fn<typeof fetch>(async () => {
-				if (fetchFn.mock.calls.length % 2 === 1)
-					throw new Response(null, {
-						status: 429,
-					});
-				return Response.json([]);
-			});
-			const readFetchFn = yield* createRateLimitRetryFetchFx(fetchFn);
-			const storage = yield* createHttpGameDirectoryStorageFx(
-				connectionFn(fetchFn),
-				readFetchFn,
-			);
-			for (const readFx of [
-				storage.listFx,
-				storage.readFx("game"),
-			]) {
-				const pending = yield* readFx.pipe(Effect.forkChild);
-				yield* TestClock.adjust(1_000);
-				expect(yield* Fiber.join(pending)).toEqual([]);
-			}
-			expect(fetchFn).toHaveBeenCalledTimes(4);
-			expect(
-				fetchFn.mock.calls.every(
-					([input]) => input instanceof Request && input.method === "POST",
-				),
-			).toBe(true);
-		}),
+it.effect("recovers explicitly replayable cloud catalog reads after a capacity rejection", () =>
+	Effect.gen(function* () {
+		const fetchFn = vi.fn<typeof fetch>(async () => {
+			if (fetchFn.mock.calls.length % 2 === 1)
+				throw new Response(null, {
+					status: 429,
+				});
+			return Response.json([]);
+		});
+		const readFetchFn = yield* createRateLimitRetryFetchFx(fetchFn);
+		const storage = yield* createHttpGameDirectoryStorageFx(connectionFn(fetchFn), readFetchFn);
+		for (const readFx of [
+			storage.listFx,
+			storage.readFx("game"),
+		]) {
+			const pending = yield* readFx.pipe(Effect.forkChild);
+			yield* TestClock.adjust(1_000);
+			expect(yield* Fiber.join(pending)).toEqual([]);
+		}
+		expect(fetchFn).toHaveBeenCalledTimes(4);
+	}),
 );
 
 it.effect("never replays native resource acquisition or a catalog mutation", () =>

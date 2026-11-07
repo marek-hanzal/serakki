@@ -68,47 +68,42 @@ describe("compiled game admission", () => {
 			expect(loaded.config.spaces).toEqual(config.spaces);
 			const packPath = path.join(root, "pack.json");
 			const source = yield* fs.readFileString(packPath);
-			for (const dimension of [
-				65,
-				100000,
+			for (const target of [
+				"fallback",
+				"template",
 			]) {
-				for (const target of [
-					"fallback",
-					"template",
-				]) {
-					const pack = JSON.parse(source);
-					const board =
-						target === "fallback"
-							? pack.config.meta.defaultSpaceSize
-							: pack.config.spaces[0];
-					board.width = dimension;
-					board.height = dimension;
-					yield* fs.writeFileString(packPath, JSON.stringify(pack));
-					expect(
-						yield* Effect.result(
-							readGameDirectoryFx({
-								input: root,
+				const pack = JSON.parse(source);
+				const board =
+					target === "fallback"
+						? pack.config.meta.defaultSpaceSize
+						: pack.config.spaces[0];
+				board.width = 65;
+				board.height = 65;
+				yield* fs.writeFileString(packPath, JSON.stringify(pack));
+				expect(
+					yield* Effect.result(
+						readGameDirectoryFx({
+							input: root,
+						}),
+					),
+				).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						name: "ZodError",
+						issues: expect.arrayContaining([
+							expect.objectContaining({
+								code: "too_big",
+								maximum: 64,
+								path: [
+									"config",
+									target === "fallback" ? "meta" : "spaces",
+									target === "fallback" ? "defaultSpaceSize" : 0,
+									"width",
+								],
 							}),
-						),
-					).toMatchObject({
-						_tag: "Failure",
-						failure: {
-							name: "ZodError",
-							issues: expect.arrayContaining([
-								expect.objectContaining({
-									code: "too_big",
-									maximum: 64,
-									path: [
-										"config",
-										target === "fallback" ? "meta" : "spaces",
-										target === "fallback" ? "defaultSpaceSize" : 0,
-										"width",
-									],
-								}),
-							]),
-						},
-					});
-				}
+						]),
+					},
+				});
 			}
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

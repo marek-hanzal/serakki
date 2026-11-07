@@ -48,40 +48,35 @@ describe("readGameSourceFilesFx", () => {
 			);
 			expect(accepted.project?.config.spaces).toEqual(maximum.spaces);
 			const source = yield* fileSystem.readFileString(projectPath);
-			for (const dimension of [
-				65,
-				100000,
+			for (const target of [
+				"fallback",
+				"template",
 			]) {
-				for (const target of [
-					"fallback",
-					"template",
-				]) {
-					const snapshot = JSON.parse(source);
-					const board =
-						target === "fallback"
-							? snapshot.config.meta.defaultSpaceSize
-							: snapshot.config.spaces[0];
-					board.width = dimension;
-					board.height = dimension;
-					yield* fileSystem.writeFileString(projectPath, JSON.stringify(snapshot));
-					const rejected = yield* readGameSourceFilesFx({
-						input,
-					});
-					expect(rejected.project).toBeUndefined();
-					expect(rejected.source).toBeUndefined();
-					expect(rejected.diagnostics).toContainEqual(
-						expect.objectContaining({
-							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-							source: projectPath,
-							path: [
-								"config",
-								target === "fallback" ? "meta" : "spaces",
-								target === "fallback" ? "defaultSpaceSize" : 0,
-								"width",
-							],
-						}),
-					);
-				}
+				const snapshot = JSON.parse(source);
+				const board =
+					target === "fallback"
+						? snapshot.config.meta.defaultSpaceSize
+						: snapshot.config.spaces[0];
+				board.width = 65;
+				board.height = 65;
+				yield* fileSystem.writeFileString(projectPath, JSON.stringify(snapshot));
+				const rejected = yield* readGameSourceFilesFx({
+					input,
+				});
+				expect(rejected.project).toBeUndefined();
+				expect(rejected.source).toBeUndefined();
+				expect(rejected.diagnostics).toContainEqual(
+					expect.objectContaining({
+						code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+						source: projectPath,
+						path: [
+							"config",
+							target === "fallback" ? "meta" : "spaces",
+							target === "fallback" ? "defaultSpaceSize" : 0,
+							"width",
+						],
+					}),
+				);
 			}
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

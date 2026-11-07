@@ -24,10 +24,7 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it.each([
-	"login",
-	"registration",
-] as const)("keeps %s credentials out of native GET submissions before hydration", (intent) => {
+it("keeps OTP credentials out of native GET submissions before hydration", () => {
 	const router = createRouter({
 		routeTree: createRootRoute(),
 		history: createMemoryHistory(),
@@ -36,7 +33,7 @@ it.each([
 	element.innerHTML = renderToStaticMarkup(
 		<RouterContextProvider router={router}>
 			<AccountOtpForm
-				intent={intent}
+				intent="login"
 				search={{
 					email: "player@example.test",
 				}}

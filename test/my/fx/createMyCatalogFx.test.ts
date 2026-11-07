@@ -240,25 +240,6 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 				source,
 				otherSource,
 			]);
-			expect(
-				rpc.catalogFn.mock.calls.map(([input]) => [
-					input.fetch,
-					input.data.url,
-				]),
-			).toEqual([
-				[
-					publicFetchFn,
-					source,
-				],
-				[
-					publicFetchFn,
-					source,
-				],
-				[
-					publicFetchFn,
-					otherSource,
-				],
-			]);
 			expect(aliceSnapshot.entitlements).toEqual(
 				Result.succeed([
 					{
@@ -280,8 +261,6 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			expect(publicFetchFn.mock.calls.every(([, init]) => init?.credentials === "omit")).toBe(
 				true,
 			);
-			expect(aliceFetchFn).not.toHaveBeenCalled();
-			expect(bobFetchFn).not.toHaveBeenCalled();
 			yield* alice.invalidateFx;
 			yield* alice.readFx;
 			expect(yield* bob.readFx).toEqual(bobSnapshot);

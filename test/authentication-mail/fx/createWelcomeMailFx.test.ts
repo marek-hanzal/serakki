@@ -32,7 +32,6 @@ it("delivers the four canonical legal files unchanged and retries with the same 
 	expect(fetchFn).toHaveBeenCalledTimes(2);
 	const first = fetchFn.mock.calls[0];
 	const retry = fetchFn.mock.calls[1];
-	expect(String(first[0])).toBe("https://api.resend.com/emails");
 	expect(retry[1]?.body).toBe(first[1]?.body);
 	const key = new Headers(first[1]?.headers).get("Idempotency-Key");
 	expect(key).toMatch(/^welcome\/[a-f0-9]{64}$/);

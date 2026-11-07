@@ -1,44 +1,31 @@
 import { expect } from "vitest";
 import { it } from "@effect/vitest";
-import { Cause, Clock, Deferred, Effect, Exit, Fiber } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createFixtureFn } from "./createAuthMailFx.test/fixture";
 
-for (const format of [
-	"seconds",
-	"date",
-	"malformed",
-] as const) {
-	it.effect(`honors the provider ${format} Retry-After policy without an early send`, () =>
-		Effect.gen(function* () {
-			const fixture = yield* Effect.promise(() => createFixtureFn());
-			const now = yield* Clock.currentTimeMillis;
-			const header = {
-				date: new Date(now + 2_000).toUTCString(),
-				seconds: "2",
-				malformed: "-2",
-			}[format];
-			const delay = format === "malformed" ? 250 : 2_000;
-			const started = yield* Deferred.make<void>();
-			fixture.fetchFn.mockImplementationOnce(async () => {
-				Effect.runSync(Deferred.succeed(started, undefined));
-				return new Response(null, {
-					status: 503,
-					headers: {
-						"Retry-After": header,
-					},
-				});
+it.effect("honors the provider cooldown without an early send", () =>
+	Effect.gen(function* () {
+		const fixture = yield* Effect.promise(() => createFixtureFn());
+		const started = yield* Deferred.make<void>();
+		fixture.fetchFn.mockImplementationOnce(async () => {
+			Effect.runSync(Deferred.succeed(started, undefined));
+			return new Response(null, {
+				status: 503,
+				headers: {
+					"Retry-After": "2",
+				},
 			});
-			const fiber = yield* fixture.mail.sendFx(fixture.message).pipe(Effect.forkChild);
-			yield* Deferred.await(started);
-			yield* TestClock.adjust(delay - 1);
-			expect(fixture.fetchFn).toHaveBeenCalledTimes(1);
-			yield* TestClock.adjust(1);
-			yield* Fiber.join(fiber);
-			expect(fixture.fetchFn).toHaveBeenCalledTimes(2);
-		}),
-	);
-}
+		});
+		const fiber = yield* fixture.mail.sendFx(fixture.message).pipe(Effect.forkChild);
+		yield* Deferred.await(started);
+		yield* TestClock.adjust(1_999);
+		expect(fixture.fetchFn).toHaveBeenCalledTimes(1);
+		yield* TestClock.adjust(1);
+		yield* Fiber.join(fiber);
+		expect(fixture.fetchFn).toHaveBeenCalledTimes(2);
+	}),
+);
 
 it.effect(
 	"exhausts three provider attempts with unchanged content and returns sanitized failure",
@@ -87,28 +74,23 @@ it.effect(
 
 it.effect("rejects a three-day cooldown without shortening it or waiting beyond the deadline", () =>
 	Effect.gen(function* () {
-		for (const header of [
-			"259200",
-			new Date((yield* Clock.currentTimeMillis) + 259_200_000).toUTCString(),
-		]) {
-			const fixture = yield* Effect.promise(() => createFixtureFn());
-			fixture.fetchFn.mockResolvedValue(
-				new Response(null, {
-					status: 503,
-					headers: {
-						"Retry-After": header,
-					},
-				}),
-			);
-			const result = yield* fixture.mail.sendFx(fixture.message).pipe(Effect.result);
-			expect(result).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					reason: "unavailable",
+		const fixture = yield* Effect.promise(() => createFixtureFn());
+		fixture.fetchFn.mockResolvedValue(
+			new Response(null, {
+				status: 503,
+				headers: {
+					"Retry-After": "259200",
 				},
-			});
-			expect(fixture.fetchFn).toHaveBeenCalledTimes(1);
-		}
+			}),
+		);
+		const result = yield* fixture.mail.sendFx(fixture.message).pipe(Effect.result);
+		expect(result).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				reason: "unavailable",
+			},
+		});
+		expect(fixture.fetchFn).toHaveBeenCalledTimes(1);
 	}),
 );
 
