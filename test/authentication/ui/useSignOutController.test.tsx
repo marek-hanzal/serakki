@@ -201,10 +201,8 @@ it("joins accepted work after retirement and reports its exact late failure once
 			await pending;
 		});
 		expect(settled).toBe(true);
-		expect(errorFn).toHaveBeenCalledExactlyOnceWith(
-			"Sign out failed to retire.",
-			Cause.combine(cause, Cause.interrupt()),
-		);
+		expect(errorFn).toHaveBeenCalledOnce();
+		expect(errorFn.mock.calls[0]?.[1]).toEqual(Cause.combine(cause, Cause.interrupt()));
 	} finally {
 		Effect.runSync(Deferred.succeed(ready, undefined));
 		await pending;

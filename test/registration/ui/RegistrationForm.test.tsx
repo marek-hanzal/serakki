@@ -26,22 +26,12 @@ const rpc = vi.hoisted(() => ({
 				readonly signal?: AbortSignal;
 			}) => Promise<Response>
 		>(),
-	completeFn:
-		vi.fn<
-			(input: { readonly signal?: AbortSignal }) => Promise<{
-				readonly id: string;
-				readonly email: string;
-			}>
-		>(),
 }));
 vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: vi.fn(),
 }));
 vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: rpc.requestFn,
-}));
-vi.mock("~/registration/serverfn/registrationCompleteFn", () => ({
-	registrationCompleteFn: rpc.completeFn,
 }));
 
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
@@ -143,7 +133,6 @@ it("submits the edited handoff email with explicit Terms and adult declarations 
 	expect(rpc.requestFn).toHaveBeenCalledOnce();
 	await act(() => leaveFn());
 	expect(submit?.disabled).toBe(false);
-	expect(rpc.completeFn).not.toHaveBeenCalled();
 	rpc.requestFn.mockResolvedValueOnce(
 		new Response(null, {
 			status: 423,

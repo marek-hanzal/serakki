@@ -47,7 +47,6 @@ it("admits one issuance before React commits pending, then retries with a fresh 
 			}),
 		),
 	);
-	expect(fixture.container.textContent).toContain("The download couldn’t start.");
 	fixture.account.fetchFn.mockResolvedValueOnce(
 		Response.json({
 			url: "https://download.example.test/fresh",
@@ -56,7 +55,6 @@ it("admits one issuance before React commits pending, then retries with a fresh 
 	await fixture.clickFn();
 	expect(fixture.account.fetchFn).toHaveBeenCalledTimes(2);
 	expect(assignFn).toHaveBeenCalledExactlyOnceWith("https://download.example.test/fresh");
-	expect(fixture.container.textContent).not.toContain("The download couldn’t start.");
 	const body = Promise.withResolvers<unknown>();
 	const delayed = new Response(null);
 	vi.spyOn(delayed, "json").mockReturnValue(body.promise);

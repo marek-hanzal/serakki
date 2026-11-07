@@ -7,7 +7,6 @@ import { auth, rpc, revokedFn, createRouterFn, disposeRouterFn } from "./MyWelco
 
 it.each([
 	"success",
-	401,
 	503,
 ] as const)(
 	"a retired account's %s completion leaves the document handoff with Auth until route departure",

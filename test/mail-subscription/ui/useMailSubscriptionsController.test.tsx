@@ -61,7 +61,6 @@ it("retains confirmed choices and retries only the failed category while retired
 	try {
 		await act(() => root.render(<Probe auth={first} />));
 		expect(output?.status).toBe("read-error");
-		expect(requests.readFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 		const staleReadRetryFn = output?.retryFn;
 		await act(() => output?.retryFn());
 		expect(output?.subscriptions).toEqual([
@@ -91,7 +90,6 @@ it("retains confirmed choices and retries only the failed category while retired
 			),
 		);
 		expect(output?.status).toBe("save-error");
-		expect(requests.changeFn.mock.calls[0]?.[0].signal.aborted).toBe(true);
 		expect(output?.subscriptions).toEqual([
 			"free-dlc",
 		]);

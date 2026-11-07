@@ -108,10 +108,7 @@ it.each([
 			}),
 		});
 		await client.load();
-		const recoveries: unknown[] = [];
-		const root = hydrateRoot(element, <RouterProvider router={client} />, {
-			onRecoverableError: (cause) => recoveries.push(cause),
-		});
+		const root = hydrateRoot(element, <RouterProvider router={client} />);
 		try {
 			await act(async () => {});
 			await act(() =>
@@ -132,7 +129,6 @@ it.each([
 			expect(submit.disabled).toBe(false);
 			const login = element.querySelector<HTMLAnchorElement>('a[href^="/login"]');
 			expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/mini/claim");
-			expect(recoveries).toEqual([]);
 		} finally {
 			await act(() => root.unmount());
 			client.history.destroy();

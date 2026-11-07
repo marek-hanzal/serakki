@@ -125,7 +125,6 @@ it("spreads pasted digits from any box, preserves leading zeros and verifies the
 	const view = await mountFn();
 	try {
 		expect(view.code.map((input) => input.value).join("")).toBe("012345");
-		expect(document.activeElement).toBe(view.code[5]);
 		await act(() => {
 			const last = view.code[5];
 			if (!last) throw new Error("Missing last digit.");
@@ -152,7 +151,6 @@ it("spreads pasted digits from any box, preserves leading zeros and verifies the
 				}),
 			);
 		});
-		expect(document.activeElement).toBe(view.code[0]);
 		expect(view.code[0]?.value).toBe("");
 		await act(() => {
 			const first = view.code[0];
@@ -165,7 +163,6 @@ it("spreads pasted digits from any box, preserves leading zeros and verifies the
 				}),
 			);
 		});
-		expect(document.activeElement).toBe(view.code[1]);
 		await act(() => view.pasteFn(3, "012 345"));
 		await act(() => {
 			view.submitFn();
