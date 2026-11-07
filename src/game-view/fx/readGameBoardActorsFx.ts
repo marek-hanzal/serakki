@@ -1,6 +1,7 @@
 import { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
-import { Effect, Result } from "effect";
+import { Effect, Option, Result } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { isMatching } from "ts-pattern";
 
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -80,7 +81,13 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly space?: string;
 }) {
-	const gridItems = runtime.items.filter((item) => item.location.space === space);
+	const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const gridItems =
+		index === undefined
+			? runtime.items.filter((item) => item.location.space === space)
+			: index
+					.readSpaceOrdinalsFn(runtime.items, space)
+					.map((ordinal) => runtime.items[ordinal]);
 
 	if (gridItems.length === 0) return [];
 

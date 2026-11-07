@@ -102,7 +102,11 @@ The publication owner compiles immutable Condition boolean and ordered admission
 by the Runtime layer. Static reference failures remain data until their original preflight position;
 live origin and Counter subject admission still run on every check. Only the same Config object and
 exact authored root may reuse a plan; another Config or unknown root compiles locally. Its weak Item
-ordinal index shares only exact-array topology. Each admitted
+ordinal index shares only exact-array topology. Board actor selection reads one Space’s ordinals
+in Runtime order and resolves current values from the exact supplied Item array. An unknown
+array prepares only the requested Space cohort, without building the full identity index;
+standalone reads without the index retain their scan. Actor values are projected afresh on every read.
+Each admitted
 projection acquires fresh lazy Board query candidates and lighting sources
 for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
 capture and frame revisions precede any preparation yield. No evaluated Condition result or

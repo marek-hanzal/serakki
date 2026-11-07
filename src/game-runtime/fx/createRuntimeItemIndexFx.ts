@@ -14,6 +14,7 @@ interface Topology {
 interface TopologyCell {
 	index?: Topology;
 	sparse?: SparseTopology;
+	spaceOrdinals?: Map<IdSchema.Type, readonly number[]>;
 }
 
 interface SparseTopology {
@@ -108,8 +109,26 @@ export const createRuntimeItemIndexFx = () =>
 				else {
 					cell.index = index;
 					cell.sparse = undefined;
+					cell.spaceOrdinals = undefined;
 				}
 				return index.population;
+			},
+			readSpaceOrdinalsFn: (items, space) => {
+				let cell = cells.get(items);
+				if (cell === undefined) {
+					cell = {};
+					cells.set(items, cell);
+				}
+				if (cell.index !== undefined) return cell.index.population.bySpace.get(space) ?? [];
+				cell.spaceOrdinals ??= new Map();
+				const bySpace = cell.spaceOrdinals;
+				const cached = bySpace.get(space);
+				if (cached !== undefined) return cached;
+				const ordinals: number[] = [];
+				for (let ordinal = 0; ordinal < items.length; ordinal += 1)
+					if (items[ordinal].location.space === space) ordinals.push(ordinal);
+				bySpace.set(space, ordinals);
+				return ordinals;
 			},
 			findSlotFn: (items, itemId, itemUid) => {
 				const cell = cells.get(items);
@@ -153,6 +172,7 @@ export const createRuntimeItemIndexFx = () =>
 				const sparse = previousCell?.sparse ?? nextCell?.sparse;
 				if (index !== undefined) {
 					cell.index = index;
+					cell.spaceOrdinals = undefined;
 					if (nextCell !== undefined && nextCell.index === undefined)
 						nextCell.index = index;
 				}

@@ -23,6 +23,11 @@ export namespace RuntimeItemIndexFx {
 	export interface Service {
 		/** Lazily prepare topology; callers read Item values from these exact items. */
 		readonly readPopulationFn: (items: readonly RuntimeItemSchema.Type[]) => Population;
+		/** Prepare only one Space's occurrence order unless full topology already exists. */
+		readonly readSpaceOrdinalsFn: (
+			items: readonly RuntimeItemSchema.Type[],
+			space: IdSchema.Type,
+		) => readonly number[];
 		/**
 		 * First matching ID or ID+UID ordinal, or -1; never builds a full index.
 		 * Unknown arrays and full-index UID mismatches use native scans. Proven-unique
