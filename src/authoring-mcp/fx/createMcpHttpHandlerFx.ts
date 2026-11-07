@@ -4,9 +4,10 @@ import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagno
 import { readArtworkPreviewFx } from "~/authoring-mcp/fx/readArtworkPreviewFx";
 import { readArtworkAtlasFx } from "~/authoring-mcp/fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "~/authoring-mcp/schema/ArtworkAtlasInputSchema";
-import type { IncomingMessage, ServerResponse } from "node:http";
+import type { IncomingMessage, RequestListener, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
-import { toNodeHandler } from "@modelcontextprotocol/node";
+import { toNodeHandler } from "srvx/node";
+import { BodyTooLargeError, createBodyTooLargeError } from "srvx/body-limit";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { McpInputLimits } from "~/authoring-mcp/constant/McpInputLimits";
 import { Effect } from "effect";
@@ -331,18 +332,68 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 						readProjectContextFn,
 						runPromiseFn,
 					});
-		const sdkNodeHandlerFn = toNodeHandler(observedHandler, {
-			maxRequestBodySize: McpInputLimits.requestBodyBytes,
-			onerror: (error) => console.error("Serakki Studio MCP request failed.", error),
-		});
+		const srvxNodeHandlerFn = toNodeHandler(
+			async (request) => {
+				try {
+					const signal = request.signal;
+					const hasBody = request.method !== "GET" && request.method !== "HEAD";
+					if (
+						hasBody &&
+						Number(request.headers.get("content-length")) >
+							McpInputLimits.requestBodyBytes
+					)
+						throw createBodyTooLargeError(McpInputLimits.requestBodyBytes);
+					// Settle the bounded body before SDK/diagnostic reads so chunked overflow stays a 413.
+					const body = hasBody ? await request.text() : undefined;
+					return await observedHandler.fetch(
+						new Request(request.url, {
+							method: request.method,
+							headers: request.headers,
+							signal,
+							body: body === "" ? undefined : body,
+						}),
+					);
+				} catch (error) {
+					const oversized = error instanceof BodyTooLargeError;
+					if (!oversized) console.error("Serakki Studio MCP request failed.", error);
+					return Response.json(
+						{
+							jsonrpc: "2.0",
+							error: {
+								code: oversized ? -32000 : -32603,
+								message: oversized
+									? `Payload Too Large: Request body must not exceed ${McpInputLimits.requestBodyBytes} bytes`
+									: "Internal server error",
+							},
+							id: null,
+						},
+						{
+							status: oversized ? 413 : 500,
+							headers: oversized
+								? {
+										connection: "close",
+									}
+								: undefined,
+						},
+					);
+				}
+			},
+			{
+				maxRequestBodySize: McpInputLimits.requestBodyBytes,
+			},
+		);
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx declares an HTTP1/HTTP2 intersection; this listener supplies only node:http requests.
+		const mcpNodeHandlerFn = srvxNodeHandlerFn as RequestListener;
 		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {
 			// The Node/Fetch bridge can close the response while the SDK awaits a tool.
 			// Own the adapter promise until the exchange settles.
-			void sdkNodeHandlerFn(request, response).catch((error) => {
-				if (response.destroyed) return;
-				console.error("Serakki Studio MCP response failed.", error);
-				response.destroy();
-			});
+			void Promise.resolve()
+				.then(() => mcpNodeHandlerFn(request, response))
+				.catch((error) => {
+					if (response.destroyed) return;
+					console.error("Serakki Studio MCP response failed.", error);
+					response.destroy();
+				});
 		};
 		const boundArtworkImageHandlerFn: NodeMcpHandler = (request, response) => {
 			const route = readArtworkImageRouteFn(request);
