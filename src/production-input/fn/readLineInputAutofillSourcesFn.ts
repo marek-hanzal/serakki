@@ -1,54 +1,26 @@
-import { Option } from "effect";
-
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { matchesQueryLocationFn } from "~/item-query/fn/matchesQueryLocationFn";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
-import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { readLineInputAutofillStockFn } from "~/production-input/fn/readLineInputAutofillStockFn";
 
 /** Shared source eligibility for automatic delivery and the player's available stock count. */
 export const readLineInputAutofillSourcesFn = ({
-	owner,
-	runtime,
+	stock,
 	query,
 }: {
-	readonly owner: {
-		readonly id?: string;
-		readonly location: BoardLocationSchema.Type;
-	};
-	readonly runtime: RuntimeSchema.Type;
+	readonly stock: readLineInputAutofillStockFn.Stock;
 	readonly query: QuerySchema.Type;
-}): readonly BoardRuntimeItemSchema.Type[] => {
-	// Pending work already owns its producer identity before a Job starts.
-	const busyOwnerItemIds = new Set([
-		...runtime.jobs.map((job) => job.ownerItemId),
-		...runtime.jobQueue.map((request) => request.ownerItemId),
-	]);
-	const sources: BoardRuntimeItemSchema.Type[] = [];
-	for (const item of runtime.items) {
-		const candidate = Option.getOrUndefined(narrowBoardRuntimeItemFn(item));
-		if (candidate === undefined) continue;
-		if (
-			candidate.id === owner.id ||
-			candidate.location.space !== owner.location.space ||
-			busyOwnerItemIds.has(candidate.id)
-		)
-			continue;
-		if (
-			!matchesItemSelectorFn({
+}): readonly BoardRuntimeItemSchema.Type[] =>
+	stock.items.filter(
+		(candidate) =>
+			matchesItemSelectorFn({
 				item: candidate.item,
 				selector: query.selector,
-			}) ||
-			!matchesQueryLocationFn({
+			}) &&
+			matchesQueryLocationFn({
 				location: candidate.location,
-				origin: owner.location,
+				origin: stock.origin,
 				query,
-			})
-		)
-			continue;
-		sources.push(candidate);
-	}
-	return sources;
-};
+			}),
+	);

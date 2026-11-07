@@ -3,6 +3,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
+import { readLineInputAutofillStockFn } from "~/production-input/fn/readLineInputAutofillStockFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { allocateMaterialSourcesFn } from "~/production-input/fn/allocateMaterialSourcesFn";
 
@@ -25,15 +26,19 @@ export const resolveQueryMaterialInputsFn = ({
 			plan.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
 		),
 	);
+	let stock: readLineInputAutofillStockFn.Stock | undefined;
 	const slots = inputs.flatMap((input, index) => {
 		if (input.type !== "materials") return [];
+		stock ??= readLineInputAutofillStockFn({
+			owner: {
+				id: ownerItemId,
+				location: origin,
+			},
+			runtime,
+		});
 		const candidates = [
 			...readLineInputAutofillSourcesFn({
-				owner: {
-					id: ownerItemId,
-					location: origin,
-				},
-				runtime,
+				stock,
 				query: input.query,
 			}),
 		]

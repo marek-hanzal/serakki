@@ -5,6 +5,7 @@ import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProdu
 import { isLineInputClosedFn } from "~/production-job/fn/isLineInputClosedFn";
 
 import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
+import { readLineInputAutofillStockFn } from "~/production-input/fn/readLineInputAutofillStockFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -221,6 +222,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 				})
 			: undefined;
 	const inputs: readItemLineInputsFx.Input[] = [];
+	let stock: readLineInputAutofillStockFn.Stock | undefined;
 	for (const [inputIndex, input] of configuredInputs.entries()) {
 		if (
 			isMatching(
@@ -291,18 +293,22 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 						inputIndex,
 						runtime,
 					}).length);
+		if (material === undefined && owner?.location.scope === "board")
+			stock ??= readLineInputAutofillStockFn({
+				owner: {
+					id: owner.id,
+					location: owner.location,
+				},
+				runtime,
+			});
 		const sourceQuantity =
 			material?.sourceQuantity ??
-			(owner?.location.scope === "board"
-				? readLineInputAutofillSourcesFn({
-						owner: {
-							...owner,
-							location: owner.location,
-						},
-						runtime,
+			(stock === undefined
+				? 0
+				: readLineInputAutofillSourcesFn({
+						stock,
 						query: input.query,
-					}).length
-				: 0);
+					}).length);
 		const availableQuantity = sourceQuantity + incomingQuantity;
 
 		inputs.push({

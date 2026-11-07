@@ -36,6 +36,7 @@ it("keeps a fired Lifetime root usable and occupying its exact input capacity", 
 			expect(plan).toEqual({
 				entry: [],
 				remainingMissingQuantity: 0,
+				remainingMissingQuantityWithIncoming: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -142,6 +143,7 @@ it("fills only genuinely free input capacity and counts delivery claims even for
 			).toEqual({
 				entry: [],
 				remainingMissingQuantity: 0,
+				remainingMissingQuantityWithIncoming: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -164,6 +166,7 @@ it("fills only genuinely free input capacity and counts delivery claims even for
 			expect(coverage.plan).toEqual({
 				entry: [],
 				remainingMissingQuantity: 1,
+				remainingMissingQuantityWithIncoming: 0,
 				materialByInputIndex: new Map([
 					[
 						0,
@@ -248,6 +251,7 @@ it("counts a fired Lifetime delivery claim as incoming supply and occupied capac
 			).toEqual({
 				entry: [],
 				remainingMissingQuantity: 0,
+				remainingMissingQuantityWithIncoming: 0,
 				materialByInputIndex: new Map([
 					[
 						0,

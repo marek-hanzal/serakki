@@ -15,7 +15,6 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
@@ -211,23 +210,17 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const enabled = availability.active;
 	const hasMaterialInput = line.input.length > 0;
 	const inspectMaterials = visible && enabled && hasMaterialInput;
-	const materialsAvailable = inspectMaterials
-		? (yield* readLineInputAutofillCoverageFx({
+	const coverage = inspectMaterials
+		? yield* readLineInputAutofillCoverageFx({
 				ownerItemId: owner.id,
 				executionUid: line.uid,
 				runtime,
-			})).type === "complete"
-		: false;
+			})
+		: undefined;
+	const materialsAvailable = coverage?.type === "complete";
 	const materialVisualAvailable =
 		// Own outbound claims keep the tint stable; only settled material admits a start.
-		materialsAvailable ||
-		(inspectMaterials
-			? (yield* planLineInputAutofillFx({
-					ownerItemId: owner.id,
-					executionUid: line.uid,
-					runtime,
-				})).remainingMissingQuantity === 0
-			: false);
+		materialsAvailable || coverage?.plan.remainingMissingQuantityWithIncoming === 0;
 	let queueReady = false;
 	let playReady = false;
 	const productionAdmissionOpen = visible && enabled && isItemProductionAdmissionOpenFn(owner);
