@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -145,10 +144,7 @@ describe("Default line visibility", () => {
 				const after = yield* (yield* CommittedTransitionsFx).read;
 				const exact = yield* enqueueLineFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: lineUid,
-					}),
+					productionUid: lineUid,
 				});
 				yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
@@ -192,18 +188,12 @@ describe("Default line visibility", () => {
 
 		expect(result.visibleAction).toMatchObject({
 			kind: "enqueue-default-line",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
+			productionUid: lineUid,
 			canEnqueue: true,
 		});
 		expect(result.hiddenAction).toEqual({
 			kind: "enqueue-default-line",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
+			productionUid: lineUid,
 			canEnqueue: false,
 			queue: {
 				available: true,
@@ -228,26 +218,13 @@ describe("Default line visibility", () => {
 		expect(result.after.runtime.jobQueue).toEqual([
 			result.accepted,
 		]);
-		expect(result.exact.executionUid).toBe(
-			readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
-		);
+		expect(result.exact.productionUid).toBe(lineUid);
 		expect(result.restoredAction).toMatchObject({
 			kind: "enqueue-default-line",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
+			productionUid: lineUid,
 			canEnqueue: true,
 		});
 		expect(result.restoredFill.added).toHaveLength(2);
-		expect(result.restoredFill.executionUid).toBe(
-			readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
-		);
+		expect(result.restoredFill.productionUid).toBe(lineUid);
 	});
 });

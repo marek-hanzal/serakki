@@ -151,11 +151,8 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 	expect(
 		rolesFn(
 			JSON.stringify([
-				"line-execution",
-				JSON.stringify([
-					"production",
-					"line",
-				]),
+				"production",
+				"line",
 			]),
 		),
 	).toEqual([

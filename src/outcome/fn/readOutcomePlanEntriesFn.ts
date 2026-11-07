@@ -1,9 +1,9 @@
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 type Path = readonly (string | number)[];
-type Line = Pick<LineSchema.Type, "uid" | "title" | "outcome">;
+type Line = Pick<ProductionLineSchema.Type, "uid" | "title" | "outcome">;
 
 export namespace readOutcomePlanEntriesFn {
 	export interface Entry {

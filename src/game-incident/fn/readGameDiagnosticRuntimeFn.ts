@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { type GameConfig } from "~/game-config/type/GameConfig";
 import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
@@ -32,21 +31,14 @@ export const readGameDiagnosticRuntimeFn = ({
 		})),
 		jobs: runtime.jobs.map((job) => ({
 			jobId: job.id,
-			lineUid: runtimeItemsById.get(job.ownerItemId)?.item.production?.lines.find(
-				({ uid }) =>
-					readItemLineUseUidFn({
-						type: "production",
-						uid,
-					}) === job.executionUid,
-			)?.uid,
-			executionUid: job.executionUid,
+			productionUid: job.productionUid,
 			owner: readOwnerFn(job.ownerItemId),
 			durationMs: job.durationMs,
 			remainingMs: job.remainingMs,
 		})),
 		queue: runtime.jobQueue.map((request) => ({
 			requestId: request.id,
-			executionUid: request.executionUid,
+			productionUid: request.productionUid,
 			owner: readOwnerFn(request.ownerItemId),
 		})),
 		defaultProductions: Object.entries(runtime.defaultProductionByOwnerItemId)

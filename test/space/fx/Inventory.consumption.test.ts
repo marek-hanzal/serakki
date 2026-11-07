@@ -8,7 +8,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -168,20 +167,14 @@ it("Board consumption destroys the container and interior work while an independ
 		{
 			id: "work",
 			ownerItemId: "interior-producer",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "consume-container",
-			}),
+			productionUid: "consume-container",
 			durationMs: 100,
 			remainingMs: 0,
 		},
 	];
 	const props = {
 		ownerItemId: "producer",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "consume-container",
-		}),
+		productionUid: "consume-container",
 	};
 	Effect.runSync(
 		Effect.gen(function* () {

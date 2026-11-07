@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -50,10 +49,7 @@ it("rolls back the target when a by-product cannot be placed", () => {
 				});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:blueprint:outcome",
-				}),
+				productionUid: "line:blueprint:outcome",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 200,

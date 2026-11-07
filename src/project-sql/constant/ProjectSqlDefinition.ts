@@ -3,7 +3,7 @@ export const ProjectSqlDefinition = {
 	bootstrap: `
 CREATE TABLE project(project_id TEXT PRIMARY KEY, revision INTEGER, config_json TEXT);
 CREATE TABLE graph_nodes(id TEXT PRIMARY KEY, kind TEXT, title TEXT, missing INTEGER, source_json TEXT, json TEXT);
-CREATE TABLE graph_operations(id TEXT PRIMARY KEY, owner_id TEXT, kind TEXT, line_uid TEXT, execution_uid TEXT, use_type TEXT, source_json TEXT, json TEXT);
+CREATE TABLE graph_operations(id TEXT PRIMARY KEY, owner_id TEXT, kind TEXT, line_uid TEXT, production_uid TEXT, use_type TEXT, source_json TEXT, json TEXT);
 CREATE TABLE graph_edges(id TEXT PRIMARY KEY, from_id TEXT, to_id TEXT, kind TEXT, operation_id TEXT, set_id TEXT, roll_id TEXT, source_json TEXT, json TEXT);
 `,
 	materialize: `
@@ -43,16 +43,16 @@ INSERT INTO lines SELECT i.owner_item_uid,i.owner_space_uid,i.owner_id,json_extr
  FROM graph_operations o JOIN behavior_owners i ON i.owner_id=o.owner_id WHERE o.kind='line';
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
-CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,
- json_extract(json,'$.execution.sourceUid') AS source_uid,
- json_extract(json,'$.execution.artwork') AS artwork_uid,
- json_extract(json,'$.execution.runtimeMs') AS runtime_ms,
- json_extract(json,'$.execution.default') AS is_default,
- json_extract(json,'$.execution.visible') AS visible_condition_uid,
- json_extract(json,'$.execution.available') AS available_condition_uid,
- json_extract(json,'$.executionSource') AS source_json,
- json_extract(json,'$.execution') AS json
- FROM graph_operations WHERE execution_uid IS NOT NULL;
+CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, production_uid, use_type,
+ json_extract(json,'$.data.uid') AS source_uid,
+ json_extract(json,'$.data.artwork') AS artwork_uid,
+ json_extract(json,'$.data.runtimeMs') AS runtime_ms,
+ json_extract(json,'$.default') AS is_default,
+ json_extract(json,'$.data.visible') AS visible_condition_uid,
+ json_extract(json,'$.data.available') AS available_condition_uid,
+ json_extract(json,'$.source') AS source_json,
+ json_extract(json,'$.data') AS json
+ FROM graph_operations WHERE production_uid IS NOT NULL;
 CREATE INDEX line_uses_line ON line_uses(line_uid);
 CREATE TABLE line_use_subjects AS SELECT o.id AS operation_id, s.value AS subject_item_uid
  FROM graph_operations o,json_each(o.json,'$.selfItemUids') s WHERE o.kind='line';
@@ -232,7 +232,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		graph_nodes:
 			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array. Logic-node json.ownerItemUid or json.ownerSpaceUid plus localUid identifies the exact authored local definition.",
 		graph_operations:
-			"One existing reified authored operation, including owned Lines, interactions and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves exact data, execution and executionSource. An interval record is a schedule, not an additional Line execution.",
+			"One existing reified authored operation, including owned Lines, interactions and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves the complete recipe in data, its Default flag and exact source. An interval record is a schedule, not an additional Line execution.",
 		graph_edges:
 			"One relationship occurrence. from_id/to_id -> graph_nodes.id; operation_id -> graph_operations.id when present. id,set_id,roll_id are opaque identities. source_json is the exact config path; json.annotations retains roles, gates and branch metadata. Multiple edges can describe ONE leaf Outcome: never count edges as output quantities. Read distinct kind values to discover relationship vocabulary.",
 	},
@@ -254,6 +254,6 @@ SELECT g.group_name,i.uid,i.title FROM item_groups g JOIN items i ON i.uid=g.ite
 SELECT r.owner_item_uid,r.condition_uid,r.source_json,c.key AS cell_index,json_extract(c.value,'$.dx') AS dx,json_extract(c.value,'$.dy') AS dy,json_extract(c.value,'$.expect') AS expectation FROM condition_nodes r,json_each(r.json,'$.cells') c WHERE json_extract(r.json,'$.type')='pattern' ORDER BY r.owner_item_uid,r.condition_uid,r.source_json,c.key;
 SELECT kind,COUNT(*) AS occurrences FROM graph_edges GROUP BY kind ORDER BY occurrences DESC,kind;
 SELECT i.uid,i.title,json_extract(i.json,'$.artwork.materialUid') AS material_uid FROM items i ORDER BY i.uid LIMIT 10;
-SELECT o.item_uid,COUNT(*) AS authored_outputs FROM outcomes o JOIN graph_operations op ON op.id=o.operation_id WHERE op.execution_uid IS NOT NULL GROUP BY o.item_uid ORDER BY authored_outputs DESC LIMIT 20;
+SELECT o.item_uid,COUNT(*) AS authored_outputs FROM outcomes o JOIN graph_operations op ON op.id=o.operation_id WHERE op.production_uid IS NOT NULL GROUP BY o.item_uid ORDER BY authored_outputs DESC LIMIT 20;
 `,
 } as const;

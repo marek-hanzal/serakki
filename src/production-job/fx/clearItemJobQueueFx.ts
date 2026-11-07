@@ -6,7 +6,7 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 export namespace clearItemJobQueueFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid?: IdSchema.Type;
+		readonly productionUid?: IdSchema.Type;
 		readonly requestId?: IdSchema.Type;
 	}
 }
@@ -14,7 +14,7 @@ export namespace clearItemJobQueueFx {
 /** Pending intent owns no material, so clearing it requires no return capacity or settlement. */
 export const clearItemJobQueueFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	requestId,
 }: clearItemJobQueueFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
@@ -26,7 +26,7 @@ export const clearItemJobQueueFx = Effect.fnUntraced(function* ({
 			const cleared = runtime.jobQueue.filter(
 				(entry) =>
 					entry.ownerItemId === ownerItemId &&
-					(executionUid === undefined || entry.executionUid === executionUid) &&
+					(productionUid === undefined || entry.productionUid === productionUid) &&
 					(requestId === undefined || entry.id === requestId),
 			);
 			if (cleared.length === 0)

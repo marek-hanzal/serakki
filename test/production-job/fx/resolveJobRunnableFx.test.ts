@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -142,10 +141,7 @@ it("keeps visibility queries outside active-job and trigger availability while r
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "owner",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

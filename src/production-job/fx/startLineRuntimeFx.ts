@@ -21,7 +21,7 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 		return yield* Effect.fail(
 			new LineRunUnavailableError({
 				ownerItemId: resolution.ownerItemId,
-				executionUid: resolution.executionUid,
+				productionUid: resolution.productionUid,
 				reason: resolution.run.available ? undefined : "disabled",
 			}),
 		);
@@ -39,7 +39,7 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 		return yield* Effect.fail(
 			new LineRunUnavailableError({
 				ownerItemId: resolution.ownerItemId,
-				executionUid: resolution.executionUid,
+				productionUid: resolution.productionUid,
 			}),
 		);
 	}
@@ -49,17 +49,17 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 
 const createJobFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	durationMs,
 }: {
 	readonly ownerItemId: IdSchema.Type;
-	readonly executionUid: IdSchema.Type;
+	readonly productionUid: IdSchema.Type;
 	readonly durationMs: TimeSchema.Type;
 }) {
 	return {
 		id: yield* createJobIdFx(),
 		ownerItemId,
-		executionUid,
+		productionUid,
 		durationMs,
 		remainingMs: durationMs,
 	} satisfies JobSchema.Type;
@@ -68,7 +68,7 @@ const createJobFx = Effect.fnUntraced(function* ({
 export namespace startLineRuntimeFx {
 	export interface Props {
 		ownerItemId: IdSchema.Type;
-		executionUid: IdSchema.Type;
+		productionUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
 	}
 }
@@ -79,12 +79,12 @@ export namespace startLineRuntimeFx {
  */
 export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	runtime,
 }: startLineRuntimeFx.Props) {
 	const resolution = yield* resolveLineStartFx({
 		ownerItemId,
-		executionUid,
+		productionUid,
 		runtime,
 	});
 	const plan = yield* assertLineStartReadyFx({
@@ -92,7 +92,7 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	});
 	const job = yield* createJobFx({
 		ownerItemId,
-		executionUid,
+		productionUid,
 		durationMs: plan.runtimeMs,
 	});
 	const jobRuntime = {
@@ -106,7 +106,7 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 		lines: [
 			{
 				ownerItemId,
-				executionUid,
+				productionUid,
 				input: plan.input,
 			},
 		],

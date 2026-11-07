@@ -11,14 +11,14 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 export namespace startLineFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 	}
 }
 
 /** Test-only direct admission helper for constructing already-running scenarios. */
 export const startLineFx = Effect.fn("startLineTestFx")(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 }: startLineFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
@@ -27,14 +27,14 @@ export const startLineFx = Effect.fn("startLineTestFx")(function* ({
 				(runtime.jobQueue ?? []).some((request) => request.ownerItemId === ownerItemId);
 			const resolution = yield* resolveLineStartFx({
 				ownerItemId,
-				executionUid: executionUid,
+				productionUid: productionUid,
 				runtime,
 			});
 			if (hasOwnerWork || !resolution.ready) {
 				return yield* Effect.fail(
 					new LineRunUnavailableError({
 						ownerItemId,
-						executionUid: executionUid,
+						productionUid: productionUid,
 					}),
 				);
 			}
@@ -44,7 +44,7 @@ export const startLineFx = Effect.fn("startLineTestFx")(function* ({
 			});
 			const [job, nextRuntime, itemEvents] = yield* startLineRuntimeFx({
 				ownerItemId,
-				executionUid: executionUid,
+				productionUid: productionUid,
 				runtime,
 			});
 			return [
@@ -60,7 +60,7 @@ export const startLineFx = Effect.fn("startLineTestFx")(function* ({
 						itemUid: owner.item.uid,
 						jobId: job.id,
 						ownerItemId: job.ownerItemId,
-						executionUid: job.executionUid,
+						productionUid: job.productionUid,
 					},
 					...itemEvents,
 				],

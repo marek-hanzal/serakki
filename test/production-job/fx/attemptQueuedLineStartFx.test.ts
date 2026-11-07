@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -15,10 +14,7 @@ const config = createJobTestConfig(2);
 const request = {
 	id: "job:request",
 	ownerItemId: "runtime:forge",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 } satisfies JobQueueRequestSchema.Type;
 const owner = {
 	id: request.ownerItemId,
@@ -124,10 +120,7 @@ describe("attemptQueuedLineStartFx", () => {
 	it("propagates a missing line from a live request", () => {
 		const missingLineRequest = {
 			...request,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:missing",
-			}),
+			productionUid: "line:missing",
 		} satisfies JobQueueRequestSchema.Type;
 		const runtime = {
 			cheats: {
@@ -158,7 +151,7 @@ describe("attemptQueuedLineStartFx", () => {
 		expect(runAttempt(runtime)).toMatchObject({
 			_tag: "Failure",
 			failure: {
-				_tag: "ItemLineUseNotFoundError",
+				_tag: "ProductionLineNotFoundError",
 			},
 		});
 	});
@@ -192,7 +185,7 @@ describe("attemptQueuedLineStartFx", () => {
 
 		expect(result.type).toBe("started");
 		if (result.type !== "started") throw new Error("Expected the selected request to start.");
-		expect(result.job.executionUid).toBe(request.executionUid);
+		expect(result.job.productionUid).toBe(request.productionUid);
 		expect(result.runtime.jobQueue).toEqual([
 			expect.objectContaining({
 				id: request.id,

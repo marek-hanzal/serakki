@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -34,9 +33,6 @@ export const startMaterialJobFx = Effect.fn("startMaterialJobFx")(function* () {
 	yield* prepareMaterialOwnerFx();
 	yield* startLineFx({
 		ownerItemId: "owner",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:owner",
-		}),
+		productionUid: "line:owner",
 	});
 });

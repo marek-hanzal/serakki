@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -169,17 +168,11 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 
 		yield* startLineFx({
 			ownerItemId: blockedOwner.id,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:blocked-forge:run",
-			}),
+			productionUid: "line:blocked-forge:run",
 		});
 		yield* startLineFx({
 			ownerItemId: freeOwner.id,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:free-forge:run",
-			}),
+			productionUid: "line:free-forge:run",
 		});
 
 		let blockerIndex = 0;

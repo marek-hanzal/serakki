@@ -32,7 +32,7 @@ export const GameWorkerErrorSchema = z
 		]),
 		message: z.string().max(8192),
 		itemId: IdSchema.optional(),
-		executionUid: IdSchema.optional(),
+		productionUid: IdSchema.optional(),
 		domainTag: z.string().max(256).optional(),
 		diagnosticId: IdSchema.optional(),
 	})

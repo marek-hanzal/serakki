@@ -1,11 +1,11 @@
 import { Effect } from "effect";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
-import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
+import type { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
+import { readProductionLineRuleBlockersFn } from "~/production/fn/readProductionLineRuleBlockersFn";
 
 export namespace readJobRunBlockersFx {
 	export interface Props {
@@ -13,7 +13,7 @@ export namespace readJobRunBlockersFx {
 		readonly runtime: RuntimeSchema.Type;
 	}
 
-	export type Blocker = LineRuleBlockerSchema.Type;
+	export type Blocker = ProductionLineRuleBlockerSchema.Type;
 }
 
 /** Explains continuation only: new-start material supplies are not charged again. */
@@ -23,7 +23,7 @@ export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 }: readJobRunBlockersFx.Props) {
 	const { owner, line } = yield* readBoardItemLineFx({
 		ownerItemId: job.ownerItemId,
-		executionUid: job.executionUid,
+		productionUid: job.productionUid,
 		runtime,
 	});
 	if (line.available === undefined) return [];
@@ -35,7 +35,7 @@ export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 		runtime,
 	});
-	return readLineRuleBlockersFn({
+	return readProductionLineRuleBlockersFn({
 		conditionUid: line.available,
 		gate,
 	});

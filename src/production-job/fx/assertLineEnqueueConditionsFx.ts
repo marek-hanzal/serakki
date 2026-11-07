@@ -6,20 +6,20 @@ import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailab
 export namespace assertLineEnqueueConditionsFx {
 	export type Props = Pick<
 		LineRun.Resolution,
-		"ownerItemId" | "executionUid" | "available" | "input"
+		"ownerItemId" | "productionUid" | "available" | "input"
 	>;
 }
 
 /** Queue admission can wait for missing material, but never spends or reserves Counter payments. */
 export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	available,
 	input,
 }: assertLineEnqueueConditionsFx.Props) {
 	const identity = {
 		ownerItemId,
-		executionUid,
+		productionUid,
 	};
 	if (!available)
 		return yield* new LineRunUnavailableError({

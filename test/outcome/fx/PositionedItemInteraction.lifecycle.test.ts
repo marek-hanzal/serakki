@@ -1,5 +1,4 @@
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -8,7 +7,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
 	configFn,
@@ -22,7 +21,8 @@ import {
 
 it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
 	const base = configFn();
-	const send = LineSchema.parse({
+	const send = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "send",
 		title: "Send",
 		input: [],
@@ -30,12 +30,13 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			dropFn(),
 		]),
 	});
-	const work = LineSchema.parse({
+	const work = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "work",
 		title: "Work",
 		input: [],
 	});
-	const independent = LineSchema.parse({
+	const independent = ProductionLineSchema.parse({
 		...send,
 		uid: "independent",
 		outcome: tableFn([
@@ -119,10 +120,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			yield* spawnFx("target", "target", 1);
 			yield* startLineFx({
 				ownerItemId: "target",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			for (const [ownerItemId, lineUid] of [
 				[
@@ -136,10 +134,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			])
 				yield* enqueueLineFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: lineUid,
-					}),
+					productionUid: lineUid,
 				});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

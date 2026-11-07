@@ -1,9 +1,8 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 
 export namespace readEffectiveLineFn {
 	export interface Props {
@@ -12,7 +11,7 @@ export namespace readEffectiveLineFn {
 		readonly runtime: Pick<RuntimeSchema.Type, "defaultProductionByOwnerItemId">;
 	}
 
-	export type Result = ItemLineUse | undefined;
+	export type Result = ProductionLineSchema.Type | undefined;
 }
 
 /**
@@ -31,12 +30,8 @@ export const readEffectiveLineFn = ({
 		: undefined;
 	const productionUid = override === undefined ? ownerItem.production?.defaultLineUid : override;
 	if (productionUid === undefined || productionUid === null) return undefined;
-	const execution = readItemLineUseFn({
+	return readProductionLineFn({
 		item: ownerItem,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: productionUid,
-		}),
+		productionUid,
 	});
-	return execution?.type === "production" ? execution : undefined;
 };

@@ -4,7 +4,6 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
@@ -19,10 +18,7 @@ export const order: OrderOutcomeSchema.Type = {
 	},
 	productionUid: "recipe:slow",
 };
-export const executionUid = readItemLineUseUidFn({
-	type: "production",
-	uid: order.productionUid,
-});
+export const productionUid = order.productionUid;
 export const locationFn = (x: number, y = 0) => ({
 	scope: "board" as const,
 	space: readSpaceInstanceIdFn({

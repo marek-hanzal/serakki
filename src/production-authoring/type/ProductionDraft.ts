@@ -1,7 +1,7 @@
 import type { OutcomeRollsSchema } from "~/outcome/schema/OutcomeRollsSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
@@ -9,7 +9,6 @@ import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSche
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
@@ -35,7 +34,10 @@ export namespace ProductionDraft {
 				readonly sets: OutcomeSet[];
 		  });
 
-	export type Line = Omit<LineSchema.Type, "outcome"> & {
+	export type Line = Pick<
+		ProductionLineSchema.Type,
+		"uid" | "title" | "description" | "input"
+	> & {
 		readonly outcome?: OutcomeTable;
 	};
 

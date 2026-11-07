@@ -1,6 +1,5 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit, Random } from "effect";
@@ -74,10 +73,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 			yield* spawnFx("blocker", "blocker", 2);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "run",
-				}),
+				productionUid: "run",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

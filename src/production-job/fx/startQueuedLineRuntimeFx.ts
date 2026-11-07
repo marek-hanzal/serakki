@@ -12,7 +12,7 @@ export const startQueuedLineRuntimeFx = Effect.fnUntraced(function* ({
 	readonly request: JobQueueRequestSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const { ownerItemId, executionUid } = request;
+	const { ownerItemId, productionUid } = request;
 	const jobIds = runtime.jobs
 		.filter((job) => job.ownerItemId === ownerItemId)
 		.map((job) => job.id);
@@ -26,7 +26,7 @@ export const startQueuedLineRuntimeFx = Effect.fnUntraced(function* ({
 		});
 	const [job, started, facts] = yield* startLineRuntimeFx({
 		ownerItemId,
-		executionUid,
+		productionUid,
 		runtime: {
 			...runtime,
 			jobQueue: runtime.jobQueue.filter((entry) => entry.id !== request.id),

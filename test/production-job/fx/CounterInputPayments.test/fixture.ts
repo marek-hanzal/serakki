@@ -3,7 +3,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -11,11 +10,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 export const space = readSpaceInstanceIdFn({
 	spaceUid: "home",
 });
-export const executionUidFn = (uid: string) =>
-	readItemLineUseUidFn({
-		type: "production",
-		uid,
-	});
+export const productionUidFn = (uid: string) => uid;
 export const locationFn = (x: number) => ({
 	scope: "board" as const,
 	space,

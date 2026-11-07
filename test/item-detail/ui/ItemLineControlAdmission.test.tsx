@@ -75,7 +75,7 @@ it.each([
 				supersession === "default"
 					? {
 							...detail,
-							defaultExecutionUid: alternateLine.executionUid,
+							defaultProductionUid: alternateLine.productionUid,
 							defaultLine: alternateLine,
 							lines: [
 								alternateLine,
@@ -123,7 +123,7 @@ it.each([
 				...createDetailProjectionFn("owner", "owner:1"),
 				materialUid: "asset-water",
 				canMake: true,
-				defaultExecutionUid: queued.executionUid,
+				defaultProductionUid: queued.productionUid,
 				defaultLine: queued,
 				lines: [
 					queued,
@@ -181,7 +181,7 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 				...createDetailProjectionFn("owner", "owner:1"),
 				materialUid: "asset-water",
 				canMake: true,
-				defaultExecutionUid: running.executionUid,
+				defaultProductionUid: running.productionUid,
 				defaultLine: running,
 				lines: [
 					running,
@@ -242,7 +242,7 @@ it("keeps accepted Stop and Clear available from explicit controls when the queu
 			...createDetailProjectionFn("owner", "owner:1"),
 			materialUid: "asset-water",
 			canMake: true,
-			defaultExecutionUid: running.executionUid,
+			defaultProductionUid: running.productionUid,
 			defaultLine: running,
 			lines: [
 				running,
@@ -281,7 +281,7 @@ it("keeps accepted Stop and Clear available from explicit controls when the queu
 					watchId: 1,
 				},
 				ownerItemId: "owner:1",
-				executionUid: "opaque:main",
+				productionUid: "production:main",
 			},
 		},
 	]);

@@ -1,8 +1,8 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect, Result } from "effect";
 import { match } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { GameDetailSubject } from "~/game-view/type/GameDetailSubject";
@@ -10,7 +10,6 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
@@ -72,12 +71,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	runtime,
 	owner,
 }: {
-	readonly line: Extract<
-		ItemLineUse,
-		{
-			type: "production";
-		}
-	>;
+	readonly line: ProductionLineSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly owner?: RuntimeItemSchema.Type;
 }) {
@@ -117,7 +111,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
 		ownerItemId: owner.id,
-		executionUid: line.uid,
+		productionUid: line.uid,
 		origin,
 		subject: owner,
 		runtime,
@@ -137,7 +131,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 				yield* Effect.result(
 					assertLineEnqueueConditionsFx({
 						ownerItemId: owner.id,
-						executionUid: line.uid,
+						productionUid: line.uid,
 						available: enabled,
 						input,
 					}),
@@ -162,12 +156,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 });
 
 interface DetailLineState {
-	readonly line: Extract<
-		ItemLineUse,
-		{
-			type: "production";
-		}
-	>;
+	readonly line: ProductionLineSchema.Type;
 	readonly runtimeMs: number;
 	readonly visible: boolean;
 	readonly enabled: boolean;
@@ -184,7 +173,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	runtime,
 	statuses,
 	activeJobs,
-	defaultExecutionUid,
+	defaultProductionUid,
 }: {
 	readonly states: readonly DetailLineState[];
 	readonly live?: RuntimeItemSchema.Type;
@@ -192,20 +181,20 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly statuses: readonly readItemLineStatusesFn.Status[];
 	readonly activeJobs: readonly JobSchema.Type[];
-	readonly defaultExecutionUid?: string;
+	readonly defaultProductionUid?: string;
 }) {
 	const ownerControllable = live?.location.scope === "board";
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;
-		const status = statuses.find((candidate) => candidate.executionUid === line.uid);
+		const status = statuses.find((candidate) => candidate.productionUid === line.uid);
 		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
 		const requests =
 			live === undefined
 				? []
 				: runtime.jobQueue.filter(
 						(request) =>
-							request.ownerItemId === live.id && request.executionUid === line.uid,
+							request.ownerItemId === live.id && request.productionUid === line.uid,
 					);
 		const controllable = ownerControllable && state.visible && state.enabled;
 		const inputs = yield* readItemLineInputsFx({
@@ -215,13 +204,11 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 			runtime,
 		});
 		lines.push({
-			executionUid: line.uid,
-			productionUid: line.sourceUid,
-			lineUid: line.lineUid,
+			productionUid: line.uid,
 			enabled: state.visible && state.enabled,
 			blockingHint: state.blockingHint,
 			runtimeMs: state.runtimeMs,
-			selectedDefault: line.uid === defaultExecutionUid,
+			selectedDefault: line.uid === defaultProductionUid,
 			materialVisualAvailable: state.materialVisualAvailable,
 			queueReady: state.queueReady,
 			playReady: state.playReady && activeJobs.length === 0,
@@ -272,7 +259,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				},
 				materialUid: null,
 				counters: [],
-				defaultExecutionUid: null,
+				defaultProductionUid: null,
 				defaultLine: null,
 				canMake: false,
 				lines: [],
@@ -314,11 +301,9 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							},
 			)
 			.exhaustive();
-		const productionLines = readItemLineUsesFn({
-			item,
-		})
-			.filter((line) => line.type === "production")
-			.filter(() => item.ui === "production" || item.ui === "simple-production");
+		const productionLines = (item.production?.lines ?? []).filter(
+			() => item.ui === "production" || item.ui === "simple-production",
+		);
 		const states = yield* Effect.forEach(productionLines, (line) =>
 			readDetailLineStateFx({
 				line,
@@ -328,7 +313,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 		);
 		const defaultLine =
 			retained === undefined
-				? productionLines.find((line) => line.default)
+				? productionLines.find((line) => line.uid === item.production?.defaultLineUid)
 				: readEffectiveLineFn({
 						ownerItemId: retained.id,
 						ownerItem: item,
@@ -361,7 +346,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			runtime,
 			statuses,
 			activeJobs,
-			defaultExecutionUid: defaultLine?.uid,
+			defaultProductionUid: defaultLine?.uid,
 		});
 
 		const canMake =
@@ -410,11 +395,11 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							remainingMs: activeJob.remainingMs,
 							durationMs: activeJob.durationMs,
 						},
-			defaultExecutionUid: defaultLine?.uid ?? null,
-			defaultLine: lines.find((line) => line.executionUid === defaultLine?.uid) ?? null,
+			defaultProductionUid: defaultLine?.uid ?? null,
+			defaultLine: lines.find((line) => line.productionUid === defaultLine?.uid) ?? null,
 			canMake,
 			lines: displayed.flatMap((state) =>
-				lines.filter((line) => line.executionUid === state.line.uid),
+				lines.filter((line) => line.productionUid === state.line.uid),
 			),
 		} satisfies GameViewSchema.Detail;
 	}).pipe(

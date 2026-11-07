@@ -8,7 +8,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const move = {
@@ -138,7 +138,8 @@ export const config = GameConfigSchema.parse({
 				maxQueueSize: 1,
 				lines: [
 					{
-						...LineSchema.parse({
+						...ProductionLineSchema.parse({
+							runtimeMs: 0,
 							uid: "walk",
 							title: "Walk",
 							input: [],

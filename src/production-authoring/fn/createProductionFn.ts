@@ -1,5 +1,4 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { createLineFn } from "~/production-authoring/fn/createLineFn";
 
 export namespace createProductionFn {
 	export type Start = "outcomes" | "line";
@@ -10,7 +9,10 @@ export const createProductionFn = (
 	uid: string,
 	start: createProductionFn.Start,
 ): ProductionDraft.Production => ({
-	...createLineFn("", "", uid),
+	uid,
+	title: "",
+	description: "",
+	input: [],
 	...(start === "outcomes"
 		? {
 				runtimeMs: 0,

@@ -2,7 +2,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readItemQueueSizeFn } from "~/production-job/fn/readItemQueueSizeFn";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import type { DuplicateJobIdIssueSchema } from "~/production-job/schema/DuplicateJobIdIssueSchema";
 import type { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMissingIssueSchema";
@@ -89,16 +89,16 @@ export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
 			continue;
 		}
 		if (
-			readItemLineUseFn({
+			readProductionLineFn({
 				item: owner.item,
-				executionUid: entry.executionUid,
-			})?.type !== "production"
+				productionUid: entry.productionUid,
+			}) === undefined
 		)
 			lineIssues.push({
 				type: "job:line-missing",
 				jobId: entry.id,
 				ownerItemId: entry.ownerItemId,
-				executionUid: entry.executionUid,
+				productionUid: entry.productionUid,
 			});
 	}
 	for (const [ownerItemId, jobIds] of jobsByOwner)

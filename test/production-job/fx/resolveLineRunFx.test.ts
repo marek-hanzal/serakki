@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -11,10 +10,7 @@ import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/
 const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 	return resolveLineRunFx({
 		ownerItemId: "runtime:workshop",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:workshop:build",
-		}),
+		productionUid: "line:workshop:build",
 		runtime,
 	}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
 };

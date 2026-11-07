@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -183,10 +182,7 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 				});
 				yield* enqueueLineFx({
 					ownerItemId: id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: `${id}-line`,
-					}),
+					productionUid: `${id}-line`,
 				});
 			}
 			for (const elapsedMs of steps) {

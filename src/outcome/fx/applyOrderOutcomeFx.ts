@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { enqueueLineRuntimeFx } from "~/production-job/fx/enqueueLineRuntimeFx";
@@ -23,15 +22,12 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 			events: [],
 		};
 	const conditionRuntime = yield* readRuntimeFx();
-	const executionUid = readItemLineUseUidFn({
-		type: "production",
-		uid: outcome.productionUid,
-	});
+	const productionUid = outcome.productionUid;
 	for (const candidate of outcome.candidates) {
 		const target = runtime.items.find(({ id }) => id === candidate.itemId);
 		if (target === undefined || target.item.uid !== candidate.itemUid) continue;
 		const accepted = yield* enqueueLineRuntimeFx({
-			executionUid,
+			productionUid,
 			ownerItemId: target.id,
 			runtime,
 			conditionRuntime,

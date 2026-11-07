@@ -9,7 +9,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { queryFx } from "~/item-query/fx/queryFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -29,10 +28,7 @@ const board = (x: number) => ({
 });
 const start = {
 	ownerItemId: "runtime:owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:owner",
-	}),
+	productionUid: "line:owner",
 };
 const advanceStepsFx = Effect.fn("advanceTemporaryMaterialTestStepsFx")(function* (
 	count: number,

@@ -15,7 +15,7 @@ import {
 	prepareFx,
 	attemptFx,
 	order,
-	executionUid,
+	productionUid,
 	locationFn,
 } from "./OrderOutcome.test/fixture";
 
@@ -81,7 +81,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	expect(result.accepted.runtime.jobQueue).toEqual([
 		expect.objectContaining({
 			ownerItemId: "near",
-			executionUid,
+			productionUid,
 		}),
 	]);
 	expect(
@@ -183,7 +183,7 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 	expect(nested.runtime.jobQueue).toEqual([
 		expect.objectContaining({
 			ownerItemId: "nested",
-			executionUid,
+			productionUid,
 		}),
 	]);
 	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(5);

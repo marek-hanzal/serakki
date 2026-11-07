@@ -38,9 +38,7 @@ afterEach(async () => {
 });
 
 export const mainLine: GameViewSchema.DetailLine = {
-	executionUid: "opaque:main",
 	productionUid: "production:main",
-	lineUid: "main",
 	enabled: true,
 	runtimeMs: 1000,
 	selectedDefault: true,
@@ -76,9 +74,7 @@ export const mainLine: GameViewSchema.DetailLine = {
 };
 export const alternateLine: GameViewSchema.DetailLine = {
 	...mainLine,
-	executionUid: "opaque:alternate",
 	productionUid: "production:alternate",
-	lineUid: "alternate",
 	inputs: [
 		{
 			type: "counter",
@@ -189,7 +185,7 @@ export const setup = async ({
 		...createDetailProjectionFn("owner", "owner:1"),
 		materialUid: "asset-water",
 		canMake: true,
-		defaultExecutionUid: mainLine.executionUid,
+		defaultProductionUid: mainLine.productionUid,
 		defaultLine: mainLine,
 		lines: [
 			mainLine,

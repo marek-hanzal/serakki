@@ -65,40 +65,29 @@ const GraphOperationDetails = ({
 			{
 				kind: "line",
 			},
-			({ execution }) => (
+			({ data, default: isDefault }) => (
 				<DetailFacts columns={3}>
-					{match(execution)
-						.with(
-							{
-								type: "production",
-							},
-							(production) => (
-								<>
-									<DetailFact
-										label="Base duration"
-										value={formatDurationFn(production.runtimeMs)}
-									/>
-									<DetailFact
-										label="When it runs"
-										value="Manually"
-									/>
-									<DetailFact
-										label="Default"
-										value={production.default ? "Yes" : "No"}
-									/>
-									<ConditionFact
-										field="visible"
-										conditionUid={production.visible}
-										owner={operation.owner}
-										nodes={nodes}
-									/>
-								</>
-							),
-						)
-						.exhaustive()}
+					<DetailFact
+						label="Base duration"
+						value={formatDurationFn(data.runtimeMs)}
+					/>
+					<DetailFact
+						label="When it runs"
+						value="Manually"
+					/>
+					<DetailFact
+						label="Default"
+						value={isDefault ? "Yes" : "No"}
+					/>
+					<ConditionFact
+						field="visible"
+						conditionUid={data.visible}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
 					<ConditionFact
 						field="available"
-						conditionUid={execution?.available}
+						conditionUid={data.available}
 						owner={operation.owner}
 						nodes={nodes}
 					/>

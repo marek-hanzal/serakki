@@ -13,12 +13,12 @@ import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequ
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
-import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
+import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 
 export namespace enqueueLineRuntimeFx {
 	export interface Props {
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		/** Outer Outcome facts stay pinned while queue and input admission read the current draft. */
@@ -41,7 +41,7 @@ export namespace enqueueLineRuntimeFx {
  * and queue capacity remain authoritative hard admission boundaries.
  */
 export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
-	executionUid,
+	productionUid,
 	ownerItemId,
 	runtime,
 	conditionRuntime,
@@ -52,28 +52,27 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 		itemId: ownerItemId,
 		runtime,
 	});
-	const line = readItemLineUseFn({
+	const line = readProductionLineFn({
 		item: owner.item,
-		executionUid,
+		productionUid,
 	});
 	if (line === undefined)
 		return yield* Effect.fail(
-			new ItemLineUseNotFoundError({
+			new ProductionLineNotFoundError({
 				itemId: owner.id,
-				executionUid,
+				productionUid,
 			}),
 		);
 	if (
-		line.type !== "production" ||
 		!isLineAdmissionOpenFn({
 			owner,
-			executionUid,
+			productionUid,
 		})
 	)
 		return yield* Effect.fail(
 			new LineRunUnavailableError({
 				ownerItemId,
-				executionUid,
+				productionUid,
 			}),
 		);
 	const resolution = yield* resolveLineStartFx({
@@ -81,7 +80,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 		conditionOrigin,
 		conditionSubject,
 		ownerItemId,
-		executionUid,
+		productionUid,
 		runtime,
 	});
 	if (!resolution.queue.available)
@@ -97,7 +96,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 	const request = {
 		id: yield* createJobIdFx(),
 		ownerItemId,
-		executionUid,
+		productionUid,
 	} satisfies JobQueueRequestSchema.Type;
 
 	return {
@@ -108,7 +107,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 				requestId: request.id,
 				ownerItemId,
 				itemUid: owner.item.uid,
-				executionUid,
+				productionUid,
 			},
 		],
 		request,

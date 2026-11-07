@@ -1,5 +1,4 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -176,10 +175,7 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 	});
 	yield* startLineFx({
 		ownerItemId,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: lineUid,
-		}),
+		productionUid: lineUid,
 	});
 	yield* advanceRuntimeElapsedFx({
 		elapsedMs: 400,

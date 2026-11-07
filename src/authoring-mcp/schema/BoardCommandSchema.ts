@@ -80,7 +80,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									executionUid: IdSchema.optional(),
+									productionUid: IdSchema.optional(),
 								})
 								.strict(),
 						})
@@ -92,7 +92,7 @@ export const BoardCommandSchema = z
 							data: z
 								.object({
 									ownerItemId: IdSchema,
-									executionUid: IdSchema.optional(),
+									productionUid: IdSchema.optional(),
 									requestId: IdSchema.optional(),
 								})
 								.strict(),

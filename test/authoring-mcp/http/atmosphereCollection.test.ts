@@ -108,6 +108,7 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		!isMatching(
 			{
 				continue: call,
+				matches: P.array(P.unknown),
 			},
 			first.structured,
 		)
@@ -119,6 +120,15 @@ it("keeps authored Atmosphere values on one line and exposes real page calls", a
 		page: 2,
 	});
 	const second = await read(first.structured.continue);
+	if (
+		!isMatching(
+			{
+				matches: P.array(P.unknown),
+			},
+			second.structured,
+		)
+	)
+		throw new Error("Missing collection matches.");
 	expect([
 		first.structured.matches,
 		second.structured.matches,

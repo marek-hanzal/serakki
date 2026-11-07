@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -116,10 +115,7 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 			jobId: `job:${index}`,
 			ownerItemId: `owner:${index}`,
 			itemUid: "workshop",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:workshop:build",
-			}),
+			productionUid: "line:workshop:build",
 		})),
 	);
 	expect(runtime.jobs.map((job) => job.remainingMs)).toEqual([

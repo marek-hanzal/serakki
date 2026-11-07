@@ -241,7 +241,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 				}
 				case "enqueue_line": {
 					yield* requireManualFx;
-					const { ownerItemId, executionUid } = command.data;
+					const { ownerItemId, productionUid } = command.data;
 					const request = yield* requestFx({
 						op: "production.enqueue",
 						payload: {
@@ -250,13 +250,13 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							},
 							ownerItemId,
 							selection:
-								executionUid === undefined
+								productionUid === undefined
 									? {
 											kind: "default",
 										}
 									: {
-											kind: "execution",
-											executionUid,
+											kind: "production",
+											productionUid,
 										},
 						},
 					});
@@ -268,7 +268,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					}).pipe(Effect.option);
 					const lineStatus = Option.isSome(status)
 						? status.value.value.lines.find(
-								(line) => line.executionUid === request.executionUid,
+								(line) => line.productionUid === request.productionUid,
 							)
 						: undefined;
 					const materialStatus =
@@ -280,9 +280,9 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						result: {
 							requestId: request.queueRequestId,
 							ownerItemId,
-							executionUid: request.executionUid,
+							productionUid: request.productionUid,
 						},
-						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.executionUid)}. ${materialStatus} No Job has started; use tick to dispatch.`,
+						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. ${materialStatus} No Job has started; use tick to dispatch.`,
 					};
 				}
 				case "clear_queue": {

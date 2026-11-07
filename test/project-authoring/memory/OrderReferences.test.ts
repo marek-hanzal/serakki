@@ -7,7 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
@@ -18,7 +18,8 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		itemUid: "bakery",
 		distance: "near-close",
 	} as const;
-	const orderLine = LineSchema.parse({
+	const orderLine = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "order",
 		title: "Order",
 		input: [],
@@ -53,7 +54,8 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 		},
 		productionUid: "slow",
 	};
-	const recipe = LineSchema.parse({
+	const recipe = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "recipe",
 		title: "Bake",
 		input: [],

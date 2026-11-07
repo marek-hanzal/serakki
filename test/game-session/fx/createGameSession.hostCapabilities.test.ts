@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { describe, expect, it } from "@effect/vitest";
@@ -97,10 +96,7 @@ describe("Game session host capabilities", () => {
 					const request = yield* session.runFx(
 						enqueueLineFx({
 							ownerItemId: "saved-forge",
-							executionUid: readItemLineUseUidFn({
-								type: "production",
-								uid: "line:forge:run",
-							}),
+							productionUid: "line:forge:run",
 						}),
 					);
 					expect(request.id).toBe("job:host-4");
@@ -137,10 +133,7 @@ describe("Game session host capabilities", () => {
 				yield* session.runFx(
 					enqueueLineFx({
 						ownerItemId: "saved-forge",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						productionUid: "line:forge:run",
 					}),
 				);
 				yield* TestClock.adjust(100);
@@ -164,10 +157,7 @@ describe("Game session host capabilities", () => {
 				yield* session.runFx(
 					enqueueLineFx({
 						ownerItemId: "saved-forge",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						productionUid: "line:forge:run",
 					}),
 				);
 				yield* session.disposeWithoutSaveFx;

@@ -6,7 +6,7 @@ import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTra
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
-import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -54,7 +54,7 @@ export type InteractionRuntimeError =
 	| ItemNotFoundError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
-	| ItemLineUseNotFoundError
+	| ProductionLineNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError

@@ -5,7 +5,6 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	clearItemJobQueueConfig,
@@ -56,10 +55,7 @@ it("re-enqueues cleared work with a fresh identity at the end of global accepted
 			});
 			const requeued = yield* enqueueLineFx({
 				ownerItemId: "runtime:forge:primary",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			expect(cleared.map(({ id }) => id)).not.toContain(requeued.id);
 			expect((yield* readRuntimeFx()).jobQueue.map(({ id }) => id)).toEqual([

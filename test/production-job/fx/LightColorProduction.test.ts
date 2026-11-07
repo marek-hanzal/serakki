@@ -6,7 +6,6 @@ import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
@@ -67,10 +66,7 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 			).toBe(true);
 			const work = {
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			};
 			yield* moveBlueFx(4);
 			expect(Result.isFailure(yield* startLineFx(work).pipe(Effect.result))).toBe(true);

@@ -7,7 +7,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -95,10 +94,7 @@ it("leaves an incomplete recipe wholly unclaimed so a competing owner can use it
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "competitor",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "small",
-				}),
+				productionUid: "small",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

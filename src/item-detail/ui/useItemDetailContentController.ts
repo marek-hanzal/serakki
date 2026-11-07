@@ -53,7 +53,7 @@ export const useItemDetailContentController = ({
 				return false;
 			return canSubmitItemDetailLineFn({
 				detail,
-				executionUid: props.executionUid,
+				productionUid: props.productionUid,
 				defaultOnly: props.defaultOnly,
 				jobId: props.jobId,
 			});

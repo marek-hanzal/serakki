@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -46,10 +45,7 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 			if (path !== "expiry")
 				yield* startLineFx({
 					ownerItemId: "runtime:1",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:producer:temporary",
-					}),
+					productionUid: "line:producer:temporary",
 				});
 			for (const elapsedMs of steps)
 				yield* advanceRuntimeElapsedFx({

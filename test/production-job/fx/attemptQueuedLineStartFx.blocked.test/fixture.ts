@@ -1,5 +1,4 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -137,10 +136,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 	const request = {
 		id: "request:blocked",
 		ownerItemId: "owner",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "blocked",
-		}),
+		productionUid: "blocked",
 	};
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
@@ -164,10 +160,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			{
 				...request,
 				id: "request:ready",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "ready",
-				}),
+				productionUid: "ready",
 			},
 		],
 		items: [

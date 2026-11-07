@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
@@ -17,7 +17,7 @@ export const ProductionLineDetail = ({
 	target,
 }: {
 	readonly item: ItemSchema.Type;
-	readonly line: LineSchema.Type;
+	readonly line: ProductionLineSchema.Type;
 	readonly target: LineEditLink.Target;
 }) => {
 	const selfItemUid = item.uid;

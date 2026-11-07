@@ -102,12 +102,12 @@ export const formatGameRuntimeDiffTextFn = ({
 		latest: latest.jobs,
 		readIdFn: (job) => job.jobId,
 		formatFn: (job) =>
-			`${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
+			`${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
 		formatChangeFn: (previous, job) =>
 			formatChangesFn([
-				previous.lineUid === job.lineUid
+				previous.productionUid === job.productionUid
 					? null
-					: `line ${previous.lineUid ?? previous.executionUid} → ${job.lineUid ?? job.executionUid}`,
+					: `line ${previous.productionUid} → ${job.productionUid}`,
 				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(job.owner)
 					? null
 					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
@@ -124,12 +124,12 @@ export const formatGameRuntimeDiffTextFn = ({
 		latest: latest.queue,
 		readIdFn: (request) => request.requestId,
 		formatFn: (request) =>
-			`${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		formatChangeFn: (previous, request) =>
 			formatChangesFn([
-				previous.executionUid === request.executionUid
+				previous.productionUid === request.productionUid
 					? null
-					: `execution ${previous.executionUid} → ${request.executionUid}`,
+					: `execution ${previous.productionUid} → ${request.productionUid}`,
 				readItemReferenceIdFn(previous.owner) === readItemReferenceIdFn(request.owner)
 					? null
 					: `owner ${formatGameDiagnosticItemPointerTextFn(previous.owner)} → ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,

@@ -1,5 +1,4 @@
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -106,10 +105,7 @@ describe("Game diagnostics", () => {
 					{
 						id: "request:water:1",
 						ownerItemId: "runtime:item:well",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:water",
-						}),
+						productionUid: "line:water",
 					},
 				],
 			},

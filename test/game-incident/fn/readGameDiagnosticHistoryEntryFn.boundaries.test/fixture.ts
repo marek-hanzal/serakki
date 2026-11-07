@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -76,10 +75,7 @@ export const jobsFn = (ids: readonly string[]) =>
 	ids.map((id) => ({
 		id,
 		ownerItemId: "owner",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: `line:${id}`,
-		}),
+		productionUid: `line:${id}`,
 		durationMs: 1_000,
 		remainingMs: 500,
 	}));
@@ -88,10 +84,7 @@ export const queueFn = (ids: readonly string[]) =>
 	ids.map((id) => ({
 		id,
 		ownerItemId: "owner",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: `line:${id}`,
-		}),
+		productionUid: `line:${id}`,
 	}));
 
 export const idsFn = (count: number, prefix = "entry") =>

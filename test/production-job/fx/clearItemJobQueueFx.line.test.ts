@@ -4,7 +4,6 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import {
 	clearItemJobQueueConfig,
@@ -41,10 +40,7 @@ it("clears exactly one owner's selected line while retaining other lines, owners
 			{
 				id: "queued:other-line",
 				ownerItemId: "runtime:forge:primary",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "other",
-				}),
+				productionUid: "other",
 			},
 		],
 	};
@@ -54,10 +50,7 @@ it("clears exactly one owner's selected line while retaining other lines, owners
 			const transition = yield* (yield* CommittedTransitionsFx).read;
 			const props = {
 				ownerItemId: "runtime:forge:primary",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			};
 			const cleared = yield* clearItemJobQueueFx(props);
 			const after = yield* readRuntimeFx();
@@ -69,7 +62,7 @@ it("clears exactly one owner's selected line while retaining other lines, owners
 				before.jobQueue.filter(
 					(request) =>
 						request.ownerItemId !== props.ownerItemId ||
-						request.executionUid !== props.executionUid,
+						request.productionUid !== props.productionUid,
 				),
 			);
 			expect(after.jobs).toEqual(before.jobs);

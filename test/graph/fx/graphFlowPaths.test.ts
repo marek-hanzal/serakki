@@ -166,36 +166,24 @@ it("returns shortest paths first, preserves parallel operations and never revisi
 	expect(all.flows.map((flow) => flow.steps.map((step) => step.operationId))).toEqual([
 		[
 			JSON.stringify([
-				"line-execution",
-				JSON.stringify([
-					"production",
-					"ad2",
-				]),
+				"production",
+				"ad",
 			]),
 		],
 		[
 			JSON.stringify([
-				"line-execution",
-				JSON.stringify([
-					"production",
-					"ad",
-				]),
+				"production",
+				"ad2",
 			]),
 		],
 		[
 			JSON.stringify([
-				"line-execution",
-				JSON.stringify([
-					"production",
-					"ab",
-				]),
+				"production",
+				"ab",
 			]),
 			JSON.stringify([
-				"line-execution",
-				JSON.stringify([
-					"production",
-					"bd",
-				]),
+				"production",
+				"bd",
 			]),
 		],
 	]);

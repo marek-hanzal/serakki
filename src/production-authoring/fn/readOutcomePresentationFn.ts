@@ -12,7 +12,7 @@ import type { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 const counterSearchLabels = {
 	any: "Anywhere in this Space",
@@ -29,7 +29,7 @@ export namespace readOutcomePresentationFn {
 		readonly selfItemUid?: string | null;
 		readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "counters"> & {
 			readonly production?: {
-				readonly lines: readonly Pick<LineSchema.Type, "uid" | "title">[];
+				readonly lines: readonly Pick<ProductionLineSchema.Type, "uid" | "title">[];
 			};
 		};
 		readonly items?: GameConfig["itemById"];

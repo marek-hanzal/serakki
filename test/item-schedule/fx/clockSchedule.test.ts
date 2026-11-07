@@ -4,7 +4,6 @@ import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
@@ -51,10 +50,7 @@ describe("Clock schedule boundaries", () => {
 				const permit = yield* spawnClockItemFx("permit", 5);
 				yield* enqueueLineFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "b",
-					}),
+					productionUid: "b",
 				});
 				const running = yield* tickClockFx(300);
 				yield* removeRuntimeItemForTestFx({

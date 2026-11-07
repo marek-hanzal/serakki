@@ -1,4 +1,3 @@
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { Effect, Option, Result } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -12,15 +11,13 @@ import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx"
 
 interface ItemDetailQueueRequest {
 	readonly requestId: IdSchema.Type;
-	readonly executionUid: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly productionUid: IdSchema.Type;
 	readonly status: "inputs-ready" | "waiting-inputs" | "blocked-active" | "blocked-condition";
 }
 
 interface ItemDetailQueueActiveJob {
 	readonly jobId: IdSchema.Type;
-	readonly executionUid: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
+	readonly productionUid: IdSchema.Type;
 	readonly status: JobStatusEnumSchema.Type;
 }
 
@@ -57,20 +54,16 @@ const readVisibleWorkLineUidsFx = Effect.fnUntraced(function* ({
 	readonly workLineUids: ReadonlySet<IdSchema.Type>;
 }) {
 	const visibleLineUids = new Set<IdSchema.Type>();
-	for (const line of readItemLineUsesFn({
-		item: lineOwner,
-	})) {
+	for (const line of lineOwner.production?.lines ?? []) {
 		if (!workLineUids.has(line.uid)) continue;
-		const visible =
-			line.type !== "production" ||
-			(yield* evaluateConditionGateFx({
-				explain: false,
-				definitions: owner.item,
-				conditionUid: line.visible,
-				origin: owner.location,
-				subjectItemId: owner.id,
-				runtime,
-			})).active;
+		const visible = (yield* evaluateConditionGateFx({
+			explain: false,
+			definitions: owner.item,
+			conditionUid: line.visible,
+			origin: owner.location,
+			subjectItemId: owner.id,
+			runtime,
+		})).active;
 		if (visible) visibleLineUids.add(line.uid);
 	}
 	return visibleLineUids;
@@ -86,30 +79,27 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 	const allActive = runtime.jobs.filter((job) => job.ownerItemId === owner.id);
 	const lineOwner = narrowLineOwnerItemFn(owner.item);
 	if (Option.isNone(lineOwner) && allActive.length === 0) return unavailable;
-	const boundLines = readItemLineUsesFn({
-		item: owner.item,
-	}).filter((line) => line.type === "production");
+	const boundLines = owner.item.production?.lines ?? [];
 	const allRequests = runtime.jobQueue.filter((request) => request.ownerItemId === owner.id);
 	const visibleWorkLineUids = yield* readVisibleWorkLineUidsFx({
 		lineOwner: owner.item,
 		owner,
 		runtime,
 		workLineUids: new Set([
-			...allActive.map((job) => job.executionUid),
-			...allRequests.map((request) => request.executionUid),
+			...allActive.map((job) => job.productionUid),
+			...allRequests.map((request) => request.productionUid),
 		]),
 	});
 	const active = yield* Effect.forEach(
-		allActive.filter((job) => visibleWorkLineUids.has(job.executionUid)),
+		allActive.filter((job) => visibleWorkLineUids.has(job.productionUid)),
 		(job) =>
 			Effect.gen(function* () {
-				const line = boundLines.find((line) => line.uid === job.executionUid);
+				const line = boundLines.find((line) => line.uid === job.productionUid);
 				if (line === undefined)
 					return yield* Effect.die(new Error(`Job ${job.id} Production is missing.`));
 				return {
 					jobId: job.id,
-					executionUid: job.executionUid,
-					lineUid: line.lineUid,
+					productionUid: job.productionUid,
 					status: yield* resolveActiveJobStatusFx({
 						job,
 						runtime,
@@ -118,23 +108,22 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 			}),
 	);
 	const requests = allRequests.flatMap((request) => {
-		const line = boundLines.find((line) => line.uid === request.executionUid);
-		return line === undefined || !visibleWorkLineUids.has(request.executionUid)
+		const line = boundLines.find((line) => line.uid === request.productionUid);
+		return line === undefined || !visibleWorkLineUids.has(request.productionUid)
 			? []
 			: [
 					{
 						request,
-						lineUid: line.lineUid,
 					},
 				];
 	});
-	const projectedRequests = yield* Effect.forEach(requests, ({ request, lineUid }) =>
+	const projectedRequests = yield* Effect.forEach(requests, ({ request }) =>
 		Effect.gen(function* () {
 			const status = yield* Effect.gen(function* () {
 				if (allActive.length > 0) return "blocked-active" as const;
 				const start = yield* resolveLineStartFx({
 					ownerItemId: owner.id,
-					executionUid: request.executionUid,
+					productionUid: request.productionUid,
 					runtime,
 				});
 				if (!start.run.available) return "blocked-condition" as const;
@@ -147,8 +136,7 @@ export const readItemDetailQueueFx = Effect.fnUntraced(function* ({
 			});
 			return {
 				requestId: request.id,
-				executionUid: request.executionUid,
-				lineUid,
+				productionUid: request.productionUid,
 				status,
 			} satisfies ItemDetailQueueRequest;
 		}),

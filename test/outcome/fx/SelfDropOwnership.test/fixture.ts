@@ -3,7 +3,6 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { configFn as baseConfigFn, tableFn, spaceFn } from "../OutcomeSettlement.test/fixture";
 
@@ -58,10 +57,7 @@ const navigateOwnerLineFx = (uid: string, ownerItemId = "owner-live") =>
 	Effect.gen(function* () {
 		yield* enqueueLineFx({
 			ownerItemId,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid,
-			}),
+			productionUid: uid,
 		});
 		yield* advanceFx();
 	});

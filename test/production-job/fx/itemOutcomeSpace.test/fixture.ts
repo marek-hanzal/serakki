@@ -1,6 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 export const fixtureFn = () => {
 	const config = inventoryTestConfigFn();
@@ -36,7 +36,8 @@ export const fixtureFn = () => {
 		defaultLineUid: "produce",
 		lines: [
 			{
-				...LineSchema.parse({
+				...ProductionLineSchema.parse({
+					runtimeMs: 0,
 					uid: "produce",
 					title: "Produce",
 					description: "Produce",

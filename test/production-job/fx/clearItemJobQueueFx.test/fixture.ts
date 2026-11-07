@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -68,10 +67,7 @@ export const clearItemJobQueueState = {
 		{
 			id: "job:active",
 			ownerItemId: "runtime:forge:primary",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 			durationMs: 1_000,
 			remainingMs: 800,
 		},
@@ -80,34 +76,22 @@ export const clearItemJobQueueState = {
 		{
 			id: "job:queued:first",
 			ownerItemId: "runtime:forge:primary",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 		},
 		{
 			id: "job:queued:other:first",
 			ownerItemId: "runtime:forge:other",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 		},
 		{
 			id: "job:queued:second",
 			ownerItemId: "runtime:forge:primary",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 		},
 		{
 			id: "job:queued:other:second",
 			ownerItemId: "runtime:forge:other",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 		},
 	],
 } satisfies StateSchema.Type;

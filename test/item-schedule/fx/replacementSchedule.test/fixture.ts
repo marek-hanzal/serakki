@@ -7,7 +7,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -32,7 +32,8 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 		...fields,
 	});
 
-export const removeLine = LineSchema.parse({
+export const removeLine = ProductionLineSchema.parse({
+	runtimeMs: 0,
 	uid: "remove",
 	title: "Remove",
 	input: [],
@@ -55,7 +56,8 @@ export const removeLine = LineSchema.parse({
 		],
 	},
 });
-export const pulseLine = LineSchema.parse({
+export const pulseLine = ProductionLineSchema.parse({
+	runtimeMs: 0,
 	uid: "pulse",
 	title: "Pulse",
 	input: [],
@@ -181,7 +183,8 @@ export const createConfigFn = (
 					maxQueueSize: 1,
 					lines: [
 						{
-							...LineSchema.parse({
+							...ProductionLineSchema.parse({
+								runtimeMs: 0,
 								uid: "move",
 								title: "Move",
 								input: [],

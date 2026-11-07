@@ -1,9 +1,8 @@
 import { Effect, Option } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
@@ -44,7 +43,7 @@ export const setLineSelectionFx = Effect.fnUntraced(function* ({
 					ownerItemId,
 					ownerItem,
 					runtime,
-				})?.sourceUid ?? null;
+				})?.uid ?? null;
 			if (
 				expectedProductionUid !== undefined &&
 				currentProductionUid !== expectedProductionUid
@@ -62,12 +61,9 @@ export const setLineSelectionFx = Effect.fnUntraced(function* ({
 				!ownerItem.production?.lines.some((production) => production.uid === productionUid)
 			)
 				return yield* Effect.fail(
-					new ItemLineUseNotFoundError({
+					new ProductionLineNotFoundError({
 						itemId: ownerItemId,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: productionUid,
-						}),
+						productionUid,
 					}),
 				);
 

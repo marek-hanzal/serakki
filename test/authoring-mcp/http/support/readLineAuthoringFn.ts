@@ -1,4 +1,4 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 /** Canonical reads include identity; focused create/replace authoring values deliberately do not. */
-export const readLineAuthoringFn = ({ uid: _uid, ...line }: LineSchema.Type) => line;
+export const readLineAuthoringFn = ({ uid: _uid, ...line }: ProductionLineSchema.Type) => line;

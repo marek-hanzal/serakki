@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -50,10 +49,7 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 			}
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:craft:random",
-				}),
+				productionUid: "line:craft:random",
 			});
 			const running = yield* readRuntimeFx();
 			const liveJob = running.jobs[0];

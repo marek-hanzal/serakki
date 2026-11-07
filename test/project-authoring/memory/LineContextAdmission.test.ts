@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
@@ -23,7 +23,8 @@ const transport: DirectOutcomeSequenceSchema.Type = {
 		},
 	],
 };
-const line = LineSchema.parse({
+const line = ProductionLineSchema.parse({
+	runtimeMs: 0,
 	uid: "transport",
 	title: "Transport",
 	input: [],

@@ -1,42 +1,37 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
+import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 export namespace resolveBoardItemLineFx {
 	export interface Result {
-		readonly line: Extract<
-			ItemLineUse,
-			{
-				type: "production";
-			}
-		>;
+		readonly line: ProductionLineSchema.Type;
 		readonly owner: RuntimeItemSchema.Type;
 	}
 }
 
 export const resolveBoardItemLineFx = Effect.fnUntraced(function* ({
 	item,
-	executionUid,
+	productionUid,
 }: {
 	readonly item: RuntimeItemSchema.Type;
-	readonly executionUid: IdSchema.Type;
+	readonly productionUid: IdSchema.Type;
 }) {
 	const owner = item;
-	const line = readItemLineUseFn({
+	const line = readProductionLineFn({
 		item: owner.item,
-		executionUid,
+		productionUid,
 	});
-	if (line?.type === "production")
+	if (line !== undefined)
 		return {
 			line,
 			owner,
 		} satisfies resolveBoardItemLineFx.Result;
 	return yield* Effect.fail(
-		new ItemLineUseNotFoundError({
+		new ProductionLineNotFoundError({
 			itemId: owner.id,
-			executionUid,
+			productionUid,
 		}),
 	);
 });

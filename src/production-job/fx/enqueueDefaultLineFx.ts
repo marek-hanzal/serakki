@@ -26,7 +26,7 @@ export const enqueueDefaultLineFx = Effect.fnUntraced(function* ({
 				runtime,
 			});
 			const queued = yield* enqueueLineRuntimeFx({
-				executionUid: line.uid,
+				productionUid: line.uid,
 				ownerItemId,
 				runtime,
 			});

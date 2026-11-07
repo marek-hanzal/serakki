@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
@@ -44,10 +43,7 @@ export const config = GameConfigSchema.parse({
 export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 	id: `job:${index}`,
 	ownerItemId: `owner:${index}`,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:workshop:build",
-	}),
+	productionUid: "line:workshop:build",
 	durationMs: 500000,
 	remainingMs,
 });

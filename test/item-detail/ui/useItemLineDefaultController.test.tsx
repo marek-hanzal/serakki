@@ -6,7 +6,6 @@ import { detail, line, renderItemControlFixture } from "../support/renderItemCon
 
 const base: useItemLineDefaultController.Props = {
 	ownerItemId: "owner:a",
-	executionUid: line.executionUid,
 	productionUid: line.productionUid,
 	authoredDefault: true,
 	disabled: false,
@@ -16,7 +15,7 @@ const renderController = () => renderItemControlFixture(useItemLineDefaultContro
 it("uses the newest projected Default before React renders it, independently of queue capacity", async () => {
 	const fixture = await renderController();
 	fixture.fixture.requestFn.mockResolvedValue({
-		selectedExecutionUid: null,
+		selectedProductionUid: null,
 	});
 	expect(fixture.readFn().selected).toBe(true);
 	await act(async () => {
@@ -40,7 +39,7 @@ it("uses the newest projected Default before React renders it, independently of 
 				watchId: 1,
 			},
 			ownerItemId: "owner:a",
-			executionUid: line.executionUid,
+			productionUid: line.productionUid,
 			selected: true,
 		},
 	});
@@ -78,10 +77,10 @@ it("blocks absent or unavailable controls before their previous pixels retire", 
 it("keeps one accepted selection through metadata/disabled changes and allows retry after rejection", async () => {
 	const fixture = await renderController();
 	const ready = Promise.withResolvers<{
-		selectedExecutionUid: string | null;
+		selectedProductionUid: string | null;
 	}>();
 	fixture.fixture.requestFn.mockReturnValueOnce(ready.promise).mockResolvedValue({
-		selectedExecutionUid: null,
+		selectedProductionUid: null,
 	});
 	await act(async () => {
 		const toggleFn = fixture.readFn().toggleFn;
@@ -112,7 +111,7 @@ it("retires stored callbacks on line, owner, disabled, session changes and unmou
 	for (const props of [
 		{
 			...base,
-			executionUid: "other",
+			productionUid: "other",
 		},
 		{
 			...base,
@@ -149,10 +148,10 @@ it("retires stored callbacks on line, owner, disabled, session changes and unmou
 it("does not let a late old-session reply unlock its successor's pending selection", async () => {
 	const fixture = await renderController();
 	const oldReady = Promise.withResolvers<{
-		selectedExecutionUid: string | null;
+		selectedProductionUid: string | null;
 	}>();
 	const nextReady = Promise.withResolvers<{
-		selectedExecutionUid: string | null;
+		selectedProductionUid: string | null;
 	}>();
 	fixture.fixture.requestFn.mockReturnValueOnce(oldReady.promise);
 	await act(async () => fixture.readFn().toggleFn());
@@ -161,7 +160,7 @@ it("does not let a late old-session reply unlock its successor's pending selecti
 	await act(async () => fixture.readFn().toggleFn());
 	await act(async () =>
 		oldReady.resolve({
-			selectedExecutionUid: null,
+			selectedProductionUid: null,
 		}),
 	);
 	expect(fixture.readFn().pending).toBe(true);
@@ -169,7 +168,7 @@ it("does not let a late old-session reply unlock its successor's pending selecti
 	expect(fixture.fixture.requestFn).toHaveBeenCalledTimes(1);
 	await act(async () =>
 		nextReady.resolve({
-			selectedExecutionUid: null,
+			selectedProductionUid: null,
 		}),
 	);
 	expect(fixture.readFn().pending).toBe(false);

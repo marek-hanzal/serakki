@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -56,10 +55,7 @@ it("cancels exact paid work without refunding Counter or consumed material or ca
 			const owner = yield* prepareJobLineFx();
 			const input = {
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			};
 			yield* enqueueLineFx(input);
 			yield* advanceRuntimeElapsedFx({

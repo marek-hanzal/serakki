@@ -8,7 +8,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { startFx } from "~/game-start/fx/startFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { runGameWorkerOperationFx } from "~/game-worker/fx/runGameWorkerOperationFx";
@@ -18,11 +17,7 @@ const ownerItemId = "runtime:forge";
 const space = readSpaceInstanceIdFn({
 	spaceUid: "home",
 });
-const executionFn = (uid: string) =>
-	readItemLineUseUidFn({
-		type: "production",
-		uid,
-	});
+const executionFn = (uid: string) => uid;
 const first = executionFn("line:forge:run");
 const second = executionFn("production:second");
 const hidden = executionFn("production:hidden");
@@ -179,8 +174,8 @@ describe("runGameWorkerOperationFx", () => {
 						ownerItemId: "another-owner",
 						origin: detail,
 						selection: {
-							kind: "execution",
-							executionUid: first,
+							kind: "production",
+							productionUid: first,
 						},
 					},
 				}),
@@ -194,8 +189,8 @@ describe("runGameWorkerOperationFx", () => {
 						ownerItemId,
 						origin: detail,
 						selection: {
-							kind: "execution",
-							executionUid: hidden,
+							kind: "production",
+							productionUid: hidden,
 						},
 					},
 				}),
@@ -210,15 +205,15 @@ describe("runGameWorkerOperationFx", () => {
 						ownerItemId,
 						origin: tool,
 						selection: {
-							kind: "execution",
-							executionUid: hidden,
+							kind: "production",
+							productionUid: hidden,
 						},
 					},
 				}),
 			).resolves.toMatchObject({
 				op: "production.enqueue",
 				value: {
-					executionUid: hidden,
+					productionUid: hidden,
 				},
 			});
 			await expect(
@@ -228,8 +223,8 @@ describe("runGameWorkerOperationFx", () => {
 						ownerItemId,
 						origin: tool,
 						selection: {
-							kind: "execution",
-							executionUid: disabled,
+							kind: "production",
+							productionUid: disabled,
 						},
 					},
 				}),
@@ -250,13 +245,13 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						origin: detail,
 						ownerItemId,
-						executionUid: second,
+						productionUid: second,
 						selected: true,
 					},
 				}),
 			).resolves.toMatchObject({
 				value: {
-					selectedExecutionUid: second,
+					selectedProductionUid: second,
 				},
 			});
 			const selected = session.getTransitionSnapshotFn();
@@ -266,13 +261,13 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						origin: detail,
 						ownerItemId,
-						executionUid: first,
+						productionUid: first,
 						selected: false,
 					},
 				}),
 			).resolves.toMatchObject({
 				value: {
-					selectedExecutionUid: second,
+					selectedProductionUid: second,
 				},
 			});
 			expect(session.getTransitionSnapshotFn()).toBe(selected);
@@ -285,13 +280,13 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						origin: detail,
 						ownerItemId,
-						executionUid: second,
+						productionUid: second,
 						selected: false,
 					},
 				}),
 			).resolves.toMatchObject({
 				value: {
-					selectedExecutionUid: null,
+					selectedProductionUid: null,
 				},
 			});
 		});
@@ -299,7 +294,7 @@ describe("runGameWorkerOperationFx", () => {
 	it("never substitutes a newer pending request or active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await session.runFn(spawnOwnerFx);
-			for (const executionUid of [
+			for (const productionUid of [
 				first,
 				second,
 			])
@@ -309,8 +304,8 @@ describe("runGameWorkerOperationFx", () => {
 						origin: detail,
 						ownerItemId,
 						selection: {
-							kind: "execution",
-							executionUid,
+							kind: "production",
+							productionUid,
 						},
 					},
 				});
@@ -408,7 +403,7 @@ describe("runGameWorkerOperationFx", () => {
 				},
 			});
 			expect(session.getSnapshotFn().jobs).toEqual([]);
-			for (const executionUid of [
+			for (const productionUid of [
 				first,
 				second,
 			])
@@ -418,8 +413,8 @@ describe("runGameWorkerOperationFx", () => {
 						origin: tool,
 						ownerItemId,
 						selection: {
-							kind: "execution",
-							executionUid,
+							kind: "production",
+							productionUid,
 						},
 					},
 				});
@@ -487,7 +482,7 @@ describe("runGameWorkerOperationFx", () => {
 			await session.runFn(
 				startLineFx({
 					ownerItemId,
-					executionUid: first,
+					productionUid: first,
 				}),
 			);
 			const jobDiagnostic = await requestFn({

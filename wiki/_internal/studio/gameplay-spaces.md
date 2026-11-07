@@ -38,7 +38,7 @@ These JavaScript fragments are authored values. Bind symbolic UIDs from current 
 
 ## A portable container with separate Item and player routes
 
-Schemas: `InteractionSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `LineSchema`, `ProductionSchema`.
+Schemas: `InteractionSchema`, `SpaceDestinationSchema`, `SpaceOutcomeSchema`, `ProductionLineSchema`, `ProductionSchema`.
 
 ```js
 const destination = { type: 'inventory', spaceUid: bagSpaceUid };

@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -139,10 +138,7 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 				yield* preparation.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						productionUid: "line:forge:run",
 					}),
 				);
 				yield* preparation.flushSaveFx;

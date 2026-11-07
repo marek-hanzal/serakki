@@ -83,7 +83,7 @@ export const captureGamePresentationFactsFn = ({
 								sequence: transition.sequence,
 								space: event.space,
 								ownerItemId: event.ownerItemId,
-								executionUid: event.executionUid,
+								productionUid: event.productionUid,
 							}
 						: undefined,
 			)

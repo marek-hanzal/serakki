@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -16,10 +15,7 @@ import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/supp
 
 const startProps = {
 	ownerItemId: "runtime:forge",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 } as const;
 
 const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function* () {

@@ -23,10 +23,7 @@ import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -336,24 +333,8 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	) => {
 		// JSON tuples avoid collisions between legal UIDs, separators and authored array indices.
 		const operation = operationId === undefined ? undefined : operationById.get(operationId);
-		const executionRoot = match(operation)
-			.with(
-				{
-					kind: "line",
-				},
-				({ executionSource }) => executionSource,
-			)
-			.otherwise(() => undefined);
-		const isExecutionReference =
-			executionRoot !== undefined &&
-			executionRoot.every((part, index) => source[index] === part);
-		let localSource: Source = source;
-		if (operation !== undefined) localSource = source.slice(operation.source.length);
-		if (isExecutionReference)
-			localSource = [
-				"execution",
-				...source.slice(executionRoot.length),
-			];
+		const localSource =
+			operation === undefined ? source : source.slice(operation.source.length);
 
 		edges.push({
 			id: JSON.stringify([
@@ -1089,173 +1070,105 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 			);
 	};
-	const compileLineUseFactsFn = ({
-		authored,
-		line,
-		execution,
-		source,
-		owner,
-	}: {
-		authored: DefinitionOwner;
-		line: LineSchema.Type;
-		execution: ItemLineUse;
-		source: Source;
-		owner: string;
-	}) => {
-		const definition = authored.definition;
-		const ownerKind = authored.kind;
-		const authoredItem = match(authored)
-			.with(
-				{
-					kind: "item",
-				},
-				({ definition }) => definition,
-			)
-			.otherwise(() => undefined);
-		const id = JSON.stringify(
-			match({
-				ownerKind,
-				execution,
-			})
-				.with(
-					{
-						ownerKind: "space",
-						execution: P.nonNullable,
-					},
-					({ execution }) => [
-						"line-execution",
-						"space",
-						definition.uid,
-						execution.uid,
-					],
-				)
-				.otherwise(({ execution }) => [
-					"line-execution",
-					execution.uid,
-				]),
-		);
-		const selfSubjects =
-			authoredItem === undefined
-				? []
-				: [
-						authoredItem,
-					].map(({ uid }) => `item:${uid}`);
-		// Each embedded Line has one canonical occurrence, shared by its execution metadata.
-		operationFn({
-			id,
-			owner,
-			kind: "line",
-			source,
-			data: line,
-			execution,
-			executionSource: source,
-			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
-		});
-
-		for (const [inputIndex, input] of line.input.entries()) {
-			const inputPath = [
-				...source,
-				"input",
-				inputIndex,
-			];
-			const annotations = {
-				input,
-				inputIndex,
-				boardLocal: true,
-			};
-			if (
-				isMatching(
-					{
-						type: "counter",
-					},
-					input,
-				)
-			) {
-				const counterOwnerItemUids = match(input.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => selfSubjects.map((subject) => subject.slice("item:".length)),
-					)
-					.with(
-						{
-							type: "query",
-						},
-						({ itemUid }) => [
-							itemUid,
-						],
-					)
-					.exhaustive();
-				const counterSource = [
-					...inputPath,
-					"counterUid",
-				];
-				for (const counterOwnerItemUid of counterOwnerItemUids)
-					edgeFn(
-						logicNodeFn(
-							"counter",
-							counterOwnerItemUid,
-							input.counterUid,
-							counterSource,
-						),
-						owner,
-						"counter-input",
-						counterSource,
-						id,
-						annotations,
-					);
-				continue;
-			}
-			const selectorRef = selectorSourceFn(input.query.selector, [
-				...inputPath,
-				"query",
-				"selector",
+	const compileItemProductionFactsFn = (item: ItemSchema.Type, owner: string) => {
+		for (const { line, path: source } of readItemLineEntriesFn({
+			item,
+			itemUid: item.uid,
+		})) {
+			const id = JSON.stringify([
+				"production",
+				line.uid,
 			]);
-			for (const selected of selectorNodesFn(input.query.selector, selectorRef))
-				edgeFn(selected, owner, "line-material", selectorRef, id, {
-					...annotations,
-					selector: input.query.selector,
-				});
-		}
-		if (execution.available !== undefined) {
-			const conditionField = "available";
-			const conditionSource = [
-				...source,
-				conditionField,
+			const selfSubjects = [
+				`item:${item.uid}`,
 			];
-			edgeFn(
-				owner,
-				logicNodeFn(
-					"condition",
-					definition.uid,
-					execution.available,
-					conditionSource,
-					ownerKind,
-				),
-				"line-condition",
-				conditionSource,
+			operationFn({
 				id,
-				{
-					conditionField,
-				},
-			);
-		}
-		if (execution.type === "production")
-			if (execution.visible !== undefined) {
-				const conditionField = "visible";
+				owner,
+				kind: "line",
+				source,
+				data: line,
+				default: line.uid === item.production?.defaultLineUid,
+				selfItemUids: [
+					item.uid,
+				],
+			});
+
+			for (const [inputIndex, input] of line.input.entries()) {
+				const inputPath = [
+					...source,
+					"input",
+					inputIndex,
+				];
+				const annotations = {
+					input,
+					inputIndex,
+					boardLocal: true,
+				};
+				if (
+					isMatching(
+						{
+							type: "counter",
+						},
+						input,
+					)
+				) {
+					const counterOwnerItemUids = match(input.target)
+						.with(
+							{
+								type: "self",
+							},
+							() => selfSubjects.map((subject) => subject.slice("item:".length)),
+						)
+						.with(
+							{
+								type: "query",
+							},
+							({ itemUid }) => [
+								itemUid,
+							],
+						)
+						.exhaustive();
+					const counterSource = [
+						...inputPath,
+						"counterUid",
+					];
+					for (const counterOwnerItemUid of counterOwnerItemUids)
+						edgeFn(
+							logicNodeFn(
+								"counter",
+								counterOwnerItemUid,
+								input.counterUid,
+								counterSource,
+							),
+							owner,
+							"counter-input",
+							counterSource,
+							id,
+							annotations,
+						);
+					continue;
+				}
+				const selectorRef = selectorSourceFn(input.query.selector, [
+					...inputPath,
+					"query",
+					"selector",
+				]);
+				for (const selected of selectorNodesFn(input.query.selector, selectorRef))
+					edgeFn(selected, owner, "line-material", selectorRef, id, {
+						...annotations,
+						selector: input.query.selector,
+					});
+			}
+			if (line.available !== undefined) {
+				const conditionField = "available";
 				const conditionSource = [
 					...source,
 					conditionField,
 				];
 				edgeFn(
 					owner,
-					logicNodeFn(
-						"condition",
-						definition.uid,
-						execution[conditionField],
-						conditionSource,
-					),
+					logicNodeFn("condition", item.uid, line.available, conditionSource, "item"),
 					"line-condition",
 					conditionSource,
 					id,
@@ -1264,38 +1177,34 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					},
 				);
 			}
-		outcomeFn(
-			owner,
-			id,
-			line.outcome,
-			[
-				...source,
-				"outcome",
-			],
-			"line-item-outcome",
-			selfSubjects,
-		);
-	};
-	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string) => {
-		const executions = readItemLineUsesFn({
-			item,
-		});
-		for (const { line, path: source } of readItemLineEntriesFn({
-			item,
-			itemUid: item.uid,
-		})) {
-			const uses = executions.filter((execution) => execution.lineUid === line.uid);
-			for (const execution of uses)
-				compileLineUseFactsFn({
-					authored: {
-						kind: "item",
-						definition: item,
-					},
-					line,
-					execution,
-					source,
+			if (line.visible !== undefined) {
+				const conditionField = "visible";
+				const conditionSource = [
+					...source,
+					conditionField,
+				];
+				edgeFn(
 					owner,
-				});
+					logicNodeFn("condition", item.uid, line[conditionField], conditionSource),
+					"line-condition",
+					conditionSource,
+					id,
+					{
+						conditionField,
+					},
+				);
+			}
+			outcomeFn(
+				owner,
+				id,
+				line.outcome,
+				[
+					...source,
+					"outcome",
+				],
+				"line-item-outcome",
+				selfSubjects,
+			);
 		}
 	};
 
@@ -1731,7 +1640,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			base,
 		);
-		compileItemLineFactsFn(item, owner);
+		compileItemProductionFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
 		compileReactionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);

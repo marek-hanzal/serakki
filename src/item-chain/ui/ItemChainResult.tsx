@@ -153,32 +153,24 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids }) => {
+			({ data, default: isDefault, selfItemUids }) => {
 				const conditions = [
-					...(execution?.available === undefined
+					...(data.available === undefined
 						? []
 						: [
 								{
 									field: "available",
-									uid: execution.available,
+									uid: data.available,
 								},
 							]),
-					...match(execution)
-						.with(
-							{
-								type: "production",
-							},
-							(production) =>
-								production.visible === undefined
-									? []
-									: [
-											{
-												field: "visible",
-												uid: production.visible,
-											},
-										],
-						)
-						.otherwise(() => []),
+					...(data.visible === undefined
+						? []
+						: [
+								{
+									field: "visible",
+									uid: data.visible,
+								},
+							]),
 				];
 				return (
 					<>
@@ -186,16 +178,7 @@ const OperationSummary = ({
 							{data.title || "Untitled Line"}
 						</h4>
 						<p className="text-xs leading-5 text-muted">
-							{match(execution)
-								.with(
-									{
-										type: "production",
-									},
-									(production) =>
-										`Manual · Base time ${formatDurationFn(production.runtimeMs)}${production.default ? " · Default" : ""}`,
-								)
-
-								.exhaustive()}
+							{`Manual · Base time ${formatDurationFn(data.runtimeMs)}${isDefault ? " · Default" : ""}`}
 						</p>
 						<dl className="grid gap-1 text-xs">
 							{conditions.map(({ field, uid }) => (

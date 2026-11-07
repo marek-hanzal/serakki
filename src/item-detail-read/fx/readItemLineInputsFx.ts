@@ -1,10 +1,10 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
@@ -12,7 +12,7 @@ export namespace readItemLineInputsFx {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly ownerItemUid?: IdSchema.Type;
-		readonly line: Pick<ItemLineUse, "uid" | "lineUid" | "input">;
+		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
 		readonly runtime: RuntimeSchema.Type;
 	}
 	export interface MaterialInput {
@@ -49,22 +49,20 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 	const liveLine =
 		owner === undefined
 			? undefined
-			: readItemLineUseFn({
+			: readProductionLineFn({
 					item: owner.item,
-					executionUid: line.uid,
+					productionUid: line.uid,
 				});
-	const currentLine =
-		liveLine?.type === "production" && liveLine.lineUid === line.lineUid ? liveLine : undefined;
 	const paid = runtime.jobs.some(
-		(job) => job.ownerItemId === ownerItemId && job.executionUid === line.uid,
+		(job) => job.ownerItemId === ownerItemId && job.productionUid === line.uid,
 	);
 	const configuredInputs = (liveLine ?? line).input;
 	const readiness =
-		!paid && owner !== undefined && currentLine !== undefined
+		!paid && owner !== undefined && liveLine !== undefined
 			? yield* resolveLineInputsFx({
 					inputs: configuredInputs,
 					ownerItemId: owner.id,
-					executionUid: line.uid,
+					productionUid: line.uid,
 					origin: owner.location,
 					subject: owner,
 					runtime,

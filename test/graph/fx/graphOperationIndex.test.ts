@@ -155,7 +155,6 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						trigger: "manual",
 						visibleConditionUid: "condition:nighttime",
 						availableConditionUid: "condition:daytime",
 						runtimeSeconds: {
@@ -195,8 +194,10 @@ it("combines scalar filters without treating missing fields as false and applies
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
+					operationKinds: [
+						"line",
+					],
 					filter: {
-						trigger: "manual",
 						hasOutcomes: false,
 					},
 				}),
@@ -248,7 +249,6 @@ it("combines scalar filters without treating missing fields as false and applies
 				publishedGraph.discoveryFx({
 					kind: "operations",
 					filter: {
-						trigger: "manual",
 						runtimeSeconds: {
 							lt: 1,
 						},
@@ -299,9 +299,9 @@ it("combines scalar filters without treating missing fields as false and applies
 			Effect.flatMap((publishedGraph) =>
 				publishedGraph.discoveryFx({
 					kind: "operations",
-					filter: {
-						trigger: "manual",
-					},
+					operationKinds: [
+						"line",
+					],
 					limit: 1,
 				}),
 			),
@@ -317,7 +317,6 @@ it("combines scalar filters without treating missing fields as false and applies
 							publishedGraph.discoveryFx({
 								kind: "operations",
 								filter: {
-									trigger: "manual",
 									visibleConditionUid: "condition:nighttime",
 								},
 								cursor: page.nextCursor,

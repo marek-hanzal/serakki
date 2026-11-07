@@ -1,15 +1,15 @@
 import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { LineRuleBlockerSchema } from "~/production-line/schema/LineRuleBlockerSchema";
+import type { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 
 /** A missing Condition has no blocker or fabricated Rule identity. */
-export const readLineRuleBlockersFn = ({
+export const readProductionLineRuleBlockersFn = ({
 	conditionUid,
 	gate,
 }: {
 	readonly conditionUid?: IdSchema.Type;
 	readonly gate: evaluateConditionGateFx.Result;
-}): LineRuleBlockerSchema.Type[] => {
+}): ProductionLineRuleBlockerSchema.Type[] => {
 	if (conditionUid === undefined || gate.active) return [];
 	return [
 		{

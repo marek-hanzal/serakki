@@ -8,7 +8,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export namespace useItemSimpleDefaultController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid?: IdSchema.Type;
+		readonly productionUid?: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly ready: boolean;
 	}
@@ -22,7 +22,7 @@ export namespace useItemSimpleDefaultController {
 /** Submits the current effective Default line; engine admission resolves it again on click. */
 export const useItemSimpleDefaultController = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	disabled,
 	ready,
 }: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
@@ -41,7 +41,7 @@ export const useItemSimpleDefaultController = ({
 		}),
 		[
 			enqueueFn,
-			executionUid,
+			productionUid,
 			disabled,
 			ready,
 		],
@@ -57,12 +57,12 @@ export const useItemSimpleDefaultController = ({
 	return {
 		startFn: () => {
 			if (!admission.active || disabled || !ready) return;
-			if (ownerItemId === undefined || executionUid === undefined) return;
+			if (ownerItemId === undefined || productionUid === undefined) return;
 			if (game.getViewFn().view.detail?.activeJob !== undefined) return;
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					executionUid,
+					productionUid,
 					defaultOnly: true,
 				})
 			)

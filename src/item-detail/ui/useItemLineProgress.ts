@@ -6,16 +6,16 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export namespace useItemLineProgress {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 	}
 }
 
 /** Formats the displayed work clock; command receipts never supply gameplay progress. */
-export const useItemLineProgress = ({ ownerItemId, executionUid }: useItemLineProgress.Props) => {
+export const useItemLineProgress = ({ ownerItemId, productionUid }: useItemLineProgress.Props) => {
 	const detail = useContext(ItemDetailProjectionContext);
 	const line =
 		detail?.target.kind === "live" && detail.target.itemId === ownerItemId
-			? detail.lines.find((candidate) => candidate.executionUid === executionUid)
+			? detail.lines.find((candidate) => candidate.productionUid === productionUid)
 			: undefined;
 	const remainingMs = line?.work.remainingMs;
 	const durationMs = line?.work.durationMs;

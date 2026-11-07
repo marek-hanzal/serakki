@@ -19,7 +19,7 @@ The densest islands have local maps:
 | Island | Domains | Map |
 | --- | --- | --- |
 | Runtime and session | Runtime, events, Tick, persistence, playable and installed Game | [`src/game-runtime/README.md`](../../../src/game-runtime/README.md) |
-| Production | Line definitions, shared evaluation, atomic Board input payment, timed Production, immediate reactions and Outcomes | [`src/production-line/README.md`](../../../src/production-line/README.md) |
+| Production | Production-owned recipes, atomic Board input payment, paid Jobs and shared Outcome execution | [`src/production/README.md`](../../../src/production/README.md) |
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](../../../src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](../../../src/game-config/README.md) |
@@ -80,7 +80,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-move` | Pure adjacent routing and expected movement refusal; selector resolution and application belong to `outcome` | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
 | `production-input` | Complete disjoint Board material planning and Counter-first payment | [`resolveLineInputsFx`](../../../src/production-input/fx/resolveLineInputsFx.ts) |
-| `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](../../../src/production-line/README.md) |
+| `production` | Complete Production recipes and Condition/input evaluation | [`src/production/README.md`](../../../src/production/README.md) |
 | `production-job` | Intent queue, atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../src/production-authoring/ui/LineFields.tsx) |
 

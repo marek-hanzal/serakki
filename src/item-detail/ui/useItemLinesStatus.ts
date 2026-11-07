@@ -11,8 +11,7 @@ export const useItemLinesStatus = (
 	const detail = useContext(ItemDetailProjectionContext);
 	if (detail?.target.kind !== "live" || detail.target.itemId !== ownerItemId) return [];
 	return detail.lines.map((line) => ({
-		executionUid: line.executionUid,
-		lineUid: line.lineUid,
+		productionUid: line.productionUid,
 		state: line.work.status,
 		queued: line.work.queuedCount,
 		jobId: line.work.jobId,

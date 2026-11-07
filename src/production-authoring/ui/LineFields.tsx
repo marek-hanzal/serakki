@@ -17,7 +17,7 @@ export namespace LineFields {
 	export type Change = Partial<Omit<ProductionDraft.Line, "uid">>;
 }
 
-/** The owning Item or Space draft controls the same atemporal Line fields. */
+/** Production owns these recipe fields; the Item draft owns their edits. */
 export const LineFields = ({
 	value,
 	label,

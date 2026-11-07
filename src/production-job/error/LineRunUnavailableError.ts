@@ -5,7 +5,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 /** One product line cannot currently start from the locked runtime snapshot. */
 export class LineRunUnavailableError extends Data.TaggedError("LineRunUnavailableError")<{
 	ownerItemId: IdSchema.Type;
-	executionUid: IdSchema.Type;
+	productionUid: IdSchema.Type;
 	reason?: "disabled" | "input-unavailable";
 	inputIndex?: number;
 }> {}

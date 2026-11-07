@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
@@ -75,10 +74,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			yield* Effect.gen(function* () {
 				const loop = yield* GameLoopFx;
@@ -166,10 +162,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: "runtime:loop-forge",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			yield* Effect.gen(function* () {
 				yield* TestClock.adjust(9);
@@ -216,10 +209,7 @@ describe("GameLoopLayerFx", () => {
 			});
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			yield* Effect.yieldNow;
 

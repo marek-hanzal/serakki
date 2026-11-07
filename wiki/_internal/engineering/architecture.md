@@ -24,7 +24,7 @@ The important dense clusters are:
 
 | Cluster | Shape | Local map |
 | --- | --- | --- |
-| Runtime and Production | Real behavior in both directions for aggregate validation/cleanup and canonical Runtime mutation | [`src/game-runtime/README.md`](../../../src/game-runtime/README.md), [`src/production-line/README.md`](../../../src/production-line/README.md) |
+| Runtime and Production | Real behavior in both directions for aggregate validation/cleanup and canonical Runtime mutation | [`src/game-runtime/README.md`](../../../src/game-runtime/README.md), [`src/production/README.md`](../../../src/production/README.md) |
 | Authored schemas | Game Value is foundational; Config, Item, Location and Production compose its scalar contracts | [`src/game-config/README.md`](../../../src/game-config/README.md) |
 | Retained scene | Game Scene owns Board transitions and feedback requests; Tile Rendering draws actors and Tile Interaction owns gestures. Game Shell and Game Scene also share one explicit UI behavior seam. | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
 | Studio persistence | Renderer products, filesystem Project Repository, MCP and HTTP/SSE cross through exact capability, transport and replacement lifecycles | [`electron/main/studio-project/README.md`](../../../electron/main/studio-project/README.md) |

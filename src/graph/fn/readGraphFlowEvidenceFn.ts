@@ -79,12 +79,10 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution }) => [
+			({ data, default: isDefault }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
-				...match(execution).otherwise((execution) => [
-					`Consumer=${execution.type}; executionUid=${execution.uid}; runtimeSeconds=${(execution.runtimeMs ?? 0) / 1000}; default=${execution.default}`,
-				]),
-				...(execution?.available === undefined
+				`Production; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; default=${isDefault}`,
+				...(data.available === undefined
 					? []
 					: [
 							`Available Condition: ${labelFn(
@@ -92,7 +90,7 @@ export const readGraphFlowEvidenceFn = (
 								readGraphLogicIdFn({
 									kind: "condition",
 									...logicOwner,
-									uid: execution.available,
+									uid: data.available,
 								}),
 							)}`,
 						]),

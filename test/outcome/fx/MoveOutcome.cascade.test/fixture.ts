@@ -7,7 +7,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
@@ -73,7 +73,8 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 					maxQueueSize: 1,
 					lines: [
 						{
-							...LineSchema.parse({
+							...ProductionLineSchema.parse({
+								runtimeMs: 0,
 								uid: "wander",
 								title: "Wander",
 								input: [],

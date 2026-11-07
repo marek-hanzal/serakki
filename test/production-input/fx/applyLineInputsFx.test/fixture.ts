@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
@@ -89,10 +88,7 @@ export const createConsumeFixtureFn = () => {
 	const job = {
 		id: "job",
 		ownerItemId: owner.id,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:workshop:build",
-		}),
+		productionUid: "line:workshop:build",
 		durationMs: 1000,
 		remainingMs: 1000,
 	};

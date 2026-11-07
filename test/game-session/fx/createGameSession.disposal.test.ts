@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -42,10 +41,7 @@ describe("createGameSessionFx / planner disposal", () => {
 								itemUid: "owner",
 								jobId: "job:dispose:pending",
 								ownerItemId: "owner:dispose:pending",
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: "line:dispose:pending",
-								}),
+								productionUid: "line:dispose:pending",
 							},
 						],
 					] as const),

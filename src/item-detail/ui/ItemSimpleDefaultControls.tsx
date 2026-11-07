@@ -1,10 +1,10 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { LoaderCircle, Play } from "lucide-react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
@@ -13,7 +13,7 @@ interface ItemSimpleDefaultControlsProps {
 	readonly disabled: boolean;
 	readonly stale: boolean;
 	readonly target: ItemDetailControl.Target;
-	readonly line?: ItemLineUse;
+	readonly line?: ProductionLineSchema.Type;
 }
 
 const SimpleDefaultAction = ({
@@ -23,7 +23,7 @@ const SimpleDefaultAction = ({
 	disabled,
 }: {
 	readonly detail: useItemDetailSceneController.Detail;
-	readonly line: ItemLineUse;
+	readonly line: ProductionLineSchema.Type;
 	readonly ownerItemId?: IdSchema.Type;
 	readonly disabled: boolean;
 }) => {
@@ -36,7 +36,7 @@ const SimpleDefaultAction = ({
 		detail.activeJob !== undefined;
 	const controller = useItemSimpleDefaultController({
 		ownerItemId,
-		executionUid: line.uid,
+		productionUid: line.uid,
 		disabled: unavailable,
 		ready: detail.defaultLinePlayReady,
 	});
@@ -54,7 +54,7 @@ const SimpleDefaultAction = ({
 			) : (
 				<Play className="size-5 shrink-0 fill-current" />
 			)}
-			{translateLineFn(line.lineUid, "title", line.title)}
+			{translateLineFn(line.uid, "title", line.title)}
 		</PrimaryButton>
 	);
 };

@@ -1,5 +1,4 @@
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
@@ -7,7 +6,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
-import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
+import { readProductionLineRuleBlockersFn } from "~/production/fn/readProductionLineRuleBlockersFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
@@ -60,9 +59,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		itemId: ownerItemId,
 		runtime,
 	});
-	const productionLines = readItemLineUsesFn({
-		item: owner.item,
-	}).filter((line) => line.type === "production");
+	const productionLines = owner.item.production?.lines ?? [];
 	const selected = readEffectiveLineFn({
 		ownerItemId,
 		ownerItem: owner.item,
@@ -79,9 +76,9 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
 		(job) =>
 			Effect.gen(function* () {
-				const line = readItemLineUseFn({
+				const line = readProductionLineFn({
 					item: owner.item,
-					executionUid: job.executionUid,
+					productionUid: job.productionUid,
 				});
 				const blockers = yield* readJobRunBlockersFx({
 					job,
@@ -89,7 +86,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				});
 				return {
 					jobId: job.id,
-					executionUid: job.executionUid,
+					productionUid: job.productionUid,
 					lineTitle: line?.title ?? null,
 					durationMs: job.durationMs,
 					remainingMs: job.remainingMs,
@@ -106,7 +103,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		Effect.gen(function* () {
 			const start = yield* resolveLineStartFx({
 				ownerItemId,
-				executionUid: line.uid,
+				productionUid: line.uid,
 				runtime,
 				explain: true,
 			});
@@ -119,13 +116,13 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				subjectItemId: owner.id,
 				runtime,
 			});
-			const ruleBlockers = readLineRuleBlockersFn({
+			const ruleBlockers = readProductionLineRuleBlockersFn({
 				conditionUid: line.available,
 				gate: start.run.availability,
 			});
 			const open = isLineAdmissionOpenFn({
 				owner,
-				executionUid: line.uid,
+				productionUid: line.uid,
 			});
 			const enqueueBlockers: BoardLineStatusSchema.Type["lines"][number]["enqueue"]["blockers"] =
 				[
@@ -207,7 +204,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					type: "owner-busy",
 				});
 			return {
-				executionUid: line.uid,
+				productionUid: line.uid,
 				title: line.title,
 				shown: visibility.active,
 				enabled: start.run.available,
@@ -231,7 +228,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		itemUid: owner.item.uid,
 		title: owner.item.title,
 		location: owner.location,
-		defaultProductionUid: selected?.sourceUid ?? null,
+		defaultProductionUid: selected?.uid ?? null,
 		queue:
 			queue === undefined
 				? null
@@ -243,9 +240,9 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		jobs,
 		requests: (queue?.requests ?? []).map((request) => ({
 			requestId: request.id,
-			executionUid: request.executionUid,
+			productionUid: request.productionUid,
 			lineTitle:
-				productionLines.find((line) => line.uid === request.executionUid)?.title ?? null,
+				productionLines.find((line) => line.uid === request.productionUid)?.title ?? null,
 		})),
 		lines,
 	} satisfies BoardLineStatusSchema.Type;

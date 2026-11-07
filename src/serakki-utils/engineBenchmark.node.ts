@@ -15,7 +15,6 @@ import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesF
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
@@ -65,10 +64,7 @@ const runFx = Effect.gen(function* () {
 							{
 								id: `benchmark:queue:${item.id}`,
 								ownerItemId: item.id,
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid,
-								}),
+								productionUid: uid,
 							},
 						];
 					}),

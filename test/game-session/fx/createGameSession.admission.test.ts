@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -123,10 +122,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 									itemUid: "owner",
 									jobId: "job:event:planned",
 									ownerItemId: "owner:event:planned",
-									executionUid: readItemLineUseUidFn({
-										type: "production",
-										uid: "line:event:planned",
-									}),
+									productionUid: "line:event:planned",
 								},
 							],
 						] as const;

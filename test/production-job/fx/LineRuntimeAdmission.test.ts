@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -40,10 +39,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			});
 			const request = yield* enqueueLineFx({
 				ownerItemId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:bounded",
-				}),
+				productionUid: "line:bounded",
 			});
 			yield* spawnItemFx({
 				id: "runtime:modifier",
@@ -69,10 +65,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			});
 			const run = yield* resolveLineRunFx({
 				ownerItemId,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:bounded",
-				}),
+				productionUid: "line:bounded",
 				runtime: before.runtime,
 			});
 			expect(run.runtimeMs).toBe(1000);
@@ -93,10 +86,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			const admission = yield* Effect.result(
 				enqueueLineFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:bounded",
-					}),
+					productionUid: "line:bounded",
 				}),
 			);
 			expect(Result.isFailure(admission)).toBe(true);
@@ -108,10 +98,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 			const direct = yield* Effect.result(
 				startLineRuntimeFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:bounded",
-					}),
+					productionUid: "line:bounded",
 					runtime: before.runtime,
 				}),
 			);

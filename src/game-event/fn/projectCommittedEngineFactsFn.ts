@@ -163,7 +163,7 @@ export const projectCommittedEngineFactsFn = ({
 						jobId: fact.jobId,
 						ownerItemId: fact.ownerItemId,
 						itemUid: fact.itemUid,
-						executionUid: fact.executionUid,
+						productionUid: fact.productionUid,
 					});
 				},
 			)

@@ -5,7 +5,7 @@ import { settleJobRuntimeFx } from "~/production-job/fx/settleJobRuntimeFx";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -47,13 +47,13 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	if (runtimeOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
 	const completionOwner = runtimeOwner;
-	const line = readItemLineUseFn({
+	const line = readProductionLineFn({
 		item: completionOwner.item,
-		executionUid: job.executionUid,
+		productionUid: job.productionUid,
 	});
-	if (line?.type !== "production")
+	if (line === undefined)
 		return yield* Effect.die(
-			new Error(`Job ${job.id} Production ${job.executionUid} is missing.`),
+			new Error(`Job ${job.id} Production ${job.productionUid} is missing.`),
 		);
 	const completionRuntime = {
 		...runtime,
@@ -61,7 +61,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	} satisfies RuntimeSchema.Type;
 	const completion = yield* makeJobSettlementRandomFx({
 		job,
-		lineUid: line.lineUid,
+		lineUid: line.uid,
 		program: settleJobRuntimeFx({
 			contextRuntime: runtime,
 			lineOutcome: line.outcome,

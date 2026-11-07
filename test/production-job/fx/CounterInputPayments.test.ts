@@ -5,7 +5,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -13,7 +13,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import {
 	changePayerCounterFx,
 	createCounterPaymentConfigFn,
-	executionUidFn,
+	productionUidFn,
 	locationFn,
 	removeBoardItemFx,
 } from "./CounterInputPayments.test/fixture";
@@ -38,7 +38,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 			});
 			const input = {
 				ownerItemId: owner.id,
-				executionUid: executionUidFn("self"),
+				productionUid: productionUidFn("self"),
 			};
 			yield* enqueueLineFx(input);
 			yield* enqueueLineFx(input);
@@ -127,7 +127,7 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 				yield* Effect.result(
 					enqueueLineFx({
 						ownerItemId: owner.id,
-						executionUid: executionUidFn("whole"),
+						productionUid: productionUidFn("whole"),
 					}),
 				),
 			).toMatchObject({
@@ -140,7 +140,7 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 			expect(yield* readRuntimeFx()).toBe(before);
 			const pair = {
 				ownerItemId: owner.id,
-				executionUid: executionUidFn("pair"),
+				productionUid: productionUidFn("pair"),
 			};
 			const planned = yield* resolveLineRunFx({
 				...pair,
@@ -202,9 +202,9 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 				);
 			}
 			const paid = yield* readRuntimeFx();
-			const line = readItemLineUseFn({
+			const line = readProductionLineFn({
 				item: owner.item,
-				executionUid: pair.executionUid,
+				productionUid: pair.productionUid,
 			});
 			if (line === undefined) throw new Error("Expected Counter payment Production.");
 			expect(

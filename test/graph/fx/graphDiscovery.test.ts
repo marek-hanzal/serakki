@@ -3,7 +3,7 @@ import { Clock, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
 it("discovers indexed operations without a root, including owners with no relationship edges", async () => {
@@ -22,7 +22,8 @@ it("discovers indexed operations without a root, including owners with no relati
 		IntervalSchema.parse({
 			uid: "interval",
 			intervalMs: 1000,
-			...(LineSchema.parse({
+			...(ProductionLineSchema.parse({
+				runtimeMs: 0,
 				uid: "idle",
 				title: "Idle",
 				description: "Idle operation",

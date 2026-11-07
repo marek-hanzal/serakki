@@ -1,4 +1,4 @@
-# Lines, Production and execution
+# Production recipes and Jobs
 
 This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) owns gameplay; [CONFIG.md](../../wiki/_internal/engine/config.md) owns authored data; [Runtime](../game-runtime/README.md) owns publication and Tick.
 
@@ -6,9 +6,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 | Owner | Responsibility | Exact entrypoints |
 | --- | --- | --- |
-| `production-line` | Atemporal definitions and shared availability/input evaluation | [LineSchema](schema/LineSchema.ts), [evaluateLineFx](fx/evaluateLineFx.ts) |
-| `production` | The Item capability owns the queue and authored Default UID. Each timed Line owns its recipe, UID, fixed duration, Artwork, availability and visibility | [ProductionSchema](../production/schema/ProductionSchema.ts), [ProductionLineSchema](../production/schema/ProductionLineSchema.ts) |
-| `item-definition` | Pure projection of each local Line use and its exact identity | [ItemLineUse](../item-definition/type/ItemLineUse.ts), [readItemLineUsesFn](../item-definition/fn/readItemLineUsesFn.ts) |
+| `production` | Complete owned recipes, exact UID lookup, availability/input evaluation and authored queue settings | [ProductionSchema](schema/ProductionSchema.ts), [ProductionLineSchema](schema/ProductionLineSchema.ts), [readProductionLineFn](fn/readProductionLineFn.ts), [evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) |
 | `production-job` | Production admission, queue, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [resolveJobQueueFx](../production-job/fx/resolveJobQueueFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
 | `condition` | Pinned optional Condition evaluation and exact blocking-hint provenance | [evaluateConditionGateFx](../condition/fx/evaluateConditionGateFx.ts) |
 | `production-input` | Complete disjoint Board material planning and Counter-first atomic payment | [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts), [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) |
@@ -19,7 +17,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 | `reaction` | Condition-triggered direct Outcomes and exact-instance activation windows | [ReactionSchema](../reaction/schema/ReactionSchema.ts) |
 | `production-authoring` | Shared controlled Line, Production, Input and Outcome fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
 
-## Definitions, uses and identity
+## Definitions and identity
 
 Optional `Item.production` is a `ProductionSchema` with shared queue capacity and ordered `ProductionLineSchema` rows. Each row carries the Line fields and its timing and presentation settings directly. Copying a row assigns one fresh UID. The optional `defaultLineUid` selects a row in that Production. Copies get fresh UIDs and the selection follows the original row. Engine and player controls use that selection.
 
@@ -29,17 +27,15 @@ Item Reactions own a local UID, title, trigger Condition and a direct sequence, 
 
 The Item owns its local Condition trees, each rooted at a Rule or an ordered AND/OR group. Production durations and Counter bounds are fixed numbers on the exact Item definition. Runtime callers supply the authored Item for Condition and Outcome resolution, independently of the physical origin or subject. Apply/Receive uses that same authored owner through replacement. Studio opens Rules directly from the field using the Condition. Editing a shared Condition retains its UID and updates every use in the same draft.
 
-[readItemLineUseUidFn](../item-definition/fn/readItemLineUseUidFn.ts) encodes `["production", line.uid]`. Queued requests and paid Jobs address the same immutable Production row through `executionUid`. The runtime override map stores plain Production Line UIDs; a missing override uses the authored Default and explicit `null` disables it.
+[readProductionLineFn](fn/readProductionLineFn.ts) returns the exact authored recipe from `Item.production.lines`. Its `uid` is the only recipe identity: commands, pending requests, Jobs, facts and Worker detail use that same value as `productionUid`, qualified by the exact runtime owner. The authored Default and runtime override also store this plain UID; a missing override uses the authored Default and explicit `null` disables it. A Job keeps its own independent runtime ID.
 
-[ItemLineUse](../item-definition/type/ItemLineUse.ts) is an ephemeral projection, not a second catalogue or persisted execution model. Jobs and pending requests belong only to Production.
-
-Reactions and Intervals have no `ItemLineUse`. Their owner-qualified Graph operations preserve exact local UIDs and direct Outcome occurrences.
+There is no generic Line-use projection, encoded execution namespace or separate recipe catalogue. Reactions, Intervals and interactions resolve their own direct Outcome plans. Their owner-qualified Graph operations preserve exact local UIDs and Outcome occurrences.
 
 Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outcome sets. Both branches resolve before mutation and settle in owner-first order within one transaction. [readInteractionSubjectsFn](../item-definition/fn/readInteractionSubjectsFn.ts) and [readItemConditionSubjectsFn](../item-definition/fn/readItemConditionSubjectsFn.ts) project exact Self namespaces for canonical admission and authored inspection. Conditions stay local to the author. Counterparty Self follows the explicit Item/Group/Any selector.
 
 ## Shared evaluation and caller policy
 
-[evaluateLineFx](fx/evaluateLineFx.ts) evaluates Production availability and complete input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
+[evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) evaluates the recipe’s own Available Condition and complete input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 

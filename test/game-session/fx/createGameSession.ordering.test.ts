@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -64,10 +63,7 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:combined",
 								ownerItemId: "owner:combined",
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: "line:combined",
-								}),
+								productionUid: "line:combined",
 							},
 						],
 					] as const),
@@ -140,10 +136,7 @@ describe("createGameSessionFx / callback ordering", () => {
 								itemUid: "owner",
 								jobId: "job:nested:current",
 								ownerItemId: "owner:nested",
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: "line:nested",
-								}),
+								productionUid: "line:nested",
 							},
 						],
 					] as const),
@@ -197,19 +190,13 @@ describe("createGameSessionFx / callback ordering", () => {
 			await session.runFn(
 				startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:forge:run",
-					}),
+					productionUid: "line:forge:run",
 				}),
 			);
 			await session.runFn(
 				enqueueLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:forge:run",
-					}),
+					productionUid: "line:forge:run",
 				}),
 			);
 			await session.runFn(

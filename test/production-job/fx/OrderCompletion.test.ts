@@ -7,7 +7,6 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 // A normal refused Order at earned completion must retain work, never fail-stop the Game.
 it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
@@ -85,10 +84,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	expect(result.accepted.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: "target",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "recipe:slow",
-			}),
+			productionUid: "recipe:slow",
 			durationMs: 500,
 			remainingMs: 500,
 		}),

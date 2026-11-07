@@ -12,7 +12,7 @@ export namespace resolveLineInputsFx {
 	export interface Props {
 		readonly inputs: readonly InputSchema.Type[];
 		readonly ownerItemId?: string;
-		readonly executionUid: string;
+		readonly productionUid: string;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		/** Exact subject from this input Runtime, never from an older Condition snapshot. */

@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -17,20 +16,14 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 				{
 					id: "job:b",
 					ownerItemId: "b",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "timed",
-					}),
+					productionUid: "timed",
 					durationMs: 1000,
 					remainingMs: 800,
 				},
 				{
 					id: "job:a",
 					ownerItemId: "a",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "timed",
-					}),
+					productionUid: "timed",
 					durationMs: 1000,
 					remainingMs: 500,
 				},
@@ -39,26 +32,17 @@ describe("readGameBoardActorsFx queue snapshot", () => {
 				{
 					id: "request:a:1",
 					ownerItemId: "a",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "instant",
-					}),
+					productionUid: "instant",
 				},
 				{
 					id: "request:b",
 					ownerItemId: "b",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "timed",
-					}),
+					productionUid: "timed",
 				},
 				{
 					id: "request:a:2",
 					ownerItemId: "a",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "timed",
-					}),
+					productionUid: "timed",
 				},
 			],
 		});

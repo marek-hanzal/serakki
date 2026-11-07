@@ -47,14 +47,14 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 	if (runtime.jobs.length === 0) lines.push("No active jobs.");
 	for (const job of runtime.jobs) {
 		lines.push(
-			`- ${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
+			`- ${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
 		);
 	}
 	lines.push("", "## Queue", "");
 	if (runtime.queue.length === 0) lines.push("No queued requests.");
 	for (const request of runtime.queue) {
 		lines.push(
-			`- ${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+			`- ${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 		);
 	}
 	lines.push("", "## Default Productions", "");

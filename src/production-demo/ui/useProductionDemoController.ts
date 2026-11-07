@@ -158,7 +158,7 @@ export const useProductionDemoController = ({
 				return false;
 			return canSubmitItemDetailLineFn({
 				detail,
-				executionUid: props.executionUid,
+				productionUid: props.productionUid,
 				defaultOnly: props.defaultOnly,
 				jobId: props.jobId,
 			});
@@ -180,17 +180,17 @@ export const useProductionDemoController = ({
 			if (frame.presentation === "reset") return;
 			const detail = frame.view.detail;
 			if (detail?.watchId !== current.target.watchId) return;
-			const executionUid = detail.lines.find(
+			const productionUid = detail.lines.find(
 				(line) => line.productionUid === binding.startProductionUid,
-			)?.executionUid;
+			)?.productionUid;
 			// Cosmetic starts survive a zero-duration job; reset/overflow may intentionally omit this history.
 			if (
-				executionUid !== undefined &&
+				productionUid !== undefined &&
 				frame.view.hints.some(
 					(hint) =>
 						hint.kind === "production-started" &&
 						hint.ownerItemId === current.target.itemId &&
-						hint.executionUid === executionUid,
+						hint.productionUid === productionUid,
 				)
 			)
 				onStartFn?.();

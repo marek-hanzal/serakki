@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -137,10 +136,7 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 				);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "run",
-				}),
+				productionUid: "run",
 			});
 			const before = yield* readFx;
 			yield* advanceRuntimeElapsedFx({

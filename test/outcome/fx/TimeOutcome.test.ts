@@ -6,7 +6,6 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -85,10 +84,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			}
 			yield* startLineFx({
 				ownerItemId: "worker",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			const remote = readSpaceInstanceIdFn({
 				spaceUid: "remote",

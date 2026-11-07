@@ -1,5 +1,4 @@
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -22,10 +21,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			itemUid: "forge",
 			jobId: "job:work",
 			ownerItemId: "runtime:forge",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:work",
-			}),
+			productionUid: "line:work",
 			reason: "owner-removed",
 		},
 		...Array.from(
@@ -40,10 +36,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 				ownerItemId: "runtime:forge",
 				itemUid: "forge",
 				jobId: `job:${index}`,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:work",
-				}),
+				productionUid: "line:work",
 				reason: "player-cancelled",
 			}),
 		),
@@ -114,10 +107,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			sequence: 7,
 			jobId: "job:work",
 			ownerItemId: "runtime:forge",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:work",
-			}),
+			productionUid: "line:work",
 			reason: "owner-removed",
 		},
 	});
@@ -128,10 +118,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 			ownerItemId: "runtime:forge",
 			itemUid: "forge",
 			jobId: "job:100",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:work",
-			}),
+			productionUid: "line:work",
 			reason: "player-cancelled",
 		},
 	});
@@ -154,7 +141,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 		"ownerItemId",
 		"itemUid",
 		"jobId",
-		"executionUid",
+		"productionUid",
 		"player-cancelled",
 	])
 		expect(text).toContain(detail);

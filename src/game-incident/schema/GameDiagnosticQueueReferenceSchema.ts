@@ -4,7 +4,7 @@ import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDi
 export const GameDiagnosticQueueReferenceSchema = z
 	.object({
 		requestId: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 		owner: GameDiagnosticItemReferenceSchema,
 	})
 	.strict();

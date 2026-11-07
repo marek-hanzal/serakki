@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -160,10 +159,7 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 		}
 		yield* startLineFx({
 			ownerItemId: "runtime:random-forge",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
+			productionUid: "line:forge:run",
 		});
 		const runtime = yield* readRuntimeFx();
 		const liveJob = runtime.jobs[0];

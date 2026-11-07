@@ -7,7 +7,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export namespace useItemLineMakeController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly disabled: boolean;
 	}
 	export interface Output {
@@ -19,15 +19,15 @@ export namespace useItemLineMakeController {
 /** Submits one exact line to the canonical queue; admission remains an engine decision. */
 export const useItemLineMakeController = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	disabled,
 }: useItemLineMakeController.Props): useItemLineMakeController.Output => {
 	const intent = useContext(ItemDetailIntentContext);
 	const { enqueueFn, pending } = useItemProductionEnqueue({
 		ownerItemId,
 		selection: {
-			kind: "execution",
-			executionUid,
+			kind: "production",
+			productionUid,
 		},
 	});
 	// Input retirement never changes the accepted exact-line command's settlement owner.
@@ -54,7 +54,7 @@ export const useItemLineMakeController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					executionUid,
+					productionUid,
 				})
 			)
 				return;

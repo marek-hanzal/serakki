@@ -40,7 +40,7 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 				jobId,
 				ownerItemId: owner.id,
 				itemUid: owner.item.uid,
-				executionUid: job.executionUid,
+				productionUid: job.productionUid,
 				reason,
 			},
 		],

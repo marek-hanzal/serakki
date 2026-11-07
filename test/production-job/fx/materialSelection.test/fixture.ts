@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -7,10 +6,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 
 export const target = {
 	ownerItemId: "owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "work",
-	}),
+	productionUid: "work",
 	inputIndex: 0,
 };
 

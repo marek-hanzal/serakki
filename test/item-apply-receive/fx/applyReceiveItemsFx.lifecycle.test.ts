@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -238,18 +237,12 @@ const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 const requestFn = (ownerItemId: string, uid: string) => ({
 	id: `request:${ownerItemId}`,
 	ownerItemId,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: `line:${uid}`,
-	}),
+	productionUid: `line:${uid}`,
 });
 const jobFn = (ownerItemId: string, uid: string) => ({
 	id: `job:${ownerItemId}`,
 	ownerItemId,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: `line:${uid}`,
-	}),
+	productionUid: `line:${uid}`,
 	durationMs: 1_000,
 	remainingMs: 1_000,
 });

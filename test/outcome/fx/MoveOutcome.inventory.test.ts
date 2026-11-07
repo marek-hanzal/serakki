@@ -1,7 +1,6 @@
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Random } from "effect";
 import { expect, it } from "vitest";
@@ -47,10 +46,7 @@ it.each([
 				yield* setupFx;
 				yield* enqueueLineFx({
 					ownerItemId: "moving",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "walk",
-					}),
+					productionUid: "walk",
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -148,10 +144,7 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			yield* setupFx;
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "walk",
-				}),
+				productionUid: "walk",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

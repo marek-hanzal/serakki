@@ -85,7 +85,7 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			lines.push("", `${label}:`);
 			for (const job of jobs) {
 				lines.push(
-					`- ${job.jobId} · line ${job.lineUid ?? job.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
+					`- ${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)}`,
 				);
 			}
 		};
@@ -99,7 +99,7 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			lines.push("", `${label}:`);
 			for (const request of requests) {
 				lines.push(
-					`- ${request.requestId} · execution ${request.executionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
+					`- ${request.requestId} · execution ${request.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(request.owner)}`,
 				);
 			}
 		};

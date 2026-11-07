@@ -5,7 +5,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
@@ -100,9 +99,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 					branch,
 				}).some(({ uid }) => uid === draft.uid),
 			);
-		for (const use of readItemLineUsesFn({
-			item,
-		}))
+		for (const use of item.production?.lines ?? [])
 			readLineFn(use, () =>
 				[
 					item,

@@ -8,10 +8,8 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { attemptDirectOutcomePlanFx } from "~/outcome/fx/attemptDirectOutcomePlanFx";
@@ -150,7 +148,8 @@ describe("Move Outcome routing and atomic attempts", () => {
 			maxQueueSize: 1,
 			lines: [
 				ProductionLineSchema.parse({
-					...LineSchema.parse({
+					...ProductionLineSchema.parse({
+						runtimeMs: 0,
 						uid: "receive-fuel",
 						title: "Receive fuel",
 						input: [
@@ -182,10 +181,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 				});
 				yield* enqueueLineFx({
 					ownerItemId: "goal",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "receive-fuel-use",
-					}),
+					productionUid: "receive-fuel-use",
 				});
 				const blocked: attemptDirectOutcomePlanFx.Result = yield* attemptFx([
 					move,

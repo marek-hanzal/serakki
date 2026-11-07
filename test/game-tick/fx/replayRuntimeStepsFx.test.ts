@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -95,10 +94,7 @@ describe("replayRuntimeStepsFx", () => {
 								{
 									id: "job:b",
 									ownerItemId: "owner:b",
-									executionUid: readItemLineUseUidFn({
-										type: "production",
-										uid: "line:later",
-									}),
+									productionUid: "line:later",
 									durationMs: 1_000,
 									remainingMs: 200,
 								},

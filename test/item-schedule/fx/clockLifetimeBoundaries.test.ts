@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -307,17 +306,11 @@ describe("Clock lifetime boundaries", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "first",
-					}),
+					productionUid: "first",
 				});
 				yield* enqueueLineFx({
 					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:owner",
-					}),
+					productionUid: "line:owner",
 				});
 				return yield* tickClockFx(100);
 			}).pipe(
@@ -331,10 +324,7 @@ describe("Clock lifetime boundaries", () => {
 		expect(result.jobQueue).toMatchObject([
 			{
 				ownerItemId: "owner",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:owner",
-				}),
+				productionUid: "line:owner",
 			},
 		]);
 	});

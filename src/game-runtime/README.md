@@ -92,7 +92,7 @@ The module graph is acyclic; this domain-level island is not.
 - `installed-game → game-worker client` and `game-worker server → game-session` are separate process-side behavior edges. Playable Game exposes the client plus host media. Package identity never enters Game Session, and no Runtime execution capability enters the renderer.
 - `game-tick → production-job + item-schedule` is orchestration. Those lifecycle owners cannot import Tick's clock, replay or loop. Only Production owns Jobs and requests; Reactions compose the shared Condition evaluator and direct Outcome operations.
 
-See [`../production-line/README.md`](../production-line/README.md) for the production half of the behavior cluster.
+See [`../production/README.md`](../production/README.md) for the production half of the behavior cluster.
 
 ## Canonical flow
 

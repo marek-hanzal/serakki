@@ -3,7 +3,6 @@ import { match } from "ts-pattern";
 import { describe, expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
@@ -164,10 +163,7 @@ describe("activateRuntimeItemFx", () => {
 		const production = configFn().items.forge.production;
 		if (production?.defaultLineUid === undefined)
 			throw new Error("Expected an authored Default Production fixture.");
-		const executionUid = readItemLineUseUidFn({
-			type: "production",
-			uid: production.defaultLineUid,
-		});
+		const productionUid = production.defaultLineUid;
 		for (const [scenario, patch] of [
 			[
 				"absent",
@@ -244,7 +240,7 @@ describe("activateRuntimeItemFx", () => {
 						}
 					: {
 							kind: "enqueue-default-line",
-							executionUid,
+							productionUid,
 							canEnqueue: false,
 						},
 			);

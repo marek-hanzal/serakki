@@ -1,6 +1,5 @@
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -705,10 +704,7 @@ describe("receiver-owned Space interaction", () => {
 		state.jobQueue.push({
 			id: "request",
 			ownerItemId: "runtime:source",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line",
-			}),
+			productionUid: "line",
 		});
 		const result = Effect.runSync(
 			attemptFx().pipe(

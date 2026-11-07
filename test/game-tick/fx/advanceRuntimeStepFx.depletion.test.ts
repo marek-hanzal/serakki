@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -96,10 +95,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 			}
 			yield* enqueueLineFx({
 				ownerItemId: "owner:a",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			const runtime = yield* readRuntimeFx();
 			const before = {
@@ -108,10 +104,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 					{
 						id: "job:b",
 						ownerItemId: "owner:b",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						productionUid: "line:forge:run",
 						durationMs: 1_000,
 						remainingMs: 0,
 					},

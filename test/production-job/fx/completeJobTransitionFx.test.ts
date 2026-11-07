@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
@@ -156,10 +155,7 @@ describe("job completion transition", () => {
 		const baseJob = {
 			id: "job:completion-random:first",
 			ownerItemId: "runtime:owner",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:owner:run",
-			}),
+			productionUid: "line:owner:run",
 			durationMs: 200,
 			remainingMs: 0,
 		} satisfies JobSchema.Type;

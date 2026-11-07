@@ -1,5 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -50,10 +48,7 @@ it("commits a production template reset and discards the paid Job and all Board 
 			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
 			yield* advanceRuntimeElapsedFx({

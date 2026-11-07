@@ -2,13 +2,13 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLineControlEnabledFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 	}
 }
@@ -16,7 +16,7 @@ export namespace readItemLineControlEnabledFx {
 /** Rechecks live Line enablement after the Detail content has admitted a command. */
 export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	jobId,
 }: readItemLineControlEnabledFx.Props) {
 	const runtime = yield* readRuntimeFx();
@@ -29,14 +29,14 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 					(candidate) =>
 						candidate.id === jobId &&
 						candidate.ownerItemId === ownerItemId &&
-						candidate.executionUid === executionUid,
+						candidate.productionUid === productionUid,
 				);
 	if (jobId !== undefined && job === undefined) return false;
-	const line = readItemLineUseFn({
+	const line = readProductionLineFn({
 		item: owner.item,
-		executionUid,
+		productionUid,
 	});
-	if (line?.type !== "production") return false;
+	if (line === undefined) return false;
 	return (yield* evaluateConditionGateFx({
 		explain: false,
 		definitions: owner.item,

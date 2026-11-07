@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -187,24 +186,15 @@ const config = GameConfigSchema.parse({
 export const owners = {
 	A: {
 		ownerItemId: "runtime:producer:A",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:producerA:run",
-		}),
+		productionUid: "line:producerA:run",
 	},
 	B: {
 		ownerItemId: "runtime:producer:B",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:producerB:run",
-		}),
+		productionUid: "line:producerB:run",
 	},
 	C: {
 		ownerItemId: "runtime:producer:C",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:producerC:run",
-		}),
+		productionUid: "line:producerC:run",
 	},
 } as const;
 

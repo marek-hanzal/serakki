@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { captureGamePresentationFactsFn } from "~/game-view/fn/captureGamePresentationFactsFn";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
-import { runtime, owner, activeExecutionUid } from "../fx/readGameDetailViewFx.test/fixture";
+import { runtime, owner, activeProductionUid } from "../fx/readGameDetailViewFx.test/fixture";
 
 it("retains the exact movement contact when Apply/Receive retires the target before publication", () => {
 	if (owner.location.scope !== "board") throw new Error("Expected a Board source.");
@@ -68,7 +68,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 				jobId: "instant",
 				ownerItemId: owner.id,
 				itemUid: owner.item.uid,
-				executionUid: activeExecutionUid,
+				productionUid: activeProductionUid,
 			},
 			{
 				type: "job:completed",
@@ -76,7 +76,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 				jobId: "instant",
 				ownerItemId: owner.id,
 				itemUid: owner.item.uid,
-				executionUid: activeExecutionUid,
+				productionUid: activeProductionUid,
 			},
 		],
 	});
@@ -102,7 +102,7 @@ it("captures a watched zero-duration start even when no active Job survives the 
 			sequence: 9,
 			space: runtime.currentSpace,
 			ownerItemId: owner.id,
-			executionUid: activeExecutionUid,
+			productionUid: activeProductionUid,
 		},
 	]);
 	expect(GameViewSchema.shape.hints.parse(structuredClone(result.facts))).toEqual(result.facts);

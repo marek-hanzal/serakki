@@ -18,7 +18,7 @@ export namespace fillDefaultLineQueueFx {
 	export interface Result {
 		readonly added: readonly JobQueueRequestSchema.Type[];
 		readonly capacity: number;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly terminalError?: unknown;
 		readonly used: number;
 	}
@@ -42,7 +42,7 @@ export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 				runtime,
 			});
 			const initial = yield* resolveLineStartFx({
-				executionUid: line.uid,
+				productionUid: line.uid,
 				ownerItemId,
 				runtime,
 			});
@@ -52,7 +52,7 @@ export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 					{
 						added: [],
 						capacity: initial.queue.capacity,
-						executionUid: line.uid,
+						productionUid: line.uid,
 						used: initial.queue.used,
 					} satisfies fillDefaultLineQueueFx.Result,
 					runtime,
@@ -65,7 +65,7 @@ export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 			for (let index = 0; index < remainingCapacity; index += 1) {
 				const attempt = yield* Effect.result(
 					enqueueLineRuntimeFx({
-						executionUid: line.uid,
+						productionUid: line.uid,
 						ownerItemId,
 						runtime: candidate,
 					}),
@@ -76,7 +76,7 @@ export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 						{
 							added,
 							capacity: initial.queue.capacity,
-							executionUid: line.uid,
+							productionUid: line.uid,
 							terminalError: attempt.failure,
 							used: initial.queue.used + added.length,
 						} satisfies fillDefaultLineQueueFx.Result,
@@ -93,7 +93,7 @@ export const fillDefaultLineQueueFx = Effect.fnUntraced(function* ({
 				{
 					added,
 					capacity: initial.queue.capacity,
-					executionUid: line.uid,
+					productionUid: line.uid,
 					used: initial.queue.used + added.length,
 				} satisfies fillDefaultLineQueueFx.Result,
 				candidate,

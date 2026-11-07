@@ -24,7 +24,7 @@ export const createDetailProjectionFn = (
 				},
 	materialUid: `art:${itemUid}`,
 	counters: [],
-	defaultExecutionUid: null,
+	defaultProductionUid: null,
 	defaultLine: null,
 	canMake: false,
 });

@@ -104,7 +104,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		const Probe = () => {
 			output = useItemLineMakeController({
 				ownerItemId: owner.itemId,
-				executionUid: line.executionUid,
+				productionUid: line.productionUid,
 				disabled: false,
 			});
 			return null;
@@ -194,8 +194,8 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 					},
 					ownerItemId: owner.itemId,
 					selection: {
-						kind: "execution",
-						executionUid: line.executionUid,
+						kind: "production",
+						productionUid: line.productionUid,
 					},
 				},
 			}),
@@ -231,7 +231,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		});
 		const settled = await watch.ready;
 		expect(
-			settled.lines.find((candidate) => candidate.executionUid === line.executionUid)?.work
+			settled.lines.find((candidate) => candidate.productionUid === line.productionUid)?.work
 				.queuedCount,
 		).toBe(1);
 	} finally {

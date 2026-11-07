@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { expect, it } from "vitest";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import type { GraphDiscoveryMatch } from "~/graph/type/GraphDiscoveryMatch";
@@ -248,13 +247,8 @@ it("retains line hydration identity without replaying operation details for ever
 					title: "Craft",
 					owner,
 					lineUid,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: lineUid,
-					}),
 					runtimeSeconds: 0.005,
 					default: true,
-					trigger: "manual",
 					visibleConditionUid: "always",
 					availableConditionUid: "always",
 					hasOutcomes: true,

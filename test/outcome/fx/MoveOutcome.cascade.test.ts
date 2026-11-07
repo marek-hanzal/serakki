@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
@@ -19,10 +18,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			const store = yield* CommittedTransitionsFx;
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "wander",
-				}),
+				productionUid: "wander",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -33,10 +29,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "wander",
-				}),
+				productionUid: "wander",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: BackgroundSimulationWindowMs,

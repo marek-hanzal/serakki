@@ -5,7 +5,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -62,7 +62,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 }
 
 interface SpaceRecipeLocation {
-	readonly line?: LineSchema.Type;
+	readonly line?: ProductionLineSchema.Type;
 	readonly sectionId: "general";
 	readonly intervalUid?: string;
 	readonly outcomeSet?: number;

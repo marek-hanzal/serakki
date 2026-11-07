@@ -11,8 +11,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
@@ -96,7 +95,7 @@ const assertLineControlFx = Effect.fnUntraced(function* (
 			code: "control-unavailable",
 			message: "The Line control is no longer available.",
 			itemId: props.ownerItemId,
-			executionUid: props.executionUid,
+			productionUid: props.productionUid,
 		} satisfies GameWorkerErrorSchema.Type);
 });
 
@@ -142,15 +141,15 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		)
 		.with(
 			{
-				_tag: "ItemLineUseNotFoundError",
+				_tag: "ProductionLineNotFoundError",
 				itemId: P.string,
-				executionUid: P.string,
+				productionUid: P.string,
 			},
-			({ _tag, itemId, executionUid }) => ({
+			({ _tag, itemId, productionUid }) => ({
 				code: "control-unavailable",
-				message: "The Production use is unavailable.",
+				message: "The Production recipe is unavailable.",
 				itemId,
-				executionUid,
+				productionUid,
 				domainTag: _tag,
 			}),
 		)
@@ -170,13 +169,13 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 			{
 				_tag: "LineRunUnavailableError",
 				ownerItemId: P.string,
-				executionUid: P.string,
+				productionUid: P.string,
 			},
-			({ _tag, ownerItemId, executionUid }) => ({
+			({ _tag, ownerItemId, productionUid }) => ({
 				code: "admission-rejected",
 				message: "The Production cannot accept this request.",
 				itemId: ownerItemId,
-				executionUid,
+				productionUid,
 				domainTag: _tag,
 			}),
 		)
@@ -261,12 +260,12 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			({ op, payload }) =>
 				Effect.gen(function* () {
 					const owner = runtime.items.find(({ id }) => id === payload.ownerItemId);
-					const executionUid = match(payload.selection)
+					const productionUid = match(payload.selection)
 						.with(
 							{
-								kind: "execution",
+								kind: "production",
 							},
-							({ executionUid }) => executionUid,
+							({ productionUid }) => productionUid,
 						)
 						.with(
 							{
@@ -282,7 +281,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 										})?.uid,
 						)
 						.exhaustive();
-					if (executionUid === undefined)
+					if (productionUid === undefined)
 						return yield* Effect.fail({
 							code: "control-unavailable",
 							message: "No effective Default Production is available.",
@@ -291,19 +290,19 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 					yield* assertLineControlFx({
 						origin: payload.origin,
 						ownerItemId: payload.ownerItemId,
-						executionUid,
+						productionUid,
 						defaultOnly: payload.selection.kind === "default",
 					});
 					const request = yield* enqueueLineFx({
 						ownerItemId: payload.ownerItemId,
-						executionUid,
+						productionUid,
 					});
 					return {
 						op,
 						value: {
 							queueRequestId: request.id,
 							ownerItemId: request.ownerItemId,
-							executionUid: request.executionUid,
+							productionUid: request.productionUid,
 						},
 					};
 				}),
@@ -319,37 +318,32 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 					const line =
 						owner === undefined
 							? undefined
-							: readItemLineUseFn({
+							: readProductionLineFn({
 									item: owner.item,
-									executionUid: payload.executionUid,
+									productionUid: payload.productionUid,
 								});
-					if (line?.type !== "production")
+					if (line === undefined)
 						return yield* Effect.fail({
 							code: "control-unavailable",
 							message: "The selected execution is not a Production.",
 							itemId: payload.ownerItemId,
-							executionUid: payload.executionUid,
+							productionUid: payload.productionUid,
 						} satisfies GameWorkerErrorSchema.Type);
 					const selected = yield* setLineSelectionFx({
 						ownerItemId: payload.ownerItemId,
 						selection: "default",
-						productionUid: payload.selected ? line.sourceUid : null,
+						productionUid: payload.selected ? line.uid : null,
 						...(payload.selected
 							? {}
 							: {
-									expectedProductionUid: line.sourceUid,
+									expectedProductionUid: line.uid,
 								}),
 					});
 					return {
 						op,
 						value: {
-							selectedExecutionUid:
-								selected.productionUid === null
-									? null
-									: readItemLineUseUidFn({
-											type: "production",
-											uid: selected.productionUid,
-										}),
+							selectedProductionUid:
+								selected.productionUid === null ? null : selected.productionUid,
 						},
 					};
 				}),
@@ -373,7 +367,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						};
 					yield* assertLineControlFx({
 						...payload,
-						executionUid: job.executionUid,
+						productionUid: job.productionUid,
 					});
 					return {
 						op,
@@ -389,7 +383,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					if (payload.executionUid === undefined) {
+					if (payload.productionUid === undefined) {
 						if (payload.origin.kind !== "tool")
 							return yield* Effect.fail({
 								code: "control-unavailable",
@@ -398,7 +392,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 					} else
 						yield* assertLineControlFx({
 							...payload,
-							executionUid: payload.executionUid,
+							productionUid: payload.productionUid,
 						});
 					const requests = yield* clearItemJobQueueFx(payload);
 					return {
@@ -428,7 +422,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						};
 					yield* assertLineControlFx({
 						...payload,
-						executionUid: request.executionUid,
+						productionUid: request.productionUid,
 					});
 					const removed = yield* clearItemJobQueueFx({
 						ownerItemId: payload.ownerItemId,

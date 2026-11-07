@@ -10,13 +10,13 @@ import type { InputRun } from "~/production-input/type/InputRun";
 export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 	plan,
 	ownerItemId,
-	executionUid,
+	productionUid,
 	inputIndex,
 	runtime,
 }: {
 	readonly plan: InputRun.CounterPlan;
 	readonly ownerItemId?: string;
-	readonly executionUid: string;
+	readonly productionUid: string;
 	readonly inputIndex: number;
 	readonly runtime: RuntimeSchema.Type;
 }) {
@@ -42,7 +42,7 @@ export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 	)
 		return yield* new InputRunPlanInvalidError({
 			ownerItemId,
-			executionUid,
+			productionUid,
 			inputIndex,
 			itemId: plan.itemId,
 		});

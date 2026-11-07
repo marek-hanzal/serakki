@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -27,10 +26,7 @@ describe("multi-space simulation", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: worker.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:worker:run",
-					}),
+					productionUid: "line:worker:run",
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2 * BackgroundSimulationWindowMs,

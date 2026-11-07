@@ -8,7 +8,7 @@ import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 vi.mock("~/graph/ui/GraphNodeReference", async (importOriginal) => {
@@ -113,7 +113,8 @@ vi.mock("~/authoring-session/ui/useStudioProject", () => ({
 import { ItemChainResult } from "~/item-chain/ui/ItemChainResult";
 
 it("retains parallel outcomes, alternatives and return cycles under their source and exact operation", () => {
-	const line = LineSchema.parse({
+	const line = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "line",
 		title: "Recipe",
 		input: [],
@@ -266,26 +267,12 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					"lines",
 					0,
 				],
-				data: line,
-				executionSource: [
-					"items",
-					"A",
-					"production",
-					"lines",
-					0,
-				],
-				execution: {
+				data: {
 					...line,
-					uid: "production:recipe",
-					sourceUid: "production:recipe",
-					lineUid: line.uid,
-					type: "production",
-					trigger: "manual",
 					runtimeMs: 1000,
-					default: false,
-					ui: "default",
 					visible: "condition:daytime",
 				},
+				default: false,
 			},
 			{
 				id: "interaction",
@@ -400,7 +387,8 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 			distance: query.distance,
 		},
 	});
-	const line = LineSchema.parse({
+	const line = ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid: "line",
 		title: "World recipe",
 		input: [
@@ -544,27 +532,12 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 								"lines",
 								0,
 							],
-							executionSource: [
-								...owner.source,
-								"production",
-								"lines",
-								0,
-							],
-							execution: {
-								...line,
-								uid: "item-production-use",
-								lineUid: line.uid,
-								sourceUid: line.uid,
-								type: "production",
-								trigger: "manual",
-								runtimeMs: 1000,
-								default: false,
-								ui: "default",
-								available: "condition:daytime",
-							},
+							default: false,
 							data: {
 								...line,
 								uid: "item-line",
+								runtimeMs: 1000,
+								available: "condition:daytime",
 							},
 						},
 		),

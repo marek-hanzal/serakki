@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { TickFx } from "~/game-tick/service/TickFx";
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -16,10 +15,7 @@ import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/supp
 
 const startProps = {
 	ownerItemId: "runtime:forge",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 } as const;
 
 describe("Speed up", () => {

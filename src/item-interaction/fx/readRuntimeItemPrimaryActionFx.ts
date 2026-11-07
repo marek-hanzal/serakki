@@ -18,7 +18,7 @@ export namespace readRuntimeItemPrimaryActionFx {
 		  }
 		| {
 				readonly kind: "enqueue-default-line";
-				readonly executionUid: string;
+				readonly productionUid: string;
 				readonly canEnqueue: boolean;
 				readonly queue: {
 					readonly available: boolean;
@@ -69,7 +69,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 				snapshot,
 				queueIndex,
 				ownerItemId: item.id,
-				executionUid: defaultLine.uid,
+				productionUid: defaultLine.uid,
 				runtime,
 			});
 			const conditions = yield* Effect.result(assertLineEnqueueConditionsFx(resolution.run));
@@ -86,7 +86,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 		}
 		return {
 			kind: "enqueue-default-line" as const,
-			executionUid: defaultLine.uid,
+			productionUid: defaultLine.uid,
 			canEnqueue,
 			queue: {
 				available: queue.available,

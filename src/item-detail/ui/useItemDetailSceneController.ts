@@ -1,10 +1,10 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { useCallback } from "react";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -23,19 +23,14 @@ export namespace useItemDetailSceneController {
 			readonly title: string;
 		})[];
 		readonly itemUid: string;
-		readonly lines: readonly Extract<
-			ItemLineUse,
-			{
-				type: "production";
-			}
-		>[];
+		readonly lines: readonly ProductionLineSchema.Type[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
 		readonly lineBlockingHints: Readonly<Record<string, GameViewSchema.RuleHint | undefined>>;
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly queueReadyLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
-		readonly defaultLine?: ItemLineUse;
+		readonly defaultLine?: ProductionLineSchema.Type;
 		readonly defaultLineDisabled: boolean;
 		readonly defaultLineBlockingHint?: GameViewSchema.RuleHint;
 		readonly defaultLinePlayReady: boolean;
@@ -52,29 +47,14 @@ export namespace useItemDetailSceneController {
 const readLineFx = (
 	item: ItemSchema.Type,
 	projected: GameViewSchema.DetailLine,
-): Effect.Effect<
-	Extract<
-		ItemLineUse,
-		{
-			type: "production";
-		}
-	>
-> =>
+): Effect.Effect<ProductionLineSchema.Type> =>
 	Effect.sync(() => {
 		const production = item.production?.lines.find(
 			({ uid }) => uid === projected.productionUid,
 		);
 		if (production === undefined)
 			throw new Error("Detail projection references an unavailable Production definition.");
-		return {
-			...production,
-			default: item.production?.defaultLineUid === production.uid,
-			uid: projected.executionUid,
-			lineUid: production.uid,
-			sourceUid: production.uid,
-			type: "production",
-			trigger: "manual",
-		};
+		return production;
 	});
 
 /** Gameplay facts are already settled; the host adds only static text and media capabilities. */
@@ -131,22 +111,22 @@ export const useItemDetailSceneController = ({
 			canMake: projection.canMake,
 			disabledLineUids: projection.lines
 				.filter((line) => !line.enabled)
-				.map((line) => line.executionUid),
+				.map((line) => line.productionUid),
 			lineBlockingHints: Object.fromEntries(
 				projection.lines.map((line) => [
-					line.executionUid,
+					line.productionUid,
 					line.blockingHint,
 				]),
 			),
 			materialVisualAvailableLineUids: projection.lines
 				.filter((line) => line.materialVisualAvailable)
-				.map((line) => line.executionUid),
+				.map((line) => line.productionUid),
 			queueReadyLineUids: projection.lines
 				.filter((line) => line.queueReady)
-				.map((line) => line.executionUid),
+				.map((line) => line.productionUid),
 			playReadyLineUids: projection.lines
 				.filter((line) => line.playReady)
-				.map((line) => line.executionUid),
+				.map((line) => line.productionUid),
 			defaultLine:
 				defaultLine === null ? undefined : Effect.runSync(readLineFx(item, defaultLine)),
 			defaultLineDisabled: defaultLine === null || !defaultLine.enabled,

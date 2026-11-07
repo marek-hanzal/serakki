@@ -24,45 +24,19 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data, execution, selfItemUids }) => {
-				const executionSummary = match(execution)
-					.returnType<
-						Partial<
-							Extract<
-								GraphDiscoveryOperation,
-								{
-									kind: "line";
-								}
-							>
-						>
-					>()
-					.with(
-						{
-							type: "production",
-						},
-						({ artwork }) => ({
-							artworkUid: artwork,
-						}),
-					)
-					.otherwise(() => ({}));
-				return {
-					...base,
-					kind: "line",
-					title: data.title,
-					lineUid: data.uid,
-					outcomeForm: data.outcome?.type,
-					selfItemUids,
-					artworkUid: executionSummary.artworkUid,
-					runtimeSeconds:
-						execution?.runtimeMs === undefined ? undefined : execution.runtimeMs / 1000,
-					executionUid: execution?.uid,
-					consumer: execution?.type,
-					default: execution?.default,
-					trigger: execution?.trigger,
-					visibleConditionUid: execution?.visible,
-					availableConditionUid: execution?.available,
-				};
-			},
+			({ data, default: isDefault, selfItemUids }) => ({
+				...base,
+				kind: "line",
+				title: data.title,
+				lineUid: data.uid,
+				outcomeForm: data.outcome?.type,
+				selfItemUids,
+				artworkUid: data.artwork,
+				runtimeSeconds: data.runtimeMs / 1000,
+				default: isDefault,
+				visibleConditionUid: data.visible,
+				availableConditionUid: data.available,
+			}),
 		)
 		.with(
 			{

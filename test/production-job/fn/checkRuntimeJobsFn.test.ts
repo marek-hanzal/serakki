@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
@@ -25,10 +24,7 @@ const owner = {
 const jobFn = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]> = {}) => ({
 	id,
 	ownerItemId: owner.id,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 	durationMs: 1000,
 	remainingMs: 1000,
 	...overrides,
@@ -64,10 +60,7 @@ describe("checkRuntimeJobsFn", () => {
 					ownerItemId: "missing",
 				}),
 				jobFn("missing-line", {
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "missing",
-					}),
+					productionUid: "missing",
 				}),
 				jobFn("invalid-time", {
 					remainingMs: 2000,

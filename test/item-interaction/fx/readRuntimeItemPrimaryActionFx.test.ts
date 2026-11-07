@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect, Result } from "effect";
@@ -158,10 +157,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			if (active) {
 				expect(result.action).toEqual({
 					kind: "enqueue-default-line",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:produce",
-					}),
+					productionUid: "line:produce",
 					canEnqueue: true,
 					queue: {
 						available: true,

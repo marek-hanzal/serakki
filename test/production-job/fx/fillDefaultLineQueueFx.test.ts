@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -89,10 +88,7 @@ describe("fillDefaultLineQueueFx", () => {
 
 		expect(result.filled).toMatchObject({
 			capacity: 5,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
+			productionUid: lineUid,
 			used: 5,
 		});
 		expect(result.filled.added).toHaveLength(3);
@@ -137,10 +133,7 @@ describe("fillDefaultLineQueueFx", () => {
 		expect(result.second).toEqual({
 			added: [],
 			capacity: 5,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
+			productionUid: lineUid,
 			used: 5,
 		});
 		expect(result.after).toBe(result.before);
@@ -151,10 +144,7 @@ describe("fillDefaultLineQueueFx", () => {
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
 				yield* startLineFx({
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: lineUid,
-					}),
+					productionUid: lineUid,
 					ownerItemId,
 				});
 				yield* enqueueDefaultLineFx({

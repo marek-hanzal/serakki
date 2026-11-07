@@ -5,7 +5,6 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -122,10 +121,7 @@ it("consumes Board material with saved interval receipts without replaying its O
 		Effect.gen(function* () {
 			const target = {
 				ownerItemId: "owner",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			};
 			const before = yield* readRuntimeFx();
 			const resolution = yield* resolveLineStartFx({

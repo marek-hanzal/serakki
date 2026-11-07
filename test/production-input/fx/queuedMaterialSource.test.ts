@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -72,17 +71,11 @@ it("keeps queued material identities intact, uses idle alternatives, and retries
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "receiver",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "recycle",
-				}),
+				productionUid: "recycle",
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "queued",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:workshop:build",
-				}),
+				productionUid: "line:workshop:build",
 			});
 			const before = yield* readRuntimeFx();
 

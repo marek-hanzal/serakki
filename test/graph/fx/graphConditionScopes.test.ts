@@ -224,7 +224,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 	);
 	expect(
 		flow.flows?.[0]?.steps[0]?.evidence.facts.some(
-			(fact) => fact.includes("runtimeSeconds=30") && fact.includes("Consumer=production"),
+			(fact) => fact.includes("runtimeSeconds=30") && fact.includes("Production;"),
 		),
 	).toBe(true);
 	const outcomeReferences = await Effect.runPromise(

@@ -8,7 +8,7 @@ import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/Ite
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
-import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
@@ -49,7 +49,7 @@ export namespace advanceRuntimeElapsedFx {
 		| ItemNotFoundError
 		| PlacementPlanInvalidError
 		| PlacementUnavailableError
-		| ItemLineUseNotFoundError
+		| ProductionLineNotFoundError
 		| JobOwnerBusyError
 		| JobQueueFullError
 		| InputRunPlanInvalidError

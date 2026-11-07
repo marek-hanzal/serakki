@@ -3,9 +3,9 @@ export const readGameDiagnosticTransitionSignatureFn = (
 	transition: CommittedTransitionSchema.Type,
 ) =>
 	JSON.stringify({
-		jobs: transition.runtime.jobs.map(({ id, executionUid, ownerItemId }) => ({
+		jobs: transition.runtime.jobs.map(({ id, productionUid, ownerItemId }) => ({
 			id,
-			executionUid,
+			productionUid,
 			ownerItemId,
 		})),
 		queue: transition.runtime.jobQueue,

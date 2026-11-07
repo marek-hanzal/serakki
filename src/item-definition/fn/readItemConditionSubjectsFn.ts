@@ -3,7 +3,6 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import { readItemLineUsesFn } from "./readItemLineUsesFn";
 import { readInteractionSubjectsFn } from "./readInteractionSubjectsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
@@ -42,8 +41,11 @@ const readOutcomeConditionUidsFn = (
 	].filter((uid) => uid !== undefined);
 
 export namespace readItemConditionSubjectsFn {
-	export type Definition = readItemLineUsesFn.Definition<ProductionDraft.OutcomeTable> &
-		Pick<ItemSchema.Type, "uid" | "groups" | "artwork" | "counters"> & {
+	export type Definition = {
+		readonly production?: {
+			readonly lines: readonly ProductionDraft.Production[];
+		};
+	} & Pick<ItemSchema.Type, "uid" | "groups" | "artwork" | "counters"> & {
 			readonly interval?: ProductionDraft.Interval[];
 			readonly reactions?: readonly ProductionDraft.Reaction[];
 			readonly interactions?: readonly ProductionDraft.Interaction[];
@@ -64,9 +66,7 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 	const addSubjectsFn = (candidates: readonly Item[]) => {
 		for (const subject of candidates) subjects.set(subject.uid, subject);
 	};
-	for (const use of readItemLineUsesFn({
-		item,
-	})) {
+	for (const use of item.production?.lines ?? []) {
 		if (
 			use.available !== boundConditionUid &&
 			!readOutcomeConditionUidsFn(use.outcome).includes(boundConditionUid)

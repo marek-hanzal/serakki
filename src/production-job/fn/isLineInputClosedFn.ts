@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export namespace isLineInputClosedFn {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 	}
 }
@@ -12,9 +12,9 @@ export namespace isLineInputClosedFn {
 /** Returns whether one material input is closed by its active line job. */
 export const isLineInputClosedFn = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	runtime,
 }: isLineInputClosedFn.Props) =>
 	runtime.jobs.some(
-		(job) => job.ownerItemId === ownerItemId && job.executionUid === executionUid,
+		(job) => job.ownerItemId === ownerItemId && job.productionUid === productionUid,
 	);

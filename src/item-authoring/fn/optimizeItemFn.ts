@@ -1,7 +1,7 @@
 import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { optimizeLineFn } from "~/production-line/fn/optimizeLineFn";
+import { optimizeProductionLineFn } from "~/production/fn/optimizeProductionLineFn";
 import { optimizeOutcomeTableFn } from "~/outcome/fn/optimizeOutcomeTableFn";
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
@@ -49,7 +49,7 @@ const optimizeInteractionsFn = (
 /** Simplifies authored logic and removes redundant immediate recipe wrappers. */
 export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 	const conditions = optimizeConditionsFn(item.conditions);
-	const productions = item.production?.lines.map(optimizeLineFn);
+	const productions = item.production?.lines.map(optimizeProductionLineFn);
 	const production =
 		item.production === undefined ||
 		productions === undefined ||

@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
@@ -71,10 +70,7 @@ it.each([
 									{
 										id: "job:invalid",
 										ownerItemId: "owner",
-										executionUid: readItemLineUseUidFn({
-											type: "production",
-											uid: "line:forge:run",
-										}),
+										productionUid: "line:forge:run",
 										durationMs,
 										remainingMs,
 									},

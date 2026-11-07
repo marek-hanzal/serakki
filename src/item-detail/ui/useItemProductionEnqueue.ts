@@ -36,7 +36,7 @@ export const useItemProductionEnqueue = ({
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	// Default retains one owner-level settlement when its projected execution changes.
-	const executionUid = selection.kind === "execution" ? selection.executionUid : undefined;
+	const productionUid = selection.kind === "production" ? selection.productionUid : undefined;
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((payload: EnqueuePayload) =>
@@ -52,7 +52,7 @@ export const useItemProductionEnqueue = ({
 			game.sessionId,
 			ownerItemId,
 			selection.kind,
-			executionUid,
+			productionUid,
 		],
 	);
 	const [result, submitFn] = useAtom(commandAtom);
@@ -74,7 +74,7 @@ export const useItemProductionEnqueue = ({
 			submitFn,
 			ownerItemId,
 			selection.kind,
-			executionUid,
+			productionUid,
 		],
 	);
 	return {

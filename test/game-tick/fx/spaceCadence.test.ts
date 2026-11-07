@@ -8,7 +8,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { selectSimulationSpacesFn } from "~/game-tick/fn/selectSimulationSpacesFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -117,10 +116,7 @@ const setupFx = Effect.gen(function* () {
 		});
 		yield* startLineFx({
 			ownerItemId: owner.id,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:worker:run",
-			}),
+			productionUid: "line:worker:run",
 		});
 	}
 	return yield* readRuntimeFx();

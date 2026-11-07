@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 
@@ -138,10 +137,7 @@ export const board = {
 export const job: JobSchema.Type = {
 	id: "job:z",
 	ownerItemId: "owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: line.uid,
-	}),
+	productionUid: line.uid,
 	durationMs: 1_000,
 	remainingMs: 500,
 };

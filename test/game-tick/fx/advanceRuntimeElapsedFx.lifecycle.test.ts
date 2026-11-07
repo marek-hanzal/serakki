@@ -7,7 +7,6 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -101,10 +100,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:forge:run",
-					}),
+					productionUid: "line:forge:run",
 				});
 				expect((yield* readRuntimeFx()).jobs).toEqual([
 					expect.objectContaining({

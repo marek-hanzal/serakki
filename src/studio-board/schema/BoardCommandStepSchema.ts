@@ -69,7 +69,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.object({
 				requestId: IdSchema,
 				ownerItemId: IdSchema,
-				executionUid: IdSchema,
+				productionUid: IdSchema,
 			})
 			.strict(),
 	}).strict(),

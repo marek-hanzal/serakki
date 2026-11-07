@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
@@ -52,10 +51,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 			yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			const paid = yield* readRuntimeFx();
 			const source: RuntimeSchema.Type = {
@@ -107,7 +103,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					{
 						id: "queued",
 						ownerItemId: "runtime:forge",
-						executionUid: paid.jobs[0].executionUid,
+						productionUid: paid.jobs[0].productionUid,
 					},
 				],
 				defaultProductionByOwnerItemId: {

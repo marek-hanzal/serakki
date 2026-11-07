@@ -117,24 +117,21 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 		}).pipe(Effect.provideService(GameConfigFx, config)),
 	);
 	expect(
-		detail.lines.map(({ productionUid, lineUid, runtimeMs }) => [
+		detail.lines.map(({ productionUid, runtimeMs }) => [
 			productionUid,
-			lineUid,
 			runtimeMs,
 		]),
 	).toEqual([
 		[
 			"first-use",
-			"first-use",
 			2000,
 		],
 		[
 			"second-use",
-			"second-use",
 			3000,
 		],
 	]);
-	expect(detail.lines[0]?.executionUid).not.toBe(detail.lines[1]?.executionUid);
+	expect(detail.lines[0]?.productionUid).not.toBe(detail.lines[1]?.productionUid);
 	expect(detail.lines[1]?.inputs[1]).toEqual({
 		type: "counter",
 		inputIndex: 1,
@@ -144,7 +141,6 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 	});
 	expect(detail.defaultLine).toMatchObject({
 		productionUid: "hidden-default",
-		lineUid: "hidden-default",
 		enabled: false,
 		queueReady: false,
 		playReady: false,

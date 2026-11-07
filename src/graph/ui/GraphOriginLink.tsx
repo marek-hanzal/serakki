@@ -22,23 +22,10 @@ const readLineOriginFn = (
 	readonly reactionUid?: string;
 	readonly interaction?: number;
 } => {
-	return match(operation.execution)
-		.returnType<{
-			readonly sectionId: SectionId;
-			readonly productionUid?: string;
-			readonly reactionUid?: string;
-			readonly interaction?: number;
-		}>()
-		.with(
-			{
-				type: "production",
-			},
-			({ sourceUid }) => ({
-				sectionId: "production",
-				productionUid: sourceUid,
-			}),
-		)
-		.exhaustive();
+	return {
+		sectionId: "production",
+		productionUid: operation.data.uid,
+	};
 };
 
 /** Authored occurrence coordinates become a Studio destination, never a printed config path. */

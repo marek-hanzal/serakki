@@ -40,7 +40,7 @@ const readQueueBadgeCountFx = Effect.fnUntraced(function* ({
 				explain: false,
 				snapshot,
 				ownerItemId: item.id,
-				executionUid: request.executionUid,
+				productionUid: request.productionUid,
 				runtime,
 			}),
 		);

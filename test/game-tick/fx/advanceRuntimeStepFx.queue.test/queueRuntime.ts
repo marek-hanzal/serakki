@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -84,10 +83,7 @@ export const requestFn = (
 ): JobQueueRequestSchema.Type => ({
 	id,
 	ownerItemId,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: lineUid,
-	}),
+	productionUid: lineUid,
 });
 
 export const itemFn = (

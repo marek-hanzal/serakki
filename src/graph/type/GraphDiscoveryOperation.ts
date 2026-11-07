@@ -1,6 +1,5 @@
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 
 export type GraphDiscoveryOperation = {
 	readonly id: string;
@@ -14,11 +13,8 @@ export type GraphDiscoveryOperation = {
 			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
-			readonly executionUid?: string;
-			readonly consumer?: "production";
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
-			readonly trigger?: LineTriggerEnumSchema.Type;
 			readonly visibleConditionUid?: string;
 			readonly availableConditionUid?: string;
 	  }

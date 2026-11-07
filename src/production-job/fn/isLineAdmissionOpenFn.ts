@@ -1,16 +1,16 @@
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 
 /** Only Production accepts queued work; timers own their separate reactions. */
 export const isLineAdmissionOpenFn = ({
 	owner,
-	executionUid,
+	productionUid,
 }: {
 	readonly owner: RuntimeItemSchema.Type;
-	readonly executionUid: IdSchema.Type;
+	readonly productionUid: IdSchema.Type;
 }): boolean =>
-	readItemLineUseFn({
+	readProductionLineFn({
 		item: owner.item,
-		executionUid,
-	})?.type === "production";
+		productionUid,
+	}) !== undefined;

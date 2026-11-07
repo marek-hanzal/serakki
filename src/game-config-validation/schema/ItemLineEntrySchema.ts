@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 
 export const ItemLineEntrySchema = z
 	.object({
-		line: LineSchema,
+		line: ProductionLineSchema,
 		path: DiagnosticPathSchema,
 	})
 	.strict()

@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { GraphDiscoveryBoundsSchema } from "~/graph/schema/GraphDiscoveryBoundsSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { LineTriggerEnumSchema } from "~/item-definition/schema/LineTriggerEnumSchema";
 import { OutcomeEnumSchema } from "~/outcome/schema/OutcomeEnumSchema";
 const NumericRangeSchema = z
 	.object({
@@ -131,7 +130,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					"receiver",
 				])
 				.optional(),
-			trigger: LineTriggerEnumSchema.optional(),
 			default: z.boolean().optional(),
 			visibleConditionUid: IdSchema.optional(),
 			availableConditionUid: IdSchema.optional(),

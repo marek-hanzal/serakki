@@ -1,5 +1,4 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -173,17 +172,11 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 	});
 	yield* startLineFx({
 		ownerItemId: dependent.id,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:dependent:run",
-		}),
+		productionUid: "line:dependent:run",
 	});
 	yield* startLineFx({
 		ownerItemId: enabler.id,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:enabler:run",
-		}),
+		productionUid: "line:enabler:run",
 	});
 	yield* removeRuntimeItemForTestFx({
 		itemId: permit.id,

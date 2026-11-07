@@ -6,7 +6,7 @@ import { detail, line, renderItemControlFixture } from "../support/renderItemCon
 
 const base: useItemLineWorkController.Props = {
 	ownerItemId: "owner:a",
-	executionUid: line.executionUid,
+	productionUid: line.productionUid,
 	jobId: "first",
 	disabled: false,
 };
@@ -112,7 +112,7 @@ it("uses the latest exact request and refuses to cancel a replacement job before
 				watchId: 1,
 			},
 			ownerItemId: "owner:a",
-			executionUid: line.executionUid,
+			productionUid: line.productionUid,
 		},
 	});
 });
@@ -180,7 +180,7 @@ it("retires stored callbacks on owner, line, job, disabled, session changes and 
 		},
 		{
 			...base,
-			executionUid: "other",
+			productionUid: "other",
 		},
 		{
 			...base,

@@ -10,11 +10,9 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
-import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 
 const { workshop, water, stone } = inputRuntimeTestConfig.items;
 if (workshop === undefined || water === undefined || stone === undefined)
@@ -99,10 +97,7 @@ const anyInputs = inputs.map((input, index) =>
 );
 const target = {
 	ownerItemId: "owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:workshop:build",
-	}),
+	productionUid: "line:workshop:build",
 };
 
 it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption", () => {
@@ -124,9 +119,7 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 					location: sourceLocation(index + 1),
 				});
 			const runtime = yield* readRuntimeFx();
-			const use = readItemLineUsesFn({
-				item: owner,
-			})[0];
+			const use = (owner.production?.lines ?? [])[0];
 			if (use === undefined) throw new Error("Missing material use.");
 			const presentation = yield* readItemLineInputsFx({
 				ownerItemId: target.ownerItemId,

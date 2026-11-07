@@ -6,7 +6,7 @@ export const JobLineMissingIssueSchema = z
 	.object({
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"JobLineMissing",
 		]),

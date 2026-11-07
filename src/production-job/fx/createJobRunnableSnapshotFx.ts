@@ -3,7 +3,7 @@ import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { Effect, Option } from "effect";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -21,7 +21,7 @@ export namespace createJobRunnableSnapshotFx {
 			boolean,
 			| ConditionEvaluationError
 			| ItemNotFoundError
-			| ItemLineUseNotFoundError
+			| ProductionLineNotFoundError
 			| SpaceNotFoundError,
 			GameConfigFx
 		>;
@@ -53,7 +53,7 @@ export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 			}
 			const { owner, line } = yield* readBoardItemLineFx({
 				ownerItemId: job.ownerItemId,
-				executionUid: job.executionUid,
+				productionUid: job.productionUid,
 				runtime,
 			}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
 			if (line.available === undefined) return true;

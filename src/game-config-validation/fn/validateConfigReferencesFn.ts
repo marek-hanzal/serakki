@@ -18,7 +18,7 @@ import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/Di
 import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
@@ -151,7 +151,7 @@ const validateLineReferencesFn = ({
 	config: GameConfig;
 	groups: ReadonlySet<string>;
 	item: ItemSchema.Type;
-	line: LineSchema.Type;
+	line: ProductionLineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
@@ -862,7 +862,7 @@ const validateItemLogicReferencesFn = ({
 	return diagnostics;
 };
 
-const validateItemLineUsesFn = ({
+const validateItemProductionsFn = ({
 	item,
 	itemUid,
 	source,
@@ -1298,7 +1298,7 @@ export const validateConfigReferencesFn = ({
 			}),
 		);
 		diagnostics.push(
-			...validateItemLineUsesFn({
+			...validateItemProductionsFn({
 				item,
 				itemUid,
 				source,

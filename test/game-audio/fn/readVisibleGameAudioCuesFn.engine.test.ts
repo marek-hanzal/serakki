@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -84,17 +83,11 @@ it("keeps each completion at its event-time Space after portal transport and own
 			yield* spawnFx("receiver", "portal", 1);
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "run",
-				}),
+				productionUid: "run",
 			});
 			yield* enqueueLineFx({
 				ownerItemId: "moving",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			const before = yield* readFx;
 			// One publication spans instant transport, timed admission and timed completion.
@@ -120,25 +113,19 @@ it("keeps each completion at its event-time Space after portal transport and own
 	expect(result.after.runtime.items.some((item) => item.id === "moving")).toBe(false);
 	const completions = result.after.events.filter((event) => event.type === "job:completed");
 	expect(
-		completions.map(({ executionUid, space }) => ({
-			executionUid,
+		completions.map(({ productionUid, space }) => ({
+			productionUid,
 			space,
 		})),
 	).toEqual([
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "run",
-			}),
+			productionUid: "run",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "initial",
 			}),
 		},
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "work",
-			}),
+			productionUid: "work",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			}),

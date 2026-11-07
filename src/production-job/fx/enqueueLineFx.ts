@@ -6,20 +6,20 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
 export namespace enqueueLineFx {
 	export interface Props {
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 	}
 }
 
 /** Appends one explicit queue intent without implicitly starting or filling the line. */
 export const enqueueLineFx = Effect.fnUntraced(function* ({
-	executionUid,
+	productionUid,
 	ownerItemId,
 }: enqueueLineFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const queued = yield* enqueueLineRuntimeFx({
-				executionUid,
+				productionUid,
 				ownerItemId,
 				runtime,
 			});

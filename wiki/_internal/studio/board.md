@@ -14,7 +14,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Spawning, queue admission and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `enqueue_line` takes `ownerItemId` and optionally an `executionUid` copied from `line_status.lines`; omission selects the current Default Production. Acceptance returns request and owner/execution IDs only, not input coverage. It neither advances time nor starts a Job. Use `tick` to dispatch, then `line_status` or a Runtime read for current Board input readiness. Missing supply can wait without claiming partial materials. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `enqueue_line` takes `ownerItemId` and optionally an `productionUid` copied from `line_status.lines`; omission selects the current Default Production. Acceptance returns request and owner/execution IDs only, not input coverage. It neither advances time nor starts a Job. Use `tick` to dispatch, then `line_status` or a Runtime read for current Board input readiness. Missing supply can wait without claiming partial materials. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -32,24 +32,24 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 
 For production, use read-only `line_status({ ownerItemId })` with an exact live Board owner. It returns readable text and compact `structuredContent` matching `BoardLineStatusSchema`, without Item definitions. The same projection is the `result` of an ordered `line_status` step in `board_command`. Read `schema({ format: "json", id: "BoardLineStatusSchema" })` for the exact shape.
 
-- `defaultProductionUid` is the raw authored UID of the effective Default Production, or null. It is distinct from the encoded `executionUid` used by execution commands.
+- `defaultProductionUid` is the raw authored UID of the effective Default Production, or null. It is distinct from the encoded `productionUid` used by execution commands.
 - `queue` reports `used`, `capacity` and `available`; an owner without Production has `queue: null`, even if it owns Reactions or timers. Both active Jobs and pending Production requests occupy slots.
-- `lines` evaluates Production bindings, including hidden ones: `executionUid`, `shown`, `enabled`, nullable resolved `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
+- `lines` evaluates Production bindings, including hidden ones: `productionUid`, `shown`, `enabled`, nullable resolved `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
 - `enqueue.allowed` describes admission of a new request. Missing material may wait; Conditions, Counter affordability and queue capacity can reject it. `start.allowed` describes a new start, also accounting for a busy owner and missing material. Existing-request dispatch releases that request’s own queue slot. Material input summaries expose `availableQuantity` from current Board supply, not stored or incoming stock.
-- `jobs` contains already-paid active work: `jobId`, `executionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Available controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job and queue slot until successful settlement; blocked output does not refund or charge again.
-- `requests` contains accepted `requestId` and `executionUid` identities only. Waiting intent has no payment, selected material plan or partial claim. Missing supply for another start never means a running Job is unpaid.
+- `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Available controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job and queue slot until successful settlement; blocked output does not refund or charge again.
+- `requests` contains accepted `requestId` and `productionUid` identities only. Waiting intent has no payment, selected material plan or partial claim. Missing supply for another start never means a running Job is unpaid.
 
-Status is one pinned read, not a claim or output-success prediction. `clear_queue` removes pending intent, optionally narrowed by `executionUid` or exact `requestId`, leaving active work alone. `cancel_job` requires the exact active `jobId` and `ownerItemId` and discards paid work without refund or return placement. Both mutations require Manual mode. There are no autofill/withdraw commands. Use `tick` and a subsequent pinned read to observe progression.
+Status is one pinned read, not a claim or output-success prediction. `clear_queue` removes pending intent, optionally narrowed by `productionUid` or exact `requestId`, leaving active work alone. `cancel_job` requires the exact active `jobId` and `ownerItemId` and discards paid work without refund or return placement. Both mutations require Manual mode. There are no autofill/withdraw commands. Use `tick` and a subsequent pinned read to observe progression.
 
 Intervals do not appear as Production requests or Jobs. Item and Space timers run direct atomic Outcome plans without input payments. Ordinary Available Conditions express reusable tools. Inspect live instances or a focused Runtime snapshot after advancing time.
 
-## Address one Production use
+## Address one Production recipe
 
-Copy an exact `executionUid` from `line_status.lines`. Each Production has its own recipe and execution identity. Board commands take the returned execution UID. The following uses an observed `executionUid`; `settled` is the cookbook response check below.
+Copy an exact `productionUid` from `line_status.lines`. Each Production has its own recipe and execution identity. Board commands take the returned execution UID. The following uses an observed `productionUid`; `settled` is the cookbook response check below.
 
 ```js
 const result = settled(await board_command({ commands: [
-  { id: 'queue-recipe', type: 'enqueue_line', data: { ownerItemId, executionUid } },
+  { id: 'queue-recipe', type: 'enqueue_line', data: { ownerItemId, productionUid } },
   { id: 'inspect-recipe', type: 'line_status', data: { ownerItemId } }
 ] }));
 ```
@@ -103,7 +103,7 @@ const observed = settled(await board_command({ commands: [
 ] }));
 ```
 
-**Pitfall:** omitting `executionUid` uses the live owner's Default Production, which must exist and be available. `enqueue_line.result.requestId` proves queue admission, rather than completion. Even a zero-duration Production needs dispatch. The 100 ms Tick is one canonical step; timed Production or missing materials may need further observation with `line_status` and additional whole 100 ms steps. With no explicit Space filter, the `board` step's `result.space` identifies the current Board; compare it and instance locations with the intended Inventory, rather than merely accepting the helper's execution success. `instances` filters intersect; use singular `itemUid`. Authoring writes/reset invalidate previously observed runtime identities. Every command has a unique ID; `board` requires `data: {}`.
+**Pitfall:** omitting `productionUid` uses the live owner's Default Production, which must exist and be available. `enqueue_line.result.requestId` proves queue admission, rather than completion. Even a zero-duration Production needs dispatch. The 100 ms Tick is one canonical step; timed Production or missing materials may need further observation with `line_status` and additional whole 100 ms steps. With no explicit Space filter, the `board` step's `result.space` identifies the current Board; compare it and instance locations with the intended Inventory, rather than merely accepting the helper's execution success. `instances` filters intersect; use singular `itemUid`. Authoring writes/reset invalidate previously observed runtime identities. Every command has a unique ID; `board` requires `data: {}`.
 
 ## Spawn an adaptive fixture, then use its returned identity
 

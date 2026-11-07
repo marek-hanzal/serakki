@@ -15,7 +15,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 export namespace useItemLineWorkController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly defaultOnly?: boolean;
@@ -40,7 +40,7 @@ type WorkCommand = Extract<
 /** Queue removal and Stop address the exact displayed request or job, never a replacement. */
 export const useItemLineWorkController = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	jobId,
 	disabled,
 	defaultOnly = false,
@@ -60,7 +60,7 @@ export const useItemLineWorkController = ({
 		[
 			game.sessionId,
 			ownerItemId,
-			executionUid,
+			productionUid,
 		],
 	);
 	const [result, submitFn] = useAtom(commandAtom);
@@ -90,17 +90,17 @@ export const useItemLineWorkController = ({
 		jobId !== undefined &&
 		projection.lines.some(
 			(line) =>
-				line.executionUid === executionUid &&
+				line.productionUid === productionUid &&
 				line.work.jobId === jobId &&
 				line.controls.canCancel,
 		);
-	const line = detail?.lines.find((line) => line.executionUid === executionUid);
+	const line = detail?.lines.find((line) => line.productionUid === productionUid);
 	const clearQueueFn = (one: boolean) => {
 		if (!admission.active || disabled || ownerItemId === undefined) return;
 		if (
 			!intent?.canSubmitFn({
 				ownerItemId,
-				executionUid,
+				productionUid,
 				defaultOnly,
 			}) ||
 			registry.get(commandAtom).waiting
@@ -108,7 +108,7 @@ export const useItemLineWorkController = ({
 			return;
 		const current = game
 			.getViewFn()
-			.view.detail?.lines.find((line) => line.executionUid === executionUid);
+			.view.detail?.lines.find((line) => line.productionUid === productionUid);
 		if (current === undefined) return;
 		if (one) {
 			const queueRequestId = current.work.lastQueueRequestId;
@@ -128,7 +128,7 @@ export const useItemLineWorkController = ({
 				payload: {
 					origin: intent.origin,
 					ownerItemId,
-					executionUid,
+					productionUid,
 				},
 			});
 		}
@@ -145,7 +145,7 @@ export const useItemLineWorkController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					executionUid,
+					productionUid,
 					defaultOnly,
 					jobId,
 				}) ||

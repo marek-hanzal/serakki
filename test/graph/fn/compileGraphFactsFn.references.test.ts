@@ -386,11 +386,8 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 		],
 	};
 	const operationId = JSON.stringify([
-		"line-execution",
-		JSON.stringify([
-			"production",
-			"A-production",
-		]),
+		"production",
+		"A-production",
 	]);
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const gates = facts.edges.filter(
@@ -849,11 +846,8 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		],
 	};
 	const boundOperationId = JSON.stringify([
-		"line-execution",
-		JSON.stringify([
-			"production",
-			boundUid,
-		]),
+		"production",
+		boundUid,
 	]);
 
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
@@ -971,9 +965,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		kind: "line",
 		data: {
 			uid: boundUid,
-		},
-		execution: {
-			sourceUid: boundUid,
 		},
 	});
 	expect(

@@ -42,7 +42,7 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 		jobId: job.id,
 		ownerItemId: item.id,
 		itemUid: item.item.uid,
-		executionUid: job.executionUid,
+		productionUid: job.productionUid,
 		reason: "owner-removed",
 	}));
 	let draft: RuntimeSchema.Type = {

@@ -8,8 +8,8 @@ export const JobSchema = z
 	.object({
 		id: IdSchema.describe("The stable identity of this active product-line run."),
 		ownerItemId: IdSchema.describe("The runtime item that owns this product-line run."),
-		executionUid: IdSchema.describe(
-			"The exact Production execution UID that admitted this paid run.",
+		productionUid: IdSchema.describe(
+			"The authored Production recipe UID that admitted this paid run.",
 		),
 		durationMs: TimeSchema.describe("The duration captured when this job started."),
 		remainingMs: TimeSchema.describe("The real work time still required by this job."),

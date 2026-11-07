@@ -132,11 +132,8 @@ it("keeps each production input bound to its own outputs and never follows owner
 	expect(consumed.flows[0].steps).toHaveLength(1);
 	expect(consumed.flows[0].steps[0]).toMatchObject({
 		operationId: JSON.stringify([
-			"line-execution",
-			JSON.stringify([
-				"production",
-				"recycle",
-			]),
+			"production",
+			"recycle",
 		]),
 		evidence: {
 			fromRole: "input",

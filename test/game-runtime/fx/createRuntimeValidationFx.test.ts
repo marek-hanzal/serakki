@@ -10,7 +10,6 @@ import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema"
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
@@ -481,10 +480,7 @@ it("rechecks changed Job and queue ownership with an identical Item array", () =
 			yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			const initial = yield* readRuntimeFx();
 			const validation = yield* createRuntimeValidationFx();
@@ -507,7 +503,7 @@ it("rechecks changed Job and queue ownership with an identical Item array", () =
 						{
 							id: "nested",
 							ownerItemId: "runtime:water",
-							executionUid: "missing",
+							productionUid: "missing",
 						},
 					],
 				},

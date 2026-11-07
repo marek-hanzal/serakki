@@ -4,7 +4,6 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -15,10 +14,7 @@ it("hydrates paid work without retaining or revalidating spent material identiti
 			yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: "runtime:forge",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			const started = yield* readRuntimeFx();
 			const state = StateSchema.parse(

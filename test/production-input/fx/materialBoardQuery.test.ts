@@ -9,7 +9,6 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
@@ -17,10 +16,7 @@ import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 
 const target = {
 	ownerItemId: "owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "build",
-	}),
+	productionUid: "build",
 };
 const selector = {
 	type: "item",

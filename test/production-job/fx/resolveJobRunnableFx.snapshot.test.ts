@@ -36,9 +36,9 @@ describe("active-job pinned snapshot resolution", () => {
 				}),
 			],
 			error: {
-				_tag: "ItemLineUseNotFoundError",
+				_tag: "ProductionLineNotFoundError",
 				itemId: "owner",
-				executionUid: job.executionUid,
+				productionUid: job.productionUid,
 			},
 		},
 	])("preserves the canonical $name failure before later batch failures", ({ items, error }) => {

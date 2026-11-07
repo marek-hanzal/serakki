@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveBoardItemLineFx } from "~/production-job/fx/resolveBoardItemLineFx";
@@ -17,7 +17,7 @@ export namespace createLineAdmissionSnapshotFx {
 			props: readBoardItemLineFx.Props,
 		) => Effect.Effect<
 			resolveBoardItemLineFx.Result,
-			ItemNotFoundError | ItemLineUseNotFoundError
+			ItemNotFoundError | ProductionLineNotFoundError
 		>;
 	}
 }
@@ -64,11 +64,11 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 		readItemFx,
 		readLineFx: Effect.fnUntraced(function* ({
 			ownerItemId,
-			executionUid,
+			productionUid,
 			runtime: candidate,
 		}: readBoardItemLineFx.Props) {
 			yield* assertRuntimeFx(candidate);
-			const cached = linesByOwner?.get(ownerItemId)?.get(executionUid);
+			const cached = linesByOwner?.get(ownerItemId)?.get(productionUid);
 			if (cached !== undefined) return cached;
 			const item = yield* readItemFx({
 				itemId: ownerItemId,
@@ -76,7 +76,7 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 			});
 			const resolved = yield* resolveBoardItemLineFx({
 				item,
-				executionUid,
+				productionUid,
 			});
 			linesByOwner ??= new Map();
 			let byLine = linesByOwner.get(ownerItemId);
@@ -84,7 +84,7 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 				byLine = new Map();
 				linesByOwner.set(ownerItemId, byLine);
 			}
-			byLine.set(executionUid, resolved);
+			byLine.set(productionUid, resolved);
 			return resolved;
 		}),
 	};

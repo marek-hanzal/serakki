@@ -4,9 +4,7 @@ import { Effect, Random } from "effect";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -39,7 +37,8 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 		maxQueueSize: 1,
 		lines: [
 			ProductionLineSchema.parse({
-				...LineSchema.parse({
+				...ProductionLineSchema.parse({
+					runtimeMs: 0,
 					uid: "burn",
 					title: "Paid step",
 					input: [
@@ -105,10 +104,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			assert.ok(mover);
 			yield* enqueueLineFx({
 				ownerItemId: mover.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "burn-use",
-				}),
+				productionUid: "burn-use",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 3000,

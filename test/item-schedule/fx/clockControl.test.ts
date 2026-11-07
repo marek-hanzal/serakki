@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
@@ -105,20 +104,14 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 			const before = yield* tickClockFx(100);
 			yield* enqueueLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "manual",
-				}),
+				productionUid: "manual",
 			});
 			const admitted = yield* readRuntimeFx();
 			const pulse = yield* tickClockFx(400);
 			const drained = yield* tickClockFx(400);
 			yield* enqueueLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "manual",
-				}),
+				productionUid: "manual",
 			});
 			const manualWhilePaused = yield* tickClockFx(100);
 			return {
@@ -135,18 +128,12 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		),
 	);
 	expect(result.admitted.items[0].schedule).toEqual(result.before.items[0].schedule);
-	expect(result.admitted.jobQueue.map((request) => request.executionUid)).toEqual([
-		readItemLineUseUidFn({
-			type: "production",
-			uid: "manual",
-		}),
+	expect(result.admitted.jobQueue.map((request) => request.productionUid)).toEqual([
+		"manual",
 	]);
 	expect(result.pulse.jobs).toMatchObject([
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "manual",
-			}),
+			productionUid: "manual",
 			remainingMs: 400,
 		},
 	]);
@@ -172,10 +159,7 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 	});
 	expect(result.manualWhilePaused.jobs).toMatchObject([
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "manual",
-			}),
+			productionUid: "manual",
 			remainingMs: 700,
 		},
 	]);

@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -16,10 +15,7 @@ import { wakeTickAfterFx } from "~test/game-tick/support/wakeTickAfterFx";
 
 const props = {
 	ownerItemId: "runtime:forge",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 };
 const boardFn = (x: number, y = 0) => ({
 	scope: "board" as const,

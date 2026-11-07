@@ -14,7 +14,6 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 export namespace useItemLineDefaultController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
 		readonly productionUid: IdSchema.Type;
 		readonly authoredDefault: boolean;
 		readonly disabled: boolean;
@@ -30,7 +29,7 @@ export namespace useItemLineDefaultController {
 /** Submits the displayed Default choice; the Worker checks its exact watch and live control. */
 export const useItemLineDefaultController = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	authoredDefault,
 	disabled,
 }: useItemLineDefaultController.Props): useItemLineDefaultController.Output => {
@@ -38,7 +37,7 @@ export const useItemLineDefaultController = ({
 	const registry = useContext(RegistryContext);
 	const intent = useContext(ItemDetailIntentContext);
 	const detail = useContext(ItemDetailProjectionContext);
-	const line = detail?.lines.find((line) => line.executionUid === executionUid);
+	const line = detail?.lines.find((line) => line.productionUid === productionUid);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn(
@@ -61,7 +60,7 @@ export const useItemLineDefaultController = ({
 		[
 			game.sessionId,
 			ownerItemId,
-			executionUid,
+			productionUid,
 		],
 	);
 	const [result, selectFn] = useAtom(commandAtom);
@@ -92,19 +91,19 @@ export const useItemLineDefaultController = ({
 			if (
 				!intent?.canSubmitFn({
 					ownerItemId,
-					executionUid,
+					productionUid,
 				}) ||
 				registry.get(commandAtom).waiting
 			)
 				return;
 			const current = game
 				.getViewFn()
-				.view.detail?.lines.find((line) => line.executionUid === executionUid);
+				.view.detail?.lines.find((line) => line.productionUid === productionUid);
 			if (!current?.controls.canSelectDefault) return;
 			selectFn({
 				origin: intent.origin,
 				ownerItemId,
-				executionUid,
+				productionUid,
 				selected: !current.selectedDefault,
 			});
 		},

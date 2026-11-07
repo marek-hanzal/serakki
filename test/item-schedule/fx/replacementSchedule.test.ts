@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -21,10 +20,7 @@ it("does not retroactively age a fresh Lifetime or implicitly remove its survivi
 			yield* setupFx;
 			yield* startLineFx({
 				ownerItemId: "mover",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "move",
-				}),
+				productionUid: "move",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -80,10 +76,7 @@ it.each([
 				const before = yield* setupFx;
 				yield* startLineFx({
 					ownerItemId: "mover",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "move",
-					}),
+					productionUid: "move",
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -133,10 +126,7 @@ it("does not admit an Interval pulse retroactively in its replacement step", () 
 			yield* setupFx;
 			yield* startLineFx({
 				ownerItemId: "mover",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "move",
-				}),
+				productionUid: "move",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -276,10 +266,7 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			const before = yield* setupFx;
 			yield* startLineFx({
 				ownerItemId: "mover",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "move",
-				}),
+				productionUid: "move",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

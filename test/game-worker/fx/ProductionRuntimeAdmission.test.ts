@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 
@@ -52,10 +51,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			kind: "board",
 			boardEpoch: board.boardEpoch,
 		} as const;
-		const executionUid = readItemLineUseUidFn({
-			type: "production",
-			uid: "line:bounded",
-		});
+		const productionUid = "line:bounded";
 		for (const origin of [
 			{
 				kind: "tool",
@@ -69,8 +65,8 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 						origin,
 						ownerItemId: actor.id,
 						selection: {
-							kind: "execution",
-							executionUid,
+							kind: "production",
+							productionUid,
 						},
 					},
 				}),
@@ -139,8 +135,8 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 					},
 					ownerItemId: actor.id,
 					selection: {
-						kind: "execution",
-						executionUid,
+						kind: "production",
+						productionUid,
 					},
 				},
 			}),
@@ -148,7 +144,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			op: "production.enqueue",
 			value: {
 				ownerItemId: actor.id,
-				executionUid,
+				productionUid,
 			},
 		});
 	} finally {

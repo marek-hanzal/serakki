@@ -39,7 +39,7 @@ const jobQueuedEventSchema = z
 		requestId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 	})
 	.strict();
 
@@ -64,7 +64,7 @@ const jobStartedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 	})
 	.strict();
 
@@ -77,7 +77,7 @@ const jobCompletedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 	})
 	.strict();
 
@@ -90,7 +90,7 @@ const jobAbortedEventSchema = z
 		jobId: IdSchema,
 		ownerItemId: IdSchema,
 		itemUid: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 		reason: z.enum([
 			"owner-removed",
 			"player-cancelled",

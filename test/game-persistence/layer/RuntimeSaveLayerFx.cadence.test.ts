@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Deferred, Effect, Layer } from "effect";
 import { TestClock } from "effect/testing";
@@ -29,10 +28,7 @@ it.effect(
 			const owner = yield* prepareJobLineFx();
 			yield* startLineFx({
 				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
+				productionUid: "line:forge:run",
 			});
 			yield* TestClock.adjust(299_000);
 			expect((yield* readRuntimeFx()).jobs[0]?.remainingMs).toBe(301_000);
@@ -70,10 +66,7 @@ it.effect(
 				const owner = yield* prepareJobLineFx();
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:forge:run",
-					}),
+					productionUid: "line:forge:run",
 				});
 				yield* TestClock.adjust(250);
 				expect(writes).toBe(1);

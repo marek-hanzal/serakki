@@ -15,7 +15,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export namespace resolveLineStartFx {
 	export interface Props {
 		ownerItemId: IdSchema.Type;
-		executionUid: IdSchema.Type;
+		productionUid: IdSchema.Type;
 		runtime: RuntimeSchema.Type;
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
@@ -27,7 +27,7 @@ export namespace resolveLineStartFx {
 
 	export interface Result {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly run: LineRun.Resolution;
 		readonly queue: JobQueueResolutionSchema.Type;
 		readonly ready: boolean;
@@ -37,7 +37,7 @@ export namespace resolveLineStartFx {
 /** Resolves all current state required to decide whether one explicit line start is possible. */
 export const resolveLineStartFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	runtime,
 	queueIndex,
 	snapshot,
@@ -53,7 +53,7 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 		explain,
 		snapshot,
 		ownerItemId,
-		executionUid,
+		productionUid,
 		runtime,
 	});
 	const owner = yield* snapshot === undefined
@@ -72,7 +72,7 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 	});
 	return {
 		ownerItemId,
-		executionUid,
+		productionUid,
 		run,
 		queue,
 		ready: run.ready && queue.available,

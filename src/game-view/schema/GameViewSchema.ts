@@ -148,9 +148,7 @@ const inputSchema = z.discriminatedUnion("type", [
 
 const lineSchema = z
 	.object({
-		executionUid: IdSchema,
 		productionUid: IdSchema,
-		lineUid: IdSchema,
 		enabled: z.boolean(),
 		blockingHint: ruleHintSchema.optional(),
 		runtimeMs: TimeSchema,
@@ -204,7 +202,7 @@ const detailSchema = z
 			})
 			.strict()
 			.optional(),
-		defaultExecutionUid: IdSchema.nullable(),
+		defaultProductionUid: IdSchema.nullable(),
 		defaultLine: lineSchema.nullable(),
 		canMake: z.boolean(),
 		lines: z.array(lineSchema),
@@ -286,7 +284,7 @@ const hintSchema = z.discriminatedUnion("kind", [
 			...hintFields,
 			kind: z.literal("production-started"),
 			ownerItemId: IdSchema,
-			executionUid: IdSchema,
+			productionUid: IdSchema,
 		})
 		.strict(),
 	z

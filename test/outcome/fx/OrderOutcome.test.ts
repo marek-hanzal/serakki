@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import {
 	order,
-	executionUid,
+	productionUid,
 	locationFn,
 	tableFn,
 	configFn,
@@ -30,7 +30,7 @@ describe("Order Outcome transaction", () => {
 				yield* prepareFx();
 				const first = yield* enqueueLineFx({
 					ownerItemId: "near",
-					executionUid,
+					productionUid,
 				});
 				const before = yield* readRuntimeFx();
 				let identities = 0;
@@ -42,7 +42,7 @@ describe("Order Outcome transaction", () => {
 				);
 				const player = yield* enqueueLineRuntimeFx({
 					ownerItemId: "far",
-					executionUid,
+					productionUid,
 					runtime: before,
 				});
 				return {
@@ -64,11 +64,11 @@ describe("Order Outcome transaction", () => {
 			result.first,
 			expect.objectContaining({
 				ownerItemId: "far",
-				executionUid,
+				productionUid,
 			}),
 		]);
-		expect(result.applied.runtime.jobQueue[1]?.executionUid).toBe(
-			result.player.request.executionUid,
+		expect(result.applied.runtime.jobQueue[1]?.productionUid).toBe(
+			result.player.request.productionUid,
 		);
 		expect(result.applied.runtime.jobs).toEqual([]);
 		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
@@ -96,12 +96,12 @@ describe("Order Outcome transaction", () => {
 						{
 							id: "pending:near",
 							ownerItemId: "near",
-							executionUid,
+							productionUid,
 						},
 						{
 							id: "pending:far",
 							ownerItemId: "far",
-							executionUid,
+							productionUid,
 						},
 					],
 				};
@@ -310,7 +310,7 @@ describe("Order Outcome transaction", () => {
 		expect(result.started.jobs).toEqual([
 			expect.objectContaining({
 				ownerItemId: "near",
-				executionUid,
+				productionUid,
 				durationMs: 500,
 				remainingMs: 500,
 			}),

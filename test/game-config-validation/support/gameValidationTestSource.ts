@@ -2,7 +2,7 @@ import { timeConditions } from "~test/condition/support/timeConditions";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { StartSchema } from "~/game-start/schema/StartSchema";
@@ -39,7 +39,8 @@ export const createLine = ({
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomePlanSchema.Type;
 }) =>
-	LineSchema.parse({
+	ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid,
 		title: uid,
 		description: uid,
@@ -65,7 +66,7 @@ export const createProducerItem = ({
 	id: string;
 	input?: ReadonlyArray<InputSchema.Type>;
 	outcome?: OutcomePlanSchema.Type;
-	lines?: ReadonlyArray<LineSchema.Type>;
+	lines?: ReadonlyArray<ProductionLineSchema.Type>;
 	production?: ItemSchema.Type["production"];
 	interval?: ItemSchema.Type["interval"];
 }) =>

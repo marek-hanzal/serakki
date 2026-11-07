@@ -5,8 +5,7 @@ import type { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetail
 
 export namespace readItemLineStatusesFn {
 	export interface Status {
-		readonly executionUid: IdSchema.Type;
-		readonly lineUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly state:
 			| "idle"
 			| "waiting-inputs"
@@ -26,30 +25,17 @@ export const readItemLineStatusesFn = (
 	queue: readItemDetailQueueFx.Result,
 ): readonly readItemLineStatusesFn.Status[] => {
 	if (queue.kind === "unavailable") return [];
-	const lines = new Map(
+	const productionUids = new Set(
 		[
 			...queue.active,
 			...queue.request,
-		].map(({ executionUid, lineUid }) => [
-			JSON.stringify([
-				executionUid,
-				lineUid,
-			]),
-			{
-				executionUid,
-				lineUid,
-			},
-		]),
+		].map(({ productionUid }) => productionUid),
 	);
 	return [
-		...lines.values(),
-	].map(({ executionUid, lineUid }) => {
-		const active = queue.active.find(
-			(job) => job.executionUid === executionUid && job.lineUid === lineUid,
-		);
-		const requests = queue.request.filter(
-			(request) => request.executionUid === executionUid && request.lineUid === lineUid,
-		);
+		...productionUids,
+	].map((productionUid) => {
+		const active = queue.active.find((job) => job.productionUid === productionUid);
+		const requests = queue.request.filter((request) => request.productionUid === productionUid);
 		const first = requests[0];
 		const state = match({
 			active,
@@ -83,8 +69,7 @@ export const readItemLineStatusesFn = (
 			)
 			.otherwise(() => "queued");
 		return {
-			executionUid,
-			lineUid,
+			productionUid,
 			state,
 			queued: requests.length,
 			...(active === undefined

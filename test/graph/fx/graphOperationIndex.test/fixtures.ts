@@ -1,6 +1,5 @@
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { LineSchema } from "~/production-line/schema/LineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { projectFn } from "../createProjectGraphFx.test/fixtures";
 import { lineFn, outputFn, queryFn } from "../../fn/compileGraphFactsFn.test/fixtures";
@@ -25,7 +24,7 @@ export const searchProjectFn = () => {
 				runtimeMs: 1000,
 			}),
 			ProductionLineSchema.parse({
-				...LineSchema.parse(
+				...ProductionLineSchema.parse(
 					lineFn("b", {
 						title: "Digest",
 
@@ -38,7 +37,7 @@ export const searchProjectFn = () => {
 				visible: "condition:nighttime",
 			}),
 			ProductionLineSchema.parse({
-				...LineSchema.parse(
+				...ProductionLineSchema.parse(
 					lineFn("c", {
 						title: "Plague Exposure",
 

@@ -3,13 +3,13 @@ import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
+import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace readItemLinePresentationFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		/** Stop addresses the exact active Job of this Production. */
 		readonly jobId?: IdSchema.Type;
 		/** Controls bound to the effective Default cannot submit a peer Line. */
@@ -20,7 +20,7 @@ export namespace readItemLinePresentationFx {
 /** Presentation admits only the displayed Production and its exact active Job. */
 export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	jobId,
 	defaultOnly = false,
 }: readItemLinePresentationFx.Props) {
@@ -34,22 +34,22 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 			(candidate) =>
 				candidate.id === jobId &&
 				candidate.ownerItemId === ownerItemId &&
-				candidate.executionUid === executionUid,
+				candidate.productionUid === productionUid,
 		);
 		if (job === undefined) return false;
 	}
-	const line = readItemLineUseFn({
+	const line = readProductionLineFn({
 		item: owner.item,
-		executionUid,
+		productionUid,
 	});
-	if (line === undefined || line.trigger !== "manual") return false;
+	if (line === undefined) return false;
 	if (
 		(defaultOnly || owner.item.ui !== "production") &&
 		readEffectiveLineFn({
 			ownerItemId,
 			ownerItem: owner.item,
 			runtime,
-		})?.uid !== executionUid
+		})?.uid !== productionUid
 	)
 		return false;
 	return (yield* evaluateConditionGateFx({

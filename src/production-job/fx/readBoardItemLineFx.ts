@@ -8,7 +8,7 @@ import { resolveBoardItemLineFx } from "~/production-job/fx/resolveBoardItemLine
 
 export namespace readBoardItemLineFx {
 	export interface Props {
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 	}
@@ -16,7 +16,7 @@ export namespace readBoardItemLineFx {
 
 /** Reads one board line together with its exact live owner. */
 export const readBoardItemLineFx = Effect.fnUntraced(function* ({
-	executionUid,
+	productionUid,
 	ownerItemId,
 	runtime,
 }: readBoardItemLineFx.Props) {
@@ -26,6 +26,6 @@ export const readBoardItemLineFx = Effect.fnUntraced(function* ({
 	});
 	return yield* resolveBoardItemLineFx({
 		item,
-		executionUid,
+		productionUid,
 	});
 });

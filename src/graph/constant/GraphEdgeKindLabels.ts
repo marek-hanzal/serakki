@@ -9,7 +9,7 @@ export const GraphEdgeKindLabels = {
 	"interval-item-outcome": "Interval output",
 	"interaction-item-outcome": "Interaction output",
 	"reaction-item-outcome": "Reaction output",
-	"line-condition": "Line use condition",
+	"line-condition": "Production condition",
 	"interaction-condition": "Interaction condition",
 	"reaction-condition": "Reaction trigger",
 	"outcome-set-condition": "Output set condition",

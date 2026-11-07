@@ -4,11 +4,13 @@ import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDi
 export const GameDiagnosticJobReferenceSchema = z
 	.object({
 		jobId: IdSchema,
-		lineUid: IdSchema.optional(),
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 		owner: GameDiagnosticItemReferenceSchema,
 	})
-	.strict();
+	.strict()
+	.meta({
+		id: "GameDiagnosticJobReferenceSchema",
+	});
 
 export type GameDiagnosticJobReferenceSchema = typeof GameDiagnosticJobReferenceSchema;
 

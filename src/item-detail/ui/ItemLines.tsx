@@ -1,3 +1,4 @@
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { readLineBlockingHintFn } from "~/item-detail-read/fn/readLineBlockingHintFn";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
@@ -6,7 +7,6 @@ import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
@@ -43,12 +43,7 @@ const linePresenceMotion = {
 
 interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly ownerItemUid: IdSchema.Type;
-	readonly line: Extract<
-		ItemLineUse,
-		{
-			type: "production";
-		}
-	>;
+	readonly line: ProductionLineSchema.Type;
 	readonly runtimeMs: number;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
@@ -69,7 +64,7 @@ interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
 /** Keeps ticking progress separate from the line's work identity and availability. */
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
-	executionUid,
+	productionUid,
 	artworkId,
 	colorAvailable,
 	ruleDisabled,
@@ -77,7 +72,7 @@ const ItemLineProgressBackdrop = ({
 	const game = useGameEngine();
 	const { progress } = useItemLineProgress({
 		ownerItemId,
-		executionUid,
+		productionUid,
 	});
 	return (
 		<ItemLineBackdrop
@@ -102,6 +97,7 @@ const ItemLine = ({
 	status,
 	...props
 }: ItemLineProps) => {
+	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateHintFn } = useGamePackTranslation();
 
@@ -109,14 +105,14 @@ const ItemLine = ({
 	const disabled = props.disabled || !present || ruleDisabled;
 	const controller = useItemLineMakeController({
 		ownerItemId: props.ownerItemId,
-		executionUid: props.executionUid,
+		productionUid: props.productionUid,
 		disabled: disabled || makeDisabled,
 	});
 	const defaultController = useItemLineDefaultController({
 		ownerItemId: props.ownerItemId,
-		productionUid: line.sourceUid,
-		executionUid: props.executionUid,
-		authoredDefault: line.default,
+		productionUid: props.productionUid,
+		authoredDefault:
+			game.config.itemById.get(props.ownerItemUid)?.production?.defaultLineUid === line.uid,
 		disabled,
 	});
 	const state = status?.state ?? "idle";
@@ -149,7 +145,7 @@ const ItemLine = ({
 					line.artwork === undefined ? null : (
 						<ItemLineProgressBackdrop
 							ownerItemId={props.ownerItemId}
-							executionUid={line.uid}
+							productionUid={line.uid}
 							artworkId={line.artwork}
 							colorAvailable={colorAvailable}
 							ruleDisabled={ruleDisabled}
@@ -190,7 +186,7 @@ const ItemLine = ({
 						playReady={playReady && state === "idle"}
 						runtimeMs={runtimeMs}
 						ownerItemId={props.ownerItemId}
-						executionUid={line.uid}
+						productionUid={line.uid}
 						jobId={status?.jobId}
 						queued={status?.queued ?? 0}
 						running={state === "running"}
@@ -296,11 +292,11 @@ export const ItemLines = ({
 						queueReady={queueReadyLineUids.includes(line.uid)}
 						playReady={playReadyLineUids.includes(line.uid)}
 						blockingHint={lineBlockingHints[line.uid]}
-						executionUid={line.uid}
+						productionUid={line.uid}
 						ownerItemId={ownerItemId}
 						disabled={disabled}
 						makeDisabled={makeDisabled}
-						status={statuses.find((status) => status.executionUid === line.uid)}
+						status={statuses.find((status) => status.productionUid === line.uid)}
 					/>
 				))}
 				{lines.length > 0 ? (

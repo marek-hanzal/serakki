@@ -6,7 +6,7 @@ export const JobQueueRequestSchema = z
 	.object({
 		id: IdSchema,
 		ownerItemId: IdSchema,
-		executionUid: IdSchema,
+		productionUid: IdSchema,
 	})
 	.strict()
 	.meta({

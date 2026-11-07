@@ -26,7 +26,7 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 			lines: [
 				{
 					ownerItemId: fixture.owner.id,
-					executionUid: fixture.job.executionUid,
+					productionUid: fixture.job.productionUid,
 					input: [
 						fixture.plan,
 					],

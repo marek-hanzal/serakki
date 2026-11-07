@@ -100,6 +100,7 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		!isMatching(
 			{
 				continue: call,
+				matches: P.array(P.unknown),
 			},
 			first.structured,
 		)
@@ -111,6 +112,15 @@ it("keeps authored audio values out of rows and preserves the audio type in page
 		page: 2,
 	});
 	const second = await read(first.structured.continue);
+	if (
+		!isMatching(
+			{
+				matches: P.array(P.unknown),
+			},
+			second.structured,
+		)
+	)
+		throw new Error("Missing collection matches.");
 	expect([
 		first.structured.matches,
 		second.structured.matches,

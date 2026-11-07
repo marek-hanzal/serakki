@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -60,10 +59,7 @@ afterEach(async () => {
 
 const base = {
 	ownerItemId: "owner:a",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "production:a",
-	}),
+	productionUid: "production:a",
 	disabled: false,
 	ready: true,
 };
@@ -154,10 +150,7 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 	for (const props of [
 		{
 			...base,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "production:b",
-			}),
+			productionUid: "production:b",
 		},
 		{
 			...base,
@@ -213,10 +206,7 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	};
 	await renderFn({
 		...base,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:b",
-		}),
+		productionUid: "production:b",
 		ready: false,
 	});
 	expect(readFn().pending).toBe(true);
@@ -231,10 +221,7 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	state.enqueueFx.mockReturnValue(Effect.void);
 	await renderFn({
 		...base,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:b",
-		}),
+		productionUid: "production:b",
 	});
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledTimes(2);

@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -107,19 +106,13 @@ describe("GameSession Speed up admission", () => {
 				session.runFn(
 					startLineFx({
 						ownerItemId: first.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: lineUid,
-						}),
+						productionUid: lineUid,
 					}),
 				),
 				session.runFn(
 					startLineFx({
 						ownerItemId: second.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: lineUid,
-						}),
+						productionUid: lineUid,
 					}),
 				),
 			]);
@@ -222,10 +215,7 @@ describe("GameSession Speed up admission", () => {
 						session.runFn(
 							enqueueLineFx({
 								ownerItemId,
-								executionUid: readItemLineUseUidFn({
-									type: "production",
-									uid: lineUid,
-								}),
+								productionUid: lineUid,
 							}),
 						),
 				),

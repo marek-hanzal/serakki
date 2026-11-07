@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -21,10 +20,7 @@ describe("startLineRuntimeFx", () => {
 			uid: "production:slow",
 			runtimeMs: 3000,
 		};
-		const slowExecutionUid = readItemLineUseUidFn({
-			type: "production",
-			uid: slow.uid,
-		});
+		const slowProductionUid = slow.uid;
 		const config = GameConfigSchema.parse({
 			...base,
 			items: {
@@ -46,7 +42,7 @@ describe("startLineRuntimeFx", () => {
 				yield* prepareJobLineFx();
 				const pending = yield* enqueueLineFx({
 					ownerItemId: "runtime:forge",
-					executionUid: slowExecutionUid,
+					productionUid: slowProductionUid,
 				});
 				yield* setLineSelectionFx({
 					ownerItemId: "runtime:forge",
@@ -56,10 +52,7 @@ describe("startLineRuntimeFx", () => {
 				const before = yield* readRuntimeFx();
 				const [job, runtime, facts] = yield* startLineRuntimeFx({
 					ownerItemId: "runtime:forge",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: first.uid,
-					}),
+					productionUid: first.uid,
 					runtime: before,
 				});
 				expect(job).toMatchObject({
@@ -91,7 +84,7 @@ describe("startLineRuntimeFx", () => {
 				const next = yield* advanceRuntimeStepFx(completed.runtime);
 				expect(next.runtime.jobs).toMatchObject([
 					{
-						executionUid: slowExecutionUid,
+						productionUid: slowProductionUid,
 						durationMs: 3000,
 						remainingMs: 3000,
 					},

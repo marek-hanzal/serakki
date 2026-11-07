@@ -15,7 +15,7 @@ import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
+import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -47,7 +47,7 @@ type MoveOutcomeError =
 	| OutcomeContextError
 	| DropDestinationUnavailableError
 	| CounterEvaluationError
-	| ItemLineUseNotFoundError
+	| ProductionLineNotFoundError
 	| ConditionEvaluationError
 	| ItemNotFoundError
 	| JobOwnerBusyError

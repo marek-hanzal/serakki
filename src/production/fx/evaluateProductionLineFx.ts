@@ -2,18 +2,16 @@ import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
-export namespace evaluateLineFx {
+export namespace evaluateProductionLineFx {
 	export interface Props {
 		readonly definitions: evaluateConditionGateFx.Props["definitions"];
-		readonly line: LineSchema.Type;
-		readonly available?: IdSchema.Type;
+		readonly line: ProductionLineSchema.Type;
 		readonly ownerItemId?: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly conditionRuntime?: RuntimeSchema.Type;
@@ -31,22 +29,20 @@ export namespace evaluateLineFx {
 }
 
 /** Compiles one snapshot's requirements; the caller owns time, mutation and lifecycle. */
-export const evaluateLineFx = Effect.fnUntraced(function* ({
+export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 	definitions,
 	line,
-	available,
 	ownerItemId,
-	executionUid,
 	origin,
 	runtime,
 	conditionRuntime,
 	conditionOrigin,
 	subject,
 	explain,
-}: evaluateLineFx.Props) {
+}: evaluateProductionLineFx.Props) {
 	const availability = yield* evaluateConditionGateFx({
 		definitions,
-		conditionUid: available,
+		conditionUid: line.available,
 		explain,
 
 		origin: conditionOrigin ?? origin,
@@ -59,7 +55,7 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
 		ownerItemId,
-		executionUid,
+		productionUid: line.uid,
 		origin,
 		runtime,
 		subject:
@@ -72,7 +68,7 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 				availability,
 				input,
 				plan: undefined,
-			} satisfies evaluateLineFx.Result;
+			} satisfies evaluateProductionLineFx.Result;
 		plans.push(resolved.plan);
 	}
 	return {
@@ -83,5 +79,5 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 					input: plans,
 				}
 			: undefined,
-	} satisfies evaluateLineFx.Result;
+	} satisfies evaluateProductionLineFx.Result;
 });

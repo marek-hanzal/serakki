@@ -7,14 +7,14 @@ import type { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGa
 export namespace LineRun {
 	export interface Plan {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Plan[];
 	}
 
 	export interface Resolution {
 		readonly ownerItemId: IdSchema.Type;
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
 		readonly runtimeMs: TimeSchema.Type;

@@ -1,11 +1,10 @@
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
@@ -39,7 +38,10 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			),
 		},
 	});
-	const productionFn = (line: LineSchema.Type, runtimeMs: number) => ({
+	const productionFn = (
+		line: Omit<ProductionLineSchema.Type, "runtimeMs" | "ui">,
+		runtimeMs: number,
+	) => ({
 		maxQueueSize: 1,
 		lines: [
 			{
@@ -104,10 +106,7 @@ it("leaves a request queued when a preceding placement interaction moves its own
 			])
 				yield* enqueueLineFx({
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid,
-					}),
+					productionUid: uid,
 				});
 			return yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {

@@ -4,7 +4,6 @@ import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/creat
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 
 type Message = GameWorkerProtocolSchema.Type;
 type View = Extract<
@@ -348,11 +347,8 @@ describe("createGameWorkerServerFx", () => {
 					},
 					ownerItemId: owner.value.itemId,
 					selection: {
-						kind: "execution",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						kind: "production",
+						productionUid: "line:forge:run",
 					},
 				},
 			});

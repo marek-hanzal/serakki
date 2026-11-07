@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect, Result } from "effect";
@@ -283,11 +282,8 @@ describe("setLineSelectionFx", () => {
 		expect(Result.isFailure(result.rejected)).toBe(true);
 		if (Result.isFailure(result.rejected)) {
 			expect(result.rejected.failure).toMatchObject({
-				_tag: "ItemLineUseNotFoundError",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:missing",
-				}),
+				_tag: "ProductionLineNotFoundError",
+				productionUid: "line:missing",
 			});
 		}
 		expect(result.checked.issues).toContainEqual({

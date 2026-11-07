@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { describe, expect, it } from "vitest";
 
@@ -28,10 +27,7 @@ const owner: RuntimeItemSchema.Type = {
 const job: JobSchema.Type = {
 	id: "job",
 	ownerItemId: owner.id,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 	durationMs: 1000,
 	remainingMs: 1000,
 };
@@ -79,17 +75,14 @@ describe("job checker snapshot indexes", () => {
 				{
 					...job,
 					ownerItemId: "missing",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "missing-line",
-					}),
+					productionUid: "missing-line",
 				},
 			],
 			jobQueue: [
 				{
 					id: job.id,
 					ownerItemId: owner.id,
-					executionUid: job.executionUid,
+					productionUid: job.productionUid,
 				},
 			],
 		});
@@ -187,7 +180,7 @@ describe("job checker snapshot indexes", () => {
 				jobs.map((active) => ({
 					id: `request:${active.id}`,
 					ownerItemId: active.ownerItemId,
-					executionUid: active.executionUid,
+					productionUid: active.productionUid,
 				})),
 			),
 		});

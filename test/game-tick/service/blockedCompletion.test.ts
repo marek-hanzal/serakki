@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { TickTestClockLayer } from "~test/game-tick/support/wakeTickAfterFx";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
@@ -175,10 +174,7 @@ describe("blocked job completion", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:forge:run",
-					}),
+					productionUid: "line:forge:run",
 				});
 				yield* wakeTickAfterFx({
 					elapsedMs: 100,

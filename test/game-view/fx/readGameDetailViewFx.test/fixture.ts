@@ -2,7 +2,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	queueConfig,
 	queueRuntimeFn,
@@ -96,10 +95,7 @@ export const owner = RuntimeItemSchema.parse({
 		},
 	},
 });
-export const activeExecutionUid = readItemLineUseUidFn({
-	type: "production",
-	uid: "first-use",
-});
+export const activeProductionUid = "first-use";
 export const runtime = RuntimeSchema.parse({
 	...queueRuntimeFn(),
 	items: [
@@ -109,7 +105,7 @@ export const runtime = RuntimeSchema.parse({
 		{
 			id: "accepted-job",
 			ownerItemId: owner.id,
-			executionUid: activeExecutionUid,
+			productionUid: activeProductionUid,
 			durationMs: 2000,
 			remainingMs: 1200,
 		},
@@ -117,21 +113,18 @@ export const runtime = RuntimeSchema.parse({
 });
 
 export const createPaidDetailFixtureFn = () => {
-	const executionUid = readItemLineUseUidFn({
-		type: "production",
-		uid: "first-use",
-	});
+	const productionUid = "first-use";
 	const accepted = RuntimeSchema.parse({
 		...runtime,
 		jobs: runtime.jobs.map((job) => ({
 			...job,
-			executionUid,
+			productionUid,
 		})),
 		jobQueue: [
 			{
 				id: "accepted-request",
 				ownerItemId: owner.id,
-				executionUid,
+				productionUid,
 			},
 		],
 	});

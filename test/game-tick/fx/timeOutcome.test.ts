@@ -9,7 +9,6 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -58,10 +57,7 @@ it.each<TimeOutcomePath>([
 				}
 				yield* startLineFx({
 					ownerItemId: "tool",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "work",
-					}),
+					productionUid: "work",
 				});
 				if (path === "job")
 					yield* enqueueDefaultLineFx({

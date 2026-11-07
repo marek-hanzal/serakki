@@ -6,11 +6,11 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import type { LineRun } from "~/production-job/type/LineRun";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
-import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
+import { evaluateProductionLineFx } from "~/production/fx/evaluateProductionLineFx";
 
 export namespace resolveLineRunFx {
 	export interface Props {
-		readonly executionUid: IdSchema.Type;
+		readonly productionUid: IdSchema.Type;
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		/** Outer Outcome facts stay pinned while queue and input admission read the current draft. */
@@ -24,7 +24,7 @@ export namespace resolveLineRunFx {
 
 /** Production composes shared Line requirements with its captured work time. */
 export const resolveLineRunFx = Effect.fnUntraced(function* ({
-	executionUid,
+	productionUid,
 	ownerItemId,
 	runtime,
 	snapshot,
@@ -36,27 +36,25 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	const { owner, line } = yield* snapshot === undefined
 		? readBoardItemLineFx({
 				ownerItemId,
-				executionUid,
+				productionUid,
 				runtime,
 			})
 		: snapshot.readLineFx({
 				ownerItemId,
-				executionUid,
+				productionUid,
 				runtime,
 			});
 	const evaluationSubject =
 		conditionSubject ??
 		(conditionRuntime === undefined || conditionRuntime === runtime ? owner : undefined);
-	const compiled = yield* evaluateLineFx({
+	const compiled = yield* evaluateProductionLineFx({
 		conditionOrigin,
 		subject: evaluationSubject,
 		conditionRuntime,
 		definitions: owner.item,
 		line,
-		available: line.available,
 		explain,
 		ownerItemId,
-		executionUid,
 		origin: owner.location,
 		runtime,
 	});
@@ -66,13 +64,13 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 			? undefined
 			: {
 					ownerItemId,
-					executionUid,
+					productionUid,
 					runtimeMs,
 					input: compiled.plan.input,
 				};
 	return {
 		ownerItemId,
-		executionUid,
+		productionUid,
 		available: compiled.availability.active,
 		availability: compiled.availability,
 		runtimeMs,

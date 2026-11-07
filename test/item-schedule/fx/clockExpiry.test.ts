@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
@@ -74,19 +73,13 @@ it.each([
 			yield* spawnClockItemFx();
 			yield* enqueueLineFx({
 				ownerItemId: "runtime:clock",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			const fired = yield* tickClockFx(100);
 			const finished = yield* tickClockFx(300);
 			yield* enqueueLineFx({
 				ownerItemId: "runtime:clock",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "work",
-				}),
+				productionUid: "work",
 			});
 			const restarted = yield* tickClockFx(100);
 			const restored = yield* fromStateFx({
@@ -112,20 +105,14 @@ it.each([
 	);
 	expect(result.fired.jobs).toMatchObject([
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "work",
-			}),
+			productionUid: "work",
 			remainingMs: 300,
 		},
 	]);
 	expect(result.finished.jobs).toEqual([]);
 	expect(result.restarted.jobs).toMatchObject([
 		{
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "work",
-			}),
+			productionUid: "work",
 			remainingMs: 300,
 		},
 	]);

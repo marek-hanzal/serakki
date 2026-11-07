@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import {
@@ -35,7 +34,7 @@ describe("Tick queue progress priority", () => {
 				expect(bypassed.runtime.jobs).toMatchObject([
 					{
 						ownerItemId: "owner:a",
-						executionUid: later.executionUid,
+						productionUid: later.productionUid,
 						remainingMs: 1000,
 					},
 				]);
@@ -53,7 +52,7 @@ describe("Tick queue progress priority", () => {
 				).toMatchObject([
 					{
 						type: "job:started",
-						executionUid: later.executionUid,
+						productionUid: later.productionUid,
 					},
 				]);
 				const active = yield* advanceRuntimeStepFx(bypassed.runtime);
@@ -81,7 +80,7 @@ describe("Tick queue progress priority", () => {
 				expect(draft.jobs).toMatchObject([
 					{
 						ownerItemId: "owner:a",
-						executionUid: older.executionUid,
+						productionUid: older.productionUid,
 						remainingMs: 1000,
 					},
 				]);
@@ -113,10 +112,7 @@ describe("Tick queue progress priority", () => {
 				expect(result.runtime.jobs).toMatchObject([
 					{
 						ownerItemId: "owner:b",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:water",
-						}),
+						productionUid: "line:water",
 						remainingMs: 1000,
 					},
 				]);

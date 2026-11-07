@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -35,10 +34,7 @@ describe("craft job completion transition", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:craft:tool",
-					}),
+					productionUid: "line:craft:tool",
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,
@@ -93,10 +89,7 @@ describe("craft job completion transition", () => {
 				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:craft:ordered-outcome",
-					}),
+					productionUid: "line:craft:ordered-outcome",
 				});
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 200,

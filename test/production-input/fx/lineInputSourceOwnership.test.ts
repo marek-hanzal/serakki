@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -220,10 +219,7 @@ const state = ({
 const queueRequest = (id: string, ownerItemId: string, lineUid: string) => ({
 	id,
 	ownerItemId,
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: lineUid,
-	}),
+	productionUid: lineUid,
 });
 
 describe("line input source ownership", () => {
@@ -236,10 +232,7 @@ describe("line input source ownership", () => {
 				{
 					id: workerRunRequestId,
 					ownerItemId: workerOwnerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: workerRunLineUid,
-					}),
+					productionUid: workerRunLineUid,
 					durationMs: 1_000,
 					remainingMs: 900,
 				},
@@ -256,10 +249,7 @@ describe("line input source ownership", () => {
 				const run = yield* resolveLineRunFx({
 					runtime: before,
 					ownerItemId: upgradeOwnerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: upgradeLineUid,
-					}),
+					productionUid: upgradeLineUid,
 				});
 				return {
 					after: yield* readRuntimeFx(),
@@ -311,10 +301,7 @@ describe("line input source ownership", () => {
 		expect(issues.issues).toEqual([]);
 		expect(runtime.jobs).toEqual([
 			expect.objectContaining({
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: workerRunLineUid,
-				}),
+				productionUid: workerRunLineUid,
 				ownerItemId: workerOwnerItemId,
 			}),
 		]);
@@ -332,10 +319,7 @@ describe("line input source ownership", () => {
 				const [, consumed] = yield* startLineRuntimeFx({
 					runtime: yield* readRuntimeFx(),
 					ownerItemId: upgradeOwnerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: upgradeLineUid,
-					}),
+					productionUid: upgradeLineUid,
 				});
 				yield* modifyRuntimeFx(() =>
 					Effect.succeed([
@@ -347,10 +331,7 @@ describe("line input source ownership", () => {
 				const enqueue = yield* Effect.result(
 					enqueueLineFx({
 						ownerItemId: workerOwnerItemId,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: workerRunLineUid,
-						}),
+						productionUid: workerRunLineUid,
 					}),
 				);
 				return {

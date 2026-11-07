@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "@effect/vitest";
@@ -142,10 +141,7 @@ describe("createGameSessionFx / fail-stop", () => {
 				yield* session.runFx(
 					startLineFx({
 						ownerItemId: owner.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						productionUid: "line:forge:run",
 					}),
 				);
 				catalog.delete("completionOutput");

@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { adversarialConfigFn, lineFn } from "../fn/compileGraphFactsFn.test/fixtures";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 
@@ -23,9 +23,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 	};
 	const initialOwner = project.config.itemById.get("A")!;
 	initialOwner.production!.lines.push({
-		runtimeMs: 0,
-		ui: "default",
-		...LineSchema.parse(
+		...ProductionLineSchema.parse(
 			lineFn("A-move", {
 				outcome: {
 					type: "roll-set",

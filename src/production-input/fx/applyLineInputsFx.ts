@@ -14,7 +14,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 	readonly lines: readonly {
 		readonly input: readonly InputRun.Plan[];
 		readonly ownerItemId?: string;
-		readonly executionUid: string;
+		readonly productionUid: string;
 	}[];
 	readonly runtime: RuntimeSchema.Type;
 }) {
@@ -25,13 +25,13 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 			runtime,
 			facts,
 		};
-	for (const { input, ownerItemId, executionUid } of lines) {
+	for (const { input, ownerItemId, productionUid } of lines) {
 		for (const [inputIndex, plan] of input.entries()) {
 			if (plan.type !== "counter") continue;
 			const paid = yield* applyCounterInputPlanFx({
 				plan,
 				ownerItemId,
-				executionUid,
+				productionUid,
 				inputIndex,
 				runtime: draft,
 			});
@@ -41,7 +41,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 	}
 	// Validate the complete disjoint cohort before any Inventory tree is destroyed.
 	const claimed = new Set<string>();
-	for (const { input, ownerItemId, executionUid } of lines) {
+	for (const { input, ownerItemId, productionUid } of lines) {
 		for (const [inputIndex, plan] of input.entries()) {
 			if (plan.type !== "materials") continue;
 			for (const { itemId } of plan.item) {
@@ -49,7 +49,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 				if (claimed.has(itemId) || item === undefined)
 					return yield* new InputRunPlanInvalidError({
 						ownerItemId,
-						executionUid,
+						productionUid,
 						inputIndex,
 						itemId,
 					});
@@ -57,7 +57,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 			}
 		}
 	}
-	for (const { input, ownerItemId, executionUid } of lines) {
+	for (const { input, ownerItemId, productionUid } of lines) {
 		for (const [inputIndex, plan] of input.entries()) {
 			if (plan.type !== "materials") continue;
 			for (const { itemId } of plan.item) {
@@ -65,7 +65,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 				if (item === undefined)
 					return yield* new InputRunPlanInvalidError({
 						ownerItemId,
-						executionUid,
+						productionUid,
 						inputIndex,
 						itemId,
 					});

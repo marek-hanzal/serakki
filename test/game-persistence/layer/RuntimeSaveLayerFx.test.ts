@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Deferred, Effect, Fiber, Layer } from "effect";
@@ -30,10 +29,7 @@ const emitCompletedEventFx = (jobId: string) =>
 					itemUid: "owner",
 					jobId,
 					ownerItemId: "owner:save",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:save",
-					}),
+					productionUid: "line:save",
 				},
 			],
 		] as const),

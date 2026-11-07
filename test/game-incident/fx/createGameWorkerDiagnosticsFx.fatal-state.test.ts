@@ -1,5 +1,4 @@
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -46,10 +45,7 @@ describe("Game fatal-state diagnostics", () => {
 					itemUid: ownerDefinition.uid,
 					jobId: "job:last",
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:finite:work",
-					}),
+					productionUid: "line:finite:work",
 				},
 			],
 			runtime: {
@@ -89,10 +85,7 @@ describe("Game fatal-state diagnostics", () => {
 					{
 						id: "job:last",
 						ownerItemId,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:finite:work",
-						}),
+						productionUid: "line:finite:work",
 						durationMs: 5_000,
 						remainingMs: 100,
 					},
@@ -100,10 +93,7 @@ describe("Game fatal-state diagnostics", () => {
 				jobQueue: requestIds.map((id) => ({
 					id,
 					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:finite:work",
-					}),
+					productionUid: "line:finite:work",
 				})),
 				defaultProductionByOwnerItemId: {
 					[ownerItemId]: "line:finite:work",

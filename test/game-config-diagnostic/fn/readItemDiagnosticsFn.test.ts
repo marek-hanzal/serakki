@@ -1,4 +1,4 @@
-import type { LineSchema } from "~/production-line/schema/LineSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -91,8 +91,10 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		},
 	];
 	const lines = rows.map(
-		(row): LineSchema.Type => ({
+		(row): ProductionLineSchema.Type => ({
 			uid: row.uid,
+			runtimeMs: 0,
+			ui: "default",
 			title: row.uid,
 			input: [
 				{

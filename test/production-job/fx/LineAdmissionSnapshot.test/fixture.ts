@@ -4,9 +4,10 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
-export const line = LineSchema.parse({
+export const line = ProductionLineSchema.parse({
+	runtimeMs: 0,
 	uid: "line",
 	title: "Work",
 	input: [],

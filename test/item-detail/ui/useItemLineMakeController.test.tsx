@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 // @vitest-environment jsdom
 
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -46,10 +45,7 @@ afterEach(async () => {
 });
 const base: useItemLineMakeController.Props = {
 	ownerItemId: "owner:a",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "production:a",
-	}),
+	productionUid: "production:a",
 	disabled: false,
 };
 const renderController = async (initial = base) => {
@@ -122,10 +118,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	for (const props of [
 		{
 			...base,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "production:b",
-			}),
+			productionUid: "production:b",
 		},
 		{
 			...base,
@@ -165,8 +158,8 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 			watchId: 1,
 		},
 		selection: {
-			kind: "execution",
-			executionUid: base.executionUid,
+			kind: "production",
+			productionUid: base.productionUid,
 		},
 	});
 	const lastFn = readFn().makeFn;
@@ -214,10 +207,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 	await act(async () => readFn().makeFn());
 	await renderFn({
 		...base,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "production:b",
-		}),
+		productionUid: "production:b",
 	});
 	expect(readFn().pending).toBe(false);
 	await act(async () => readFn().makeFn());
@@ -238,11 +228,8 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 		},
 		ownerItemId: "owner:a",
 		selection: {
-			kind: "execution",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "production:b",
-			}),
+			kind: "production",
+			productionUid: "production:b",
 		},
 	});
 });

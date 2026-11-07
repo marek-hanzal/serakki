@@ -78,15 +78,15 @@ export const createProjectSqlFx = Effect.fn("createProjectSqlFx")(function* () {
 												{
 													kind: "line",
 												},
-												({ data, execution }) => ({
+												({ data }) => ({
 													lineUid: data.uid,
-													executionUid: execution.uid,
-													executionType: execution.type,
+													productionUid: data.uid,
+													executionType: "production",
 												}),
 											)
 											.otherwise(() => ({
 												lineUid: null,
-												executionUid: null,
+												productionUid: null,
 												executionType: null,
 											}));
 										operations
@@ -95,7 +95,7 @@ export const createProjectSqlFx = Effect.fn("createProjectSqlFx")(function* () {
 												operation.owner,
 												operation.kind,
 												fields.lineUid,
-												fields.executionUid,
+												fields.productionUid,
 												fields.executionType,
 												JSON.stringify(operation.source),
 												JSON.stringify(operation),

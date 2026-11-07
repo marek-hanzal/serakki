@@ -4335,7 +4335,7 @@
 					"items": {
 						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
 					},
-					"description": "The inputs the caller validates and commits before executing this Line."
+					"description": "The inputs Production validates and pays atomically when a Job starts."
 				},
 				"outcome": {
 					"description": "The optional result. A Line may consume its inputs without producing an outcome.",

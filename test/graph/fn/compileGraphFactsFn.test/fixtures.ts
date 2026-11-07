@@ -1,5 +1,5 @@
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
@@ -26,7 +26,8 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	...fields,
 });
 export const lineFn = (uid: string, fields: Record<string, unknown> = {}) =>
-	LineSchema.parse({
+	ProductionLineSchema.parse({
+		runtimeMs: 0,
 		uid,
 		title: uid,
 		description: uid,

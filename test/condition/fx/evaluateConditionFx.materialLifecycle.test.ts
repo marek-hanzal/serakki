@@ -1,4 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -19,10 +18,7 @@ import { useGameFx } from "~test/support/useGameFx";
 
 const target = {
 	ownerItemId: "owner",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "build",
-	}),
+	productionUid: "build",
 };
 
 it.each([

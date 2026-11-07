@@ -1,6 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Clock, Deferred, Effect, Fiber } from "effect";
@@ -29,10 +28,7 @@ import {
 
 const props = {
 	ownerItemId: "runtime:forge",
-	executionUid: readItemLineUseUidFn({
-		type: "production",
-		uid: "line:forge:run",
-	}),
+	productionUid: "line:forge:run",
 };
 
 const removeAvailableWaterFx = Effect.fn("removeAvailableWaterFx")(function* () {
