@@ -28,9 +28,6 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
 	counterUid: "charge",
-	target: {
-		type: "self",
-	},
 	delta,
 });
 const ownerCounters = [
@@ -164,12 +161,8 @@ describe("Outcome settlement", () => {
 					type: "counter",
 					counterUid: "charge",
 					delta,
-					targets: [
-						{
-							itemId: "owner-live",
-							itemUid: "owner",
-						},
-					],
+					itemId: "owner-live",
+					itemUid: "owner",
 				})),
 			],
 		});

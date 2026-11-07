@@ -1,4 +1,5 @@
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthoringItems";
 import { Markdown } from "~/ui/ui/Markdown";
 import { match } from "ts-pattern";
 import { useContext } from "react";
@@ -83,20 +84,11 @@ const readOutcomeAddOptionsFn = (
 			id: "counter",
 			label: "Counter",
 			description:
-				"Add to or subtract from a Counter on this Item or selected matching Items.",
+				"Add to or subtract from a Counter on the participant running this action.",
 			icon: <Gauge className="size-5" />,
 			onSelectFn: () =>
 				onSelectFn({
 					type: "counter",
-					target: allowSelf
-						? {
-								type: "self",
-							}
-						: {
-								type: "query",
-								itemUid: "",
-								distance: "any",
-							},
 					counterUid: "",
 					delta: Number.NaN,
 				}),
@@ -241,6 +233,7 @@ const readOutcomeAddOptionsFn = (
 		({ id }) =>
 			allowSelf ||
 			![
+				"counter",
 				"replace",
 				"remove",
 				"move",
@@ -268,12 +261,14 @@ export const OutcomeList = ({
 		definitions: { conditions },
 	} = useLineAuthoring();
 	const items = project.config.itemById;
+	const { selfSubjects } = useLineAuthoringItems();
+	const selfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
 
 	const validationIssues = useFormValidationIssues(value);
 	const invalidOutcomeFocus = useFormValidationFocus(value);
 	const presentations = value.map((outcome) =>
 		readOutcomePresentationFn({
-			selfItemUid: null,
+			selfItemUid,
 			outcome,
 			ownerItem,
 			items,

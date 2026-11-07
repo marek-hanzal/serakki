@@ -2933,9 +2933,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 									"cost": 1
 								}
@@ -2955,9 +2952,6 @@
 									},
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 										"delta": 1
 									}
@@ -2978,17 +2972,11 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 										"delta": 4
 									},
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 										"delta": -4
 									}
@@ -3088,17 +3076,11 @@
 						"outcome": [
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 								"delta": 4
 							},
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 								"delta": -4
 							}

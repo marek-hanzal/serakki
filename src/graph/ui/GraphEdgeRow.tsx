@@ -375,28 +375,6 @@ export const GraphEdgeRow = ({
 							.with(
 								{
 									type: "counter",
-									target: {
-										type: "query",
-									},
-								},
-								({ target }) => (
-									<QueryDetail
-										query={{
-											selector: {
-												type: "item",
-												itemUid: target.itemUid,
-											},
-											distance: target.distance,
-										}}
-									/>
-								),
-							)
-							.with(
-								{
-									type: "counter",
-									target: {
-										type: "self",
-									},
 								},
 								() => (
 									<DetailFact

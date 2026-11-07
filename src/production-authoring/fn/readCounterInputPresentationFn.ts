@@ -15,58 +15,11 @@ export const readCounterInputPresentationFn = ({
 	readonly selfItemUid?: string | null;
 	readonly items: GameConfig["itemById"];
 }) => {
-	const target = match(input.target)
-		.with(
-			{
-				type: "self",
-			},
-			() => ({
-				item: selfItemUid === ownerItem?.uid ? ownerItem : items.get(selfItemUid ?? ""),
-				payerLabel: "Self",
-				terms: [
-					selfItemUid ?? "",
-					"self",
-				],
-			}),
-		)
-		.with(
-			{
-				type: "query",
-			},
-			({ itemUid, distance }) => {
-				const item = itemUid === ownerItem?.uid ? ownerItem : items.get(itemUid);
-				return {
-					item,
-					payerLabel: match({
-						itemUid,
-						item,
-					})
-						.with(
-							{
-								itemUid: "",
-							},
-							() => "Choose an Item",
-						)
-						.with(
-							{
-								item: P.nonNullable,
-							},
-							({ item }) => `One matching ${item.title || "Unnamed Item"}`,
-						)
-						.otherwise(() => "Missing Item"),
-					terms: [
-						itemUid,
-						distance,
-						"query",
-					],
-				};
-			},
-		)
-		.exhaustive();
-	const counter = target.item?.counters?.find(({ uid }) => uid === input.counterUid);
+	const item = selfItemUid === ownerItem?.uid ? ownerItem : items.get(selfItemUid ?? "");
+	const counter = item?.counters?.find(({ uid }) => uid === input.counterUid);
 	const counterLabel = match({
 		uid: input.counterUid,
-		item: target.item,
+		item,
 		counter,
 	})
 		.with(
@@ -92,14 +45,14 @@ export const readCounterInputPresentationFn = ({
 	return {
 		label: `${counterLabel} −${costLabel}`,
 		counterLabel,
-		payerLabel: target.payerLabel,
+		payerLabel: "Self",
 		costLabel,
 		searchTerms: [
 			input.counterUid,
 			counter?.title ?? "",
 			costLabel,
-			target.payerLabel,
-			...target.terms,
+			"Self",
+			selfItemUid ?? "",
 		],
 	};
 };

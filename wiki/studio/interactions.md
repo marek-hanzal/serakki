@@ -13,7 +13,7 @@
 
 **A selected binding never falls through.** If its requirements or results fail, the interaction rejects. It does not try another binding, the receiver, or Swap. Dropping an ingredient onto a producer therefore does not automatically feed Production.
 
-**Apply Any shadows every Receive rule on the target.** Any still follows the selected population and never chooses an output definition. Create or replace an Item with its exact definition; Counter queries and Order also retain their exact definition namespace.
+**Apply Any shadows every Receive rule on the target.** Any still follows the selected population and never chooses an output definition. Create or replace an Item with its exact definition; Order retains an exact definition namespace; Counter actions use each branch’s actual Self.
 
 ## Configure both participants
 

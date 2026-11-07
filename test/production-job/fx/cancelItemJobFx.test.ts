@@ -34,9 +34,6 @@ it("cancels exact paid work without refunding Counter or consumed material", () 
 							...line.input,
 							{
 								type: "counter",
-								target: {
-									type: "self",
-								},
 								counterUid: "energy",
 								cost: 1,
 							},

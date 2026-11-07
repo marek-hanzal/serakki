@@ -65,33 +65,9 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 		)
 		.with(
 			{
-				kind: "counter-input",
-				input: {
-					type: "counter",
-					target: {
-						type: "query",
-					},
-				},
-			},
-			({ input }) => input.target.distance,
-		)
-		.with(
-			{
 				kind: "order-outcome",
 				outcome: {
 					type: "order",
-					target: {
-						type: "query",
-					},
-				},
-			},
-			({ outcome }) => outcome.target.distance,
-		)
-		.with(
-			{
-				kind: "counter-outcome",
-				outcome: {
-					type: "counter",
 					target: {
 						type: "query",
 					},

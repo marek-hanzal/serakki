@@ -43,27 +43,11 @@ export const createStaticCounterConfigFn = () => {
 										type: "counter",
 										counterUid: "energy",
 										delta: 100,
-										target: {
-											type: "self",
-										},
 									},
 									{
 										type: "counter",
 										counterUid: "energy",
 										delta: -3,
-										target: {
-											type: "self",
-										},
-									},
-									{
-										type: "counter",
-										counterUid: "energy",
-										delta: 8,
-										target: {
-											type: "query",
-											itemUid: "target",
-											distance: "far",
-										},
 									},
 								],
 							},

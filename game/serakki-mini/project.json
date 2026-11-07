@@ -83461,17 +83461,11 @@
 						"outcome": [
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
 								"delta": 4
 							},
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
 								"delta": -4
 							}
@@ -83498,9 +83492,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
 									"cost": 1
 								}
@@ -83520,9 +83511,6 @@
 									},
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
 										"delta": 1
 									}
@@ -83542,17 +83530,11 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
 										"delta": 4
 									},
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
 										"delta": -4
 									}

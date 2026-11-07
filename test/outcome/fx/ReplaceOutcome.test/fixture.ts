@@ -87,9 +87,6 @@ export const laterSelfOutcomes = [
 	},
 	{
 		type: "counter",
-		target: {
-			type: "self",
-		},
 		counterUid: "coins",
 		delta: 3,
 	},

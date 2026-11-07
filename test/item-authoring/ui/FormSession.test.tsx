@@ -532,7 +532,9 @@ describe("item section form session", () => {
 						available: "condition:charged",
 						outcome: [
 							{
-								type: "remove",
+								type: "counter",
+								counterUid: "shared-charge",
+								delta: -1,
 							},
 						],
 					},
@@ -584,19 +586,34 @@ describe("item section form session", () => {
 		const { container, renderSection } = await render(<Probe />);
 		await renderSection(<Probe />, "apply", 0);
 		const clickFn = async (selector: string, text?: string) => {
-			const button = Array.from(container.querySelectorAll<HTMLButtonElement>(selector)).find(
-				(button) => text === undefined || button.textContent.includes(text),
-			);
+			const button = Array.from(
+				container.querySelectorAll<HTMLButtonElement>(selector),
+			).findLast((button) => text === undefined || button.textContent.includes(text));
 			if (button === undefined) throw new Error(`Missing counterpart control ${selector}.`);
 			await act(async () => button.click());
 		};
 		await clickFn('[data-ui-title="Apply"] [data-action^="edit apply"]');
+		await clickFn(
+			'[data-ui="StudioInteractionBranch"][data-branch="receiver"] [data-action="open line outcomes"]',
+		);
+		await clickFn('[data-ui-title="Outcomes"] [data-action^="edit outcome"]');
+		await clickFn('[data-action="open counter selection"]');
+		await clickFn('[data-ui-title="Counters"] [data-action="edit target charge"]');
+		expect(session?.form.state.values.interactions?.[0].receiver).toMatchObject({
+			outcome: [
+				{
+					type: "counter",
+					counterUid: "target-charge",
+					delta: -1,
+				},
+			],
+		});
 		await clickFn('[data-action="edit condition available"]', "View rules");
 		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
 		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
 			"Shared charge",
 		);
-		await clickFn('[data-action="open counter selection"]');
+		await clickFn('[data-ui="CounterRuleFields"] [data-action="open counter selection"]');
 		await clickFn('[data-ui-title="Counters"] [data-action="edit target charge"]');
 		expect(session?.form.state.values.conditions[0].root).toMatchObject({
 			counterUid: "target-charge",
@@ -611,6 +628,17 @@ describe("item section form session", () => {
 					selector: {
 						type: "group",
 						group: "charged items",
+					},
+					receiver: {
+						type: "sequence",
+						available: rule.receiver?.available,
+						outcome: [
+							{
+								type: "counter",
+								counterUid: "shared-charge",
+								delta: -1,
+							},
+						],
 					},
 				})),
 			),

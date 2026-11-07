@@ -118,34 +118,13 @@ const projectOutcomeFn = (
 				type: "counter",
 			},
 			(outcome) => {
-				const { counterOwnerItemUid, showTargetItemTitle } = match(outcome.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => ({
-							counterOwnerItemUid: ownerItemUid,
-							showTargetItemTitle: false,
-						}),
-					)
-					.with(
-						{
-							type: "query",
-							itemUid: P.select(),
-						},
-						(itemUid) => ({
-							counterOwnerItemUid: itemUid,
-							showTargetItemTitle: true,
-						}),
-					)
-					.exhaustive();
+				const counterOwnerItemUid = ownerItemUid;
 				const owner =
 					counterOwnerItemUid === undefined ? undefined : items.get(counterOwnerItemUid);
 				return {
 					...outcome,
 					counterOwnerItemUid,
 					title: owner?.counters?.find(({ uid }) => uid === outcome.counterUid)?.title,
-					targetItemTitle: showTargetItemTitle ? owner?.title : undefined,
 					activeRuleHints: [],
 				};
 			},

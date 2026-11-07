@@ -530,19 +530,17 @@ it("initializes replacement state through the canonical runtime-item constructor
 	];
 	const interaction = config.items.source.interactions?.[0];
 	if (interaction === undefined) throw new Error("Expected replacement interaction.");
-	interaction.dragged = {
-		type: "sequence",
+	const replacement = interaction.receiver;
+	if (replacement?.type !== "sequence") throw new Error("Expected replacement sequence.");
+	interaction.receiver = {
+		...replacement,
 		outcome: [
 			{
 				type: "counter",
 				counterUid: "coincidental",
 				delta: 5,
-				target: {
-					type: "query",
-					itemUid: "target",
-					distance: "any",
-				},
 			},
+			...replacement.outcome,
 		],
 	};
 	const state = stateFn([

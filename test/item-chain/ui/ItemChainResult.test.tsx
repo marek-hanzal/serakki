@@ -384,11 +384,6 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 			},
 			{
 				type: "counter",
-				target: {
-					type: "query",
-					itemUid: query.selector.itemUid,
-					distance: query.distance,
-				},
 				counterUid: "fuel",
 				cost: 3,
 			},
@@ -500,6 +495,9 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 					0,
 				],
 				default: false,
+				selfItemUids: [
+					owner.logic.ownerItemUid,
+				],
 				data: {
 					...line,
 					uid: "item-line",
@@ -557,6 +555,6 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 	expect(space?.querySelectorAll('[data-ui="StudioProductionLineInput"]')).toHaveLength(1);
 	const counter = space?.querySelector('[data-ui="StudioProductionLineCounterInput"]');
 	expect(counter?.textContent).toContain("Fuel");
-	expect(counter?.textContent).toContain("B");
+	expect(counter?.textContent).toContain("Self");
 	expect(counter?.textContent).toContain("−3");
 });

@@ -75,9 +75,6 @@ export const createConfigFn = (small = false) => {
 		outcome: [
 			{
 				type: "counter",
-				target: {
-					type: "self",
-				},
 				counterUid: "life",
 				delta: -1,
 			},

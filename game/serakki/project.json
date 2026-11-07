@@ -19855,7 +19855,24 @@
 					"scale": 1,
 					"materialUid": "28731180-c0ab-4d19-9ecf-3f6d43de759e"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "92f8de7f-690b-578e-9bce-8cc1ad87b4d6",
+						"title": "Fruit requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "wxel4ai66qf93a1wn310yp95"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Fruit Garden within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "djevnl1eu6r1usq3txnbx8w5",
@@ -19865,16 +19882,6 @@
 							"title": "Fruit",
 							"description": "Harvest produce from a nearby planted fruit garden and pack it into an empty crate. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "wxel4ai66qf93a1wn310yp95",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -19924,7 +19931,8 @@
 								]
 							},
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"available": "92f8de7f-690b-578e-9bce-8cc1ad87b4d6"
 						},
 						{
 							"uid": "oultgldr08psrixneyyj38ky",
@@ -20090,7 +20098,7 @@
 			"aypezdd5mxtcclnmhi7kphyv": {
 				"uid": "aypezdd5mxtcclnmhi7kphyv",
 				"title": "Inkwell",
-				"description": "Civilization becomes official the moment somebody starts wasting ink on plans. Limited supply, surprisingly important.",
+				"description": "Civilization becomes official the moment somebody starts wasting ink on plans. Keep it near the camp or townhall when drawing blueprints.",
 				"ui": "detail",
 				"progress": "default",
 				"artwork": {
@@ -22149,9 +22157,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -22680,7 +22685,24 @@
 					"scale": 1,
 					"materialUid": "cf2dcde6-ecb1-460f-a5af-c05a8d3b5769"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "9699757e-4979-51d5-b168-dc933fad56c4",
+						"title": "Rapeseed requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "lmnh1x5m8bk40sk8xq5qe6w5"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Rapeseed Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "tyhdydcbmk5q4hat0647a04b",
@@ -22690,16 +22712,6 @@
 							"title": "Rapeseed",
 							"description": "Harvest rapeseed from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "lmnh1x5m8bk40sk8xq5qe6w5",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -22738,7 +22750,8 @@
 								]
 							},
 							"runtimeMs": 26000,
-							"ui": "default"
+							"ui": "default",
+							"available": "9699757e-4979-51d5-b168-dc933fad56c4"
 						},
 						{
 							"uid": "plyaugr0scgp129izsm4d6tp",
@@ -23899,7 +23912,24 @@
 					"scale": 1,
 					"materialUid": "bd617da6-4b84-4774-8f23-c0cc25084625"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "9fe465e5-677a-5a74-9b4b-930091869199",
+						"title": "Make Charcoal requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "gbm8cfe7jwaqmy3egbxji16p"
+								},
+								"distance": "near-close"
+							},
+							"min": 1,
+							"hint": "Keep Flint And Steel within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "o8f09ijndynqrsop76z1npqe",
@@ -23930,16 +23960,6 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "gbm8cfe7jwaqmy3egbxji16p",
-										"distance": "near-close"
-									},
-									"counterUid": "uses",
-									"cost": 1
 								}
 							],
 							"outcome": {
@@ -23994,7 +24014,8 @@
 							},
 							"artwork": "gg7suufmbre08vtoy15kv6u8",
 							"runtimeMs": 35000,
-							"ui": "default"
+							"ui": "default",
+							"available": "9fe465e5-677a-5a74-9b4b-930091869199"
 						}
 					]
 				}
@@ -24067,7 +24088,24 @@
 					"scale": 1,
 					"materialUid": "1d6b8608-b021-4228-b72a-c04e9f83150e"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "8425ae51-98cc-5572-9b46-a2f557f3a564",
+						"title": "Sheep requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "r2y0wgdu2zxdboof3lqs4bg0"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Sheep Pen within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "knhrlr2p2sf7shedy2gq4fja",
@@ -24077,16 +24115,6 @@
 							"title": "Sheep",
 							"description": "Feed a sheep before releasing it from a nearby populated pen.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "r2y0wgdu2zxdboof3lqs4bg0",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -24116,7 +24144,8 @@
 							},
 							"artwork": "hhec3mqxrgiw7nznb18dl260",
 							"runtimeMs": 32000,
-							"ui": "default"
+							"ui": "default",
+							"available": "8425ae51-98cc-5572-9b46-a2f557f3a564"
 						},
 						{
 							"uid": "sz6toqj8a3dg7ukt3krd8rpn",
@@ -24218,6 +24247,22 @@
 							},
 							"min": 1
 						}
+					},
+					{
+						"uid": "e1d88b5f-dc58-57ec-aebc-0cf7790b61e0",
+						"title": "Grain requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "imrcxilbuisx6f02q5rt7pp3"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Grain Field within reach."
+						}
 					}
 				],
 				"trigger": "open",
@@ -24229,16 +24274,6 @@
 							"title": "Grain",
 							"description": "Harvest loose grain from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "imrcxilbuisx6f02q5rt7pp3",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -24277,7 +24312,8 @@
 								]
 							},
 							"runtimeMs": 24000,
-							"ui": "default"
+							"ui": "default",
+							"available": "e1d88b5f-dc58-57ec-aebc-0cf7790b61e0"
 						},
 						{
 							"uid": "nlo6m3tqzriaf5eiredv2mmz",
@@ -24685,18 +24721,7 @@
 							"uid": "j8ixmrcbitjtryqpa777vdcp",
 							"title": "Stone",
 							"description": "Get the stone from stone deposit.",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "hds0v0xcckj5gcyzuwv8ujg8",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -25174,9 +25199,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -25931,7 +25953,7 @@
 			"czmjliygl2qrfhjah60xo2me": {
 				"uid": "czmjliygl2qrfhjah60xo2me",
 				"title": "Tree",
-				"description": "A tree. Ten useful units of wood, shade, and poor long-term planning. Fully depleting one returns a Tree Seed so forestry can be renewed instead of merely regretted.",
+				"description": "A tree. A nearby Lumber camp can harvest its wood for tools, buildings and several regrettably heavy projects.",
 				"ui": "detail",
 				"progress": "default",
 				"artwork": {
@@ -26610,7 +26632,24 @@
 					"scale": 1,
 					"materialUid": "23e9a0ba-d863-4722-8e24-0100273a96dc"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "69484a4c-e36f-5c9b-b115-fa0ce3bec627",
+						"title": "Goose requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "lqq2ce07cb38mmusi2oan07l"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Goose Pen within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "spt0coweip3eelfveoj9rv8a",
@@ -26620,16 +26659,6 @@
 							"title": "Goose",
 							"description": "Feed and water a goose before releasing it from a nearby populated pen.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "lqq2ce07cb38mmusi2oan07l",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -26680,7 +26709,8 @@
 							},
 							"artwork": "c7nyplvmdbrgzcpmv5dx4xgt",
 							"runtimeMs": 24000,
-							"ui": "default"
+							"ui": "default",
+							"available": "69484a4c-e36f-5c9b-b115-fa0ce3bec627"
 						},
 						{
 							"uid": "cbaej8cdq240iiu2mwdexvys",
@@ -27082,9 +27112,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -29303,10 +29330,42 @@
 						"title": "Honeycomb availability",
 						"root": {
 							"type": "group",
-							"uid": "fc6c459b-5627-5af4-ba15-c6be352545a3",
-							"title": "",
+							"uid": "4c6100d7-b1a8-5e44-87c5-d4766ce774ec",
+							"title": "Required tools and sources",
 							"operator": "and",
 							"children": [
+								{
+									"type": "group",
+									"uid": "fc6c459b-5627-5af4-ba15-c6be352545a3",
+									"title": "",
+									"operator": "and",
+									"children": [
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "vrrlriluo0tlef50wpl5q2bt"
+												},
+												"distance": "close"
+											},
+											"min": 1,
+											"hint": "A beehive must be within reach."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "cuao33ea066g975ysq1nu9fe"
+												},
+												"distance": "close"
+											},
+											"min": 1,
+											"hint": "A flowering field must be within reach."
+										}
+									]
+								},
 								{
 									"type": "range",
 									"query": {
@@ -29317,7 +29376,7 @@
 										"distance": "close"
 									},
 									"min": 1,
-									"hint": "A beehive must be within reach."
+									"hint": "Keep Beehive within reach."
 								},
 								{
 									"type": "range",
@@ -29329,9 +29388,25 @@
 										"distance": "close"
 									},
 									"min": 1,
-									"hint": "A flowering field must be within reach."
+									"hint": "Keep Flower Field within reach."
 								}
 							]
+						}
+					},
+					{
+						"uid": "aaf44caf-2839-50a7-b786-b92af4075017",
+						"title": "Restore Beehive requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "u429hy1jfrysyrnlsim8shyb"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Empty Beehive within reach."
 						}
 					}
 				],
@@ -29343,28 +29418,7 @@
 							"uid": "x43vbbkoqufxufd9g5ibybag",
 							"title": "Honeycomb",
 							"description": "Produce honeycomb when an active beehive and flowering field are within reach. Each batch consumes one unit from both.",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "vrrlriluo0tlef50wpl5q2bt",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "cuao33ea066g975ysq1nu9fe",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -29447,16 +29501,6 @@
 							"description": "Use a fresh bunch of flowers to repopulate a nearby empty hive.",
 							"input": [
 								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "u429hy1jfrysyrnlsim8shyb",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
-								{
 									"type": "materials",
 									"query": {
 										"selector": {
@@ -29485,7 +29529,8 @@
 							},
 							"artwork": "lf8latln6upg44g47cjl34op",
 							"runtimeMs": 20000,
-							"ui": "default"
+							"ui": "default",
+							"available": "aaf44caf-2839-50a7-b786-b92af4075017"
 						}
 					]
 				}
@@ -30117,7 +30162,24 @@
 					"scale": 1,
 					"materialUid": "d76b0d9f-e814-45f5-b3ee-c3d728520083"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "2cfa98db-3eaa-5d0c-b386-274145d8d201",
+						"title": "Dye requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ceh7j608ofnvzynccgq5nwmq"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Dye Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "hae0k15x74ylm0zub19aosmt",
@@ -30127,16 +30189,6 @@
 							"title": "Dye",
 							"description": "Harvest dye from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ceh7j608ofnvzynccgq5nwmq",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -30175,7 +30227,8 @@
 								]
 							},
 							"runtimeMs": 28000,
-							"ui": "default"
+							"ui": "default",
+							"available": "2cfa98db-3eaa-5d0c-b386-274145d8d201"
 						},
 						{
 							"uid": "wqou16iyw4k4q0if69pbdxbx",
@@ -31508,9 +31561,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -31783,9 +31833,6 @@
 										"outcome": [
 											{
 												"type": "counter",
-												"target": {
-													"type": "self"
-												},
 												"counterUid": "uses",
 												"delta": -1
 											}
@@ -31881,9 +31928,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -31921,9 +31965,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -32381,7 +32422,24 @@
 					"scale": 1,
 					"materialUid": "d3e9d14e-0337-4ff2-aa90-5a325897cbee"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "d18bdc91-03ee-5664-8bde-6b7ff8a38fa5",
+						"title": "Cacao Pod requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ytzc2165q8w8o2w1cae8ocf5"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Cacao Grove within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "ypytm7lvsoea71sq7jn1nstw",
@@ -32391,16 +32449,6 @@
 							"title": "Cacao Pod",
 							"description": "Harvest cacao pods from a nearby planted grove. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ytzc2165q8w8o2w1cae8ocf5",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -32439,7 +32487,8 @@
 								]
 							},
 							"runtimeMs": 32000,
-							"ui": "default"
+							"ui": "default",
+							"available": "d18bdc91-03ee-5664-8bde-6b7ff8a38fa5"
 						},
 						{
 							"uid": "vditssf7ghk51t2urfg2xins",
@@ -32568,9 +32617,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -32671,7 +32717,24 @@
 					"scale": 1,
 					"materialUid": "76a3be9c-dfb7-4312-b968-78eb148a0382"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "e8915f20-0d51-5136-b4e1-bae50d176e7d",
+						"title": "Flowers requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "cuao33ea066g975ysq1nu9fe"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Flower Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "mhup0vxqko5gp86qpqkonzrf",
@@ -32681,16 +32744,6 @@
 							"title": "Flowers",
 							"description": "Harvest flowers from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "cuao33ea066g975ysq1nu9fe",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -32729,7 +32782,8 @@
 								]
 							},
 							"runtimeMs": 28000,
-							"ui": "default"
+							"ui": "default",
+							"available": "e8915f20-0d51-5136-b4e1-bae50d176e7d"
 						},
 						{
 							"uid": "fj84ddbfd2xd4dvf0d94mq1u",
@@ -33077,9 +33131,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33108,9 +33159,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33139,9 +33187,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33170,9 +33215,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33201,9 +33243,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33232,9 +33271,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -33263,9 +33299,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -36840,7 +36873,24 @@
 					"scale": 1,
 					"materialUid": "12a61a10-aadc-4aad-8618-e9b11a22d8a3"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "5f6e67d7-0660-5346-9154-0ffd5c22c28b",
+						"title": "Coffee requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ecjzsaixdj6tc96f20xp4uxz"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Coffee Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "u81pzw1c7guiqn6dsc2cmatw",
@@ -36850,16 +36900,6 @@
 							"title": "Coffee",
 							"description": "Harvest coffee from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ecjzsaixdj6tc96f20xp4uxz",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -36898,7 +36938,8 @@
 								]
 							},
 							"runtimeMs": 36000,
-							"ui": "default"
+							"ui": "default",
+							"available": "5f6e67d7-0660-5346-9154-0ffd5c22c28b"
 						},
 						{
 							"uid": "wkgpnffhyvsmas8k3hg6i320",
@@ -37757,9 +37798,6 @@
 									"outcome": [
 										{
 											"type": "counter",
-											"target": {
-												"type": "self"
-											},
 											"counterUid": "uses",
 											"delta": -1
 										}
@@ -38287,9 +38325,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -38318,9 +38353,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -39183,7 +39215,24 @@
 					"scale": 1,
 					"materialUid": "f134929a-be17-4a13-9b47-e9622def0495"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "cc1dfb90-6ea2-5e71-8577-2fb02522d3bd",
+						"title": "Cotton requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "sy01gwgqbum87oa96usrv67x"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Cotton Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "el6tgmt57bibfh3x5i1amj5u",
@@ -39193,16 +39242,6 @@
 							"title": "Cotton",
 							"description": "Harvest cotton from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "sy01gwgqbum87oa96usrv67x",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -39241,7 +39280,8 @@
 								]
 							},
 							"runtimeMs": 24000,
-							"ui": "default"
+							"ui": "default",
+							"available": "cc1dfb90-6ea2-5e71-8577-2fb02522d3bd"
 						},
 						{
 							"uid": "gb32eu89rfjrne03v6jfvopv",
@@ -39880,7 +39920,24 @@
 					"scale": 1,
 					"materialUid": "74bfa969-4293-4d9c-9789-c7bc836ae71a"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "22fac6a4-285e-5c60-a3fe-cecd9ef5e981",
+						"title": "Pig requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "f6g1qfue0p6bochjsgdtcnva"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Pig Pen within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "dmhtf6nk43omk6bj16pmgnlg",
@@ -39890,16 +39947,6 @@
 							"title": "Pig",
 							"description": "Feed and water a pig before releasing it from a nearby populated pen.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "f6g1qfue0p6bochjsgdtcnva",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -39950,7 +39997,8 @@
 							},
 							"artwork": "hklguucs52jngeyhf2cmmz0b",
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"available": "22fac6a4-285e-5c60-a3fe-cecd9ef5e981"
 						},
 						{
 							"uid": "g89g3foom047yicj87qnpbpz",
@@ -40167,9 +40215,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -41161,7 +41206,24 @@
 					"scale": 1,
 					"materialUid": "0bfd4802-df06-4851-8d06-25a4e653d379"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "1bf4bd4c-5359-5f8c-86a0-e83eb4bb245f",
+						"title": "Cow requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ekstw01ksb6lp64ums0563jk"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Cow Pen within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "ghznip8tv7x716i0zkbq0jqu",
@@ -41171,16 +41233,6 @@
 							"title": "Cow",
 							"description": "Feed and water a cow before releasing it from a nearby populated pen.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ekstw01ksb6lp64ums0563jk",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -41231,7 +41283,8 @@
 							},
 							"artwork": "cu5g8wg1z1z5egmgcf3x02jb",
 							"runtimeMs": 36000,
-							"ui": "default"
+							"ui": "default",
+							"available": "1bf4bd4c-5359-5f8c-86a0-e83eb4bb245f"
 						},
 						{
 							"uid": "soygn8wufnaljlr54wwfc8wt",
@@ -41896,9 +41949,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -41927,9 +41977,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -41958,9 +42005,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -41989,9 +42033,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42020,9 +42061,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42051,9 +42089,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42082,9 +42117,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42113,9 +42145,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42144,9 +42173,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42175,9 +42201,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42206,9 +42229,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42237,9 +42257,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -42268,9 +42285,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -44067,111 +44081,130 @@
 						"title": "Townhall II Blueprint requirements",
 						"root": {
 							"type": "group",
-							"uid": "690e7ac6-8ced-4578-b85f-8e08cf412c84",
-							"title": "All requirements",
+							"uid": "eb4c7604-4e21-5510-b497-9287451c17dd",
+							"title": "Required tools and sources",
 							"operator": "and",
 							"children": [
 								{
 									"type": "group",
-									"uid": "903140d5-1d3a-442f-941b-352018c1b481",
-									"title": "",
+									"uid": "690e7ac6-8ced-4578-b85f-8e08cf412c84",
+									"title": "All requirements",
 									"operator": "and",
 									"children": [
 										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+											"type": "group",
+											"uid": "903140d5-1d3a-442f-941b-352018c1b481",
+											"title": "",
+											"operator": "and",
+											"children": [
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a House first."
 												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a House first."
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Well first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "vzszf54dp2dsk1epd2qnte03"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Sawmill first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "dv790bcpr47j0c98uu8k89tf"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build Stoneworks first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "yc0am9mudbeggwjs6dzusk3j"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Carpenter workshop first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "cf5wj8sin5bzx02srb49u1sg"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Charcoal Kiln first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "tacmmsi662wvdnoz6i21n1wp"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Waste Incinerator first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "dob6o4r9l8xrn7u5iamgfpyg"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build School - Tier 1 first."
+												}
+											]
 										},
 										{
 											"type": "range",
 											"query": {
 												"selector": {
 													"type": "item",
-													"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+													"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
 												},
 												"distance": "far"
 											},
-											"min": 1,
-											"hint": "Build a Well first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "vzszf54dp2dsk1epd2qnte03"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Sawmill first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "dv790bcpr47j0c98uu8k89tf"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build Stoneworks first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "yc0am9mudbeggwjs6dzusk3j"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Carpenter workshop first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "cf5wj8sin5bzx02srb49u1sg"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Charcoal Kiln first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "tacmmsi662wvdnoz6i21n1wp"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Waste Incinerator first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "dob6o4r9l8xrn7u5iamgfpyg"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build School - Tier 1 first."
+											"min": 1
 										}
 									]
 								},
@@ -44180,11 +44213,12 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+											"itemUid": "aypezdd5mxtcclnmhi7kphyv"
 										},
 										"distance": "far"
 									},
-									"min": 1
+									"min": 1,
+									"hint": "Keep Inkwell within reach."
 								}
 							]
 						}
@@ -44474,16 +44508,6 @@
 										"distance": "far"
 									},
 									"quantity": 3
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "aypezdd5mxtcclnmhi7kphyv",
-										"distance": "far"
-									},
-									"counterUid": "uses",
-									"cost": 3
 								}
 							],
 							"outcome": {
@@ -45205,7 +45229,24 @@
 					"scale": 1,
 					"materialUid": "526bb9be-132e-4e1d-98eb-773ecfac9dd1"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "bab8bb3a-e70c-5423-8f22-a651373f9421",
+						"title": "Hop requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "phhu5c11zowwjnv1b1rpmebx"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Hop Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "niulz9ont96dfvj6jhtdyxgk",
@@ -45215,16 +45256,6 @@
 							"title": "Hop",
 							"description": "Harvest hop from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "phhu5c11zowwjnv1b1rpmebx",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -45263,7 +45294,8 @@
 								]
 							},
 							"runtimeMs": 26000,
-							"ui": "default"
+							"ui": "default",
+							"available": "bab8bb3a-e70c-5423-8f22-a651373f9421"
 						},
 						{
 							"uid": "jaiwddetqqmdlp9uh3m6d871",
@@ -46682,7 +46714,24 @@
 					"scale": 1,
 					"materialUid": "000ac6b1-a8ea-4606-9de7-ba8e226d9e5f"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "2e376fbe-5262-5550-a322-5a1190198ec3",
+						"title": "Corn requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "om31d2frwk86m6dhiirx7kw6"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Corn Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "o5el023ny7a1e5r483t3su21",
@@ -46692,16 +46741,6 @@
 							"title": "Corn",
 							"description": "Harvest corn from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "om31d2frwk86m6dhiirx7kw6",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -46740,7 +46779,8 @@
 								]
 							},
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"available": "2e376fbe-5262-5550-a322-5a1190198ec3"
 						},
 						{
 							"uid": "avq4np0z3frkwxmy3ux10y04",
@@ -52057,7 +52097,24 @@
 					"scale": 1,
 					"materialUid": "b63d4052-6fb3-4475-8f26-1c05b4805caf"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "89eaeed2-cdae-5f75-b083-1abc439c0105",
+						"title": "Pumpkin requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "umbaslum2ylw4w0bysyhocou"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Pumpkin Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "ufobueyrz5yuui54rk6vp4qn",
@@ -52067,16 +52124,6 @@
 							"title": "Pumpkin",
 							"description": "Harvest pumpkins from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "umbaslum2ylw4w0bysyhocou",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -52115,7 +52162,8 @@
 								]
 							},
 							"runtimeMs": 32000,
-							"ui": "default"
+							"ui": "default",
+							"available": "89eaeed2-cdae-5f75-b083-1abc439c0105"
 						},
 						{
 							"uid": "psy11qd4h192r0g2h0fbljyx",
@@ -52616,7 +52664,24 @@
 					"scale": 1,
 					"materialUid": "7788656c-bca2-434c-a5ca-cb7539705133"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "08e58cdd-2a0f-557f-9c68-9fde0b0ad442",
+						"title": "Herbs requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "qs93ro2wex61c7emcew4s9ek"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Herb Garden within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "e34wxw4pl81s5dn98m1q6v38",
@@ -52626,16 +52691,6 @@
 							"title": "Herbs",
 							"description": "Harvest herbs from a nearby planted herb garden. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "qs93ro2wex61c7emcew4s9ek",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -52674,7 +52729,8 @@
 								]
 							},
 							"runtimeMs": 28000,
-							"ui": "default"
+							"ui": "default",
+							"available": "08e58cdd-2a0f-557f-9c68-9fde0b0ad442"
 						},
 						{
 							"uid": "sif6nj47z0o3z38czvi6oxm8",
@@ -52896,9 +52952,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -52941,9 +52994,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -56575,9 +56625,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -56615,9 +56662,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -56655,9 +56699,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -56761,9 +56802,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -57249,7 +57287,24 @@
 					"scale": 1,
 					"materialUid": "6c1897ec-bc1e-4d34-8e49-552df284a876"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "df6d44a1-637e-59ba-baed-153cb422f8cc",
+						"title": "Cut Grass requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "bnkd4ndcnhsoge5e7s4uenm0"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Grass Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "fuc9r95s3xalq9woeol6uwyr",
@@ -57259,16 +57314,6 @@
 							"title": "Cut Grass",
 							"description": "Harvest cut grass from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "bnkd4ndcnhsoge5e7s4uenm0",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -57307,7 +57352,8 @@
 								]
 							},
 							"runtimeMs": 18000,
-							"ui": "default"
+							"ui": "default",
+							"available": "df6d44a1-637e-59ba-baed-153cb422f8cc"
 						},
 						{
 							"uid": "aem6lji88p1dkr3xpkyrjzis",
@@ -60135,16 +60181,6 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ujmvqe9lnv83894jst1507ng",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
 								}
 							],
 							"available": "5568bc41-7df4-50ae-b504-3ba7ddc3396f",
@@ -61215,7 +61251,24 @@
 					"scale": 1,
 					"materialUid": "6ead003b-1f83-4d2a-9c18-af3232919158"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "7ed4c483-041e-509c-bce5-f280e6c317b3",
+						"title": "Sunflower requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j1qvbr13f0cxd3ds0c642yjo"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Sunflower Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "td2lyhr75e5xamshdw0mor4x",
@@ -61225,16 +61278,6 @@
 							"title": "Sunflower",
 							"description": "Harvest sunflower from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "j1qvbr13f0cxd3ds0c642yjo",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -61273,7 +61316,8 @@
 								]
 							},
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"available": "7ed4c483-041e-509c-bce5-f280e6c317b3"
 						},
 						{
 							"uid": "x1klyzyir5ctxuab6qckdbfk",
@@ -61901,7 +61945,24 @@
 					"scale": 1,
 					"materialUid": "ed3b5948-47f5-45d7-acff-eca95d1e6f7f"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "edabadb7-fe4e-5669-b954-436cd9dcb0f9",
+						"title": "Sugar Beet requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "hqrm0shkrcrp9i6d2m8ysr0t"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Sugar Beet Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "kqtivdfm357i5nyklu1dk0n5",
@@ -61911,16 +61972,6 @@
 							"title": "Sugar Beet",
 							"description": "Harvest sugar beet from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "hqrm0shkrcrp9i6d2m8ysr0t",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -61959,7 +62010,8 @@
 								]
 							},
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"available": "edabadb7-fe4e-5669-b954-436cd9dcb0f9"
 						},
 						{
 							"uid": "ngnsgdzhrggxzs541f66evwt",
@@ -63222,9 +63274,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -63862,7 +63911,24 @@
 					"scale": 1,
 					"materialUid": "7737675a-704b-494a-a5ff-078e8737cf65"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "35569026-0d15-5004-ba77-23bea63c3bca",
+						"title": "Grape requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "o1gor2xgnplb8ef4mn5lqwyl"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Grape Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "epxxv4s1uv5r71lvddox8o6j",
@@ -63872,16 +63938,6 @@
 							"title": "Grape",
 							"description": "Harvest grape from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "o1gor2xgnplb8ef4mn5lqwyl",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -63920,7 +63976,8 @@
 								]
 							},
 							"runtimeMs": 32000,
-							"ui": "default"
+							"ui": "default",
+							"available": "35569026-0d15-5004-ba77-23bea63c3bca"
 						},
 						{
 							"uid": "fvqk8aob9w4lr0rbpwzo39q6",
@@ -66228,9 +66285,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -68422,9 +68476,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -68454,9 +68505,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -68486,9 +68534,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -68518,9 +68563,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -68550,9 +68592,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -70223,18 +70262,7 @@
 							"uid": "mlsw4j4579s56p12jtwt4q00",
 							"title": "Bubbles",
 							"description": "World will be nicer with some bubbles around",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "i4y31g4ivr6cetcs6zbgy2vf",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -70968,6 +70996,22 @@
 							"min": 1,
 							"hint": "A populated chicken coop must be within reach."
 						}
+					},
+					{
+						"uid": "f121b02b-397e-55c4-9691-49c0a082ee68",
+						"title": "Chicken requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "ovdqj7txazzmjzi4kiq764sm"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Chicken Coop within reach."
+						}
 					}
 				],
 				"trigger": "open",
@@ -70979,16 +71023,6 @@
 							"title": "Chicken",
 							"description": "Feed a chicken before releasing it from a nearby populated coop.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ovdqj7txazzmjzi4kiq764sm",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -71018,7 +71052,8 @@
 							},
 							"artwork": "qm51fn3rb3az6jd8skoliejo",
 							"runtimeMs": 20000,
-							"ui": "default"
+							"ui": "default",
+							"available": "f121b02b-397e-55c4-9691-49c0a082ee68"
 						},
 						{
 							"uid": "zupskpn8c6pdilgbqan5zl7c",
@@ -75715,18 +75750,7 @@
 							"uid": "tk2ihw9gom3t46i6k9gwmuj3",
 							"title": "Chop the wood from a tree",
 							"description": "Get the wood from a tree. Find the tree. No tree, no wood. Really.",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "czmjliygl2qrfhjah60xo2me",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -75825,7 +75849,7 @@
 			"vrrlriluo0tlef50wpl5q2bt": {
 				"uid": "vrrlriluo0tlef50wpl5q2bt",
 				"title": "Beehive",
-				"description": "An active colony supplying honey production. Each Honeycomb job consumes one hive unit; once exhausted, the structure remains as an Empty Beehive.",
+				"description": "An active colony supplying honey production. Keep it near an Apiary to harvest honeycomb.",
 				"ui": "detail",
 				"progress": "default",
 				"artwork": {
@@ -79346,9 +79370,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -79386,9 +79407,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								},
@@ -80327,75 +80345,94 @@
 						"title": "Townhall I Blueprint requirements",
 						"root": {
 							"type": "group",
-							"uid": "227966e5-eae5-463e-a3a0-9e71acc97292",
-							"title": "All requirements",
+							"uid": "ae0563ed-691c-51dd-b102-95424bf0e57b",
+							"title": "Required tools and sources",
 							"operator": "and",
 							"children": [
 								{
 									"type": "group",
-									"uid": "efc0d673-4397-4952-b805-9b497b90e6a4",
-									"title": "",
+									"uid": "227966e5-eae5-463e-a3a0-9e71acc97292",
+									"title": "All requirements",
 									"operator": "and",
 									"children": [
 										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "vrjsj1cqzlky11b0wvd6ye0l"
+											"type": "group",
+											"uid": "efc0d673-4397-4952-b805-9b497b90e6a4",
+											"title": "",
+											"operator": "and",
+											"children": [
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "vrjsj1cqzlky11b0wvd6ye0l"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Lumber Camp first."
 												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Lumber Camp first."
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "clmb5usqob6j1z5udyd487m5"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Stonemason Camp first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a House first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "oohijxpd9l43544ki7h6koaf"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build an Explorer first."
+												},
+												{
+													"type": "range",
+													"query": {
+														"selector": {
+															"type": "item",
+															"itemUid": "b3s2zbbcu7fggst61pzd762l"
+														},
+														"distance": "far"
+													},
+													"min": 1,
+													"hint": "Build a Hunter first."
+												}
+											]
 										},
 										{
 											"type": "range",
 											"query": {
 												"selector": {
 													"type": "item",
-													"itemUid": "clmb5usqob6j1z5udyd487m5"
+													"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
 												},
 												"distance": "far"
 											},
-											"min": 1,
-											"hint": "Build a Stonemason Camp first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "r37rbdbf8ntc3tt56yv1549n"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a House first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "oohijxpd9l43544ki7h6koaf"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build an Explorer first."
-										},
-										{
-											"type": "range",
-											"query": {
-												"selector": {
-													"type": "item",
-													"itemUid": "b3s2zbbcu7fggst61pzd762l"
-												},
-												"distance": "far"
-											},
-											"min": 1,
-											"hint": "Build a Hunter first."
+											"min": 1
 										}
 									]
 								},
@@ -80404,11 +80441,12 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+											"itemUid": "aypezdd5mxtcclnmhi7kphyv"
 										},
 										"distance": "far"
 									},
-									"min": 1
+									"min": 1,
+									"hint": "Keep Inkwell within reach."
 								}
 							]
 						}
@@ -80591,16 +80629,6 @@
 										"distance": "far"
 									},
 									"quantity": 2
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "aypezdd5mxtcclnmhi7kphyv",
-										"distance": "far"
-									},
-									"counterUid": "uses",
-									"cost": 2
 								}
 							],
 							"outcome": {
@@ -80857,9 +80885,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -81797,18 +81822,7 @@
 							"uid": "anmk1kp2ng1nav8plkhipn9l",
 							"title": "Clay",
 							"description": "Mugs and other clay-based stuff is waiting",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "fgt515l3fvcj1yqzhmb2xjkb",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -83291,7 +83305,24 @@
 					"scale": 1,
 					"materialUid": "48518acd-1421-405e-b8a7-4294c911341e"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "25a61bef-fc2e-5a51-afec-bf29db257bbd",
+						"title": "Vegetables requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "txlir5vk0o6iljcgv6tx1o1q"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Vegetable Garden within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "owfrrsndc7kytnao54yy45c6",
@@ -83301,16 +83332,6 @@
 							"title": "Vegetables",
 							"description": "Harvest produce from a nearby planted vegetable garden and pack it into an empty crate. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "txlir5vk0o6iljcgv6tx1o1q",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -83360,7 +83381,8 @@
 								]
 							},
 							"runtimeMs": 26000,
-							"ui": "default"
+							"ui": "default",
+							"available": "25a61bef-fc2e-5a51-afec-bf29db257bbd"
 						},
 						{
 							"uid": "tgkn8opb20a8hgilgtdq93sy",
@@ -83913,9 +83935,6 @@
 								"outcome": [
 									{
 										"type": "counter",
-										"target": {
-											"type": "self"
-										},
 										"counterUid": "uses",
 										"delta": -1
 									},
@@ -83961,7 +83980,24 @@
 					"scale": 1,
 					"materialUid": "f9de0d98-30d5-4309-b3f0-b33d7709aa1d"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "e137173a-c953-5798-95cc-760d9fb975a5",
+						"title": "Flax requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "mp2maik3tk3jwvt78hwfjw9x"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Flax Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "kz9mlfjdwtdafkzm1coal05w",
@@ -83971,16 +84007,6 @@
 							"title": "Flax",
 							"description": "Harvest flax from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "mp2maik3tk3jwvt78hwfjw9x",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -84019,7 +84045,8 @@
 								]
 							},
 							"runtimeMs": 26000,
-							"ui": "default"
+							"ui": "default",
+							"available": "e137173a-c953-5798-95cc-760d9fb975a5"
 						},
 						{
 							"uid": "brry1dnpcug660arslnlgru8",
@@ -85000,7 +85027,24 @@
 					"scale": 1,
 					"materialUid": "4fabf476-ea72-4806-8d68-a23218558841"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "49f2ec2b-f695-59e5-9df4-61a65994fa50",
+						"title": "Sugar Cane requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "bwa5v4j1546dw6utogyygd4x"
+								},
+								"distance": "close"
+							},
+							"min": 1,
+							"hint": "Keep Sugar Cane Field within reach."
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"defaultLineUid": "eiteiv859wc1golmt6uqdqos",
@@ -85010,16 +85054,6 @@
 							"title": "Sugar Cane",
 							"description": "Harvest sugar cane from a nearby planted field. Supply one bucket of water; the empty bucket is returned.",
 							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "bwa5v4j1546dw6utogyygd4x",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
-								},
 								{
 									"type": "materials",
 									"query": {
@@ -85058,7 +85092,8 @@
 								]
 							},
 							"runtimeMs": 28000,
-							"ui": "default"
+							"ui": "default",
+							"available": "49f2ec2b-f695-59e5-9df4-61a65994fa50"
 						},
 						{
 							"uid": "omhlyyud6fdpijb99vw8tqwi",
@@ -85379,9 +85414,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "uses",
 									"delta": -1
 								}
@@ -86244,16 +86276,6 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "ezgt6azowldg68m4m0j3wwy8",
-										"distance": "close"
-									},
-									"counterUid": "uses",
-									"cost": 1
 								}
 							],
 							"available": "8e9281f8-0825-5204-8486-e4535818a41f",

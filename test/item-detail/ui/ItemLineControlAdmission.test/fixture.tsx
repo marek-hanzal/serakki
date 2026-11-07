@@ -142,9 +142,6 @@ export const setup = async ({
 									},
 									{
 										type: "counter",
-										target: {
-											type: "self",
-										},
 										counterUid: "charge",
 										cost: 2,
 									},
@@ -158,9 +155,6 @@ export const setup = async ({
 								input: [
 									{
 										type: "counter",
-										target: {
-											type: "self",
-										},
 										counterUid: "charge",
 										cost: 7,
 									},

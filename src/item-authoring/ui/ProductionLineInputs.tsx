@@ -65,31 +65,7 @@ const CounterInput = ({
 						{presentation.counterLabel}
 					</p>
 				</div>
-				{match(input.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => <span className="text-xs text-muted">{presentation.payerLabel}</span>,
-					)
-					.with(
-						{
-							type: "query",
-						},
-						({ itemUid, distance }) => (
-							<QueryDetail
-								query={{
-									selector: {
-										type: "item",
-										itemUid,
-									},
-									distance,
-								}}
-								heading="One payer"
-							/>
-						),
-					)
-					.exhaustive()}
+				<span className="text-xs text-muted">{presentation.payerLabel}</span>
 			</div>
 			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
 				−{presentation.costLabel}

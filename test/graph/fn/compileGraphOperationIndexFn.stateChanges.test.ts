@@ -7,15 +7,18 @@ import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 
 it("preserves state-changing roles and Condition provenance without inventing Remove or Counter producers", () => {
-	const target = {
-		type: "query",
-		itemUid: "fed",
-		distance: "close",
-	};
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
 			configFn({
 				wolf: itemFn("wolf", {
+					counters: [
+						{
+							uid: "energy",
+							title: "Energy",
+							initial: 2,
+							max: 10,
+						},
+					],
 					production: {
 						lines: [
 							lineFn("act", {
@@ -24,7 +27,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 										type: "counter",
 										counterUid: "energy",
 										cost: 0.25,
-										target,
 									},
 								],
 								outcome: {
@@ -44,7 +46,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 															type: "counter",
 															counterUid: "energy",
 															delta: -0.5,
-															target,
 														},
 													],
 												},
@@ -61,16 +62,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 						})),
 					},
 				}),
-				fed: itemFn("fed", {
-					counters: [
-						{
-							uid: "energy",
-							title: "Energy",
-							initial: 2,
-							max: 10,
-						},
-					],
-				}),
 			}),
 		),
 	);
@@ -79,7 +70,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 	if (line === undefined) throw new Error("Missing Line operation.");
 	const counterNode = readGraphLogicIdFn({
 		kind: "counter",
-		ownerItemUid: "fed",
+		ownerItemUid: "wolf",
 		uid: "energy",
 	});
 	const cost = facts.edges.find(({ kind }) => kind === "counter-input");

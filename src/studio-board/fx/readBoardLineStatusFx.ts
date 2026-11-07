@@ -110,15 +110,13 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 						{
 							type: "counter",
 						},
-						({ ready, counterUid, cost, available, payer }) => ({
+						({ ready, counterUid, cost, available }) => ({
 							inputIndex,
 							type: "counter",
 							ready,
 							counterUid,
 							cost,
 							available,
-							payerItemId: payer?.itemId,
-							payerItemUid: payer?.itemUid,
 						}),
 					)
 					.exhaustive(),

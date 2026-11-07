@@ -23,7 +23,6 @@ import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionS
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
@@ -177,12 +176,9 @@ const validateLineReferencesFn = ({
 				{
 					type: "counter",
 				},
-				({ target, counterUid }) =>
-					validateCounterReferenceFn({
-						config,
-						groups,
-						target,
-						selfItems: [
+				({ counterUid }) =>
+					validateCounterOwnersFn({
+						owners: [
 							item,
 						],
 						counterUid,
@@ -347,65 +343,6 @@ const validateCounterOwnersFn = ({
 				],
 	);
 
-/** Input and Outcome references may explicitly select a different definition. */
-const validateCounterReferenceFn = ({
-	config,
-	groups,
-	selfItems = [],
-	target,
-	counterUid,
-	path,
-	source,
-}: {
-	readonly config: GameConfig;
-	readonly groups: ReadonlySet<string>;
-	readonly selfItems?: readonly ItemSchema.Type[];
-	readonly target: ExactItemTargetSchema.Type;
-	readonly counterUid: string;
-	readonly path: DiagnosticPathSchema.Type;
-	readonly source?: string;
-}): GameDiagnosticsSchema.Type => {
-	const targetItemUid = match(target)
-		.with(
-			{
-				type: "query",
-			},
-			({ itemUid }) => itemUid,
-		)
-		.otherwise(() => undefined);
-	const diagnostics =
-		targetItemUid === undefined
-			? []
-			: validateSelectorReferenceFn({
-					config,
-					groups,
-					selector: {
-						type: "item",
-						itemUid: targetItemUid,
-					},
-					path: [
-						...path,
-						"target",
-					],
-					source,
-				});
-	const owners =
-		targetItemUid === undefined
-			? selfItems
-			: [
-					config.itemById.get(targetItemUid),
-				];
-	diagnostics.push(
-		...validateCounterOwnersFn({
-			owners,
-			counterUid,
-			path,
-			source,
-		}),
-	);
-	return diagnostics;
-};
-
 const validateOutcomeFn = ({
 	config,
 	groups,
@@ -450,11 +387,8 @@ const validateOutcomeFn = ({
 			},
 			(drop) => {
 				diagnostics.push(
-					...validateCounterReferenceFn({
-						config,
-						groups,
-						target: drop.target,
-						selfItems,
+					...validateCounterOwnersFn({
+						owners: selfItems,
 						counterUid: drop.counterUid,
 						path,
 						source,

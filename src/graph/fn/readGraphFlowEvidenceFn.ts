@@ -104,25 +104,8 @@ export const readGraphFlowEvidenceFn = (
 								type: "counter",
 							},
 							(input) => {
-								const ownerItemUids = match(input.target)
-									.with(
-										{
-											type: "self",
-										},
-										() =>
-											operation.kind === "line"
-												? operation.selfItemUids
-												: undefined,
-									)
-									.with(
-										{
-											type: "query",
-										},
-										({ itemUid }) => [
-											itemUid,
-										],
-									)
-									.exhaustive();
+								const ownerItemUids =
+									operation.kind === "line" ? operation.selfItemUids : undefined;
 								const counters =
 									ownerItemUids === undefined
 										? `Self local UID ${JSON.stringify(input.counterUid)} on the exact incoming Item`
@@ -138,7 +121,7 @@ export const readGraphFlowEvidenceFn = (
 													),
 												)
 												.join(" | ");
-								return `Input ${index + 1}: Counter ${counters}; cost=${input.cost}; one payer when the Line starts`;
+								return `Input ${index + 1}: Counter ${counters}; cost=${input.cost}; exact Self payment when the Line starts`;
 							},
 						)
 						.exhaustive(),

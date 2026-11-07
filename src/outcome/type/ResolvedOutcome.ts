@@ -77,10 +77,8 @@ export namespace ResolvedOutcome {
 		readonly type: "counter";
 		readonly counterUid: IdSchema.Type;
 		readonly delta: number;
-		readonly targets: readonly {
-			readonly itemId: IdSchema.Type;
-			readonly itemUid: IdSchema.Type;
-		}[];
+		readonly itemId: IdSchema.Type;
+		readonly itemUid: IdSchema.Type;
 	}
 	export interface Remove {
 		readonly type: "remove";

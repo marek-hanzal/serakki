@@ -51,9 +51,6 @@ it("Board consumption destroys the container and interior work while an independ
 					},
 					{
 						type: "counter",
-						target: {
-							type: "self",
-						},
 						counterUid: "energy",
 						cost: 1,
 					},

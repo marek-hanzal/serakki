@@ -31,7 +31,7 @@ Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a
 
 Each successful pulse starts one Job and removes its ticket in the same atomic attempt. A busy machine or missing inputs leaves the ticket intact; a later pulse searches again. Multiple tickets compete through ordinary complete input payment.
 
-A factory can instead own an Interval with **Order → Self**. For a ticket carrying a Units Counter, a query Counter input on the recipe can pay one unit from one eligible nearby ticket. The ticket's own zero-Units Reaction can remove it. Counter input payment is exact and rolls back when the owning attempt fails. A query Counter Outcome changes every matching target and saturates at its bounds; it is not the same single-payer payment policy.
+A ticket carrying Units can own the Interval instead: require Units ≥ 1, Order a ready factory, then decrement its own Units in the same direct plan. A refused Order rolls back the complete attempt; the ticket’s zero-Units Reaction removes it after its final successful start. A factory-owned Interval with Order Self can perform continuous production or consume physical tickets as material inputs. It cannot charge another Item’s Counter.
 
 A persistent automation marker may gate the factory Interval without being consumed. A Reaction fires once per observed false-to-true activation; a continuously true marker does not by itself repeat successful work.
 

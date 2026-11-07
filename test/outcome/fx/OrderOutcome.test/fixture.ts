@@ -58,9 +58,6 @@ export const configFn = (material = false) => {
 		input: [
 			{
 				type: "counter",
-				target: {
-					type: "self",
-				},
 				counterUid: "coins",
 				cost: 3,
 			},

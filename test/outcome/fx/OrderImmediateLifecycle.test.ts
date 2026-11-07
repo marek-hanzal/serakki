@@ -56,7 +56,7 @@ it("bounds recursive zero-time Orders while retaining already-paid blocked work"
 	]);
 });
 
-it("lets competing factory Intervals pay one ticket unit once and the depleted ticket remove itself", () => {
+it("lets a ticket Interval order one factory, spend its own unit and retire without charging timed work again", () => {
 	const config = configFn();
 	config.items.water.reactions = undefined;
 	config.items.tool.counters = [
@@ -82,6 +82,18 @@ it("lets competing factory Intervals pay one ticket unit once and the depleted t
 			},
 		},
 	];
+	config.items.tool.conditions.push({
+		uid: "funded",
+		title: "Ticket has units",
+		root: {
+			type: "counter",
+			counterUid: "units",
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+			not: false,
+		},
+	});
 	config.items.tool.reactions = [
 		{
 			uid: "retire",
@@ -95,33 +107,28 @@ it("lets competing factory Intervals pay one ticket unit once and the depleted t
 			],
 		},
 	];
-	config.items.forge.interval = [
+	config.items.tool.interval = [
 		{
 			uid: "orders",
 			intervalMs: 100,
+			available: "funded",
 			type: "sequence",
 			outcome: [
 				{
 					type: "order",
 					target: {
-						type: "self",
+						type: "query",
+						itemUid: "forge",
+						distance: "any",
 					},
 					productionUid,
 				},
+				{
+					type: "counter",
+					counterUid: "units",
+					delta: -1,
+				},
 			],
-		},
-	];
-	const line = config.items.forge.production!.lines.find(({ uid }) => uid === productionUid)!;
-	line.input = [
-		{
-			type: "counter",
-			counterUid: "units",
-			cost: 1,
-			target: {
-				type: "query",
-				itemUid: "tool",
-				distance: "any",
-			},
 		},
 	];
 	const result = Effect.runSync(

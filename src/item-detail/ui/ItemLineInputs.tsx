@@ -284,7 +284,7 @@ const ItemLineInputTooltip = ({
 	);
 };
 
-/** A paid cost stays paid even when its original payer has disappeared. */
+/** Paid work never rechecks or charges the owner’s current Counter balance. */
 const ItemCounterInput = ({ input }: { readonly input: readItemLineInputsFx.CounterInput }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();

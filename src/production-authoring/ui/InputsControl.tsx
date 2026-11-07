@@ -2,7 +2,7 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { Markdown } from "~/ui/ui/Markdown";
 import { Flame, Gauge } from "lucide-react";
 import { match } from "ts-pattern";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -35,21 +35,10 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 	const project = useStudioProject();
 	const {
 		selfItem: ownerItem,
-		lineUid,
 		selection: { inputIndex },
 	} = useLineAuthoring();
 	const { selfSubjects } = useLineAuthoringItems();
-	// One preview namespace labels this Line's Self costs; it never enters saved targets.
-	const [selfPreview, setSelfPreviewFn] = useState<{
-		readonly ownerUid: string | undefined;
-		readonly lineUid: string | undefined;
-		readonly itemUid: string;
-	}>();
-	const inferredSelfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
-	const selfItemUid =
-		selfPreview?.ownerUid === ownerItem?.uid && selfPreview?.lineUid === lineUid
-			? (selfPreview?.itemUid ?? null)
-			: inferredSelfItemUid;
+	const selfItemUid = selfSubjects.length === 1 ? selfSubjects[0].uid : null;
 	const validationIssues = useFormValidationIssues(value);
 	const issuesByInput = value.map((_input, index) =>
 		readStudioFormValidationIssuesFn(validationIssues, [
@@ -78,21 +67,9 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		{
 			id: "counter",
 			label: "Counter cost",
-			description: "Pay a fixed amount from one Item when the Line starts.",
+			description: "Pay a fixed amount from Self when the Line starts.",
 			icon: <Gauge className="size-5" />,
-			onSelectFn: () =>
-				addInputFn(
-					ownerItem === undefined
-						? {
-								...DraftDefaults.inputs.counter,
-								target: {
-									type: "query",
-									itemUid: "",
-									distance: "any",
-								},
-							}
-						: DraftDefaults.inputs.counter,
-				),
+			onSelectFn: () => addInputFn(DraftDefaults.inputs.counter),
 		},
 	];
 	return (
@@ -101,7 +78,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before the Line starts.**\n\nMaterials are selected directly from the Board. Production waits without claiming partial supply, then pays Counter costs and permanently consumes the complete material cohort atomically at Job start. Consumed items and their Inventories are gone; cancellation and blocked output do not refund or charge again.\n\nFor a reusable tool, use an ordinary query Rule in the Line’s Available Condition instead of a material input. Conditions do not claim tools: one matching tool may serve several Lines, including while busy. Production pauses while its live Available Condition fails and resumes with any matching replacement.\n\nLeave the list empty if the Line needs nothing."
+							"**Every input must be ready before the Line starts.**\n\nMaterials are selected directly from the Board. A successful start pays Counter costs and permanently consumes the complete material cohort atomically at Job start. Consumed items and their Inventories are gone; cancellation and blocked output do not refund or charge again.\n\nFor a reusable tool, use an ordinary query Rule in the Line’s Available Condition instead of a material input. Conditions do not claim tools: one matching tool may serve several Lines, including while busy. Production pauses while its live Available Condition fails and resumes with any matching replacement.\n\nLeave the list empty if the Line needs nothing."
 						}
 					</Markdown>
 				}
@@ -289,14 +266,6 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								<CounterInputControl
 									input={input}
 									issues={issuesByInput[index]}
-									selfItemUid={selfItemUid}
-									onSelfItemUidChangeFn={(itemUid) =>
-										setSelfPreviewFn({
-											ownerUid: ownerItem?.uid,
-											lineUid,
-											itemUid,
-										})
-									}
 									onChangeFn={(next) => replaceAtFn(index, next)}
 								/>
 							),

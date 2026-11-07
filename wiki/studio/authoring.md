@@ -50,4 +50,4 @@ Items can belong to several groups. Names are case-sensitive, so **wood** and **
 
 [Try the pipe example.](examples/water-pipe.md)
 
-General Item selectors offer **Item**, **Group** and explicit **Any**. Any matches a present Item in the selected population; it does not expand reach or include empty Pattern cells. Production allocates distinct material identities across its Inputs, including overlapping selectors. Spawn and Replace still choose one exact output Item; Counter queries and Order keep their exact definition namespace.
+General Item selectors offer **Item**, **Group** and explicit **Any**. Any matches a present Item in the selected population; it does not expand reach or include empty Pattern cells. Production allocates distinct material identities across its Inputs, including overlapping selectors. Spawn and Replace still choose one exact output Item; Order keeps its exact definition namespace; Counter actions use exact Self.

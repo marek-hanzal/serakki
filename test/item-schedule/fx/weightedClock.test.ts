@@ -12,9 +12,6 @@ describe("weighted Clock admission", () => {
 	it("keeps ordered weighted rolls on the same pulse seeds when optimized and hydrated", () => {
 		const incrementFn = (delta: number) => ({
 			type: "counter" as const,
-			target: {
-				type: "self" as const,
-			},
 			counterUid: "pulses",
 			delta,
 		});

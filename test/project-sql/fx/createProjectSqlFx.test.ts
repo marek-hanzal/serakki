@@ -44,9 +44,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							outcome: [
 								{
 									type: "counter",
-									target: {
-										type: "self",
-									},
 									counterUid: "energy",
 									delta: 1,
 								},
@@ -83,11 +80,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 											},
 											{
 												type: "counter",
-												target: {
-													type: "query",
-													itemUid: "B",
-													distance: "close",
-												},
 												counterUid: "energy",
 												delta: -0.25,
 											},
@@ -149,19 +141,11 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								input: [
 									{
 										type: "counter",
-										target: {
-											type: "self",
-										},
 										counterUid: "energy",
 										cost: 0.1,
 									},
 									{
 										type: "counter",
-										target: {
-											type: "query",
-											itemUid: "B",
-											distance: "close",
-										},
 										counterUid: "energy",
 										cost: 0.25,
 									},
@@ -177,19 +161,11 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 								input: [
 									{
 										type: "counter",
-										target: {
-											type: "self",
-										},
 										counterUid: "energy",
 										cost: 0.1,
 									},
 									{
 										type: "counter",
-										target: {
-											type: "query",
-											itemUid: "B",
-											distance: "close",
-										},
 										counterUid: "energy",
 										cost: 0.25,
 									},
@@ -280,7 +256,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM outcomes) AS leaves,
 			(SELECT sum(quantity_min) FROM outcomes) AS minimum,
 			(SELECT drop_target_space_uid || ':' || drop_target_x || ',' || drop_target_y FROM outcomes WHERE drop_target_type='position') AS drop_position,
-			(SELECT counter_delta FROM outcomes WHERE counter_owner_item_uid='B' AND counter_distance='close') AS delta,
+			(SELECT counter_delta FROM outcomes WHERE type='counter' AND counter_delta < 0) AS delta,
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
@@ -308,7 +284,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT g.source_json, json_extract(g.json,'$.selfItemUids[0]') AS self, g.line_uid, o.set_index, o.roll_index, o.outcome_index, o.type
+				query: `SELECT g.source_json, json_extract(g.json,'$.selfItemUids[0]') AS self, g.line_uid, o.set_index, o.roll_index, o.outcome_index, o.type,
+					(SELECT e.to_id FROM graph_edges e WHERE e.operation_id=g.id AND e.kind='counter-outcome') AS counter_node
 					FROM graph_operations g JOIN outcomes o ON g.id=o.operation_id
 					WHERE g.kind='interaction-branch' ORDER BY g.source_json`,
 			}),
@@ -322,6 +299,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				roll_index: null,
 				outcome_index: 0,
 				type: "time",
+				counter_node: null,
 			},
 			{
 				source_json: '["items","A","interactions",0,"receiver"]',
@@ -331,6 +309,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				roll_index: null,
 				outcome_index: 0,
 				type: "counter",
+				counter_node: 'counter:["B","energy"]',
 			},
 		]);
 		const raw = await Effect.runPromise(
@@ -397,8 +376,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,coalesce(i.counter_owner_item_uid,l.item_uid) AS counter_owner_item_uid,c.title,i.counter_cost,i.counter_target_type,i.counter_distance
-				FROM line_inputs i JOIN lines l ON l.uid=i.line_uid JOIN counters c ON c.owner_item_uid=coalesce(i.counter_owner_item_uid,l.item_uid) AND c.uid=i.counter_uid WHERE i.line_uid='second' ORDER BY i.input_index`,
+				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,s.subject_item_uid AS counter_owner_item_uid,c.title,i.counter_cost
+				FROM line_inputs i JOIN line_uses u ON u.line_uid=i.line_uid JOIN line_use_subjects s ON s.operation_id=u.operation_id JOIN counters c ON c.owner_item_uid=s.subject_item_uid AND c.uid=i.counter_uid WHERE i.line_uid='second' ORDER BY i.input_index`,
 			}),
 		);
 		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([
@@ -411,8 +390,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counter_owner_item_uid: "A",
 				title: "Energy A",
 				counter_cost: 0.1,
-				counter_target_type: "self",
-				counter_distance: null,
 			},
 			{
 				input_index: 1,
@@ -420,11 +397,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				type: "counter",
 				item_uid: null,
 				quantity: null,
-				counter_owner_item_uid: "B",
-				title: "Energy B",
+				counter_owner_item_uid: "A",
+				title: "Energy A",
 				counter_cost: 0.25,
-				counter_target_type: "query",
-				counter_distance: "close",
 			},
 		]);
 		const counter = await Effect.runPromise(

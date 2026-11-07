@@ -25,7 +25,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-material":
 		"Each concrete consumed material definition → line owner; compact metadata identifies quantity, distance and authored group when selected. Reusable tools are ordinary Condition references, not material inputs. Group membership expands participants, never operation/output counts or runtime availability.",
 	"counter-input":
-		"Selected Item-local Counter → Line owner. This is an exact cost paid by one instance when the Line starts, never delivered material or an acquisition-flow source. Compact metadata retains input index, cost and query distance.",
+		"Exact Self Counter → Line owner. This is an exact cost paid by the executing subject when the Line starts, never delivered material or an acquisition-flow source. Compact metadata retains input index and cost.",
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"interval-item-outcome": "Interval owner → Item spawned by a direct pulse plan.",
 	"interaction-item-outcome":
@@ -53,7 +53,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"interaction-selector":
 		"Apply owner → each selected target; Receive selected incoming definition → owner. Item/Group/Any selector provenance and source/target role are retained. Distinct from produced-item edges and never a second operation.",
 	"rule-reference":
-		"Group or primitive-root Condition → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Counter queries remain exact-Item only. Lines, Production recipes, Outcome sets and leaves use named Condition references.",
+		"Group or primitive-root Condition → each referenced Item definition, including group members with authored group metadata. Pattern cells preserve separate occurrences, dx/dy offsets and boardLocal=true; their rich source paths address each exact cell selector. Expected neighbors and query mentions are references, never material supply, production or a claim that a live Pattern matches. Lines, Production recipes, Outcome sets and leaves use named Condition references.",
 	"condition-ruleset":
 		"Condition → each embedded group, with its whole-group negation and exact nested source path.",
 	"item-counter":
@@ -61,7 +61,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"rule-counter":
 		"Group or primitive-root Condition → the Counter definition of each bound Self. The edge retains the comparison, NOT and source path. Dormant Conditions have no Counter edge.",
 	"counter-outcome":
-		"Outcome owner → the Counter modified on the exact self or queried Item instances. Compact metadata retains the signed counterDelta. This changes existing state and never produces an Item or an acquisition-flow output.",
+		"Outcome owner → the Counter modified on exact Self, including the actual Apply/Receive participant. Compact metadata retains the signed counterDelta. This changes existing state and never produces an Item or an acquisition-flow output.",
 	"space-outcome": "Outcome owner → affected space.",
 	"space-reset-outcome": "Outcome owner → definition used to rebuild the exact target instance.",
 	"space-reset-target":

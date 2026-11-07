@@ -2439,9 +2439,6 @@
 				"available": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
@@ -2451,12 +2448,36 @@
 			},
 			"required": [
 				"type",
-				"target",
 				"counterUid",
 				"delta"
 			],
 			"additionalProperties": false,
-			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against its Item definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Apply a signed Counter change on exact Self, including the participant of an Apply/Receive branch. The change saturates against its definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+		},
+		"OrderOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "order"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"target": {
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
+				},
+				"productionUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"target",
+				"productionUid"
+			],
+			"additionalProperties": false,
+			"description": "Immediately start one exact Production Line on an idle Item with complete inputs and Available. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
 		},
 		"ExactItemTargetSchema": {
 			"oneOf": [
@@ -2508,31 +2529,6 @@
 				"far"
 			],
 			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
-		},
-		"OrderOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "order"
-				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
-				"productionUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"target",
-				"productionUid"
-			],
-			"additionalProperties": false,
-			"description": "Immediately start one exact Production Line on an idle Item with complete inputs and Available. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
 		},
 		"ItemOutcomeSchema": {
 			"anyOf": [
@@ -3635,9 +3631,6 @@
 					"type": "string",
 					"const": "counter"
 				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
@@ -3646,18 +3639,17 @@
 					"exclusiveMinimum": 0,
 					"maximum": 1000000,
 					"multipleOf": 0.01,
-					"description": "Positive amount paid by one eligible instance without crossing its applied minimum. Production pays at Job start; a Reaction pays inside its atomic attempt. A rejected attempt publishes no payment.",
+					"description": "Positive amount paid by the exact Self without crossing its fixed minimum. Production pays at Job start. A rejected start publishes no payment.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
 			"required": [
 				"type",
-				"target",
 				"counterUid",
 				"cost"
 			],
 			"additionalProperties": false,
-			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
+			"description": "A Counter cost paid by the exact Item starting this Production Line."
 		},
 		"OutcomePlanSchema": {
 			"oneOf": [

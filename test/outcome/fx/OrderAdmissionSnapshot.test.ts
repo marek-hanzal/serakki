@@ -6,18 +6,12 @@ import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveOrderOutcomeFx } from "~/outcome/fx/resolveOrderOutcomeFx";
+import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { applyOrderOutcomeFx } from "~/outcome/fx/applyOrderOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
-import {
-	configFn,
-	prepareFx,
-	attemptFx,
-	order,
-	productionUid,
-	locationFn,
-} from "./OrderOutcome.test/fixture";
+import { configFn, prepareFx, order, productionUid, locationFn } from "./OrderOutcome.test/fixture";
 
 it("pins target Conditions while start affordability reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
 	const config = configFn();
@@ -48,23 +42,35 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 		Effect.gen(function* () {
 			yield* prepareFx();
 			const before = yield* readRuntimeFx();
-			const reduction = {
-				type: "counter",
-				counterUid: "coins",
-				target: order.target,
-				delta: -2,
-			} as const;
-			const accepted = yield* attemptFx(config, before, [
-				reduction,
-				order,
-			]);
-			const refused = yield* attemptFx(config, before, [
-				{
-					...reduction,
-					delta: -3,
-				},
-				order,
-			]);
+			const subject = before.items.find(({ id }) => id === "near");
+			if (subject === undefined) throw new Error("Missing Self producer.");
+			const attemptSelfFx = (delta: number) =>
+				attemptOutcomePlanFx({
+					definitions: config.items.forge,
+					subject,
+					origin: subject.location,
+					runtime: before,
+					randomSeed: "order-self-proof",
+					outcome: {
+						type: "sequence",
+						outcome: [
+							{
+								type: "counter",
+								counterUid: "coins",
+								delta,
+							},
+							{
+								type: "order",
+								target: {
+									type: "self",
+								},
+								productionUid,
+							},
+						],
+					},
+				});
+			const accepted = yield* attemptSelfFx(-2);
+			const refused = yield* attemptSelfFx(-3);
 			return {
 				before,
 				accepted,

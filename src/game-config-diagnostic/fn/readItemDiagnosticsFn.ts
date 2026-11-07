@@ -6,7 +6,6 @@ import { bytesToHex } from "@noble/hashes/utils.js";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
@@ -73,20 +72,6 @@ const readSourceFn = (
 const readFindingIdFn = (...parts: string[]) =>
 	parts.map((part) => part.replaceAll("%", "%25").replaceAll("/", "%2F")).join("/");
 
-const readPaymentOverlapFn = (
-	itemUid: string,
-	input: CounterInputSchema.Type,
-	rule: CounterRuleSchema.Type,
-): "exact" | "possible" | undefined => {
-	if (input.counterUid !== rule.counterUid) return undefined;
-	const { target } = input;
-	if (target.type === "self") return "exact";
-	// Only these reaches include the producer's own cell.
-	return target.itemUid === itemUid && (target.distance === "any" || target.distance === "self")
-		? "possible"
-		: undefined;
-};
-
 /** Enumerates structural dependencies of one live gate, without evaluating its boolean result. */
 const readPaymentDependenciesFn = (
 	item: ItemSchema.Type,
@@ -94,7 +79,6 @@ const readPaymentDependenciesFn = (
 	condition: ConditionSchema.Type,
 ) => {
 	const sources = new Map<string, readItemDiagnosticsFn.Source>();
-	let possible = false;
 	const conditionIndex = item.conditions.findIndex(({ uid }) => uid === condition.uid);
 	const negated = new Map<ConditionSchema.Group, boolean>();
 	for (const { node, parent, index, path } of readConditionNodesFn(condition.root)) {
@@ -104,9 +88,7 @@ const readPaymentDependenciesFn = (
 		if (node.type !== "counter") continue;
 		// A decrease can falsify a minimum or satisfy a maximum; NOT reverses the direction.
 		if ((inverted ? node.max : node.min) === undefined) continue;
-		const overlap = readPaymentOverlapFn(item.uid, input, node);
-		if (overlap === undefined) continue;
-		possible ||= overlap === "possible";
+		if (input.counterUid !== node.counterUid) continue;
 		sources.set(
 			readFindingIdFn(condition.uid, JSON.stringify(path), String(inverted)),
 			readSourceFn(
@@ -127,23 +109,17 @@ const readPaymentDependenciesFn = (
 		sources: [
 			...sources.values(),
 		],
-		possible,
 	};
 };
 
-const readPaymentFindingsFn = (
-	config: GameConfig,
-	item: ItemSchema.Type,
-): readItemDiagnosticsFn.Finding[] => {
+const readPaymentFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Finding[] => {
 	const findings: readItemDiagnosticsFn.Finding[] = [];
 	for (const [productionIndex, production] of (item.production?.lines ?? []).entries()) {
 		const line = production;
 		for (const [inputIndex, input] of line.input.entries()) {
 			if (input.type !== "counter") continue;
-			const payerItemUid = input.target.type === "self" ? item.uid : input.target.itemUid;
-			const counterItem = config.itemById.get(payerItemUid);
-			const counter = counterItem?.counters?.find(({ uid }) => uid === input.counterUid);
-			if (counterItem === undefined || counter === undefined) continue;
+			const counter = item.counters?.find(({ uid }) => uid === input.counterUid);
+			if (counter === undefined) continue;
 			if (production.available !== undefined) {
 				const gate = "available";
 				const conditionIndex = item.conditions.findIndex(
@@ -164,8 +140,8 @@ const readPaymentFindingsFn = (
 					code: "production:payment-live-gate",
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					title: "Paid Counter also controls continuation",
-					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(counterItem.title)} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
-					evidence: `${dependencies.possible ? "The payment query can select the producer, whose Counter the Rule checks." : "Payment and Rule use the same runtime instance and Item-local Counter."} Condition ${readSingleLineValueFn(condition.title)} retains its authored AND, OR and NOT operators. Whether the Job pauses depends on the complete gate.`,
+					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(item.title)} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
+					evidence: `Payment and Rule use the same runtime instance and Item-local Counter. Condition ${readSingleLineValueFn(condition.title)} retains its authored AND, OR and NOT operators. Whether the Job pauses depends on the complete gate.`,
 					recommendation:
 						"If this gate only checks affordability, remove the redundant balance requirement through normal Production/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
 					sources: [
@@ -216,14 +192,12 @@ const readPaymentFindingsFn = (
 							condition.uid,
 						),
 						readSourceFn(
-							counterItem,
+							item,
 							"counters",
-							`Paid Counter ${readSingleLineValueFn(counter.title)} (${readSingleLineValueFn(counter.uid)}) on ${readSingleLineValueFn(counterItem.title)}`,
+							`Paid Counter ${readSingleLineValueFn(counter.title)} (${readSingleLineValueFn(counter.uid)}) on ${readSingleLineValueFn(item.title)}`,
 							[
 								"counters",
-								(counterItem.counters ?? []).findIndex(
-									({ uid }) => uid === counter.uid,
-								),
+								(item.counters ?? []).findIndex(({ uid }) => uid === counter.uid),
 							],
 							counter.uid,
 						),
@@ -292,7 +266,7 @@ export const readItemDiagnosticsFn = ({
 	const findings = new Map(
 		[
 			...missingDefault,
-			...readPaymentFindingsFn(config, item),
+			...readPaymentFindingsFn(item),
 		].map((finding) => [
 			finding.id,
 			finding,
@@ -313,7 +287,7 @@ export const readItemDiagnosticsFn = ({
 		}),
 		coverage: [
 			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus live Enable/Disable Counter Rules.",
-			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining OR/AND/NOT/veto uncertainty and query overlap. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate.",
+			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining authored OR/AND/NOT expressions. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate.",
 			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content or advance a Board.",
 		],
 	};

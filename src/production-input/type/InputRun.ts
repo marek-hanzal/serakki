@@ -35,13 +35,9 @@ export namespace InputRun {
 		readonly type: "counter";
 		readonly counterUid: IdSchema.Type;
 		readonly cost: number;
-		/** Greatest remaining spendable value of one candidate, never a sum of candidates. */
+		/** Remaining spendable value of this exact Self after earlier input costs. */
 		readonly available: number;
 		readonly ready: boolean;
-		readonly payer?: {
-			readonly itemId: IdSchema.Type;
-			readonly itemUid: IdSchema.Type;
-		};
 	}
 
 	export interface Resolution {

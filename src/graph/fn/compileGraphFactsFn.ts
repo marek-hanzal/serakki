@@ -544,22 +544,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				{
 					type: "counter",
 				},
-				({ target, counterUid }) => ({
+				({ counterUid }) => ({
 					kind: "counter" as const,
-					ownerItemUid: match(target)
-						.with(
-							{
-								type: "self",
-							},
-							() => owner.slice("item:".length),
-						)
-						.with(
-							{
-								type: "query",
-							},
-							({ itemUid }) => itemUid,
-						)
-						.exhaustive(),
+					ownerItemUid: owner.slice("item:".length),
 					key: counterUid,
 					field: "counterUid",
 					edgeKind: "counter-outcome" as const,
@@ -685,29 +672,30 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				)
 				.otherwise(() => []),
 		];
-		const mutatesSelf =
-			isMatching(
+		const mutatesSelf = match(outcome)
+			.with(
 				{
-					type: P.union("move", "remove"),
+					type: P.union("move", "remove", "counter"),
 				},
-				outcome,
-			) ||
-			isMatching(
+				() => true,
+			)
+			.with(
 				{
 					type: "item",
 					subject: "self",
 				},
-				outcome,
-			) ||
-			isMatching(
+				() => true,
+			)
+			.with(
 				{
-					type: P.union("counter", "order"),
+					type: "order",
 					target: {
 						type: "self",
 					},
 				},
-				outcome,
-			);
+				() => true,
+			)
+			.otherwise(() => false);
 		const edgeTargets = mutatesSelf
 			? selfSubjects.map((subject) =>
 					target.kind === "counter"
@@ -1026,22 +1014,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						input,
 					)
 				) {
-					const counterOwnerItemUids = match(input.target)
-						.with(
-							{
-								type: "self",
-							},
-							() => selfSubjects.map((subject) => subject.slice("item:".length)),
-						)
-						.with(
-							{
-								type: "query",
-							},
-							({ itemUid }) => [
-								itemUid,
-							],
-						)
-						.exhaustive();
+					const counterOwnerItemUids = selfSubjects.map((subject) =>
+						subject.slice("item:".length),
+					);
 					const counterSource = [
 						...inputPath,
 						"counterUid",

@@ -18,9 +18,6 @@ const materialLineFn = (uid: string) => ({
 		...material.input,
 		{
 			type: "counter" as const,
-			target: {
-				type: "self" as const,
-			},
 			counterUid: "energy",
 			cost: 2.5,
 		},

@@ -217,9 +217,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 							{
 								type: "counter",
 								counterUid: "seen",
-								target: {
-									type: "self",
-								},
 								delta: 1,
 							},
 						]),

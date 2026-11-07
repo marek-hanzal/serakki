@@ -96,9 +96,6 @@ it("retries the same direct Item Reaction after its gate opens and a blocked out
 					outcome: [
 						{
 							type: "counter",
-							target: {
-								type: "self",
-							},
 							counterUid: "hits",
 							delta: 1,
 						},

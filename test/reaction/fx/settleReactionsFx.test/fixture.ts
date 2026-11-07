@@ -34,9 +34,6 @@ export const outcomeTableFn = (
 
 export const addCounterFn = (counterUid: string, delta = 1): OutcomeSchema.Type => ({
 	type: "counter",
-	target: {
-		type: "self",
-	},
 	counterUid,
 	delta,
 });
@@ -427,9 +424,6 @@ export const createReactionCycleConfigFn = () => {
 						{
 							...addCounterFn("energy"),
 							type: "counter",
-							target: {
-								type: "self",
-							},
 							counterUid: "energy",
 							delta: -1,
 						},
@@ -460,9 +454,8 @@ export const createTickReactionConfigFn = () => {
 				...outcomeTableFn([
 					addCounterFn("hits"),
 					{
-						type: "counter",
-						counterUid: "energy",
-						delta: 1,
+						type: "order",
+						productionUid: "target-charge",
 						target: {
 							type: "query",
 							itemUid: "target",
@@ -490,6 +483,20 @@ export const createTickReactionConfigFn = () => {
 		target: {
 			...actor,
 			uid: "target",
+			production: {
+				lines: [
+					{
+						uid: "target-charge",
+						title: "Charge target",
+						input: [],
+						runtimeMs: 0,
+						ui: "default",
+						outcome: outcomeTableFn([
+							addCounterFn("energy"),
+						]),
+					},
+				],
+			},
 			counters: actor.counters?.map((counter) => ({
 				...counter,
 				initial: 0,

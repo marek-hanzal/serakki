@@ -57,7 +57,6 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 						input,
 						subjectItemId: ownerItemId,
 						subject,
-						origin,
 						runtime,
 						spent,
 					}),
@@ -71,12 +70,10 @@ export const resolveLineInputsFx = Effect.fnUntraced(function* ({
 					type: "counter",
 				}),
 				(plan) => {
-					const key = JSON.stringify([
-						plan.itemId,
-						plan.itemUid,
+					spent.set(
 						plan.counterUid,
-					]);
-					spent.set(key, (spent.get(key) ?? 0) + Math.round(plan.cost * 100));
+						(spent.get(plan.counterUid) ?? 0) + Math.round(plan.cost * 100),
+					);
 				},
 			)
 			.otherwise(() => undefined);

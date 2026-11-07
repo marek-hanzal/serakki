@@ -61,9 +61,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 										outcome: [
 											{
 												type: "counter",
-												target: {
-													type: "self",
-												},
 												counterUid: "energy",
 												delta: -1,
 											},

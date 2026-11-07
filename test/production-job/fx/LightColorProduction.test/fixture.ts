@@ -177,9 +177,6 @@ export const config = GameConfigSchema.parse({
 						input: [
 							{
 								type: "counter",
-								target: {
-									type: "self",
-								},
 								counterUid: "energy",
 								cost: 1,
 							},
@@ -196,9 +193,6 @@ export const config = GameConfigSchema.parse({
 											outcome: [
 												{
 													type: "counter",
-													target: {
-														type: "self",
-													},
 													counterUid: "energy",
 													delta: 1,
 												},

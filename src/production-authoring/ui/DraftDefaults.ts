@@ -40,9 +40,6 @@ export const DraftDefaults = {
 		},
 		counter: {
 			type: "counter",
-			target: {
-				type: "self",
-			},
 			counterUid: "",
 			cost: Number.NaN,
 		},

@@ -13,7 +13,7 @@ import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
-import { CounterTargetControl } from "~/counter/ui/CounterTargetControl";
+import { SelfCounterPicker } from "~/counter/ui/SelfCounterPicker";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { match, P } from "ts-pattern";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
@@ -573,19 +573,17 @@ const CounterOutcomeFields = ({
 	onChangeFn,
 	value,
 }: OutcomeFieldProps<CounterOutcomeSchema.Type>) => {
-	const { selfItem: ownerItem } = useLineAuthoring();
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<>
-			<CounterTargetControl
-				ownerItem={ownerItem}
-				target={value.target}
-				counterUid={value.counterUid}
-				validationIssues={validationIssues}
-				onChangeFn={(selected) =>
+			<SelfCounterPicker
+				value={value.counterUid}
+				error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
+				description="Change the Counter on this action's Self. In Apply/Receive, Self is the participant running this branch."
+				onChangeFn={(counterUid) =>
 					onChangeFn({
 						...value,
-						...selected,
+						counterUid,
 					})
 				}
 			/>
@@ -596,7 +594,7 @@ const CounterOutcomeFields = ({
 				min={-1_000_000}
 				max={1_000_000}
 				step={0.01}
-				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Each selected instance is clipped to its definition's fixed bounds before the next Outcome."
+				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Self is clipped to its definition's fixed bounds before the next Outcome."
 				error={readStudioFormValidationErrorFn(validationIssues, "delta")}
 				onChangeFn={(delta) =>
 					onChangeFn({

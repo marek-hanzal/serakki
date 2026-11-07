@@ -41,13 +41,13 @@ Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operatio
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Production plans materials directly from eligible Board instances, with one disjoint allocation across overlapping selectors. Counter inputs require exact payment by one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans against pinned facts and [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) pays one exact Production Line: Counters first, complete disjoint material validation next, then destructive material cleanup. Payment commits with Job start. Reusable tools use Available Conditions.
+Production plans materials directly from eligible Board instances, with one disjoint allocation across overlapping selectors. Counter inputs require exact payment by the executing Self owner. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans against pinned facts and [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) pays one exact Production Line: Counters first, complete disjoint material validation next, then destructive material cleanup. Payment commits with Job start. Reusable tools use Available Conditions.
 
 [readMaterialStockFn](../production-input/fn/readMaterialStockFn.ts) prepares ordered Board stock for one explicit owner and snapshot. [readMaterialSourcesFn](../production-input/fn/readMaterialSourcesFn.ts) applies each material query. Readiness and Detail use complete disjoint coverage from those same Board facts, without buffering or incoming claims.
 
 ## Temporal and transaction boundaries
 
-Manual start and Order use one canonical immediate start. An idle owner, passing Available and the complete recipe are required. Start pays every Counter cost first, consumes the complete disjoint material cohort and its Inventories, and creates paid work atomically. A consumed material may itself be a payer. Refusal changes nothing and retains no pending request; any rejection discards the complete unpublished candidate.
+Manual start and Order use one canonical immediate start. An idle owner, passing Available and the complete recipe are required. Start pays every Counter cost first, consumes the complete disjoint material cohort and its Inventories, and creates paid work atomically. Counter payment always belongs to the exact owner. Refusal changes nothing and retains no pending request; any rejection discards the complete unpublished candidate.
 
 Successful start permanently destroys every selected material identity and its Inventories. Runtime/State retain no input storage, delivery, reservation, consumed cohort or payment journal. Jobs are already-paid work: completion, cancellation and blocked output retry do not repeat payment, restore identities or refund. Other surviving Items remain on the Board with ordinary schedules and query visibility. Start gates retain pre-start facts; later operations observe consumed absence.
 

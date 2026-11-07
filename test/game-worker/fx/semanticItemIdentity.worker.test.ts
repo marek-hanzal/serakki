@@ -54,9 +54,6 @@ const configFn = () => {
 										outcome: [
 											{
 												type: "counter",
-												target: {
-													type: "self",
-												},
 												counterUid: "charge",
 												delta: 1,
 											},

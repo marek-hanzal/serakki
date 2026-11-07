@@ -25,16 +25,16 @@ Save, then inspect an instance on the Board to see its value and limits.
 
 | Need | Configure |
 | --- | --- |
-| Deal 3 damage | A Line’s **Counter** Outcome: **Whose Counter? → Self**, Health, **Change → −3**. |
+| Deal 3 damage | A Line’s **Counter** Outcome: Health, **Change → −3**. |
 | Heal 4 health | The same Outcome with **Change → 4**. |
-| Regenerate | An Item **Interval** of five seconds with a direct **Counter → Self → Health → Change 1** Outcome. |
-| Spend durability | **View inputs → Create input → Counter cost**, **Self**, Durability, **Cost → 1**. |
+| Regenerate | An Item **Interval** of five seconds with a direct **Counter → Health → Change 1** Outcome. |
+| Spend durability | **View inputs → Create input → Counter cost**, Durability, **Cost → 1**. |
 
 An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount without crossing the fixed Minimum; it never makes a partial payment. An immediate Production start pays the complete cost atomically. A refused start pays nothing, and cancelling started work does not refund it.
 
 **Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
 
-For the [hammer interaction](examples/hammer-house.md), require **Durability ≥ 1** in the Dragged Item branch's Available Condition and add **Counter → Self → Durability → −1**. The Target branch can Order Foundation's Production. A Target Self Counter change would address Foundation.
+For the [hammer interaction](examples/hammer-house.md), require **Durability ≥ 1** in the Dragged Item branch's Available Condition and add **Counter → Durability → −1**. The Target branch can Order Foundation's Production. A Target Self Counter change would address Foundation.
 
 ## Make zero mean something
 
@@ -47,15 +47,10 @@ For health-based death:
 3. Add a **Reaction** using that Condition.
 4. Choose **Set up outcomes → Direct outcomes → Create outcome**, then **Remove** or **Replace → Corpse**.
 
-## Target other Items deliberately
+## Self follows the participant
 
-For a Counter cost or Outcome, **Selected Items** lets you choose the exact Item and Search area.
+Counter costs and Outcomes have no Item target or Search area. Production pays its own Counter. Apply/Receive changes the exact participant of each branch: Dragged changes the tool, Target changes the receiving Item. Both branches and a nested Order commit together; a rejected start rolls back the complete interaction.
 
-| Use | Matching behavior |
-| --- | --- |
-| Counter cost | One matching instance must pay the whole cost. Balances do not combine. |
-| Counter Outcome | Changes every matching instance. |
-
-Counter Rules always read **Self**. In Apply / Receive, Self is the Item running that branch. A shared Condition can use Counter UIDs that exist on every possible participant.
+Studio offers Counters declared by that actual subject. For a Group/Any participant, only Counter UIDs shared by every possible subject are selectable. A Rule likewise reads exact Self.
 
 **Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use a positive Counter change to heal or repair the existing Item and preserve its state.

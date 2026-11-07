@@ -1,3 +1,4 @@
+import type { EngineFact } from "~/game-event/type/EngineFact";
 import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
@@ -82,19 +83,26 @@ const holdCounterWriteFx = (items: readonly BoardItemReference[]) =>
 			Effect.gen(function* () {
 				yield* Deferred.succeed(entered, undefined);
 				yield* Deferred.await(release);
-				const changed = yield* applyCounterChangeFx({
-					runtime,
-					outcome: {
-						type: "counter",
-						counterUid: "charge",
-						delta: 1,
-						targets: items,
-					},
-				});
+				let draft = runtime;
+				const facts: EngineFact[] = [];
+				for (const item of items) {
+					const changed = yield* applyCounterChangeFx({
+						runtime: draft,
+						outcome: {
+							type: "counter",
+							counterUid: "charge",
+							delta: 1,
+							itemId: item.itemId,
+							itemUid: item.itemUid,
+						},
+					});
+					draft = changed.runtime;
+					facts.push(...changed.facts);
+				}
 				return [
 					undefined,
-					changed.runtime,
-					changed.facts,
+					draft,
+					facts,
 				] as const;
 			}),
 		).pipe(Effect.forkChild);

@@ -1,6 +1,4 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { match } from "ts-pattern";
-import type { ExactItemTargetSchema } from "~/item-query/schema/ExactItemTargetSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
@@ -14,7 +12,6 @@ import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeE
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 
 type CounterReference = {
-	readonly target: ExactItemTargetSchema.Type;
 	readonly counterUid: string;
 };
 
@@ -29,23 +26,8 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		remaining.delete(counterUid);
 		referenced.add(counterUid);
 	};
-	const markFn = ({ target, counterUid }: CounterReference, isSelfFn: () => boolean) => {
-		if (!remaining.has(counterUid)) return;
-		const matches = match(target)
-			.with(
-				{
-					type: "self",
-				},
-				isSelfFn,
-			)
-			.with(
-				{
-					type: "query",
-				},
-				({ itemUid }) => itemUid === draft.uid,
-			)
-			.exhaustive();
-		if (matches) markCounterFn(counterUid);
+	const markFn = ({ counterUid }: CounterReference, isSelfFn: () => boolean) => {
+		if (remaining.has(counterUid) && isSelfFn()) markCounterFn(counterUid);
 	};
 	const readOutcomesFn = (
 		plan: ProductionDraft.OutcomeTable | undefined,

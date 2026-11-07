@@ -87,7 +87,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 	);
 });
 
-it("replans one solvent payer per cost and pays the exact shared budget before consuming those payers", () => {
+it("checks the complete Self budget again and pays every Counter cost before consuming materials", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
@@ -95,24 +95,16 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 				itemUid: "forge",
 				location: locationFn(0),
 			});
-			// Reverse insertion order must not change the deterministic payer ordering.
-			yield* spawnItemFx({
-				id: "payer:b",
-				itemUid: "water",
-				location: locationFn(1),
-			});
-			yield* spawnItemFx({
-				id: "payer:a",
-				itemUid: "water",
-				location: locationFn(2),
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
+			for (const [index, id] of [
+				"material:a",
+				"material:b",
+			].entries())
+				yield* spawnItemFx({
+					id,
+					itemUid: "water",
+					location: locationFn(index + 1),
+				});
 			const before = yield* readRuntimeFx();
-			expect(before.items.find(({ id }) => id === "payer:a")?.counters?.charge).toEqual({
-				value: 5.4,
-			});
 			expect(
 				yield* Effect.result(
 					startProductionLineFx({
@@ -139,56 +131,39 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 			expect(planned.plan?.input.slice(1)).toMatchObject([
 				{
 					type: "counter",
-					itemId: "payer:a",
-					cost: 0.15,
+					itemId: owner.id,
+					cost: 0.1,
 				},
 				{
 					type: "counter",
-					itemId: "payer:b",
-					cost: 0.15,
+					itemId: owner.id,
+					cost: 0.1,
 				},
 			]);
-			yield* changePayerCounterFx("payer:a", -0.1);
+			yield* changePayerCounterFx(owner.id, -0.1);
 			const spentElsewhere = yield* readRuntimeFx();
 			expect(yield* startProductionLineFx(pair).pipe(Effect.result)).toMatchObject({
 				_tag: "Failure",
 				failure: {
 					_tag: "LineRunUnavailableError",
+					inputIndex: 2,
 				},
 			});
 			expect(yield* readRuntimeFx()).toBe(spentElsewhere);
 			expect(spentElsewhere.jobs).toHaveLength(0);
-			expect(
-				spentElsewhere.items.find(({ id }) => id === "payer:b")?.counters?.charge.value,
-			).toBe(5.4);
-			yield* changePayerCounterFx("payer:a", 0.1);
+			expect(spentElsewhere.items).toHaveLength(3);
+			yield* changePayerCounterFx(owner.id, 0.1);
 			yield* startProductionLineFx(pair);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
+			expect(started.items.map(({ id }) => id)).toEqual([
+				owner.id,
+			]);
+			expect(started.items[0].counters?.charge.value).toBe(5.2);
 			const startTransition = yield* (yield* CommittedTransitionsFx).read;
 			expect(
 				startTransition.events.filter(({ type }) => type === "counter:changed"),
 			).toHaveLength(2);
-			for (const payerId of [
-				"payer:a",
-				"payer:b",
-			]) {
-				expect(started.items.some(({ id }) => id === payerId)).toBe(false);
-				expect(startTransition.events).toContainEqual(
-					expect.objectContaining({
-						type: "item:removed",
-						snapshot: expect.objectContaining({
-							id: payerId,
-							counters: {
-								charge: {
-									value: 5.25,
-								},
-							},
-						}),
-					}),
-				);
-			}
-			const paid = yield* readRuntimeFx();
 			const line = readProductionLineFn({
 				item: owner.item,
 				productionUid: pair.productionUid,
@@ -199,7 +174,7 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 					ownerItemId: owner.id,
 					ownerItemUid: owner.item.uid,
 					line,
-					runtime: paid,
+					runtime: started,
 				})).slice(1),
 			).toMatchObject([
 				{
@@ -220,9 +195,7 @@ it("replans one solvent payer per cost and pays the exact shared budget before c
 			});
 			const completed = yield* readRuntimeFx();
 			expect(completed.jobs).toHaveLength(0);
-			expect(completed.items.map(({ id }) => id)).toEqual([
-				owner.id,
-			]);
+			expect(completed.items[0].counters?.charge.value).toBe(5.2);
 		}).pipe(
 			useGameFx({
 				config: createCounterPaymentConfigFn(),

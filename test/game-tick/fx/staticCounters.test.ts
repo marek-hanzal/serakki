@@ -58,7 +58,7 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 				},
 				target: {
 					energy: {
-						value: 4,
+						value: 0,
 					},
 				},
 			};

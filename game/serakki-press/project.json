@@ -67025,9 +67025,29 @@
 						"uid": "93a20869-9640-539e-8d8c-201e87d26ab9",
 						"title": "Load And Fire The Foundry availability",
 						"root": {
-							"type": "counter",
-							"counterUid": "press-uses",
-							"min": 1
+							"type": "group",
+							"uid": "76d799c3-e87f-5416-8abb-436905cf781f",
+							"title": "Required tools and sources",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "press-uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "oevbu0b1hnmrvvosuvi84zjb"
+										},
+										"distance": "far"
+									},
+									"min": 1,
+									"hint": "Keep Flint And Steel within reach."
+								}
+							]
 						}
 					},
 					{
@@ -67079,16 +67099,6 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "oevbu0b1hnmrvvosuvi84zjb",
-										"distance": "far"
-									},
-									"counterUid": "press-uses",
-									"cost": 1
 								}
 							],
 							"outcome": {
@@ -68972,9 +68982,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -69003,9 +69010,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -69034,9 +69038,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -69065,9 +69066,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -69113,9 +69111,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -69144,9 +69139,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								}
@@ -82363,9 +82355,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								},
@@ -83073,9 +83062,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								},
@@ -83105,9 +83091,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								},
@@ -83147,9 +83130,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								},
@@ -87945,9 +87925,6 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "press-uses",
 									"delta": -1
 								},
@@ -90612,9 +90589,29 @@
 						"uid": "ecbe4617-855a-591c-a828-97200b045e0b",
 						"title": "Pry The Key From The Spine availability",
 						"root": {
-							"type": "counter",
-							"counterUid": "press-uses",
-							"min": 1
+							"type": "group",
+							"uid": "6380146d-e20f-5e77-a003-3c2fbd74a43b",
+							"title": "Required tools and sources",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "press-uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "gv6cui5jfigtflxmv7qkhsz2"
+										},
+										"distance": "any"
+									},
+									"min": 1,
+									"hint": "Keep Time Selector — Future within reach."
+								}
+							]
 						}
 					},
 					{
@@ -90643,18 +90640,7 @@
 						{
 							"uid": "qyomf1zuyof9mjttcx47vqd8",
 							"title": "Pry The Key From The Spine",
-							"input": [
-								{
-									"type": "counter",
-									"target": {
-										"type": "query",
-										"itemUid": "gv6cui5jfigtflxmv7qkhsz2",
-										"distance": "any"
-									},
-									"counterUid": "press-uses",
-									"cost": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [

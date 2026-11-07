@@ -5,16 +5,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it("keeps Production payment advice on exact Counter namespaces and live gates, retaining boolean and query uncertainty", () => {
+it("keeps Production payment advice on exact Counter namespaces and live gates, retaining boolean uncertainty", () => {
 	const base = createJobTestConfig();
-	const self = {
-		type: "self",
-	} as const;
-	const queryFn = (itemUid: string, distance: "close" | "any") => ({
-		type: "query" as const,
-		itemUid,
-		distance,
-	});
 	const counter = {
 		uid: "energy",
 		title: "Energy",
@@ -48,41 +40,22 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		{
 			uid: "paid",
 			available: "balance",
-			payer: self,
 		},
 		{
 			uid: "visibility",
-			payer: self,
 		},
-		{
-			uid: "unrelated",
-			available: "balance",
-			payer: queryFn("water", "any"),
-		},
-		{
-			uid: "query",
-			available: "balance",
-			payer: queryFn("forge", "any"),
-		},
-		{
-			uid: "disjoint",
-			available: "balance",
-			payer: queryFn("forge", "close"),
-		},
+
 		{
 			uid: "not",
 			available: "not-empty",
-			payer: self,
 		},
 		{
 			uid: "double-not",
 			available: "double-not",
-			payer: self,
 		},
 		{
 			uid: "harmless-decrease",
 			available: "empty",
-			payer: self,
 		},
 	];
 	const lines = rows.map(
@@ -95,7 +68,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				{
 					type: "counter",
 					counterUid: "energy",
-					target: row.payer,
 					cost: 1,
 				},
 			],
@@ -205,7 +177,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		"production:payment-live-gate/forge/use:double-not/0/available",
 		"production:payment-live-gate/forge/use:not/0/available",
 		"production:payment-live-gate/forge/use:paid/0/available",
-		"production:payment-live-gate/forge/use:query/0/available",
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
@@ -231,9 +202,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	]);
 	expect(paid?.evidence).toContain("same runtime instance");
 	expect(paid?.evidence).toContain("depends on the complete gate");
-	expect(report?.findings.find(({ id }) => id.includes("/use:query/"))?.evidence).toContain(
-		"payment query can select the producer",
-	);
+
 	expect(report?.findings.every(({ severity }) => severity === "warning")).toBe(true);
 	expect(
 		readItemDiagnosticsFn({

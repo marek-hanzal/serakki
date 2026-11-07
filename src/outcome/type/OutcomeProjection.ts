@@ -45,10 +45,9 @@ export namespace OutcomeProjection {
 	}
 
 	export interface Counter
-		extends Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "target" | "delta"> {
+		extends Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "delta"> {
 		readonly counterOwnerItemUid?: IdSchema.Type;
 		readonly title?: string;
-		readonly targetItemTitle?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
 	}

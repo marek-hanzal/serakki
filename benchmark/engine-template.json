@@ -179,9 +179,6 @@
 					"outcome": [
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "gate",
 							"delta": 1
 						}
@@ -197,25 +194,16 @@
 					"outcome": [
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "gate",
 							"delta": -1
 						},
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "hits",
 							"delta": 1
 						},
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "energy",
 							"delta": 1
 						}
@@ -285,9 +273,6 @@
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "hits",
 									"delta": 1
 								},
@@ -373,9 +358,6 @@
 						"input": [
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "energy",
 								"cost": 1
 							}
@@ -385,17 +367,11 @@
 							"outcome": [
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "energy",
 									"delta": 1
 								},
 								{
 									"type": "counter",
-									"target": {
-										"type": "self"
-									},
 									"counterUid": "hits",
 									"delta": 1
 								},
@@ -509,17 +485,11 @@
 						"outcome": [
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "direction",
 								"delta": 1
 							},
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "contacts",
 								"delta": 1
 							}
@@ -538,17 +508,11 @@
 						"outcome": [
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "direction",
 								"delta": -1
 							},
 							{
 								"type": "counter",
-								"target": {
-									"type": "self"
-								},
 								"counterUid": "contacts",
 								"delta": 1
 							}
@@ -669,9 +633,6 @@
 					"outcome": [
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "gate",
 							"delta": 1
 						}
@@ -687,25 +648,16 @@
 					"outcome": [
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "gate",
 							"delta": -1
 						},
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "hits",
 							"delta": 1
 						},
 						{
 							"type": "counter",
-							"target": {
-								"type": "self"
-							},
 							"counterUid": "energy",
 							"delta": 1
 						}

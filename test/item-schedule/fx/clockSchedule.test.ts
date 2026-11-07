@@ -200,9 +200,6 @@ it("restores independent intervals by UID after reordering and preserves their p
 				outcome: [
 					{
 						type: "counter",
-						target: {
-							type: "self",
-						},
 						counterUid: uid,
 						delta: 1,
 					},
@@ -213,9 +210,6 @@ it("restores independent intervals by UID after reordering and preserves their p
 				outcome: [
 					{
 						type: "counter",
-						target: {
-							type: "self",
-						},
 						counterUid: `${uid}:chance`,
 						delta: 1,
 					},

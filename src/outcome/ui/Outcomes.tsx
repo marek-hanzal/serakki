@@ -220,17 +220,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 								{counter.delta > 0 ? "+" : ""}
 								{counter.delta}
 							</strong>
-							{counter.targetItemTitle === undefined ||
-							counter.counterOwnerItemUid === undefined ? null : (
-								<span className="ml-2 text-muted">
-									·{" "}
-									{translateItemFn(
-										counter.counterOwnerItemUid,
-										"title",
-										counter.targetItemTitle,
-									)}
-								</span>
-							)}
 						</>
 					);
 				},

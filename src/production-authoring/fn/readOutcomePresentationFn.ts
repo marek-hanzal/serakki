@@ -14,7 +14,7 @@ import { readDropDestinationLabelFn } from "~/outcome/fn/readDropDestinationLabe
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
-const counterSearchLabels = {
+const queryDistanceLabels = {
 	any: "Anywhere in this Space",
 	self: "Starting cell",
 	close: "1 cell away",
@@ -97,7 +97,7 @@ export const readOutcomePresentationFn = ({
 							type: "query",
 						},
 						({ itemUid, distance }) =>
-							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
+							`${readItemLabelFn(itemUid, "Choose an Item")} · ${queryDistanceLabels[distance]}`,
 					)
 					.exhaustive();
 				return {
@@ -150,39 +150,12 @@ export const readOutcomePresentationFn = ({
 				type: "counter",
 			},
 			(value) => {
-				const selectedItemUid = match(value.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => selfItemUid ?? undefined,
-					)
-					.with(
-						{
-							type: "query",
-						},
-						({ itemUid }) => itemUid,
-					)
-					.exhaustive();
+				const selectedItemUid = selfItemUid ?? undefined;
 				const selectedItem = match(selectedItemUid)
 					.with(undefined, () => undefined)
 					.otherwise((uid) => (uid === ownerItem?.uid ? ownerItem : items?.get(uid)));
 				const counter = selectedItem?.counters?.find(({ uid }) => uid === value.counterUid);
-				const target = match(value.target)
-					.with(
-						{
-							type: "self",
-						},
-						() => "Self",
-					)
-					.with(
-						{
-							type: "query",
-						},
-						({ itemUid, distance }) =>
-							`${readItemLabelFn(itemUid, "Choose an Item")} · ${counterSearchLabels[distance]}`,
-					)
-					.exhaustive();
+
 				const delta = Number.isFinite(value.delta)
 					? `${value.delta > 0 ? "+" : ""}${value.delta}`
 					: "—";
@@ -217,9 +190,9 @@ export const readOutcomePresentationFn = ({
 						value.counterUid,
 						counter?.title ?? "",
 						delta,
-						target,
+						"Self",
 					],
-					summary: target,
+					summary: "Self",
 				};
 			},
 		)

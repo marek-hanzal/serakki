@@ -161,17 +161,6 @@ export const readCapabilityRelatedTermsFn = (
 						},
 						({ query }) => selectorTermsFn(query.selector),
 					)
-					.with(
-						{
-							type: "counter",
-							target: {
-								type: "query",
-							},
-						},
-						({ target }) => [
-							target.itemUid,
-						],
-					)
 					.otherwise(() => []),
 			),
 		]),

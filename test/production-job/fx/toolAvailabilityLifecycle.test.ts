@@ -56,9 +56,6 @@ const config = GameConfigSchema.parse({
 						input: [
 							{
 								type: "counter",
-								target: {
-									type: "self",
-								},
 								counterUid: "energy",
 								cost: 1,
 							},

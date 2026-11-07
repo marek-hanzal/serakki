@@ -22,16 +22,10 @@ export const locationFn = (x: number) => ({
 
 export const createCounterPaymentConfigFn = () => {
 	const base = createJobTestConfig(100);
-	const query = {
-		type: "query" as const,
-		itemUid: "water",
-		distance: "far" as const,
-	};
 	const counterInput = {
 		type: "counter" as const,
-		target: query,
 		counterUid: "charge",
-		cost: 0.15,
+		cost: 0.1,
 	};
 	return GameConfigSchema.parse({
 		...base,
@@ -59,6 +53,13 @@ export const createCounterPaymentConfigFn = () => {
 						min: 0,
 						max: 5,
 					},
+					{
+						uid: "charge",
+						title: "Charge",
+						initial: 5.4,
+						min: 5.2,
+						max: 10,
+					},
 				],
 				production: {
 					lines: [
@@ -68,9 +69,6 @@ export const createCounterPaymentConfigFn = () => {
 							input: [
 								{
 									type: "counter",
-									target: {
-										type: "self",
-									},
 									counterUid: "energy",
 									cost: 1,
 								},
@@ -139,18 +137,6 @@ export const createCounterPaymentConfigFn = () => {
 					})),
 				},
 			},
-			water: {
-				...base.items.water,
-				counters: [
-					{
-						uid: "charge",
-						title: "Charge",
-						initial: 5.4,
-						min: 5.2,
-						max: 10,
-					},
-				],
-			},
 		},
 	});
 };
@@ -166,12 +152,8 @@ export const changePayerCounterFx = Effect.fn("changePayerCounterFx")(function* 
 				outcome: {
 					type: "counter",
 					counterUid: "charge",
-					targets: [
-						{
-							itemId,
-							itemUid: "water",
-						},
-					],
+					itemId,
+					itemUid: "forge",
 					delta,
 				},
 			});

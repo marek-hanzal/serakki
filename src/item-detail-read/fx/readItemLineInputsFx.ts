@@ -95,10 +95,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 				(input) => ({
 					type: "counter",
 					inputIndex,
-					counterOwnerItemUid:
-						input.target.type === "self"
-							? (owner?.item.uid ?? ownerItemUid)
-							: input.target.itemUid,
+					counterOwnerItemUid: owner?.item.uid ?? ownerItemUid,
 					counterUid: input.counterUid,
 					cost: input.cost,
 					available: resolution?.type === "counter" ? resolution.available : undefined,

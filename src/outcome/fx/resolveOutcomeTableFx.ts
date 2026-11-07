@@ -163,7 +163,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 								(outcome) =>
 									resolveCounterOutcomeFx({
 										outcome,
-										origin,
 										contextRuntime,
 										subject,
 										subjectItemId: ownerItemId,

@@ -74,8 +74,6 @@ export const BoardLineStatusSchema = z
 							counterUid: IdSchema,
 							cost: CounterNumberSchema.positive(),
 							available: z.number().finite().nonnegative(),
-							payerItemId: IdSchema.optional(),
-							payerItemUid: IdSchema.optional(),
 						}),
 					]),
 				),

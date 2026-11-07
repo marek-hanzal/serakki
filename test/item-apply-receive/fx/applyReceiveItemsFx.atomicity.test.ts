@@ -165,9 +165,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 					outcome: [
 						{
 							type: "counter",
-							target: {
-								type: "self",
-							},
 							counterUid: "life",
 							delta: -1,
 						},

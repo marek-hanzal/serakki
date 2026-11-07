@@ -92,9 +92,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 							input: [
 								{
 									type: "counter",
-									target: {
-										type: "self",
-									},
 									counterUid: "energy",
 									cost: 1,
 								},

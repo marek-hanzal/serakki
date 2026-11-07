@@ -67,7 +67,7 @@ describe("createFormSchema", () => {
 		});
 		expect(result.success).toBe(true);
 	});
-	it("blocks removal of a Counter used by another Item Interval", () => {
+	it("blocks removal of a Counter used as another Item interaction participant", () => {
 		const water = {
 			...studioTestConfig.items.water,
 			counters: [
@@ -80,11 +80,6 @@ describe("createFormSchema", () => {
 				},
 			],
 		};
-		const target = {
-			type: "query",
-			itemUid: water.uid,
-			distance: "any",
-		} as const;
 		const config = prepareGameConfigFn({
 			...studioTestConfig,
 			items: {
@@ -93,19 +88,24 @@ describe("createFormSchema", () => {
 				actor: {
 					...studioTestConfig.items.water,
 					uid: "actor",
-					interval: [
+					interactions: [
 						{
-							uid: "interval",
-							intervalMs: 100,
-							type: "sequence",
-							outcome: [
-								{
-									type: "counter",
-									target,
-									counterUid: "stock",
-									delta: 1,
-								},
-							],
+							uid: "contact",
+							on: "apply",
+							selector: {
+								type: "item",
+								itemUid: water.uid,
+							},
+							receiver: {
+								type: "sequence",
+								outcome: [
+									{
+										type: "counter",
+										counterUid: "stock",
+										delta: 1,
+									},
+								],
+							},
 						},
 					],
 				},
