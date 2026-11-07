@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { readTileActorFromViewFx } from "~/tile-presentation/fx/readTileActorFromViewFx";
+import { createBoardActorHydratorFx } from "~/tile-presentation/fx/createBoardActorHydratorFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
@@ -148,6 +148,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const animator = yield* ActorAnimator;
 	const presentation = yield* PresentationRuntime;
 	const surface = yield* MainSurface;
+	const actorHydrator = yield* createBoardActorHydratorFx(game);
 	const context = yield* Effect.context<MainActorStore | ActorAnimator | PresentationRuntime>();
 	const runSyncFn = Effect.runSyncWith(context);
 	let closed = false;
@@ -161,15 +162,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	const pendingTravel = new WeakMap<TileActor, TileActor | null>();
 	const readSlotKeyFn = (item: TileActorItem) =>
 		`${item.location.space}:${item.location.position.x}:${item.location.position.y}`;
-	const readItemsFx = (frame: GameSceneFrame) =>
-		Effect.forEach(frame.board.actors, (actor) =>
-			readTileActorFromViewFx({
-				game,
-				actor,
-				space: frame.board.space,
-			}),
-		).pipe(Effect.orDie);
-
 	const updateActorFx = Effect.fnUntraced(function* ({
 		actor,
 		item,
@@ -723,7 +715,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	}) {
 		if (closed) return;
 		latestTransition = transition;
-		const nextItems = yield* readItemsFx(transition);
+		const nextItems = yield* actorHydrator.readFx(transition.board).pipe(Effect.orDie);
 		const previousById = new Map(actorStore.canonicalItems);
 		latestItems = nextItems;
 		if (!present) yield* rebasePresentationFx;
@@ -1255,7 +1247,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			...actorStore.exitingActors,
 		])
 			yield* destroyReleasedActorFx(actor);
-		const items = yield* readItemsFx(transition);
+		const items = yield* actorHydrator.readFx(transition.board).pipe(Effect.orDie);
 		latestItems = items;
 		yield* actorStore.replaceCanonicalItemsFx(items);
 		yield* drag.refreshAssistanceFx;
@@ -1348,6 +1340,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			latestItems = [];
 			latestTransition = undefined;
 			application.canvas.removeEventListener(LocateEvent, locateFn);
+			yield* actorHydrator.closeFx;
 			yield* rebasePresentationFx;
 		}),
 	} satisfies MainReconciler;

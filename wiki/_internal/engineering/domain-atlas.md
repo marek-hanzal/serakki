@@ -89,7 +89,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 
 | Domain | Role | First read |
 | --- | --- | --- |
-| `tile-presentation` | Semantic visible actor values | [`src/tile-presentation/fx/readTileActorsFx.ts`](../../../src/tile-presentation/fx/readTileActorsFx.ts) |
+| `tile-presentation` | Semantic visible actor values and scene-local static hydration | [`src/tile-presentation/fx/createBoardActorHydratorFx.ts`](../../../src/tile-presentation/fx/createBoardActorHydratorFx.ts) |
 | `tile-rendering` | Three.js WebGPU application, native actors, visuals and animation channels | [`src/tile-rendering/fx/createApplicationOwnerFx.ts`](../../../src/tile-rendering/fx/createApplicationOwnerFx.ts) |
 | `tile-interaction` | Pointer gestures, drop execution and command admission | [`src/tile-interaction/fx/createMainDragControllerFx.ts`](../../../src/tile-interaction/fx/createMainDragControllerFx.ts) |
 | `game-scene` | Concrete Board scene, transition sequencing and feedback requests | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |

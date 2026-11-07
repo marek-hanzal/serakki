@@ -1,0 +1,277 @@
+import { Effect } from "effect";
+import { expect, it, vi } from "vitest";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { createBoardActorHydratorFx } from "~/tile-presentation/fx/createBoardActorHydratorFx";
+import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
+
+it("keeps live Board metadata and media exact while reusing only the current actor bindings", () => {
+	const wet = createTestMaterial("wet", "water");
+	const dry = createTestMaterial("dry", "stone");
+	const water = ItemSchema.parse({
+		uid: "water",
+		title: "Water",
+		ui: "detail",
+		trigger: "open",
+		progress: "default",
+		artwork: {
+			materialUid: wet.uid,
+			scale: 0.8,
+		},
+	});
+	const stone = ItemSchema.parse({
+		...water,
+		uid: "stone",
+		artwork: {
+			materialUid: dry.uid,
+			scale: 0.9,
+		},
+	});
+	const config = {
+		materials: [
+			wet,
+			dry,
+		],
+		itemById: new Map([
+			[
+				water.uid,
+				water,
+			],
+			[
+				stone.uid,
+				stone,
+			],
+		]),
+	};
+	let transportRevision = 1;
+	const getResourceUrlFn = vi.fn(
+		(uid: string): MediaUrl => ({
+			key: `first:${uid}`,
+			useFx: (consumeFx) => consumeFx(`transport:${uid}:${transportRevision}`),
+		}),
+	);
+	const hydrator = Effect.runSync(
+		createBoardActorHydratorFx({
+			config,
+			getResourceUrlFn,
+		}),
+	);
+	const readFn = (board: GameViewSchema.Board) => Effect.runSync(hydrator.readFx(board));
+	const actor: GameViewSchema.Actor = {
+		id: "first",
+		itemUid: water.uid,
+		materialUid: wet.uid,
+		position: {
+			x: 0,
+			y: 0,
+		},
+		running: false,
+		shortcutAvailable: false,
+	};
+	const neighbor = {
+		...actor,
+		id: "neighbor",
+		position: {
+			x: 1,
+			y: 0,
+		},
+	};
+	const board: GameViewSchema.Board = {
+		boardEpoch: 1,
+		space: "home-instance",
+		spaceUid: "home",
+		navigationNotice: null,
+		actors: [
+			actor,
+			neighbor,
+		],
+		deliveries: [],
+		environment: {
+			atmosphereUid: null,
+			assignmentRevision: 0,
+		},
+	};
+	try {
+		const initial = readFn(board);
+		expect(initial[0]?.material).toBe(initial[1]?.material);
+		expect(initial[0]?.material.definition).toBe(wet);
+		expect(initial[0]?.artworkScale).toBe(0.8);
+		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("water");
+		getResourceUrlFn.mockClear();
+		expect(
+			readFn({
+				...board,
+			}),
+		).toBe(initial);
+		const active = {
+			...actor,
+			position: {
+				x: 2,
+				y: 1,
+			},
+			running: true,
+			shortcutAvailable: true,
+			progressRatio: 0.4,
+			badgeCount: 3,
+		};
+		const working = readFn({
+			...board,
+			actors: [
+				active,
+				neighbor,
+			],
+		});
+		expect(working[0]).toMatchObject({
+			location: {
+				position: active.position,
+			},
+			running: true,
+			shortcutAvailable: true,
+			progressRatio: 0.4,
+			badgeCount: 3,
+		});
+		expect(working[0]).not.toBe(initial[0]);
+		expect(working[0]?.material).toBe(initial[0]?.material);
+		expect(working[1]).toBe(initial[1]);
+		expect(getResourceUrlFn).not.toHaveBeenCalled();
+
+		const transformed = {
+			...actor,
+			itemUid: stone.uid,
+			materialUid: dry.uid,
+		};
+		const changedBoard = {
+			...board,
+			actors: [
+				transformed,
+				neighbor,
+			],
+		};
+		const changed = readFn(changedBoard);
+		expect(changed[0]).toMatchObject({
+			itemUid: stone.uid,
+			artworkScale: 0.9,
+			running: false,
+			shortcutAvailable: false,
+			progressRatio: undefined,
+			badgeCount: undefined,
+		});
+		expect(changed[0]?.material.definition).toBe(dry);
+		expect(changed[0]?.material).not.toBe(initial[0]?.material);
+		expect(changed[1]).toBe(initial[1]);
+		expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("stone");
+
+		const remote = readFn({
+			...changedBoard,
+			space: "remote-instance",
+		});
+		expect(remote[0]?.location.space).toBe("remote-instance");
+		expect(remote[1]?.location.space).toBe("remote-instance");
+		expect(remote[0]?.material).toBe(changed[0]?.material);
+		const arrived = readFn(changedBoard);
+		const reset = readFn({
+			...changedBoard,
+			boardEpoch: 2,
+		});
+		expect(reset[0]).not.toBe(arrived[0]);
+		expect(reset[0]?.material).toBe(arrived[0]?.material);
+		const returned = readFn(board);
+		expect(returned[0]).not.toBe(initial[0]);
+		expect(returned[0]?.material).toBe(initial[0]?.material);
+
+		const readFailureFn = (actor: GameViewSchema.Actor) =>
+			Effect.runSync(
+				Effect.flip(
+					hydrator.readFx({
+						...board,
+						actors: [
+							actor,
+						],
+					}),
+				),
+			);
+		expect(
+			readFailureFn({
+				...actor,
+				itemUid: "missing",
+				materialUid: "missing",
+			}),
+		).toMatchObject({
+			_tag: "ItemNotFoundError",
+			itemUid: "missing",
+		});
+		expect(
+			readFailureFn({
+				...actor,
+				materialUid: "missing",
+			}),
+		).toMatchObject({
+			_tag: "ArtworkMaterialNotFoundError",
+			materialUid: "missing",
+		});
+		expect(readFn(board)).toBe(returned);
+
+		// Retaining the descriptor must not freeze its transport grant at hydration time.
+		transportRevision = 2;
+		const media = returned[0]!.material.albedo;
+		if (typeof media === "string") throw new Error("Expected a late-bound media capability.");
+		expect(Effect.runSync(media.useFx((url) => Effect.succeed(url)))).toBe("transport:water:2");
+		Effect.runSync(hydrator.closeFx);
+		getResourceUrlFn.mockClear();
+		expect(readFn(board)).toEqual([]);
+		expect(getResourceUrlFn).not.toHaveBeenCalled();
+
+		const otherSession = Effect.runSync(
+			createBoardActorHydratorFx({
+				config,
+				getResourceUrlFn: (uid) => `second:${uid}`,
+			}),
+		);
+		try {
+			const other = Effect.runSync(otherSession.readFx(board));
+			expect(other[0]?.material.albedo).toBe("second:water");
+			expect(other[0]?.material).not.toBe(initial[0]?.material);
+		} finally {
+			Effect.runSync(otherSession.closeFx);
+		}
+		const edited = Effect.runSync(
+			createBoardActorHydratorFx({
+				config: {
+					...config,
+					materials: [
+						{
+							...wet,
+							artworkUid: "water-v2",
+						},
+						dry,
+					],
+					itemById: new Map([
+						[
+							water.uid,
+							{
+								...water,
+								artwork: {
+									...water.artwork,
+									scale: 0.6,
+								},
+							},
+						],
+					]),
+				},
+				getResourceUrlFn,
+			}),
+		);
+		try {
+			const revision = Effect.runSync(edited.readFx(board));
+			expect(revision[0]?.artworkScale).toBe(0.6);
+			expect(revision[0]?.material.definition.artworkUid).toBe("water-v2");
+			expect(revision[0]?.material).not.toBe(initial[0]?.material);
+			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("water-v2");
+		} finally {
+			Effect.runSync(edited.closeFx);
+		}
+	} finally {
+		Effect.runSync(hydrator.closeFx);
+	}
+});

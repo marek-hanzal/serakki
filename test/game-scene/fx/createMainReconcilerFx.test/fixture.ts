@@ -62,12 +62,19 @@ const createdVisualState = vi.hoisted(
 
 export const __fixture_createdVisualState = createdVisualState;
 
-vi.mock("~/tile-presentation/fx/readTileActorFromViewFx", () => ({
-	readTileActorFromViewFx: ({ actor }: { actor: GameViewSchema.Actor }) =>
-		Effect.sync(() => {
-			const item = projectionState.main.find((item) => item.id === actor.id);
-			if (item === undefined) throw new Error(`Missing hydrated actor ${actor.id}`);
-			return item;
+vi.mock("~/tile-presentation/fx/createBoardActorHydratorFx", () => ({
+	createBoardActorHydratorFx: () =>
+		Effect.succeed({
+			readFx: (board: GameViewSchema.Board) =>
+				Effect.sync(() =>
+					board.actors.map((actor) => {
+						const item = projectionState.main.find((item) => item.id === actor.id);
+						if (item === undefined)
+							throw new Error(`Missing hydrated actor ${actor.id}`);
+						return item;
+					}),
+				),
+			closeFx: Effect.void,
 		}),
 }));
 

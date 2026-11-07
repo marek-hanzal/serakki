@@ -57,7 +57,7 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 | Built-in cursor artwork and hotspot shared with Studio preview | [BuiltinGameCursors.ts](constant/BuiltinGameCursors.ts) |
 | Camera fit, pan, zoom, WASD and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
 | Semantic Board projection in the Worker | [readGameBoardViewFx.ts](../game-view/fx/readGameBoardViewFx.ts) |
-| Host media hydration from compact actor values | [readTileActorFromViewFx.ts](../tile-presentation/fx/readTileActorFromViewFx.ts) |
+| Host media hydration from compact actor values | [createBoardActorHydratorFx.ts](../tile-presentation/fx/createBoardActorHydratorFx.ts) |
 | Pinned publication time and Board environment | [GameSceneFrame.ts](type/GameSceneFrame.ts), [readBoardAtmosphereFn.ts](fn/readBoardAtmosphereFn.ts) |
 | Committed-time ambient light and physical source/caster selection | [createBoardLightingFx.ts](fx/createBoardLightingFx.ts), [readAtmosphereLightingFn.ts](../atmosphere/fn/readAtmosphereLightingFn.ts) |
 | Board radiance, merged shadow coverage and GPU lifetime | [createLightFieldFx.ts](../tile-rendering/fx/createLightFieldFx.ts) |
@@ -493,7 +493,7 @@ Open shows the authored interface; Default Production uses canonical enqueue and
 
 [`readGameBoardViewFx`](../game-view/fx/readGameBoardViewFx.ts) owns semantic activity, progress, badges and primary-action availability in the Worker. UI receives compact values and hydrates only static presentation/media. Shared config identity (`contentKey`) pins the same immutable definitions on both sides; no live rule, job index, admission snapshot or canonical Runtime is reconstructed in the renderer.
 
-[`readTileActorFromViewFx`](../tile-presentation/fx/readTileActorFromViewFx.ts) hydrates the Worker-selected Material. Definition-only authored previews use [`readTileActorVisualFx`](../tile-presentation/fx/readTileActorVisualFx.ts) with the definition's base Material; live conditional selection remains exclusively in [`readGameItemMaterialFx`](../game-view/fx/readGameItemMaterialFx.ts).
+[`createBoardActorHydratorFx`](../tile-presentation/fx/createBoardActorHydratorFx.ts) hydrates the Worker-selected Material under this scene's exact immutable config and media capability. It retains only the latest successful Board's actor bindings: the same actor array reuses its output, while changed arrays reuse only exact actor values in the same Space and Board epoch. Changed progress, availability, position, definition or Material still hydrates. A catalog-bounded native Effect cache shares successful Material descriptors, never resolved transport URLs, until scene close; another Game or Studio revision acquires a fresh owner. This skips no reconciliation, texture readiness or animation work. Definition-only authored previews use [`readTileActorVisualFx`](../tile-presentation/fx/readTileActorVisualFx.ts) with the definition's base Material; live conditional selection remains exclusively in [`readGameItemMaterialFx`](../game-view/fx/readGameItemMaterialFx.ts).
 
 The scene owns one actor per visible runtime identity. A transported identity receives a fresh
 native actor in its destination Space. Animation requests can be replaced or cancelled without
