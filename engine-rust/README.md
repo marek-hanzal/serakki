@@ -4,9 +4,11 @@ This standalone partial backend runs beside the TypeScript reference. Game and S
 still use their existing Worker. This crate has no application import, save writer,
 resource catalog or presentation authority.
 
-The core supports the five saved scalar controls and positive-duration Production start:
+The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
-destruction, paid Job creation and ordered committed events. Available supports Item-local
+destruction, paid Job creation, immediate zero-duration completion and ordered committed
+events. Completion supports empty output, Self Counter, Time and passive Item Drop at the
+captured origin through sequences, Chance rolls and weighted alternatives. Available supports Item-local
 AND/OR/NOT trees over Self Counter and world-time Rules. Bootstrap requires one normalized,
 TS-validated State, the same immutable Config, exact live Item revisions and an independent
 identity namespace. This is not yet standalone Rust Config/State admission.
@@ -29,7 +31,9 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
 | production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
-| production_job | [start_line](src/production_job/service/start_line.rs), [Job](src/production_job/schema/job.rs) | Complete immediate paid start and captured work duration |
+| production_job | [start_line](src/production_job/service/start_line.rs), [attempt_completion](src/production_job/service/complete_job.rs), [Job](src/production_job/schema/job.rs) | Paid start, captured work, inner atomic completion and ready blocked retry |
+| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [apply_drop](src/outcome/service/apply_drop.rs) | Pinned table resolution, ordered supported effects and complete local Drop placement |
+| game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs) | Destructive Inventory lifetime, interior work/default cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
 | runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs) | Host-supplied unique namespace and monotonic identity allocation outside rollback |
@@ -54,6 +58,20 @@ material destruction, and nested Inventories lose contents, work, Defaults and A
 without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
 input buffer, reservation or payment journal enters State.
 
+Completion clones only its private output candidate, detaches the ready Job there and
+resolves every selected gate and roll against the pre-detachment snapshot. A placement
+block discards all candidate outputs and retains paid ready work; errors reject the whole
+parent transaction. Neither path charges inputs again. Completion randomness derives from
+the Job identity, owner and recipe, independent of retry count, Tick grouping and gameplay
+Random. Minted identities remain outside rollback.
+
+Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
+Each step earns 0.0375 game minutes, freezes all selected Job continuation decisions, credits
+the complete cohort, then attempts ready outputs by stable ID. The current room runs every
+step; background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
+saved cursor survives hydration. Each step settles navigation before the next one, while
+only the final State and coalesced events publish. No Default automatically restarts work.
+
 Whole-world cloning and per-call Condition preparation are correctness baselines, not
 performance results. Ported fields have Rust contracts; opaque fields gain no additional
 gameplay validation merely by crossing the checkpoint codec.
@@ -69,6 +87,10 @@ complete State, commit sequences, result/error tags and the entire ordered event
 including exact removed Runtime snapshots. Identity entropy is aligned explicitly;
 no Job IDs, revisions or terminal snapshots are erased to manufacture equality. Rust's
 paid State also passes the current TS save hydration boundary.
+[completion-shadow.ts](completion-shadow.ts) compares continuous instant/timed completion,
+post-clock continuation, pause/resume and background work, grouped and separately published
+steps, and a blocked Drop followed by material cleanup and successful retry. It also passes
+the resulting saved State through current TS hydration.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
@@ -80,6 +102,8 @@ The utility is headless. The Production request uses the shared operation vocabu
 and a tool-shaped explicit selection to exercise the core; Worker UI-origin/default
 admission, envelopes and lifecycle are not implemented. Connecting real Game traffic
 later requires ordered automatic Tick as well as commands and committed checkpoints.
+The dispatcher exercises the manual simulation core; playback-mode admission, automatic
+host pacing and the real Worker publication envelope still belong to the unported bridge.
 
 ## Validation scope
 
@@ -93,11 +117,21 @@ under [test/engine-rust](../test/engine-rust):
   identity; disjoint stock, insufficient funds/materials and busy-owner refusal.
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries and ordered
   admission errors that boolean short-circuiting must not hide.
+- job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
+  synchronous zero-duration payment and pinned table gates.
+- tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
+  complete budget rollback when a later step reaches an unported phase.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
 current-format content used by native tests and actual WASM comparison. No fixture depends
-on official projects. Spatial/lighting Conditions, zero-duration completion, Tick, Outcomes,
-Reactions, views, host saves, cancellation and session close remain explicitly unported.
+on official projects. [job-completion.json](../test/engine-rust/job-completion.json) owns the
+masked blocked-output world; [completion-tick.json](../test/engine-rust/completion-tick.json)
+owns the independent clock/continuation traces. Spatial/lighting Conditions, Item intervals,
+Reactions, active Atmosphere transitions, other Outcome operations and Drop destinations,
+views, host saves, cancellation and session close remain explicitly unported. Tick refuses
+selected unported autonomous phases atomically. Its partial sorter admits only Job cohorts
+whose lowercase ASCII/digit ordering (with shared `:`/`-` portions) is provably equivalent to
+TS `localeCompare`; other cohorts end coverage explicitly, without restricting canonical IDs.
 No performance or browser/Electron Worker execution conclusion follows from this slice.
 
 The current JSON adapter has a 127-container nesting budget. Deeper TS-admitted Config

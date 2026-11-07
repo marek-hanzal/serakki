@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { match } from "ts-pattern";
+import { z } from "zod";
 
 import { WasmEngine } from "../.out/engine-rust/wasm-node/serakki_engine_experiment.js";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -179,8 +180,14 @@ const runOperationFx = Effect.fnUntraced(function* (operation: (typeof operation
 		.exhaustive();
 });
 
-export const runShadowFx = Effect.fn("runShadowFx")(function* (config: unknown) {
-	const template = GameConfigSchema.parse(config);
+export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
+	const { config: template } = z
+		.object({
+			config: GameConfigSchema,
+		})
+		.parse(input);
+	const itemUid = Object.keys(template.items)[0];
+	assert.ok(itemUid, "Scalar comparison needs one real Item definition");
 	const replayConfig = {
 		...template,
 		spaces: template.spaces.map((space) =>
@@ -189,7 +196,7 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (config: unknown) 
 						...space,
 						board: [
 							{
-								itemUid: "stress:clock",
+								itemUid,
 								x: 0,
 								y: 0,
 							},

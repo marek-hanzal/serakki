@@ -50,6 +50,30 @@ impl Runtime {
             &mut SeededRandom,
         ) -> Result<T, EngineError>,
     ) -> Result<T, EngineError> {
+        self.transact_with_navigation(false, operation)
+    }
+
+    /// Fixed-step replay has already settled navigation between each step under this lock.
+    pub fn transact_settled<T>(
+        &mut self,
+        operation: impl FnOnce(
+            &CheckpointState,
+            &mut RuntimeDraft,
+            &mut SeededRandom,
+        ) -> Result<T, EngineError>,
+    ) -> Result<T, EngineError> {
+        self.transact_with_navigation(true, operation)
+    }
+
+    fn transact_with_navigation<T>(
+        &mut self,
+        navigation_settled: bool,
+        operation: impl FnOnce(
+            &CheckpointState,
+            &mut RuntimeDraft,
+            &mut SeededRandom,
+        ) -> Result<T, EngineError>,
+    ) -> Result<T, EngineError> {
         let before = &self.checkpoint.state;
         let mut draft = RuntimeDraft {
             state: before.clone(),
@@ -57,7 +81,8 @@ impl Runtime {
         };
         let mut random = self.random.clone();
         let result = operation(before, &mut draft, &mut random)?;
-        if draft.state.current_space != before.current_space
+        if !navigation_settled
+            && draft.state.current_space != before.current_space
             && draft
                 .state
                 .space_uid_by_instance

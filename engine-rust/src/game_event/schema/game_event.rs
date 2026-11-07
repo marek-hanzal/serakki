@@ -20,6 +20,8 @@ pub struct JobEvent {
 pub enum GameEvent {
     #[serde(rename = "job:started")]
     JobStarted(JobEvent),
+    #[serde(rename = "job:completed")]
+    JobCompleted(JobEvent),
     #[serde(rename = "counter:changed")]
     CounterChanged {
         item_id: String,
@@ -30,6 +32,13 @@ pub enum GameEvent {
     },
     #[serde(rename = "item:removed")]
     ItemRemoved { snapshot: Value },
+    #[serde(rename = "item:spawned")]
+    ItemSpawned {
+        item_id: String,
+        item_uid: String,
+        origin_item_id: String,
+        location: BoardLocation,
+    },
     #[serde(rename = "item:consumed")]
     ItemConsumed {
         space: String,
@@ -65,11 +74,18 @@ pub fn project_committed_facts(
             EngineFact::Event(event) => event,
         })
         .collect();
+    let mut live_or_settled_jobs: std::collections::HashSet<_> =
+        after.jobs.iter().map(|job| job.id.as_str()).collect();
+    for event in &candidates {
+        if let GameEvent::JobCompleted(job) = event {
+            live_or_settled_jobs.insert(job.job_id.as_str());
+        }
+    }
     let mut captured = std::collections::HashSet::new();
     let mut events = Vec::new();
     for event in candidates.iter().rev() {
         let keep = match event {
-            GameEvent::JobStarted(job) => after.jobs.iter().any(|live| live.id == job.job_id),
+            GameEvent::JobStarted(job) => live_or_settled_jobs.contains(job.job_id.as_str()),
             GameEvent::CounterChanged { item_id, .. } => {
                 before.items.iter().any(|item| item.id == *item_id)
                     || after.items.iter().any(|item| item.id == *item_id)
@@ -82,8 +98,16 @@ pub fn project_committed_facts(
                     && !after.items.iter().any(|item| item.id == id)
                     && captured.insert(id.to_owned())
             }
+            GameEvent::ItemSpawned {
+                item_id,
+                item_uid,
+                location,
+                ..
+            } => after.items.iter().any(|item| {
+                item.id == *item_id && item.item_uid == *item_uid && item.location == *location
+            }),
             GameEvent::CurrentSpaceChanged { .. } => false,
-            GameEvent::ItemConsumed { .. } => true,
+            GameEvent::ItemConsumed { .. } | GameEvent::JobCompleted(_) => true,
         };
         if keep {
             events.push(event.clone());

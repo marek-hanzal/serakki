@@ -13,6 +13,8 @@ use crate::runtime_item::RuntimeItem;
 #[serde(rename_all = "camelCase")]
 pub struct CheckpointState {
     pub time: GameTime,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub space_simulation_cursor: Option<u64>,
     pub simple_mode: bool,
     pub entry_seen: bool,
     pub cheats: CheatState,

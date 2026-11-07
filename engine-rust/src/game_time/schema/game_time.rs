@@ -7,6 +7,13 @@ use crate::engine_error::{EngineError, ErrorCode};
 #[serde(try_from = "f64", into = "f64")]
 pub struct GameTime(u32);
 
+impl GameTime {
+    /// One admitted 100 ms simulation step earns exactly 0.0375 game minutes.
+    pub fn advance_step(self) -> Self {
+        Self((self.0 + 375) % 14_400_000)
+    }
+}
+
 impl TryFrom<f64> for GameTime {
     type Error = EngineError;
 

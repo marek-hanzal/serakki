@@ -35,6 +35,12 @@ struct WorldTime {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SimulationAdvance {
+    steps: u64,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Bootstrap {
     checkpoint: Checkpoint,
@@ -247,6 +253,22 @@ impl Engine {
                     )
                 })?;
                 json!({ "jobId": job.id, "ownerItemId": job.owner_item_id, "productionUid": job.production_uid })
+            }
+            "simulation.advance" => {
+                let payload: SimulationAdvance = decode(request.payload)?;
+                if !(1..=6000).contains(&payload.steps) {
+                    return Err(EngineError::new(
+                        ErrorCode::InvalidMessage,
+                        "Explicit simulation advancement requires 1 to 6000 fixed steps.",
+                    ));
+                }
+                let elapsed_ms = payload.steps * 100;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                self.runtime.transact_settled(|_, draft, _| {
+                    crate::game_tick::replay(draft, elapsed_ms, config, identity)
+                })?;
+                json!({ "steps": payload.steps, "simulatedMs": elapsed_ms })
             }
             _ => {
                 return Err(EngineError::new(

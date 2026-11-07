@@ -472,7 +472,7 @@ rust-build() {
 	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web
 }
 
-# @cmd Compare current TS and Rust/WASM scalar controls and paid Production starts
+# @cmd Compare current TS and Rust/WASM controls, Production completion and fixed-step replay
 rust-shadow() {
 	rust-build
 	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters

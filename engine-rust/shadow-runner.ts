@@ -18,8 +18,11 @@ const fingerprintFn = async () => {
 			"src",
 			"engine-rust",
 			"test/engine-rust",
+			"Argcfile.sh",
+			"mise.toml",
+			"package.json",
 			"package-lock.json",
-			"benchmark/engine-template.json",
+			"tsconfig.json",
 		],
 		{
 			cwd: root,
@@ -82,19 +85,27 @@ const dirty = execFileSync(
 		encoding: "utf8",
 	},
 );
-const [{ Effect }, { runShadowFx }, { runProductionShadowFx }] = await Promise.all([
-	import("effect"),
-	import("./shadow.ts"),
-	import("./production-shadow.ts"),
-]);
-const template: unknown = JSON.parse(
-	await readFile(resolve(root, "benchmark/engine-template.json"), "utf8"),
+const [{ Effect }, { runShadowFx }, { runProductionShadowFx }, { runCompletionShadowFx }] =
+	await Promise.all([
+		import("effect"),
+		import("./shadow.ts"),
+		import("./production-shadow.ts"),
+		import("./completion-shadow.ts"),
+	]);
+const completionFixture: unknown = JSON.parse(
+	await readFile(resolve(root, "test/engine-rust/completion-tick.json"), "utf8"),
 );
-const rows = await Effect.runPromise(runShadowFx(template));
+const rows = await Effect.runPromise(runShadowFx(completionFixture));
 const productionFixture: unknown = JSON.parse(
 	await readFile(resolve(root, "test/engine-rust/production-start.json"), "utf8"),
 );
 const production = await Effect.runPromise(runProductionShadowFx(productionFixture));
+const blockedFixture: unknown = JSON.parse(
+	await readFile(resolve(root, "test/engine-rust/job-completion.json"), "utf8"),
+);
+const completion = await Effect.runPromise(
+	runCompletionShadowFx(completionFixture, blockedFixture),
+);
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
 const output = resolve(root, ".out/engine-rust/shadow");
@@ -107,18 +118,25 @@ await writeFile(
 		{
 			head,
 			dirty,
+			toolchain: {
+				node: process.version,
+				platform: process.platform,
+				arch: process.arch,
+			},
 			sourceHash: before,
 			coverage: [
 				"deterministic-core-controls",
 				"positive-duration-production-start",
+				"job-completion-and-fixed-step-replay",
 			],
 			operations: rows,
 			production,
+			completion,
 		},
 		null,
 		2,
 	),
 );
 console.log(
-	`TS ↔ Rust/WASM: ${rows.length} controls and ${production.operations.length} Production operations matched. Tick, Worker lifecycle and performance are not covered.`,
+	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid-start operations and ${completion.traces.map((trace) => trace.operations).join(" + ")} completion/Tick operations matched. Worker lifecycle and performance are not covered.`,
 );

@@ -10,6 +10,7 @@ use crate::production::Production;
 /// One immutable TS-admitted Config. Unported authored values remain in the exact source.
 pub struct GameConfig {
     pub items: BTreeMap<String, ItemDefinition>,
+    pub spaces: BTreeMap<String, Value>,
     pub home_instance: String,
 }
 
@@ -30,6 +31,7 @@ struct Start {
 struct ConfigSource {
     start: Start,
     items: BTreeMap<String, Value>,
+    spaces: Vec<Value>,
 }
 
 #[derive(Deserialize)]
@@ -64,8 +66,25 @@ impl GameConfig {
                 ))
             })
             .collect::<Result<_, EngineError>>()?;
+        let spaces = source
+            .spaces
+            .into_iter()
+            .map(|space| {
+                let uid = space["uid"]
+                    .as_str()
+                    .ok_or_else(|| {
+                        EngineError::new(
+                            ErrorCode::InvalidRuntime,
+                            "Space definition UID is missing.",
+                        )
+                    })?
+                    .to_owned();
+                Ok((uid, space))
+            })
+            .collect::<Result<_, EngineError>>()?;
         Ok(Self {
             items,
+            spaces,
             home_instance: serde_json::to_string(&["global", &source.start.current_space_uid])
                 .expect("String arrays serialize"),
         })

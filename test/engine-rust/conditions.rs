@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 fn config(conditions: Value) -> GameConfig {
     GameConfig::from_value(json!({
         "start": { "currentSpaceUid": "home" },
+        "spaces": [],
         "items": {
             "workshop": {
                 "uid": "workshop",

@@ -8,6 +8,8 @@ pub mod game_persistence;
 pub mod game_random;
 #[path = "game_runtime/service/runtime.rs"]
 pub mod game_runtime;
+#[path = "game_tick/service/advance_runtime.rs"]
+pub mod game_tick;
 #[path = "game_time/schema/game_time.rs"]
 pub mod game_time;
 #[path = "game_worker/service/engine.rs"]
@@ -19,6 +21,8 @@ pub mod allocate_materials;
 pub mod condition;
 #[path = "counter/schema/counter.rs"]
 pub mod counter;
+#[path = "outcome/service/apply_drop.rs"]
+pub mod drop_outcome;
 #[path = "game_config/schema/game_config.rs"]
 pub mod game_config;
 #[path = "game_event/schema/game_event.rs"]
@@ -29,8 +33,12 @@ pub mod item_location;
 pub mod item_query;
 #[path = "production_job/schema/job.rs"]
 pub mod job;
+#[path = "production_job/service/complete_job.rs"]
+pub mod job_completion;
 #[path = "production_input/service/line_inputs.rs"]
 pub mod line_inputs;
+#[path = "outcome/service/apply_outcome_plan.rs"]
+pub mod outcome;
 #[path = "production/schema/production.rs"]
 pub mod production;
 #[path = "production_job/service/start_line.rs"]

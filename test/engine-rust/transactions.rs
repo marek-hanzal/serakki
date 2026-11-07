@@ -68,7 +68,8 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
     let mut initial = checkpoint();
     initial.state.items[0].revision = "revision:opaque".into();
     let config =
-        GameConfig::from_value(json!({"items":{},"start":{"currentSpaceUid":"home"}})).unwrap();
+        GameConfig::from_value(json!({"items":{},"spaces":[],"start":{"currentSpaceUid":"home"}}))
+            .unwrap();
     let mut engine = Engine::new(
         initial.clone(),
         config,
@@ -76,7 +77,7 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
         RuntimeIdentity::new("coverage"),
     )
     .unwrap();
-    let unsupported = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
+    let unsupported = engine.apply(r#"{"op":"production.cancelJob","payload":{"origin":{"kind":"tool"},"ownerItemId":"item:opaque","jobId":"job:opaque"}}"#);
     assert!(matches!(
         unsupported.outcome,
         Outcome::Error { error } if error.code == ErrorCode::UnsupportedOperation

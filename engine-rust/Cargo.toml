@@ -20,6 +20,14 @@ path = "../test/engine-rust/production_start.rs"
 name = "conditions"
 path = "../test/engine-rust/conditions.rs"
 
+[[test]]
+name = "tick"
+path = "../test/engine-rust/tick.rs"
+
+[[test]]
+name = "job_completion"
+path = "../test/engine-rust/job_completion.rs"
+
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip"] }

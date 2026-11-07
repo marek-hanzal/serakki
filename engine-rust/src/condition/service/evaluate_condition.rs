@@ -119,11 +119,13 @@ fn admit_spatial_rule(
                 }
             }
         }
-        // Their definition admission also needs the unported global Space/Atmosphere catalog.
+        // These Rules' reference admission and evaluation are still outside this partial evaluator.
         "in-space" | "atmosphere-point" => {
             return Err(EngineError::new(
                 ErrorCode::UnsupportedOperation,
-                format!("Condition Rule {rule_type} requires the Space/Atmosphere catalog."),
+                format!(
+                    "Condition Rule {rule_type} reference admission and evaluation are not ported."
+                ),
             ));
         }
         _ => {}
@@ -140,8 +142,8 @@ fn admit_spatial_rule(
             ),
         ));
     }
-    // GameConfig does not expose active Space width/height/mask yet. A live instance mapping
-    // cannot replace the mandatory origin geometry check, even for an unrestricted reach.
+    // Placement has active Board geometry, but this evaluator has not ported spatial admission
+    // and observation. A live instance mapping alone cannot establish those Rule facts.
     Err(EngineError::new(
         ErrorCode::UnsupportedOperation,
         format!("Condition Rule {rule_type} requires active Board geometry admission."),

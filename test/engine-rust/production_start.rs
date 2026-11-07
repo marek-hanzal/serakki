@@ -243,7 +243,7 @@ fn assert_refused(
 // A busy or remote matching Item must not conceal a missing disjoint cohort;
 // refusing admission must never pay a partial Counter budget or create another Job.
 #[test]
-fn unavailable_and_unsupported_starts_preserve_payment_materials_and_work() {
+fn unavailable_starts_preserve_payment_materials_and_work() {
     let (config, initial) = fixture();
     assert_refused(
         &config,
@@ -251,13 +251,6 @@ fn unavailable_and_unsupported_starts_preserve_payment_materials_and_work() {
         "poor",
         ErrorCode::AdmissionRejected,
         Some("LineRunUnavailableError"),
-    );
-    assert_refused(
-        &config,
-        initial.clone(),
-        "instant",
-        ErrorCode::UnsupportedOperation,
-        None,
     );
     let mut busy = initial.clone();
     busy.state.jobs.push(Job {

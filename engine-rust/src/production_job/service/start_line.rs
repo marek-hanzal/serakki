@@ -1,9 +1,10 @@
 use crate::condition::evaluate_condition;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, JobEvent};
 use crate::game_runtime::RuntimeDraft;
 use crate::job::Job;
+use crate::job_completion::attempt_completion;
 use crate::line_inputs::{apply_inputs, resolve_inputs};
 use crate::runtime_identity::RuntimeIdentity;
 
@@ -38,12 +39,6 @@ pub fn start_line(
                 "Production recipe is missing.",
             )
         })?;
-    if line.runtime_ms == 0 {
-        return Err(EngineError::new(
-            ErrorCode::UnsupportedOperation,
-            "Immediate Production completion is not ported.",
-        ));
-    }
     let available = match &line.available {
         Some(uid) => evaluate_condition(config, &draft.state, &owner, uid)?,
         None => true,
@@ -97,6 +92,11 @@ pub fn start_line(
                 production_uid: production_uid.to_owned(),
             }),
         );
+        if job.remaining_ms == 0 {
+            // Expected output blocks preserve the paid ready Job; every other error rejects
+            // the caller's complete transaction, including the just-applied payment.
+            attempt_completion(draft, &job.id, config, identity)?;
+        }
     }
     Ok(job)
 }
