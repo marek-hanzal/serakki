@@ -1055,7 +1055,6 @@
 				"job:started",
 				"job:completed",
 				"job:aborted",
-				"item:discarded",
 				"item:interacted",
 				"item:expired",
 				"item:spawned",
@@ -2691,7 +2690,7 @@
 				},
 				"mode": {
 					"default": "consume",
-					"description": "Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
+					"description": "Consume permanently removes the selected Items and their owned state when the Line starts. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
 					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
 				},
 				"quantity": {

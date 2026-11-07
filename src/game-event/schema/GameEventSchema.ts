@@ -115,25 +115,6 @@ const jobAbortedEventSchema = z
 	})
 	.strict();
 
-const itemDiscardedEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"ItemDiscarded",
-		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		ownerItemId: IdSchema,
-		itemUid: IdSchema,
-		itemId: IdSchema,
-		quantity: z.literal(1),
-		source: z.enum([
-			"consumed-input",
-		]),
-		reason: z.enum([
-			"job-aborted",
-		]),
-	})
-	.strict();
-
 const itemInteractedEventSchema = z
 	.object({
 		type: GameEventEnumSchema.extract([
@@ -312,7 +293,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	jobStartedEventSchema,
 	jobCompletedEventSchema,
 	jobAbortedEventSchema,
-	itemDiscardedEventSchema,
 	itemInteractedEventSchema,
 	itemExpiredEventSchema,
 	itemSpawnedEventSchema,

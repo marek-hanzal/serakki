@@ -171,7 +171,7 @@ it.each([
 				]);
 				expect(
 					admitted.items.find((item) => item.id === "runtime:water")?.location.scope,
-				).toBe("job");
+				).toBeUndefined();
 				if (mode !== "disable")
 					yield* spawnItemFx({
 						id: "runtime:later-modifier",

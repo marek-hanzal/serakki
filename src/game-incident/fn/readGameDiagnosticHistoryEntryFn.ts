@@ -160,8 +160,8 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			value: event,
 		});
 		const details = toDiagnosticValueResultFn(
-			// Loss audits retain the explicit owner/item roles even when identities resolve.
-			type === "job:aborted" || type === "item:discarded"
+			// Abort audits retain the explicit owner/item roles even when identities resolve.
+			type === "job:aborted"
 				? rawDetails
 				: omitResolvedItemIdsFn(rawDetails, related.items.length > 0),
 		);

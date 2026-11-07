@@ -70,13 +70,6 @@ describe("forceRemoveRuntimeItemFx", () => {
 							ownerItemId: owner.id,
 							reason: "owner-removed",
 						}),
-						expect.objectContaining({
-							type: "item:discarded",
-							itemId: "consumed",
-							quantity: 1,
-							source: "consumed-input",
-							reason: "job-aborted",
-						}),
 					]),
 				);
 				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({

@@ -112,7 +112,7 @@ const readStoredMaterialInputFx = Effect.fnUntraced(function* ({
 		} else if (
 			isMatching(
 				{
-					scope: P.union("job", "reserved"),
+					scope: "reserved",
 				},
 				location,
 			)
@@ -263,14 +263,23 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 			});
 			continue;
 		}
-		const { filled, committed, buffered, clock } = yield* readStoredMaterialInputFx({
-			ownerItemId,
-			executionUid: line.uid,
-			inputIndex,
-			job,
-			includeBuffered: currentLine !== undefined,
-			runtime,
-		});
+		// A running Job proves Consume was paid; no consumed identity or timer survives start.
+		const { filled, committed, buffered, clock } =
+			job !== undefined && input.mode === "consume"
+				? {
+						filled: input.quantity,
+						committed: true,
+						buffered: 0,
+						clock: undefined,
+					}
+				: yield* readStoredMaterialInputFx({
+						ownerItemId,
+						executionUid: line.uid,
+						inputIndex,
+						job,
+						includeBuffered: currentLine !== undefined,
+						runtime,
+					});
 		const material = plan?.materialByInputIndex.get(inputIndex);
 		const incomingQuantity =
 			material?.incomingClaimQuantity ??

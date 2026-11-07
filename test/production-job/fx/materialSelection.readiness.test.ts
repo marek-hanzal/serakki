@@ -149,6 +149,23 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 					},
 				],
 			});
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const paid = yield* readRuntimeFx();
+			expect(paid.items.find((item) => item.id === "selected")).toBeUndefined();
+			const status = yield* readBoardLineStatusFx({
+				ownerItemId: "owner",
+				runtime: paid,
+			});
+			expect(status.jobs).toHaveLength(1);
+			expect(status.jobs[0]).toMatchObject({
+				jobId: paid.jobs[0].id,
+				canContinue: true,
+			});
+			expect(status.jobs[0].materials).toEqual({
+				reserved: 0,
+			});
 		}).pipe(
 			useGameFx({
 				config: createConfigFn(1, "consume", 1),

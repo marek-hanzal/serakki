@@ -66,7 +66,7 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 			history.push(entry);
 			if (history.length > GAME_DIAGNOSTIC_HISTORY_LIMIT) history.shift();
 			for (const event of transition.events) {
-				if (event.type !== "job:aborted" && event.type !== "item:discarded") continue;
+				if (event.type !== "job:aborted") continue;
 				const { type, ...details } = event;
 				recordFn({
 					category: [

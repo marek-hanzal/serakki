@@ -38,11 +38,6 @@ it("counts each live identity across world, Inventory and held locations without
 			jobId: "job",
 			inputIndex: 0,
 		}),
-		itemFn("consumed", {
-			scope: "job",
-			jobId: "job",
-			inputIndex: 0,
-		}),
 		itemFn("nested", inputFn("reserved")),
 		itemFn("delivery", {
 			scope: "delivery",

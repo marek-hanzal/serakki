@@ -15,6 +15,10 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createTemporaryMaterialLifecycleTestConfig } from "~test/item-schedule/fx/temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { queryFx } from "~/item-query/fx/queryFx";
 
 const board = (x: number) => ({
 	scope: "board" as const,
@@ -93,7 +97,7 @@ const storeTemporaryFx = Effect.fn("storeTemporaryMaterialTestItemFx")(function*
 });
 
 describe("temporary material lifecycle", () => {
-	it("aborts a Job only when a held material Lifetime explicitly removes it", () => {
+	it("aborts a Job only when a reserved material Lifetime explicitly removes it", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -131,14 +135,24 @@ describe("temporary material lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createTemporaryMaterialLifecycleTestConfig(1_000, 2),
+					config: createTemporaryMaterialLifecycleTestConfig(1_000, 2, "reserve"),
 				}),
 			),
 		);
 		expect(result.continued.runtime.jobs).toEqual([]);
-		expect(result.continued.runtime.items.some((item) => item.item.uid === "temporary")).toBe(
-			false,
-		);
+		expect(
+			result.continued.runtime.items.find((item) => item.id === "runtime:temporary:older"),
+		).toBeUndefined();
+		expect(
+			result.continued.runtime.items.find((item) => item.id === "runtime:temporary:younger"),
+		).toMatchObject({
+			location: {
+				scope: "board",
+			},
+			schedule: {
+				remainingDurationMs: 200,
+			},
+		});
 		expect(
 			result.continued.events.some(
 				(event) => event.type === GameEventEnumSchema.enum.JobAborted,
@@ -158,7 +172,7 @@ describe("temporary material lifecycle", () => {
 		);
 	});
 
-	it("lets job completion win when the job and its temporary material finish together", () => {
+	it("retires near-expiry Consume at start and finishes hydrated paid work without lifetime outcomes", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -167,9 +181,13 @@ describe("temporary material lifecycle", () => {
 					x: 1,
 				});
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
+					elapsedMs: 500,
 				});
 				yield* storeTemporaryFx(temporary);
+				expect(
+					(yield* readRuntimeFx()).items.find((item) => item.id === temporary.id)
+						?.schedule?.remainingDurationMs,
+				).toBe(100);
 				yield* startLineFx({
 					ownerItemId: "runtime:owner",
 					executionUid: readItemLineUseUidFn({
@@ -177,9 +195,38 @@ describe("temporary material lifecycle", () => {
 						uid: "line:owner",
 					}),
 				});
+				const started = yield* readRuntimeFx();
+				expect(started.items.find((item) => item.id === temporary.id)).toBeUndefined();
+				expect(
+					yield* queryFx({
+						origin: board(0),
+						candidates: "physical",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "temporary",
+							},
+							distance: "spaces",
+						},
+					}),
+				).toEqual([]);
+				const saved = StateSchema.parse(
+					JSON.parse(
+						JSON.stringify(
+							fromRuntimeFn({
+								runtime: started,
+							}),
+						),
+					),
+				);
+				expect(saved.items.find((item) => item.id === temporary.id)).toBeUndefined();
+				const hydrated = yield* fromStateFx({
+					state: saved,
+				});
+				expect(hydrated.jobs).toEqual(started.jobs);
 				return yield* advanceStepsFx({
 					count: 4,
-					runtime: yield* readRuntimeFx(),
+					runtime: hydrated,
 				});
 			}).pipe(
 				useGameFx({
@@ -191,6 +238,13 @@ describe("temporary material lifecycle", () => {
 		expect(runtime.runtime.jobs).toEqual([]);
 		expect(runtime.runtime.items.some((item) => item.item.uid === "product")).toBe(true);
 		expect(runtime.runtime.items.some((item) => item.item.uid === "residue")).toBe(false);
+		expect(runtime.runtime.items.some((item) => item.item.uid === "temporary")).toBe(false);
+		expect(
+			runtime.events.filter((event) => event.type === GameEventEnumSchema.enum.JobCompleted),
+		).toHaveLength(1);
+		expect(
+			runtime.events.some((event) => event.type === GameEventEnumSchema.enum.JobAborted),
+		).toBe(false);
 		expect(
 			runtime.events.some((event) => event.type === GameEventEnumSchema.enum.ItemExpired),
 		).toBe(false);
@@ -236,7 +290,7 @@ describe("temporary material lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
-					config: createTemporaryMaterialLifecycleTestConfig(),
+					config: createTemporaryMaterialLifecycleTestConfig(1_000, 1, "reserve"),
 				}),
 			),
 		);

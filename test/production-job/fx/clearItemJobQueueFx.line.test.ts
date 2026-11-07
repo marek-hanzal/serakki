@@ -166,7 +166,7 @@ it("clears one owner's selected line atomically while retaining other lines, own
 	);
 	expect(result.after.jobs).toEqual(result.before.jobs);
 	for (const id of [
-		"active:material",
+		"active:reservation",
 		"buffer:other-line",
 	]) {
 		expect(result.after.items.find((item) => item.id === id)).toEqual(

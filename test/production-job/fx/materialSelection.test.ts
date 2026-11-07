@@ -83,7 +83,7 @@ it.each([
 					"board",
 				);
 				expect(running.items.find((item) => item.id === "selected")?.location.scope).toBe(
-					mode === "consume" ? "job" : "reserved",
+					mode === "consume" ? undefined : "reserved",
 				);
 				expect(
 					(yield* checkRuntimeFx({
@@ -161,14 +161,8 @@ it("preserves partial staging until the complete exact quantity, then excludes l
 			});
 			const running = yield* readRuntimeFx();
 			expect(running.jobs).toHaveLength(1);
-			expect(
-				running.items
-					.filter((item) => item.location.scope === "job")
-					.map((item) => item.id),
-			).toEqual([
-				"first",
-				"second",
-			]);
+			expect(running.items.find((item) => item.id === "first")).toBeUndefined();
+			expect(running.items.find((item) => item.id === "second")).toBeUndefined();
 			expect(running.items.find((item) => item.id === "late")?.location.scope).toBe("board");
 		}).pipe(
 			useGameFx({

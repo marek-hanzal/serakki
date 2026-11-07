@@ -517,7 +517,7 @@ describe("runGameWorkerOperationFx", () => {
 			);
 			const jobItem = session
 				.getSnapshotFn()
-				.items.find((item) => item.location.scope === "job");
+				.items.find((item) => item.location.scope === "reserved");
 			if (jobItem === undefined) throw new Error("Missing job-owned fixture Item.");
 			const jobDiagnostic = await requestFn({
 				op: "studio.inspectState",
@@ -537,7 +537,7 @@ describe("runGameWorkerOperationFx", () => {
 								ownerItemId,
 							},
 							selectedItem: {
-								itemUid: "water",
+								itemUid: "tool",
 							},
 						},
 					},

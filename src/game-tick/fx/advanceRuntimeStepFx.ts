@@ -88,6 +88,8 @@ const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 		runtime,
 	});
 	if (attempt.type !== "started") return attempt;
+	// A start may consume the Inventory containing its own producer and provisional Job.
+	if (!attempt.runtime.jobs.some((job) => job.id === attempt.job.id)) return attempt;
 	const owner = yield* readRuntimeItemByIdFx({
 		itemId: attempt.job.ownerItemId,
 		runtime,

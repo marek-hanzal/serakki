@@ -226,6 +226,8 @@ State      → serializable gameplay state
 
 `GameConfigSchema` is the canonical JSON/IPC shape. At admission, `prepareGameConfigFn` creates the detached `GameConfig` snapshot with `itemById`; runtime, hydration and presentation read that catalog rather than arbitrary properties of a record. `serializeGameConfigFn` produces the canonical DTO at write/transport boundaries. The two representations have one-way preparation and explicit publication, not synchronized mutable stores.
 
+Production Jobs represent already-paid work. Successful start destroys Consume roots and their passive owned state, including Inventories, in the same unpublished candidate as payments and Job creation. Runtime and State retain neither live consumed Items nor a `job` Item-location variant or consumption journal; the Job object remains. Input, Delivery and reserved identities retain their ordinary live ownership and timers. Active Job validation requires its living Reserve cohort, not a historical Consume cohort. Failed start publishes none of the candidate; later completion/cancellation neither repeats consumption nor refunds it.
+
 Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
 
 ```text

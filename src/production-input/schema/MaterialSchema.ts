@@ -9,9 +9,9 @@ import { ModeSchema } from "./ModeSchema";
 /**
  * A material Line Input that requires matching Item instances.
  *
- * The matching items are committed to the active job. `consume` destroys passive
- * owned state at start and discards the committed root at completion; `reserve`
- * retains the same live instance and relocates it after completion. Quantity
+ * Production `consume` permanently removes each selected identity and its owned
+ * state at start; `reserve` retains the same live instance through work and
+ * relocates it after completion. Quantity
  * aggregates every item matched by the selector.
  * Immediate consumers select available Board materials directly; Consume spends
  * them in the atomic attempt and Reserve checks presence without relocation.
@@ -35,11 +35,11 @@ export const MaterialSchema = z
 		 *
 		 * A reserved input retains the same live instance in reserved scope and uses
 		 * canonical existing-item placement when work completes. A consumed input
-		 * discards passive owned state when the job starts and its committed root when
-		 * the job completes. Removing committed material aborts its active job.
+		 * permanently destroys the identity and its owned state at Job start.
+		 * Removing a reservation aborts its active Job; spent Consume is no dependency.
 		 */
 		mode: ModeSchema.default(ModeSchema.enum.Consume).describe(
-			"Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
+			"Consume permanently removes the selected Items and their owned state when the Line starts. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
 		),
 		/**
 		 * Exact positive total amount required by this input.

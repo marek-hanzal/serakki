@@ -133,11 +133,6 @@ export const fixtureFn = (width = 2) => {
 	};
 	const buffer = itemFn("buffer", "holder", inputFn(owner.id, 0));
 	const child = itemFn("child", "water", inputFn(buffer.id, 0, "line:forge:run"));
-	const consumed = itemFn("consumed", "water", {
-		scope: "job",
-		jobId: "job",
-		inputIndex: 0,
-	});
 	const blocker = itemFn("blocker", "water", boardFn(1));
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
@@ -159,15 +154,6 @@ export const fixtureFn = (width = 2) => {
 			blocker,
 			buffer,
 			child,
-			consumed,
-			{
-				...consumed,
-				id: "consumed:2",
-			},
-			{
-				...consumed,
-				id: "consumed:3",
-			},
 			reserve,
 		],
 		jobs: [

@@ -353,7 +353,6 @@ const attemptInteractionFx = () =>
 describe("applyReceiveItemsFx participant lifecycle", () => {
 	for (const scope of [
 		"input",
-		"job",
 		"reserved",
 	] as const) {
 		for (const participant of [
@@ -409,7 +408,7 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					],
 					jobQueue: [],
 					jobs:
-						scope === "job" || scope === "reserved"
+						scope === "reserved"
 							? [
 									{
 										id: "job:owner",
@@ -427,12 +426,6 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				const config = createLifecycleConfig({
 					ownerInputItemId: participant,
 				});
-				if (scope === "job") {
-					const input = config.items.owner.production!.lines[0].input[0];
-					if (input.type !== "materials")
-						throw new Error("Expected Material fixture input.");
-					input.mode = "consume";
-				}
 				const result = Effect.runSync(
 					attemptInteractionFx().pipe(
 						useGameFx({

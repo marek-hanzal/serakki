@@ -17,7 +17,6 @@ export const RuntimeCheckIssueEnumSchema = z
 		JobMaterialOrphan: "job:material-orphan",
 		JobMaterialInput: "job:material-input",
 		JobMaterialQuantity: "job:material-quantity",
-		JobConsumedMaterialState: "job:consumed-material-state",
 		DuplicateItemId: "item:id:duplicate",
 		ItemOwnershipCycle: "item:ownership-cycle",
 		ItemSchedule: "item:schedule",

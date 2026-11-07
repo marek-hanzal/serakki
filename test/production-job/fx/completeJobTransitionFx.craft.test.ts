@@ -94,11 +94,7 @@ describe("craft job completion transition", () => {
 				}),
 			]),
 		);
-		expect(
-			runtime.items.some(
-				(item) => item.location.scope === "job" || item.location.scope === "reserved",
-			),
-		).toBe(false);
+		expect(runtime.items.some((item) => item.location.scope === "reserved")).toBe(false);
 	});
 
 	it("places ordered craft output from the departed owner's origin", () => {

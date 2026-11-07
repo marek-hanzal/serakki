@@ -90,15 +90,18 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
 		(job) =>
 			Effect.gen(function* () {
-				const materials = runtime.items.filter(
+				const reservations = runtime.items.filter(
 					isMatching({
 						location: {
-							scope: P.union("job", "reserved"),
+							scope: "reserved",
 							jobId: job.id,
 						},
 					}),
 				);
-				const consumed = materials.filter((item) => item.location.scope === "job").length;
+				const line = readItemLineUseFn({
+					item: owner.item,
+					executionUid: job.executionUid,
+				});
 				const blockers = yield* readJobRunBlockersFx({
 					job,
 					runtime,
@@ -106,11 +109,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				return {
 					jobId: job.id,
 					executionUid: job.executionUid,
-					lineTitle:
-						readItemLineUseFn({
-							item: owner.item,
-							executionUid: job.executionUid,
-						})?.title ?? null,
+					lineTitle: line?.title ?? null,
 					durationMs: job.durationMs,
 					remainingMs: job.remainingMs,
 					status: yield* resolveActiveJobStatusFx({
@@ -120,8 +119,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					canContinue: blockers.length === 0,
 					blockers,
 					materials: {
-						consumed,
-						reserved: materials.length - consumed,
+						reserved: reservations.length,
 					},
 				};
 			}),

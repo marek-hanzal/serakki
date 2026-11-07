@@ -115,7 +115,7 @@ it("retains a strict completed job when the live moved destination cannot return
 	);
 	expect(
 		blocked.events.some(
-			(event) => event.type === "item:moved" || event.type === "item:discarded",
+			(event) => event.type === "item:moved" || event.type === "item:removed",
 		),
 	).toBe(false);
 	expect(retried.runtime.jobs).toEqual(

@@ -8,7 +8,7 @@ import { applyInputMaterialConsumeRunPlanFx } from "~/production-input/fx/applyI
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { createConsumeFixtureFn } from "./applyInputMaterialConsumeRunPlanFx.test/fixture";
 
-it("consumes leaves in allocation revision order with exact Default cleanup and immutable input", () => {
+it("retires leaves in allocation order with exact terminal facts, Default cleanup and immutable input", () => {
 	const fixture = createConsumeFixtureFn();
 	RuntimeSchema.parse(fixture.inputRuntime);
 	expect(
@@ -37,7 +37,7 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 			),
 		),
 	);
-	expect(revisions).toBe(3);
+	expect(revisions).toBe(0);
 	expect(result).toEqual({
 		runtime: {
 			...fixture.runtime,
@@ -46,41 +46,32 @@ it("consumes leaves in allocation revision order with exact Default cleanup and 
 			},
 			items: [
 				fixture.owner,
-				...fixture.materials.map((item, index) => ({
-					...item,
-					revision: `revision:consume:${
-						[
-							2,
-							3,
-							1,
-						][index]
-					}`,
-					location: {
-						scope: "job",
-						jobId: fixture.job.id,
-						inputIndex: 0,
-					},
-				})),
 				fixture.unrelated,
 			],
 		},
-		events: fixture.plan.item.map(({ itemId }) => ({
-			type: "item:consumed",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			sourceItemId: itemId,
-			itemUid: "water",
-			sourceLocation: {
-				scope: "input",
-				ownerItemId: fixture.owner.id,
-				executionUid: fixture.job.executionUid,
-				inputIndex: 0,
+		events: fixture.plan.item.flatMap(({ itemId }) => [
+			{
+				type: "item:removed",
+				snapshot: fixture.materials.find((item) => item.id === itemId),
 			},
-		})),
+			{
+				type: "item:consumed",
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				sourceItemId: itemId,
+				itemUid: "water",
+				sourceLocation: {
+					scope: "input",
+					ownerItemId: fixture.owner.id,
+					executionUid: fixture.job.executionUid,
+					inputIndex: 0,
+				},
+			},
+		]),
 	});
 	expect(result.runtime.items[0]).toBe(fixture.owner);
-	expect(result.runtime.items[4]).toBe(fixture.unrelated);
+	expect(result.runtime.items[1]).toBe(fixture.unrelated);
 	expect(result.runtime.items).not.toBe(fixture.runtime.items);
 	expect(result.runtime.jobs).toBe(fixture.runtime.jobs);
 	expect(result.runtime.jobQueue).toBe(fixture.runtime.jobQueue);

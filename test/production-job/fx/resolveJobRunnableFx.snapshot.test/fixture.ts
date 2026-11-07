@@ -152,7 +152,7 @@ export const itemFn = (
 });
 
 export const heldFn = (
-	scope: "job" | "reserved",
+	scope: "reserved",
 	patch: Partial<RuntimeItemSchema.Type> = {},
 ): RuntimeItemSchema.Type => ({
 	...itemFn("held", config.items.water, {

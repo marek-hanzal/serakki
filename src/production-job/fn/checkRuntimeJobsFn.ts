@@ -1,5 +1,4 @@
 import { Option } from "effect";
-import { match, P } from "ts-pattern";
 
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -9,7 +8,6 @@ import type { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwne
 import type { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
 import type { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOwnerNotOnGridIssueSchema";
 import type { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
-import type { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
 import type { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
 import type { JobMaterialQuantityIssueSchema } from "~/production-job/schema/JobMaterialQuantityIssueSchema";
 import type { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
@@ -23,7 +21,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeValidationItems } from "~/game-runtime/type/RuntimeValidationItems";
 import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
-import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { TypeSchema as InputTypeSchema } from "~/production-input/schema/TypeSchema";
@@ -35,21 +32,11 @@ export namespace checkRuntimeJobsFn {
 	}
 }
 
-interface Indexed<Value> {
-	readonly value: Value;
-	readonly position: number;
-}
-
 interface JobCheckIndex {
 	readonly itemIndex: RuntimeValidationItems;
-	readonly jobsById: ReadonlyMap<IdSchema.Type, readonly Indexed<JobSchema.Type>[]>;
-	readonly jobsByOwner: ReadonlyMap<IdSchema.Type, readonly Indexed<JobSchema.Type>[]>;
-	readonly requestsByOwner: ReadonlyMap<
-		IdSchema.Type,
-		readonly Indexed<JobQueueRequestSchema.Type>[]
-	>;
+	readonly jobsById: ReadonlyMap<IdSchema.Type, readonly JobSchema.Type[]>;
+	readonly jobsByOwner: ReadonlyMap<IdSchema.Type, readonly JobSchema.Type[]>;
 	readonly entryIdsByOwner: ReadonlyMap<IdSchema.Type, readonly IdSchema.Type[]>;
-	readonly inputsByOwner: ReadonlyMap<IdSchema.Type, readonly RuntimeItemSchema.Type[]>;
 	readonly materialsByJob: ReadonlyMap<IdSchema.Type, readonly RuntimeItemSchema.Type[]>;
 }
 
@@ -71,60 +58,31 @@ const indexRuntimeJobsFn = (
 	runtime: RuntimeSchema.Type,
 	itemIndex: RuntimeValidationItems,
 ): JobCheckIndex => {
-	const jobsById = new Map<IdSchema.Type, Indexed<JobSchema.Type>[]>();
-	const jobsByOwner = new Map<IdSchema.Type, Indexed<JobSchema.Type>[]>();
-	const requestsByOwner = new Map<IdSchema.Type, Indexed<JobQueueRequestSchema.Type>[]>();
+	const jobsById = new Map<IdSchema.Type, JobSchema.Type[]>();
+	const jobsByOwner = new Map<IdSchema.Type, JobSchema.Type[]>();
 	const entryIdsByOwner = new Map<IdSchema.Type, IdSchema.Type[]>();
-	const inputsByOwner = new Map<IdSchema.Type, RuntimeItemSchema.Type[]>();
 	const materialsByJob = new Map<IdSchema.Type, RuntimeItemSchema.Type[]>();
-	for (const item of itemIndex.inputs) {
-		const location = item.location;
-		if (location.scope === LocationScopeEnumSchema.enum.Input)
-			appendBucketFn(inputsByOwner, location.ownerItemId, item);
-	}
 	for (const item of itemIndex.materials) {
 		const location = item.location;
-		if (
-			location.scope === LocationScopeEnumSchema.enum.Job ||
-			location.scope === LocationScopeEnumSchema.enum.Reserved
-		)
+		if (location.scope === LocationScopeEnumSchema.enum.Reserved)
 			appendBucketFn(materialsByJob, location.jobId, item);
 	}
-	for (const [position, job] of runtime.jobs.entries()) {
-		const indexed = {
-			value: job,
-			position,
-		};
-		appendBucketFn(jobsById, job.id, indexed);
-		appendBucketFn(jobsByOwner, job.ownerItemId, indexed);
+	for (const job of runtime.jobs) {
+		appendBucketFn(jobsById, job.id, job);
+		appendBucketFn(jobsByOwner, job.ownerItemId, job);
 		appendBucketFn(entryIdsByOwner, job.ownerItemId, job.id);
 	}
-	for (const [position, request] of runtime.jobQueue.entries()) {
-		appendBucketFn(requestsByOwner, request.ownerItemId, {
-			value: request,
-			position,
-		});
+	for (const request of runtime.jobQueue) {
 		appendBucketFn(entryIdsByOwner, request.ownerItemId, request.id);
 	}
 	return {
 		itemIndex,
 		jobsById,
 		jobsByOwner,
-		requestsByOwner,
 		entryIdsByOwner,
-		inputsByOwner,
 		materialsByJob,
 	};
 };
-
-const readIndexedValuesFn = <Value>(
-	buckets: ReadonlyMap<IdSchema.Type, readonly Indexed<Value>[]>,
-	ids: ReadonlySet<IdSchema.Type>,
-) =>
-	Array.from(ids)
-		.flatMap((id) => buckets.get(id) ?? [])
-		.sort((left, right) => left.position - right.position)
-		.map((indexed) => indexed.value);
 
 const readDiagnosticTimeFn = (value: number): JobTimeInvalidIssueSchema.Type["durationMs"] => {
 	if (Number.isFinite(value)) return value;
@@ -169,7 +127,7 @@ const readJobEntryIssuesFn = (
 		else seenIds.add(entry.id);
 
 		// Duplicate diagnostics still resolve the first occurrence, as Array.find did.
-		const job = index.jobsById.get(entry.id)?.[0]?.value;
+		const job = index.jobsById.get(entry.id)?.[0];
 		if (job !== undefined) {
 			const timeIssue = readJobTimeIssueFn(job);
 			if (timeIssue !== undefined) timeIssues.push(timeIssue);
@@ -211,73 +169,11 @@ const readJobEntryIssuesFn = (
 	};
 };
 
-const readConsumedMaterialStateIssuesFn = (
-	runtime: RuntimeSchema.Type,
-	index: JobCheckIndex,
-): JobConsumedMaterialStateIssueSchema.Type[] => {
-	const issues: JobConsumedMaterialStateIssueSchema.Type[] = [];
-	let occurrencesById: Map<IdSchema.Type, Indexed<RuntimeItemSchema.Type>[]> | undefined;
-	for (const item of index.itemIndex.materials) {
-		if (item.location.scope !== LocationScopeEnumSchema.enum.Job) continue;
-		const ownerItemIds = new Set([
-			item.id,
-		]);
-		const inputItemIds = new Set<IdSchema.Type>();
-		const jobIds = new Set<IdSchema.Type>();
-		const jobItemIds = new Set<IdSchema.Type>();
-		// Set iteration visits newly discovered owners once, including malformed cycles.
-		for (const ownerItemId of ownerItemIds) {
-			for (const input of index.inputsByOwner.get(ownerItemId) ?? []) {
-				inputItemIds.add(input.id);
-				ownerItemIds.add(input.id);
-			}
-			for (const { value: job } of index.jobsByOwner.get(ownerItemId) ?? []) {
-				if (jobIds.has(job.id)) continue;
-				jobIds.add(job.id);
-				for (const material of index.materialsByJob.get(job.id) ?? []) {
-					jobItemIds.add(material.id);
-					ownerItemIds.add(material.id);
-				}
-			}
-		}
-		const requests = readIndexedValuesFn(index.requestsByOwner, ownerItemIds);
-		if (
-			inputItemIds.size === 0 &&
-			jobIds.size === 0 &&
-			jobItemIds.size === 0 &&
-			requests.length === 0
-		)
-			continue;
-		// Only malformed consumed trees need every occurrence. Prepare them once on
-		// that cold path, preserving duplicate/order diagnostics without quadratic rescans.
-		if (occurrencesById === undefined) {
-			occurrencesById = new Map();
-			for (const [position, value] of runtime.items.entries())
-				appendBucketFn(occurrencesById, value.id, {
-					value,
-					position,
-				});
-		}
-		issues.push({
-			itemId: item.id,
-			jobId: item.location.jobId,
-			ownedItemIds: [
-				...readIndexedValuesFn(occurrencesById, inputItemIds).map((owned) => owned.id),
-				...readIndexedValuesFn(occurrencesById, jobItemIds).map((owned) => owned.id),
-			],
-			ownedJobIds: readIndexedValuesFn(index.jobsById, jobIds).map((job) => job.id),
-			requestIds: requests.map((request) => request.id),
-			type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-		});
-	}
-	return issues;
-};
-
-/** Only live Jobs require a paid cohort. Completion and abort detach the Job before returning roots. */
+/** Only reservations remain live dependencies; Consume was paid at start. */
 const readJobMaterialQuantityIssuesFn = (index: JobCheckIndex) => {
 	const issues: JobMaterialQuantityIssueSchema.Type[] = [];
 	for (const jobs of index.jobsById.values()) {
-		const job = jobs[0]?.value;
+		const job = jobs[0];
 		if (job === undefined) continue;
 		const owner = index.itemIndex.byId?.get(job.ownerItemId);
 		if (owner === undefined) continue;
@@ -288,22 +184,12 @@ const readJobMaterialQuantityIssuesFn = (index: JobCheckIndex) => {
 		if (line === undefined) continue;
 		const quantityByInputIndex = new Map<number, number>();
 		for (const material of index.materialsByJob.get(job.id) ?? []) {
-			match(material.location)
-				.with(
-					{
-						scope: P.union("job", "reserved"),
-					},
-					({ inputIndex }) => {
-						quantityByInputIndex.set(
-							inputIndex,
-							(quantityByInputIndex.get(inputIndex) ?? 0) + 1,
-						);
-					},
-				)
-				.otherwise(() => undefined);
+			if (material.location.scope !== "reserved") continue;
+			const { inputIndex } = material.location;
+			quantityByInputIndex.set(inputIndex, (quantityByInputIndex.get(inputIndex) ?? 0) + 1);
 		}
 		for (const [inputIndex, input] of line.input.entries()) {
-			if (input.type !== "materials") continue;
+			if (input.type !== "materials" || input.mode !== "reserve") continue;
 			const quantity = quantityByInputIndex.get(inputIndex) ?? 0;
 			if (quantity === input.quantity) continue;
 			issues.push({
@@ -343,7 +229,7 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 		readJobEntryIssuesFn(index, entries);
 
 	for (const [ownerItemId, jobs] of index.jobsByOwner) {
-		const jobIds = jobs.map(({ value: job }) => job.id);
+		const jobIds = jobs.map((job) => job.id);
 		if (jobIds.length > 1) {
 			multipleActiveIssues.push({
 				ownerItemId,
@@ -372,13 +258,9 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 	}
 
 	for (const item of population.materials) {
-		if (
-			item.location.scope !== LocationScopeEnumSchema.enum.Job &&
-			item.location.scope !== LocationScopeEnumSchema.enum.Reserved
-		)
-			continue;
+		if (item.location.scope !== LocationScopeEnumSchema.enum.Reserved) continue;
 		const location = item.location;
-		const job = index.jobsById.get(location.jobId)?.[0]?.value;
+		const job = index.jobsById.get(location.jobId)?.[0];
 		if (job === undefined) {
 			materialOrphanIssues.push({
 				itemId: item.id,
@@ -422,23 +304,7 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 			});
 			continue;
 		}
-		const modeMatchesLocation = match({
-			mode: input.mode,
-			scope: location.scope,
-		})
-			.with(
-				{
-					mode: "consume",
-					scope: "job",
-				},
-				{
-					mode: "reserve",
-					scope: "reserved",
-				},
-				() => true,
-			)
-			.otherwise(() => false);
-		if (!modeMatchesLocation) {
+		if (input.mode !== "reserve") {
 			materialInputIssues.push({
 				itemId: item.id,
 				jobId: job.id,
@@ -450,7 +316,6 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 	}
 
 	const materialQuantityIssues = readJobMaterialQuantityIssuesFn(index);
-	const consumedStateIssues = readConsumedMaterialStateIssuesFn(runtime, index);
 
 	return [
 		...duplicateIssues,
@@ -463,6 +328,5 @@ export const checkRuntimeJobsFn = ({ runtime, itemIndex }: checkRuntimeJobsFn.Pr
 		...materialOrphanIssues,
 		...materialInputIssues,
 		...materialQuantityIssues,
-		...consumedStateIssues,
 	];
 };

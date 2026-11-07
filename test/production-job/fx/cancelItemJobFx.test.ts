@@ -84,8 +84,8 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			);
 			const job = before.jobs[0];
 			expect(job).toBeDefined();
-			const consumed = before.items.filter((item) => item.location.scope === "job");
-			expect(consumed.length).toBe(3);
+			expect(before.items.filter((item) => item.item.uid === "water")).toHaveLength(3);
+			const reserved = before.items.find((item) => item.location.scope === "reserved")!;
 			const cancelled = yield* cancelItemJobFx({
 				ownerItemId: owner.id,
 				jobId: job.id,
@@ -99,11 +99,13 @@ it("cancels exact active work without refunding consumed material or cancelling 
 			expect(after.jobQueue).toEqual(before.jobQueue);
 			expect(after.items.filter((item) => item.item.uid === "water").length).toBe(3);
 			expect(after.items.filter((item) => item.item.uid === "tool").length).toBe(2);
-			expect(
-				after.items.some(
-					(item) => item.location.scope === "job" || item.location.scope === "reserved",
-				),
-			).toBe(false);
+			expect(after.items.some((item) => item.location.scope === "reserved")).toBe(false);
+			expect(after.items.find((item) => item.id === reserved.id)).toMatchObject({
+				item: reserved.item,
+				location: {
+					scope: "board",
+				},
+			});
 			const transition = yield* (yield* CommittedTransitionsFx).read;
 			expect(transition.events).toContainEqual({
 				type: "job:aborted",
@@ -117,6 +119,13 @@ it("cancels exact active work without refunding consumed material or cancelling 
 				reason: "player-cancelled",
 			});
 			expect(transition.events.some((event) => event.type === "job:completed")).toBe(false);
+			expect(
+				transition.events.some(
+					(event) =>
+						event.type === "item:consumed" ||
+						(event.type === "item:removed" && event.snapshot.item.uid === "water"),
+				),
+			).toBe(false);
 		}).pipe(
 			useGameFx({
 				config,
@@ -176,20 +185,6 @@ it("preserves active work and its materials when a reservation cannot be returne
 		...clearItemJobQueueState,
 		items: [
 			clearItemJobQueueState.items[0],
-			...Array.from(
-				{
-					length: 3,
-				},
-				(_, index) => ({
-					id: `consumed:${index}`,
-					itemUid: "water",
-					location: {
-						scope: "job" as const,
-						jobId: "job:active",
-						inputIndex: 0,
-					},
-				}),
-			),
 			{
 				id: "reserved",
 				itemUid: "tool",

@@ -25,6 +25,10 @@ import {
 	prepareBlockedCompletionRuntimeFx,
 } from "~test/game-tick/support/blockedCompletionTestRuntime";
 import { createTickFailureTestConfig } from "~test/game-tick/support/createTickFailureTestConfig";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
 describe("blocked job completion", () => {
 	it("keeps paid work until both placement and availability permit completion", () => {
@@ -36,11 +40,31 @@ describe("blocked job completion", () => {
 					elapsedMs: 1_000,
 				});
 				const blocked = yield* readRuntimeFx();
+				const saved = StateSchema.parse(
+					JSON.parse(
+						JSON.stringify(
+							fromRuntimeFn({
+								runtime: blocked,
+							}),
+						),
+					),
+				);
+				const hydrated = yield* fromStateFx({
+					state: saved,
+				});
+				expect(hydrated.jobs).toEqual(blocked.jobs);
+				expect(hydrated.items.some((item) => item.item.uid === "water")).toBe(false);
+				yield* modifyRuntimeFx(() =>
+					Effect.succeed([
+						undefined,
+						hydrated,
+					] as const),
+				);
 				yield* setCheatEnabledFx({
 					enabled: true,
 				});
 				yield* setGameTimeFx(0);
-				const blockers = blocked.items
+				const blockers = hydrated.items
 					.filter((item) => item.item.uid === "blocker")
 					.slice(0, 2);
 				for (const blocker of blockers) {
@@ -83,17 +107,9 @@ describe("blocked job completion", () => {
 			false,
 		);
 		expect(
-			result.blocked.items.map((item) =>
-				item.location.scope === "job" || item.location.scope === "reserved"
-					? item.location.scope
-					: undefined,
-			),
-		).toEqual(
-			expect.arrayContaining([
-				"job",
-				"reserved",
-			]),
-		);
+			result.blocked.items.find((item) => item.id === "runtime:blocked-tool")?.location.scope,
+		).toBe("reserved");
+		expect(result.blocked.items.some((item) => item.item.uid === "water")).toBe(false);
 		expect(result.blocked.items.filter((item) => item.item.uid === "ingot")).toEqual([]);
 
 		expect(result.paused.runtime.jobs).toEqual(result.blocked.jobs);
@@ -114,10 +130,12 @@ describe("blocked job completion", () => {
 		]);
 		expect(result.recovered.runtime.jobs).toEqual([]);
 		expect(
-			result.recovered.runtime.items.some(
-				(item) => item.location.scope === "job" || item.location.scope === "reserved",
-			),
+			result.recovered.runtime.items.some((item) => item.location.scope === "reserved"),
 		).toBe(false);
+		expect(result.recovered.runtime.items.some((item) => item.item.uid === "water")).toBe(
+			false,
+		);
+		expect(result.recovered.events.some((event) => event.type === "item:consumed")).toBe(false);
 		expect(
 			result.recovered.runtime.items.filter((item) => item.item.uid === "tool").length,
 		).toBe(1);

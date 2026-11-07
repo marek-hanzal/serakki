@@ -3,7 +3,6 @@ import { z } from "zod";
 import { BoardLocationSchema } from "./BoardLocationSchema";
 import { DeliveryLocationSchema } from "./DeliveryLocationSchema";
 import { InputLocationSchema } from "./InputLocationSchema";
-import { JobLocationSchema } from "./JobLocationSchema";
 import { ReservedLocationSchema } from "./ReservedLocationSchema";
 
 /**
@@ -17,13 +16,12 @@ export const LocationSchema = z
 		BoardLocationSchema,
 		DeliveryLocationSchema,
 		InputLocationSchema,
-		JobLocationSchema,
 		ReservedLocationSchema,
 	])
 	.meta({
 		id: "LocationSchema",
 		description:
-			"The concrete grid, delivery, line-input, reserved or consumed-job location owned by one live item.",
+			"The concrete grid, delivery, line-input or reserved location owned by one live item.",
 	});
 
 export type LocationSchema = typeof LocationSchema;

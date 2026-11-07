@@ -8,7 +8,7 @@ Open **View inputs → Create input** on the recipe under its trigger in **Behav
 
 | Input | What happens | Example |
 | --- | --- | --- |
-| **Materials — Consume** | Spend matching Item copies. | Two Wood and one Stone become a house. |
+| **Materials — Consume** | Permanently spend matching Item copies when Production starts, or in the immediate attempt. | Two Wood and one Stone become a house. |
 | **Materials — Reserve** | Require matching copies without spending them. Production holds them for the job and returns them afterward. | Keep a hammer available while crafting. |
 | **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
 
@@ -26,13 +26,13 @@ Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 4. Set both Search areas to **Close** and add **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Select **Cooked fish** and set both quantity bounds to **1**.
 5. Set **Default → Yes** on Cook fish, and set its duration. Under **Item**, choose **Primary activation → Default Production**, then save.
 
-Place the Stove, fish and pan beside each other. Click the Stove to start delivery. Work begins once the fish and pan arrive. On completion, the fish is spent and the pan returns.
+Place the Stove, fish and pan beside each other. Click the Stove to start delivery. Work begins once the fish and pan arrive: the fish is permanently spent at that start. On completion, Cooked fish appears and the same pan returns.
 
 ## Match the trigger
 
 | Trigger | How materials are used |
 | --- | --- |
-| **Production** | Delivers and holds materials before timed work. It can wait for missing materials. |
+| **Production** | Delivers materials and waits for a complete batch. Successful start spends Consume ingredients and holds Reserve tools during work. |
 | **Reaction / Apply / Receive** | Takes eligible materials directly from the Board; Reserve checks their presence in place. A blocked attempt spends nothing. |
 | **Item Interval / Lifetime** | Takes ready Board materials and pays Counter costs atomically with Outcomes. Missing inputs skip this event. |
 | **Space Interval / Lifetime** | Can use direct Board materials and query Counter costs. |
@@ -41,7 +41,9 @@ Place the Stove, fish and pan beside each other. Click the Stove to start delive
 
 Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Apply / Receive or Swap rules](interactions.md#what-a-player-drop-chooses); Production delivers its own selected ingredients.
 
-> **Cancellation is not a refund.** Started Production can spend consumed materials and Counter costs. Reserved tools are returned through the normal release process.
+Consume destroys the selected copy, its stored belongings and its Inventories at successful start. It cannot spoil or count toward later Conditions during work. Ingredients still waiting in delivery or input storage remain alive and keep aging. Reserve tools also remain alive during work.
+
+> **Cancellation is not a refund.** Started Production has already spent Consume ingredients and Counter costs. Cancelling does not consume them again or restore them. Reserved tools are returned through the normal release process.
 
 [A blocked return can also prevent cancellation.](outcome-flow.md#production-already-paid-at-start)
 

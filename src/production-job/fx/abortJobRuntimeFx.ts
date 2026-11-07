@@ -1,6 +1,5 @@
 import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { makeJobSettlementRandomFx } from "./makeJobSettlementRandomFx";
-import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { Effect } from "effect";
 import { isMatching } from "ts-pattern";
@@ -65,17 +64,6 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 		runtime,
 	})).origin.space;
 
-	const consumedItems = runtime.items.filter((item) =>
-		isMatching(
-			{
-				location: {
-					scope: LocationScopeEnumSchema.enum.Job,
-					jobId: job.id,
-				},
-			},
-			item,
-		),
-	);
 	const reservations = runtime.items.filter((item) =>
 		isMatching(
 			{
@@ -87,7 +75,7 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 			item,
 		),
 	);
-	let draft = {
+	const draft = {
 		...runtime,
 		jobs: runtime.jobs.filter((candidate) => candidate.id !== job.id),
 	} satisfies RuntimeSchema.Type;
@@ -102,18 +90,6 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 			reason,
 		},
 	];
-	for (const consumedItem of consumedItems) {
-		if (!draft.items.some((item) => item.id === consumedItem.id)) continue;
-		const discarded = yield* discardRuntimeItemTreeFx({
-			ownershipRuntime: runtime,
-			item: consumedItem,
-			space,
-			ownerItemId: jobOwner.id,
-			runtime: draft,
-		});
-		draft = discarded.runtime;
-		events.push(...discarded.events);
-	}
 	const released = yield* makeJobSettlementRandomFx({
 		job,
 		lineUid: line.lineUid,

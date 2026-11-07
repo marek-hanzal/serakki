@@ -49,7 +49,6 @@ export const readItemPhysicalAncestryFx = Effect.fnUntraced(function* ({
 						})
 					: lookup.readItemFx(location.ownerItemId);
 				break;
-			case "job":
 			case "reserved": {
 				const job =
 					lookup === undefined

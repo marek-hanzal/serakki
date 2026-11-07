@@ -112,12 +112,7 @@ describe("Tick queue progress priority", () => {
 		expect(result.restored.jobQueue).toEqual([
 			last,
 		]);
-		expect(result.restored.items.find((item) => item.id === buffer.id)).toMatchObject({
-			location: {
-				scope: "job",
-				jobId: result.restored.jobs[0]?.id,
-			},
-		});
+		expect(result.restored.items.find((item) => item.id === buffer.id)).toBeUndefined();
 	});
 
 	it("lets useful Autofill win one pass, but bypasses an older request only waiting on that delivery next pass", () => {

@@ -99,9 +99,7 @@ describe("Autofill material subtree ownership", () => {
 						elapsedMs: 100,
 					});
 					const started = yield* readRuntimeFx();
-					expect(started.items.find(({ id }) => id === "source")?.location.scope).toBe(
-						"job",
-					);
+					expect(started.items.find(({ id }) => id === "source")).toBeUndefined();
 					expect(started.items.some(({ id }) => id === "water")).toBe(false);
 					expect(Object.hasOwn(started.defaultProductionByOwnerItemId, "source")).toBe(
 						false,

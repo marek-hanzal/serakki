@@ -134,7 +134,7 @@ describe("job checker snapshot indexes", () => {
 				}),
 			),
 			...owner.item.production!.lines[0].input.flatMap((input, inputIndex) =>
-				input.type === "materials"
+				input.type === "materials" && input.mode === "reserve"
 					? [
 							{
 								type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
@@ -150,112 +150,7 @@ describe("job checker snapshot indexes", () => {
 		]);
 	});
 
-	it("retains transitive consumed ownership diagnostics in snapshot order across cycles and duplicates", () => {
-		const consumed: RuntimeItemSchema.Type = {
-			...owner,
-			id: "consumed",
-			location: {
-				scope: "job",
-				jobId: job.id,
-				inputIndex: 0,
-			},
-		};
-		const input: RuntimeItemSchema.Type = {
-			...owner,
-			id: "input",
-			location: {
-				scope: "input",
-				ownerItemId: consumed.id,
-				executionUid: job.executionUid,
-				inputIndex: 0,
-			},
-		};
-		const nestedMaterial: RuntimeItemSchema.Type = {
-			...owner,
-			id: "reserved",
-			location: {
-				scope: "reserved",
-				jobId: "nested",
-				inputIndex: 1,
-			},
-		};
-		const nestedJob = {
-			...job,
-			id: "nested",
-			ownerItemId: input.id,
-		};
-		const runtime = runtimeFn({
-			items: [
-				owner,
-				nestedMaterial,
-				consumed,
-				input,
-				{
-					...owner,
-					id: input.id,
-				},
-				{
-					...consumed,
-					location: {
-						scope: "input",
-						ownerItemId: nestedMaterial.id,
-						executionUid: job.executionUid,
-						inputIndex: 0,
-					},
-				},
-			],
-			jobs: [
-				nestedJob,
-				job,
-				{
-					...nestedJob,
-					ownerItemId: "missing",
-				},
-			],
-			jobQueue: [
-				{
-					id: "nested-request",
-					ownerItemId: nestedMaterial.id,
-					executionUid: job.executionUid,
-				},
-				{
-					id: "root-request",
-					ownerItemId: consumed.id,
-					executionUid: job.executionUid,
-				},
-			],
-		});
-		expect(
-			checkRuntimeJobsFn({
-				runtime,
-			}).filter(
-				(issue) => issue.type === RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-			),
-		).toEqual([
-			{
-				type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-				itemId: consumed.id,
-				jobId: job.id,
-				ownedItemIds: [
-					consumed.id,
-					input.id,
-					input.id,
-					consumed.id,
-					nestedMaterial.id,
-				],
-				ownedJobIds: [
-					nestedJob.id,
-					nestedJob.id,
-				],
-				requestIds: [
-					"nested-request",
-					"root-request",
-				],
-			},
-		]);
-	});
-
-	it("bounds collection reads for many valid owners, queued requests and consumed roots", () => {
+	it("bounds collection reads for many valid paid jobs, queued requests and reserved roots", () => {
 		let visits = 0;
 		const countedFn = <Value>(values: Value[]) =>
 			new Proxy(values, {
@@ -297,33 +192,16 @@ describe("job checker snapshot indexes", () => {
 			id: `job:${item.id}`,
 			ownerItemId: item.id,
 		}));
-		const materials: RuntimeItemSchema.Type[] = jobs.flatMap((active) => [
-			...Array.from(
-				{
-					length: 3,
-				},
-				(_, index) => ({
-					...owner,
-					id: `material:${active.id}:${index}`,
-					item: config.items.water,
-					location: {
-						scope: "job" as const,
-						jobId: active.id,
-						inputIndex: 0,
-					},
-				}),
-			),
-			{
-				...owner,
-				id: `tool:${active.id}`,
-				item: config.items.tool,
-				location: {
-					scope: "reserved" as const,
-					jobId: active.id,
-					inputIndex: 1,
-				},
+		const materials: RuntimeItemSchema.Type[] = jobs.map((active) => ({
+			...owner,
+			id: `tool:${active.id}`,
+			item: config.items.tool,
+			location: {
+				scope: "reserved" as const,
+				jobId: active.id,
+				inputIndex: 1,
 			},
-		]);
+		}));
 		const runtime = runtimeFn({
 			items: countedFn([
 				...owners,

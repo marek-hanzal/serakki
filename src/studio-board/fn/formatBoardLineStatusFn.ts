@@ -31,11 +31,11 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 			`  - Job ${readSingleLineValueFn(job.jobId)}; owner: ${readSingleLineValueFn(status.ownerItemId)}; line: ${readSingleLineValueFn(job.lineTitle ?? "title unavailable")} [${readSingleLineValueFn(job.executionUid)}].`,
 			`    Work duration: ${job.durationMs} ms; work remaining: ${job.remainingMs} ms${job.remainingMs === 0 ? " (job still active; settlement not confirmed)" : ""}.`,
 			`    State: ${job.status}; can continue: ${job.canContinue}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(job.blockers))}.`,
-			`    Committed material roots: ${job.materials.consumed + job.materials.reserved} (${job.materials.consumed} consumed, ${job.materials.reserved} reserved).`,
+			`    Live reserved material roots: ${job.materials.reserved}.`,
 		);
 	if (status.jobs.length > 0)
 		output.push(
-			"Material counts summarize committed roots; use runtime_snapshot for exact material identities.",
+			"Consume was paid at start; use runtime_snapshot for exact living reservation identities.",
 		);
 	output.push("Pending requests (accepted intent, not active jobs or committed materials):");
 	if (status.requests.length === 0) output.push("  none.");

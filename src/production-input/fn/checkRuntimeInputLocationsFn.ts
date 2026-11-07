@@ -36,8 +36,8 @@ interface ValidInputItem extends LocatedInputItem {
 /**
  * Reports every invalid input-buffer location and material-capacity invariant.
  *
- * Job-owned materials leave the input buffer entirely. Reserved live instances
- * relocate through existing-item placement; consumed roots survive only to completion.
+ * Start removes material from buffers: Consume retires identities permanently,
+ * while Reserve holds live instances until their canonical existing-item return.
  */
 export const checkRuntimeInputLocationsFn = ({
 	runtime,

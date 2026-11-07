@@ -81,9 +81,6 @@ export const readVisibleGameAudioCuesFn = (
 					type: GameEventEnumSchema.enum.JobAborted,
 				},
 				{
-					type: GameEventEnumSchema.enum.ItemDiscarded,
-				},
-				{
 					type: GameEventEnumSchema.enum.ItemDisappeared,
 				},
 				(event) => event.space,

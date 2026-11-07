@@ -216,15 +216,6 @@ describe("job completion removal", () => {
 					},
 				},
 				{
-					id: "runtime:consumed-material",
-					itemUid: "item:material",
-					location: {
-						scope: "job",
-						jobId: "job:trader",
-						inputIndex: 0,
-					},
-				},
-				{
 					id: "runtime:buffered-material",
 					interactionSequence: 7,
 					itemUid: "item:material",

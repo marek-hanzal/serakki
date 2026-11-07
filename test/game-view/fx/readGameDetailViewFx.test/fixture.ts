@@ -104,14 +104,6 @@ export const runtime = RuntimeSchema.parse({
 	...queueRuntimeFn(),
 	items: [
 		owner,
-		{
-			...runtimeItemFn("held", "supply"),
-			location: {
-				scope: "job",
-				jobId: "accepted-job",
-				inputIndex: 0,
-			},
-		},
 	],
 	jobs: [
 		{

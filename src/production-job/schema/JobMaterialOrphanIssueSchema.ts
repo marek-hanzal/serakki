@@ -3,17 +3,13 @@ import { z } from "zod";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { JobLocationSchema } from "~/item-location/schema/JobLocationSchema";
 import { ReservedLocationSchema } from "~/item-location/schema/ReservedLocationSchema";
 
 export const JobMaterialOrphanIssueSchema = z
 	.object({
 		itemId: IdSchema,
 		jobId: IdSchema,
-		location: z.union([
-			JobLocationSchema,
-			ReservedLocationSchema,
-		]),
+		location: ReservedLocationSchema,
 		type: RuntimeCheckIssueEnumSchema.extract([
 			"JobMaterialOrphan",
 		]),
@@ -21,7 +17,7 @@ export const JobMaterialOrphanIssueSchema = z
 	.strict()
 	.meta({
 		id: "JobMaterialOrphanIssueSchema",
-		description: "One consumed or reserved material item references a missing active job.",
+		description: "One reserved material item references a missing active job.",
 	});
 
 export type JobMaterialOrphanIssueSchema = typeof JobMaterialOrphanIssueSchema;

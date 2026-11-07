@@ -4,7 +4,7 @@ import type { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapsho
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeOwnershipClosureFn } from "~/game-runtime/fn/readRuntimeOwnershipClosureFn";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
-import { isMatching, match, P } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 
 const readItemFn = ({ item, ...value }: RuntimeItemSchema.Type) => ({
 	...value,
@@ -63,7 +63,7 @@ export const readRuntimeSnapshotFn = (
 	const containingJobId = match(item.location)
 		.with(
 			{
-				scope: P.union("job", "reserved"),
+				scope: "reserved",
 			},
 			({ jobId }) => jobId,
 		)

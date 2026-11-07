@@ -375,11 +375,7 @@ describe("explicit runtime advancement", () => {
 		expect(result.runtime.jobQueue).toEqual([]);
 		expect(result.runtime.items.filter((item) => item.item.uid === "water")).toEqual([]);
 		expect(result.runtime.items.filter((item) => item.item.uid === "tool").length).toBe(2);
-		expect(
-			result.runtime.items.some(
-				(item) => item.location.scope === "job" || item.location.scope === "reserved",
-			),
-		).toBe(false);
+		expect(result.runtime.items.some((item) => item.location.scope === "reserved")).toBe(false);
 	});
 
 	it("retries a blocked queue-only owner on a later fixed step", () => {

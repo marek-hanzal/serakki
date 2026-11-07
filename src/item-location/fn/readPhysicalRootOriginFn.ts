@@ -12,7 +12,6 @@ export const readPhysicalRootOriginFn = (
 		case "delivery":
 			return location.origin;
 		case "input":
-		case "job":
 		case "reserved":
 			return undefined;
 		default:

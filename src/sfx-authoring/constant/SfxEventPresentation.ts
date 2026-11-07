@@ -71,12 +71,6 @@ export const SfxEventPresentation = [
 		description: "When active production is cancelled.",
 	},
 	{
-		event: GameEventEnumSchema.enum.ItemDiscarded,
-		group: "Item",
-		label: "Item discarded",
-		description: "When an item cannot be delivered and is discarded.",
-	},
-	{
 		event: GameEventEnumSchema.enum.ItemInteracted,
 		group: "Item",
 		label: "Apply / Receive",

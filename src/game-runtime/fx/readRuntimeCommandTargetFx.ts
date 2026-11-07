@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
@@ -34,10 +34,7 @@ export const readRuntimeCommandTargetFx = Effect.fnUntraced(function* ({
 	if (
 		isMatching(
 			{
-				scope: P.union(
-					LocationScopeEnumSchema.enum.Job,
-					LocationScopeEnumSchema.enum.Reserved,
-				),
+				scope: LocationScopeEnumSchema.enum.Reserved,
 			},
 			item.location,
 		)

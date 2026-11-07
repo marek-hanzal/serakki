@@ -15,7 +15,6 @@ import { JobOwnerMissingIssueSchema } from "~/production-job/schema/JobOwnerMiss
 import { JobOwnerMultipleActiveIssueSchema } from "~/production-job/schema/JobOwnerMultipleActiveIssueSchema";
 import { JobOwnerNotOnGridIssueSchema } from "~/production-job/schema/JobOwnerNotOnGridIssueSchema";
 import { JobQueueExceededIssueSchema } from "~/production-job/schema/JobQueueExceededIssueSchema";
-import { JobConsumedMaterialStateIssueSchema } from "~/production-job/schema/JobConsumedMaterialStateIssueSchema";
 import { JobMaterialInputIssueSchema } from "~/production-job/schema/JobMaterialInputIssueSchema";
 import { JobMaterialQuantityIssueSchema } from "~/production-job/schema/JobMaterialQuantityIssueSchema";
 import { JobMaterialOrphanIssueSchema } from "~/production-job/schema/JobMaterialOrphanIssueSchema";
@@ -55,7 +54,6 @@ export const RuntimeCheckIssueSchema = z
 		JobMaterialOrphanIssueSchema,
 		JobMaterialInputIssueSchema,
 		JobMaterialQuantityIssueSchema,
-		JobConsumedMaterialStateIssueSchema,
 		DuplicateItemIdIssueSchema,
 		ItemOwnershipCycleIssueSchema,
 		ItemScheduleIssueSchema,

@@ -23,7 +23,6 @@ import {
 
 describe("active-job pinned snapshot resolution", () => {
 	it.each([
-		"job",
 		"reserved",
 	] as const)(
 		"keeps fired Lifetime %s material runnable without recharging its inputs",
@@ -62,7 +61,6 @@ describe("active-job pinned snapshot resolution", () => {
 	);
 
 	it.each([
-		"job",
 		"reserved",
 	] as const)("ignores another Job's %s material when its Lifetime already fired", (scope) => {
 		const owned = heldFn(scope);

@@ -1,11 +1,9 @@
 import { Effect, Option } from "effect";
 import { isMatching } from "ts-pattern";
-import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { settleJobRuntimeFx } from "~/production-job/fx/settleJobRuntimeFx";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import type { JobRuntimeItemSchema } from "~/game-runtime/schema/JobRuntimeItemSchema";
 import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
@@ -13,7 +11,6 @@ import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -71,14 +68,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		return yield* Effect.die(
 			new Error(`Job ${job.id} Production ${job.executionUid} is missing.`),
 		);
-	const consumedItems: JobRuntimeItemSchema.Type[] = [];
 	const reservations: ReservedRuntimeItemSchema.Type[] = [];
-	const isConsumedByJobFn = isMatching({
-		location: {
-			scope: LocationScopeEnumSchema.enum.Job,
-			jobId: job.id,
-		},
-	});
 	const isReservedByJobFn = isMatching({
 		location: {
 			scope: LocationScopeEnumSchema.enum.Reserved,
@@ -90,24 +80,12 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	// Topology narrows candidates; scope and Job membership remain current snapshot values.
 	for (let ordinal = 0; ordinal < length; ordinal += 1) {
 		const item = runtime.items[population === undefined ? ordinal : population.held[ordinal]];
-		if (isConsumedByJobFn(item)) consumedItems.push(item);
 		if (isReservedByJobFn(item)) reservations.push(item);
 	}
-	let completionRuntime = {
+	const completionRuntime = {
 		...runtime,
 		jobs: runtime.jobs.filter((candidate) => candidate.id !== job.id),
 	} satisfies RuntimeSchema.Type;
-	const removalEvents: GameEventSchema.Type[] = [];
-	for (const consumedItem of consumedItems) {
-		if (!completionRuntime.items.some((item) => item.id === consumedItem.id)) continue;
-		const removed = yield* removeRuntimeItemIdentityFx({
-			ownershipRuntime: runtime,
-			item: consumedItem,
-			runtime: completionRuntime,
-		});
-		completionRuntime = removed.runtime;
-		removalEvents.push(...removed.events);
-	}
 	const completion = yield* makeJobSettlementRandomFx({
 		job,
 		lineUid: line.lineUid,
@@ -125,10 +103,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		),
 	});
 	return {
-		facts: [
-			...removalEvents,
-			...completion.facts,
-		],
+		facts: completion.facts,
 		runtime: completion.runtime,
 	};
 });

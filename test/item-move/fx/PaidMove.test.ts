@@ -125,7 +125,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			);
 			assert.equal(
 				first.items.find(({ item }) => item.uid === "output")?.location.scope,
-				"job",
+				undefined,
 			);
 			assert.deepEqual(firstMover.location, mover.location);
 			const transition = yield* (yield* CommittedTransitionsFx).read;

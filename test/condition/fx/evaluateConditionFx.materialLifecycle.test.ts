@@ -44,7 +44,7 @@ it.each([
 		distance: "spaces",
 	},
 ] as const)(
-	"keeps $distance presence-gated work enabled through delivery, Input and $mode ownership until actual removal",
+	"keeps $distance presence through storage, then removes Consume or retains Reserve at $mode start",
 	({ mode, distance }) => {
 		const query = {
 			distance,
@@ -176,14 +176,17 @@ it.each([
 				const running = yield* readRuntimeFx();
 				expect(running.jobs).toHaveLength(1);
 				expect(running.items.find((item) => item.id === "material")?.location.scope).toBe(
-					mode === "consume" ? "job" : "reserved",
+					mode === "consume" ? undefined : "reserved",
 				);
-				yield* checkPresenceFx(true);
+				yield* checkPresenceFx(mode === "reserve");
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
 				const completed = yield* readRuntimeFx();
-				expect(completed.jobs).toEqual([]);
+				if (mode === "consume") {
+					expect(completed.jobs).toEqual(running.jobs);
+					expect(completed.jobs[0]?.remainingMs).toBe(1000);
+				} else expect(completed.jobs).toEqual([]);
 				expect(completed.jobQueue).toEqual([]);
 				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(
 					mode === "consume" ? 0 : 1,

@@ -168,7 +168,7 @@ describe("checkRuntimeJobsFn", () => {
 					id: "runtime:tool:wrong-input",
 					item: config.items.tool,
 					location: {
-						scope: "job",
+						scope: "reserved",
 						jobId: "job:third",
 						inputIndex: 0,
 					},
@@ -184,6 +184,16 @@ describe("checkRuntimeJobsFn", () => {
 						inputIndex: 99,
 					},
 					revision: "revision:tool:missing-slot",
+				},
+				{
+					id: "runtime:water:wrong-mode",
+					item: config.items.water,
+					location: {
+						scope: "reserved",
+						jobId: "job:third",
+						inputIndex: 0,
+					},
+					revision: "revision:water:wrong-mode",
 				},
 			],
 			jobs: [
@@ -227,9 +237,10 @@ describe("checkRuntimeJobsFn", () => {
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialOrphan,
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
 			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
+			RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
 			...Array.from(
 				{
-					length: 6,
+					length: 3,
 				},
 				() => RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
 			),
@@ -251,6 +262,10 @@ describe("checkRuntimeJobsFn", () => {
 			{
 				itemId: "runtime:tool:missing-slot",
 				reason: "slot-invalid",
+			},
+			{
+				itemId: "runtime:water:wrong-mode",
+				reason: "mode-mismatch",
 			},
 		]);
 	});

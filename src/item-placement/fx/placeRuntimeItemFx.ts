@@ -8,7 +8,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
@@ -104,19 +103,6 @@ export const placeRuntimeItemFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	const previousLocation = yield* match(item.location)
-		.with(
-			{
-				scope: "job",
-				jobId: P.select(),
-			},
-			(jobId) =>
-				Effect.fail(
-					new ItemJobScopedError({
-						itemId: item.id,
-						jobId,
-					}),
-				),
-		)
 		.with(
 			{
 				scope: P.union("input", "reserved"),

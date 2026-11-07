@@ -25,7 +25,6 @@ export const indexRuntimeValidationItemsFn = (
 			case "delivery":
 				if (location.phase === "outbound") outboundDeliveries.push(item);
 				break;
-			case "job":
 			case "reserved":
 				materials.push(item);
 				break;

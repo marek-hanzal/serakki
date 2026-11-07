@@ -1,6 +1,6 @@
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -35,26 +35,6 @@ const owner = {
 		},
 	},
 };
-const consumedRoot = {
-	id: "runtime:consumed-root",
-	itemUid: "water",
-	location: {
-		scope: "job" as const,
-		jobId: job.id,
-		inputIndex: 0,
-	},
-};
-const consumedRoots = [
-	consumedRoot,
-	{
-		...consumedRoot,
-		id: "runtime:consumed-root:2",
-	},
-	{
-		...consumedRoot,
-		id: "runtime:consumed-root:3",
-	},
-];
 const reservedRoot = {
 	id: "runtime:reserved-tool",
 	itemUid: "tool",
@@ -66,7 +46,7 @@ const reservedRoot = {
 };
 
 describe("fromStateFx job material invariants", () => {
-	it("hydrates paid cohorts and rejects missing, oversized or misclassified Job materials", () => {
+	it("hydrates paid work without Consume identities and rejects missing, oversized or misclassified reservations", () => {
 		const state = {
 			cheats: {
 				enabled: false,
@@ -84,7 +64,6 @@ describe("fromStateFx job material invariants", () => {
 			},
 			items: [
 				owner,
-				...consumedRoots,
 				reservedRoot,
 			],
 			jobs: [
@@ -102,9 +81,13 @@ describe("fromStateFx job material invariants", () => {
 			),
 		);
 
-		expect(runtime.items.find((item) => item.id === consumedRoot.id)?.location).toEqual(
-			consumedRoot.location,
-		);
+		expect(runtime.items.map((item) => item.id)).toEqual([
+			owner.id,
+			reservedRoot.id,
+		]);
+		expect(runtime.jobs).toEqual([
+			job,
+		]);
 		const invalidCohorts = [
 			{
 				items: [
@@ -114,62 +97,38 @@ describe("fromStateFx job material invariants", () => {
 					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
 					jobId: job.id,
 					ownerItemId: owner.id,
-					inputIndex: 0,
+					inputIndex: 1,
 					quantity: 0,
-					required: 3,
+					required: 1,
 				},
 			},
 			{
 				items: [
 					owner,
-					...consumedRoots,
+					reservedRoot,
 					{
-						...consumedRoot,
+						...reservedRoot,
 						id: "runtime:excess",
 					},
-					reservedRoot,
 				],
 				issue: {
 					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
 					jobId: job.id,
 					ownerItemId: owner.id,
-					inputIndex: 0,
-					quantity: 4,
-					required: 3,
+					inputIndex: 1,
+					quantity: 2,
+					required: 1,
 				},
 			},
 			{
 				items: [
 					owner,
-					...consumedRoots.map((item) => ({
-						...item,
-						location: {
-							...item.location,
-							scope: "reserved" as const,
-						},
-					})),
-					reservedRoot,
-				],
-				issue: {
-					type: RuntimeCheckIssueEnumSchema.enum.JobMaterialInput,
-					jobId: job.id,
-					itemId: consumedRoot.id,
-					location: {
-						...consumedRoot.location,
-						scope: "reserved" as const,
-					},
-					reason: "mode-mismatch",
-				},
-			},
-			{
-				items: [
-					owner,
-					...consumedRoots,
 					{
 						...reservedRoot,
+						itemUid: "water",
 						location: {
 							...reservedRoot.location,
-							scope: "job" as const,
+							inputIndex: 0,
 						},
 					},
 				],
@@ -179,7 +138,7 @@ describe("fromStateFx job material invariants", () => {
 					itemId: reservedRoot.id,
 					location: {
 						...reservedRoot.location,
-						scope: "job" as const,
+						inputIndex: 0,
 					},
 					reason: "mode-mismatch",
 				},
@@ -219,178 +178,6 @@ describe("fromStateFx job material invariants", () => {
 			});
 		}
 	});
-
-	it("rejects persisted consumed roots with nested owned descendants", () => {
-		const state = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-			items: [
-				owner,
-				consumedRoot,
-				{
-					id: "runtime:nested-owner",
-					itemUid: "forge",
-					location: {
-						scope: "input" as const,
-						ownerItemId: consumedRoot.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
-						inputIndex: 1,
-					},
-				},
-				{
-					id: "runtime:nested-water",
-					itemUid: "water",
-					location: {
-						scope: "input" as const,
-						ownerItemId: "runtime:nested-owner",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
-						inputIndex: 0,
-					},
-				},
-			],
-			jobs: [
-				job,
-			],
-			jobQueue: [],
-		} satisfies StateSchema.Type;
-		const result = Effect.runSync(
-			Effect.result(
-				fromStateFx({
-					state,
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			),
-		);
-
-		expect(Result.isFailure(result)).toBe(true);
-		if (Result.isFailure(result)) {
-			expect(result.failure).toMatchObject({
-				_tag: "RuntimeInvalidError",
-				result: {
-					issues: expect.arrayContaining([
-						expect.objectContaining({
-							itemId: consumedRoot.id,
-							ownedItemIds: expect.arrayContaining([
-								"runtime:nested-owner",
-								"runtime:nested-water",
-							]),
-							type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-						}),
-					]),
-				},
-			});
-		}
-	});
-
-	it("rejects persisted committed work beneath one consumed root", () => {
-		const childJob = {
-			id: "job:nested",
-			ownerItemId: "runtime:nested-owner",
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: "line:forge:run",
-			}),
-			durationMs: 1_000,
-			remainingMs: 500,
-		};
-		const state = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			time: 720,
-			currentSpace: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			spaceUidByInstance: {
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-			},
-			items: [
-				owner,
-				consumedRoot,
-				{
-					id: "runtime:nested-owner",
-					itemUid: "forge",
-					location: {
-						scope: "input" as const,
-						ownerItemId: consumedRoot.id,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
-						inputIndex: 1,
-					},
-				},
-				{
-					id: "runtime:nested-material",
-					itemUid: "tool",
-					location: {
-						scope: "reserved" as const,
-						jobId: childJob.id,
-						inputIndex: 1,
-					},
-				},
-			],
-			jobs: [
-				job,
-				childJob,
-			],
-			jobQueue: [],
-		} satisfies StateSchema.Type;
-		const result = Effect.runSync(
-			Effect.result(
-				fromStateFx({
-					state,
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			),
-		);
-
-		expect(Result.isFailure(result)).toBe(true);
-		if (Result.isFailure(result)) {
-			expect(result.failure).toMatchObject({
-				_tag: "RuntimeInvalidError",
-				result: {
-					issues: expect.arrayContaining([
-						expect.objectContaining({
-							itemId: consumedRoot.id,
-							ownedJobIds: [
-								childJob.id,
-							],
-							type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-						}),
-					]),
-				},
-			});
-		}
-	});
 });
 
 it("hydrates one stateful reserved instance with its passive owned subtree intact", () => {
@@ -419,7 +206,6 @@ it("hydrates one stateful reserved instance with its passive owned subtree intac
 		},
 		items: [
 			owner,
-			...consumedRoots,
 			{
 				id: "runtime:reserved-worker",
 				itemUid: "forge",

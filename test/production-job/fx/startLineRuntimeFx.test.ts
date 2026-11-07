@@ -92,6 +92,14 @@ describe("startLineRuntimeFx", () => {
 				if (consumedSource === undefined) {
 					return yield* Effect.die(new Error("Expected stored water input."));
 				}
+				const reservedSource = before.items.find(
+					(item) =>
+						item.item.uid === "tool" &&
+						item.location.scope === "input" &&
+						item.id !== secondTool.id,
+				);
+				if (reservedSource === undefined)
+					return yield* Effect.die(new Error("Expected stored tool input."));
 
 				const [job, runtime, facts] = yield* startLineRuntimeFx({
 					ownerItemId: "runtime:forge",
@@ -124,6 +132,7 @@ describe("startLineRuntimeFx", () => {
 
 				return {
 					consumedSource,
+					reservedSource,
 					facts,
 					job,
 					runtime,
@@ -181,23 +190,22 @@ describe("startLineRuntimeFx", () => {
 			durationMs: 3000,
 		});
 		expect(
-			result.runtime.items.find(
-				(item) => item.item.uid === "water" && item.location.scope === "job",
-			),
-		).toMatchObject({
-			location: {
-				jobId: result.job.id,
-				scope: "job",
-			},
-		});
+			result.runtime.items.find((item) => item.id === result.consumedSource.id),
+		).toBeUndefined();
 		expect(
-			result.runtime.items.find(
-				(item) => item.item.uid === "tool" && item.location.scope === "reserved",
-			),
+			result.runtime.items.find((item) => item.id === result.reservedSource.id),
 		).toMatchObject({
 			location: {
 				jobId: result.job.id,
 				scope: "reserved",
+			},
+		});
+		expect(
+			result.completed.runtime.items.find((item) => item.id === result.reservedSource.id),
+		).toMatchObject({
+			item: result.reservedSource.item,
+			location: {
+				scope: "board",
 			},
 		});
 		expect(result.facts).toContainEqual({
@@ -209,5 +217,18 @@ describe("startLineRuntimeFx", () => {
 			itemUid: "water",
 			sourceLocation: result.consumedSource.location,
 		});
+		expect(result.facts).toContainEqual(
+			expect.objectContaining({
+				type: GameEventEnumSchema.enum.ItemRemoved,
+				snapshot: result.consumedSource,
+			}),
+		);
+		expect(
+			result.completed.facts.some(
+				(event) =>
+					event.type === GameEventEnumSchema.enum.ItemConsumed ||
+					event.type === GameEventEnumSchema.enum.ItemRemoved,
+			),
+		).toBe(false);
 	});
 });

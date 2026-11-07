@@ -33,7 +33,7 @@ describe.each([
 	it("keeps missing owners as typed rejection for single and snapshot readers", () => {
 		const { child, runtime, error } = malformedCaseFn("missing-owner");
 		const jobChild = itemFn("job-child", {
-			scope: "job",
+			scope: "reserved",
 			jobId: "owning-job",
 			inputIndex: 0,
 		});

@@ -42,7 +42,11 @@ const guaranteedOutput = (itemId: string) => ({
 	],
 });
 
-export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
+export const createTemporaryMaterialLifecycleTestConfig = (
+	runtimeMs = 1_000,
+	quantity = 1,
+	mode: "consume" | "reserve" = "consume",
+) =>
 	GameConfigSchema.parse({
 		materials: [
 			"owner",
@@ -103,7 +107,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 										},
 									},
 									quantity: quantity,
-									mode: "consume",
+									mode,
 								},
 							],
 							outcome: guaranteedOutput("product"),

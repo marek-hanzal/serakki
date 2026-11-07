@@ -92,33 +92,29 @@ const applyLineRunPlanFx = Effect.fnUntraced(function* ({
 }) {
 	// Payments precede material cleanup: a consumed ownership tree may contain a payer.
 	const inputs = Array.from(plan.input.entries());
-	return yield* Effect.reduce(
-		[
-			...inputs.filter(([, input]) => input.type === "counter"),
-			...inputs.filter(([, input]) => input.type === "materials"),
-		],
-		(): RuntimeEventResult => ({
-			events: [],
-			runtime,
-		}),
-		(state, [inputIndex, input]) =>
-			applyInputRunPlanFx({
-				jobId: job.id,
-				ownerItemId: plan.ownerItemId,
-				executionUid: plan.executionUid,
-				inputIndex,
-				plan: input,
-				runtime: state.runtime,
-			}).pipe(
-				Effect.map((result) => ({
-					events: [
-						...state.events,
-						...result.events,
-					],
-					runtime: result.runtime,
-				})),
-			),
-	);
+	let draft = runtime;
+	const events: RuntimeEventResult["events"][number][] = [];
+	for (const [inputIndex, input] of [
+		...inputs.filter(([, input]) => input.type === "counter"),
+		...inputs.filter(([, input]) => input.type === "materials"),
+	]) {
+		// Consume can destroy the Inventory containing this producer and its captured work.
+		if (!draft.jobs.some((candidate) => candidate.id === job.id)) break;
+		const applied = yield* applyInputRunPlanFx({
+			jobId: job.id,
+			ownerItemId: plan.ownerItemId,
+			executionUid: plan.executionUid,
+			inputIndex,
+			plan: input,
+			runtime: draft,
+		});
+		draft = applied.runtime;
+		events.push(...applied.events);
+	}
+	return {
+		events,
+		runtime: draft,
+	} satisfies RuntimeEventResult;
 });
 
 export namespace startLineRuntimeFx {
@@ -131,8 +127,8 @@ export namespace startLineRuntimeFx {
 /**
  * Canonical internal start pipeline used by direct starts and queue dispatch.
  *
- * Job identity is created before inputs move because consumed and reserved
- * material locations refer to it. Input ownership and work commit together.
+ * Job identity precedes input settlement because reservations refer to it.
+ * Consume retires its identities; payment, reservations and work commit together.
  */
 export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	ownerItemId,

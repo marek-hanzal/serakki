@@ -656,7 +656,7 @@ it("rechecks both reference Spaces of a returning Delivery independently", () =>
 	);
 });
 
-it("rechecks changed Job ownership with an identical Item array and retains consumed-material diagnostics", () => {
+it("rechecks changed Job and queue ownership with an identical Item array", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareJobLineFx();

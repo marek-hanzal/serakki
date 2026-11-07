@@ -167,9 +167,7 @@ it("admits an arriving cohort at the boundary, settles instant work once, and ig
 							queue: [
 								"next",
 							],
-							materialScopes: [
-								"job",
-							],
+							materialScopes: [],
 							admitted: 1,
 							completed: 0,
 						},
@@ -180,9 +178,7 @@ it("admits an arriving cohort at the boundary, settles instant work once, and ig
 							queue: [
 								"next",
 							],
-							materialScopes: [
-								"job",
-							],
+							materialScopes: [],
 							admitted: 0,
 							completed: 0,
 						},

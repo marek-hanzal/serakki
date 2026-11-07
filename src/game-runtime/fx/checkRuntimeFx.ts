@@ -64,11 +64,9 @@ const hasSameOwnershipFn = (before: LocationSchema.Type, after: LocationSchema.T
 		)
 		.with(
 			{
-				scope: P.union("job", "reserved"),
+				scope: "reserved",
 			},
-			(location) =>
-				(after.scope === "job" || after.scope === "reserved") &&
-				location.jobId === after.jobId,
+			(location) => after.scope === "reserved" && location.jobId === after.jobId,
 		)
 		.exhaustive();
 
@@ -120,10 +118,10 @@ const hasSameInventoryLocationFn = (before: LocationSchema.Type, after: Location
 		.with(
 			[
 				{
-					scope: P.union("input", "job", "reserved"),
+					scope: P.union("input", "reserved"),
 				},
 				{
-					scope: P.union("input", "job", "reserved"),
+					scope: P.union("input", "reserved"),
 				},
 			],
 			() => true,
@@ -253,7 +251,6 @@ const readOwnershipParentFn = (
 	switch (location.scope) {
 		case "input":
 			return location.ownerItemId;
-		case "job":
 		case "reserved":
 			return jobOwners.get(location.jobId);
 		case "board":

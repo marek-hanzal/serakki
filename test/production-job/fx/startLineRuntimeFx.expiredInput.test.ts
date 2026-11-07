@@ -99,7 +99,7 @@ it.each([
 					"usable",
 				])
 					expect(started.items.find((item) => item.id === id)?.location.scope).toBe(
-						mode === "consume" ? "job" : "reserved",
+						mode === "consume" ? undefined : "reserved",
 					);
 				expect(
 					(yield* checkRuntimeFx({

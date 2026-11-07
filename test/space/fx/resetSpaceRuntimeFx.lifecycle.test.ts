@@ -250,9 +250,6 @@ it("replaces one space and its full ownership tree while retaining another space
 						)
 						.with(
 							{
-								scope: "job",
-							},
-							{
 								scope: "reserved",
 							},
 							(location) => ({

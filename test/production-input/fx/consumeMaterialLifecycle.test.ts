@@ -264,7 +264,7 @@ const prepareNestedConsumeFx = Effect.fn("prepareNestedConsumeFx")(function* () 
 });
 
 describe("consume material lifecycle", () => {
-	it("keeps the root until completion but destroys its entire owned subtree at start", () => {
+	it("destroys the root and its entire passive owned subtree at start", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const converter = yield* prepareNestedConsumeFx();
@@ -305,11 +305,8 @@ describe("consume material lifecycle", () => {
 				"runtime:payload",
 			]),
 		);
-		expect(result.running.items.find((item) => item.id === "runtime:inner")?.location).toEqual({
-			scope: "job",
-			jobId: result.jobId,
-			inputIndex: 0,
-		});
+		expect(result.running.jobs[0]?.id).toBe(result.jobId);
+		expect(result.running.items.find((item) => item.id === "runtime:inner")).toBeUndefined();
 		expect(result.running.items.some((item) => item.id === "runtime:middle")).toBe(false);
 		expect(result.running.items.some((item) => item.id === "runtime:payload")).toBe(false);
 		expect(result.running.defaultProductionByOwnerItemId?.["runtime:inner"]).toBeUndefined();

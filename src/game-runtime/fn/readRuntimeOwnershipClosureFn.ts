@@ -2,7 +2,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 
-/** Follows inputs and jobs, then each job's committed material. */
+/** Follows inputs and jobs, then each job's live reservations. */
 export const readRuntimeOwnershipClosureFn = ({
 	rootItemIds,
 	items,
@@ -37,7 +37,7 @@ export const readRuntimeOwnershipClosureFn = ({
 		if (jobIds.size === 0) continue;
 		for (const item of items) {
 			const location = item.location;
-			if (location.scope !== "job" && location.scope !== "reserved") continue;
+			if (location.scope !== "reserved") continue;
 			if (jobIds.has(location.jobId) && !jobItemIds.has(item.id)) {
 				jobItemIds.add(item.id);
 				ownerItemIds.add(item.id);

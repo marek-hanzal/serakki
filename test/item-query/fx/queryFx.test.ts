@@ -339,11 +339,6 @@ it("resolves held identities through physical ownership without making them Boar
 				jobId: "job",
 				inputIndex: 0,
 			}),
-			item("consumed", {
-				scope: "job",
-				jobId: "job",
-				inputIndex: 0,
-			}),
 			item("nested", {
 				scope: "input",
 				ownerItemId: "reserved",
@@ -404,7 +399,6 @@ it("resolves held identities through physical ownership without making them Boar
 			"local",
 			"buffer",
 			"reserved",
-			"consumed",
 			"nested",
 		],
 		self: [
@@ -414,7 +408,6 @@ it("resolves held identities through physical ownership without making them Boar
 		far: [
 			"local",
 			"reserved",
-			"consumed",
 			"nested",
 		],
 		board: [

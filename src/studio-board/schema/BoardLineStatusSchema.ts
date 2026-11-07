@@ -60,7 +60,6 @@ export const BoardLineStatusSchema = z
 				canContinue: z.boolean(),
 				blockers: z.array(LineRuleBlockerSchema),
 				materials: z.strictObject({
-					consumed: NonNegativeIntegerSchema,
 					reserved: NonNegativeIntegerSchema,
 				}),
 			}),

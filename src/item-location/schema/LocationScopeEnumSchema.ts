@@ -5,7 +5,6 @@ export const LocationScopeEnumSchema = z
 	.enum({
 		Board: "board",
 		Input: "input",
-		Job: "job",
 		Reserved: "reserved",
 		Delivery: "delivery",
 	})

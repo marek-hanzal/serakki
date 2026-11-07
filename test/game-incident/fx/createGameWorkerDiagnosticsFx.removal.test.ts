@@ -10,7 +10,7 @@ import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-it("logs every committed removal loss beyond the history cap with owner, source, and reason", () => {
+it("logs every committed Job abort beyond the history cap with owner and reason", () => {
 	const scope = Effect.runSync(Scope.make());
 	const config = createJobTestConfig();
 	const events: GameEventSchema.Type[] = [
@@ -33,16 +33,18 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 				length: 101,
 			},
 			(_, index): GameEventSchema.Type => ({
-				type: "item:discarded",
+				type: "job:aborted",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
 				ownerItemId: "runtime:forge",
 				itemUid: "forge",
-				itemId: `runtime:material:${index}`,
-				quantity: 1,
-				source: "consumed-input",
-				reason: "job-aborted",
+				jobId: `job:${index}`,
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "line:work",
+				}),
+				reason: "material-removed",
 			}),
 		),
 	];
@@ -120,15 +122,17 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 		},
 	});
 	expect(audit.at(-1)).toMatchObject({
-		event: "item:discarded",
+		event: "job:aborted",
 		data: {
 			sequence: 7,
 			ownerItemId: "runtime:forge",
 			itemUid: "forge",
-			itemId: "runtime:material:100",
-			quantity: 1,
-			source: "consumed-input",
-			reason: "job-aborted",
+			jobId: "job:100",
+			executionUid: readItemLineUseUidFn({
+				type: "production",
+				uid: "line:work",
+			}),
+			reason: "material-removed",
 		},
 	});
 	const entry = readGameDiagnosticHistoryEntryFn({
@@ -147,12 +151,11 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 	});
 	for (const detail of [
 		"job:aborted",
-		"item:discarded",
 		"ownerItemId",
 		"itemUid",
-		"quantity",
-		"consumed-input",
-		"job-aborted",
+		"jobId",
+		"executionUid",
+		"material-removed",
 	])
 		expect(text).toContain(detail);
 	Effect.runSync(Scope.close(scope, Exit.void));

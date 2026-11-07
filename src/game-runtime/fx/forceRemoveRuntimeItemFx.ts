@@ -1,8 +1,7 @@
 import { Effect, Option } from "effect";
-import { isMatching, P } from "ts-pattern";
+import { isMatching } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { discardRuntimeItemTreeFx } from "~/game-runtime/fx/discardRuntimeItemTreeFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -50,13 +49,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 		...ownershipRuntime.jobs.filter((job) => job.ownerItemId === item.id).map((job) => job.id),
 		...jobs.map((job) => job.id),
 	]);
-	const consumed =
-		jobIds.size === 0
-			? []
-			: runtime.items.filter(
-					(candidate) =>
-						candidate.location.scope === "job" && jobIds.has(candidate.location.jobId),
-				);
 	const reservations =
 		jobIds.size === 0
 			? []
@@ -79,18 +71,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 		jobs: jobIds.size === 0 ? runtime.jobs : runtime.jobs.filter((job) => !jobIds.has(job.id)),
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
-	for (const consumedItem of consumed) {
-		if (!draft.items.some((candidate) => candidate.id === consumedItem.id)) continue;
-		const discarded = yield* discardRuntimeItemTreeFx({
-			ownershipRuntime,
-			item: consumedItem,
-			space: origin.space,
-			ownerItemId: item.id,
-			runtime: draft,
-		});
-		draft = discarded.runtime;
-		facts.push(...discarded.events);
-	}
 	const removed = yield* removeRuntimeItemIdentityFx({
 		ownershipRuntime,
 		item,
@@ -162,7 +142,7 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	if (
 		isMatching(
 			{
-				scope: P.union("job", "reserved"),
+				scope: "reserved",
 			},
 			materialLocation,
 		) &&
