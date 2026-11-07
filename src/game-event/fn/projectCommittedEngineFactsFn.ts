@@ -89,6 +89,8 @@ export const projectCommittedEngineFactsFn = ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly facts: readonly EngineFact[];
 }): GameEventSchema.Type[] => {
+	// Navigation can emit from Runtime endpoints even without an explicit receipt.
+	if (facts.length === 0 && previousRuntime.currentSpace === runtime.currentSpace) return [];
 	const finalItemsById = new Map(
 		runtime.items.map((item) => [
 			item.id,
