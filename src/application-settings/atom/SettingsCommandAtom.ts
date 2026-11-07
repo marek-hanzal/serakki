@@ -6,7 +6,7 @@ import { setGameLanguageAtom } from "~/game-language/atom/setGameLanguageAtom";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
@@ -156,17 +156,15 @@ export const SettingsCommandAtom = Atom.writable(
 						error: failure.value,
 					};
 		}
-		return label === undefined ||
-			label === "Cheat tools" ||
-			label === "Simple mode" ||
-			label === "Graphics"
-			? {
-					kind: "idle",
-				}
-			: {
-					kind: "saved",
-					label,
-				};
+		return match(label)
+			.returnType<SettingsCommandState>()
+			.with(P.union(undefined, "Cheat tools", "Simple mode", "Graphics"), () => ({
+				kind: "idle",
+			}))
+			.otherwise((label) => ({
+				kind: "saved",
+				label,
+			}));
 	},
 	(context, command: SettingsCommand) => {
 		if (context.get(SettingsCommandRequestAtom) !== undefined) {
