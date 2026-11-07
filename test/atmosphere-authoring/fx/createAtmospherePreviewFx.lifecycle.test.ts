@@ -434,8 +434,6 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 				...point,
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 				frame: {
 					...point.frame,

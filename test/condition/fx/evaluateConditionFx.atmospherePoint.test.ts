@@ -28,8 +28,6 @@ const timeline = {
 				time: 0.1,
 				blend: {
 					duration: 30.2,
-					angle: 18,
-					irregularity: 0.2,
 				},
 				frame: appearance,
 			},
@@ -39,8 +37,6 @@ const timeline = {
 				time: 720,
 				blend: {
 					duration: 30,
-					angle: null,
-					irregularity: 0,
 				},
 				frame: appearance,
 			},
@@ -50,8 +46,6 @@ const timeline = {
 				time: 1080,
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 				frame: appearance,
 			},
@@ -221,11 +215,6 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 					space: inventory,
 					atmosphereUid: dark.uid,
 					duration: 2,
-					sweep: {
-						angle: 18,
-						softness: 0.5,
-						irregularity: 0.1,
-					},
 				},
 			}).pipe(Effect.provideService(GameConfigFx, config));
 			expect((yield* observeFx(outdoor, transition, room)).active).toBe(false);

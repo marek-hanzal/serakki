@@ -1,5 +1,4 @@
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
-import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -13,7 +12,6 @@ import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
-import { transitionAtmosphereFx } from "~/atmosphere/fx/transitionAtmosphereFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -23,27 +21,7 @@ import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeIt
 import { useGameFx } from "~test/support/useGameFx";
 import { home, room, configFn, selectionFn, settleFx } from "./AtmosphereOutcome.test/fixture";
 
-const assertContinuousFn = (actual: AtmosphereLighting, expected: AtmosphereLighting) => {
-	expect(actual.board.color).toBe(expected.board.color);
-	expect(actual.items.color).toBe(expected.items.color);
-	expect(actual.board.intensity).toBeCloseTo(expected.board.intensity, 12);
-	expect(actual.items.intensity).toBeCloseTo(expected.items.intensity, 12);
-	for (const field of [
-		"bloom",
-		"maxBrightness",
-		"saturation",
-		"shadowCapacity",
-	] as const)
-		expect(actual[field]).toBeCloseTo(expected[field], 12);
-	expect(actual.bodies.map(({ angle }) => angle)).toEqual(
-		expected.bodies.map(({ angle }) => angle),
-	);
-	actual.bodies.forEach((body, index) =>
-		expect(body.strength).toBeCloseTo(expected.bodies[index]!.strength, 12),
-	);
-};
-
-// Missing proof: ordinary authored Production must bind the physical room, not the viewed room or shared definition.
+// Authored Production binds the physical room, independent of the viewed room and shared definition.
 it("changes three independent room instances through an ordinary Item Line and retains selection after departure, source removal and save/load", () => {
 	const source = configFn();
 	const config = prepareGameConfigFn(source);
@@ -90,7 +68,12 @@ it("changes three independent room instances through an ordinary Item Line and r
 			const assigned = yield* readRuntimeFx();
 			expect(assigned.currentSpace).toBe(home);
 			expect(assigned.cheats.everEnabled).toBe(false);
-			expect(assigned.atmosphereBySpace?.[room]?.atmosphereUid).toBe("warm");
+			expect(assigned.atmosphereBySpace?.[room]).toMatchObject({
+				atmosphereUid: "warm",
+				transition: {
+					duration: 2,
+				},
+			});
 			expect(assigned.atmosphereBySpace?.[inventories[0]!]?.atmosphereUid).toBe("warm");
 			expect(assigned.atmosphereBySpace?.[inventories[1]!]).toBeUndefined();
 			yield* settleFx(
@@ -172,8 +155,8 @@ it("changes three independent room instances through an ordinary Item Line and r
 	);
 });
 
-// Missing proof: free retarget must preserve the entire sampled field, remain bounded, and roll back with a later failure.
-it("coalesces ordered choices, retargets the running field without a lock, preserves noops and rolls back failed tails", () => {
+// Interruption starts from the prior target; authored duration and exact source identity survive hydration and rollback.
+it("orders choices, replaces the running front from its prior target, preserves noops and rolls back failed tails", () => {
 	const source = configFn();
 	const config = prepareGameConfigFn(source);
 	Effect.runSync(
@@ -183,7 +166,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 			const first = yield* settleFx(
 				[
 					selectionFn("warm"),
-					selectionFn("cold"),
+					selectionFn("cold", 2),
 				],
 				room,
 				home,
@@ -197,8 +180,8 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 			expect(selected.atmosphereBySpace?.[room]).toMatchObject({
 				atmosphereUid: "cold",
 				transition: {
-					fromAtmosphereUid: "atmosphere:default",
-					duration: 1,
+					fromAtmosphereUid: "warm",
+					duration: 2,
 					elapsed: 0,
 				},
 			});
@@ -210,7 +193,7 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 			const committed = yield* store.read;
 			expect(
 				(yield* settleFx([
-					selectionFn("cold"),
+					selectionFn("cold", 0),
 				])).type,
 			).toBe("noop");
 			expect(yield* store.read).toBe(committed);
@@ -224,78 +207,67 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 					runtime.time,
 					{
 						x,
-						y: 0.5,
-						aspectRatio: 2.5,
 					},
 				);
 			yield* settleFx([
-				selectionFn("warm"),
+				selectionFn("warm", 4),
 			]);
-			let retargeted = yield* readRuntimeFx();
+			const retargeted = yield* readRuntimeFx();
+			expect(retargeted.atmosphereBySpace?.[room]).toEqual({
+				atmosphereUid: "warm",
+				transition: {
+					fromAtmosphereUid: "cold",
+					duration: 4,
+					elapsed: 0,
+				},
+			});
+			const completedPrior = {
+				...midway,
+				atmosphereBySpace: {
+					...midway.atmosphereBySpace,
+					[room]: {
+						atmosphereUid: "cold",
+					},
+				},
+			};
 			for (const x of [
 				0,
 				0.5,
 				1,
 			])
-				assertContinuousFn(sampleFn(retargeted, x), sampleFn(midway, x));
+				expect(sampleFn(retargeted, x)).toEqual(sampleFn(completedPrior, x));
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 10 * BackgroundSimulationWindowMs,
+			});
+			const persisted = yield* readRuntimeFx();
+			expect(persisted.atmosphereBySpace?.[room]?.transition).toEqual({
+				fromAtmosphereUid: "cold",
+				duration: 4,
+				elapsed: 0.375,
+			});
 			const restored = yield* fromStateFx({
 				state: (yield* decodeSerakkiSaveFx(
 					encodeSerakkiSaveFn({
 						state: fromRuntimeFn({
-							runtime: retargeted,
+							runtime: persisted,
 						}),
 						version: "1.0",
 					}),
 				)).state,
 			});
-			expect(sampleFn(restored, 0.5)).toEqual(sampleFn(retargeted, 0.5));
+			expect(sampleFn(restored, 0.5)).toEqual(sampleFn(persisted, 0.5));
 			const missingSource = structuredClone(
 				fromRuntimeFn({
-					runtime: retargeted,
+					runtime: persisted,
 				}),
 			);
-			missingSource.atmosphereBySpace![room]!.transition!.blend!
-				.atmospheres[0]!.atmosphereUid = "missing-source";
+			missingSource.atmosphereBySpace![room]!.transition!.fromAtmosphereUid =
+				"missing-source";
 			expect(
 				(yield* fromStateFx({
 					state: missingSource,
 				}).pipe(Effect.result))._tag,
 			).toBe("Failure");
-			const invalidWeights = structuredClone(
-				fromRuntimeFn({
-					runtime: retargeted,
-				}),
-			);
-			invalidWeights.atmosphereBySpace![room]!.transition!.blend!.atmospheres[0]!.weight *=
-				0.5;
-			expect(
-				(yield* fromStateFx({
-					state: invalidWeights,
-				}).pipe(Effect.result))._tag,
-			).toBe("Failure");
-			expect(
-				(yield* decodeSerakkiSaveFx(
-					encodeSerakkiSaveFn({
-						state: invalidWeights,
-						version: "1.0",
-					}),
-				).pipe(Effect.result))._tag,
-			).toBe("Failure");
-
-			for (let index = 0; index < 40; index++) {
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 1 * BackgroundSimulationWindowMs,
-				});
-				const prior = yield* readRuntimeFx();
-				yield* settleFx([
-					selectionFn(index % 2 === 0 ? "cold" : "warm"),
-				]);
-				retargeted = yield* readRuntimeFx();
-				assertContinuousFn(sampleFn(retargeted, 0.5), sampleFn(prior, 0.5));
-				expect(
-					retargeted.atmosphereBySpace?.[room]?.transition?.blend?.atmospheres.length,
-				).toBeLessThanOrEqual(source.atmospheres.length);
-			}
 			const stable = yield* store.read;
 			const blocked = yield* settleFx([
 				selectionFn("cold"),
@@ -317,34 +289,6 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 			]).pipe(Effect.result);
 			expect(invalid._tag).toBe("Failure");
 			expect(yield* store.read).toBe(stable);
-			// A spatial command may already be active when the ordinary Outcome retargets it.
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 30 * BackgroundSimulationWindowMs,
-			});
-			yield* transitionAtmosphereFx({
-				space: room,
-				atmosphereUid: "cold",
-				duration: 1,
-				sweep: {
-					angle: 0,
-					softness: 0.4,
-					irregularity: 0.1,
-				},
-			});
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 10 * BackgroundSimulationWindowMs,
-			});
-			const spatial = yield* readRuntimeFx();
-			yield* settleFx([
-				selectionFn("warm"),
-			]);
-			const uniform = yield* readRuntimeFx();
-			for (const x of [
-				0,
-				0.5,
-				1,
-			])
-				assertContinuousFn(sampleFn(uniform, x), sampleFn(spatial, x));
 		}).pipe(
 			useGameFx({
 				config: source,

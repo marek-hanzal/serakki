@@ -4,8 +4,6 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
-import { AtmosphereTransitionBlendSchema } from "~/atmosphere/schema/AtmosphereTransitionBlendSchema";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
@@ -24,25 +22,10 @@ const actorSchema = z
 const environmentSchema = z
 	.object({
 		atmosphereUid: IdSchema.nullable(),
-		assignmentRevision: NonNegativeIntegerSchema,
 		transition: z
 			.object({
 				progress: z.number().min(0).max(1),
-				sweep: AtmosphereSweepSchema,
-				source: z.discriminatedUnion("kind", [
-					z
-						.object({
-							kind: z.literal("atmosphere"),
-							atmosphereUid: IdSchema,
-						})
-						.strict(),
-					z
-						.object({
-							kind: z.literal("blend"),
-							blend: AtmosphereTransitionBlendSchema,
-						})
-						.strict(),
-				]),
+				fromAtmosphereUid: IdSchema,
 			})
 			.strict()
 			.optional(),

@@ -668,7 +668,6 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 		actors: projectionState.main.map(actorValue),
 		environment: {
 			atmosphereUid: null,
-			assignmentRevision: 0,
 		},
 	};
 	const previous: GameViewSchema.Board = {

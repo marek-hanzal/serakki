@@ -234,7 +234,12 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "atmosphere",
 				},
-				({ atmosphereUid, title }) => <span>Atmosphere · {title ?? atmosphereUid}</span>,
+				({ atmosphereUid, title, duration }) => (
+					<span>
+						Atmosphere · {title ?? atmosphereUid} ·{" "}
+						{duration === 0 ? "Instant" : formatGameTimeFn(duration)}
+					</span>
+				),
 			)
 			.with(
 				{

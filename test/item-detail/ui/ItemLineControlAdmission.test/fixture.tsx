@@ -89,7 +89,6 @@ export const board = (boardEpoch: number): GameViewSchema.Board => ({
 	actors: [],
 	environment: {
 		atmosphereUid: null,
-		assignmentRevision: 0,
 	},
 });
 

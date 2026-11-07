@@ -117,17 +117,20 @@ export const readOutcomePresentationFn = ({
 			{
 				type: "atmosphere",
 			},
-			({ atmosphereUid }) => {
+			({ atmosphereUid, duration }) => {
 				const title =
 					atmospheres?.find(({ uid }) => uid === atmosphereUid)?.title ?? atmosphereUid;
+				const timing = match(duration)
+					.with(0, () => "Instant")
+					.otherwise((value) => (Number.isFinite(value) ? formatGameTimeFn(value) : "—"));
 				return {
-					label: `Atmosphere → ${title || "Choose an Atmosphere"}`,
+					label: `Atmosphere → ${title || "Choose an Atmosphere"} · ${timing}`,
 					searchTerms: [
 						"atmosphere",
 						atmosphereUid,
 						title,
 					],
-					summary: "Captured origin room · Smooth saved selection",
+					summary: `Captured origin room · ${duration === 0 ? "Instant change" : "Left-to-right front"} · Saved selection`,
 				};
 			},
 		)

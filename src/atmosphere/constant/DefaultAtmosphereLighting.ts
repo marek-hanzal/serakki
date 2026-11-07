@@ -87,8 +87,6 @@ const night = {
 
 const blend = {
 	duration: 45,
-	angle: 18,
-	irregularity: 0,
 } as const;
 
 /** Outdoor palette with explicit shadow direction at every authored point. */

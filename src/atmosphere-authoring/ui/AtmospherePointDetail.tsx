@@ -36,12 +36,6 @@ export const AtmospherePointDetail = ({
 							value={formatGameTimeFn(blend.duration)}
 						/>
 					)}
-					{allDay || blend.duration === 0 || blend.angle === null ? null : (
-						<Fact
-							label="Travelling front"
-							value={`${blend.angle}° · Irregularity ${blend.irregularity}`}
-						/>
-					)}
 					<Fact
 						label="Brightness limit"
 						value={frame.maxBrightness}

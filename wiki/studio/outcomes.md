@@ -25,12 +25,12 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 | **Counter** | Apply a signed **Change** to the actual Self participant, clipping to its Counter’s limits. | Deal damage or restore energy. |
 | **Order** | Immediately start one exact Production on an idle Self or selected Board Item with all inputs ready. Success creates paid work; refusal retains no intent. | Dispatch tickets to a machine. |
 | **Time** | Set the shared world clock. It does not finish work or advance timers. | A device that turns day into night. |
-| **Atmosphere** | Blend this room into a selected Atmosphere over one game minute. Other rooms keep their own setting. | A beacon brings a storm. |
+| **Atmosphere** | Select this room's Atmosphere and transition duration; zero switches immediately. Other rooms keep their own setting. | A beacon brings a storm. |
 | **Playlist** | Select background music with a crossfade; Global playlist returns to the initial pool. | Change the mood on entering danger. |
 
 Open the **Counter** field to choose or create a Counter on this Item. Production **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
 
-An Atmosphere selection survives leaving and saving; **Reset Space** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
+An Atmosphere change travels left to right over its **Transition duration** (00:00–24:00). Choosing the selected target again preserves its progress. A different target starts from the previous target, so interrupting a change can visibly jump. An Atmosphere selection survives leaving and saving; **Reset Space** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
 
 [Configure Orders and recipient selection.](orders.md)
 

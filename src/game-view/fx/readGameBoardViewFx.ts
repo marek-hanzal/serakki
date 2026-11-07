@@ -11,13 +11,11 @@ export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 	runtime,
 	space = runtime.currentSpace,
 	boardEpoch,
-	assignmentRevision,
 	navigationNotice = null,
 }: {
 	readonly runtime: RuntimeSchema.Type;
 	readonly space?: string;
 	readonly boardEpoch: number;
-	readonly assignmentRevision: number;
 	readonly navigationNotice?: GameViewSchema.NavigationNotice | null;
 }) {
 	return yield* Effect.gen(function* () {
@@ -34,23 +32,12 @@ export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 		const transition = state?.transition;
 		const environment: GameViewSchema.Environment = {
 			atmosphereUid: state?.atmosphereUid ?? definition.atmosphereUid ?? null,
-			assignmentRevision,
 			...(transition === undefined
 				? {}
 				: {
 						transition: {
 							progress: transition.elapsed / transition.duration,
-							sweep: transition.sweep,
-							source:
-								transition.blend === undefined
-									? {
-											kind: "atmosphere",
-											atmosphereUid: transition.fromAtmosphereUid,
-										}
-									: {
-											kind: "blend",
-											blend: transition.blend,
-										},
+							fromAtmosphereUid: transition.fromAtmosphereUid,
 						},
 					}),
 		};

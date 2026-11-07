@@ -137,7 +137,6 @@ const transition = (
 	actors: [],
 	environment: {
 		atmosphereUid: null,
-		assignmentRevision: 0,
 	},
 });
 const initialBoard = transition(

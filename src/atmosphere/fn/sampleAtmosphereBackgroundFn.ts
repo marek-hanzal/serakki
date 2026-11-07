@@ -49,30 +49,13 @@ export const sampleAtmosphereBackgroundFn = (
 	if (transition === undefined) return sampleDefinitionFn(environment.lighting, time);
 	const position = {
 		x: 0.5,
-		y: 0.5,
-		aspectRatio: 1,
 	};
-	const progress = readAtmosphereSweepFn(transition.progress, transition.sweep, position);
-	const source: AtmosphereBackgroundSample[] = [];
-	const appendFn = (lighting: AtmosphereLightingSchema.Type | undefined, weight: number) => {
-		for (const sample of sampleDefinitionFn(lighting, time))
-			source.push({
-				...sample,
-				weight: sample.weight * weight * (1 - progress),
-			});
-	};
-	if (transition.blend === undefined) appendFn(transition.from, 1);
-	else {
-		for (const sample of transition.blend.atmospheres) appendFn(sample.lighting, sample.weight);
-		const front = transition.blend.front;
-		if (front !== undefined) {
-			const phase = readAtmosphereSweepFn(front.progress, front.sweep, position);
-			appendFn(front.from, front.weight * (1 - phase));
-			appendFn(front.to, front.weight * phase);
-		}
-	}
+	const progress = readAtmosphereSweepFn(transition.progress, position);
 	return [
-		...source,
+		...sampleDefinitionFn(transition.from, time).map((sample) => ({
+			...sample,
+			weight: sample.weight * (1 - progress),
+		})),
 		...sampleDefinitionFn(environment.lighting, time).map((sample) => ({
 			...sample,
 			weight: sample.weight * progress,

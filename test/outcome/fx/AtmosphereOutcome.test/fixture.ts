@@ -15,9 +15,10 @@ export const home = readSpaceInstanceIdFn({
 export const room = readSpaceInstanceIdFn({
 	spaceUid: "room",
 });
-export const selectionFn = (atmosphereUid: string): OutcomeSchema.Type => ({
+export const selectionFn = (atmosphereUid: string, duration = 1): OutcomeSchema.Type => ({
 	type: "atmosphere",
 	atmosphereUid,
+	duration,
 });
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomePlanSchema.parse({
@@ -42,7 +43,7 @@ export const configFn = () => {
 		title: "Change Atmosphere",
 		input: [],
 		outcome: tableFn([
-			selectionFn("warm"),
+			selectionFn("warm", 2),
 		]),
 	};
 	return GameConfigSchema.parse({
@@ -71,8 +72,6 @@ export const configFn = () => {
 							time: 0,
 							blend: {
 								duration: 0,
-								angle: null,
-								irregularity: 0,
 							},
 							frame: {
 								maxBrightness: 0.9,

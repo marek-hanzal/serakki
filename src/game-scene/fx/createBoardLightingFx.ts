@@ -176,7 +176,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 	let current = sampleAtmosphereEnvironmentFn(profile, time);
 	let background = sampleAtmosphereBackgroundFn(profile, time);
 	let bodyKey: readonly number[] = [];
-	let sampledAspect = 1;
 	let clearSamplesFn = () => {};
 	let previousUniformField: readonly unknown[] | undefined;
 	const initialSample = readCelestialSampleFn(current);
@@ -340,22 +339,13 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const sampledProfile = profile,
 				sampledTime = visible,
 				sampledHandoff = handoff;
-			const layout = surface.readLayoutFn();
-			sampledAspect = layout.width / layout.height;
-			const readPositionFn = (x: number, y: number) => ({
-				x,
-				y,
-				aspectRatio: layout.width / layout.height,
-			});
 			const uniform = match(sampledHandoff)
 				.with(undefined, () => {
-					sampleFn = (x, y) =>
+					sampleFn = (x) =>
 						readCelestialSampleFn(
-							sampleAtmosphereEnvironmentFn(
-								sampledProfile,
-								sampledTime,
-								readPositionFn(x, y),
-							),
+							sampleAtmosphereEnvironmentFn(sampledProfile, sampledTime, {
+								x,
+							}),
 						);
 					return !isSpatialEnvironmentFn(sampledProfile, sampledTime);
 				})
@@ -368,7 +358,9 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							const targetSample = sampleAtmosphereEnvironmentFn(
 								handoff.to,
 								handoff.toTime,
-								readPositionFn(x, y),
+								{
+									x,
+								},
 							);
 							const progress = handoff.progress;
 							const from = sourceSampleFn(x, y);
@@ -398,8 +390,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					},
 				)
 				.otherwise((handoff) => {
-					sampleFn = (x, y) => {
-						const position = readPositionFn(x, y);
+					sampleFn = (x) => {
+						const position = {
+							x,
+						};
 						const targetSample = sampleAtmosphereEnvironmentFn(
 							handoff.to,
 							handoff.toTime,
@@ -592,7 +586,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				x: (x * layout.cellSize - layout.x) / layout.width,
 				y: (y * layout.cellSize - layout.y) / layout.height,
 			}));
-			if (sampledAspect !== layout.width / layout.height) runSyncFn(refreshFx);
 			const readSampleFn = sampleFn;
 			runSyncFn(
 				sourceIndex?.updateFx(sources, {
@@ -774,13 +767,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 							handoff?.progress,
 							profile.lighting,
 							profile.transition?.from,
-							profile.transition?.blend?.source,
-							...(profile.transition?.blend?.atmospheres.map(
-								({ lighting }) => lighting,
-							) ?? []),
-							profile.transition?.blend?.front?.from,
-							profile.transition?.blend?.front?.to,
-							profile.transition?.sweep,
 							profile.transition?.progress,
 						],
 					},
@@ -859,9 +845,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const settings = readEnvironmentFn();
 			const sameBasis =
 				settings.lighting === targetProfile.lighting &&
-				settings.transition?.from === targetProfile.transition?.from &&
-				settings.transition?.blend?.source === targetProfile.transition?.blend?.source &&
-				settings.transition?.sweep === targetProfile.transition?.sweep;
+				settings.transition?.from === targetProfile.transition?.from;
 			const unchanged =
 				sameBasis && settings.transition?.progress === targetProfile.transition?.progress;
 			if (closed) return;
@@ -874,12 +858,10 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			if (!resumePending && next === target && unchanged && simulationElapsedMs === 0) return;
 			// A new plain command can arrive after canonical completion but before its last display tween settles.
 			const retargeted =
-				(settings.transition?.blend !== undefined &&
-					settings.transition.blend.source !== targetProfile.transition?.blend?.source) ||
-				(settings.transition !== undefined &&
-					targetProfile.transition === undefined &&
-					profile.transition !== undefined &&
-					settings.lighting !== targetProfile.lighting);
+				settings.transition !== undefined &&
+				targetProfile.transition === undefined &&
+				profile.transition !== undefined &&
+				settings.lighting !== targetProfile.lighting;
 			if (
 				// biome-ignore lint/plugin/review-long-condition: A running animation accepts a deferred retarget only across continuous time, while the active handoff still owns the displayed source.
 				animation !== undefined &&
@@ -892,7 +874,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				pendingRetarget = true;
 				return;
 			}
-			// A queued Tick resumes the clock; repeating a palette handoff would pulse MAX-composited shadows.
+			// A queued Tick resumes the clock; repeating a handoff would pulse MAX-composited shadows.
 			const crossfade = (resumePending && !sameBasis) || retargeted || clockJump;
 			const driftOnly =
 				!crossfade &&
@@ -916,11 +898,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				profile.lighting === settings.lighting;
 			const replaced =
 				settings.lighting !== targetProfile.lighting ||
-				(!finishing &&
-					(settings.transition?.from !== targetProfile.transition?.from ||
-						settings.transition?.blend?.source !==
-							targetProfile.transition?.blend?.source ||
-						settings.transition?.sweep !== targetProfile.transition?.sweep));
+				(!finishing && settings.transition?.from !== targetProfile.transition?.from);
 			targetProfile = settings;
 			target = next;
 			const ownGeneration = ++generation;

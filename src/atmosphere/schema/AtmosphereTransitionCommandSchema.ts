@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 
 export const AtmosphereTransitionCommandSchema = z
 	.object({
@@ -13,7 +12,6 @@ export const AtmosphereTransitionCommandSchema = z
 			.describe(
 				"Game minutes; zero changes immediately and may cancel a running transition.",
 			),
-		sweep: AtmosphereSweepSchema,
 	})
 	.strict()
 	.meta({

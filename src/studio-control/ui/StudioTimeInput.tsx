@@ -56,11 +56,11 @@ export const StudioTimeInput = ({
 	const retained = onChangeFn === undefined || Object.is(draft?.time, time) ? draft : undefined;
 	const text = retained?.text ?? (Number.isNaN(time) ? "" : formatGameTimeFn(time));
 	const stepFn = (text: string, minutes: number) => {
-		const current = readGameTimeInputFn(text);
+		const current = readGameTimeInputFn(text, kind);
 		if (current === undefined) return false;
 		const next =
 			kind === "duration"
-				? Math.max(0, Math.min(1439, current + minutes))
+				? Math.max(0, Math.min(1440, current + minutes))
 				: (current + minutes + 1440) % 1440;
 		setDraftFn({
 			text: formatGameTimeFn(next),
@@ -90,7 +90,7 @@ export const StudioTimeInput = ({
 			})}
 			onChange={(event) => {
 				const text = event.currentTarget.value;
-				const next = readGameTimeInputFn(text) ?? Number.NaN;
+				const next = readGameTimeInputFn(text, kind) ?? Number.NaN;
 				setDraftFn({
 					text,
 					time: next,
@@ -112,7 +112,7 @@ export const StudioTimeInput = ({
 			}}
 			onBlur={(event) => {
 				const next =
-					retained === undefined ? undefined : readGameTimeInputFn(retained.text);
+					retained === undefined ? undefined : readGameTimeInputFn(retained.text, kind);
 				if (onChangeFn === undefined || retained === undefined || next !== undefined)
 					setDraftFn(undefined);
 				if (!disabled && next !== undefined) onCommitFn?.(next, event);

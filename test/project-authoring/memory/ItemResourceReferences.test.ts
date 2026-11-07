@@ -659,8 +659,6 @@ it("guards a background-only Material assignment without publishing rejected edi
 									time: 0,
 									blend: {
 										duration: 0,
-										angle: null,
-										irregularity: 0,
 									},
 									frame: {
 										maxBrightness: 0,

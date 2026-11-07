@@ -54,8 +54,6 @@ export const readTileLightingFx = Effect.fnUntraced(function* (
 		runtime.time,
 		{
 			x: (position.x + 0.5) / geometry.width,
-			aspectRatio: geometry.width / geometry.height,
-			y: (position.y + 0.5) / geometry.height,
 		},
 	);
 	const point = readPointLightingFn({

@@ -3,7 +3,7 @@ import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBa
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereBackgroundSchema } from "~/atmosphere/schema/AtmosphereBackgroundSchema";
 
-it("keeps whole appearances and black endpoints weighted through a captured front and a later retarget", () => {
+it("keeps whole appearances and black endpoints weighted through a fixed transition", () => {
 	const stars: AtmosphereBackgroundSchema.Type = {
 		visible: true,
 		bloom: 1,
@@ -15,12 +15,6 @@ it("keeps whole appearances and black endpoints weighted through a captured fron
 		},
 		maxBrightness: 1,
 		saturation: 1,
-	};
-	const clouds = {
-		...stars,
-		materialUid: "clouds",
-		color: "#AABBFF",
-		scale: 4,
 	};
 	const point = DefaultAtmosphereLighting.frames[4]!;
 	const night = {
@@ -35,50 +29,12 @@ it("keeps whole appearances and black endpoints weighted through a captured fron
 			},
 		],
 	};
-	const day = {
-		shadowCapacity: 1,
-		frames: [
-			{
-				...point,
-				frame: {
-					...point.frame,
-					background: clouds,
-				},
-			},
-		],
-	};
 	const samples = sampleAtmosphereBackgroundFn(
 		{
 			lighting: undefined,
 			transition: {
 				progress: 0.5,
-				sweep: {
-					angle: null,
-					irregularity: 0,
-					softness: 0.2,
-				},
-				blend: {
-					source: {
-						atmospheres: [],
-					},
-					atmospheres: [
-						{
-							lighting: night,
-							weight: 0.5,
-						},
-					],
-					front: {
-						from: night,
-						to: day,
-						progress: 0.5,
-						sweep: {
-							angle: null,
-							irregularity: 0,
-							softness: 0.2,
-						},
-						weight: 0.5,
-					},
-				},
+				from: night,
 			},
 		},
 		720,
@@ -88,8 +44,7 @@ it("keeps whole appearances and black endpoints weighted through a captured fron
 		samples
 			.filter(({ background }) => background === stars)
 			.reduce((sum, { weight }) => sum + weight, 0),
-	).toBeCloseTo(0.375);
-	expect(samples.find(({ background }) => background === clouds)?.weight).toBeCloseTo(0.125);
+	).toBeCloseTo(0.5);
 	expect(samples.find(({ background }) => background === undefined)?.weight).toBeCloseTo(0.5);
 	expect(
 		sampleAtmosphereBackgroundFn(

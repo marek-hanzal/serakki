@@ -20,9 +20,9 @@ Create a **Beacon** Item and a visibly different **Storm** Atmosphere.
 
 1. On Beacon, open **Behavior → Reactions → Create reaction** and name it **Bring storm**.
 2. Open **Condition → Set up rules → Item exists**. Select **Beacon** and **Search area → Self**. The placed Beacon satisfies its own trigger.
-3. Choose **Set up outcomes → Direct outcomes → Create outcome → Atmosphere**, select **Storm**, and save.
+3. Choose **Set up outcomes → Direct outcomes → Create outcome → Atmosphere**, select **Storm**, set **Transition duration** to **00:01**, and save.
 
-Paint a Beacon into Meadow's starting Board and save. On the live Board, its Reaction blends that room into Storm over one game minute. Removing the Beacon afterward leaves the selected Atmosphere active.
+Paint a Beacon into Meadow's starting Board and save. On the live Board, its Reaction sends the Storm front across that room from left to right over one game minute. Removing the Beacon afterward leaves the selected Atmosphere active.
 
 ## A timed event instead
 

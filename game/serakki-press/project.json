@@ -12429,9 +12429,7 @@
 							"title": "Midnight",
 							"time": 0,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12456,9 +12454,7 @@
 							"title": "Late night",
 							"time": 90,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12483,9 +12479,7 @@
 							"title": "Dawn",
 							"time": 360,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12510,9 +12504,7 @@
 							"title": "Morning",
 							"time": 450,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12537,9 +12529,7 @@
 							"title": "Noon",
 							"time": 720,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 1,
@@ -12564,9 +12554,7 @@
 							"title": "Afternoon",
 							"time": 810,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12591,9 +12579,7 @@
 							"title": "Dusk",
 							"time": 1080,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,
@@ -12618,9 +12604,7 @@
 							"title": "Night",
 							"time": 1170,
 							"blend": {
-								"duration": 45,
-								"angle": 18,
-								"irregularity": 0
+								"duration": 45
 							},
 							"frame": {
 								"maxBrightness": 0.9,

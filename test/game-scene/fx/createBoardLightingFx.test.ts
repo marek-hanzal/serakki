@@ -50,8 +50,6 @@ const fixedLightingFn = (
 			time: 0,
 			blend: {
 				duration: 0,
-				angle: null,
-				irregularity: 0,
 			},
 			frame,
 		},
@@ -168,8 +166,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 				time: 450,
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 				frame: day,
 			},
@@ -179,8 +175,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 				time: 720,
 				blend: {
 					duration: 45,
-					angle: null,
-					irregularity: 0,
 				},
 				frame: {
 					...day,
@@ -241,9 +235,15 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setStaticTimeFx(691));
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).toBe(uniformGround);
-	expect(previousSampleFn(0.1, 0.9)).toEqual(readAtmosphereLightingFn(bodySweep, 690));
+	expect(previousSampleFn(0.1, 0.9)).toEqual(
+		readAtmosphereLightingFn(bodySweep, 690, {
+			x: 0.1,
+		}),
+	);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(bodySweep, 691),
+		readAtmosphereLightingFn(bodySweep, 691, {
+			x: 0.1,
+		}),
 	);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9).bodies).not.toEqual(
 		previousSampleFn(0.1, 0.9).bodies,
@@ -285,7 +285,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			actors: [],
 			environment: {
 				atmosphereUid: "atmosphere:default",
-				assignmentRevision: 0,
 			},
 		},
 	};
@@ -394,7 +393,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	}
 	Effect.runSync(owner.setStaticTimeFx(0.0375));
 
-	// Resizing a paused Board updates the world-space front before rendering, without waiting for another clock Tick.
+	// Explicit clock retargets preserve the visible field; a later Board resize keeps normalized-X samples.
 	Effect.runSync(owner.setTimeFx(359.9));
 	const outgoing = tweens.at(-1)!;
 	outgoing.updateFn((outgoing.from + outgoing.to) / 2);
@@ -437,8 +436,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
 		readAtmosphereLightingFn(settings, 359.9, {
 			x: 0.1,
-			y: 0.9,
-			aspectRatio: 3584 / 1536,
 		}),
 	);
 	boardWidth = 1536;
@@ -483,15 +480,9 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			intensity: 0.2,
 		},
 	});
-	const sweep = {
-		angle: null,
-		softness: 0.3,
-		irregularity: 0,
-	};
 	transition = {
 		from,
 		progress: 0,
-		sweep,
 	};
 	Effect.runSync(owner.setTimeFx(1.0125));
 	transition = {
@@ -501,7 +492,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setTimeFx(2.025, 2700));
 	const command = tweens.at(-1)!;
 	command.updateFn((command.from + command.to) / 2);
-	expect(owner.readFn().saturation).toBeCloseTo(0.3125);
+	expect(owner.readFn().saturation).toBe(0);
 	expect(owner.readFn().board.intensity).toBeCloseTo(
 		sampleAtmosphereEnvironmentFn(
 			{
@@ -509,7 +500,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 				transition: {
 					from,
 					progress: 0.25,
-					sweep,
 				},
 			},
 			1,
@@ -536,11 +526,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	transition = {
 		from: bodySweep,
 		progress: 0.7,
-		sweep: {
-			angle: 0,
-			softness: 0.3,
-			irregularity: 0,
-		},
 	};
 	Effect.runSync(owner.setTimeFx(670));
 	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
@@ -556,163 +541,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(afterRetime.ground).toBe(beforeRetime.ground);
 	expect(afterRetime.sampleFn(1, 0.5).bodies).not.toEqual(beforeRetime.sampleFn(1, 0.5).bodies);
 	expect(afterRetime.bodyKey).not.toEqual(beforeRetime.bodyKey);
-	// A fresh resolved palette array must retain canonical source identity across Tick interpolation.
-	const source = {
-		atmospheres: [
-			{
-				atmosphereUid: "sun",
-				weight: 1,
-			},
-		],
-	};
-	const paletteFn = () => ({
-		source,
-		atmospheres: [
-			{
-				lighting: bodySweep,
-				weight: 1,
-			},
-		],
-	});
-	transition = {
-		blend: paletteFn(),
-		progress: 0.1,
-		sweep,
-	};
-	Effect.runSync(owner.setTimeFx(670));
-	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
-	tweens.at(-1)!.completeFn?.();
-	prepareFn();
-	const paletteBefore = field.updateFn.mock.lastCall?.[0].lighting;
-	transition = {
-		...transition,
-		blend: paletteFn(),
-		progress: 0.2,
-	};
-	const tweenCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(670.0375, 100));
-	expect(tweens).toHaveLength(tweenCount + 1);
-	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
-	Effect.runSync(owner.setTimeFx(710));
-	tweens.at(-1)!.updateFn(tweens.at(-1)!.to);
-	tweens.at(-1)!.completeFn?.();
-	prepareFn();
-	expect(field.updateFn.mock.lastCall?.[0].lighting.bodyKey).not.toEqual(paletteBefore.bodyKey);
-	// Retargeting during an unfinished renderer tween retains the actual visible field and coalesces the latest commit.
-	transition = {
-		...transition!,
-		progress: 0.8,
-	};
-	Effect.runSync(owner.setTimeFx(710.0375, 100));
-	const inFlight = tweens.at(-1)!;
-	inFlight.updateFn((inFlight.from + inFlight.to) / 2);
-	const displayed = owner.readFn();
-	const oldTarget = settings;
-	settings = fixedLightingFn({
-		...day,
-		board: {
-			color: "#00FF00",
-			intensity: 0.4,
-		},
-	});
-	const newSource = {
-		atmospheres: [
-			{
-				atmosphereUid: "sun",
-				weight: 0.104,
-			},
-			{
-				atmosphereUid: "old",
-				weight: 0.896,
-			},
-		],
-	};
-	transition = {
-		blend: {
-			source: newSource,
-			atmospheres: [
-				{
-					lighting: DefaultAtmosphereLighting,
-					weight: 0.104,
-				},
-				{
-					lighting: oldTarget,
-					weight: 0.896,
-				},
-			],
-		},
-		progress: 0,
-		sweep,
-	};
-	const beforeRetargetCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(710.075, 100));
-	expect(owner.readFn()).toBe(displayed);
-	expect(tweens).toHaveLength(beforeRetargetCount);
-	expect(inFlight.stopFn).not.toHaveBeenCalled();
-	// A second committed retarget includes work the outgoing visual tween has not displayed.
-	const latestSource = {
-		atmospheres: [
-			{
-				atmosphereUid: "sun",
-				weight: 0.08,
-			},
-			{
-				atmosphereUid: "old",
-				weight: 0.8,
-			},
-			{
-				atmosphereUid: "new",
-				weight: 0.12,
-			},
-		],
-	};
-	transition = {
-		...transition,
-		blend: {
-			...transition.blend!,
-			source: latestSource,
-			atmospheres: [
-				{
-					lighting: DefaultAtmosphereLighting,
-					weight: 0.08,
-				},
-				{
-					lighting: oldTarget,
-					weight: 0.8,
-				},
-				{
-					lighting: settings,
-					weight: 0.12,
-				},
-			],
-		},
-	};
-	Effect.runSync(owner.setTimeFx(710.1125, 100));
-	expect(owner.readFn()).toBe(displayed);
-	inFlight.updateFn(inFlight.to);
-	inFlight.completeFn?.();
-	expect(tweens).toHaveLength(beforeRetargetCount + 1);
-	const drain = tweens.at(-1)!;
-	const drainStart = owner.readFn();
-	transition = {
-		...transition,
-		progress: 0.1,
-	};
-	const beforeFirstFrameCount = tweens.length;
-	Effect.runSync(owner.setTimeFx(710.15, 100));
-	expect(tweens).toHaveLength(beforeFirstFrameCount);
-	expect(drain.stopFn).not.toHaveBeenCalled();
-	expect(owner.readFn()).toBe(drainStart);
-
-	drain.updateFn(drain.from);
-	expect(owner.readFn()).toEqual(drainStart);
-	drain.updateFn((drain.from + drain.to) / 2);
-	expect(owner.readFn().board.color).not.toBe(drainStart.board.color);
-	drain.updateFn(drain.to);
-	drain.completeFn?.();
-	const latestDrain = tweens.at(-1)!;
-	latestDrain.updateFn(latestDrain.to);
-	latestDrain.completeFn?.();
 	// Canonical completion may precede the final 100ms display frame. A new plain command must drain it.
 	const completedTarget = settings;
 	transition = undefined;
@@ -725,7 +553,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	transition = {
 		from: completedTarget,
 		progress: 0,
-		sweep,
 	};
 	Effect.runSync(owner.setTimeFx(2.15));
 	expect(owner.readFn()).toBe(beforePlainCommand);

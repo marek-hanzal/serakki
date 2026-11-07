@@ -58,8 +58,6 @@ const config = GameConfigSchema.parse({
 						time: 0,
 						blend: {
 							duration: 0,
-							angle: null,
-							irregularity: 0,
 						},
 						frame: {
 							maxBrightness: 0.5,
@@ -90,8 +88,6 @@ const config = GameConfigSchema.parse({
 						time: 0,
 						blend: {
 							duration: 0,
-							angle: null,
-							irregularity: 0,
 						},
 						frame: {
 							maxBrightness: 0.8,
@@ -324,11 +320,6 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 				}),
 				atmosphereUid: "blue",
 				duration: 0.15,
-				sweep: {
-					angle: 0,
-					softness: 0.3,
-					irregularity: 0,
-				},
 			};
 			yield* transitionAtmosphereFx(command);
 			yield* advanceRuntimeElapsedFx({
@@ -371,12 +362,6 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 					restored,
 				] as const),
 			);
-			const rejected = yield* transitionAtmosphereFx({
-				...command,
-				atmosphereUid: "dark",
-			}).pipe(Effect.result);
-			expect(Result.isFailure(rejected)).toBe(true);
-			expect((yield* readRuntimeFx()).atmosphereBySpace).toBe(restored.atmosphereBySpace);
 			yield* setCheatEnabledFx({
 				enabled: true,
 			});

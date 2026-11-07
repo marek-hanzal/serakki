@@ -16,7 +16,6 @@ const boardFn = (count: number): GameViewSchema.Board => ({
 	navigationNotice: null,
 	environment: {
 		atmosphereUid: null,
-		assignmentRevision: 0,
 	},
 	actors: Array.from(
 		{

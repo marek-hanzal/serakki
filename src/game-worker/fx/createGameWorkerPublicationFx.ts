@@ -70,7 +70,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	const itemIndex = yield* createRuntimeItemIndexFx();
 	let current = session.getTransitionSnapshotFn();
 	let boardEpoch = 0;
-	let assignmentRevision = 0;
 	let simulationStep = 0;
 	let selection: GameWorkerProtocolSchema.ViewSelection = {
 		viewRevision: 0,
@@ -133,20 +132,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			reset = true;
 			facts = [];
 		}
-		const oldAtmosphere = old.atmosphereBySpace?.[old.currentSpace];
-		const atmosphere = runtime.atmosphereBySpace?.[runtime.currentSpace];
-		const nextTransition = atmosphere?.transition;
-		// A cascade may retarget A → B → A in one commit. Elapsed Tick updates retain its frozen source.
-		if (
-			// biome-ignore lint/plugin/review-long-condition: A retirement, changed Atmosphere identity or changed transition source establishes a new assignment revision.
-			retired ||
-			oldAtmosphere?.atmosphereUid !== atmosphere?.atmosphereUid ||
-			(nextTransition !== undefined &&
-				(oldAtmosphere?.transition?.blend !== nextTransition.blend ||
-					oldAtmosphere?.transition?.fromAtmosphereUid !==
-						nextTransition.fromAtmosphereUid))
-		)
-			assignmentRevision = transition.sequence;
 		if (subject !== null)
 			subject = followGameDetailSubjectFn({
 				subject,
@@ -154,7 +139,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			});
 		simulationStep += (transition.simulationElapsedMs ?? 0) / SimulationStepMs;
 		current = transition;
-		// biome-ignore lint/plugin/review-if-heavy-block: The earlier guards handle publication ownership and revision. A reset separately discards accumulated cosmetic facts before wake-up.
 		if (!reset) {
 			const captured = captureGamePresentationFactsFn({
 				transition,
@@ -233,7 +217,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const selected = selection;
 			const selectedSubject = subject;
 			const epoch = boardEpoch;
-			const assignment = assignmentRevision;
 			const step = simulationStep;
 			const capturedFacts = facts;
 			const capturedNavigationNotice = navigationNotice;
@@ -255,7 +238,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 							? yield* readGameBoardViewFx({
 									runtime: snapshot.runtime,
 									boardEpoch: epoch,
-									assignmentRevision: assignment,
 									navigationNotice: capturedNavigationNotice,
 								})
 							: null;

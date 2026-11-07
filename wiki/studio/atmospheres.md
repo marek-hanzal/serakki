@@ -26,7 +26,7 @@ Keep night ambient low if lamps should stand out. Raising lamp power cannot over
 
 Choose a point on the **Timeline**, open **Edit**, and set its **Point time** and **Transition duration** in HH:mm. A point at **12:00** with a **00:30** blend begins blending at **11:30** and reaches its appearance across the Board at **12:00**. The preceding appearance holds until that window begins. A duration of **00:00** switches immediately at the point.
 
-Open **Travelling front** to enable spatial travel for an incoming blend. When disabled, the blend applies uniformly. **Travel angle** of **0°** moves right, and **90°** moves down. **Front irregularity** bends the edge. A blend must fit between its point and the preceding point, including across midnight. **Create point** starts at the next free minute outside an existing blend. Edit **Point time** to place it on the clock.
+Every nonzero transition travels from left to right with a fixed soft edge. A blend must fit between its point and the preceding point, including across midnight. **Create point** starts at the next free minute outside an existing blend. Edit **Point time** to place it on the clock.
 
 An **Atmosphere point** Rule can check a named point on its origin Space or a selected global Space. It matches only while that point’s appearance is fully settled. Remove any Rule references before deleting a point.
 

@@ -22,7 +22,7 @@ type View = Extract<
 	}
 >;
 describe("Worker publication credit", () => {
-	it("revises a retargeted frozen source even when one atomic cascade returns to the same Atmosphere", async () => {
+	it("publishes the exact restarted front and committed progress through cloned frames", async () => {
 		const authored = createJobTestConfig();
 		const base = authored.atmospheres[0];
 		if (base === undefined) throw new Error("Missing fixture Atmosphere.");
@@ -53,11 +53,6 @@ describe("Worker publication credit", () => {
 		const preparations = new Set<unknown>();
 		let conditionPlans: unknown;
 		let projections = 0;
-		const sweep = {
-			angle: null,
-			irregularity: 0,
-			softness: 1,
-		};
 		const environmentFn = (frame: GameWorkerProtocolSchema.Frame | undefined) => {
 			if (frame === undefined || frame.board === null || frame.board === undefined)
 				throw new Error("Missing Board publication.");
@@ -82,17 +77,9 @@ describe("Worker publication credit", () => {
 								[space]: {
 									atmosphereUid: "atmosphere:a",
 									transition: {
-										blend: {
-											atmospheres: [
-												{
-													atmosphereUid: base.uid,
-													weight: 1,
-												},
-											],
-										},
+										fromAtmosphereUid: base.uid,
 										elapsed: 0.5,
 										duration: 1,
-										sweep,
 									},
 								},
 							},
@@ -186,9 +173,7 @@ describe("Worker publication credit", () => {
 									space,
 									atmosphereUid,
 									duration: 1,
-									sweep,
 								},
-								retarget: true,
 							});
 						return [
 							undefined,
@@ -203,22 +188,7 @@ describe("Worker publication credit", () => {
 			});
 			const retargeted = environmentFn(frames[1]);
 			expect(retargeted.atmosphereUid).toBe(initial.atmosphereUid);
-			expect(retargeted.assignmentRevision).toBeGreaterThan(initial.assignmentRevision);
-			expect(retargeted.transition?.source).toEqual({
-				kind: "blend",
-				blend: {
-					atmospheres: [
-						{
-							atmosphereUid: base.uid,
-							weight: 0.5,
-						},
-						{
-							atmosphereUid: "atmosphere:a",
-							weight: 0.5,
-						},
-					],
-				},
-			});
+			expect(retargeted.transition?.fromAtmosphereUid).toBe("atmosphere:b");
 			publication.acknowledgeFn(frames[1].publicationId);
 			await session.runFn(
 				advanceRuntimeElapsedFx({
@@ -230,8 +200,9 @@ describe("Worker publication credit", () => {
 				expect(frames).toHaveLength(3);
 			});
 			const advanced = environmentFn(frames[2]);
-			expect(advanced.assignmentRevision).toBe(retargeted.assignmentRevision);
-			expect(advanced.transition?.source).toEqual(retargeted.transition?.source);
+			expect(advanced.transition?.fromAtmosphereUid).toEqual(
+				retargeted.transition?.fromAtmosphereUid,
+			);
 			expect(advanced.transition?.progress).toBeGreaterThan(0);
 			expect(projections).toBe(3);
 		} finally {

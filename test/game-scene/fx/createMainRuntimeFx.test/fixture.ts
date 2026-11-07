@@ -336,7 +336,6 @@ export const transition: GameSceneFrame = {
 		actors: [],
 		environment: {
 			atmosphereUid: "atmosphere:default",
-			assignmentRevision: 0,
 		},
 	},
 };

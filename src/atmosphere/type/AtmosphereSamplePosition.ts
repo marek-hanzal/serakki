@@ -1,6 +1,4 @@
-/** Normalized position and physical Board aspect; camera zoom never enters atmospheric travel. */
+/** Normalized Board X for the fixed left-to-right front; camera transforms never enter travel. */
 export interface AtmosphereSamplePosition {
 	readonly x: number;
-	readonly y: number;
-	readonly aspectRatio: number;
 }

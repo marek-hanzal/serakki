@@ -85,11 +85,6 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 				space: origin.space,
 				atmosphereUid: "strong-red",
 				duration: 0,
-				sweep: {
-					angle: null,
-					softness: 0.3,
-					irregularity: 0,
-				},
 			});
 			const red = yield* readTileLightingFx(origin);
 			expect(
@@ -124,11 +119,6 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 				space: origin.space,
 				atmosphereUid: "dim-red",
 				duration: 0,
-				sweep: {
-					angle: null,
-					softness: 0.3,
-					irregularity: 0,
-				},
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 3 * BackgroundSimulationWindowMs,

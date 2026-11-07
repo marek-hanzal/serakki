@@ -214,11 +214,12 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 								{
 									type: "atmosphere",
 								},
-								({ atmosphereUid }) =>
+								({ atmosphereUid, duration }) =>
 									Effect.succeed({
 										type: "atmosphere",
 										space: origin.space,
 										atmosphereUid,
+										duration,
 									} satisfies ResolvedOutcome.Atmosphere),
 							)
 							.with(

@@ -421,17 +421,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				runSyncFn(presentation.cancelAllFx);
 			}
 			const previousGeometry = surface.readGeometryFn();
-			const previousFrame = latestTransition;
-			const sameAssignment =
-				previousFrame.board.boardEpoch === transition.board.boardEpoch &&
-				previousFrame.board.environment.assignmentRevision ===
-					transition.board.environment.assignmentRevision;
 			atmosphereEnvironment = readBoardAtmosphereFn({
 				config: game.config,
 				environment: transition.board.environment,
-				blendSource: sameAssignment
-					? atmosphereEnvironment.transition?.blend?.source
-					: undefined,
 			});
 			latestTransition = transition;
 			// Hit testing, actors and lighting observe the same applied Worker publication.

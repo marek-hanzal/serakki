@@ -30,7 +30,6 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 		actors: [],
 		environment: {
 			atmosphereUid: null,
-			assignmentRevision: 0,
 		},
 	};
 	await act(async () =>

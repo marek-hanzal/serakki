@@ -205,6 +205,7 @@ const readOutcomeAddOptionsFn = (
 				onSelectFn({
 					type: "atmosphere",
 					atmosphereUid: catalog.atmospheres[0]?.uid ?? "",
+					duration: 1,
 				}),
 		},
 		{

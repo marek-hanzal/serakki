@@ -1,9 +1,14 @@
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
-/** Hours or HH:mm enter the canonical game-minute contract. */
-export const readGameTimeInputFn = (value: string): GameTimeSchema.Type | undefined => {
+/** Clocks stop before midnight; durations may include one complete game day. */
+export const readGameTimeInputFn = (
+	value: string,
+	kind: "clock" | "duration" = "clock",
+): GameTimeSchema.Type | undefined => {
 	const match = /^(\d{1,2})(?::([0-5]\d))?$/.exec(value.trim());
 	if (match === null) return undefined;
 	const hours = Number(match[1]);
-	return hours < 24 ? hours * 60 + Number(match[2] ?? 0) : undefined;
+	const minutes = Number(match[2] ?? 0);
+	if (hours < 24) return hours * 60 + minutes;
+	return kind === "duration" && hours === 24 && minutes === 0 ? 1440 : undefined;
 };

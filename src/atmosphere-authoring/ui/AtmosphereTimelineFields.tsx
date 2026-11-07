@@ -8,7 +8,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
 import { AtmospherePointDetail } from "~/atmosphere-authoring/ui/AtmospherePointDetail";
-import { AtmosphereSweepFields } from "~/atmosphere-authoring/ui/AtmosphereSweepFields";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
@@ -134,8 +133,6 @@ export const AtmosphereTimelineFields = ({
 				frame: structuredClone(frame),
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 			},
 			-1,
@@ -288,16 +285,9 @@ export const AtmosphereTimelineFields = ({
 												},
 												() => "Instant change",
 											)
-											.with(
-												{
-													angle: null,
-												},
-												({ duration }) =>
-													`${formatGameTimeFn(duration)} · Even transition`,
-											)
 											.otherwise(
 												({ duration }) =>
-													`${formatGameTimeFn(duration)} · Travelling front`,
+													`${formatGameTimeFn(duration)} · Left-to-right front`,
 											)}
 										icon={Clock}
 										onOpenFn={openFn}
@@ -305,52 +295,36 @@ export const AtmosphereTimelineFields = ({
 								)}
 							>
 								{() => (
-									<>
-										<StudioValueField
-											label="Transition duration"
-											description="The Board blends from the previous appearance over this duration. The blend ends at Point time, when the whole Board shows the new appearance."
-											error={blendError}
-										>
-											<StudioTimeInput
-												dataUi="AtmosphereBlendDuration"
-												kind="duration"
-												title="Transition duration"
-												time={point.blend.duration}
-												invalid={blendError !== undefined}
-												onCommitFn={(duration) => {
-													const replacement = {
-														...point,
-														blend: {
-															...point.blend,
-															duration,
-														},
-													};
-													const error = readBlendErrorFn(
-														frames.map((frame, frameIndex) =>
-															frameIndex === entry
-																? replacement
-																: frame,
-														),
-														entry,
-													);
-													setDurationErrorFn(error);
-													if (error === undefined)
-														changePointFn(replacement);
-												}}
-											/>
-										</StudioValueField>
-										{point.blend.duration > 0 ? (
-											<AtmosphereSweepFields
-												value={point.blend}
-												onChangeFn={(blend) =>
-													changePointFn({
-														...point,
-														blend,
-													})
-												}
-											/>
-										) : null}
-									</>
+									<StudioValueField
+										label="Transition duration"
+										description="A fixed front travels from left to right, ending at Point time when the whole Board shows the new appearance. Use 00:00 for an instant change."
+										error={blendError}
+									>
+										<StudioTimeInput
+											dataUi="AtmosphereBlendDuration"
+											kind="duration"
+											title="Transition duration"
+											time={point.blend.duration}
+											invalid={blendError !== undefined}
+											onCommitFn={(duration) => {
+												const replacement = {
+													...point,
+													blend: {
+														...point.blend,
+														duration,
+													},
+												};
+												const error = readBlendErrorFn(
+													frames.map((frame, frameIndex) =>
+														frameIndex === entry ? replacement : frame,
+													),
+													entry,
+												);
+												setDurationErrorFn(error);
+												if (error === undefined) changePointFn(replacement);
+											}}
+										/>
+									</StudioValueField>
 								)}
 							</StudioFormDetailPanel>
 						) : null}

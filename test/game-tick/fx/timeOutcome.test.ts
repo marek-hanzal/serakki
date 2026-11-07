@@ -70,11 +70,6 @@ it.each<TimeOutcomePath>([
 					space: remote,
 					atmosphereUid: "storm",
 					duration: 1,
-					sweep: {
-						angle: 0,
-						softness: 0.3,
-						irregularity: 0,
-					},
 				});
 				const seed = yield* readRuntimeFx();
 				const first = yield* replayRuntimeStepsFx({

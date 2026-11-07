@@ -28,6 +28,7 @@ it("guards Atmosphere Outcome references in Item Reactions without clearing the 
 						outcome: [
 							{
 								type: "atmosphere",
+								duration: 1,
 								atmosphereUid: "choice",
 							},
 						],

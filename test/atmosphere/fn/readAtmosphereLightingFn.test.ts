@@ -72,8 +72,6 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 				frame: night,
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 			},
 			{
@@ -83,16 +81,12 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 				frame: noon,
 				blend: {
 					duration: 30,
-					angle: 0,
-					irregularity: 0,
 				},
 			},
 		],
 	});
 	const early = {
 		x: 0,
-		y: 0.5,
-		aspectRatio: 21 / 9,
 	};
 	const late = {
 		...early,
@@ -164,8 +158,6 @@ it("holds outside the incoming window and blends across midnight without admitti
 				frame: night,
 				blend: {
 					duration: 40,
-					angle: null,
-					irregularity: 0,
 				},
 			},
 			{
@@ -175,15 +167,13 @@ it("holds outside the incoming window and blends across midnight without admitti
 				frame: noon,
 				blend: {
 					duration: 0,
-					angle: null,
-					irregularity: 0,
 				},
 			},
 		],
 	});
 	expect(readAtmosphereLightingFn(lighting, 1410).board.intensity).toBe(0.8);
 	expect(readAtmosphereLightingFn(lighting, 1430).board.intensity).toBeCloseTo(0.5);
-	expect(readAtmosphereLightingFn(lighting, 0).board.intensity).toBeCloseTo(0.29375);
+	expect(readAtmosphereLightingFn(lighting, 0).board.intensity).toBeCloseTo(0.2);
 	expect(readAtmosphereLightingFn(lighting, 10).board.intensity).toBe(0.2);
 
 	const [first, second] = lighting.frames;
@@ -234,26 +224,23 @@ it("holds outside the incoming window and blends across midnight without admitti
 	).toBe(0.2);
 });
 
-it("preserves physical direction on a wide Board and blends the surface ceiling with contact tint", () => {
-	const sweep = {
-		angle: 45,
-		softness: 1,
-		irregularity: 0,
+it("keeps a left-to-right front and blends the surface ceiling with contact tint", () => {
+	const center = {
+		x: 0.5,
 	};
+	expect(readAtmosphereSweepFn(0.5, center)).toBeCloseTo(0.5);
 	expect(
-		readAtmosphereSweepFn(0.5, sweep, {
-			x: 0.5 + 1 / 21,
-			y: 0.5,
-			aspectRatio: 21 / 9,
+		readAtmosphereSweepFn(0.5, {
+			...center,
+			x: 0,
 		}),
-	).toBeCloseTo(
-		readAtmosphereSweepFn(0.5, sweep, {
-			x: 0.5,
-			y: 0.5 + 1 / 9,
-			aspectRatio: 21 / 9,
+	).toBe(1);
+	expect(
+		readAtmosphereSweepFn(0.5, {
+			...center,
+			x: 1,
 		}),
-		12,
-	);
+	).toBe(0);
 	const sample = readAtmosphereLightingFn(undefined, 600);
 	const from = {
 		...sample,

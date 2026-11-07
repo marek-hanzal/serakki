@@ -24,7 +24,6 @@ export const transition = (sequence: number, space: string, reset = false): Game
 			actors: [],
 			environment: {
 				atmosphereUid: null,
-				assignmentRevision: 0,
 			},
 		},
 	};

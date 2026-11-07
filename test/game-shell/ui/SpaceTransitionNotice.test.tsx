@@ -38,7 +38,6 @@ it("baselines applied receipts, expires each new notice once and clears navigati
 					actors: [],
 					environment: {
 						atmosphereUid: null,
-						assignmentRevision: 0,
 					},
 				},
 				detail: null,

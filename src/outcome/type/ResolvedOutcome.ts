@@ -1,3 +1,4 @@
+import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -41,6 +42,7 @@ export namespace ResolvedOutcome {
 		readonly type: "atmosphere";
 		readonly space: IdSchema.Type;
 		readonly atmosphereUid: IdSchema.Type;
+		readonly duration: AtmosphereOutcomeSchema.Type["duration"];
 	}
 	export interface Time {
 		readonly type: "time";

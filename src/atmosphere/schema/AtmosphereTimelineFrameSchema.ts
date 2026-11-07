@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
-import { AtmosphereSweepSchema } from "~/atmosphere/schema/AtmosphereSweepSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
@@ -11,13 +10,13 @@ export const AtmosphereTimelineFrameSchema = z
 		title: TitleSchema,
 		time: GameTimeSchema,
 		frame: AtmosphereLightingFrameSchema,
-		blend: AtmosphereSweepSchema.omit({
-			softness: true,
-		}).extend({
-			duration: GameTimeSchema.describe(
-				"Game minutes leading up to this point. Zero applies the appearance at its time.",
-			),
-		}),
+		blend: z
+			.object({
+				duration: GameTimeSchema.describe(
+					"Game minutes leading up to this point. Zero applies the appearance at its time.",
+				),
+			})
+			.strict(),
 	})
 	.strict()
 	.meta({

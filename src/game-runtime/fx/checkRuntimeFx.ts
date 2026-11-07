@@ -12,7 +12,6 @@ import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/Locat
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect, Option } from "effect";
-import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -243,32 +242,12 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 						!config.atmospheres.some((a) => a.uid === state.atmosphereUid)
 					)
 						return true;
-					const sources = match(state.transition)
-						.with(undefined, () => [])
-						.with(
-							{
-								blend: P.select(P.nonNullable),
-							},
-							(blend) => [
-								...blend.atmospheres.map(({ atmosphereUid }) => atmosphereUid),
-								...match(blend.front)
-									.with(undefined, () => [])
-									.otherwise(({ atmosphereUid, fromAtmosphereUid }) => [
-										atmosphereUid,
-										fromAtmosphereUid,
-									]),
-							],
+					return (
+						state.transition !== undefined &&
+						!config.atmospheres.some(
+							(a) => a.uid === state.transition?.fromAtmosphereUid,
 						)
-						.with(
-							{
-								fromAtmosphereUid: P.select(P.string),
-							},
-							(uid) => [
-								uid,
-							],
-						)
-						.exhaustive();
-					return sources.some((uid) => !config.atmospheres.some((a) => a.uid === uid));
+					);
 				})
 				.map(([space]) => ({
 					type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,

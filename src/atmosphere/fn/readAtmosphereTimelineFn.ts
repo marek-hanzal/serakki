@@ -17,23 +17,15 @@ export const readAtmosphereTimelineFn = (
 			spatial: false,
 		};
 
-	const { angle, irregularity } = blend.target.blend;
 	return {
 		from,
 		to: blend.target.frame,
 		progress: readAtmosphereSweepFn(
 			blend.elapsed,
-			{
-				angle,
-				irregularity,
-				softness: 0.5,
-			},
 			position ?? {
 				x: 0.5,
-				y: 0.5,
-				aspectRatio: 1,
 			},
 		),
-		spatial: angle !== null,
+		spatial: true,
 	};
 };

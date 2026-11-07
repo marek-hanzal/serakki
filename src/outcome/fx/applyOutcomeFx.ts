@@ -85,14 +85,8 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							command: {
 								space: outcome.space,
 								atmosphereUid: outcome.atmosphereUid,
-								duration: 1,
-								sweep: {
-									angle: null,
-									irregularity: 0,
-									softness: 1,
-								},
+								duration: outcome.duration,
 							},
-							retarget: true,
 						});
 					}),
 			)

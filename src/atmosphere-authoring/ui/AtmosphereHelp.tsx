@@ -11,7 +11,7 @@ export const AtmosphereHelp = {
 
 An **Atmosphere point** Rule matches a named point only while its appearance is settled on the selected Space. You can rename or retime a referenced point. Remove its Rule references before deleting it.
 
-**Transition duration** sets how far ahead of **Point time** the Board starts changing from the previous appearance. A point at 12:00 with a 00:30 blend starts changing at 11:30 and reaches its full appearance everywhere at 12:00. A duration of 00:00 applies the new appearance at its point. Each blend must fit after the preceding point, including across midnight. Open **Travelling front** to enable spatial travel. A disabled front blends uniformly. Direction 0° moves right and 90° moves down. Irregularity bends the front.
+**Transition duration** sets how far ahead of **Point time** the Board starts changing from the previous appearance. A point at 12:00 with a 00:30 blend starts changing at 11:30 and reaches its full appearance everywhere at 12:00. A duration of 00:00 applies the new appearance at its point. Each blend must fit after the preceding point, including across midnight. Every transition uses the same front travelling from left to right.
 
 **Appearance** owns the Board and Item ambient colors and intensities, saturation, brightness limit, Bloom, mist, directional shadows, Board AO and Background. The brightness limit caps lit surfaces before Bloom. Saturation ranges from 0 for grayscale through 1 for ordinary color to 2 for vivid. Lamps contribute their own saturation according to light energy.
 

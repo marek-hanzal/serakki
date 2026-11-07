@@ -152,28 +152,12 @@ describe("main scene ownership", () => {
 		);
 	});
 
-	it("pins lighting to committed steps and preserves a cloned blend only within its assignment revision", async () => {
+	it("pins lighting and fixed-front progress to the committed Board publication", async () => {
 		const environment = GameViewSchema.shape.board.unwrap().shape.environment.parse({
 			atmosphereUid: "atmosphere:default",
-			assignmentRevision: 4,
 			transition: {
-				source: {
-					kind: "blend",
-					blend: {
-						atmospheres: [
-							{
-								atmosphereUid: "atmosphere:default",
-								weight: 1,
-							},
-						],
-					},
-				},
+				fromAtmosphereUid: "atmosphere:default",
 				progress: 0.2,
-				sweep: {
-					angle: null,
-					irregularity: 0,
-					softness: 1,
-				},
 			},
 		});
 		const initial = {
@@ -186,7 +170,7 @@ describe("main scene ownership", () => {
 		};
 		snapshotControl.current = initial;
 		const runtime = await Effect.runPromise(createFx());
-		const source = preparationControl.readEnvironmentFn().transition?.blend?.source;
+		expect(preparationControl.readEnvironmentFn().transition?.progress).toBe(0.2);
 		preparationControl.applyLightingFrameFn.mockClear();
 		const next = {
 			...initial,
@@ -200,8 +184,8 @@ describe("main scene ownership", () => {
 		};
 		preparationControl.applyTransitionFn(next, "present");
 		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(next);
-		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).toBe(source);
-		// A new Board retires the previous assignment's cloned blend identity.
+		expect(preparationControl.readEnvironmentFn().transition?.progress).toBe(0.2);
+		// A Board arrival hydrates only its own published environment.
 		const arrived = {
 			...next,
 			publicationId: 2,
@@ -214,8 +198,7 @@ describe("main scene ownership", () => {
 		};
 		preparationControl.applyTransitionFn(arrived, "board-arrive");
 		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(arrived);
-		const arrivedSource = preparationControl.readEnvironmentFn().transition?.blend?.source;
-		expect(arrivedSource).not.toBe(source);
+		expect(preparationControl.readEnvironmentFn().transition?.progress).toBe(0.2);
 		const coalesced = {
 			...arrived,
 			publicationId: 3,
@@ -224,9 +207,7 @@ describe("main scene ownership", () => {
 		};
 		preparationControl.applyTransitionFn(coalesced, "hydrate");
 		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(coalesced);
-		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).toBe(
-			arrivedSource,
-		);
+		expect(preparationControl.readEnvironmentFn().transition?.progress).toBe(0.2);
 		const reset = {
 			...coalesced,
 			publicationId: 4,
@@ -237,15 +218,12 @@ describe("main scene ownership", () => {
 				...coalesced.board,
 				environment: {
 					...structuredClone(environment),
-					assignmentRevision: 5,
 				},
 			},
 		};
 		preparationControl.applyTransitionFn(reset, "hydrate");
 		expect(preparationControl.applyLightingFrameFn).toHaveBeenLastCalledWith(reset);
-		expect(preparationControl.readEnvironmentFn().transition?.blend?.source).not.toBe(
-			arrivedSource,
-		);
+		expect(preparationControl.readEnvironmentFn().transition?.progress).toBe(0.2);
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("starts cold acquisition from the latest pinned clock without replaying elapsed history", async () => {

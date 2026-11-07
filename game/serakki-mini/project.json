@@ -15018,8 +15018,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15058,8 +15056,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0,
 								"duration": 45
 							}
 						},
@@ -15103,8 +15099,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15149,8 +15143,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15189,8 +15181,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15235,8 +15225,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15275,8 +15263,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						},
@@ -15315,8 +15301,6 @@
 								}
 							},
 							"blend": {
-								"angle": 18,
-								"irregularity": 0.05,
 								"duration": 45
 							}
 						}
@@ -15347,8 +15331,6 @@
 								}
 							},
 							"blend": {
-								"angle": null,
-								"irregularity": 0,
 								"duration": 0
 							}
 						}
@@ -15379,8 +15361,6 @@
 								}
 							},
 							"blend": {
-								"angle": null,
-								"irregularity": 0,
 								"duration": 0
 							}
 						}
@@ -15411,8 +15391,6 @@
 								}
 							},
 							"blend": {
-								"angle": null,
-								"irregularity": 0,
 								"duration": 0
 							}
 						}
@@ -15443,8 +15421,6 @@
 								}
 							},
 							"blend": {
-								"angle": null,
-								"irregularity": 0,
 								"duration": 0
 							}
 						}

@@ -22,7 +22,7 @@ vi.mock("~/atmosphere-authoring/ui/AtmosphereLightingFields", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("rejects overlapping transitions and retains the accepted duration when the front is disabled", async () => {
+it("rejects overlapping transitions and retains the accepted duration until a valid edit", async () => {
 	const initial: AtmosphereLightingSchema.Type = {
 		shadowCapacity: 1,
 		frames: [
@@ -34,8 +34,6 @@ it("rejects overlapping transitions and retains the accepted duration when the f
 			time,
 			blend: {
 				duration: 0,
-				angle: null,
-				irregularity: 0,
 			},
 			frame: {
 				maxBrightness: 1,
@@ -129,33 +127,8 @@ it("rejects overlapping transitions and retains the accepted duration when the f
 		await commitDurationFn("00:45");
 		expect(current.frames[1].blend).toEqual({
 			duration: 45,
-			angle: null,
-			irregularity: 0,
 		});
-		await act(async () => buttonFn("enable atmosphere front").click());
-		expect(current.frames[1].blend).toEqual({
-			duration: 45,
-			angle: 18,
-			irregularity: 0,
-		});
-		expect(buttonFn("disable atmosphere front").closest('[data-ui="StudioFormPanel"]')).toBe(
-			panel,
-		);
-		await act(async () => buttonFn("disable atmosphere front").click());
-		expect(current).toEqual({
-			...initial,
-			frames: [
-				initial.frames[0],
-				{
-					...initial.frames[1],
-					blend: {
-						duration: 45,
-						angle: null,
-						irregularity: 0,
-					},
-				},
-			],
-		});
+		expect(durationFn().closest('[data-ui="StudioFormPanel"]')).toBe(panel);
 
 		const accepted = current;
 		await commitDurationFn("06:01");
@@ -165,8 +138,6 @@ it("rejects overlapping transitions and retains the accepted duration when the f
 		expect(durationFn().dataset.uiInvalid).toBe("false");
 		expect(current.frames[1].blend).toEqual({
 			duration: 0,
-			angle: null,
-			irregularity: 0,
 		});
 	} finally {
 		await act(async () => root.unmount());

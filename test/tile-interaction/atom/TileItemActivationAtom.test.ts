@@ -54,7 +54,6 @@ const board = (
 	],
 	environment: {
 		atmosphereUid: null,
-		assignmentRevision: 0,
 	},
 });
 const fixtureFn = () => {

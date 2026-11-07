@@ -24,8 +24,6 @@ const lightingFn = (
 			time: 0,
 			blend: {
 				duration: 0,
-				angle: null,
-				irregularity: 0,
 			},
 			frame: {
 				background,
@@ -243,7 +241,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	expect(root.children).toHaveLength(0);
 });
 
-it("preserves repeated retarget weights through clock handoff display and capture without merging distinct UV or capture slots", async () => {
+it("preserves transition weights through clock handoff display and capture without merging distinct UV or capture slots", async () => {
 	const { application, beforeRenderFn, rendered, readPoseFn } = createBackgroundHarnessFn();
 	const a: AtmosphereBackgroundSchema.Type = {
 		visible: true,
@@ -274,46 +272,17 @@ it("preserves repeated retarget weights through clock handoff display and captur
 			lighting: lightingA,
 			transition: {
 				progress: 0.5,
-				sweep: {
-					angle: null,
-					irregularity: 0,
-					softness: 0.2,
-				},
-				blend: {
-					source: {
-						atmospheres: [
-							{
-								atmosphereUid: "A",
-								weight: 0.5,
-							},
-							{
-								atmosphereUid: "B",
-								weight: 0.5,
-							},
-						],
-					},
-					atmospheres: [
-						{
-							lighting: lightingA,
-							weight: 0.5,
-						},
-						{
-							lighting: lightingB,
-							weight: 0.5,
-						},
-					],
-				},
+				from: lightingB,
 			},
 		},
 		360,
 	);
 	expect(sampled.map(({ weight }) => weight)).toEqual([
-		0.25,
-		0.25,
+		0.5,
 		0.5,
 	]);
-	expect(sampled[0]?.background).toBe(sampled[2]?.background);
-	// The accepted-clock handoff blends the same canonical retarget at two drift offsets.
+	expect(sampled[0]?.background).not.toBe(sampled[1]?.background);
+	// The accepted-clock handoff blends the same canonical transition at two drift offsets.
 	let samples: readonly AtmosphereBackgroundSample[] = [
 		...sampled.map((sample) => ({
 			...sample,
@@ -326,7 +295,7 @@ it("preserves repeated retarget weights through clock handoff display and captur
 			offset: 0.7,
 		})),
 	];
-	expect(samples.filter(({ background }) => background === a)).toHaveLength(4);
+	expect(samples.filter(({ background }) => background === a)).toHaveLength(2);
 	const unexpectedAcquireFn = (): TextureStore.Lease => {
 		throw new Error("Color-only Background acquired a Material");
 	};
@@ -356,10 +325,10 @@ it("preserves repeated retarget weights through clock handoff display and captur
 		const aPoses = application.backgroundScene.children.slice(0, 2);
 		expect.soft(aPoses.map((pose) => readPoseFn(pose).weights)).toEqual([
 			[
-				0.375,
+				0.25,
 			],
 			[
-				0.375,
+				0.25,
 			],
 		]);
 		expect.soft(aPoses.map((pose) => readPoseFn(pose).offsets)).toEqual([
@@ -378,17 +347,17 @@ it("preserves repeated retarget weights through clock handoff display and captur
 			)
 			.toEqual([
 				[
-					0.125,
+					0.25,
 				],
 				[
-					0.125,
+					0.25,
 				],
 			]);
 		const firstCapture = rendered.length;
 		const captured = Effect.runSync(owner.captureFx(samples));
 		expect(captured.map(({ weight }) => weight)).toEqual([
-			0.75,
-			0.25,
+			0.5,
+			0.5,
 		]);
 		expect.soft(rendered[firstCapture]?.weights).toEqual([
 			0.5,

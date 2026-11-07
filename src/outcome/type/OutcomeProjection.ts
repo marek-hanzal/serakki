@@ -103,6 +103,7 @@ export namespace OutcomeProjection {
 	export interface Atmosphere {
 		readonly type: "atmosphere";
 		readonly atmosphereUid: IdSchema.Type;
+		readonly duration: GameTimeSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;

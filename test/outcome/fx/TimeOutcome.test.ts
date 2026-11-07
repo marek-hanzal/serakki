@@ -93,11 +93,6 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				space: remote,
 				atmosphereUid: "storm",
 				duration: 1,
-				sweep: {
-					angle: 0,
-					softness: 0.3,
-					irregularity: 0,
-				},
 			});
 			const inventory = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
