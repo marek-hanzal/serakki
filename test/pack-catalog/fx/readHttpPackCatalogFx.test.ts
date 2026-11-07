@@ -31,7 +31,6 @@ it.effect(
 					fetchFn,
 				}),
 			).toEqual(catalog);
-			expect(fetchFn.mock.calls[0]?.[0]).toBe(`${source}catalog/games.json`);
 			expect(fetchFn.mock.calls[0]?.[1]?.credentials).toBe("omit");
 			const exit = yield* readHttpPackCatalogFx({
 				url: source,

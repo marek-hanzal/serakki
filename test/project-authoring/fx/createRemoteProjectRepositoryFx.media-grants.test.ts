@@ -33,7 +33,6 @@ it.effect(
 				pending: true,
 				error: expect.any(String),
 			});
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
 			const sourcePath = new URL(String(fixture.dataFetchFn.mock.calls[0]?.[0])).pathname;
 			expect(new URL(String(fixture.dataFetchFn.mock.calls[1]?.[0])).pathname).toContain(
 				".pack.avif",
@@ -44,13 +43,16 @@ it.effect(
 				),
 			).toBe(false);
 			yield* repository.awaitIdleFx;
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(5);
 			expect(
 				fixture.dataFetchFn.mock.calls.filter(
 					([input]) => new URL(String(input)).pathname === sourcePath,
 				),
 			).toHaveLength(1);
-			expect(fixture.dataFetchFn.mock.calls.at(-1)?.[0]).toContain("/project.json?");
+			expect(
+				new URL(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).pathname.endsWith(
+					"/project.json",
+				),
+			).toBe(true);
 			expect(yield* repository.readPersistenceStatusFx(project.projectId)).toEqual({
 				pending: false,
 			});

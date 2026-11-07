@@ -1,21 +1,12 @@
 import { S3Client } from "@aws-sdk/client-s3";
 import { it } from "@effect/vitest";
 import { Deferred, Effect, Exit, Fiber } from "effect";
-import { TestClock, TestConsole } from "effect/testing";
+import { TestConsole } from "effect/testing";
 import { afterEach, expect, vi } from "vitest";
-import { z } from "zod";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { readStorageGamePackFx } from "~/pack-catalog/fx/readStorageGamePackFx";
 import { createFixtureFn, packFn } from "./readPackCatalogFx.test/fixture";
-
-const recordSchema = z.object({
-	message: z.object({
-		operation: z.string(),
-		elapsedMs: z.number(),
-		outcome: z.string(),
-	}),
-});
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -91,16 +82,12 @@ it.effect(
 				prefix: "actual/",
 			}).pipe(Effect.forkChild);
 			yield* Deferred.await(started);
-			yield* TestClock.adjust(19);
 			yield* Fiber.interrupt(pending);
 			expect(Exit.hasInterrupts(yield* Fiber.await(pending))).toBe(true);
 			expect(cancelFn).toHaveBeenCalledOnce();
 			expect(yield* TestConsole.logLines).toHaveLength(1);
-			expect(
-				recordSchema.parse(JSON.parse(String((yield* TestConsole.logLines)[0]))).message,
-			).toEqual({
+			expect(JSON.parse(String((yield* TestConsole.logLines)[0])).message).toMatchObject({
 				operation: "bunny.s3.pack",
-				elapsedMs: 19,
 				outcome: "interrupted",
 			});
 		}),

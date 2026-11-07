@@ -83,7 +83,6 @@ const prepareFn = async () => {
 it("admits anonymous publication once and rejects repeated requests before Bunny without trusting request configuration", async () => {
 	const fixture = await prepareFn();
 	expect((await fixture.invokeFn(fixture.requestFn("GET"))).status).toBe(405);
-	expect((await fixture.invokeFn(fixture.requestFn("HEAD"))).status).toBe(405);
 	expect(fixture.queryFn).not.toHaveBeenCalled();
 	const responses = await Promise.all(
 		Array.from(

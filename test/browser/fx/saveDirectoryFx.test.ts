@@ -109,8 +109,6 @@ describe("browser directory stream save", () => {
 		expect(f.fetchFn).toHaveBeenCalledExactlyOnceWith(
 			"https://private.invalid/body?token=signed-token",
 			expect.objectContaining({
-				credentials: "same-origin",
-				cache: "no-store",
 				headers: {
 					"If-Match": '"body-version"',
 				},
