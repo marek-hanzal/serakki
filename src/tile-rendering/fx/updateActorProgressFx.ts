@@ -58,11 +58,31 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 	)
 		return;
 
-	const canvas = document.createElement("canvas");
-	canvas.width = Math.ceil(width);
-	canvas.height = Math.ceil(height);
+	const material = actor.progressBar.material;
+	const previousTexture = material.map;
+	const previousImage: unknown = previousTexture?.image;
+	const canvas =
+		previousImage instanceof HTMLCanvasElement
+			? previousImage
+			: document.createElement("canvas");
+	const pixelWidth = Math.ceil(width);
+	const pixelHeight = Math.ceil(height);
+	const reuseTexture =
+		previousTexture !== null &&
+		previousImage === canvas &&
+		canvas.width === pixelWidth &&
+		canvas.height === pixelHeight;
 	const context = canvas.getContext("2d");
 	if (context === null) return yield* Effect.die(new Error("Progress canvas is unavailable."));
+	if (!reuseTexture) {
+		// Native texture dimensions are immutable after upload. Retire storage before
+		// resizing its retained canvas; ordinary progress and palette changes only repaint.
+		material.map = null;
+		previousTexture?.dispose();
+		canvas.width = pixelWidth;
+		canvas.height = pixelHeight;
+	}
+	context.clearRect(0, 0, canvas.width, canvas.height);
 	context.fillStyle = `#${palette.overlay.toString(16).padStart(6, "0")}`;
 	context.globalAlpha = 0.62;
 	context.beginPath();
@@ -75,13 +95,16 @@ export const updateActorProgressFx = Effect.fnUntraced(function* ({
 		context.roundRect(0, 0, fillWidth, height, height / 2);
 		context.fill();
 	}
-	const texture = new CanvasTexture(canvas);
-	texture.colorSpace = SRGBColorSpace;
-	texture.generateMipmaps = false;
-	texture.minFilter = texture.magFilter = LinearFilter;
-	actor.progressBar.material.map?.dispose();
-	actor.progressBar.material.map = texture;
-	actor.progressBar.material.needsUpdate = true;
+	// biome-ignore lint/plugin/review-if-heavy-block: Visibility, layout reuse, Canvas admission, storage retirement and paint/upload are independent lifecycle guards.
+	if (reuseTexture) previousTexture.needsUpdate = true;
+	else {
+		const texture = new CanvasTexture(canvas);
+		texture.colorSpace = SRGBColorSpace;
+		texture.generateMipmaps = false;
+		texture.minFilter = texture.magFilter = LinearFilter;
+		material.map = texture;
+		material.needsUpdate = true;
+	}
 	actor.progressBar.visible = true;
 	actor.progressBar.scale.set(width, height, 1);
 	actor.progressBar.position.set(0, height / 2, 1);
