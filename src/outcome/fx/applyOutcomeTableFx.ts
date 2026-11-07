@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching } from "ts-pattern";
 import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyOutcomeFx } from "./applyOutcomeFx";
@@ -37,8 +38,24 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 			runtime: draft,
 			visitedInteractions,
 		});
-		if (result.type === "block") return result;
-		if (result.type === "success") type = "success";
+		if (
+			isMatching(
+				{
+					type: "block",
+				},
+				result,
+			)
+		)
+			return result;
+		if (
+			isMatching(
+				{
+					type: "success",
+				},
+				result,
+			)
+		)
+			type = "success";
 
 		draft = result.runtime;
 		effects.push(...result.effects);

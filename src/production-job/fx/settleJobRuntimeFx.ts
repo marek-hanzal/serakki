@@ -1,15 +1,14 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
 
 export namespace settleJobRuntimeFx {
 	export interface Props {
-		readonly job: JobSchema.Type;
 		/** Outcome gates retain the completion snapshot before its Job is detached. */
 		readonly contextRuntime: RuntimeSchema.Type;
 		readonly owner: RuntimeItemSchema.Type;
@@ -44,19 +43,32 @@ export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJo
 		outcome,
 		runtime: context.runtime,
 	});
-	if (applied.type === "block") return yield* Effect.fail(applied.error);
-	return {
-		runtime: applied.runtime,
-		facts: [
-			...(applied.effects.length === 0
-				? []
-				: [
-						{
-							type: "outcome:applied" as const,
-							originItemId: context.owner.id,
-							effects: applied.effects,
-						},
-					]),
-		],
-	} satisfies settleJobRuntimeFx.Result;
+	return yield* match(applied)
+		.with(
+			{
+				type: "block",
+			},
+			({ error }) => Effect.fail(error),
+		)
+		.with(
+			{
+				type: P.union("success", "noop"),
+			},
+			({ runtime, effects }) =>
+				Effect.succeed({
+					runtime,
+					facts: [
+						...(effects.length === 0
+							? []
+							: [
+									{
+										type: "outcome:applied" as const,
+										originItemId: context.owner.id,
+										effects,
+									},
+								]),
+					],
+				} satisfies settleJobRuntimeFx.Result),
+		)
+		.exhaustive();
 });

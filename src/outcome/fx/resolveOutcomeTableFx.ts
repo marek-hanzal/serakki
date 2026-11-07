@@ -105,17 +105,22 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					unavailable: true,
 				} satisfies resolveOutcomeTableFx.Result;
 		}
-		const selected =
-			outcome.type === "roll-set"
-				? yield* selectOutcomeSetFx({
+		const selected = yield* match(outcome)
+			.with(
+				{
+					type: "roll-set",
+				},
+				({ sets }) =>
+					selectOutcomeSetFx({
 						definitions,
-						set: outcome.sets,
+						set: sets,
 						subjectItemId: ownerItemId,
 						origin,
 						contextRuntime,
 						subject,
-					})
-				: outcome;
+					}),
+			)
+			.otherwise((outcome) => Effect.succeed(outcome));
 		if (selected === undefined) return resolved;
 		const appendGroupFx = Effect.fnUntraced(function* (
 			selectedOutcomes: readonly OutcomeSchema.Type[],
@@ -384,17 +389,28 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 				if (result !== undefined) resolvedOutcomes.push(result);
 			}
 		});
-		if (selected.type === "sequence") {
-			yield* appendGroupFx(selected.outcome);
-			return resolved;
-		}
-
-		for (const roll of selected.roll) {
-			const outcomes = yield* rollFx({
-				roll,
-			});
-			yield* appendGroupFx(outcomes);
-		}
+		yield* match(selected)
+			.with(
+				{
+					type: "sequence",
+				},
+				({ outcome }) => appendGroupFx(outcome),
+			)
+			.with(
+				{
+					type: "roll",
+				},
+				({ roll }) =>
+					Effect.gen(function* () {
+						for (const entry of roll) {
+							const outcomes = yield* rollFx({
+								roll: entry,
+							});
+							yield* appendGroupFx(outcomes);
+						}
+					}),
+			)
+			.exhaustive();
 		return resolved;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {

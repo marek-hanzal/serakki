@@ -6,6 +6,7 @@ import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNaviga
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { Effect } from "effect";
+import { match } from "ts-pattern";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -47,29 +48,44 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 		jobId: job.id,
 		runtime,
 	});
-	if (completion.type === "blocked")
-		return {
-			runtime: completion.runtime,
-			facts: [],
-		} satisfies RuntimeStepResult;
-	const owner = yield* readRuntimeItemByIdFx({
-		itemId: job.ownerItemId,
-		runtime,
-	});
-	return {
-		runtime: completion.runtime,
-		facts: [
+	return yield* match(completion)
+		.with(
 			{
-				type: GameEventEnumSchema.enum.JobCompleted,
-				space: owner.location.space,
-				jobId: job.id,
-				ownerItemId: job.ownerItemId,
-				itemUid: owner.item.uid,
-				executionUid: job.executionUid,
+				type: "blocked",
 			},
-			...completion.facts,
-		],
-	} satisfies RuntimeStepResult;
+			({ runtime }) =>
+				Effect.succeed({
+					runtime,
+					facts: [],
+				} satisfies RuntimeStepResult),
+		)
+		.with(
+			{
+				type: "completed",
+			},
+			(completion) =>
+				Effect.gen(function* () {
+					const owner = yield* readRuntimeItemByIdFx({
+						itemId: job.ownerItemId,
+						runtime,
+					});
+					return {
+						runtime: completion.runtime,
+						facts: [
+							{
+								type: GameEventEnumSchema.enum.JobCompleted,
+								space: owner.location.space,
+								jobId: job.id,
+								ownerItemId: job.ownerItemId,
+								itemUid: owner.item.uid,
+								executionUid: job.executionUid,
+							},
+							...completion.facts,
+						],
+					} satisfies RuntimeStepResult;
+				}),
+		)
+		.exhaustive();
 });
 
 const dispatchQueueRequestFx = Effect.fnUntraced(function* (
@@ -80,37 +96,47 @@ const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 		requestId,
 		runtime,
 	});
-	if (attempt.type !== "started") return attempt;
-	// A start may consume the Inventory containing its own producer and provisional Job.
-	if (!attempt.runtime.jobs.some((job) => job.id === attempt.job.id)) return attempt;
-	const owner = yield* readRuntimeItemByIdFx({
-		itemId: attempt.job.ownerItemId,
-		runtime,
-	});
-	const completion =
-		attempt.job.remainingMs === 0
-			? yield* completeReadyJobFx(attempt.job, attempt.runtime)
-			: {
-					runtime: attempt.runtime,
-					facts: [],
-				};
-
-	return {
-		type: "started",
-		facts: [
+	return yield* match(attempt)
+		.with(
 			{
-				type: "job:admitted",
-				space: owner.location.space,
-				jobId: attempt.job.id,
-				ownerItemId: attempt.job.ownerItemId,
-				itemUid: owner.item.uid,
-				executionUid: attempt.job.executionUid,
-			} satisfies EngineFact,
-			...attempt.facts,
-			...completion.facts,
-		],
-		runtime: completion.runtime,
-	} as const;
+				type: "started",
+			},
+			(attempt) =>
+				Effect.gen(function* () {
+					// A start may consume the Inventory containing its own producer and provisional Job.
+					if (!attempt.runtime.jobs.some((job) => job.id === attempt.job.id))
+						return attempt;
+					const owner = yield* readRuntimeItemByIdFx({
+						itemId: attempt.job.ownerItemId,
+						runtime,
+					});
+					const completion =
+						attempt.job.remainingMs === 0
+							? yield* completeReadyJobFx(attempt.job, attempt.runtime)
+							: {
+									runtime: attempt.runtime,
+									facts: [],
+								};
+
+					return {
+						type: "started",
+						facts: [
+							{
+								type: "job:admitted",
+								space: owner.location.space,
+								jobId: attempt.job.id,
+								ownerItemId: attempt.job.ownerItemId,
+								itemUid: owner.item.uid,
+								executionUid: attempt.job.executionUid,
+							} satisfies EngineFact,
+							...attempt.facts,
+							...completion.facts,
+						],
+						runtime: completion.runtime,
+					} as const;
+				}),
+		)
+		.otherwise((attempt) => Effect.succeed(attempt));
 });
 
 /** One ordered pass per step; only a successful start claims its owner for this boundary. */

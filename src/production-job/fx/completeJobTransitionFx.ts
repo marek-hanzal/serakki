@@ -64,7 +64,6 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		lineUid: line.lineUid,
 		program: settleJobRuntimeFx({
 			contextRuntime: runtime,
-			job,
 			lineOutcome: line.outcome,
 			owner: completionOwner,
 			runtime: completionRuntime,
