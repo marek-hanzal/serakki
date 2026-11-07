@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
@@ -29,9 +28,7 @@ export const assertDropPlacementCapacityFx = Effect.fnUntraced(function* ({
 	});
 	const boardSpace = origin.space;
 	const occupied = new Set<string>();
-	for (const { location } of readGridLocationClaimsFn({
-		runtime,
-	})) {
+	for (const { location } of runtime.items) {
 		if (
 			location.space === boardSpace &&
 			isSpaceCellFn({

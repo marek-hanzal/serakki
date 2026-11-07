@@ -5,8 +5,7 @@ import { Array, Data, Effect, Option, pipe } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
+import { readGridLocationItemAtFn } from "~/item-location/fn/readGridLocationItemAtFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -85,16 +84,14 @@ export const spawnItemFx = Effect.fn("spawnItemFx")(function* ({
 				);
 			}
 
-			const claim = readGridLocationClaimAtFn({
-				claims: readGridLocationClaimsFn({
-					runtime,
-				}),
+			const occupant = readGridLocationItemAtFn({
+				items: runtime.items,
 				location,
 			});
-			if (claim !== undefined) {
+			if (occupant !== undefined) {
 				return yield* Effect.fail(
 					new TestLocationOccupiedError({
-						itemId: claim.itemId,
+						itemId: occupant.id,
 						location,
 					}),
 				);

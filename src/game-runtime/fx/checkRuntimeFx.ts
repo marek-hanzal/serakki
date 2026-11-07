@@ -20,8 +20,7 @@ import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/Duplicate
 import type { LocationOccupiedIssueSchema } from "~/game-runtime/schema/LocationOccupiedIssueSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
-import { indexGridLocationClaimsFn } from "~/item-location/fn/indexGridLocationClaimsFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
+import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -137,16 +136,21 @@ const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig) => {
 	const occupancyIssues: LocationOccupiedIssueSchema.Type[] = [];
 	const geometryIssues: LocationUnavailableIssueSchema.Type[] = [];
-	const claimsByLocation = indexGridLocationClaimsFn(
-		readGridLocationClaimsFn({
-			runtime,
-		}),
-	);
-	for (const claims of claimsByLocation.values()) {
-		const first = claims[0];
-		if (claims.length <= 1 || first === undefined) continue;
+	const itemsByLocation = new Map<string, RuntimeItemSchema.Type[]>();
+	for (const item of runtime.items) {
+		const key = readGridLocationKeyFn(item.location);
+		const occupants = itemsByLocation.get(key);
+		if (occupants === undefined)
+			itemsByLocation.set(key, [
+				item,
+			]);
+		else occupants.push(item);
+	}
+	for (const items of itemsByLocation.values()) {
+		const first = items[0];
+		if (items.length <= 1 || first === undefined) continue;
 		occupancyIssues.push({
-			itemIds: claims.map((claim) => claim.itemId),
+			itemIds: items.map((item) => item.id),
 			location: first.location,
 			type: RuntimeCheckIssueEnumSchema.enum.LocationOccupied,
 		});

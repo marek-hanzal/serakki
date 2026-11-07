@@ -1,7 +1,5 @@
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -18,7 +16,6 @@ import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 /** Capture exact identities in the ordinary pinned query population, never a future successor. */
 export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
-	definitions,
 	origin,
 	contextRuntime,
 	subject,
@@ -30,7 +27,6 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 			type: "order";
 		}
 	>;
-	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly origin: BoardLocationSchema.Type;
 	readonly contextRuntime?: RuntimeSchema.Type;
 	readonly subject?: RuntimeItemSchema.Type;
@@ -38,20 +34,6 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 }) {
 	const runtime = yield* readRuntimeFx();
 
-	if (
-		outcome.available !== undefined &&
-		!(yield* evaluateConditionGateFx({
-			explain: false,
-			definitions,
-			origin,
-			contextRuntime,
-			subject,
-			subjectItemId,
-			runtime,
-			conditionUid: outcome.available,
-		})).active
-	)
-		return undefined;
 	const config = yield* GameConfigFx;
 	const { candidates, itemUid, target, selfItemId } = yield* match(outcome.target)
 		.with(

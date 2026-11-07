@@ -228,6 +228,78 @@ const createRollSet = ({
 };
 
 describe("resolveOutcomeTableFx", () => {
+	it("preserves Self admission precedence while rejected Move gates skip target resolution", () => {
+		const operations = [
+			{
+				type: "remove",
+				available: "condition:missing",
+			},
+			{
+				type: "replace",
+				itemUid: "source",
+				available: "condition:missing",
+			},
+			{
+				type: "move",
+				available: "condition:missing",
+			},
+			{
+				type: "move",
+				available: "condition:permit",
+			},
+		] satisfies AnyOutcomeSchema.Type[];
+		const results = Effect.runSync(
+			Effect.gen(function* () {
+				const origin = yield* createOriginFx();
+				return yield* Effect.forEach(operations, (operation) =>
+					resolveOutcomeTableFx({
+						definitions,
+						origin: origin.location,
+						outcome: {
+							type: "sequence",
+							outcome: [
+								operation,
+							],
+						},
+					}).pipe(Effect.result),
+				);
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		expect(results).toMatchObject([
+			{
+				_tag: "Failure",
+				failure: {
+					_tag: "OutcomeContextError",
+					reason: "missing-self",
+				},
+			},
+			{
+				_tag: "Failure",
+				failure: {
+					_tag: "OutcomeContextError",
+					reason: "missing-self",
+				},
+			},
+			{
+				_tag: "Failure",
+				failure: {
+					_tag: "ConditionEvaluationError",
+					reason: "missing-condition",
+				},
+			},
+			{
+				_tag: "Success",
+				success: {
+					outcome: [],
+				},
+			},
+		]);
+	});
+
 	it("selects one roll set and interleaves chance and quantity draws in authored order", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

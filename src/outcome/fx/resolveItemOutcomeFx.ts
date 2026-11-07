@@ -1,58 +1,28 @@
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { match } from "ts-pattern";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
-import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect } from "effect";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { rollQuantityFx } from "./rollQuantityFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** A rejected item consumes no quantity randomness and is never replaced. */
+/** Resolve destination and quantity only after the table admits this Item outcome. */
 export const resolveItemOutcomeFx = Effect.fnUntraced(function* ({
-	definitions,
 	outcome,
-	origin,
-	contextRuntime,
-	subject,
 	subjectItemId,
 	interactionTargetItemId,
 }: {
-	readonly definitions: evaluateConditionFx.Props["definitions"];
 	readonly outcome: Extract<
 		OutcomeSchema.Type,
 		{
 			type: "item";
 		}
 	>;
-	readonly origin: BoardLocationSchema.Type;
-	readonly contextRuntime?: RuntimeSchema.Type;
-	readonly subject?: RuntimeItemSchema.Type;
 	readonly subjectItemId?: IdSchema.Type;
 	readonly interactionTargetItemId?: IdSchema.Type;
 }) {
 	const runtime = yield* readRuntimeFx();
-
-	if (
-		outcome.available !== undefined &&
-		!(yield* evaluateConditionGateFx({
-			explain: false,
-			definitions,
-			origin,
-			conditionUid: outcome.available,
-
-			runtime,
-			subjectItemId,
-
-			contextRuntime,
-			subject,
-		})).active
-	)
-		return undefined;
 
 	const destination = yield* match(outcome.destination)
 		.with(undefined, () => Effect.succeed(undefined))

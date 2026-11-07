@@ -12,8 +12,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
+import { readGridLocationItemAtFn } from "~/item-location/fn/readGridLocationItemAtFn";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 
 export namespace spawnCheatItemFx {
@@ -69,18 +68,16 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 							message: `Space ${space} position (${x}, ${y}) is not an enabled cell of its ${geometry.width} × ${geometry.height} Board.`,
 						}),
 					);
-				const claim = readGridLocationClaimAtFn({
-					claims: readGridLocationClaimsFn({
-						runtime,
-					}),
+				const occupant = readGridLocationItemAtFn({
+					items: runtime.items,
 					location: exactLocation,
 				});
-				if (claim !== undefined)
+				if (occupant !== undefined)
 					return yield* Effect.fail(
 						new CheatItemPositionUnavailableError({
 							location: exactLocation,
 							reason: "occupied",
-							message: `Space ${space} position (${x}, ${y}) is occupied by item ${claim.itemId}.`,
+							message: `Space ${space} position (${x}, ${y}) is occupied by item ${occupant.id}.`,
 						}),
 					);
 			}

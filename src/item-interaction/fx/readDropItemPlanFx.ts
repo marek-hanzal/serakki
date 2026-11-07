@@ -6,8 +6,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
-import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
+import { readGridLocationItemAtFn } from "~/item-location/fn/readGridLocationItemAtFn";
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
@@ -93,13 +92,11 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	if (target.occupant === null) {
 		if (source.location.space !== target.location.space)
 			return rejectedFn(DropItemRejectedReason.InvalidTarget);
-		const claim = readGridLocationClaimAtFn({
-			claims: readGridLocationClaimsFn({
-				runtime,
-			}).filter((candidate) => candidate.itemId !== source.id),
+		const occupant = readGridLocationItemAtFn({
+			items: runtime.items.filter((candidate) => candidate.id !== source.id),
 			location: target.location,
 		});
-		if (claim !== undefined) return rejectedFn(DropItemRejectedReason.Occupied);
+		if (occupant !== undefined) return rejectedFn(DropItemRejectedReason.Occupied);
 		const geometry = yield* readBoardGeometryFx({
 			runtime,
 			space: target.location.space,

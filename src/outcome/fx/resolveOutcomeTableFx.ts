@@ -93,225 +93,165 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					| OrderReferenceError,
 					RuntimeFx | GameConfigFx
 				> =>
-					match(entry)
-						.with(
-							{
-								type: "move",
-							},
-							(outcome) =>
-								resolveMoveOutcomeFx({
-									outcome,
-									definitions,
-									origin,
-									contextRuntime,
-									subject,
-									subjectItemId: ownerItemId,
-								}),
+					Effect.gen(function* () {
+						// Remove/Replace require Self even when their Available gate rejects.
+						const operation = yield* match(entry)
+							.with(
+								{
+									type: "remove",
+								},
+								{
+									type: "replace",
+								},
+								(outcome) =>
+									ownerItemId === undefined
+										? Effect.fail(
+												new OutcomeContextError({
+													reason: "missing-self",
+												}),
+											)
+										: Effect.succeed({
+												...outcome,
+												ownerItemId,
+											}),
+							)
+							.otherwise((outcome) => Effect.succeed(outcome));
+						if (
+							operation.available !== undefined &&
+							!(yield* evaluateConditionGateFx({
+								explain: false,
+								definitions,
+								origin,
+								conditionUid: operation.available,
+								runtime,
+								subjectItemId: ownerItemId,
+								contextRuntime,
+								subject,
+							})).active
 						)
-						.with(
-							{
-								type: "order",
-							},
-							(outcome) =>
-								resolveOrderOutcomeFx({
-									outcome,
-									definitions,
-									origin,
-									contextRuntime,
-									subject,
-									subjectItemId: ownerItemId,
-								}),
-						)
-						.with(
-							{
-								type: "counter",
-							},
-							(outcome) =>
-								resolveCounterOutcomeFx({
-									outcome,
-									definitions,
-									origin,
-									contextRuntime,
-									subject,
-									subjectItemId: ownerItemId,
-								}),
-						)
-						.with(
-							{
-								type: "replace",
-							},
-							{
-								type: "remove",
-							},
-							(outcome) =>
-								Effect.gen(function* () {
-									if (ownerItemId === undefined)
-										return yield* new OutcomeContextError({
-											reason: "missing-self",
-										});
-
-									if (
-										outcome.available !== undefined &&
-										!(yield* evaluateConditionGateFx({
-											explain: false,
-											definitions,
-											origin,
-											conditionUid: outcome.available,
-
-											runtime,
-											subjectItemId: ownerItemId,
-
-											contextRuntime,
-											subject,
-										})).active
-									)
-										return undefined;
-									return match(outcome)
-										.with(
-											{
-												type: "replace",
-											},
-											(outcome) =>
-												({
-													type: outcome.type,
-													ownerItemId,
-													itemUid: outcome.itemUid,
-												}) satisfies ResolvedOutcome.Replace,
-										)
-										.with(
-											{
-												type: "remove",
-											},
-											(outcome) =>
-												({
-													type: outcome.type,
-													ownerItemId,
-												}) satisfies ResolvedOutcome.Remove,
-										)
-										.exhaustive();
-								}),
-						)
-						.with(
-							{
-								type: "item",
-							},
-							(outcome) =>
-								resolveItemOutcomeFx({
-									definitions,
-									subjectItemId: ownerItemId,
-									outcome,
-									origin,
-
-									contextRuntime,
-									subject,
-									interactionTargetItemId,
-								}),
-						)
-						.with(
-							{
-								type: "space",
-							},
-							(outcome) =>
-								resolveSpaceOutcomeFx({
-									definitions,
-									ownerItemId,
-									outcome,
-									origin,
-
-									contextRuntime,
-									subject,
-								}),
-						)
-						.with(
-							{
-								type: "atmosphere",
-							},
-							{
-								type: "playlist",
-							},
-							{
-								type: "time",
-							},
-							(outcome) =>
-								Effect.gen(function* () {
-									if (
-										outcome.available !== undefined &&
-										!(yield* evaluateConditionGateFx({
-											explain: false,
-											definitions,
-											origin,
-											conditionUid: outcome.available,
-
-											runtime,
-											subjectItemId: ownerItemId,
-
-											contextRuntime,
-											subject,
-										})).active
-									)
-										return undefined;
-									return match(outcome)
-										.with(
-											{
-												type: "atmosphere",
-											},
-											({ atmosphereUid }) =>
-												({
-													type: "atmosphere",
-													space: origin.space,
-													atmosphereUid,
-												}) satisfies ResolvedOutcome.Atmosphere,
-										)
-										.with(
-											{
-												type: "time",
-											},
-											({ time }) =>
-												({
-													type: "time",
-													time,
-												}) satisfies ResolvedOutcome.Time,
-										)
-										.with(
-											{
-												type: "playlist",
-											},
-											({ playlistUid }) =>
-												({
-													type: "playlist",
-													...(playlistUid === undefined
-														? {}
-														: {
-																playlistUid,
-															}),
-												}) satisfies ResolvedOutcome.Playlist,
-										)
-										.exhaustive();
-								}),
-						)
-						.with(
-							{
-								type: "space-reset",
-							},
-							(outcome) =>
-								Effect.gen(function* () {
-									if (
-										outcome.available !== undefined &&
-										!(yield* evaluateConditionGateFx({
-											explain: false,
-											definitions,
-											origin,
-											conditionUid: outcome.available,
-
-											runtime,
-											subjectItemId: ownerItemId,
-
-											contextRuntime,
-											subject,
-										})).active
-									)
-										return undefined;
-									return {
+							return undefined;
+						return yield* match(operation)
+							.with(
+								{
+									type: "move",
+								},
+								(outcome) =>
+									resolveMoveOutcomeFx({
+										outcome,
+										contextRuntime,
+										subject,
+										subjectItemId: ownerItemId,
+									}),
+							)
+							.with(
+								{
+									type: "order",
+								},
+								(outcome) =>
+									resolveOrderOutcomeFx({
+										outcome,
+										origin,
+										contextRuntime,
+										subject,
+										subjectItemId: ownerItemId,
+									}),
+							)
+							.with(
+								{
+									type: "counter",
+								},
+								(outcome) =>
+									resolveCounterOutcomeFx({
+										outcome,
+										origin,
+										contextRuntime,
+										subject,
+										subjectItemId: ownerItemId,
+									}),
+							)
+							.with(
+								{
+									type: "replace",
+								},
+								({ ownerItemId, itemUid }) =>
+									Effect.succeed({
+										type: "replace",
+										ownerItemId,
+										itemUid,
+									} satisfies ResolvedOutcome.Replace),
+							)
+							.with(
+								{
+									type: "remove",
+								},
+								({ ownerItemId }) =>
+									Effect.succeed({
+										type: "remove",
+										ownerItemId,
+									} satisfies ResolvedOutcome.Remove),
+							)
+							.with(
+								{
+									type: "item",
+								},
+								(outcome) =>
+									resolveItemOutcomeFx({
+										subjectItemId: ownerItemId,
+										outcome,
+										interactionTargetItemId,
+									}),
+							)
+							.with(
+								{
+									type: "space",
+								},
+								(outcome) =>
+									resolveSpaceOutcomeFx({
+										ownerItemId,
+										outcome,
+									}),
+							)
+							.with(
+								{
+									type: "atmosphere",
+								},
+								({ atmosphereUid }) =>
+									Effect.succeed({
+										type: "atmosphere",
+										space: origin.space,
+										atmosphereUid,
+									} satisfies ResolvedOutcome.Atmosphere),
+							)
+							.with(
+								{
+									type: "time",
+								},
+								({ time }) =>
+									Effect.succeed({
+										type: "time",
+										time,
+									} satisfies ResolvedOutcome.Time),
+							)
+							.with(
+								{
+									type: "playlist",
+								},
+								({ playlistUid }) =>
+									Effect.succeed({
+										type: "playlist",
+										...(playlistUid === undefined
+											? {}
+											: {
+													playlistUid,
+												}),
+									} satisfies ResolvedOutcome.Playlist),
+							)
+							.with(
+								{
+									type: "space-reset",
+								},
+								(outcome) =>
+									Effect.succeed({
 										type: "space-reset",
 										space:
 											outcome.targetSpaceUid === undefined
@@ -320,10 +260,10 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 														spaceUid: outcome.targetSpaceUid,
 													}),
 										spaceUid: outcome.spaceUid,
-									} satisfies ResolvedOutcome.SpaceReset;
-								}),
-						)
-						.exhaustive(),
+									} satisfies ResolvedOutcome.SpaceReset),
+							)
+							.exhaustive();
+					}),
 			);
 			for (const result of results) {
 				if (result !== undefined) resolvedOutcomes.push(result);

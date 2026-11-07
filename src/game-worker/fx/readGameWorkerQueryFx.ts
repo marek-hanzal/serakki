@@ -7,7 +7,6 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
 import { readRuntimeInstancesFn } from "~/studio-board/fn/readRuntimeInstancesFn";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
@@ -106,9 +105,12 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 									boardEpoch,
 									assignmentRevision: readSequence,
 								}),
-								claims: readGridLocationClaimsFn({
-									runtime,
-								}).filter((claim) => claim.location.space === space),
+								claims: runtime.items
+									.filter((item) => item.location.space === space)
+									.map((item) => ({
+										itemId: item.id,
+										location: item.location,
+									})),
 							},
 						},
 					};

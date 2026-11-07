@@ -153,7 +153,6 @@ it("pins target Conditions while queue affordability reads siblings, and keeps n
 			};
 			return yield* Effect.gen(function* () {
 				const resolved = yield* resolveOrderOutcomeFx({
-					definitions: nestedConfig.items.water,
 					outcome: {
 						...order,
 						target: {

@@ -3,7 +3,6 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const symbolFn = (index: number) => {
@@ -23,9 +22,7 @@ export const readBoardSnapshotTextFn = ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly space: string;
 }) => {
-	const claims = readGridLocationClaimsFn({
-		runtime,
-	}).filter((claim) => claim.location.space === space);
+	const items = runtime.items.filter((item) => item.location.space === space);
 	if (!Object.hasOwn(runtime.spaceUidByInstance, space))
 		return config.spaces.some(
 			({ uid }) =>
@@ -42,31 +39,24 @@ export const readBoardSnapshotTextFn = ({
 	});
 	if (size === undefined)
 		return `Space instance ${readSingleLineValueFn(space)} has no valid definition.`;
-	const itemsById = new Map(
-		runtime.items.map((item) => [
-			item.id,
-			item,
-		]),
-	);
 	const cells = new Map<string, string>();
 	const legend: string[] = [];
-	claims.forEach((claim, index) => {
-		const item = itemsById.get(claim.itemId);
+	items.forEach((item, index) => {
 		const symbol = symbolFn(index);
-		const { x, y } = claim.location.position;
+		const { x, y } = item.location.position;
 		cells.set(`${x},${y}`, symbol);
 		legend.push(
-			`- ${symbol} = ${readSingleLineValueFn(item?.item.title ?? "Unknown item")} [item definition:${readSingleLineValueFn(item?.item.uid ?? "unknown")}; live instance:${readSingleLineValueFn(claim.itemId)}] at (x=${x}, y=${y}); item on Board`,
+			`- ${symbol} = ${readSingleLineValueFn(item.item.title)} [item definition:${readSingleLineValueFn(item.item.uid)}; live instance:${readSingleLineValueFn(item.id)}] at (x=${x}, y=${y}); item on Board`,
 		);
 	});
 	const width = Math.max(
 		String(size.width - 1).length,
-		symbolFn(Math.max(0, claims.length - 1)).length,
+		symbolFn(Math.max(0, items.length - 1)).length,
 	);
 	const rowWidth = String(size.height - 1).length;
 	const lines = [
 		`Space: ${readSingleLineValueFn(space)} (active${space === runtime.currentSpace ? ", current" : ""})`,
-		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${claims.length}`,
+		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${items.length}`,
 		`Space: ${readSingleLineValueFn(runtime.spaceUidByInstance[space] ?? "none")}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(

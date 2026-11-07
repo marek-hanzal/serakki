@@ -3,14 +3,11 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { resolveCounterTargetsFx } from "~/counter/fx/resolveCounterTargetsFx";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 /** Freeze identity and namespace, not a future value; ordered application owns accumulation. */
 export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
-	definitions,
 	...context
 }: Omit<resolveCounterTargetsFx.Props, "target" | "runtime"> & {
 	readonly outcome: Extract<
@@ -19,21 +16,9 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 			type: "counter";
 		}
 	>;
-	readonly definitions: evaluateConditionFx.Props["definitions"];
 }) {
 	const runtime = yield* readRuntimeFx();
 
-	if (
-		outcome.available !== undefined &&
-		!(yield* evaluateConditionGateFx({
-			explain: false,
-			...context,
-			runtime,
-			definitions,
-			conditionUid: outcome.available,
-		})).active
-	)
-		return undefined;
 	const items = yield* resolveCounterTargetsFx({
 		...context,
 		runtime,

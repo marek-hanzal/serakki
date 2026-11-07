@@ -30,7 +30,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
-import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
@@ -135,12 +134,6 @@ export const applyMoveOutcomeFx: (props: {
 	const local = population.filter(
 		(item) => item.location.space === source.location.space && item.id !== source.id,
 	);
-	const claims = readGridLocationClaimsFn({
-		runtime: draft,
-		items: population,
-	}).filter(
-		(claim) => claim.location.space === source.location.space && claim.itemId !== source.id,
-	);
 	const contacts: readMovePathFn.Target[] = [];
 	const targets: readMovePathFn.Target[] = [];
 	for (const target of local) {
@@ -171,7 +164,7 @@ export const applyMoveOutcomeFx: (props: {
 	const plan = readMovePathFn({
 		geometry,
 		origin: source.location.position,
-		claims: claims.map(({ location }) => location.position),
+		claims: local.map(({ location }) => location.position),
 		goal:
 			targetSelector === undefined
 				? {

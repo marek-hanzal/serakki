@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { resolveItemOutcomeFx } from "~/outcome/fx/resolveItemOutcomeFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 
 const missingPermitWhen = {
 	type: "range" as const,
@@ -195,23 +195,28 @@ const createOriginFx = () => {
 	});
 };
 
-describe("resolveItemOutcomeFx", () => {
+describe("Item Outcome admission", () => {
 	it("resolves positive and negated facts inside one availability Condition", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
-				const accepted = yield* resolveItemOutcomeFx({
+				const accepted = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					outcome: {
-						subject: "item" as const,
-						type: "item",
-						itemUid: "item:accepted",
-						placement: "drop",
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						available: "condition:source-without-permit",
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "item:accepted",
+								placement: "drop",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								available: "condition:source-without-permit",
+							},
+						],
 					},
 					origin: {
 						scope: "board",
@@ -221,18 +226,23 @@ describe("resolveItemOutcomeFx", () => {
 						position: origin.location.position,
 					},
 				});
-				const rejected = yield* resolveItemOutcomeFx({
+				const rejected = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					outcome: {
-						subject: "item" as const,
-						type: "item",
-						itemUid: "item:rejected",
-						placement: "drop",
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						available: "condition:source-without-source",
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "item:rejected",
+								placement: "drop",
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+								available: "condition:source-without-source",
+							},
+						],
 					},
 					origin: {
 						scope: "board",
@@ -244,8 +254,8 @@ describe("resolveItemOutcomeFx", () => {
 				});
 
 				return {
-					accepted,
-					rejected,
+					accepted: accepted.outcome[0],
+					rejected: rejected.outcome[0],
 				};
 			}).pipe(
 				useGameFx({
@@ -269,18 +279,23 @@ describe("resolveItemOutcomeFx", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const origin = yield* createOriginFx();
-				const rejected = yield* resolveItemOutcomeFx({
+				const rejected = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					outcome: {
-						subject: "item" as const,
-						type: "item",
-						itemUid: "item:rejected",
-						placement: "drop",
-						quantity: {
-							min: 2,
-							max: 4,
-						},
-						available: "condition:permit",
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "item:rejected",
+								placement: "drop",
+								quantity: {
+									min: 2,
+									max: 4,
+								},
+								available: "condition:permit",
+							},
+						],
 					},
 					origin: {
 						scope: "board",
@@ -290,17 +305,22 @@ describe("resolveItemOutcomeFx", () => {
 						position: origin.location.position,
 					},
 				});
-				const accepted = yield* resolveItemOutcomeFx({
+				const accepted = yield* resolveOutcomeTableFx({
 					definitions: definitions,
 					outcome: {
-						subject: "item" as const,
-						type: "item",
-						itemUid: "item:accepted",
-						placement: "random",
-						quantity: {
-							min: 2,
-							max: 4,
-						},
+						type: "sequence",
+						outcome: [
+							{
+								subject: "item" as const,
+								type: "item",
+								itemUid: "item:accepted",
+								placement: "random",
+								quantity: {
+									min: 2,
+									max: 4,
+								},
+							},
+						],
 					},
 					origin: {
 						scope: "board",
@@ -312,8 +332,8 @@ describe("resolveItemOutcomeFx", () => {
 				});
 
 				return {
-					accepted,
-					rejected,
+					accepted: accepted.outcome[0],
+					rejected: rejected.outcome[0],
 				};
 			}).pipe(
 				Effect.provideServiceEffect(
