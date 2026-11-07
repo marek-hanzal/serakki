@@ -281,6 +281,42 @@ it("retains line hydration identity without replaying operation details for ever
 	expect(text).toContain("distance=far; quantity=2");
 });
 
+it.each([
+	"sequence",
+	"roll",
+	"roll-set",
+] as const)("reports the authored Reaction %s Outcome form", (outcomeForm) => {
+	const reactionUid = "reaction:fact-form";
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
+			...resultFn(),
+			operations: [
+				{
+					id: operationId,
+					kind: "reaction",
+					title: "React",
+					owner,
+					hasOutcomes: true,
+					reactionUid,
+					reactionConditionUid: "trigger",
+					selfItemUids: [
+						owner.slice("item:".length),
+					],
+					outcomeForm,
+				},
+			],
+		},
+		query: {
+			kind: "operations",
+		},
+	});
+
+	expect(readTokenFn(text, "outcomeForm")).toBe(outcomeForm);
+	expect(readTokenFn(text, "reactionUid")).toBe(reactionUid);
+	expect(readTokenFn(text, "operationId")).toBe(operationId);
+});
+
 it("keeps participant evidence local to each batch query sharing the same operation", () => {
 	const result = resultFn();
 	const base = {

@@ -151,7 +151,7 @@ const operationDetailsFn = (
 			(reaction) => [
 				`reactionUid=${identityFn(reaction.reactionUid)}`,
 				`trigger Condition=${labelFn(readConditionIdFn(reaction.owner, reaction.reactionConditionUid))}`,
-				"outcomeForm=sequence",
+				`outcomeForm=${reaction.outcomeForm}`,
 				...(reaction.availableConditionUid === undefined
 					? []
 					: [
