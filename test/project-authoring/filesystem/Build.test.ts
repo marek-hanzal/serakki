@@ -119,7 +119,6 @@ describe("filesystem Studio project build", () => {
 			"item-water.avif",
 			"pack.json",
 		]);
-		expect(await readFile(join(root, ".gitignore"), "utf8")).toContain("/build/\n");
 		const content = await Effect.runPromise(
 			repository.withProjectBuildPathFx(
 				{

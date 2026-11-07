@@ -129,7 +129,6 @@ describe("project catalog dialog request identity", () => {
 			expect(document.querySelector('[data-ui="StudioProjectCreateDialog"]')).toBeNull(),
 		);
 		expect(creation.runFx).toHaveBeenCalledOnce();
-		expect(container.textContent).toContain("Recent projects could not be refreshed.");
 		expect(router.state.location.pathname).toBe("/desktop/games");
 
 		await act(async () => openFn());

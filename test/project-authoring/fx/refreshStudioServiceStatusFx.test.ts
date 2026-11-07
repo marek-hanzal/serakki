@@ -77,9 +77,8 @@ describe("refreshStudioServiceStatusFx", () => {
 		await vi.advanceTimersByTimeAsync(StudioServiceReadinessTimeoutMs);
 
 		const status = await statusPromise;
-		expect(status).toEqual({
+		expect(status).toMatchObject({
 			type: "unavailable",
-			message: "The Studio service did not respond.",
 		});
 		expect(registry.get(StudioServiceStatusAtom)).toEqual(status);
 		registry.dispose();

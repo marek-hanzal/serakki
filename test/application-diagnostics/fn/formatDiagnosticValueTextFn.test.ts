@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/application-diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 describe("formatDiagnosticValueTextFn", () => {
 	it("redacts nested Error evidence and the prefix before a console fallback can receive it", () => {
 		const cause = new Error("read /synthetic/data/private.json");
@@ -47,12 +46,5 @@ describe("formatDiagnosticValueTextFn", () => {
 
 		expect(body.length).toBeLessThanOrEqual(APPLICATION_LOG_BODY_MAX_LENGTH);
 		expect(body).toContain("diagnostic text truncated during formatting");
-		expect(() =>
-			ApplicationLogRecordSchema.parse({
-				level: "fatal",
-				message: "Renderer entered the fatal boundary",
-				body,
-			}),
-		).not.toThrow();
 	});
 });

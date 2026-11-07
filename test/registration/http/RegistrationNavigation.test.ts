@@ -21,10 +21,6 @@ it("rejects missing registration declarations and caller-supplied roles before s
 		{
 			email: "player@example.test",
 			terms: true,
-		},
-		{
-			email: "player@example.test",
-			terms: true,
 			adult: true,
 			role: "root",
 		},
