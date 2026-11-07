@@ -63,6 +63,8 @@ Runtime and State also carry monotonic `entrySeen`: omission means false and pro
 
 [createJobRunnableSnapshotFx](../production-job/fx/createJobRunnableSnapshotFx.ts) shares the supplied Item index for Tick continuation and Worker Board publication. The first Job read lazily prepares identity ordinals; projections without Jobs do no preparation. Standalone calls own a local fallback. Each capability accepts only its exact Runtime, reads current Item values through the canonical owner/Production reader, and reevaluates live Available Conditions. It retains no Item-value map or gate results. Runtime validation and Job credit/settlement order are unchanged.
 
+[checkRuntimeFx](fx/checkRuntimeFx.ts) uses the same optional Item index to prepare only owners referenced by candidate Jobs and queued requests. The lookup data lives for that check and is pinned to the exact Runtime; [checkRuntimeJobsFn](../production-job/fn/checkRuntimeJobsFn.ts) still checks every entry and preserves diagnostic order and first-occurrence identity rules. Direct/indexless calls and mismatched preparation retain the complete owner scan. No Job-validity receipt or Item-value cache is added.
+
 When scoped Job work selects the step-start Item cohort, Item timers reuse that local selection. Every captured ordinal is verified against the exact current draft before use; indexless and duplicate-ID fallbacks keep ordinary resolution behavior.
 
 ## Neighboring owners

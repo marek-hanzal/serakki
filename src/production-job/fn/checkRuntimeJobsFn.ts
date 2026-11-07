@@ -1,3 +1,4 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -14,6 +15,11 @@ import type { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeI
 export namespace checkRuntimeJobsFn {
 	export interface Props {
 		readonly runtime: RuntimeSchema.Type;
+		/** Lookup data for one exact Runtime, never evidence that its Jobs are valid. */
+		readonly owners?: {
+			readonly runtime: RuntimeSchema.Type;
+			readonly byId: ReadonlyMap<IdSchema.Type, RuntimeItemSchema.Type>;
+		};
 	}
 }
 
@@ -23,11 +29,20 @@ const readDiagnosticTimeFn = (value: number): JobTimeInvalidIssueSchema.Type["du
 	return value > 0 ? "Infinity" : "-Infinity";
 };
 
-/** Jobs retain paid work only. Admission validates live owners, recipes, queue capacity and time. */
-export const checkRuntimeJobsFn = ({ runtime }: checkRuntimeJobsFn.Props) => {
-	if (runtime.jobs.length === 0 && runtime.jobQueue.length === 0) return [];
-	const owners = new Map<string, RuntimeItemSchema.Type>();
+const readJobOwnersFn = (runtime: RuntimeSchema.Type) => {
+	const owners = new Map<IdSchema.Type, RuntimeItemSchema.Type>();
 	for (const item of runtime.items) if (!owners.has(item.id)) owners.set(item.id, item);
+	return owners;
+};
+
+/** Jobs retain paid work only. Admission validates live owners, recipes, queue capacity and time. */
+export const checkRuntimeJobsFn = ({
+	runtime,
+	owners: preparedOwners,
+}: checkRuntimeJobsFn.Props) => {
+	if (runtime.jobs.length === 0 && runtime.jobQueue.length === 0) return [];
+	const owners =
+		preparedOwners?.runtime === runtime ? preparedOwners.byId : readJobOwnersFn(runtime);
 	const firstJobs = new Map<string, JobSchema.Type>();
 	const jobsByOwner = new Map<string, string[]>();
 	const entriesByOwner = new Map<string, string[]>();
