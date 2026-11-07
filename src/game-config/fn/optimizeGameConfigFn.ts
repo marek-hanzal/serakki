@@ -17,7 +17,7 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	);
 	const spaces = config.spaces.map((space) => {
 		const conditions = optimizeConditionsFn(space.conditions);
-		const reactions = optimizeReactionsFn(space.reactions);
+		const reactions = optimizeReactionsFn(space.reactions, translatedLineUids);
 		const interval = optimizeTimerFn(space.interval, translatedLineUids);
 		const lifetime = optimizeTimerFn(space.lifetime, translatedLineUids);
 		return conditions === space.conditions &&

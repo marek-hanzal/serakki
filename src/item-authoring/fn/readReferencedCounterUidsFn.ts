@@ -13,6 +13,7 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
+import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 
 type CounterReference = {
@@ -84,7 +85,10 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			}).some(({ uid }) => uid === draft.uid);
 			if (usesCounterOnDraft) counterUids.forEach(markCounterFn);
 		}
-		for (const { outcome } of readTimerOutcomeEntriesFn(item))
+		for (const { outcome } of [
+			...readTimerOutcomeEntriesFn(item),
+			...readReactionOutcomeEntriesFn(item),
+		])
 			readOutcomesFn(outcome, () => item.uid === draft.uid);
 		for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item))
 			readOutcomesFn(outcome, () =>
@@ -109,7 +113,10 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		if (remaining.size === 0) return referenced;
 	}
 	for (const space of config.spaces) {
-		for (const { outcome } of readTimerOutcomeEntriesFn(space))
+		for (const { outcome } of [
+			...readTimerOutcomeEntriesFn(space),
+			...readReactionOutcomeEntriesFn(space),
+		])
 			readOutcomesFn(outcome, () => false);
 		for (const { line } of readSpaceLineEntriesFn(space)) readLineFn(line, () => false);
 		if (remaining.size === 0) break;

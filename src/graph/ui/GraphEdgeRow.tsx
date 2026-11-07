@@ -253,6 +253,31 @@ const GraphOperationDetails = ({
 		)
 		.with(
 			{
+				kind: "reaction",
+			},
+			({ data }) => (
+				<DetailFacts>
+					<DetailFact
+						label="Reaction"
+						value={data.title}
+					/>
+					<ConditionFact
+						field="trigger"
+						conditionUid={data.conditionUid}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
+					<ConditionFact
+						field="available"
+						conditionUid={data.available}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
+				</DetailFacts>
+			),
+		)
+		.with(
+			{
 				kind: "lifetime",
 			},
 			(operation) => (

@@ -159,9 +159,10 @@ export const useItemDetailSceneController = ({
 						item.conditions.find(({ uid }) => uid === authored.conditionUid)?.title ??
 						authored.conditionUid,
 					candidates: reaction.candidates.map((candidate) => {
-						const reference = authored.lines.find(
-							({ uid }) => uid === candidate.lineUid,
-						);
+						const reference =
+							authored.type === "sequence"
+								? undefined
+								: authored.lines.find(({ uid }) => uid === candidate.lineUid);
 						if (reference === undefined)
 							throw new Error(
 								"Detail Reaction references an unavailable Line definition.",

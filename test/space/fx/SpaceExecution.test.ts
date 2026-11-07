@@ -258,6 +258,17 @@ it("settles Space pulses before the Item queue, skips blocked pulses atomically,
 							],
 						},
 						lifetime: undefined,
+						reactions: [
+							{
+								uid: "weather",
+								title: "Weather",
+								conditionUid: "condition:daytime",
+								type: "sequence",
+								outcome: [
+									spawnFn("fog"),
+								],
+							},
+						],
 					},
 					1,
 				),

@@ -46,6 +46,7 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 it.each([
 	"interval",
 	"lifetime",
+	"reaction",
 ] as const)(
 	"collapses a deterministic %s while retaining meaningful Line selection and metadata",
 	(kind) => {
@@ -73,29 +74,47 @@ it.each([
 				],
 			},
 		} as const;
-		const timing =
-			kind === "interval"
-				? {
-						intervalMs: 600,
-					}
-				: {
-						durationMs: 600,
-					};
-		const timerFn = (lines: readonly unknown[]) =>
+		const identity = {
+			reaction: {
+				uid: "reaction",
+				title: "Reaction",
+				conditionUid: "condition:daytime",
+			},
+			interval: {
+				intervalMs: 600,
+			},
+			lifetime: {
+				durationMs: 600,
+			},
+		}[kind];
+		const withLinesFn = (lines: readonly unknown[]) =>
 			ItemSchema.parse({
 				...item,
-				[kind]: {
-					...timing,
-					lines,
-				},
+				...(kind === "reaction"
+					? {
+							reactions: [
+								{
+									...identity,
+									lines,
+								},
+							],
+						}
+					: {
+							[kind]: {
+								...identity,
+								lines,
+							},
+						}),
 			});
-		const weighted = timerFn([
+		const actionFn = (item: ItemSchema.Type) =>
+			kind === "reaction" ? item.reactions?.[0] : item[kind];
+		const weighted = withLinesFn([
 			line,
 		]);
 		const optimized = optimizeItemFn(weighted);
-		expect(optimized[kind]).toEqual({
+		expect(actionFn(optimized)).toEqual({
 			type: "sequence",
-			...timing,
+			...identity,
 			outcome: [
 				move,
 				{
@@ -106,12 +125,14 @@ it.each([
 		});
 		expect(optimizeItemFn(optimized)).toBe(optimized);
 		expect(
-			optimizeItemFn(
-				weighted,
-				new Set([
-					"expiry",
-				]),
-			)[kind],
+			actionFn(
+				optimizeItemFn(
+					weighted,
+					new Set([
+						"expiry",
+					]),
+				),
+			),
 		).toHaveProperty("lines");
 		for (const lines of [
 			[
@@ -178,7 +199,7 @@ it.each([
 				},
 			],
 		]) {
-			expect(optimizeItemFn(timerFn(lines))[kind]).toHaveProperty("lines");
+			expect(actionFn(optimizeItemFn(withLinesFn(lines)))).toHaveProperty("lines");
 		}
 	},
 );
@@ -274,6 +295,9 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			],
 		},
 	]);
+	const weighted = item.reactions?.[0];
+	if (weighted === undefined || weighted.type === "sequence")
+		throw new Error("Expected a weighted Reaction");
 	item.interactions = [
 		{
 			uid: "apply",
@@ -283,14 +307,14 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			},
 			dragged: [
 				{
-					...item.reactions![0].lines[0],
+					...weighted.lines[0],
 					uid: "embedded",
 					weight: 2,
 				},
 			],
 			receiver: [
 				{
-					...item.reactions![0].lines[0],
+					...weighted.lines[0],
 					uid: "locked",
 					outcome: {
 						type: "sequence",
@@ -306,7 +330,10 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
-	expect(optimized.reactions![0].lines.map(({ outcome }) => outcome)).toEqual([
+	const action = optimized.reactions?.[0];
+	if (action === undefined || action.type === "sequence")
+		throw new Error("Expected a weighted Reaction");
+	expect(action.lines.map(({ outcome }) => outcome)).toEqual([
 		{
 			type: "sequence",
 			outcome: [
@@ -374,9 +401,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	expect(item).toEqual(baseline);
 	expect(optimized.uid).toBe(item.uid);
-	expect(optimized.reactions![0].lines.map(({ uid }) => uid)).toEqual(
-		item.reactions![0].lines.map(({ uid }) => uid),
-	);
+	expect(action.lines.map(({ uid }) => uid)).toEqual(weighted.lines.map(({ uid }) => uid));
 	expect(optimized.artwork).toBe(item.artwork);
 	expect(optimized.conditions).toBe(item.conditions);
 	expect(optimizeItemFn(optimized)).toBe(optimized);
@@ -481,7 +506,10 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			},
 		],
 	});
-	expect(optimized.reactions?.[0].lines.map((line) => line.outcome)).toEqual([
+	const action = optimized.reactions?.[0];
+	if (action === undefined || action.type === "sequence")
+		throw new Error("Expected a weighted Reaction");
+	expect(action.lines.map((line) => line.outcome)).toEqual([
 		{
 			type: "sequence",
 			outcome: [

@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { expect, it, vi } from "vitest";
@@ -126,11 +127,11 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 	});
 	let previous = original;
 	const lineUids = new Set([
-		original.reactions![0].lines[0].uid,
+		requireReactionLinesFn(original.reactions?.[0])[0].uid,
 	]);
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
-		const lineUid = copied.reactions![0].lines[0].uid;
+		const lineUid = requireReactionLinesFn(copied.reactions?.[0])[0].uid;
 		expect(lineUids.has(lineUid)).toBe(false);
 		expect(lineUid.length).toBeLessThan(128);
 		expect(copied.conditions).toEqual(original.conditions);
@@ -139,7 +140,7 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 				...original.reactions?.[0],
 				lines: [
 					{
-						...original.reactions![0].lines[0],
+						...requireReactionLinesFn(original.reactions?.[0])[0],
 						uid: lineUid,
 						weight: 2,
 					},
@@ -167,5 +168,5 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		lineUids.add(lineUid);
 		previous = copied;
 	}
-	expect(original.reactions![0].lines[0].uid).toBe("line:original");
+	expect(requireReactionLinesFn(original.reactions?.[0])[0].uid).toBe("line:original");
 });

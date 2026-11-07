@@ -44,7 +44,8 @@ export const checkLineSelectionStatesFn = ({
 					lines.map(({ uid }) => uid),
 				);
 		}
-		for (const reaction of definition.reactions ?? [])
+		for (const reaction of definition.reactions ?? []) {
+			if (reaction.type === "sequence") continue;
 			pools.set(
 				readLineSelectionPoolUidFn({
 					type: "reaction",
@@ -52,6 +53,7 @@ export const checkLineSelectionStatesFn = ({
 				}),
 				reaction.lines.map(({ uid }) => uid),
 			);
+		}
 		for (const interaction of definition.interactions ?? []) {
 			if (Array.isArray(interaction.dragged))
 				pools.set(

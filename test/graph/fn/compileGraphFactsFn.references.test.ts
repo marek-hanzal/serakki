@@ -1003,12 +1003,16 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					...config.items[a]!.reactions!,
 				]
 					.reverse()
-					.map((reaction) => ({
-						...reaction,
-						lines: [
-							...reaction.lines,
-						].reverse(),
-					})),
+					.map((reaction) =>
+						reaction.type === "sequence"
+							? reaction
+							: {
+									...reaction,
+									lines: [
+										...reaction.lines,
+									].reverse(),
+								},
+					),
 				production: {
 					...config.items[a]!.production!,
 					lines: [

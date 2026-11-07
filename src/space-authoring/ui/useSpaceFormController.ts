@@ -1,6 +1,7 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
+import { normalizeReactionDraftFn } from "~/production-authoring/fn/normalizeReactionDraftFn";
 import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
-import { readTimerSchemaIssuesFn } from "~/item-schedule/fn/readTimerSchemaIssuesFn";
+import { readImmediateActionSchemaIssuesFn } from "~/production-authoring/fn/readImmediateActionSchemaIssuesFn";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioFormNavigation } from "~/authoring-shell/ui/useStudioFormNavigation";
 import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
@@ -57,10 +58,7 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 	return {
 		...value,
 		board: readSpaceSaveBoardFn(value),
-		reactions: value.reactions?.map((reaction) => ({
-			...reaction,
-			lines: reaction.lines.map(normalizeLineDraftFn),
-		})),
+		reactions: value.reactions?.map(normalizeReactionDraftFn),
 		interval:
 			value.interval === undefined || value.interval.type === "sequence"
 				? value.interval
@@ -79,7 +77,10 @@ const readSpaceSaveValueFn = (value: SpaceDraft) => {
 };
 
 const readSpaceSchemaIssuesFn = (error: z.ZodError, candidate: unknown) =>
-	readOutcomeSchemaIssuesFn(readTimerSchemaIssuesFn(error.issues, candidate), candidate);
+	readOutcomeSchemaIssuesFn(
+		readImmediateActionSchemaIssuesFn(error.issues, candidate),
+		candidate,
+	);
 
 /** One revision-pinned space draft; admitted persistence outlives its mounted form. */
 export const useSpaceFormController = ({

@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { expect, it } from "vitest";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthoringIssuesFn";
@@ -40,7 +41,7 @@ it("validates the addressed Space's exact local references without blocking an u
 			intervalMs: 100,
 			lines: [
 				{
-					...candidate.reactions![0].lines[0],
+					...requireReactionLinesFn(candidate.reactions?.[0])[0],
 					uid: "line:unfinished",
 					weight: 1,
 					available: "not-finished",
@@ -68,7 +69,7 @@ it("validates the addressed Space's exact local references without blocking an u
 						conditionUid: "condition:daytime",
 						lines: [
 							{
-								...candidate.reactions![0].lines[0],
+								...requireReactionLinesFn(candidate.reactions?.[0])[0],
 								uid: peer.interval.lines[0].uid,
 							},
 						].map((line) => ({
@@ -101,7 +102,7 @@ it("validates the addressed Space's exact local references without blocking an u
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							...candidate.reactions![0].lines[0],
+							...requireReactionLinesFn(candidate.reactions?.[0])[0],
 							input: [
 								{
 									type: "counter" as const,
@@ -125,7 +126,7 @@ it("validates the addressed Space's exact local references without blocking an u
 				durationMs: 100,
 				lines: [
 					{
-						...candidate.reactions![0].lines[0],
+						...requireReactionLinesFn(candidate.reactions?.[0])[0],
 						uid: "line:lifetime",
 						available: "missing-condition",
 						weight: 1,

@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
@@ -53,12 +54,8 @@ describe("browser Studio Build preparation", () => {
 		);
 		const { resources: nativeResources, ...nativePack } = native.pack;
 		expect(artifact.pack).toEqual(nativePack);
-		expect(artifact.pack.config.items.water.reactions![0].lines[0].outcome?.type).toBe(
-			"sequence",
-		);
-		expect(artifact.pack.config.spaces[0].reactions![0].lines[0].outcome?.type).toBe(
-			"sequence",
-		);
+		expect(artifact.pack.config.items.water.reactions?.[0].type).toBe("sequence");
+		expect(artifact.pack.config.spaces[0].reactions?.[0].type).toBe("sequence");
 		expect(JSON.stringify(serializeProjectSnapshotFn(fixture.project, []))).toBe(authored);
 		expect(native.source).toBe(authored);
 		expect(artifact.resources).toEqual([
@@ -119,7 +116,8 @@ describe("browser Studio Build preparation", () => {
 	it("rejects semantic and typed resource errors through the canonical compiler before preparing an artifact", async () => {
 		const fixture = createBuildFixtureFn();
 		const authoredConfig = serializeGameConfigFn(fixture.project.config);
-		const outcome = authoredConfig.items.water.reactions![0].lines[0].outcome;
+		const outcome = requireReactionLinesFn(authoredConfig.items.water.reactions?.[0])[0]
+			.outcome;
 		if (outcome?.type !== "roll-set" || outcome.sets[0].type !== "roll")
 			throw new Error("Expected unoptimized source Rolls.");
 		const leaf = outcome.sets[0].roll[0].outcome[0];

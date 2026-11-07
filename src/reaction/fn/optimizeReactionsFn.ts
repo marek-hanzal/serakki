@@ -1,14 +1,25 @@
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import { optimizeWeightedLinesFn } from "~/production-line/fn/optimizeWeightedLinesFn";
+import { optimizeLinePoolFn } from "~/production-line/fn/optimizeLinePoolFn";
 
-export const optimizeReactionsFn = (reactions: ReactionSchema.Type[] | undefined) => {
-	const optimized = reactions?.map((reaction) => {
-		const lines = optimizeWeightedLinesFn(reaction.lines);
-		return lines === reaction.lines
+export const optimizeReactionsFn = (
+	reactions: ReactionSchema.Type[] | undefined,
+	translatedLineUids?: ReadonlySet<string>,
+) => {
+	const optimized = reactions?.map((reaction): ReactionSchema.Type => {
+		if (reaction.type === "sequence") return reaction;
+		const action = optimizeLinePoolFn(reaction.lines, translatedLineUids);
+		if (!Array.isArray(action))
+			return {
+				...action,
+				uid: reaction.uid,
+				title: reaction.title,
+				conditionUid: reaction.conditionUid,
+			};
+		return action === reaction.lines
 			? reaction
 			: {
 					...reaction,
-					lines,
+					lines: action,
 				};
 	});
 	return optimized?.some((reaction, index) => reaction !== reactions?.[index])

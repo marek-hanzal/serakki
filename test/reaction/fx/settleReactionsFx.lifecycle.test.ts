@@ -8,7 +8,16 @@ import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedE
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createReactionChanceConfigFn, locationFn } from "./settleReactionsFx.test/fixture";
+import { timeConditions } from "~test/condition/support/timeConditions";
+import {
+	conditionFn,
+	counterRuleFn,
+	createReactionChanceConfigFn,
+	createReactionConfigFn,
+	locationFn,
+	setCounterFn,
+	valueFn,
+} from "./settleReactionsFx.test/fixture";
 
 // Fresh identities own fresh Reaction streams; save/load preserves a surviving identity.
 it("starts fresh Reaction randomness after same-definition Replace and preserves the survivor through load", () => {
@@ -62,6 +71,107 @@ it("starts fresh Reaction randomness after same-definition Replace and preserves
 				RuntimeIdentityFx,
 				Effect.sync(() => `reaction-proof:${++entropy}`),
 			),
+		),
+	);
+});
+
+// A direct sequence must distinguish an unavailable or blocked attempt from a completed activation.
+it("retries the same direct Item Reaction after its gate opens and a blocked output can fit", () => {
+	const gate = conditionFn(counterRuleFn("gate", 1), "allow");
+	const config = createReactionConfigFn({
+		width: 2,
+		height: 1,
+		source: {
+			conditions: [
+				...timeConditions.conditions,
+				gate.condition,
+			],
+			reactions: [
+				{
+					uid: "watch",
+					title: "Watch",
+					conditionUid: "condition:daytime",
+					type: "sequence",
+					available: "allow",
+					outcome: [
+						{
+							type: "counter",
+							target: {
+								type: "self",
+							},
+							counterUid: "hits",
+							delta: 1,
+						},
+						{
+							type: "item",
+							subject: "item",
+							itemUid: "result",
+							placement: "drop",
+							quantity: {
+								min: 1,
+								max: 1,
+							},
+						},
+					],
+				},
+			],
+		},
+	});
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnItemFx({
+				id: "owner",
+				itemUid: "source",
+				location: locationFn(0),
+			});
+			yield* spawnItemFx({
+				id: "blocker",
+				itemUid: "target",
+				location: locationFn(1),
+			});
+			const seed = yield* readRuntimeFx();
+			const unavailable = yield* settleReactionsFx(setCounterFn(seed, "owner", "gate", 0));
+			const blocked = yield* settleReactionsFx(
+				setCounterFn(unavailable.runtime, "owner", "gate", 1),
+			);
+			for (const attempt of [
+				unavailable,
+				blocked,
+			]) {
+				expect(attempt.attempts).toBe(1);
+				expect(attempt.facts).toEqual([]);
+				expect(valueFn(attempt.runtime, "owner")).toBe(0);
+				expect(
+					attempt.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
+				).toEqual({
+					status: "waiting",
+					sequence: 1,
+				});
+			}
+			const resumed = yield* fromStateFx({
+				state: fromRuntimeFn({
+					runtime: blocked.runtime,
+				}),
+			});
+			const settled = yield* settleReactionsFx({
+				...resumed,
+				items: resumed.items.filter(({ id }) => id !== "blocker"),
+			});
+			expect(valueFn(settled.runtime, "owner")).toBe(1);
+			expect(settled.runtime.items.filter(({ item }) => item.uid === "result")).toHaveLength(
+				1,
+			);
+			expect(
+				settled.runtime.items.find(({ id }) => id === "owner")?.reactions?.watch,
+			).toEqual({
+				status: "fired",
+				sequence: 1,
+			});
+			expect((yield* settleReactionsFx(settled.runtime)).attempts).toBe(0);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
 		),
 	);
 });

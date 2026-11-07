@@ -25,6 +25,7 @@ import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalCo
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
+import { attemptDirectOutcomeSequenceFx } from "~/outcome/fx/attemptDirectOutcomeSequenceFx";
 import { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import { ReactionAttemptLimit } from "~/reaction/constant/ReactionAttemptLimit";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
@@ -45,18 +46,34 @@ interface Activation {
 	readonly reactionUid: string;
 	readonly sequence: number;
 }
-interface Owner {
-	readonly identity: Identity;
+type Owner = {
 	readonly definitions: ConditionDefinitions & {
 		readonly reactions?: readonly ReactionSchema.Type[];
 	};
 	readonly origin: BoardLocationSchema.Type;
 	readonly states?: Readonly<Record<string, ReactionStateSchema.Type>>;
 	readonly sequence: number;
-	readonly subjectItemId?: string;
-	/** Item from this owner's exact read snapshot; activations retain only identity. */
-	readonly subject?: RuntimeItemSchema.Type;
-}
+} & (
+	| {
+			readonly identity: Extract<
+				Identity,
+				{
+					type: "item";
+				}
+			>;
+			/** Item from this owner's exact read snapshot; activations retain only identity. */
+			readonly subject: RuntimeItemSchema.Type;
+	  }
+	| {
+			readonly identity: Extract<
+				Identity,
+				{
+					type: "space";
+				}
+			>;
+			readonly subject?: never;
+	  }
+);
 const activationKeyFn = (activation: Activation) =>
 	JSON.stringify([
 		activation.owner,
@@ -95,7 +112,6 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 						})).origin,
 						states: item.reactions,
 						sequence: item.reactionSequence ?? 0,
-						subjectItemId: item.id,
 						subject: item,
 					} satisfies Owner;
 				}),
@@ -127,7 +143,6 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 						}),
 						states: state.reactions,
 						sequence: state.reactionSequence ?? 0,
-						subjectItemId: undefined,
 					} satisfies Owner;
 				}),
 		)
@@ -234,7 +249,6 @@ const readOwnersFx = Effect.fnUntraced(function* (
 			})).origin,
 			states: item.reactions,
 			sequence: item.reactionSequence ?? 0,
-			subjectItemId: item.id,
 			subject: item,
 		});
 	}
@@ -327,7 +341,7 @@ const observeOwnersFx = Effect.fnUntraced(function* (
 					explain: false,
 					conditionUid: reaction.conditionUid,
 					definitions: owner.definitions,
-					subjectItemId: owner.subjectItemId,
+					subjectItemId: owner.subject?.id,
 					subject: owner.subject,
 					origin: owner.origin,
 				})).active;
@@ -471,6 +485,118 @@ export namespace settleReactionsFx {
 	}
 }
 
+const attemptReactionFx = Effect.fnUntraced(function* (
+	owner: Owner,
+	activation: Activation,
+	runtime: RuntimeSchema.Type,
+) {
+	const { reactionUid, sequence } = activation;
+	const reaction = owner.definitions.reactions?.find(({ uid }) => uid === reactionUid);
+	const execution =
+		owner.subject === undefined
+			? {
+					spaceExecution: {
+						space: owner.identity.space,
+						generation: owner.identity.generation,
+					},
+				}
+			: {
+					subject: owner.subject,
+				};
+	const context = {
+		definitions: owner.definitions,
+		origin: owner.origin,
+		randomSeed: match(owner.identity)
+			.with(
+				{
+					type: "item",
+				},
+				({ itemId, itemUid }) =>
+					JSON.stringify([
+						"reaction-outcome",
+						itemId,
+						itemUid,
+						reactionUid,
+						sequence,
+					]),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				({ space, generation }) =>
+					JSON.stringify([
+						"space-reaction-outcome",
+						space,
+						generation,
+						reactionUid,
+						sequence,
+					]),
+			)
+			.exhaustive(),
+	};
+	if (reaction?.type === "sequence")
+		return yield* attemptDirectOutcomeSequenceFx({
+			...context,
+			...execution,
+			outcome: reaction,
+			runtime,
+		});
+
+	const pool: LineSelectionPool = {
+		source: {
+			type: "reaction",
+			uid: reactionUid,
+		},
+		owner: match(owner.identity)
+			.with(
+				{
+					type: "item",
+				},
+				({ itemId, itemUid }) => ({
+					type: "item" as const,
+					itemId,
+					itemUid,
+				}),
+			)
+			.with(
+				{
+					type: "space",
+				},
+				({ space, generation }) => ({
+					type: "space" as const,
+					execution: {
+						space,
+						generation,
+					},
+					spaceUid: owner.definitions.uid,
+				}),
+			)
+			.exhaustive(),
+	};
+	return yield* attemptImmediateLineFx({
+		...context,
+		...(execution.subject === undefined
+			? execution
+			: {
+					...execution,
+					subjectItemId: execution.subject.id,
+				}),
+		candidates: (reaction?.lines ?? []).map((candidate) => ({
+			line: candidate,
+			weight: candidate.weight,
+			available: candidate.available,
+			executionUid: readItemLineUseUidFn({
+				type: "reaction",
+				uid: reactionUid,
+				lineUid: candidate.uid,
+			}),
+		})),
+		selectionPool: pool,
+		runtime,
+	});
+});
+
 /** All Item/Space waves share the one Tick budget and unpublished draft before final Counter limits. */
 export const settleReactionsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
@@ -536,107 +662,7 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 			attempted.add(key);
 			if (!entryKeys.has(key)) cascadeAttempts += 1;
 			attempts += 1;
-			const reaction = owner.definitions.reactions?.find(
-				({ uid }) => uid === activation.reactionUid,
-			);
-			const pool: LineSelectionPool = {
-				source: {
-					type: "reaction",
-					uid: activation.reactionUid,
-				},
-				owner: match(activation.owner)
-					.with(
-						{
-							type: "item",
-						},
-						({ itemId, itemUid }) => ({
-							type: "item" as const,
-							itemId,
-							itemUid,
-						}),
-					)
-					.with(
-						{
-							type: "space",
-						},
-						({ space, generation }) => ({
-							type: "space" as const,
-							execution: {
-								space,
-								generation,
-							},
-							spaceUid: owner.definitions.uid,
-						}),
-					)
-					.exhaustive(),
-			};
-			const candidates = (reaction?.lines ?? []).map((candidate) => ({
-				line: candidate,
-				weight: candidate.weight,
-				available: candidate.available,
-				executionUid: readItemLineUseUidFn({
-					type: "reaction",
-					uid: activation.reactionUid,
-					lineUid: candidate.uid,
-				}),
-			}));
-			const applied = yield* attemptImmediateLineFx({
-				definitions: owner.definitions,
-				...match(activation.owner)
-					.with(
-						{
-							type: "item",
-						},
-						({ itemId }) => ({
-							subjectItemId: itemId,
-							subject: owner.subject,
-						}),
-					)
-					.with(
-						{
-							type: "space",
-						},
-						({ space, generation }) => ({
-							spaceExecution: {
-								space,
-								generation,
-							},
-						}),
-					)
-					.exhaustive(),
-				candidates,
-				selectionPool: pool,
-				origin: owner.origin,
-				runtime: draft,
-				randomSeed: match(activation.owner)
-					.with(
-						{
-							type: "item",
-						},
-						({ itemId, itemUid }) =>
-							JSON.stringify([
-								"reaction-outcome",
-								itemId,
-								itemUid,
-								activation.reactionUid,
-								activation.sequence,
-							]),
-					)
-					.with(
-						{
-							type: "space",
-						},
-						({ space, generation }) =>
-							JSON.stringify([
-								"space-reaction-outcome",
-								space,
-								generation,
-								activation.reactionUid,
-								activation.sequence,
-							]),
-					)
-					.exhaustive(),
-			});
+			const applied = yield* attemptReactionFx(owner, activation, draft);
 			changed ||= applied.runtime !== draft;
 			draft = applied.runtime;
 			if (applied.type === "success" || applied.type === "noop")

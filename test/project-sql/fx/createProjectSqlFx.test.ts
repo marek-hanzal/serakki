@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
@@ -437,7 +438,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				uid: "shared",
 				title: "shared",
 				outcome_form: "roll-set",
-				json: JSON.stringify(config.itemById.get("A")?.reactions?.[0]?.lines[0]),
+				json: JSON.stringify(
+					requireReactionLinesFn(config.itemById.get("A")?.reactions?.[0])[0],
+				),
 			},
 		]);
 		const scoped = await Effect.runPromise(

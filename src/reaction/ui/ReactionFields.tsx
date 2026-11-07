@@ -1,6 +1,6 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
-import { WeightedLinesControl } from "~/production-authoring/ui/WeightedLinesControl";
+import { ImmediateActionControl } from "~/production-authoring/ui/ImmediateActionControl";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -10,10 +10,12 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 export const ReactionFields = ({
 	value,
 	validationIssues,
+	initialOutcomeIndex,
 	onChangeFn,
 }: {
 	readonly value: ProductionDraft.Reaction;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
+	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (value: ProductionDraft.Reaction) => void;
 }) => (
 	<div
@@ -38,7 +40,7 @@ export const ReactionFields = ({
 			<ConditionControl
 				label="Condition"
 				value={value.conditionUid}
-				description="While true, the Reaction waits for one Line to succeed. Missing inputs, unavailable Lines or blocked Outcomes keep it waiting. After success, it needs to observe false before it can run again."
+				description="While true, the Reaction retries until its action succeeds or has no effect. After that, this Condition must turn false before the Reaction can run again."
 				error={readStudioFormValidationErrorFn(validationIssues, "conditionUid")}
 				onChangeFn={(conditionUid) =>
 					onChangeFn({
@@ -48,13 +50,31 @@ export const ReactionFields = ({
 				}
 			/>
 		</StudioFormCard>
-		<WeightedLinesControl
-			value={value.lines}
-			error={readStudioFormValidationErrorFn(validationIssues, "lines")}
-			onChangeFn={(lines) =>
+		<ImmediateActionControl
+			label="Action"
+			openAction="open reaction action"
+			outcomesDescription="Run Outcomes in order."
+			availableDescription="The Reaction waits while this Condition is false."
+			value={value.type === "sequence" ? value : value.lines}
+			initialOutcomeIndex={initialOutcomeIndex}
+			error={
+				value.type !== "sequence" &&
+				value.lines.length === 0 &&
+				readStudioFormValidationErrorFn(validationIssues, "lines") !== undefined
+					? "Add a Line or an Outcome."
+					: undefined
+			}
+			directOwnerIsSelf
+			onChangeFn={(action) =>
 				onChangeFn({
-					...value,
-					lines,
+					uid: value.uid,
+					title: value.title,
+					conditionUid: value.conditionUid,
+					...(Array.isArray(action) || action === undefined
+						? {
+								lines: action ?? [],
+							}
+						: action),
 				})
 			}
 		/>

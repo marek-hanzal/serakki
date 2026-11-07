@@ -5,6 +5,7 @@ import { readInteractionSubjectsFn } from "./readInteractionSubjectsFn";
 import { readItemLineUseUidFn } from "./readItemLineUseUidFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
+import type { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 
 interface LineIdentity {
 	readonly uid: string;
@@ -25,10 +26,9 @@ export namespace readItemLineSubjectsFn {
 		};
 		readonly interval?: readTimerLinesFn.Action<LineIdentity>;
 		readonly lifetime?: readTimerLinesFn.Action<LineIdentity>;
-		readonly reactions?: readonly {
+		readonly reactions?: readonly ({
 			readonly uid: string;
-			readonly lines: readonly LineIdentity[];
-		}[];
+		} & readReactionLineEntriesFn.Action<LineIdentity>)[];
 	}
 }
 
@@ -65,11 +65,13 @@ export const readItemLineSubjectsFn = <Item extends readItemLineSubjectsFn.Defin
 			})),
 		),
 		...(item.reactions ?? []).flatMap((reaction) =>
-			reaction.lines.map((use) => ({
-				type: "reaction" as const,
-				uid: reaction.uid,
-				lineUid: use.uid,
-			})),
+			reaction.type === "sequence"
+				? []
+				: reaction.lines.map((use) => ({
+						type: "reaction" as const,
+						uid: reaction.uid,
+						lineUid: use.uid,
+					})),
 		),
 	];
 	for (const use of ordinary)

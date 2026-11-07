@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import {
 	createReactionInputsConfigFn,
 	createReactionBlockedConfigFn,
@@ -30,36 +31,40 @@ import {
 
 // Later Outcomes must see earlier acknowledgements, including the terminal removal snapshot.
 it("acknowledges a no-op before the next Reaction removes its owner", () => {
-	const lines = [
-		{
-			uid: "ack",
-			title: "Acknowledge",
-			input: [],
-		},
-		{
-			uid: "retire",
-			title: "Retire",
-			input: [],
-			outcome: outcomeTableFn([
-				{
-					type: "remove",
-				},
-			]),
-		},
-	];
 	const config = createReactionConfigFn({
 		source: {
-			reactions: lines.map((line) => ({
-				uid: line.uid,
-				title: line.title,
-				conditionUid: "condition:daytime",
-				lines: [
-					{
-						...line,
-						weight: 1,
-					},
-				],
-			})),
+			reactions: [
+				{
+					uid: "ack",
+					title: "Acknowledge",
+					conditionUid: "condition:daytime",
+					type: "sequence",
+					outcome: [
+						{
+							type: "remove",
+							available: "condition:nighttime",
+						},
+					],
+				},
+				{
+					uid: "retire",
+					title: "Retire",
+					conditionUid: "condition:daytime",
+					lines: [
+						{
+							uid: "retire-line",
+							title: "Retire",
+							input: [],
+							weight: 1,
+							outcome: outcomeTableFn([
+								{
+									type: "remove",
+								},
+							]),
+						},
+					],
+				},
+			],
 		},
 	});
 	Effect.runSync(
@@ -391,7 +396,9 @@ it("admits the complete entry cohort but rejects a cyclic cascade as one phase a
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							...createReactionConfigFn().items.source.reactions![0].lines[0],
+							...requireReactionLinesFn(
+								createReactionConfigFn().items.source.reactions?.[0],
+							)[0],
 							weight: 1,
 						},
 					],

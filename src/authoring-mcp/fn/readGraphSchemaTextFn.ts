@@ -33,6 +33,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"interaction-item-outcome":
 		"Interaction author → Item spawned by a direct Dragged or Target sequence.",
 	"lifetime-item-outcome": "Lifetime owner → directly spawned Item at expiry.",
+	"reaction-item-outcome": "Reaction owner → Item spawned by its direct sequence.",
 	"line-condition":
 		"Line owner → its referenced Condition. Production and weighted candidate uses own optional available; Production additionally owns optional visible. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",
 	"interaction-condition":
@@ -120,6 +121,8 @@ export const readGraphSchemaTextFn = () =>
 				"One authored participant-binding header. Carries the rule author as owner, its role as ownership, on, selectorType and the counts of weighted Lines and direct Outcomes for Dragged and Target. The optional target or targetGroup describes the selected counterpart: the receiving Item for Apply or the incoming Item for Receive. Conditions resolve on the author. Exact effects belong to Line or direct branch operations.",
 			"interaction-branch":
 				"An ordered Outcome sequence for Dragged or Target. Identified by the author, interactionUid and interactionBranch, with exact selfItemUids. Its source addresses the branch. The branch's Available Condition uses its participant as Self, while the header's Available Condition uses the author.",
+			reaction:
+				"An Item- or Space-owned Reaction's direct Outcome sequence. Identified by owner and reactionUid; carries the local trigger Condition and optional sequence availability.",
 			lifetime:
 				"The owner's finite duration with a direct Outcome sequence or weighted candidates containing embedded Lines.",
 			interval:

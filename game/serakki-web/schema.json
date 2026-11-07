@@ -1819,183 +1819,150 @@
 			"description": "A nonempty ordered group of Rules and groups, with optional negation."
 		},
 		"ReactionSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"type": "string",
-					"minLength": 1,
-					"description": "A non-empty exact identity used across Serakki.",
-					"not": {
-						"const": "__proto__"
-					},
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"lines": {
-					"minItems": 1,
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
-					},
-					"x-serakki-canonical-validation": [
-						"unique-candidate-line-uids"
-					],
-					"description": "Owned weighted Lines. Available requirements and inputs filter the pool; a blocked attempt waits for a later Tick.",
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"conditionUid",
-				"lines"
-			],
-			"additionalProperties": false,
-			"description": "An Item- or Space-local Condition and weighted Line pool, completed on success or no-op."
-		},
-		"WeightedLineSchema": {
-			"type": "object",
-			"properties": {
-				"uid": {
-					"description": "The immutable UID of this Line definition, unique across the project.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"description": "The human-readable name of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"description": {
-					"description": "Optional explanation of this Line.",
-					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
-				},
-				"input": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
-					},
-					"description": "The inputs the caller validates and commits before executing this Line."
-				},
-				"outcome": {
-					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"weight": {
-					"default": 1,
-					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
-					"type": "integer",
-					"minimum": 1,
-					"maximum": 999
-				}
-			},
-			"required": [
-				"uid",
-				"title",
-				"input"
-			],
-			"additionalProperties": false
-		},
-		"DescriptionSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A required non-empty configuration description."
-		},
-		"InputSchema": {
-			"oneOf": [
+			"anyOf": [
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "sequence"
+						},
+						"outcome": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+								}
+							],
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/DirectOutcomeSchema"
+							},
+							"minItems": 1,
+							"description": "One or more outcomes resolved together and applied in authored order."
+						},
+						"available": {
+							"description": "Optional owner-local Condition required to attempt the direct sequence.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"uid": {
+							"type": "string",
+							"minLength": 1,
+							"description": "A non-empty exact identity used across Serakki.",
+							"not": {
+								"const": "__proto__"
+							},
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"title": {
+							"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+						},
+						"conditionUid": {
+							"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						}
+					},
+					"required": [
+						"type",
+						"outcome",
+						"uid",
+						"title",
+						"conditionUid"
+					],
+					"additionalProperties": false
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.CounterSchema"
-				}
-			],
-			"description": "A material requirement or exact Counter payment committed by a Line's consumer."
-		},
-		"input.MaterialSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"enum": [
-						"materials"
+					"type": "object",
+					"properties": {
+						"uid": {
+							"type": "string",
+							"minLength": 1,
+							"description": "A non-empty exact identity used across Serakki.",
+							"not": {
+								"const": "__proto__"
+							},
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"title": {
+							"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+						},
+						"conditionUid": {
+							"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"type": {
+							"not": {}
+						},
+						"lines": {
+							"minItems": 1,
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/WeightedLineSchema"
+							},
+							"x-serakki-canonical-validation": [
+								"unique-candidate-line-uids"
+							],
+							"description": "Owned weighted Lines. Available requirements and inputs filter the pool.",
+							"$ref": "urn:serakki:schema:project#/$defs/WeightedLinesSchema"
+						}
+					},
+					"required": [
+						"uid",
+						"title",
+						"conditionUid",
+						"lines"
 					],
-					"description": "Identifies a Line Input that consumes or reserves matching Item instances."
-				},
-				"query": {
-					"description": "The Item selector and search area. Production uses both for automatic delivery and only the selector for manual delivery. Immediate Lines select available Board Items directly.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-				},
-				"mode": {
-					"default": "consume",
-					"description": "Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
-					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
-				},
-				"quantity": {
-					"description": "Exact positive number of matching material items required for one run and accepted by its input slot.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+					"additionalProperties": false
 				}
-			},
-			"required": [
-				"type",
-				"query",
-				"quantity"
 			],
-			"additionalProperties": false,
-			"description": "A material Line Input that requires matching Item instances."
+			"description": "An Item- or Space-local Condition with direct Outcomes or weighted Lines. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation."
 		},
-		"DistanceSchema": {
-			"type": "string",
-			"enum": [
-				"any",
-				"self",
-				"close",
-				"near-close",
-				"near",
-				"far"
-			],
-			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
-		},
-		"QuerySchema": {
-			"type": "object",
-			"properties": {
-				"selector": {
-					"description": "One exact Item or one definition-membership group used to select candidates.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+		"DirectOutcomeSchema": {
+			"anyOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
 				},
-				"distance": {
-					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
-			},
-			"required": [
-				"selector",
-				"distance"
 			],
-			"additionalProperties": false,
-			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
+			"description": "An Outcome that can run without a selected Line."
 		},
-		"input.ModeSchema": {
-			"type": "string",
-			"enum": [
-				"consume",
-				"reserve"
-			],
-			"description": "How an input item participates in a product line."
-		},
-		"input.CounterSchema": {
+		"CounterOutcomeSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
 					"const": "counter"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"target": {
 					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
@@ -2003,12 +1970,7 @@
 				"counterUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"cost": {
-					"type": "number",
-					"exclusiveMinimum": 0,
-					"maximum": 1000000,
-					"multipleOf": 0.01,
-					"description": "Positive amount paid by one eligible instance without crossing its applied minimum. Production pays at Job start; a Reaction pays inside its atomic attempt. A rejected attempt publishes no payment.",
+				"delta": {
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
@@ -2016,10 +1978,10 @@
 				"type",
 				"target",
 				"counterUid",
-				"cost"
+				"delta"
 			],
 			"additionalProperties": false,
-			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
+			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against the currently applied bounds in authored order. It does not require sufficient stock or remove an Item at zero."
 		},
 		"ExactItemTargetSchema": {
 			"oneOf": [
@@ -2060,117 +2022,17 @@
 			],
 			"description": "Self identifies the exact caller-supplied subject. Query selects instances of one exact Item definition within the specified reach on the origin Board. The consumer defines the candidate population and the meaning of an empty result."
 		},
-		"OutcomePlanSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
-				}
+		"DistanceSchema": {
+			"type": "string",
+			"enum": [
+				"any",
+				"self",
+				"close",
+				"near-close",
+				"near",
+				"far"
 			],
-			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
-		},
-		"OutcomeSequenceSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "sequence"
-				},
-				"outcome": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"minItems": 1,
-					"description": "One or more outcomes resolved together and applied in authored order."
-				}
-			},
-			"required": [
-				"type",
-				"outcome"
-			],
-			"additionalProperties": false,
-			"description": "Direct ordered outcomes without rolls or weighted alternatives."
-		},
-		"OutcomeSchema": {
-			"anyOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/LockOutcomeSchema"
-				}
-			],
-			"description": "One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
-		},
-		"CounterOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "counter"
-				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"target": {
-					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
-				},
-				"counterUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"delta": {
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				}
-			},
-			"required": [
-				"type",
-				"target",
-				"counterUid",
-				"delta"
-			],
-			"additionalProperties": false,
-			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against the currently applied bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Chebyshev distance within the origin Board: any includes every cell including self, self is 0, close is 1, near-close is 1 or 2, near is 2, and far is any positive distance."
 		},
 		"OrderOutcomeSchema": {
 			"type": "object",
@@ -2509,6 +2371,24 @@
 			],
 			"description": "Position addresses an exact cell in a global Space. Query selects the nearest Board Item from the action origin; Space selects a Board Item by y/x/ID in a global Space. First use initializes a missing Space transactionally. Missing or changed Item targets block the owning attempt."
 		},
+		"QuerySchema": {
+			"type": "object",
+			"properties": {
+				"selector": {
+					"description": "One exact Item or one definition-membership group used to select candidates.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				},
+				"distance": {
+					"$ref": "urn:serakki:schema:project#/$defs/DistanceSchema"
+				}
+			},
+			"required": [
+				"selector",
+				"distance"
+			],
+			"additionalProperties": false,
+			"description": "An item selector and spatial reach within the origin Board. Rule conditions include held items at their physical owner's location; material Autofill selects only Board items. Autofill always excludes its owner."
+		},
 		"MoveOutcomeSchema": {
 			"type": "object",
 			"properties": {
@@ -2733,6 +2613,221 @@
 			],
 			"additionalProperties": false,
 			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
+		},
+		"WeightedLineSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"description": "The immutable UID of this Line definition, unique across the project.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The human-readable name of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				},
+				"description": {
+					"description": "Optional explanation of this Line.",
+					"$ref": "urn:serakki:schema:project#/$defs/DescriptionSchema"
+				},
+				"input": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InputSchema"
+					},
+					"description": "The inputs the caller validates and commits before executing this Line."
+				},
+				"outcome": {
+					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required for this candidate before weighted selection; omission permits availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"weight": {
+					"default": 1,
+					"description": "Relative chance among this consumer's eligible Lines. A weight of 3 is three times as likely as 1.",
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 999
+				}
+			},
+			"required": [
+				"uid",
+				"title",
+				"input"
+			],
+			"additionalProperties": false
+		},
+		"DescriptionSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A required non-empty configuration description."
+		},
+		"InputSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/input.CounterSchema"
+				}
+			],
+			"description": "A material requirement or exact Counter payment committed by a Line's consumer."
+		},
+		"input.MaterialSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"enum": [
+						"materials"
+					],
+					"description": "Identifies a Line Input that consumes or reserves matching Item instances."
+				},
+				"query": {
+					"description": "The Item selector and search area. Production uses both for automatic delivery and only the selector for manual delivery. Immediate Lines select available Board Items directly.",
+					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
+				},
+				"mode": {
+					"default": "consume",
+					"description": "Consume spends the selected Items. Production Reserve holds the selected Items during work and returns surviving reservations on completion or cancellation. Immediate Reserve checks presence and leaves them in place. Defaults to consume.",
+					"$ref": "urn:serakki:schema:project#/$defs/input.ModeSchema"
+				},
+				"quantity": {
+					"description": "Exact positive number of matching material items required for one run and accepted by its input slot.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+				}
+			},
+			"required": [
+				"type",
+				"query",
+				"quantity"
+			],
+			"additionalProperties": false,
+			"description": "A material Line Input that requires matching Item instances."
+		},
+		"input.ModeSchema": {
+			"type": "string",
+			"enum": [
+				"consume",
+				"reserve"
+			],
+			"description": "How an input item participates in a product line."
+		},
+		"input.CounterSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "counter"
+				},
+				"target": {
+					"$ref": "urn:serakki:schema:project#/$defs/ExactItemTargetSchema"
+				},
+				"counterUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"cost": {
+					"type": "number",
+					"exclusiveMinimum": 0,
+					"maximum": 1000000,
+					"multipleOf": 0.01,
+					"description": "Positive amount paid by one eligible instance without crossing its applied minimum. Production pays at Job start; a Reaction pays inside its atomic attempt. A rejected attempt publishes no payment.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				}
+			},
+			"required": [
+				"type",
+				"target",
+				"counterUid",
+				"cost"
+			],
+			"additionalProperties": false,
+			"description": "A Counter cost paid by this Item or one matching physical Item when its Line starts. Query candidates never pool their values."
+		},
+		"OutcomePlanSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
+				}
+			],
+			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
+		},
+		"OutcomeSequenceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "sequence"
+				},
+				"outcome": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+					},
+					"minItems": 1,
+					"description": "One or more outcomes resolved together and applied in authored order."
+				}
+			},
+			"required": [
+				"type",
+				"outcome"
+			],
+			"additionalProperties": false,
+			"description": "Direct ordered outcomes without rolls or weighted alternatives."
+		},
+		"OutcomeSchema": {
+			"anyOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/LockOutcomeSchema"
+				}
+			],
+			"description": "One authored item, counter, order, move, lock, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
 		},
 		"LockOutcomeSchema": {
 			"type": "object",
@@ -2987,44 +3082,6 @@
 				}
 			],
 			"description": "A recurring interval with direct Outcomes or a weighted Line pool."
-		},
-		"DirectOutcomeSchema": {
-			"anyOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
-				}
-			],
-			"description": "An Outcome that can run without a selected Line."
 		},
 		"TimeSchema": {
 			"type": "integer",
@@ -3400,7 +3457,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
 				},
 				"reactions": {
-					"description": "This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
+					"description": "This Item's Condition-gated Reactions with weighted Lines or direct Outcomes, waiting until success or no-op.",
 					"x-serakki-canonical-validation": [
 						"unique-item-reaction-uids"
 					],

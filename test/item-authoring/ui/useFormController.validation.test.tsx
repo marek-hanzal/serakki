@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { RuleSchema } from "~/rule/schema/RuleSchema";
 // @vitest-environment jsdom
 
@@ -197,7 +198,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(request?.expectedRevision).toBe(1);
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
-	expect(saved.reactions?.[0].lines[0].uid).toBe("own-line");
+	expect(requireReactionLinesFn(saved.reactions?.[0])[0].uid).toBe("own-line");
 	expect(saved.interactions).toEqual([
 		{
 			uid: "apply",
@@ -246,7 +247,7 @@ it("checks published Line ownership on Save without losing the draft or its save
 				...fixture.item.reactions![0],
 				lines: [
 					{
-						...fixture.item.reactions![0].lines[0],
+						...requireReactionLinesFn(fixture.item.reactions?.[0])[0],
 						uid: "local-line",
 					},
 				],

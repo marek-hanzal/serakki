@@ -137,7 +137,7 @@ export const ItemSchema = z
 			)
 			.optional()
 			.describe(
-				"This Item's Condition-gated weighted Line reactions, waiting until success or no-op.",
+				"This Item's Condition-gated Reactions with weighted Lines or direct Outcomes, waiting until success or no-op.",
 			)
 			.meta({
 				"x-serakki-canonical-validation": [

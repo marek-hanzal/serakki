@@ -71,6 +71,7 @@ const BranchAction = ({
 					lineName="interaction.line"
 					emptyPoolRejects
 					value={value}
+					initialOutcomeIndex={branchAuthoring.selection.outcomeIndex}
 					onChangeFn={onChangeFn}
 				/>
 			</LineAuthoringContext>

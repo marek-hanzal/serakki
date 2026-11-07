@@ -18,16 +18,20 @@ export const copySpaceFn = (space: SpaceSchema.Type, uid: string): SpaceSchema.T
 		...copy,
 		uid,
 		title: `${space.title} (copy)`,
-		reactions: copy.reactions?.map((reaction) => ({
-			...reaction,
-			lines: rekeyLinesFn(
-				JSON.stringify([
-					"reaction",
-					reaction.uid,
-				]),
-				reaction.lines,
-			),
-		})),
+		reactions: copy.reactions?.map((reaction) =>
+			reaction.type === "sequence"
+				? reaction
+				: {
+						...reaction,
+						lines: rekeyLinesFn(
+							JSON.stringify([
+								"reaction",
+								reaction.uid,
+							]),
+							reaction.lines,
+						),
+					},
+		),
 		interval:
 			copy.interval === undefined || copy.interval.type === "sequence"
 				? copy.interval

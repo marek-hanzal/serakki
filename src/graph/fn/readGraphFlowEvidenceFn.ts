@@ -260,6 +260,21 @@ export const readGraphFlowEvidenceFn = (
 		)
 		.with(
 			{
+				kind: "reaction",
+			},
+			({ data }) => [
+				`Reaction ${textFn(data.title)}; trigger Condition: ${labelFn(
+					nodes,
+					readGraphLogicIdFn({
+						kind: "condition",
+						...logicOwner,
+						uid: data.conditionUid,
+					}),
+				)}`,
+			],
+		)
+		.with(
+			{
 				kind: "lifetime",
 			},
 			({ data }) => [

@@ -54,6 +54,14 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids: readonly string[];
 	  }
 	| {
+			readonly kind: "reaction";
+			readonly outcomeForm: "sequence";
+			readonly reactionUid: string;
+			readonly reactionConditionUid: string;
+			readonly availableConditionUid?: string;
+			readonly selfItemUids: readonly string[];
+	  }
+	| {
 			readonly kind: "lifetime";
 			readonly durationSeconds: number;
 	  }

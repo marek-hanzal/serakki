@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { ImmediateActionControl } from "./ImmediateActionControl";
+import { useLineAuthoring } from "./useLineAuthoring";
 
 type Props =
 	| {
@@ -17,6 +18,7 @@ type Props =
 /** Timer fields retain duration when the action changes. */
 export const TimerActionControl = (props: Props) => {
 	const { kind, value } = props;
+	const { selection } = useLineAuthoring();
 	const interval = kind === "interval";
 	return (
 		<ImmediateActionControl
@@ -33,6 +35,7 @@ export const TimerActionControl = (props: Props) => {
 					: "Run the Outcomes only when this Condition passes at expiry."
 			}
 			value={value.type === "sequence" ? value : value.lines}
+			initialOutcomeIndex={selection.outcomeIndex}
 			directOwnerIsSelf
 			onChangeFn={(action) => {
 				const fields =

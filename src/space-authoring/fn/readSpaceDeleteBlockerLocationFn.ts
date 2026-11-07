@@ -35,6 +35,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly sectionId: "general" | "reactions" | "interval" | "lifetime";
 				readonly reactionUid?: string;
 				readonly lineUid?: string;
+				readonly outcomeIndex?: number;
 				readonly location: string;
 		  }
 		| {
@@ -112,11 +113,30 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						([, reactionIndex, , index]) => {
 							const reaction = space.reactions?.[reactionIndex];
 							return {
-								line: reaction?.lines[index],
+								line:
+									reaction?.type === "sequence"
+										? undefined
+										: reaction?.lines[index],
 								sectionId: "reactions" as const,
 								reactionUid: reaction?.uid,
+								outcomeIndex: undefined,
 							};
 						},
+					)
+					.with(
+						[
+							"reactions",
+							P.number,
+							"outcome",
+							P.number,
+							...P.array(),
+						],
+						([, reactionIndex, , outcomeIndex]) => ({
+							line: undefined,
+							sectionId: "reactions" as const,
+							reactionUid: space.reactions?.[reactionIndex]?.uid,
+							outcomeIndex,
+						}),
 					)
 					.with(
 						[
@@ -129,6 +149,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							line: readTimerLinesFn(space, kind)?.[index],
 							sectionId: kind,
 							reactionUid: undefined,
+							outcomeIndex: undefined,
 						}),
 					)
 					.with(
@@ -138,16 +159,18 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							P.number,
 							...P.array(),
 						],
-						([kind]) => ({
+						([kind, , outcomeIndex]) => ({
 							line: undefined,
 							sectionId: kind,
 							reactionUid: undefined,
+							outcomeIndex,
 						}),
 					)
 					.otherwise(() => ({
 						line: undefined,
 						sectionId: "general" as const,
 						reactionUid: undefined,
+						outcomeIndex: undefined,
 					}));
 				return {
 					kind: "space",
@@ -155,8 +178,14 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
 					reactionUid: recipe.reactionUid,
+					...(recipe.outcomeIndex === undefined
+						? {}
+						: {
+								outcomeIndex: recipe.outcomeIndex,
+							}),
 					location:
 						recipe.line?.title ??
+						space.reactions?.find(({ uid }) => uid === recipe.reactionUid)?.title ??
 						(recipe.sectionId === "general"
 							? "Space"
 							: (sectionLabelById[recipe.sectionId] ?? "Space")),
@@ -173,16 +202,33 @@ export const readSpaceDeleteBlockerLocationFn = ({
 				if (item === undefined) return undefined;
 				// Exact Item UIDs may equal schema tokens; only the Item-relative suffix describes ownership.
 				const itemPath = path.slice(2);
+				const reaction = match(itemPath)
+					.with(
+						[
+							"reactions",
+							P.number,
+							...P.array(),
+						],
+						([, index]) => item.reactions?.[index],
+					)
+					.otherwise(() => undefined);
 				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
 					.with(
 						{
 							0: "reactions",
-							1: P.select("reactionIndex", P.number),
+							1: P.number,
 							2: "lines",
 							3: P.select("index", P.number),
 						},
-						({ reactionIndex, index }) => {
-							const line = item.reactions?.[reactionIndex]?.lines[index];
+						({ index }) => {
+							const line = match(reaction)
+								.with(
+									{
+										type: "sequence",
+									},
+									() => undefined,
+								)
+								.otherwise((reaction) => reaction?.lines[index]);
 							return {
 								label: line?.title || `Line ${index + 1}`,
 								lineUid: line?.uid,
@@ -343,10 +389,7 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						conditionUid: condition?.uid,
 						lineUid: recipe?.lineUid,
 						productionUid: recipe?.productionUid,
-						reactionUid:
-							itemPath[0] === "reactions" && typeof itemPath[1] === "number"
-								? item.reactions?.[itemPath[1]]?.uid
-								: undefined,
+						reactionUid: reaction?.uid,
 						interaction: interactionIndex,
 						interactionBranch,
 						outcomeSet,

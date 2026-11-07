@@ -6,6 +6,7 @@ import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLines
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import type { readReactionLineEntriesFn } from "~/reaction/fn/readReactionLineEntriesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 
@@ -23,12 +24,8 @@ export namespace readItemLineUsesFn {
 		};
 		readonly interval?: readTimerLinesFn.Action<Candidate<Outcome>>;
 		readonly lifetime?: readTimerLinesFn.Action<Candidate<Outcome>>;
-		readonly reactions?: readonly (Pick<
-			ReactionSchema.Type,
-			"uid" | "title" | "conditionUid"
-		> & {
-			readonly lines: readonly Candidate<Outcome>[];
-		})[];
+		readonly reactions?: readonly (Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
+			readReactionLineEntriesFn.Action<Candidate<Outcome>>)[];
 		readonly interactions?: readonly (Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
 			readonly dragged?: readInteractionLinesFn.Branch<Candidate<Outcome>>;
 			readonly receiver?: readInteractionLinesFn.Branch<Candidate<Outcome>>;
@@ -106,6 +103,7 @@ export const readItemLineUsesFn = <Outcome = LineSchema.Type["outcome"]>({
 		}
 	}
 	for (const reaction of item.reactions ?? []) {
+		if (reaction.type === "sequence") continue;
 		for (const line of reaction.lines) {
 			const lineUid = line.uid;
 			executions.push({

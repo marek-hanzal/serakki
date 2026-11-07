@@ -2,6 +2,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
+import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
@@ -86,7 +87,8 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				weight: reference.weight,
 				available: reference.available,
 			});
-	for (const reaction of space.reactions ?? [])
+	for (const reaction of space.reactions ?? []) {
+		if (reaction.type === "sequence") continue;
 		for (const reference of reaction.lines)
 			uses.push({
 				ownerKind: "space",
@@ -104,6 +106,7 @@ const readSpaceLineUsesFn = (space: SpaceSchema.Type): readonly GraphLineUse.Spa
 				conditionUid: reaction.conditionUid,
 				reactionTitle: reaction.title,
 			});
+	}
 	return uses;
 };
 
@@ -1576,6 +1579,53 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
+	const compileReactionFactsFn = (
+		{ kind, definition }: DefinitionOwner,
+		owner: string,
+		base: Source,
+	) => {
+		for (const { outcome, path } of readReactionOutcomeEntriesFn(definition)) {
+			const source = [
+				...base,
+				...path,
+			];
+			const id = JSON.stringify([
+				owner,
+				"reaction",
+				outcome.uid,
+			]);
+			operationFn({
+				id,
+				owner,
+				kind: "reaction",
+				source,
+				data: outcome,
+			});
+			const triggerSource = [
+				...source,
+				"conditionUid",
+			];
+			edgeFn(
+				owner,
+				logicNodeFn("condition", definition.uid, outcome.conditionUid, triggerSource, kind),
+				"reaction-condition",
+				triggerSource,
+				id,
+			);
+			outcomeFn(
+				owner,
+				id,
+				outcome,
+				source,
+				"reaction-item-outcome",
+				kind === "item"
+					? [
+							owner,
+						]
+					: [],
+			);
+		}
+	};
 	const compileScheduleFactsFn = (
 		definition: Pick<ItemSchema.Type, "interval" | "lifetime">,
 		owner: string,
@@ -1956,6 +2006,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		);
 		compileItemLineFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
+		compileReactionFactsFn(
+			{
+				kind: "item",
+				definition: item,
+			},
+			owner,
+			base,
+		);
 		compileScheduleFactsFn(item, owner, base);
 		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
 			const source = [
@@ -1997,6 +2055,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "space",
 				definition: space,
 			},
+			base,
+		);
+		compileReactionFactsFn(
+			{
+				kind: "space",
+				definition: space,
+			},
+			owner,
 			base,
 		);
 		compileScheduleFactsFn(space, owner, base);

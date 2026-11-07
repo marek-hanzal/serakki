@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -708,7 +709,7 @@ export const createTickReactionConfigFn = () => {
 			],
 			reactions: (actor.reactions ?? []).map((reaction) => ({
 				...reaction,
-				lines: reaction.lines.map((candidate) => ({
+				lines: requireReactionLinesFn(reaction).map((candidate) => ({
 					...candidate,
 					uid: "react",
 					title: "React",
@@ -800,7 +801,7 @@ export const createTickReactionConfigFn = () => {
 				...target,
 				reactions: target.reactions?.map((reaction) => ({
 					...reaction,
-					lines: reaction.lines.map((reference) => ({
+					lines: requireReactionLinesFn(reaction).map((reference) => ({
 						...reference,
 						...reference,
 						uid: "target:" + reference.uid,
@@ -812,7 +813,7 @@ export const createTickReactionConfigFn = () => {
 				reactions: [
 					...(result.reactions ?? []).map((reaction) => ({
 						...reaction,
-						lines: reaction.lines.map((reference) => ({
+						lines: requireReactionLinesFn(reaction).map((reference) => ({
 							...reference,
 							...reference,
 							uid: "result:" + reference.uid,
@@ -857,7 +858,7 @@ export const createInvalidReactionCounterConfigFn = () => {
 					conditionUid: "condition:daytime",
 					lines: [
 						{
-							...actor.reactions![0].lines[0],
+							...requireReactionLinesFn(actor.reactions?.[0])[0],
 							weight: 1,
 						},
 					],

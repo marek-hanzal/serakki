@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
@@ -12,7 +13,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
 	const config = configFn();
 	const source = config.items.water;
-	const { title, outcome } = source.reactions![0].lines[0];
+	const { title, outcome } = requireReactionLinesFn(source.reactions?.[0])[0];
 	source.reactions = undefined;
 
 	source.production = {

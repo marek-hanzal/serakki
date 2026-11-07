@@ -147,7 +147,7 @@ export const createItemAuthoringValidatorFn = (
 							P.number,
 							"reactions",
 							P.number,
-							"lines",
+							P.union("lines", "outcome"),
 							P.number,
 							...P.array(),
 						],

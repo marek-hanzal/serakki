@@ -41,7 +41,7 @@ export const optimizeItemFn = (
 	translatedLineUids?: ReadonlySet<string>,
 ): ItemSchema.Type => {
 	const conditions = optimizeConditionsFn(item.conditions);
-	const reactions = optimizeReactionsFn(item.reactions);
+	const reactions = optimizeReactionsFn(item.reactions, translatedLineUids);
 	const productions = item.production?.lines.map(optimizeLineFn);
 	const production =
 		item.production === undefined ||

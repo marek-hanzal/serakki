@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -1495,9 +1496,12 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="ReactionFields"] [data-action="open lines"]',
+				'[data-ui="ReactionFields"] [data-action="open reaction action"]',
 			)!
 			.click(),
+	);
+	await act(async () =>
+		container.querySelector<HTMLButtonElement>('[data-action="choose lines"]')!.click(),
 	);
 	await act(async () =>
 		container
@@ -1510,7 +1514,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		'input[name="line.title"]',
 	)!;
 	await changeInput(reactionLineTitle, "Draft action");
-	const reactionLine = session.form.state.values.reactions[0].lines[0];
+	const reactionLine = requireReactionLinesFn(session.form.state.values.reactions[0])[0];
 	expect(reactionLine.uid).not.toBe(duplicateUid);
 	const weight = container.querySelector<HTMLInputElement>(
 		'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Line"] input[type="number"]',
@@ -1525,7 +1529,9 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			.click(),
 	);
 	await chooseTimeRuleFn();
-	const reactionLineConditionUid = session.form.state.values.reactions[0].lines[0].available;
+	const reactionLineConditionUid = requireReactionLinesFn(
+		session.form.state.values.reactions[0],
+	)[0].available;
 	expect(reactionLineConditionUid).not.toBe(reactionConditionUid);
 	expect(session.form.state.values.reactions).toEqual([
 		{

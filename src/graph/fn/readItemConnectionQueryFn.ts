@@ -50,6 +50,7 @@ export const readItemConnectionQueryFn = (
 			"interval-item-outcome",
 			"interaction-item-outcome",
 			"lifetime-item-outcome",
+			"reaction-item-outcome",
 			"replace-outcome",
 			"space-outcome",
 			"space-reset-outcome",

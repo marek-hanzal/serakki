@@ -10,6 +10,12 @@ import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 
+export namespace attemptDirectOutcomeSequenceFx {
+	export interface Result extends RuntimeFactResult {
+		readonly type: "success" | "noop" | "unavailable" | "block";
+	}
+}
+
 /** One pinned immediate attempt, with the same rollback as the weighted path. */
 export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 	function* ({
@@ -45,17 +51,25 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 			outcome,
 			direct: true,
 		});
+		if (resolved.unavailable === true)
+			return {
+				type: "unavailable",
+				runtime,
+				facts: [],
+			} satisfies attemptDirectOutcomeSequenceFx.Result;
 		const applied = yield* applyOutcomeTableFx({
 			outcome: resolved,
 			runtime,
 		});
 		if (applied.type === "block") {
 			return {
+				type: "block",
 				runtime,
 				facts: [],
-			} satisfies RuntimeFactResult;
+			} satisfies attemptDirectOutcomeSequenceFx.Result;
 		}
 		return {
+			type: applied.type,
 			runtime: applied.runtime,
 			facts:
 				applied.effects.length === 0
@@ -72,7 +86,7 @@ export const attemptDirectOutcomeSequenceFx = Effect.fnUntraced(
 								effects: applied.effects,
 							},
 						],
-		} satisfies RuntimeFactResult;
+		} satisfies attemptDirectOutcomeSequenceFx.Result;
 	},
 	(program, { runtime, randomSeed }) =>
 		program.pipe(

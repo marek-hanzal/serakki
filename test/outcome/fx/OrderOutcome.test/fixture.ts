@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -182,7 +183,7 @@ export const attemptFx = Effect.fn(function* (
 ) {
 	const source = config.items.water;
 	const line = {
-		...source.reactions![0].lines[0],
+		...requireReactionLinesFn(source.reactions?.[0])[0],
 		outcome: tableFn(outcomes),
 	};
 	return yield* attemptImmediateLineFx({

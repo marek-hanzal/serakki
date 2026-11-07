@@ -1,4 +1,5 @@
 import { normalizeLineDraftFn } from "~/production-authoring/fn/normalizeLineDraftFn";
+import { normalizeReactionDraftFn } from "~/production-authoring/fn/normalizeReactionDraftFn";
 import { z } from "zod";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
@@ -24,10 +25,7 @@ export const FormSchema = z.custom<FormValues>().transform((candidate, context) 
 	} = candidate;
 	const canonical = {
 		...item,
-		reactions: item.reactions.map((reaction) => ({
-			...reaction,
-			lines: normalizeWeightedLinesFn(reaction.lines),
-		})),
+		reactions: item.reactions.map(normalizeReactionDraftFn),
 		...(item.production === undefined
 			? {}
 			: {

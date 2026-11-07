@@ -36,6 +36,7 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					"interval-item-outcome",
 					"interaction-item-outcome",
 					"lifetime-item-outcome",
+					"reaction-item-outcome",
 				),
 				outcome: {
 					type: "item",
@@ -313,6 +314,92 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 	};
 };
 
+/** Compact summaries may name authored references beyond the returned edge slice. */
+const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => {
+	const ids = [
+		operation.owner,
+	];
+	const refs = match(operation)
+		.returnType<
+			| {
+					readonly conditions: readonly (string | undefined)[];
+					readonly selfItemUids?: readonly string[];
+					readonly target?: string;
+			  }
+			| undefined
+		>()
+		.with(
+			{
+				kind: "line",
+			},
+			(line) => ({
+				selfItemUids: line.selfItemUids,
+				conditions: [
+					line.availableConditionUid,
+					line.interactionAvailableConditionUid,
+					line.visibleConditionUid,
+					line.reactionConditionUid,
+				],
+			}),
+		)
+		.with(
+			{
+				kind: "reaction",
+			},
+			(reaction) => ({
+				selfItemUids: reaction.selfItemUids,
+				conditions: [
+					reaction.availableConditionUid,
+					reaction.reactionConditionUid,
+				],
+			}),
+		)
+		.with(
+			{
+				kind: "interaction-branch",
+			},
+			(branch) => ({
+				selfItemUids: branch.selfItemUids,
+				conditions: [
+					branch.availableConditionUid,
+					branch.interactionAvailableConditionUid,
+				],
+			}),
+		)
+		.with(
+			{
+				kind: "interaction",
+			},
+			(interaction) => ({
+				target: interaction.target,
+				conditions: [
+					interaction.availableConditionUid,
+				],
+			}),
+		)
+		.otherwise(() => undefined);
+	if (refs === undefined) return ids;
+	const logicOwner = operation.owner.startsWith("space:")
+		? {
+				ownerSpaceUid: operation.owner.slice("space:".length),
+			}
+		: {
+				ownerItemUid: operation.owner.slice("item:".length),
+			};
+	if (refs.target !== undefined) ids.push(refs.target);
+	for (const uid of refs.selfItemUids ?? []) ids.push(`item:${uid}`);
+	for (const uid of refs.conditions)
+		if (uid !== undefined)
+			ids.push(
+				readGraphLogicIdFn({
+					kind: "condition",
+					...logicOwner,
+					uid,
+				}),
+			);
+	return ids;
+};
+
 /** Projects selected graph facts without leaking authored documents or expanding operation outcomes. */
 export const readGraphDiscoveryFn = (
 	result: GraphResult,
@@ -357,45 +444,8 @@ export const readGraphDiscoveryFn = (
 		nodeIds.add(edge.from);
 		nodeIds.add(edge.to);
 	}
-	for (const operation of operations) {
-		nodeIds.add(operation.owner);
-		if (
-			operation.kind === "line" ||
-			operation.kind === "interaction-branch" ||
-			operation.kind === "interaction"
-		) {
-			const logicOwner = operation.owner.startsWith("space:")
-				? {
-						ownerSpaceUid: operation.owner.slice("space:".length),
-					}
-				: {
-						ownerItemUid: operation.owner.slice("item:".length),
-					};
-			const selfItemUids =
-				operation.kind === "interaction" ? undefined : operation.selfItemUids;
-			for (const uid of selfItemUids ?? []) nodeIds.add(`item:${uid}`);
-			const conditionUids = [
-				operation.availableConditionUid,
-				operation.kind === "interaction"
-					? undefined
-					: operation.interactionAvailableConditionUid,
-				operation.kind === "line" ? operation.visibleConditionUid : undefined,
-				operation.kind === "line" ? operation.reactionConditionUid : undefined,
-			];
-			for (const uid of conditionUids)
-				if (uid !== undefined)
-					nodeIds.add(
-						readGraphLogicIdFn({
-							kind: "condition",
-							...logicOwner,
-							uid,
-						}),
-					);
-		}
-		if (operation.kind === "interaction") {
-			if (operation.target !== undefined) nodeIds.add(operation.target);
-		}
-	}
+	for (const operation of operations)
+		for (const id of readOperationReferenceNodeIdsFn(operation)) nodeIds.add(id);
 	return {
 		projectId: result.projectId,
 		revision: result.revision,

@@ -293,6 +293,21 @@ describe("forceDeleteFx", () => {
 				}),
 				partner: {
 					...createSimpleItem("partner"),
+					...timeConditions,
+					reactions: [
+						{
+							uid: "replace-with-water",
+							title: "Replace with water",
+							conditionUid: "condition:daytime",
+							type: "sequence",
+							outcome: [
+								{
+									type: "replace",
+									itemUid: "water",
+								},
+							],
+						},
+					],
 					interactions: [
 						{
 							uid: "mixed",
@@ -344,6 +359,7 @@ describe("forceDeleteFx", () => {
 			],
 		});
 		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
+		expect(result.config.itemById.get("partner")?.reactions).toEqual([]);
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
 				lines: [
@@ -377,6 +393,13 @@ describe("forceDeleteFx", () => {
 					ownerItemUid: "partner",
 					ruleNumber: 1,
 					branch: "dragged",
+				},
+			],
+			removedReactions: [
+				{
+					ownerItemUid: "partner",
+					reactionUid: "replace-with-water",
+					title: "Replace with water",
 				},
 			],
 		});

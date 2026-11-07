@@ -12,6 +12,7 @@ import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
 import { StudioFormPanelsContext } from "~/studio-control/ui/StudioFormPanelsContext";
 import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
+import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { LineAuthoringContext } from "./LineAuthoringContext";
 import { OutcomeList } from "./OutcomeList";
 import { useLineAuthoring } from "./useLineAuthoring";
@@ -23,6 +24,8 @@ interface Props {
 	readonly outcomesDescription: string;
 	readonly availableDescription: string;
 	readonly value: ProductionDraft.ImmediateAction | undefined;
+	readonly error?: string;
+	readonly initialOutcomeIndex?: number;
 	readonly onChangeFn: (action: ProductionDraft.ImmediateAction | undefined) => void;
 	readonly directOwnerIsSelf?: boolean;
 	readonly emptyPoolRejects?: boolean;
@@ -36,6 +39,8 @@ export const ImmediateActionControl = ({
 	outcomesDescription,
 	availableDescription,
 	value,
+	error,
+	initialOutcomeIndex,
 	onChangeFn,
 	directOwnerIsSelf = false,
 	emptyPoolRejects = false,
@@ -117,7 +122,7 @@ export const ImmediateActionControl = ({
 				inline
 				allowLock={false}
 				value={sequence?.outcome ?? []}
-				initialOutcomeIndex={authoring.selection.outcomeIndex}
+				initialOutcomeIndex={initialOutcomeIndex}
 				onChangeFn={(outcome) => {
 					setEmptyModeFn(undefined);
 					onChangeFn(
@@ -162,7 +167,7 @@ export const ImmediateActionControl = ({
 					initialOpen={
 						sequence === undefined
 							? lines?.some(({ uid }) => uid === authoring.selection.lineUid)
-							: authoring.selection.outcomeIndex !== undefined
+							: initialOutcomeIndex !== undefined
 					}
 					focusAttempt={focus?.attempt}
 					fill
@@ -180,6 +185,17 @@ export const ImmediateActionControl = ({
 								}}
 							/>
 						);
+						if (error !== undefined)
+							return (
+								<StudioValueField
+									as="div"
+									label={label}
+									labelVisible={false}
+									error={error}
+								>
+									{trigger}
+								</StudioValueField>
+							);
 						return emptyPoolRejects && lines?.length === 0 ? (
 							<div className="grid min-w-0 grid-cols-[1fr_auto] items-start gap-2">
 								{trigger}

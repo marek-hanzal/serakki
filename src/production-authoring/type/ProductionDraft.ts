@@ -45,25 +45,24 @@ export namespace ProductionDraft {
 
 	export type WeightedLine = Omit<WeightedLinesSchema.Candidate, "outcome"> & Line;
 
-	export type Reaction = Omit<ReactionSchema.Type, "lines"> & {
-		readonly lines: WeightedLine[];
-	};
-
 	export type DirectOutcomeSequence = OutcomeSequence &
 		Pick<DirectOutcomeSequenceSchema.Type, "available">;
 
 	export type ImmediateAction = WeightedLine[] | DirectOutcomeSequence;
 
-	export type TimerAction =
+	type ActionFields =
 		| DirectOutcomeSequence
 		| {
 				readonly type?: never;
 				readonly lines: WeightedLine[];
 		  };
 
-	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> & TimerAction;
+	export type Interval = Pick<IntervalSchema.Type, "intervalMs"> & ActionFields;
 
-	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & TimerAction;
+	export type Lifetime = Pick<LifetimeSchema.Type, "durationMs"> & ActionFields;
+
+	export type Reaction = Pick<ReactionSchema.Type, "uid" | "title" | "conditionUid"> &
+		ActionFields;
 
 	export type Interaction = Omit<InteractionSchema.Type, "dragged" | "receiver"> & {
 		readonly dragged?: ImmediateAction;

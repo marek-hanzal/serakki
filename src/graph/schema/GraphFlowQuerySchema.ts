@@ -12,11 +12,12 @@ export const GraphFlowQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"line",
 				"interaction",
 				"interaction-branch",
+				"reaction",
 				"lifetime",
 				"interval",
 			]),
 		)
-		.max(5)
+		.max(6)
 		.optional(),
 	maxDepth: z
 		.number()

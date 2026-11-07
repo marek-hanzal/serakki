@@ -4,6 +4,7 @@ import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionS
 import type { LifetimeSchema } from "~/item-schedule/schema/LifetimeSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Reified operations retain participants, scheduling, guards, costs and all alternative groups. */
 export type GraphOperation = {
@@ -37,6 +38,15 @@ export type GraphOperation = {
 	| {
 			readonly kind: "lifetime";
 			readonly data: LifetimeSchema.Type;
+	  }
+	| {
+			readonly kind: "reaction";
+			readonly data: Extract<
+				ReactionSchema.Type,
+				{
+					type: "sequence";
+				}
+			>;
 	  }
 	| {
 			readonly kind: "interval";

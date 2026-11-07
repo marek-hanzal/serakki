@@ -57,6 +57,7 @@ export namespace resolveOutcomeTableFx {
 		readonly placementOrigin: BoardLocationSchema.Type;
 		readonly spaceExecution?: SpaceExecutionIdentity;
 		readonly outcome: readonly ResolvedOutcome[];
+		readonly unavailable?: true;
 	}
 }
 
@@ -81,12 +82,12 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	const runtime = yield* readRuntimeFx();
 	return yield* Effect.gen(function* () {
 		const resolvedOutcomes: ResolvedOutcome[] = [];
-		const resolved = {
+		const resolved: resolveOutcomeTableFx.Result = {
 			origin,
 			placementOrigin,
 			spaceExecution,
 			outcome: resolvedOutcomes,
-		} satisfies resolveOutcomeTableFx.Result;
+		};
 		if (direct === true && outcome.available !== undefined) {
 			const { active } = yield* evaluateConditionGateFx({
 				explain: false,
@@ -98,7 +99,11 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 				contextRuntime,
 				subject,
 			});
-			if (!active) return resolved;
+			if (!active)
+				return {
+					...resolved,
+					unavailable: true,
+				} satisfies resolveOutcomeTableFx.Result;
 		}
 		const selected =
 			outcome.type === "roll-set"

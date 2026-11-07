@@ -52,29 +52,37 @@ export const ReactionCollectionControl = ({
 			focusRequest={focusRequest}
 			itemLabelFn={(index) => reactions[index].title || `Reaction ${index + 1}`}
 			itemSearchTermsFn={(index) => {
-				const { uid, conditionUid, lines } = reactions[index];
+				const reaction = reactions[index];
 				return [
-					uid,
-					conditionUid,
-					definitions.conditions.find((condition) => condition.uid === conditionUid)
-						?.title ?? "",
-					...lines.flatMap(({ uid, title }) => [
-						uid,
-						title,
-					]),
+					reaction.uid,
+					reaction.conditionUid,
+					definitions.conditions.find(
+						(condition) => condition.uid === reaction.conditionUid,
+					)?.title ?? "",
+					...(reaction.type === "sequence" ? [] : reaction.lines).flatMap(
+						({ uid, title }) => [
+							uid,
+							title,
+						],
+					),
 				];
 			}}
 			renderItemContentFn={(index, label) => {
-				const { conditionUid, lines } = reactions[index];
+				const reaction = reactions[index];
+				const count =
+					reaction.type === "sequence" ? reaction.outcome.length : reaction.lines.length;
+				const action = reaction.type === "sequence" ? "Outcome" : "Line";
 				return (
 					<StudioCollectionOption
 						label={label}
 						icon={Radar}
-						details={`${lines.length} ${lines.length === 1 ? "Line" : "Lines"}`}
+						details={
+							count === 0 ? undefined : `${count} ${action}${count === 1 ? "" : "s"}`
+						}
 					>
 						<span className="truncate text-xs text-subtle">
 							{definitions.conditions.find(
-								(condition) => condition.uid === conditionUid,
+								(condition) => condition.uid === reaction.conditionUid,
 							)?.title || "Choose a Condition"}
 						</span>
 					</StudioCollectionOption>
@@ -95,13 +103,21 @@ export const ReactionCollectionControl = ({
 				onEditFn({
 					type: "duplicate",
 					index,
-					copyFn: (reaction) => ({
-						...reaction,
-						uid: freshUidFn(),
-						lines: reaction.lines.map((candidate) =>
-							duplicateLineFn(candidate, freshUidFn()),
-						),
-					}),
+					copyFn: (reaction) => {
+						const uid = freshUidFn();
+						return reaction.type === "sequence"
+							? {
+									...structuredClone(reaction),
+									uid,
+								}
+							: {
+									...reaction,
+									uid,
+									lines: reaction.lines.map((candidate) =>
+										duplicateLineFn(candidate, freshUidFn()),
+									),
+								};
+					},
 				})
 			}
 			onMoveFn={(from, to) =>
@@ -121,6 +137,11 @@ export const ReactionCollectionControl = ({
 			{(index) => (
 				<ReactionFields
 					value={reactions[index]}
+					initialOutcomeIndex={
+						reactions[index].uid === selection.reactionUid
+							? selection.outcomeIndex
+							: undefined
+					}
 					validationIssues={readStudioFormValidationIssuesFn(issues, [
 						index,
 					])}

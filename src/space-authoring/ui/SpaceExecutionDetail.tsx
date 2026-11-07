@@ -1,5 +1,6 @@
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import type { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
+import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
@@ -112,8 +113,10 @@ export const SpaceExecutionDetail = ({
 			{renderOutcomesFn(line.outcome)}
 		</StudioRootCard>
 	);
-	const renderTimerActionFn = (timer: NonNullable<SpaceSchema.Type["interval" | "lifetime"]>) =>
-		match(timer)
+	const renderActionFn = (
+		action: NonNullable<SpaceSchema.Type["interval" | "lifetime"]> | ReactionSchema.Type,
+	) =>
+		match(action)
 			.with(
 				{
 					type: "sequence",
@@ -163,7 +166,7 @@ export const SpaceExecutionDetail = ({
 						{space.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ??
 							reaction.conditionUid}
 					</p>
-					{reaction.lines.map(renderLineFn)}
+					{renderActionFn(reaction)}
 				</StudioRootCard>
 			)),
 		)
@@ -171,7 +174,7 @@ export const SpaceExecutionDetail = ({
 			space.interval === undefined ? null : (
 				<StudioRootCard dataUi="SpaceIntervalDetail">
 					<p>Every {space.interval.intervalMs / 1000} seconds; one attempt per pulse.</p>
-					{renderTimerActionFn(space.interval)}
+					{renderActionFn(space.interval)}
 				</StudioRootCard>
 			),
 		)
@@ -182,7 +185,7 @@ export const SpaceExecutionDetail = ({
 						One attempt after {space.lifetime.durationMs / 1000} seconds. The Space
 						remains active.
 					</p>
-					{renderTimerActionFn(space.lifetime)}
+					{renderActionFn(space.lifetime)}
 				</StudioRootCard>
 			),
 		)

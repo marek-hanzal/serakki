@@ -69,11 +69,12 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"line",
 				"interaction",
 				"interaction-branch",
+				"reaction",
 				"lifetime",
 				"interval",
 			]),
 		)
-		.max(5)
+		.max(6)
 		.optional(),
 	owner: IdSchema.optional(),
 

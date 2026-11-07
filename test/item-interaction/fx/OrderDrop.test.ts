@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
@@ -11,7 +12,7 @@ import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture
 
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
-	const orderLine = config.items.water.reactions![0].lines[0];
+	const orderLine = requireReactionLinesFn(config.items.water.reactions?.[0])[0];
 	config.items.water.reactions = undefined;
 	orderLine.input = [];
 

@@ -203,6 +203,21 @@ const operationDetailsFn = (
 		)
 		.with(
 			{
+				kind: "reaction",
+			},
+			(reaction) => [
+				`reactionUid=${identityFn(reaction.reactionUid)}`,
+				`trigger Condition=${labelFn(readConditionIdFn(reaction.owner, reaction.reactionConditionUid))}`,
+				"outcomeForm=sequence",
+				...(reaction.availableConditionUid === undefined
+					? []
+					: [
+							`available Condition=${labelFn(readConditionIdFn(reaction.owner, reaction.availableConditionUid))}`,
+						]),
+			],
+		)
+		.with(
+			{
 				kind: "lifetime",
 			},
 			(lifetime) => [

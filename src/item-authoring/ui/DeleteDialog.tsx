@@ -31,6 +31,8 @@ const ForceDeleteImpactList = ({
 		entries.push(
 			`Remove Line “${title}” and its uses from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
+	for (const { ownerItemUid, title } of impact.removedReactions)
+		entries.push(`Remove Reaction “${title}” from ${readItemTitleFn(project, ownerItemUid)}`);
 
 	return (
 		<div className="mt-4 rounded-xl border border-line bg-surface/70 p-4">

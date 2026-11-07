@@ -76,6 +76,7 @@ const PlaylistReferenceLink = ({
 					search: {
 						lineUid: target.lineUid,
 						reactionUid: target.reactionUid,
+						outcomeIndex: target.outcomeIndex,
 					},
 				}}
 			/>
@@ -98,7 +99,10 @@ const PlaylistReferenceLink = ({
 					P.number,
 					...P.array(),
 				],
-				([, reactionIndex, , index]) => item.reactions?.[reactionIndex]?.lines[index],
+				([, reactionIndex, , index]) => {
+					const reaction = item.reactions?.[reactionIndex];
+					return reaction?.type === "sequence" ? undefined : reaction?.lines[index];
+				},
 			)
 			.with(
 				[

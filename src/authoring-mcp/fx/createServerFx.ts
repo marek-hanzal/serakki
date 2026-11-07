@@ -438,13 +438,18 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 
 	if (item.reactions?.length) {
 		const lineCount = item.reactions.reduce(
-			(count, reaction) => count + reaction.lines.length,
+			(count, reaction) =>
+				reaction.type === "sequence" ? count : count + reaction.lines.length,
+			0,
+		);
+		const outcomeCount = readReactionOutcomeEntriesFn(item).reduce(
+			(count, { outcome }) => count + outcome.outcome.length,
 			0,
 		);
 		addCollectionFn(
 			"Reactions",
 			"reactions",
-			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(lineCount, "Line")}`,
+			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(lineCount, "Line")}, ${formatCountFn(outcomeCount, "direct Outcome")}`,
 		);
 	}
 	if (item.interactions !== undefined) {
@@ -2129,3 +2134,4 @@ export const createServerFx = Effect.fn("createServerFx")(
 );
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
+import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";

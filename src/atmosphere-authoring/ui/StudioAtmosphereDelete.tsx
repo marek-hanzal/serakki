@@ -2,7 +2,7 @@ import { StudioDeleteSection } from "~/authoring-shell/ui/StudioDeleteSection";
 import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { Map as MapIcon } from "lucide-react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { useStudioAtmosphereFormController } from "~/atmosphere-authoring/ui/useStudioAtmosphereFormController";
 import { readAtmosphereOutcomeReferencesFn } from "~/atmosphere/fn/readAtmosphereOutcomeReferencesFn";
 import { readAtmosphereRuleReferencesFn } from "~/atmosphere/fn/readAtmosphereRuleReferencesFn";
@@ -93,10 +93,35 @@ export const StudioAtmosphereDelete = ({
 								dataUi="AtmosphereOutcomeDeleteBlocker"
 								title={`${reference.ownerTitle} · ${
 									reference.lineTitle ??
-									match(reference.path.at(-1))
-										.with("interval", () => "Interval")
-										.with("dragged", () => "Dragged Outputs")
-										.with("receiver", () => "Target Outputs")
+									match(reference.path.slice(-2))
+										.with(
+											[
+												"reactions",
+												P.number,
+											],
+											() => "Reactions",
+										)
+										.with(
+											[
+												P._,
+												"interval",
+											],
+											() => "Interval",
+										)
+										.with(
+											[
+												P._,
+												"dragged",
+											],
+											() => "Dragged Outputs",
+										)
+										.with(
+											[
+												P._,
+												"receiver",
+											],
+											() => "Target Outputs",
+										)
 										.otherwise(() => "Lifetime")
 								}`}
 								detail={

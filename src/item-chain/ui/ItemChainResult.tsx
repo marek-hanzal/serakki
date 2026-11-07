@@ -349,6 +349,12 @@ const OperationSummary = ({
 		)
 		.with(
 			{
+				kind: "reaction",
+			},
+			({ data }) => <h4 className="font-semibold">{data.title}</h4>,
+		)
+		.with(
+			{
 				kind: "lifetime",
 			},
 			({ data }) => (

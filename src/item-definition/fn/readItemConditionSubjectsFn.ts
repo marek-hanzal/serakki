@@ -8,6 +8,7 @@ import { readItemLineSubjectsFn } from "./readItemLineSubjectsFn";
 import { readInteractionSubjectsFn } from "./readInteractionSubjectsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
+import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 const readOutcomeConditionUidsFn = (
 	outcome: ProductionDraft.OutcomeTable | ProductionDraft.DirectOutcomeSequence | undefined,
 ): readonly string[] =>
@@ -39,6 +40,7 @@ export namespace readItemConditionSubjectsFn {
 		Pick<ItemSchema.Type, "uid" | "groups" | "artwork" | "counters"> & {
 			readonly interval?: ProductionDraft.Interval;
 			readonly lifetime?: ProductionDraft.Lifetime;
+			readonly reactions?: readonly ProductionDraft.Reaction[];
 			readonly interactions?: readonly ProductionDraft.Interaction[];
 		};
 }
@@ -88,9 +90,10 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 	if (
 		// biome-ignore lint/plugin/review-long-condition: Condition membership is a union of independent consumer fields. Short-circuit once any field binds the exact Condition UID.
 		(item.interactions ?? []).some(({ available }) => available === boundConditionUid) ||
-		readTimerOutcomeEntriesFn(item).some(({ outcome }) =>
-			readOutcomeConditionUidsFn(outcome).includes(boundConditionUid),
-		) ||
+		[
+			...readTimerOutcomeEntriesFn(item),
+			...readReactionOutcomeEntriesFn(item),
+		].some(({ outcome }) => readOutcomeConditionUidsFn(outcome).includes(boundConditionUid)) ||
 		(item.artwork.alternatives ?? []).some(
 			({ conditionUid }) => conditionUid === boundConditionUid,
 		) ||

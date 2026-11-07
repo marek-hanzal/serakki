@@ -1,3 +1,4 @@
+import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -190,10 +191,11 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 	const manifest = cloud.files.get("pack.json");
 	if (manifest === undefined) throw new Error("Missing saved game");
 	const pack = GamePackSchema.parse(JSON.parse(new TextDecoder().decode(manifest)));
-	expect(pack.config.items.water.reactions![0].lines[0].outcome?.type).toBe("sequence");
-	expect(project.config.itemById.get("water")?.reactions![0].lines[0].outcome?.type).toBe(
-		"roll-set",
-	);
+	expect(pack.config.items.water.reactions?.[0].type).toBe("sequence");
+	expect(
+		requireReactionLinesFn(project.config.itemById.get("water")?.reactions?.[0])[0].outcome
+			?.type,
+	).toBe("roll-set");
 	const expectedBodies = new Map([
 		[
 			"hero.avif",

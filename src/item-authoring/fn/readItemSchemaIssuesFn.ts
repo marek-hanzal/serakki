@@ -1,6 +1,6 @@
 import { isMatching, P } from "ts-pattern";
 import type { z } from "zod";
-import { readTimerSchemaIssuesFn } from "~/item-schedule/fn/readTimerSchemaIssuesFn";
+import { readImmediateActionSchemaIssuesFn } from "~/production-authoring/fn/readImmediateActionSchemaIssuesFn";
 import { DirectOutcomeSequenceSchema } from "~/outcome/schema/DirectOutcomeSequenceSchema";
 import { WeightedLinesSchema } from "~/production-line/schema/WeightedLinesSchema";
 import { readOutcomeSchemaIssuesFn } from "~/production-authoring/fn/readOutcomeSchemaIssuesFn";
@@ -11,7 +11,7 @@ export const readItemSchemaIssuesFn = (
 	candidate: unknown,
 	error: z.ZodError,
 ): readonly z.core.$ZodIssue[] => {
-	const issues = readTimerSchemaIssuesFn(error.issues, candidate).flatMap((issue) => {
+	const issues = readImmediateActionSchemaIssuesFn(error.issues, candidate).flatMap((issue) => {
 		if (
 			!isMatching(
 				{

@@ -110,6 +110,12 @@ export const GraphOriginLink = ({
 				const sectionId = match(operation)
 					.with(
 						{
+							kind: "reaction",
+						},
+						() => "reactions" as const,
+					)
+					.with(
+						{
 							kind: "interval",
 						},
 						() => "interval" as const,
@@ -147,7 +153,7 @@ export const GraphOriginLink = ({
 							outcomeIndex: match(operation)
 								.with(
 									{
-										kind: P.union("interval", "lifetime"),
+										kind: P.union("interval", "lifetime", "reaction"),
 										data: {
 											type: "sequence",
 										},
@@ -155,11 +161,23 @@ export const GraphOriginLink = ({
 									() => annotations.outcomeIndex,
 								)
 								.otherwise(() => undefined),
-							reactionUid:
-								operation.kind === "line" &&
-								operation.execution?.type === "reaction"
-									? operation.execution.sourceUid
-									: undefined,
+							reactionUid: match(operation)
+								.with(
+									{
+										kind: "reaction",
+									},
+									({ data }) => data.uid,
+								)
+								.with(
+									{
+										kind: "line",
+										execution: {
+											type: "reaction",
+										},
+									},
+									({ execution }) => execution.sourceUid,
+								)
+								.otherwise(() => undefined),
 						}}
 					>
 						<span>
@@ -206,6 +224,15 @@ export const GraphOriginLink = ({
 					)
 					.with(
 						{
+							kind: "reaction",
+						},
+						({ data }) => ({
+							sectionId: "reactions" as const,
+							reactionUid: data.uid,
+						}),
+					)
+					.with(
+						{
 							kind: "lifetime",
 						},
 						() => ({
@@ -227,7 +254,7 @@ export const GraphOriginLink = ({
 					match(operation)
 						.with(
 							{
-								kind: "line",
+								kind: P.union("line", "reaction"),
 							},
 							({ data }) => data.title,
 						)
