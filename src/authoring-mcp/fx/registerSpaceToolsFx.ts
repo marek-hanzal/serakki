@@ -14,7 +14,6 @@ import { readCollectionPageCallsFn } from "~/authoring-mcp/fn/readCollectionPage
 import { readCollectionPageResultFn } from "~/authoring-mcp/fn/readCollectionPageResultFn";
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import { z } from "zod";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -297,39 +296,15 @@ const readDetailTextFx = Effect.fn("readSpaceDetailTextFx")(function* (
 	const atmosphereTitle =
 		project.config.atmospheres.find((entry) => entry.uid === space.atmosphereUid)?.title ??
 		"Missing atmosphere";
-	const formatTimerFn = (timer: NonNullable<SpaceSchema.Type["interval"]>[number]) => {
-		if (timer === undefined) return "none";
-		const duration = timer.intervalMs;
-		const action = match(timer)
-			.with(
-				{
-					type: "sequence",
-				},
-				({ outcome }) => `${outcome.length} Outcomes`,
-			)
-			.with(
-				{
-					type: "roll",
-				},
-				({ roll }) => `${roll.length} Rolls`,
-			)
-			.with(
-				{
-					type: "roll-set",
-				},
-				({ sets }) => `${sets.length} Weighted sets`,
-			)
-			.exhaustive();
-		return `${duration} ms (${action})`;
-	};
 	return [
 		`Space: ${readSingleLineValueFn(space.title)} [${readSingleLineValueFn(space.uid)}]`,
 		`Project: ${readSingleLineValueFn(project.config.meta.title)} [${readSingleLineValueFn(project.projectId)}]`,
 		`Token: ${project.token}`,
 		`Board: ${space.width} × ${space.height}; items: ${space.board.length}`,
 		`Atmosphere: ${readSingleLineValueFn(atmosphereTitle)} [${readSingleLineValueFn(space.atmosphereUid)}]`,
-		`Execution origin: (${space.origin?.x ?? Math.floor(space.width / 2)},${space.origin?.y ?? Math.floor(space.height / 2)})${space.origin === undefined ? " (geometry center)" : " (explicit)"}; no Item Self`,
-		`Behavior: Intervals: ${(space.interval ?? []).map((timer) => `${readSingleLineValueFn(timer.uid)}: ${formatTimerFn(timer)}`).join("; ") || "none"}`,
+		space.origin === undefined
+			? "Origin: none"
+			: `Origin: (${space.origin.x},${space.origin.y}); no Item Self`,
 		...readBoardTextFn(space, project, region),
 		`Deletion blockers: ${blockers.length}`,
 		...blockers.map(
@@ -438,7 +413,7 @@ export const registerSpaceToolsFx = Effect.fn("registerSpaceToolsFx")(function* 
 		"edit_space",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin/interval accept null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
+			description: `Patch a Space using the token from space_read (format json); collections replace their complete field, omitted fields stay unchanged. Optional origin accepts null to clear. Local Line references retain their exact UIDs. Space has no Item Self or Inventory owner; unsupported operations reject canonical admission. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditSpaceInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

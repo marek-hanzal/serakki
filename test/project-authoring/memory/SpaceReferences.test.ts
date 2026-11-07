@@ -19,23 +19,25 @@ const spaceFn = (uid: string, target?: string) =>
 		...(target === undefined
 			? {}
 			: {
-					interval: [
+					conditions: [
 						{
-							uid: "interval",
-							intervalMs: 1000,
-							type: "sequence",
-							outcome: [
-								{
-									type: "space-reset",
+							uid: "condition",
+							title: "Condition",
+							root: {
+								type: "atmosphere-point",
+								space: {
+									type: "space",
 									spaceUid: target,
 								},
-							],
+								atmosphereUid: "atmosphere:default",
+								pointUid: "point",
+							},
 						},
 					],
 				}),
 	});
 
-it("guards Space-owned timer references without blocking unchanged unfinished Spaces", async () => {
+it("guards Space-owned Condition references without publishing failed edits", async () => {
 	const onChangeFx = vi.fn(() => Effect.void);
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
@@ -43,18 +45,44 @@ it("guards Space-owned timer references without blocking unchanged unfinished Sp
 			onChangeFx,
 		}),
 	);
+	const source = createRootSource({
+		spaces: [
+			spaceFn("initial", "remote"),
+			spaceFn("remote"),
+		],
+	}).value;
+	source.atmospheres[0]!.lighting.frames = [
+		{
+			uid: "point",
+			title: "Point",
+			time: 0,
+			blend: {
+				duration: 0,
+				angle: null,
+				irregularity: 0,
+			},
+			frame: {
+				maxBrightness: 1,
+				bloom: 0,
+				saturation: 1,
+				board: {
+					color: "#ffffff",
+					intensity: 0,
+				},
+				items: {
+					color: "#ffffff",
+					intensity: 0,
+				},
+			},
+		},
+	];
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			version: {
 				major: 1,
 				minor: 0,
 			},
-			config: createRootSource({
-				spaces: [
-					spaceFn("initial", "remote"),
-					spaceFn("remote"),
-				],
-			}).value,
+			config: source,
 			resources: studioTestPayload.resources.filter(({ uid }) => uid === "hero"),
 		}),
 	);
@@ -79,10 +107,10 @@ it("guards Space-owned timer references without blocking unchanged unfinished Sp
 	const path = JSON.stringify([
 		"spaces",
 		0,
-		"interval",
+		"conditions",
 		0,
-		"outcome",
-		0,
+		"root",
+		"space",
 		"spaceUid",
 	]);
 	await expect(
@@ -122,57 +150,4 @@ it("guards Space-owned timer references without blocking unchanged unfinished Sp
 			},
 		}),
 	).toEqual([]);
-
-	// Shape-valid unfinished sources remain editable; array order does not change an owner.
-	const unfinished = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: {
-				...serializeGameConfigFn(project.config),
-				meta: {
-					...project.config.meta,
-					id: "unfinished",
-				},
-				spaces: [
-					spaceFn("initial", "missing"),
-					spaceFn("remote"),
-				],
-			},
-			resources: studioTestPayload.resources.filter(({ uid }) => uid === "hero"),
-		}),
-	);
-	const reordered = await Effect.runPromise(
-		replaceSpacesFx(
-			unfinished,
-			[
-				...unfinished.config.spaces,
-			].reverse(),
-		),
-	);
-	const unchangedOwner = reordered.config.spaces.find(({ uid }) => uid === "initial");
-	if (unchangedOwner === undefined) throw new Error("Missing unfinished Space.");
-	const removedUnrelated = await Effect.runPromise(
-		replaceSpacesFx(reordered, [
-			unchangedOwner,
-		]),
-	);
-	onChangeFx.mockClear();
-	await expect(
-		Effect.runPromise(
-			replaceSpacesFx(removedUnrelated, [
-				{
-					...unchangedOwner,
-					title: "Changed unfinished",
-				},
-			]),
-		),
-	).rejects.toThrow(path);
-	expect(await Effect.runPromise(repository.readProjectFx(unfinished.projectId))).toMatchObject({
-		revision: removedUnrelated.revision,
-		config: removedUnrelated.config,
-	});
-	expect(onChangeFx).not.toHaveBeenCalled();
 });

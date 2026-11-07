@@ -6,7 +6,6 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
@@ -164,7 +163,6 @@ export const settleFx = (
 	outcomes: readonly OutcomeSchema.Type[],
 	space = room,
 	placementSpace = space,
-	spaceExecution?: SpaceExecutionIdentity,
 	ownerItemId?: string,
 ) =>
 	modifyRuntimeFx((runtime) =>
@@ -187,7 +185,6 @@ export const settleFx = (
 					...origin,
 					space: placementSpace,
 				},
-				spaceExecution,
 				ownerItemId,
 				outcome: tableFn(outcomes),
 			});

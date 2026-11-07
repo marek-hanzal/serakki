@@ -78,14 +78,6 @@ describe("parseGameSourceFileFx", () => {
 		};
 		const initial = {
 			...space,
-			interval: [
-				{
-					uid: "__proto__",
-					intervalMs: 100,
-					type: "sequence",
-					outcome: [],
-				},
-			],
 			conditions: item.conditions,
 		};
 		const result = Effect.runSync(
@@ -122,7 +114,6 @@ describe("parseGameSourceFileFx", () => {
 			`${code} config.items.water.counters.0.uid`,
 			`${code} config.items.water.interval.0.uid`,
 			`${code} config.items.water.reactions.0.uid`,
-			`${code} config.spaces.0.interval.0.uid`,
 		]);
 	});
 

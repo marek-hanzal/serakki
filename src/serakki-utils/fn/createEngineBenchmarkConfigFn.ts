@@ -130,7 +130,6 @@ export const createEngineBenchmarkConfigFn = (
 			width,
 			height,
 			board,
-			interval: enabled ? rebound.interval : undefined,
 		};
 	});
 	return {

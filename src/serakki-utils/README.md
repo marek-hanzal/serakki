@@ -19,7 +19,7 @@ retain a vacant lane cell and couriers an exact fuel/output cell at every board
 size. Sparse rooms may be passive; hubs retain all mechanics. Each active room
 has a phase-marker Item whose 400 ms direct Intervals replace it and switch the
 Atmosphere. The marker's bottom-row cell keeps this cadence independent of
-movement and fuel placement. This template has no Space Intervals. Independent
+movement and fuel placement. Independent
 Item timer UIDs and periods remain authored in their Interval arrays. Item Reactions retain their own timers, gates and hit counters.
 Fixed dimensions and activity proportions vary by scenario without switching off
 the retained mechanics.

@@ -363,24 +363,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						[first.id]: "missing",
 					},
 				},
-				{
-					...initial,
-					spaceExecutionByInstance: {
-						[space]: {
-							generation: "generation:start",
-							schedule: {
-								interval: {
-									remainingMs: Infinity,
-									pulseSequence: 0,
-								},
-							},
-						},
-					},
-				},
-				{
-					...initial,
-					spaceExecutionByInstance: {},
-				},
 				replaceFirstFn(initial, {
 					inventories: {
 						remote: "missing",

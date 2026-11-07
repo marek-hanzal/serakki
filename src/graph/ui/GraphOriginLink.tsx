@@ -59,58 +59,6 @@ export const GraphOriginLink = ({
 
 		.with(
 			{
-				operation: {
-					owner: P.string.startsWith("space:"),
-				},
-			},
-			({ operation }) => {
-				const space = project.config.spaces.find(
-					(entry) => `space:${entry.uid}` === operation.owner,
-				);
-				if (space === undefined) return null;
-				const sectionId = "general";
-				return (
-					<ButtonLink
-						data-action={`edit space ${space.uid} ${sectionId}`}
-						from={studioEntry}
-						className={className}
-						data-ui="StudioGraphOriginLink"
-						to="./spaces/$spaceUid/form/$sectionId"
-						params={{
-							projectId: project.projectId,
-							spaceUid: space.uid,
-							sectionId,
-						}}
-						search={{
-							lineUid: operation.kind === "line" ? operation.data.uid : undefined,
-							outcomeSet:
-								operation.kind === "interval" ? annotations.setIndex : undefined,
-							outcomeRoll:
-								operation.kind === "interval" ? annotations.rollIndex : undefined,
-							outcomeIndex: match(operation)
-								.with(
-									{
-										kind: "interval",
-										data: {
-											type: P.union("sequence", "roll", "roll-set"),
-										},
-									},
-									() => annotations.outcomeIndex,
-								)
-								.otherwise(() => undefined),
-						}}
-					>
-						<span>
-							{label ??
-								`${space.title} › ${sectionId}${operation.kind === "line" ? ` › ${operation.data.title}` : ""}`}
-						</span>
-						<ArrowUpRight className="size-3 shrink-0" />
-					</ButtonLink>
-				);
-			},
-		)
-		.with(
-			{
 				operation: P.nonNullable,
 			},
 			({ operation }) => {

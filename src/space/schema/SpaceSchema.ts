@@ -8,9 +8,8 @@ import { SpaceLayoutSchema } from "./SpaceLayoutSchema";
 import { SpaceMaskSchema } from "./SpaceMaskSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
-import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
+import { readSpaceConditionIssuesFn } from "~/space/fn/readSpaceConditionIssuesFn";
 
 /** A reusable authored board owns its dimensions and has no world-space identity. */
 export const SpaceSchema = SpaceLayoutSchema.safeExtend({
@@ -21,17 +20,9 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 	mask: SpaceMaskSchema.default([]),
 	board: SpaceLayoutSchema.shape.board.unwrap(),
 	origin: PositionSchema.optional().describe(
-		"Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
+		"Optional reference cell; when present it must be enabled and occupies no cell.",
 	),
 	conditions: z.array(ConditionSchema).default([]),
-	interval: z
-		.array(IntervalSchema)
-		.nonempty()
-		.refine(
-			(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
-			"Interval UIDs must be unique within this owner.",
-		)
-		.optional(),
 })
 	.superRefine((space, context) => {
 		const rejectFn = (path: PropertyKey[], message: string) =>
@@ -69,26 +60,21 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 					);
 				groups.add(group.uid);
 			}
-		if (space.origin !== undefined || space.interval !== undefined) {
-			const position = space.origin ?? {
-				x: Math.floor(space.width / 2),
-				y: Math.floor(space.height / 2),
-			};
+		if (space.origin !== undefined) {
 			if (
 				!isSpaceCellFn({
 					geometry: space,
-					position,
+					position: space.origin,
 				})
 			)
 				rejectFn(
 					[
 						"origin",
 					],
-					"Space execution requires an enabled origin cell; set an explicit origin when the geometric center is disabled.",
+					"Space origin must be an enabled cell.",
 				);
 		}
-		for (const { path, message } of readSpaceExecutionContextIssuesFn(space))
-			rejectFn(path, message);
+		for (const { path, message } of readSpaceConditionIssuesFn(space)) rejectFn(path, message);
 	})
 	.meta({
 		...SpaceLayoutSchema.meta(),
@@ -100,12 +86,11 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 			"nonempty-enabled-board",
 			"initial-items-on-enabled-cells",
 			"unique-space-local-logic-uids",
-			"space-supported-execution-context",
-			"enabled-space-execution-origin",
-			"space-local-consumer-references",
+			"space-supported-condition-context",
+			"enabled-space-origin",
 		],
 		description:
-			"A named Space definition that owns its Board geometry, initial Board contents, local Conditions and timers. Every exact instance executes its timers independently with no Self Item. Reactions belong only to Items. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations.",
+			"A named Space definition that owns its Board geometry, initial contents, Atmosphere, local Conditions and optional origin. It has no autonomous actions or Self Item. Canonical validation checks geometry, Condition identities and supported Rules.",
 	});
 
 export type SpaceSchema = typeof SpaceSchema;

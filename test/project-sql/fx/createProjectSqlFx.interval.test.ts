@@ -8,9 +8,9 @@ import { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
 import { spaceConfigFn } from "~test/graph/fn/compileGraphFactsFn.test/spaceConfigFn";
 
-it("projects a direct Space pulse through its actual Interval operation and local gate", async () => {
+it("projects a direct Item pulse through its actual Interval operation and local gate", async () => {
 	const source = spaceConfigFn();
-	source.spaces[0].interval = [
+	source.items.T.interval = [
 		{
 			uid: "interval",
 			type: "sequence",
@@ -34,8 +34,8 @@ it("projects a direct Space pulse through its actual Interval operation and loca
 	const facts = compileGraphFactsFn(config);
 	const edge = facts.edges.find(({ kind }) => kind === "interval-item-outcome");
 	expect(edge?.source).toEqual([
-		"spaces",
-		0,
+		"items",
+		"T",
 		"interval",
 		0,
 		"outcome",
@@ -46,7 +46,7 @@ it("projects a direct Space pulse through its actual Interval operation and loca
 		queryGraphFlowFx(
 			compileGraphOperationIndexFn(facts),
 			GraphFlowQuerySchema.parse({
-				from: "space:T",
+				from: "item:T",
 				to: "item:B",
 				operationKinds: [
 					"interval",
@@ -63,7 +63,7 @@ it("projects a direct Space pulse through its actual Interval operation and loca
 				intervalSeconds: 0.5,
 			},
 			facts: expect.arrayContaining([
-				expect.stringContaining("Space gate"),
+				expect.stringContaining("Item gate"),
 			]),
 		},
 	});
@@ -92,7 +92,7 @@ it("projects a direct Space pulse through its actual Interval operation and loca
 			}),
 		);
 		expect(JSON.parse(text)).toEqual({
-			owner_id: "space:T",
+			owner_id: "item:T",
 			outcome_index: 0,
 			set_index: null,
 			roll_index: null,

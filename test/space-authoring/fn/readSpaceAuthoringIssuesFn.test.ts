@@ -14,28 +14,12 @@ it("validates the addressed Space's exact local references without blocking an u
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-		interval: [
-			{
-				uid: "interval",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [],
-			},
-		],
 	});
 
 	const peer = SpaceSchema.parse({
 		...candidate,
 		uid: "unfinished",
-		interval: [
-			{
-				uid: "interval",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [],
-				available: "not-finished",
-			},
-		],
+		atmosphereUid: "not-finished",
 	});
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
@@ -49,43 +33,13 @@ it("validates the addressed Space's exact local references without blocking an u
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
-			interval: [
-				{
-					uid: "phase",
-					intervalMs: 100,
-					type: "sequence",
-					available: "missing-condition",
-					outcome: [
-						{
-							type: "counter",
-							target: {
-								type: "query",
-								itemUid: "water",
-								distance: "any",
-							},
-							counterUid: "missing-counter",
-							delta: 1,
-						},
-					],
-				},
-			],
+			atmosphereUid: "missing-atmosphere",
 		},
 		config,
 	);
-	expect(issues.map(({ path }) => path)).toEqual(
-		expect.arrayContaining([
-			[
-				"interval",
-				0,
-				"available",
-			],
-			[
-				"interval",
-				0,
-				"outcome",
-				0,
-				"counterUid",
-			],
-		]),
-	);
+	expect(issues.map(({ path }) => path)).toEqual([
+		[
+			"atmosphereUid",
+		],
+	]);
 });

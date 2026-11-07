@@ -64,7 +64,7 @@ Item `ui` and `trigger` are required in canonical JSON. UI is `detail`, `simple-
 
 Item `production` owns queue capacity, optional `defaultLineUid` and a list of Production Lines. Each row carries one UID and its recipe fields directly, plus work duration, interface, optional Artwork, Available and Visible. Simple hides the input panel while retaining its requirements and controls. Removing a Production removes its recipe.
 
-Item `interval` is an ordered array. Each entry owns an immutable local `uid`, `intervalMs` and direct sequence, roll or weighted-set Outcome plan with optional `available`. The Item editor uses the column Flow: Intervals → selected Interval → Outcomes. Duplicate assigns a fresh timer UID while preserving the complete plan; reordering preserves identity. Board progress displays only Production. Space timers have no authoring controls.
+Item `interval` is an ordered array. Each entry owns an immutable local `uid`, `intervalMs` and direct sequence, roll or weighted-set Outcome plan with optional `available`. The Item editor uses the column Flow: Intervals → selected Interval → Outcomes. Duplicate assigns a fresh timer UID while preserving the complete plan; reordering preserves identity. Board progress displays only Production.
 
 For movement, author `{ type: "move", target?, available? }` directly in an Outcome plan. Target uses the ordinary Item/Group/Any selector; omission is Wander. The caller owns timing, Outcome sets and rolls own probability, and exact Apply/Receive contacts express consequences. Each invocation advances actual Self by one neighboring step/contact, resolving its destination anew. Phase changes use Replace; there is no saved Line selection or Lock.
 

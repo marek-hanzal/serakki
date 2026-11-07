@@ -11,7 +11,7 @@ import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-it("guards exact Order Production ownership across Item, Receive Self and Space writes without publishing failed edits", async () => {
+it("guards exact Order Production ownership across Item and Receive Self writes without publishing failed edits", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	const target = {
 		type: "query",
@@ -106,41 +106,6 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				},
 			},
 		},
-		spaces: source.spaces.map((space, index) =>
-			index === 0
-				? {
-						...space,
-						conditions: source.items.water.conditions,
-						interval: [
-							{
-								uid: "interval",
-								intervalMs: 100,
-								...{
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											weight: 1,
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "order",
-															target,
-															productionUid: "slow",
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							},
-						],
-					}
-				: space,
-		),
 	});
 	const repository = await Effect.runPromise(
 		createMemoryProjectRepositoryFx({
@@ -186,7 +151,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 				path: [
 					"production",
 				],
-				message: expect.stringContaining('["spaces",0,"interval",0,'),
+				message: expect.stringContaining('["items","water","production","lines",0,'),
 			}),
 		]),
 	);

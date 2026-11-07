@@ -16,7 +16,6 @@ export const EditSpaceInputSchema = z
 			atmosphereUid: SpaceSchema.shape.atmosphereUid.optional(),
 			origin: SpaceSchema.shape.origin.nullable(),
 			conditions: SpaceSchema.shape.conditions.unwrap().optional(),
-			interval: SpaceSchema.shape.interval.nullable(),
 			width: SpaceSchema.shape.width.optional(),
 			height: SpaceSchema.shape.height.optional(),
 			board: SpaceSchema.shape.board

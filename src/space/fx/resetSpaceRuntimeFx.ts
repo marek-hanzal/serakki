@@ -1,4 +1,3 @@
-import { createSpaceExecutionStateFx } from "~/space/fx/createSpaceExecutionStateFx";
 import { discardItemProductionFn } from "~/production-job/fn/discardItemProductionFn";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -60,11 +59,6 @@ export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 				space,
 			});
 	}
-	const execution = yield* createSpaceExecutionStateFx(definition);
-	const executions = Object.fromEntries(
-		Object.entries(runtime.spaceExecutionByInstance ?? {}).filter(([key]) => key !== space),
-	);
-	if (execution !== undefined) executions[space] = execution;
 	const removed = runtime.items.filter((item) => item.location.space === space);
 	const discardedIds = new Set(removed.map((item) => item.id));
 	const items = runtime.items.filter((item) => !discardedIds.has(item.id));
@@ -93,7 +87,6 @@ export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 				runtime,
 			}),
 			items,
-			spaceExecutionByInstance: Object.keys(executions).length === 0 ? undefined : executions,
 			...(runtime.atmosphereBySpace === undefined
 				? {}
 				: {

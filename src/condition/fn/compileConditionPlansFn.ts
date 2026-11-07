@@ -9,12 +9,11 @@ export namespace compileConditionPlansFn {
 	}
 }
 
-/** Immutable authored programs shared by readers, never evaluated world facts. */
+/** Immutable Item-authored programs shared by readers, never evaluated world facts. */
 export const compileConditionPlansFn = (config: GameConfig): compileConditionPlansFn.Plans => {
 	const byRoot = new Map<ConditionSchema.Node, compileConditionFn.Plan>();
 	for (const owner of [
 		...config.itemById.values(),
-		...config.spaces,
 	])
 		for (const { root } of owner.conditions)
 			if (!byRoot.has(root))

@@ -22,21 +22,21 @@ General detail and editing show a passive Three.js preview of the authored Space
 
 `delete_space` accepts `{ spaceUid, token }`. Read `space_read({ format: "text" })` first; initial-Space assignments, Space outcomes and Inventory destinations block deletion with exact reference paths. Remove or reassign those references explicitly. There is no cascading cleanup or reassignment.
 
-## Starting Space and execution origin
+## Starting Space and optional origin
 
 Hint: initial Space, player start, origin, set_start_space, remove_start_space
 
-`start.currentSpaceUid` selects the player's initial Space and must occur in `start.initialSpaceUids`. `set_start_space` enables eager initialization; change the current selection through token-guarded `edit_project.patch.start`, retaining `time` and the complete initial list. Initial Item placements belong to `space.board`. Space `origin` is the spatial anchor for its own behavior; it is not a player spawn position. Read `knowledge({ topic: "gameplay-spaces" })` for instance, Inventory and origin semantics.
+`start.currentSpaceUid` selects the player's initial Space and must occur in `start.initialSpaceUids`. `set_start_space` enables eager initialization; change the current selection through token-guarded `edit_project.patch.start`, retaining `time` and the complete initial list. Initial Item placements belong to `space.board`. Space `origin` is optional authored reference metadata, not a player spawn position or an action origin. Read `knowledge({ topic: "gameplay-spaces" })` for instance, Inventory and origin semantics.
 
-## Space plans and consumers
+## Space metadata
 
-Hint: create_space edit_space space_read Interval origin
+Hint: create_space edit_space space_read Conditions origin
 
-Read `space_read({spaceUid, format: "json"})` and its token before authoring behavior. `create_space` and `edit_space.patch` accept the canonical Space-local `conditions`, `interval[]` and optional `origin`. Collections replace their complete field, omitted keys preserve peers. Optional origin/interval accept `null` in an edit to clear them. Keep each Interval UID when editing; it remains local to the Space. Group and Condition UIDs are local to their authored Item or Space. Each timer owns a direct Outcome plan. Shape, supported operations, usable origin and changed Space references are admitted before one token-guarded publication.
+Read `space_read({spaceUid, format: "json"})` and its token before editing. `create_space` and `edit_space.patch` retain Space-local `conditions` and optional `origin`. Collections replace their complete field; omitted keys preserve peers, and origin accepts null to clear. Group and Condition UIDs remain local. Canonical admission checks geometry, supported Rules, explicit origin cells and changed references before one token-guarded publication. Spaces have no automatic actions.
 
-Space Intervals directly own Outcomes without inputs. Spaces have no Self Item or implied Inventory owner; Item-only operations and Self Counter facts reject canonical admission. A masked center needs an explicit enabled `origin`. Intervals retry next period without implicit reset/removal; Studio authors Conditions while Space timers remain in canonical configuration and MCP only.
+Space Conditions have no Self Item and cannot use Counter or In Space Rules. Explicit origin must be enabled; omission requires no geometric center. Conditions and origin remain authored metadata without a runtime consumer.
 
-Atmosphere Outcomes use the shared Outcome editor and existing Atmosphere picker for both Item and Space owners. The required `atmosphereUid` is a guarded reference; replace it with another valid choice before deleting the definition. Save does not clear it automatically. Schema discovery exposes `AtmosphereOutcomeSchema`; Graph discovery exposes `atmosphere-outcome` as a reference, and SQL exposes `outcomes.atmosphere_uid`. Read the gameplay handbook for captured-instance targeting, smooth free retargeting and reset semantics.
+Atmosphere Outcomes use the shared Outcome editor and existing Atmosphere picker for Item owners. The required `atmosphereUid` is a guarded reference; replace it with another valid choice before deleting the definition. Save does not clear it automatically. Schema discovery exposes `AtmosphereOutcomeSchema`; Graph discovery exposes `atmosphere-outcome` as a reference, and SQL exposes `outcomes.atmosphere_uid`. Read the gameplay handbook for captured-instance targeting, smooth free retargeting and reset semantics.
 
 ## Reading JSON for the examples
 

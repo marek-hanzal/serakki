@@ -1,4 +1,3 @@
-import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
@@ -251,13 +250,8 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		spaces,
 		stepStartItems,
 	});
-	const spaceScheduled = yield* advanceSpaceSchedulesFx({
-		stepStart,
-		runtime: scheduled.runtime,
-		spaces,
-	});
-	draft = spaceScheduled.runtime;
-	facts.push(...scheduled.facts, ...spaceScheduled.facts);
+	draft = scheduled.runtime;
+	facts.push(...scheduled.facts);
 	const dispatched = yield* dispatchIdleQueueRequestsFx(draft, spaces);
 	draft = dispatched.runtime;
 	facts.push(...dispatched.facts);

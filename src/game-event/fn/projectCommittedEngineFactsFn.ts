@@ -132,12 +132,6 @@ export const projectCommittedEngineFactsFn = ({
 								itemId: spawned.id,
 								itemUid: spawned.item.uid,
 								originItemId: fact.originItemId,
-								...(fact.originSpace === undefined
-									? {}
-									: {
-											originSpace: fact.originSpace.space,
-											originGeneration: fact.originSpace.generation,
-										}),
 								location: spawned.location,
 							});
 						}

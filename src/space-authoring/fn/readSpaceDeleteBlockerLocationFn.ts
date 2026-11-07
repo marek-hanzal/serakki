@@ -5,7 +5,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
-import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -31,11 +30,6 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
 				readonly sectionId: "general";
-				readonly intervalUid?: string;
-				readonly lineUid?: string;
-				readonly outcomeSet?: number;
-				readonly outcomeRoll?: number;
-				readonly outcomeIndex?: number;
 				readonly location: string;
 		  }
 		| {
@@ -59,15 +53,6 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				};
 		  }
 		| undefined;
-}
-
-interface SpaceRecipeLocation {
-	readonly line?: ProductionLineSchema.Type;
-	readonly sectionId: "general";
-	readonly intervalUid?: string;
-	readonly outcomeSet?: number;
-	readonly outcomeRoll?: number;
-	readonly outcomeIndex?: number;
 }
 
 const readPathIndexFn = (path: readonly PropertyKey[], field: string) => {
@@ -117,47 +102,11 @@ export const readSpaceDeleteBlockerLocationFn = ({
 			({ index }) => {
 				const space = config.spaces[index];
 				if (space === undefined) return undefined;
-				const recipe = match(path.slice(2))
-					.returnType<SpaceRecipeLocation>()
-					.with(
-						[
-							"interval",
-							P.number,
-							P.union("outcome", "roll", "sets"),
-							P.number,
-							...P.array(),
-						],
-						(path) => ({
-							sectionId: "general",
-							intervalUid: space.interval?.[path[1]]?.uid,
-							outcomeSet: readPathIndexFn(path, "sets"),
-							outcomeRoll: readPathIndexFn(path, "roll"),
-							outcomeIndex: readPathIndexFn(path, "outcome"),
-						}),
-					)
-					.otherwise(() => ({
-						line: undefined,
-						sectionId: "general" as const,
-						outcomeIndex: undefined,
-					}));
 				return {
 					kind: "space",
 					space,
-					sectionId: recipe.sectionId,
-					lineUid: recipe.line?.uid,
-					intervalUid: recipe.intervalUid,
-					outcomeSet: recipe.outcomeSet,
-					outcomeRoll: recipe.outcomeRoll,
-					...(recipe.outcomeIndex === undefined
-						? {}
-						: {
-								outcomeIndex: recipe.outcomeIndex,
-							}),
-					location:
-						recipe.line?.title ??
-						(recipe.sectionId === "general"
-							? "Space"
-							: (sectionLabelById[recipe.sectionId] ?? "Space")),
+					sectionId: "general",
+					location: "Space",
 				};
 			},
 		)

@@ -107,13 +107,5 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 			);
 		if (remaining.size === 0) return referenced;
 	}
-	for (const space of config.spaces) {
-		for (const { outcome } of [
-			...readTimerOutcomeEntriesFn(space),
-		])
-			readOutcomesFn(outcome, () => false);
-
-		if (remaining.size === 0) break;
-	}
 	return referenced;
 };

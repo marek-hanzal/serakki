@@ -3,7 +3,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
-import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 
 export namespace EngineFact {
 	/** Ordered outcome effects and their nested transition facts form one recursive contract. */
@@ -56,8 +55,7 @@ export type EngineFact =
 	| GameEventSchema.Type
 	| {
 			readonly type: "outcome:applied";
-			readonly originItemId?: IdSchema.Type;
-			readonly originSpace?: SpaceExecutionIdentity;
+			readonly originItemId: IdSchema.Type;
 			readonly effects: readonly EngineFact.AppliedOutcome[];
 	  }
 	| {

@@ -1,4 +1,3 @@
-import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameSourceProvenance } from "~/game-config-source/type/GameSourceProvenance";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
@@ -25,17 +24,6 @@ export const validateOutcomePositionsFn = ({
 			}).map((entry) => ({
 				...entry,
 				source: provenance.itemSourceById.get(itemUid),
-			})),
-		),
-		...config.spaces.flatMap((space, index) =>
-			readSpaceOutcomeEntriesFn(space).map(({ outcome, path }) => ({
-				outcome,
-				path: [
-					"spaces",
-					index,
-					...path,
-				],
-				source: provenance.spaces,
 			})),
 		),
 	].flatMap((entry) =>

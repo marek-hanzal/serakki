@@ -16,13 +16,13 @@ Select **Default** on the intended Production Line. Studio sets `production.defa
 
 Only Production owns Jobs and queued requests. Requests wait for a complete Board material cohort without claiming partial supply; `production.maxQueueSize` counts active and pending work across the owner. Zero-duration Production still uses normal dispatch. Immediate timer Outcomes commit atomically. Unavailable or blocked Interval attempts consume that pulse without a waiting request or Job. Intervals repeat at the next period; explicit Remove or Replace ends the Item phase.
 
-Order is `{ type: "order", target: { type: "query", itemUid: targetItemUid, distance: "near-close" }, productionUid, available? }`, or `target: { type: "self" }` for the actual Item subject. Choose an exact Production Line UID from that target's `production.lines`. Order addresses a specific Production Line independently of Default selection. Self belongs to the actual Apply/Receive participant, not the author; every possible subject must own the selected Production. Space plans support query Order but have no Self Item.
+Order is `{ type: "order", target: { type: "query", itemUid: targetItemUid, distance: "near-close" }, productionUid, available? }`, or `target: { type: "self" }` for the actual Item subject. Choose an exact Production Line UID from that target's `production.lines`. Order addresses a specific Production Line independently of Default selection. Self belongs to the actual Apply/Receive participant, not the author; every possible subject must own the selected Production.
 
 One Order tries current Board candidates in reach from the captured physical origin, nearest first with deterministic ties, and uses ordinary player enqueue admission on each. An expected rejection such as full capacity, unavailable Conditions or unaffordable Counter tries the next candidate. The first acceptance appends exactly one ordinary intent; nobody accepting blocks the whole owning attempt. Missing Material supply remains queueable, Board input payment and Jobs follow normal Production lifecycle, Counter affordability is checked at enqueue and payment happens only at start. A direct Reaction can enqueue through Order atomically with its other Outcomes; a later blocked sibling also rolls back that request. Waiting Reactions retry against current Runtime. There is no priority, queue fill, recursive Tick, extra queue pass or completion wait. Invalid references and engine errors are errors, never silently skipped candidates. Graph `order-outcome` is an exact command reference, not an Item-producing relationship.
 
 Material inputs always consume ingredients. Successful Production start pays all Counter costs first and destroys the complete selected Board cohort and its Inventories atomically with the Job. Failure leaves every identity and Counter unchanged. A paid Job never consumes or charges again, including output retry and cancellation. Reusable tools use ordinary Range Rules in Available. They stay on the Board, may be busy, and may serve multiple Lines. Losing a tool pauses ongoing work; any matching replacement resumes it, without retaining its identity.
 
-## Item and Space Intervals
+## Item Intervals
 
 Hint: Intervals, periodic, phase, UID
 
@@ -30,4 +30,4 @@ Hint: Intervals, periodic, phase, UID
 
 Each pulse is one atomic attempt. Weighted Outcome sets filter their Available Conditions before drawing one alternative; blocked or unavailable work leaves no partial changes and tries again next period. No pulse creates a Job, pending request or catch-up debt.
 
-Each exact owner identity/generation saves a phase and random ordinal per Interval UID. Due entries run in authored order and see earlier settled actions. Remove/Replace/reset retires later work from the old owner. A fresh phase is another Item definition: dry seed → watering Apply/Receive → growing seed with a growth interval → plant through Replace.
+Each exact Item identity saves a phase and random ordinal per Interval UID. Due entries run in authored order and see earlier settled actions. Remove/Replace/reset retires later work from the old owner. A fresh phase is another Item definition: dry seed → watering Apply/Receive → growing seed with a growth interval → plant through Replace.

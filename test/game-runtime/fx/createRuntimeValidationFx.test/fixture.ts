@@ -59,12 +59,6 @@ export const loaded = prepareGameConfigFn({
 			? {
 					...definition,
 					conditions: startTestConfig.items.tree.conditions,
-					interval: [
-						{
-							uid: "interval",
-							...interval,
-						},
-					],
 				}
 			: definition,
 	),
@@ -80,17 +74,6 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 	currentSpace: space,
 	spaceUidByInstance: {
 		[space]: "start",
-	},
-	spaceExecutionByInstance: {
-		[space]: {
-			generation: "generation:start",
-			schedule: {
-				interval: {
-					remainingMs: 100,
-					pulseSequence: 0,
-				},
-			},
-		},
 	},
 	items: [
 		"a",

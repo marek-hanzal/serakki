@@ -1,5 +1,4 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
-import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
@@ -42,17 +41,6 @@ export const assertOutcomePositionsFx = Effect.fn("assertOutcomePositionsFx")(fu
 								outcome,
 								path: path.slice(2),
 							})),
-			};
-		}),
-		...config.spaces.map((space) => {
-			const previousSpace = previous.spaces.find(({ uid }) => uid === space.uid);
-			return {
-				label: `Space ${space.uid}`,
-				value: space,
-				entries: readSpaceOutcomeEntriesFn(space),
-				previous: previousSpace,
-				previousEntries:
-					previousSpace === undefined ? [] : readSpaceOutcomeEntriesFn(previousSpace),
 			};
 		}),
 	];

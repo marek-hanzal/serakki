@@ -12,15 +12,11 @@ Hint: Item Instance, Space
 
 An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Space UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
 
-## Space timer behavior
+## Space metadata
 
-Hint: Space Interval Origin
+Hint: Space Conditions Origin
 
-A Space owns local Conditions. Canonical configuration and MCP also retain Space Intervals; Studio has no Space timer editor. Each Interval has a direct `sequence`, `roll` or `roll-set` Outcome plan with an optional Available Condition, an owner-local UID and an independent saved phase. Every initialized global or Inventory instance runs its own timers, including offscreen. Re-entry preserves them, reset replaces the exact execution generation, and Inventory destruction discards it. A blocked or unavailable pulse retries at the next period without implicit room removal.
-
-Item and Space Intervals have no input payments. A Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop, queried Counter changes and Order, global/Previous navigation, Space reset, Time, Playlist or Atmosphere. Self Drop, Move, Remove, Replace, Counter Self and Item Inventory destinations reject canonical admission.
-
-`origin: { x, y }` is one common spatial reference for this Space definition. Omission selects `floor(width/2), floor(height/2)` from the executing instance's active geometry. Active consumers require an enabled cell; a masked center needs an explicit enabled origin. Origin occupies nothing, selects no implicit Item and never falls back to another cell. Ordinary output placement keeps its own search policy.
+A Space retains local Conditions and optional origin metadata, without autonomous actions. Conditions cannot use Counter or In Space Rules. A supplied origin must be an enabled in-bounds cell; omission imposes no center requirement. Gameplay action origins belong to their actual Items.
 
 ## Board Spaces
 

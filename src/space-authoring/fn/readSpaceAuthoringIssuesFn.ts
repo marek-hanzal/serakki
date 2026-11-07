@@ -1,10 +1,8 @@
-import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { validateConfigReferencesFn } from "~/game-config-validation/fn/validateConfigReferencesFn";
 import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
-import { readOutcomePositionIssuesFn } from "~/game-config-validation/fn/readOutcomePositionIssuesFn";
 import { isMatching, match, P } from "ts-pattern";
 
 /** One Space Save validates its own references and identities while unfinished peers remain editable. */
@@ -76,13 +74,5 @@ export const readSpaceAuthoringIssuesFn = (
 			message: diagnostic.message,
 		});
 	}
-	for (const { outcome, path } of readSpaceOutcomeEntriesFn(space))
-		issues.push(
-			...readOutcomePositionIssuesFn({
-				outcome,
-				path,
-				config: candidate,
-			}),
-		);
 	return issues;
 };

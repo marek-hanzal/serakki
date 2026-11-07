@@ -86,20 +86,6 @@ const config = GameConfigSchema.parse({
 			: {
 					...space,
 					...timeConditions,
-					interval: [
-						{
-							uid: "interval",
-							intervalMs: 100,
-							type: "sequence",
-							outcome: [],
-						},
-						{
-							uid: "phase",
-							intervalMs: 100000,
-							type: "sequence",
-							outcome: [],
-						},
-					],
 				},
 	),
 });
@@ -154,9 +140,6 @@ it("credits every background owner once per rotation and the current room exactl
 			expect(sleeping.items.find((item) => item.id === remote)?.counters?.energy).toEqual({
 				value: 10,
 			});
-			expect(sleeping.spaceExecutionByInstance?.[remote]).toEqual(
-				seed.spaceExecutionByInstance?.[remote],
-			);
 			const { runtime } = yield* replayRuntimeStepsFx({
 				runtime: seed,
 				elapsedMs: BackgroundSimulationWindowMs,
@@ -188,12 +171,6 @@ it("credits every background owner once per rotation and the current room exactl
 					value: 10,
 				});
 			}
-			expect(runtime.spaceExecutionByInstance?.[remote]?.schedule).toMatchObject({
-				phase: {
-					remainingMs: 99_900,
-					pulseSequence: 0,
-				},
-			});
 			expect(runtime.time).toBe(720 + steps * 0.0375);
 		}).pipe(
 			useGameFx({

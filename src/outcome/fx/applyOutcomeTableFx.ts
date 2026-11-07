@@ -26,12 +26,6 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	let type: "success" | "noop" = "noop";
 	for (const outcome of table.outcome) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
-		if (
-			table.spaceExecution !== undefined &&
-			draft.spaceExecutionByInstance?.[table.spaceExecution.space]?.generation !==
-				table.spaceExecution.generation
-		)
-			break;
 		const result = yield* applyOutcomeFx({
 			outcome,
 			origin: table.placementOrigin,

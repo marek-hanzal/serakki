@@ -1,6 +1,6 @@
+import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { useState } from "react";
 import { match } from "ts-pattern";
-import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
@@ -10,7 +10,7 @@ export const SpaceExecutionFields = ({
 	value,
 	section,
 }: {
-	readonly value: SpaceDraft;
+	readonly value: SpaceSchema.Type;
 	readonly section: SpaceSection;
 }) => {
 	const { selection } = useLineAuthoring();

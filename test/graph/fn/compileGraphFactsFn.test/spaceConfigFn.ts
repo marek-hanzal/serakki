@@ -89,20 +89,6 @@ export const spaceConfigFn = () =>
 							},
 						},
 					],
-					interval: [
-						{
-							uid: "interval",
-							intervalMs: 500,
-							...outputFn("B"),
-							available: "gate",
-						},
-						{
-							uid: "phase",
-							intervalMs: 1000,
-							...outputFn("B"),
-							available: "gate",
-						},
-					],
 				},
 			],
 		},

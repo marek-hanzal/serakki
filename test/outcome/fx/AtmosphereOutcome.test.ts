@@ -2,7 +2,6 @@ import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSim
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -22,7 +21,6 @@ import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { home, room, configFn, selectionFn, settleFx } from "./AtmosphereOutcome.test/fixture";
 
 const assertContinuousFn = (actual: AtmosphereLighting, expected: AtmosphereLighting) => {
@@ -112,7 +110,6 @@ it("changes three independent room instances through an ordinary Item Line and r
 				],
 				room,
 				room,
-				undefined,
 				originActor.id,
 			);
 			yield* settleFx(
@@ -356,28 +353,9 @@ it("coalesces ordered choices, retargets the running field without a lock, prese
 	);
 });
 
-// Missing proof: reset has distinct stable-room versus retired-consumer semantics, while destroyed rooms never revive.
-it("keeps Item reset order, retires a Space generation, and removes exact Inventory atmosphere state on destruction", () => {
-	const base = configFn();
-	const source = GameConfigSchema.parse({
-		...base,
-		spaces: base.spaces.map((entry) =>
-			entry.uid !== "room"
-				? entry
-				: {
-						...entry,
-						conditions: timeConditions.conditions,
-						interval: [
-							{
-								uid: "phase",
-								intervalMs: 1000,
-								type: "sequence",
-								outcome: [],
-							},
-						],
-					},
-		),
-	});
+// Reset preserves ordinary Item Outcome order, while destroyed rooms never revive.
+it("keeps Item reset order and removes exact Inventory atmosphere state on destruction", () => {
+	const source = configFn();
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -386,7 +364,6 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 				spaceUid: "room",
 			};
 			const initial = yield* readRuntimeFx();
-			const generation = initial.spaceExecutionByInstance![room]!.generation;
 			yield* settleFx(
 				[
 					selectionFn("cold"),
@@ -395,14 +372,9 @@ it("keeps Item reset order, retires a Space generation, and removes exact Invent
 				],
 				room,
 				room,
-				{
-					space: room,
-					generation,
-				},
 			);
 			const stopped = yield* readRuntimeFx();
-			expect(stopped.spaceExecutionByInstance?.[room]?.generation).not.toBe(generation);
-			expect(stopped.atmosphereBySpace?.[room]).toBeUndefined();
+			expect(stopped.atmosphereBySpace?.[room]?.atmosphereUid).toBe("warm");
 			yield* settleFx([
 				reset,
 				selectionFn("warm"),

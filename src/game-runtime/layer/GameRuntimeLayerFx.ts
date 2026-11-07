@@ -18,8 +18,6 @@ import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRu
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn";
-import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
-import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 
 interface GameRuntimeLayerProps {
 	config: GameConfig;
@@ -31,16 +29,6 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 	const configLayer = Layer.succeed(GameConfigFx, config);
 	const itemIndexLayer = Layer.effect(RuntimeItemIndexFx, createRuntimeItemIndexFx());
 	const validationLayer = Layer.effect(RuntimeValidationFx, createRuntimeValidationFx());
-	const spaceExecutionChecksLayer = Layer.sync(
-		SpaceExecutionChecksFx,
-		() =>
-			new Map(
-				config.spaces.map((space) => [
-					space,
-					readSpaceExecutionContextIssuesFn(space),
-				]),
-			),
-	);
 	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () => compileConditionPlansFn(config));
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
@@ -60,7 +48,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 			),
 			Effect.flatMap(makeRuntimeStoreFx),
 		),
-	).pipe(Layer.provide(Layer.mergeAll(configLayer, validationLayer, spaceExecutionChecksLayer)));
+	).pipe(Layer.provide(Layer.mergeAll(configLayer, validationLayer)));
 	const runtimeReadLayer = Layer.effect(
 		RuntimeFx,
 		RuntimeStoreFx.pipe(
@@ -89,7 +77,6 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 		configLayer,
 		itemIndexLayer,
 		validationLayer,
-		spaceExecutionChecksLayer,
 		conditionPlansLayer,
 		interactionLayer,
 		runtimeStoreLayer,

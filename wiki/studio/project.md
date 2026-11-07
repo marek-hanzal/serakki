@@ -13,7 +13,7 @@
 | **Board — Initialize at startup** | Global rooms that should begin simulating immediately, even before a visit. |
 | **Images** | Welcome and About pictures from the Images library. |
 
-Other global rooms start on their first successful use. Each Item’s Inventory starts through its own first interaction. This matters for [Space timers and spawning](examples/living-space.md).
+Other global rooms start on their first successful use. Each Item’s Inventory starts through its own first interaction. This matters for [Item timers and spawning](examples/living-space.md).
 
 > **Keep Project ID stable.** Changing it creates a separate game identity with separate saves. Renaming the title does not.
 

@@ -9,7 +9,7 @@ In a recipe, add **Outcomes → Direct outcomes → Order**:
 | Field | Meaning |
 | --- | --- |
 | **Target → Self** | Request work on this branch’s actual Item. |
-| **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. Available on Space-owned plans too. |
+| **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. |
 | **Production Line** | Select an exact timed Line independently of Default or its interface. |
 
 Each Production Line has its own recipe and UID, even when two Lines share a title. Groups cannot select a shared Production action, and candidates use ordinary Board admission.

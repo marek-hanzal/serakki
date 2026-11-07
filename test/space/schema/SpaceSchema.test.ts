@@ -11,7 +11,7 @@ const space = SpaceSchema.parse({
 	board: [],
 });
 
-it("rejects Item-only requirements and Outcomes even when the timer candidate cannot run", () => {
+it("rejects Item-only Rules in dormant Space Conditions", () => {
 	const result = SpaceSchema.safeParse({
 		...space,
 		conditions: [
@@ -35,20 +35,6 @@ it("rejects Item-only requirements and Outcomes even when the timer candidate ca
 				},
 			},
 		],
-		interval: [
-			{
-				uid: "interval",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [
-					{
-						type: "item",
-						subject: "self",
-						placement: "drop",
-					},
-				],
-			},
-		],
 	});
 	expect(result.success).toBe(false);
 	if (result.success) throw new Error("Item-only Space context was admitted.");
@@ -61,37 +47,27 @@ it("rejects Item-only requirements and Outcomes even when the timer candidate ca
 				"children",
 				0,
 			],
-			[
-				"interval",
-				0,
-				"outcome",
-				0,
-			],
 		]),
 	);
 });
 
-it("requires an explicit enabled origin when an active Space's geometric center is masked", () => {
+it("requires an explicitly supplied Space origin to be enabled", () => {
 	const source = {
 		...space,
+		origin: {
+			x: 2,
+			y: 2,
+		},
 		mask: [
 			{
 				x: 2,
 				y: 2,
 			},
 		],
-		interval: [
-			{
-				uid: "interval",
-				intervalMs: 100,
-				type: "sequence",
-				outcome: [],
-			},
-		],
 	};
 	const result = SpaceSchema.safeParse(source);
 	expect(result.success).toBe(false);
-	if (result.success) throw new Error("Masked default Space origin was admitted.");
+	if (result.success) throw new Error("Masked explicit Space origin was admitted.");
 	expect(result.error.issues).toContainEqual(
 		expect.objectContaining({
 			path: [

@@ -1674,7 +1674,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		}
 	}
 	for (const [index, space] of (config.spaces ?? []).entries()) {
-		const owner = `space:${space.uid}`;
 		const base: Source = [
 			"spaces",
 			index,
@@ -1686,7 +1685,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			base,
 		);
-		compileScheduleFactsFn(space, owner, base);
 		const atmosphereSource = [
 			"spaces",
 			index,

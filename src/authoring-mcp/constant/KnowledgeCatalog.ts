@@ -101,7 +101,7 @@ export const KnowledgeCatalog = [
 		topic: "gameplay-spaces",
 		parent: "gameplay",
 		description:
-			"Space geometry, execution origin, initial rooms and portable containers with separate Item/player routes.",
+			"Space geometry, optional origin metadata, initial rooms and portable containers with separate Item/player routes.",
 		text: knowledgeGameplaySpaces,
 	},
 	{

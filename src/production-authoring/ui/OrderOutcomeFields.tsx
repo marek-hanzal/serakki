@@ -11,7 +11,7 @@ import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 import { Markdown } from "~/ui/ui/Markdown";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
-/** Item and Space plans share exact Production-use authoring; Self follows the actual consumer. */
+/** Exact Production recipe authoring; Self follows the actual Item subject. */
 export const OrderOutcomeFields = ({
 	value,
 	onChangeFn,

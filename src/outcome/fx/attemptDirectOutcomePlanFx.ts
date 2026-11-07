@@ -6,7 +6,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { DirectOutcomePlanSchema } from "~/outcome/schema/DirectOutcomePlanSchema";
-import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 
@@ -21,7 +20,6 @@ export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 	function* ({
 		definitions,
 		subject,
-		spaceExecution,
 		origin,
 		outcome,
 		runtime,
@@ -31,21 +29,12 @@ export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 		readonly outcome: DirectOutcomePlanSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly randomSeed: string;
-	} & (
-		| {
-				readonly subject: RuntimeItemSchema.Type;
-				readonly spaceExecution?: never;
-		  }
-		| {
-				readonly subject?: never;
-				readonly spaceExecution: SpaceExecutionIdentity;
-		  }
-	)) {
+		readonly subject: RuntimeItemSchema.Type;
+	}) {
 		const resolved = yield* resolveOutcomeTableFx({
 			definitions,
-			ownerItemId: subject?.id,
+			ownerItemId: subject.id,
 			subject,
-			spaceExecution,
 			origin,
 			contextRuntime: runtime,
 			outcome,
@@ -76,12 +65,7 @@ export const attemptDirectOutcomePlanFx = Effect.fnUntraced(
 					: [
 							{
 								type: "outcome:applied",
-								originItemId: subject?.id,
-								...(spaceExecution === undefined
-									? {}
-									: {
-											originSpace: spaceExecution,
-										}),
+								originItemId: subject.id,
 								effects: applied.effects,
 							},
 						],

@@ -31,7 +31,7 @@ Apply/Receive headers retain their exact owner, UID, direction and selector. Eac
 
 In Space Rules remain in `rule_sets.json` as `type: "in-space"` and `spaceUid`. `graph_edges` carries exact `rule-space` definition references with owner-qualified RuleSet identity, occurrence path and NOT. No runtime instance or evaluated eligibility is materialized.
 
-Space-owned direct plans use `graph_operations`, `intervals`, Outcome and logic projections with exact Space ownership. Join local definitions through `owner_id`; an equal Item UID is a separate namespace. Spaces own no Lines or inputs.
+Space definitions retain `behavior_owners`, Condition and RuleSet projections with exact Space ownership. Join local definitions through `owner_id`; an equal Item UID is a separate namespace. Spaces own no operations, Lines, Intervals or inputs.
 
 The `outcomes` table exposes signed `counter_delta` with `counter_target_type` and `counter_distance`. Targeted Item Drops expose `drop_target_type`, `drop_target_space_uid`, and `drop_target_x` and `drop_target_y` for exact coordinates. Move targets live directly on `outcomes`: `move_selector_type`, `move_item_uid` and `move_group_name` retain the optional Item/Group/Any selector. NULL selector means Wander. The operation's `selfItemUids` identifies actual Self independently of the Move target. Move has no catalogue table. These projections contain no route or concrete runtime target.
 
@@ -45,6 +45,6 @@ Outcome roots retain `outcome_form = sequence | roll | roll-set`. `outcome_sets`
 
 Production, interaction headers, direct plans, weighted sets and Outcome leaves retain supplied availability references. Rows in `lines` contain only Production recipes and join their exact owner identity and source path. Direct Intervals and Reactions retain their complete plans in `graph_operations`, with exact local UID and owner-qualified Condition references.
 
-`intervals` materializes each owner-local periodic action with `(owner_id,uid)`, authored `interval_index`, `interval_ms`, action form and exact `source_json`. Item/Space rows have no singular timer duration. Each direct plan uses its distinct interval operation; interval UIDs never identify a Production recipe.
+`intervals` materializes each Item-local periodic action with `(owner_id,uid)`, authored `interval_index`, `interval_ms`, action form and exact `source_json`. Item rows have no singular timer duration. Each direct plan uses its distinct interval operation; interval UIDs never identify a Production recipe.
 
 `line_uses` is the analytical ownership/timing view of Production recipes. It reads the canonical operation `data`, `default` and `source` fields. Its `line_uid`, `source_uid` and `production_uid` columns refer to the same authored recipe UID; no encoded execution UID or independent consumer choice exists.

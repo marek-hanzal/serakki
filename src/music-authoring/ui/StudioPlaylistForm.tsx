@@ -72,12 +72,6 @@ const PlaylistReferenceLink = ({
 						spaceUid: target.space.uid,
 						sectionId: target.sectionId,
 					},
-					search: {
-						lineUid: target.lineUid,
-						outcomeSet: target.outcomeSet,
-						outcomeRoll: target.outcomeRoll,
-						outcomeIndex: target.outcomeIndex,
-					},
 				}}
 			/>
 		);

@@ -1,7 +1,6 @@
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
-import { checkSpaceExecutionStatesFn } from "~/space/fn/checkSpaceExecutionStatesFn";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
 import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
@@ -13,7 +12,6 @@ import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/Locat
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
 import { Effect, Option } from "effect";
-import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -42,29 +40,6 @@ interface CheckRuntimeProps {
 	baseline?: checkRuntimeFx.Baseline;
 }
 
-const readChangedSpaceExecutionsFn = (
-	previous: RuntimeSchema.Type,
-	runtime: RuntimeSchema.Type,
-): ReadonlySet<IdSchema.Type> | undefined => {
-	// Registry identity covers both definition rebinding and instance removal.
-	if (previous.spaceUidByInstance !== runtime.spaceUidByInstance) return undefined;
-	const before = previous.spaceExecutionByInstance ?? {};
-	const after = runtime.spaceExecutionByInstance ?? {};
-	const spaces = new Set<IdSchema.Type>();
-	for (const space of new Set([
-		...Object.keys(runtime.spaceUidByInstance),
-		...Object.keys(after),
-	])) {
-		// Presence matters even for malformed undefined values.
-		if (
-			Object.hasOwn(before, space) !== Object.hasOwn(after, space) ||
-			before[space] !== after[space]
-		)
-			spaces.add(space);
-	}
-	return spaces;
-};
-
 /** Reuse only proven immutable inputs; a changed global relationship still checks the whole candidate. */
 const readCheckScopeFx = (
 	runtime: RuntimeSchema.Type,
@@ -78,7 +53,6 @@ const readCheckScopeFx = (
 				sameDefinitions: false,
 				sameLocations: false,
 				sameInventories: false,
-				spaces: undefined,
 			};
 		const previous = baseline.runtime;
 		let sameIds = previous.items.length === runtime.items.length;
@@ -115,7 +89,6 @@ const readCheckScopeFx = (
 			sameDefinitions,
 			sameLocations,
 			sameInventories,
-			spaces: readChangedSpaceExecutionsFn(previous, runtime),
 		};
 	});
 
@@ -237,7 +210,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 		owners: yield* readJobOwnersFx(runtime),
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
-	const spaceChecks = Option.getOrUndefined(yield* Effect.serviceOption(SpaceExecutionChecksFx));
 
 	return {
 		issues: [
@@ -252,12 +224,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 			...checkCounterStatesFn(runtime, scope.items),
 			...checkReactionStatesFn(runtime, scope.items),
 
-			...checkSpaceExecutionStatesFn({
-				runtime,
-				config,
-				spaces: scope.spaces,
-				checks: spaceChecks,
-			}),
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {
 					if (

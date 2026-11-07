@@ -3,7 +3,6 @@ import { resolveMoveOutcomeFx } from "./resolveMoveOutcomeFx";
 import { resolveOrderOutcomeFx } from "./resolveOrderOutcomeFx";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
-import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
 import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -31,7 +30,6 @@ export namespace resolveOutcomeTableFx {
 	export type Props = {
 		readonly definitions: evaluateConditionFx.Props["definitions"];
 		readonly ownerItemId?: IdSchema.Type;
-		readonly spaceExecution?: SpaceExecutionIdentity;
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin?: BoardLocationSchema.Type;
 		readonly interactionTargetItemId?: IdSchema.Type;
@@ -42,7 +40,6 @@ export namespace resolveOutcomeTableFx {
 	export interface Result {
 		readonly origin: BoardLocationSchema.Type;
 		readonly placementOrigin: BoardLocationSchema.Type;
-		readonly spaceExecution?: SpaceExecutionIdentity;
 		readonly outcome: readonly ResolvedOutcome[];
 		readonly unavailable?: true;
 	}
@@ -51,7 +48,6 @@ export namespace resolveOutcomeTableFx {
 /** Resolves chance groups and their leaves in draw order, retaining one context for application. */
 export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 	definitions,
-	spaceExecution,
 	origin,
 	contextRuntime,
 	subject,
@@ -66,7 +62,6 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 		const resolved: resolveOutcomeTableFx.Result = {
 			origin,
 			placementOrigin,
-			spaceExecution,
 			outcome: resolvedOutcomes,
 		};
 		if (

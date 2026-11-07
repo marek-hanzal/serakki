@@ -241,32 +241,30 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 								/>
 							</div>
 							<StudioChoiceControl
-								label="Execution origin"
-								value={value.origin === undefined ? "center" : "explicit"}
+								label="Origin"
+								value={value.origin === undefined ? "unset" : "explicit"}
 								options={[
 									{
-										value: "center",
-										label: "Geometric center",
+										value: "unset",
+										label: "Not set",
 										icon: LocateFixed,
-										description:
-											"Use the Space's geometric center as the action origin.",
+										description: "Leave the optional origin unset.",
 									},
 									{
 										value: "explicit",
 										label: "Exact cell",
 										icon: MapPin,
-										description:
-											"Use the coordinates you choose as the action origin.",
+										description: "Use these coordinates as the reference cell.",
 									},
 								]}
 								error={fieldErrorFn("origin")}
-								description="The origin is a spatial reference, not an occupant. Active consumers require an enabled cell."
+								description="The origin occupies no cell. An explicit origin must be enabled."
 								onChangeFn={(mode) => {
 									touchFieldFn("origin");
 									setValueFn({
 										...value,
 										origin:
-											mode === "center"
+											mode === "unset"
 												? undefined
 												: {
 														x: Math.floor(value.width / 2),

@@ -1,5 +1,4 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
@@ -470,8 +469,21 @@ const validateOutcomeFn = ({
 				type: "order",
 			},
 			(drop) => {
-				const targetItemUid =
-					drop.target.type === "query" ? drop.target.itemUid : undefined;
+				const targetItemUid = match(drop.target)
+					.with(
+						{
+							type: "query",
+							itemUid: P.select(),
+						},
+						(itemUid) => itemUid,
+					)
+					.with(
+						{
+							type: "self",
+						},
+						() => undefined,
+					)
+					.exhaustive();
 				if (targetItemUid !== undefined)
 					diagnostics.push(
 						...validateSelectorReferenceFn({
@@ -1035,22 +1047,6 @@ const validateSpaceReferencesFn = ({
 				)
 				.otherwise(() => undefined);
 		}
-	for (const entry of readSpaceOutcomeEntriesFn(space)) {
-		diagnostics.push(
-			...validateOutcomeReferencesFn({
-				config,
-				groups,
-				item: space,
-				selfItems: [],
-				outcome: entry.outcome,
-				path: [
-					...path,
-					...entry.path,
-				],
-				source,
-			}),
-		);
-	}
 	for (const reference of readAuthoredSpaceReferencesFn(space))
 		if (!config.spaces.some(({ uid }) => uid === reference.spaceUid))
 			missingFn(

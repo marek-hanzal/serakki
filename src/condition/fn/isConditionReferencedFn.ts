@@ -5,7 +5,7 @@ const referenceFields = new Set([
 	"unlock",
 ]);
 
-/** Draft references use the same four fields on Item and Space consumers. */
+/** Draft consumers reference Conditions through four authored fields. */
 export const isConditionReferencedFn = (owner: object, uid: string): boolean => {
 	const pending = [
 		owner,

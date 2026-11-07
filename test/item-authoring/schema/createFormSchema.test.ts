@@ -82,7 +82,7 @@ describe("createFormSchema", () => {
 		});
 		expect(result.success).toBe(true);
 	});
-	it("blocks removal of a Counter used by a Space Outcome", () => {
+	it("blocks removal of a Counter used by another Item Interval", () => {
 		const water = {
 			...studioTestConfig.items.water,
 			counters: [
@@ -105,30 +105,26 @@ describe("createFormSchema", () => {
 			items: {
 				...studioTestConfig.items,
 				water,
-			},
-			spaces: studioTestConfig.spaces.map((space, index) =>
-				index === 0
-					? {
-							...space,
-
-							interval: [
+				actor: {
+					...studioTestConfig.items.water,
+					uid: "actor",
+					interval: [
+						{
+							uid: "interval",
+							intervalMs: 100,
+							type: "sequence",
+							outcome: [
 								{
-									uid: "interval",
-									intervalMs: 100,
-									type: "sequence",
-									outcome: [
-										{
-											type: "counter",
-											target,
-											counterUid: "stock",
-											delta: 1,
-										},
-									],
+									type: "counter",
+									target,
+									counterUid: "stock",
+									delta: 1,
 								},
 							],
-						}
-					: space,
-			),
+						},
+					],
+				},
+			},
 		});
 		const validate = createItemAuthoringValidatorFn(config);
 		expect([

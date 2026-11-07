@@ -1,6 +1,6 @@
 import { Markdown } from "~/ui/ui/Markdown";
 
-/** Shared Drop contract for Item and Space Outcome authoring. */
+/** Drop contract for Item Outcome authoring. */
 export const DropHelp = () => (
 	<Markdown>
 		{

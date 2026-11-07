@@ -64,15 +64,6 @@ export const destroyInventoriesFx = Effect.fnUntraced(function* ({
 				ownerItemIds: discardedIds,
 				runtime,
 			}),
-			...(runtime.spaceExecutionByInstance === undefined
-				? {}
-				: {
-						spaceExecutionByInstance: Object.fromEntries(
-							Object.entries(runtime.spaceExecutionByInstance).filter(
-								([space]) => !spaces.has(space),
-							),
-						),
-					}),
 			...(runtime.atmosphereBySpace === undefined
 				? {}
 				: {

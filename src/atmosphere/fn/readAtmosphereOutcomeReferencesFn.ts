@@ -3,9 +3,8 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { isMatching } from "ts-pattern";
 import { readItemOutcomeEntriesFn } from "~/game-config-validation/fn/readItemOutcomeEntriesFn";
-import { readSpaceOutcomeEntriesFn } from "~/space/fn/readSpaceOutcomeEntriesFn";
 
-/** Exact Item and Space Outcome leaves with guarded Atmosphere references. */
+/** Exact Item Outcome leaves with guarded Atmosphere references. */
 export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphereUid: string) => {
 	const owners = [
 		...[
@@ -17,11 +16,6 @@ export const readAtmosphereOutcomeReferencesFn = (config: GameConfig, atmosphere
 				item: owner,
 				itemUid: owner.uid,
 			}),
-		})),
-		...config.spaces.map((owner) => ({
-			ownerKind: "space" as const,
-			owner,
-			entries: readSpaceOutcomeEntriesFn(owner),
 		})),
 	];
 	return owners.flatMap(({ ownerKind, owner, entries }) => {

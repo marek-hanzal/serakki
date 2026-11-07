@@ -14,7 +14,6 @@ import { readSpaceAuthoringIssuesFn } from "~/space-authoring/fn/readSpaceAuthor
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { resizeSpaceMaskFn } from "~/space-authoring/fn/resizeSpaceMaskFn";
 import { readSpaceSaveBoardFn } from "~/space-authoring/fn/readSpaceSaveBoardFn";
-import type { SpaceDraft } from "~/space-authoring/type/SpaceDraft";
 import { SpaceSchema } from "~/space/schema/SpaceSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -31,9 +30,9 @@ export namespace useSpaceFormController {
 	export interface Output {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly confirmation?: useStudioDraftSession.Confirmation;
-		readonly value: SpaceDraft;
+		readonly value: SpaceSchema.Type;
 		readonly dimensions?: SizeSchema.Type;
-		readonly setValueFn: Dispatch<SetStateAction<SpaceDraft>>;
+		readonly setValueFn: Dispatch<SetStateAction<SpaceSchema.Type>>;
 		readonly touchFieldFn: (field: string) => void;
 		readonly dirty: boolean;
 		readonly missing: boolean;
@@ -51,11 +50,10 @@ export namespace useSpaceFormController {
 	}
 }
 
-const readSpaceSaveValueFn = (value: SpaceDraft) => {
+const readSpaceSaveValueFn = (value: SpaceSchema.Type) => {
 	return {
 		...value,
 		board: readSpaceSaveBoardFn(value),
-		interval: value.interval?.length ? value.interval : undefined,
 	};
 };
 
@@ -93,21 +91,21 @@ export const useSpaceFormController = ({
 		space ??
 		initial.value;
 	const [draft, setDraftFn] = useState<{
-		readonly source: SpaceDraft;
-		readonly value: SpaceDraft;
+		readonly source: SpaceSchema.Type;
+		readonly value: SpaceSchema.Type;
 	}>();
 	const [error, setErrorFn] = useState<string>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
-		readonly value: SpaceDraft;
+		readonly value: SpaceSchema.Type;
 	}>();
 	const saving = active !== null;
 	// Only a draft or admitted write retains fields; pristine forms project canonical source directly.
 	const value = draft?.value ?? active?.value ?? canonical;
 	const dirty = draft !== undefined;
-	const setValueFn = useCallback<Dispatch<SetStateAction<SpaceDraft>>>(
+	const setValueFn = useCallback<Dispatch<SetStateAction<SpaceSchema.Type>>>(
 		(next) => {
 			if (!canActFn() || readActiveFn() !== null) return;
 			setDraftFn((current) => {

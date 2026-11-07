@@ -1,4 +1,3 @@
-import { SpaceExecutionStateSchema } from "~/space/schema/SpaceExecutionStateSchema";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { SpaceUidByInstanceSchema } from "~/game-runtime/schema/SpaceUidByInstanceSchema";
 import { z } from "zod";
@@ -36,7 +35,6 @@ export const StateSchema = z
 			"The active named background playlist; absence selects the global Music playlist.",
 		),
 		spaceUidByInstance: SpaceUidByInstanceSchema,
-		spaceExecutionByInstance: z.record(IdSchema, SpaceExecutionStateSchema).optional(),
 		items: z.array(StateItemSchema),
 		jobs: z.array(JobSchema),
 		jobQueue: z.array(JobQueueRequestSchema),

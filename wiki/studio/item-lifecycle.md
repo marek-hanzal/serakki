@@ -32,7 +32,7 @@ Remove and Replace discard the owner’s work and recursively destroy its Invent
 
 Every surviving ingredient and tool keeps its own Board location and Intervals. Consumed ingredients are gone at successful start, so they cannot expire or invalidate a running Job later. A tool’s disappearance can make live Available fail and pause work; any matching replacement can resume it.
 
-**Reset Space** discards that room’s contents and work without refunds. A Space-owned reset stops the old execution and skips its remaining Outcomes. An Item-owned reset keeps the room address, so later ordinary drops can use the rebuilt Board.
+**Reset Space** discards that room’s contents and work without refunds. An Item-owned reset keeps the room address, so later ordinary drops can use the rebuilt Board.
 
 Destroying an Inventory stops results anchored there; later results do not recreate it.
 

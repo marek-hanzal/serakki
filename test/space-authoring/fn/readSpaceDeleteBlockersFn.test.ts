@@ -185,32 +185,19 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		...target,
 		uid: "B",
 		title: "Referrer",
-		conditions: timeConditions.conditions,
-		interval: [
+		conditions: [
 			{
-				uid: "interval",
-				intervalMs: 100,
-				type: "roll-set",
-				sets: [
-					{
-						type: "roll",
-						weight: 1,
-						roll: [
-							{
-								chance: 1,
-								outcome: [
-									{
-										type: "space",
-										space: {
-											type: "space",
-											spaceUid: "A",
-										},
-									},
-								],
-							},
-						],
+				uid: "reference",
+				title: "Reference",
+				root: {
+					type: "atmosphere-point",
+					space: {
+						type: "space",
+						spaceUid: "A",
 					},
-				],
+					atmosphereUid: "atmosphere:default",
+					pointUid: "pending",
+				},
 			},
 		],
 	});
@@ -226,14 +213,9 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 	expect(blockers[0].path).toEqual([
 		"spaces",
 		1,
-		"interval",
+		"conditions",
 		0,
-		"sets",
-		0,
-		"roll",
-		0,
-		"outcome",
-		0,
+		"root",
 		"space",
 		"spaceUid",
 	]);
@@ -247,10 +229,5 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		space: {
 			uid: "B",
 		},
-		lineUid: undefined,
-		intervalUid: "interval",
-		outcomeSet: 0,
-		outcomeRoll: 0,
-		outcomeIndex: 0,
 	});
 });

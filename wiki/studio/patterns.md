@@ -21,7 +21,7 @@ Choose a result you want, then follow its short setup.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 - **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.
-- **Tickets assign work automatically:** a [Space Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
+- **Tickets assign work automatically:** a [Item Interval and Order](orders.md#dispatch-tickets-to-a-machine) consume one ticket only when a machine accepts its request.
 - **A creature wanders and interacts:** [Move](movement.md#make-a-creature-wander) enters empty cells or matching Apply / Receive rules, with no Swap.
 - **An exhausted device resets completely:** [Replace](item-lifecycle.md) creates a fresh copy with its initial Counters and timers.
 
