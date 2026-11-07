@@ -144,8 +144,7 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 				bloom: lease.bloomTextureFx ?? Effect.succeed(undefined),
 				glow: lease.glowTextureFx ?? Effect.succeed(undefined),
 				glowBloom: lease.glowBloomTextureFx ?? Effect.succeed(undefined),
-				shadow: lease.shadowTextureFx,
-				occlusion: lease.occlusionTextureFx,
+				mask: lease.maskTextureFx,
 			},
 			{
 				concurrency: "unbounded",
@@ -164,16 +163,16 @@ export const createActorVisualFx = Effect.fn("createActorVisualFx")(function* ({
 			visual.primaryBloom = loaded.bloom;
 			visual.primaryGlowTexture = loaded.glow;
 			visual.primaryGlowBloom = loaded.glowBloom;
-			visual.shadowMask = loaded.shadow;
-			visual.occlusionMask = loaded.occlusion;
-			if (loaded.occlusion !== undefined) {
-				const mask = texture(loaded.occlusion.texture);
-				primaryOcclusion.material.map = loaded.occlusion.texture;
+			visual.shadowMask = loaded.mask;
+			visual.occlusionMask = loaded.mask;
+			if (loaded.mask !== undefined) {
+				const mask = texture(loaded.mask.texture);
+				// materialColor must remain the AO tint: a map would multiply it by packed data RGB.
 				// Preserve the former display-space multiply while Three blends linear light.
 				primaryOcclusion.material.colorNode = mix(
 					vec3(1),
 					materialColor.rgb,
-					mask.a.mul(materialOpacity),
+					mask.g.mul(materialOpacity),
 				).pow(2.2);
 				primaryOcclusion.material.opacityNode = float(1);
 				primaryOcclusion.material.needsUpdate = true;

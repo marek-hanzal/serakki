@@ -13,36 +13,21 @@ import stoneUrl from "../assets/stone.avif?url";
 import woodlandPortalUrl from "../assets/uxaz9eg7nvckhiyqmwbip29g.avif?url";
 import returnPortalUrl from "../assets/f6we97er19p92doqfom7j3ao.avif?url";
 import fawnUrl from "../assets/fawn.avif?url";
-import axeshadowUrl from "../assets/axe-art.material.shadow.avif?url";
-import axeocclusionUrl from "../assets/axe-art.material.occlusion.avif?url";
-import logshadowUrl from "../assets/log-art.material.shadow.avif?url";
-import logocclusionUrl from "../assets/log-art.material.occlusion.avif?url";
-import woodshadowUrl from "../assets/wood-art.material.shadow.avif?url";
-import woodocclusionUrl from "../assets/wood-art.material.occlusion.avif?url";
-import flintshadowUrl from "../assets/flint-art.material.shadow.avif?url";
-import flintocclusionUrl from "../assets/flint-art.material.occlusion.avif?url";
-import campshadowUrl from "../assets/camp-art.material.shadow.avif?url";
-import campocclusionUrl from "../assets/camp-art.material.occlusion.avif?url";
-import fireshadowUrl from "../assets/fire-art.material.shadow.avif?url";
-import fireocclusionUrl from "../assets/fire-art.material.occlusion.avif?url";
-import puppyshadowUrl from "../assets/puppy-art.material.shadow.avif?url";
-import puppyocclusionUrl from "../assets/puppy-art.material.occlusion.avif?url";
-import pillowshadowUrl from "../assets/pillow-art.material.shadow.avif?url";
-import pillowocclusionUrl from "../assets/pillow-art.material.occlusion.avif?url";
-import playfulPuppyshadowUrl from "../assets/playful-puppy-art.material.shadow.avif?url";
-import playfulPuppyocclusionUrl from "../assets/playful-puppy-art.material.occlusion.avif?url";
-import fluffshadowUrl from "../assets/fluff-art.material.shadow.avif?url";
-import fluffocclusionUrl from "../assets/fluff-art.material.occlusion.avif?url";
-import workshopshadowUrl from "../assets/workshop-art.material.shadow.avif?url";
-import workshopocclusionUrl from "../assets/workshop-art.material.occlusion.avif?url";
-import stoneshadowUrl from "../assets/stone-art.material.shadow.avif?url";
-import stoneocclusionUrl from "../assets/stone-art.material.occlusion.avif?url";
-import woodlandPortalshadowUrl from "../assets/woodland-portal-art.material.shadow.avif?url";
-import woodlandPortalocclusionUrl from "../assets/woodland-portal-art.material.occlusion.avif?url";
-import returnPortalshadowUrl from "../assets/return-portal-art.material.shadow.avif?url";
-import returnPortalocclusionUrl from "../assets/return-portal-art.material.occlusion.avif?url";
-import fawnshadowUrl from "../assets/fawn-art.material.shadow.avif?url";
-import fawnocclusionUrl from "../assets/fawn-art.material.occlusion.avif?url";
+import axeMaskUrl from "../assets/axe-art.material.mask.avif?url";
+import logMaskUrl from "../assets/log-art.material.mask.avif?url";
+import woodMaskUrl from "../assets/wood-art.material.mask.avif?url";
+import flintMaskUrl from "../assets/flint-art.material.mask.avif?url";
+import campMaskUrl from "../assets/camp-art.material.mask.avif?url";
+import fireMaskUrl from "../assets/fire-art.material.mask.avif?url";
+import puppyMaskUrl from "../assets/puppy-art.material.mask.avif?url";
+import pillowMaskUrl from "../assets/pillow-art.material.mask.avif?url";
+import playfulPuppyMaskUrl from "../assets/playful-puppy-art.material.mask.avif?url";
+import fluffMaskUrl from "../assets/fluff-art.material.mask.avif?url";
+import workshopMaskUrl from "../assets/workshop-art.material.mask.avif?url";
+import stoneMaskUrl from "../assets/stone-art.material.mask.avif?url";
+import woodlandPortalMaskUrl from "../assets/woodland-portal-art.material.mask.avif?url";
+import returnPortalMaskUrl from "../assets/return-portal-art.material.mask.avif?url";
+import fawnMaskUrl from "../assets/fawn-art.material.mask.avif?url";
 
 /** Ordinary bundled Artwork and flat prepared textures use the normal resource resolver. */
 export const TutorialMedia = [
@@ -122,153 +107,78 @@ export const TutorialMedia = [
 		url: fawnUrl,
 	},
 	{
-		uid: "axe-art.material.shadow",
+		uid: "axe-art.material.mask",
 		type: "material" as const,
-		url: axeshadowUrl,
+		url: axeMaskUrl,
 	},
 	{
-		uid: "axe-art.material.occlusion",
+		uid: "log-art.material.mask",
 		type: "material" as const,
-		url: axeocclusionUrl,
+		url: logMaskUrl,
 	},
 	{
-		uid: "log-art.material.shadow",
+		uid: "wood-art.material.mask",
 		type: "material" as const,
-		url: logshadowUrl,
+		url: woodMaskUrl,
 	},
 	{
-		uid: "log-art.material.occlusion",
+		uid: "flint-art.material.mask",
 		type: "material" as const,
-		url: logocclusionUrl,
+		url: flintMaskUrl,
 	},
 	{
-		uid: "wood-art.material.shadow",
+		uid: "camp-art.material.mask",
 		type: "material" as const,
-		url: woodshadowUrl,
+		url: campMaskUrl,
 	},
 	{
-		uid: "wood-art.material.occlusion",
+		uid: "fire-art.material.mask",
 		type: "material" as const,
-		url: woodocclusionUrl,
+		url: fireMaskUrl,
 	},
 	{
-		uid: "flint-art.material.shadow",
+		uid: "puppy-art.material.mask",
 		type: "material" as const,
-		url: flintshadowUrl,
+		url: puppyMaskUrl,
 	},
 	{
-		uid: "flint-art.material.occlusion",
+		uid: "pillow-art.material.mask",
 		type: "material" as const,
-		url: flintocclusionUrl,
+		url: pillowMaskUrl,
 	},
 	{
-		uid: "camp-art.material.shadow",
+		uid: "playful-puppy-art.material.mask",
 		type: "material" as const,
-		url: campshadowUrl,
+		url: playfulPuppyMaskUrl,
 	},
 	{
-		uid: "camp-art.material.occlusion",
+		uid: "fluff-art.material.mask",
 		type: "material" as const,
-		url: campocclusionUrl,
+		url: fluffMaskUrl,
 	},
 	{
-		uid: "fire-art.material.shadow",
+		uid: "workshop-art.material.mask",
 		type: "material" as const,
-		url: fireshadowUrl,
+		url: workshopMaskUrl,
 	},
 	{
-		uid: "fire-art.material.occlusion",
+		uid: "stone-art.material.mask",
 		type: "material" as const,
-		url: fireocclusionUrl,
+		url: stoneMaskUrl,
 	},
 	{
-		uid: "puppy-art.material.shadow",
+		uid: "woodland-portal-art.material.mask",
 		type: "material" as const,
-		url: puppyshadowUrl,
+		url: woodlandPortalMaskUrl,
 	},
 	{
-		uid: "puppy-art.material.occlusion",
+		uid: "return-portal-art.material.mask",
 		type: "material" as const,
-		url: puppyocclusionUrl,
+		url: returnPortalMaskUrl,
 	},
 	{
-		uid: "pillow-art.material.shadow",
+		uid: "fawn-art.material.mask",
 		type: "material" as const,
-		url: pillowshadowUrl,
-	},
-	{
-		uid: "pillow-art.material.occlusion",
-		type: "material" as const,
-		url: pillowocclusionUrl,
-	},
-	{
-		uid: "playful-puppy-art.material.shadow",
-		type: "material" as const,
-		url: playfulPuppyshadowUrl,
-	},
-	{
-		uid: "playful-puppy-art.material.occlusion",
-		type: "material" as const,
-		url: playfulPuppyocclusionUrl,
-	},
-	{
-		uid: "fluff-art.material.shadow",
-		type: "material" as const,
-		url: fluffshadowUrl,
-	},
-	{
-		uid: "fluff-art.material.occlusion",
-		type: "material" as const,
-		url: fluffocclusionUrl,
-	},
-	{
-		uid: "workshop-art.material.shadow",
-		type: "material" as const,
-		url: workshopshadowUrl,
-	},
-	{
-		uid: "workshop-art.material.occlusion",
-		type: "material" as const,
-		url: workshopocclusionUrl,
-	},
-	{
-		uid: "stone-art.material.shadow",
-		type: "material" as const,
-		url: stoneshadowUrl,
-	},
-	{
-		uid: "stone-art.material.occlusion",
-		type: "material" as const,
-		url: stoneocclusionUrl,
-	},
-	{
-		uid: "woodland-portal-art.material.shadow",
-		type: "material" as const,
-		url: woodlandPortalshadowUrl,
-	},
-	{
-		uid: "woodland-portal-art.material.occlusion",
-		type: "material" as const,
-		url: woodlandPortalocclusionUrl,
-	},
-	{
-		uid: "return-portal-art.material.shadow",
-		type: "material" as const,
-		url: returnPortalshadowUrl,
-	},
-	{
-		uid: "return-portal-art.material.occlusion",
-		type: "material" as const,
-		url: returnPortalocclusionUrl,
-	},
-	{
-		uid: "fawn-art.material.shadow",
-		type: "material" as const,
-		url: fawnshadowUrl,
-	},
-	{
-		uid: "fawn-art.material.occlusion",
-		type: "material" as const,
-		url: fawnocclusionUrl,
+		url: fawnMaskUrl,
 	},
 ];

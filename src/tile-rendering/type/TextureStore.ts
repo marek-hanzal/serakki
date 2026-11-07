@@ -14,8 +14,7 @@ export namespace TextureStore {
 		readonly bloomTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
 		readonly glowTextureFx?: Effect.Effect<Texture, unknown, never>;
 		readonly glowBloomTextureFx?: Effect.Effect<Texture | undefined, unknown, never>;
-		readonly occlusionTextureFx: Effect.Effect<ArtworkShadowMask | undefined, unknown, never>;
-		readonly shadowTextureFx: Effect.Effect<ArtworkShadowMask | undefined, unknown, never>;
+		readonly maskTextureFx: Effect.Effect<ArtworkShadowMask | undefined, unknown, never>;
 		readonly releaseFn: () => void;
 	}
 }

@@ -8176,32 +8176,17 @@
 	},
 	"resources": [
 		{
-			"uid": "060a267f-7e60-4800-abec-af7cd42dbad3.material.occlusion",
+			"uid": "060a267f-7e60-4800-abec-af7cd42dbad3.material.mask",
 			"type": "material",
 			"title": "Silver Ingot"
 		},
 		{
-			"uid": "060a267f-7e60-4800-abec-af7cd42dbad3.material.shadow",
-			"type": "material",
-			"title": "Silver Ingot"
-		},
-		{
-			"uid": "06174807-62ef-4060-824a-e7dcef9dd32f.material.occlusion",
+			"uid": "06174807-62ef-4060-824a-e7dcef9dd32f.material.mask",
 			"type": "material",
 			"title": "Workshop"
 		},
 		{
-			"uid": "06174807-62ef-4060-824a-e7dcef9dd32f.material.shadow",
-			"type": "material",
-			"title": "Workshop"
-		},
-		{
-			"uid": "0ae19945-be05-41a0-9afe-bce1a045846d.material.occlusion",
-			"type": "material",
-			"title": "Bakery"
-		},
-		{
-			"uid": "0ae19945-be05-41a0-9afe-bce1a045846d.material.shadow",
+			"uid": "0ae19945-be05-41a0-9afe-bce1a045846d.material.mask",
 			"type": "material",
 			"title": "Bakery"
 		},
@@ -8211,52 +8196,27 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "0da95898-bccd-4f75-8420-47a19b1f577a.material.occlusion",
+			"uid": "0da95898-bccd-4f75-8420-47a19b1f577a.material.mask",
 			"type": "material",
 			"title": "Haunted Empty Bed T1"
 		},
 		{
-			"uid": "0da95898-bccd-4f75-8420-47a19b1f577a.material.shadow",
-			"type": "material",
-			"title": "Haunted Empty Bed T1"
-		},
-		{
-			"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744.material.occlusion",
+			"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744.material.mask",
 			"type": "material",
 			"title": "Lumber Camp"
 		},
 		{
-			"uid": "0e85e639-8f25-4ed0-9528-b87b5b72d744.material.shadow",
-			"type": "material",
-			"title": "Lumber Camp"
-		},
-		{
-			"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75.material.occlusion",
+			"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75.material.mask",
 			"type": "material",
 			"title": "Joachimsthal Silver Boom"
 		},
 		{
-			"uid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75.material.shadow",
-			"type": "material",
-			"title": "Joachimsthal Silver Boom"
-		},
-		{
-			"uid": "10623064-127d-478a-a3d8-a281fbc3627c.material.occlusion",
+			"uid": "10623064-127d-478a-a3d8-a281fbc3627c.material.mask",
 			"type": "material",
 			"title": "Bristles"
 		},
 		{
-			"uid": "10623064-127d-478a-a3d8-a281fbc3627c.material.shadow",
-			"type": "material",
-			"title": "Bristles"
-		},
-		{
-			"uid": "1496c58e-c5fb-414c-a047-204df0ef93df.material.occlusion",
-			"type": "material",
-			"title": "Empty Well"
-		},
-		{
-			"uid": "1496c58e-c5fb-414c-a047-204df0ef93df.material.shadow",
+			"uid": "1496c58e-c5fb-414c-a047-204df0ef93df.material.mask",
 			"type": "material",
 			"title": "Empty Well"
 		},
@@ -8266,142 +8226,72 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc.material.occlusion",
+			"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc.material.mask",
 			"type": "material",
 			"title": "Homeland Portal"
 		},
 		{
-			"uid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc.material.shadow",
-			"type": "material",
-			"title": "Homeland Portal"
-		},
-		{
-			"uid": "18387adc-0778-4516-81f3-b4c4f829841b.material.occlusion",
+			"uid": "18387adc-0778-4516-81f3-b4c4f829841b.material.mask",
 			"type": "material",
 			"title": "Windmill"
 		},
 		{
-			"uid": "18387adc-0778-4516-81f3-b4c4f829841b.material.shadow",
-			"type": "material",
-			"title": "Windmill"
-		},
-		{
-			"uid": "19a50627-e008-4ebe-9f91-375d270ef04e.material.occlusion",
+			"uid": "19a50627-e008-4ebe-9f91-375d270ef04e.material.mask",
 			"type": "material",
 			"title": "Sheep"
 		},
 		{
-			"uid": "19a50627-e008-4ebe-9f91-375d270ef04e.material.shadow",
-			"type": "material",
-			"title": "Sheep"
-		},
-		{
-			"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2.material.occlusion",
+			"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy"
 		},
 		{
-			"uid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2.material.shadow",
-			"type": "material",
-			"title": "Beagle Puppy"
-		},
-		{
-			"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f.material.occlusion",
+			"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f.material.mask",
 			"type": "material",
 			"title": "Empty Lantern"
 		},
 		{
-			"uid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f.material.shadow",
-			"type": "material",
-			"title": "Empty Lantern"
-		},
-		{
-			"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f.material.occlusion",
+			"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f.material.mask",
 			"type": "material",
 			"title": "Embers"
 		},
 		{
-			"uid": "1ae7fb40-7577-46b4-a628-4c83e91e371f.material.shadow",
-			"type": "material",
-			"title": "Embers"
-		},
-		{
-			"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6.material.occlusion",
+			"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6.material.mask",
 			"type": "material",
 			"title": "Stepan Schlik"
 		},
 		{
-			"uid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6.material.shadow",
-			"type": "material",
-			"title": "Stepan Schlik"
-		},
-		{
-			"uid": "1da40bdb-4451-498e-b670-9e0710e94f37.material.occlusion",
+			"uid": "1da40bdb-4451-498e-b670-9e0710e94f37.material.mask",
 			"type": "material",
 			"title": "Forest Portal"
 		},
 		{
-			"uid": "1da40bdb-4451-498e-b670-9e0710e94f37.material.shadow",
-			"type": "material",
-			"title": "Forest Portal"
-		},
-		{
-			"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7.material.occlusion",
+			"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7.material.mask",
 			"type": "material",
 			"title": "Beeswax"
 		},
 		{
-			"uid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7.material.shadow",
-			"type": "material",
-			"title": "Beeswax"
-		},
-		{
-			"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad.material.occlusion",
+			"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad.material.mask",
 			"type": "material",
 			"title": "Grain Field"
 		},
 		{
-			"uid": "202a3657-8903-46c6-be09-a6b51c28d4ad.material.shadow",
-			"type": "material",
-			"title": "Grain Field"
-		},
-		{
-			"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb.material.occlusion",
+			"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb.material.mask",
 			"type": "material",
 			"title": "Beehive"
 		},
 		{
-			"uid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb.material.shadow",
-			"type": "material",
-			"title": "Beehive"
-		},
-		{
-			"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104.material.occlusion",
+			"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104.material.mask",
 			"type": "material",
 			"title": "Medicine Jar"
 		},
 		{
-			"uid": "23041a0b-9d6d-4ae4-9cef-267f689de104.material.shadow",
-			"type": "material",
-			"title": "Medicine Jar"
-		},
-		{
-			"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d.material.occlusion",
+			"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d.material.mask",
 			"type": "material",
 			"title": "Bread Basket"
 		},
 		{
-			"uid": "24c9f038-26c2-4d73-be81-e0d15672e87d.material.shadow",
-			"type": "material",
-			"title": "Bread Basket"
-		},
-		{
-			"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f.material.occlusion",
-			"type": "material",
-			"title": "Key T2"
-		},
-		{
-			"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f.material.shadow",
+			"uid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f.material.mask",
 			"type": "material",
 			"title": "Key T2"
 		},
@@ -8411,62 +8301,32 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21.material.occlusion",
+			"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21.material.mask",
 			"type": "material",
 			"title": "Ghost"
 		},
 		{
-			"uid": "2a71eee6-5865-4743-b0b3-780f83c47f21.material.shadow",
-			"type": "material",
-			"title": "Ghost"
-		},
-		{
-			"uid": "2cfab83f-b446-4527-a950-85237fafd287.material.occlusion",
+			"uid": "2cfab83f-b446-4527-a950-85237fafd287.material.mask",
 			"type": "material",
 			"title": "Blueprint"
 		},
 		{
-			"uid": "2cfab83f-b446-4527-a950-85237fafd287.material.shadow",
-			"type": "material",
-			"title": "Blueprint"
-		},
-		{
-			"uid": "2d0ead49-8d7d-4385-9885-964287da5838.material.occlusion",
+			"uid": "2d0ead49-8d7d-4385-9885-964287da5838.material.mask",
 			"type": "material",
 			"title": "Joachimsthaler"
 		},
 		{
-			"uid": "2d0ead49-8d7d-4385-9885-964287da5838.material.shadow",
-			"type": "material",
-			"title": "Joachimsthaler"
-		},
-		{
-			"uid": "2d87bdc1-74a0-407c-a333-dc158469015a.material.occlusion",
+			"uid": "2d87bdc1-74a0-407c-a333-dc158469015a.material.mask",
 			"type": "material",
 			"title": "Shipyard"
 		},
 		{
-			"uid": "2d87bdc1-74a0-407c-a333-dc158469015a.material.shadow",
-			"type": "material",
-			"title": "Shipyard"
-		},
-		{
-			"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3.material.occlusion",
+			"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3.material.mask",
 			"type": "material",
 			"title": "Healing Kit"
 		},
 		{
-			"uid": "2ea349b6-c703-4769-bcf6-6a507786a4c3.material.shadow",
-			"type": "material",
-			"title": "Healing Kit"
-		},
-		{
-			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.occlusion",
-			"type": "material",
-			"title": "world-stone-deposit"
-		},
-		{
-			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.shadow",
+			"uid": "2fe612b4-9510-4892-839c-406d953982f8.material.mask",
 			"type": "material",
 			"title": "world-stone-deposit"
 		},
@@ -8481,22 +8341,12 @@
 			"title": "Burning Campfire"
 		},
 		{
-			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.occlusion",
+			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.mask",
 			"type": "material",
 			"title": "Burning Campfire"
 		},
 		{
-			"uid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4.material.shadow",
-			"type": "material",
-			"title": "Burning Campfire"
-		},
-		{
-			"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e.material.occlusion",
-			"type": "material",
-			"title": "Blueprint"
-		},
-		{
-			"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e.material.shadow",
+			"uid": "3159b8a9-ccac-4588-b776-5d3a99e26d3e.material.mask",
 			"type": "material",
 			"title": "Blueprint"
 		},
@@ -8506,32 +8356,17 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "347d27bd-c356-4b90-a148-2e94237e4557.material.occlusion",
+			"uid": "347d27bd-c356-4b90-a148-2e94237e4557.material.mask",
 			"type": "material",
 			"title": "American Harbor"
 		},
 		{
-			"uid": "347d27bd-c356-4b90-a148-2e94237e4557.material.shadow",
-			"type": "material",
-			"title": "American Harbor"
-		},
-		{
-			"uid": "35d4b707-9575-4751-a782-c34bfb852ffa.material.occlusion",
+			"uid": "35d4b707-9575-4751-a782-c34bfb852ffa.material.mask",
 			"type": "material",
 			"title": "Unlit Candle"
 		},
 		{
-			"uid": "35d4b707-9575-4751-a782-c34bfb852ffa.material.shadow",
-			"type": "material",
-			"title": "Unlit Candle"
-		},
-		{
-			"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0.material.occlusion",
-			"type": "material",
-			"title": "Meadow Patch"
-		},
-		{
-			"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0.material.shadow",
+			"uid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0.material.mask",
 			"type": "material",
 			"title": "Meadow Patch"
 		},
@@ -8541,52 +8376,27 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "4112a66e-84e4-447c-83d7-4cebf103275f.material.occlusion",
+			"uid": "4112a66e-84e4-447c-83d7-4cebf103275f.material.mask",
 			"type": "material",
 			"title": "Ore Mountains"
 		},
 		{
-			"uid": "4112a66e-84e4-447c-83d7-4cebf103275f.material.shadow",
-			"type": "material",
-			"title": "Ore Mountains"
-		},
-		{
-			"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90.material.occlusion",
+			"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90.material.mask",
 			"type": "material",
 			"title": "Dirty Scissors"
 		},
 		{
-			"uid": "417bdb43-7e0b-4714-a2ff-445e1648cb90.material.shadow",
-			"type": "material",
-			"title": "Dirty Scissors"
-		},
-		{
-			"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49.material.occlusion",
+			"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49.material.mask",
 			"type": "material",
 			"title": "Magic Textile Workshop"
 		},
 		{
-			"uid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49.material.shadow",
-			"type": "material",
-			"title": "Magic Textile Workshop"
-		},
-		{
-			"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a.material.occlusion",
+			"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a.material.mask",
 			"type": "material",
 			"title": "Atlantic Ocean"
 		},
 		{
-			"uid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a.material.shadow",
-			"type": "material",
-			"title": "Atlantic Ocean"
-		},
-		{
-			"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202.material.occlusion",
-			"type": "material",
-			"title": "Jáchymov"
-		},
-		{
-			"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202.material.shadow",
+			"uid": "488685a3-9482-47c7-a0ea-f7cfcdeba202.material.mask",
 			"type": "material",
 			"title": "Jáchymov"
 		},
@@ -8596,42 +8406,22 @@
 			"title": "Candle"
 		},
 		{
-			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.occlusion",
+			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.mask",
 			"type": "material",
 			"title": "Candle"
 		},
 		{
-			"uid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0.material.shadow",
-			"type": "material",
-			"title": "Candle"
-		},
-		{
-			"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8.material.occlusion",
+			"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8.material.mask",
 			"type": "material",
 			"title": "Key T1"
 		},
 		{
-			"uid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8.material.shadow",
-			"type": "material",
-			"title": "Key T1"
-		},
-		{
-			"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c.material.occlusion",
+			"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c.material.mask",
 			"type": "material",
 			"title": "Firewood"
 		},
 		{
-			"uid": "55e97199-6247-42ef-8aad-2fa410b73c5c.material.shadow",
-			"type": "material",
-			"title": "Firewood"
-		},
-		{
-			"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc.material.occlusion",
-			"type": "material",
-			"title": "Quiet Foothills"
-		},
-		{
-			"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc.material.shadow",
+			"uid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc.material.mask",
 			"type": "material",
 			"title": "Quiet Foothills"
 		},
@@ -8641,262 +8431,132 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "593fd902-0831-4191-b440-77927f6317bb.material.occlusion",
+			"uid": "593fd902-0831-4191-b440-77927f6317bb.material.mask",
 			"type": "material",
 			"title": "Wool Cloth"
 		},
 		{
-			"uid": "593fd902-0831-4191-b440-77927f6317bb.material.shadow",
-			"type": "material",
-			"title": "Wool Cloth"
-		},
-		{
-			"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec.material.occlusion",
+			"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec.material.mask",
 			"type": "material",
 			"title": "Lantern"
 		},
 		{
-			"uid": "5a00879b-74ed-492f-9b15-8070d8d7afec.material.shadow",
-			"type": "material",
-			"title": "Lantern"
-		},
-		{
-			"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc.material.occlusion",
+			"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc.material.mask",
 			"type": "material",
 			"title": "Toy Sheep"
 		},
 		{
-			"uid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc.material.shadow",
-			"type": "material",
-			"title": "Toy Sheep"
-		},
-		{
-			"uid": "5bfe7461-9871-432e-9900-68276f8458c8.material.occlusion",
+			"uid": "5bfe7461-9871-432e-9900-68276f8458c8.material.mask",
 			"type": "material",
 			"title": "House"
 		},
 		{
-			"uid": "5bfe7461-9871-432e-9900-68276f8458c8.material.shadow",
-			"type": "material",
-			"title": "House"
-		},
-		{
-			"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662.material.occlusion",
+			"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662.material.mask",
 			"type": "material",
 			"title": "Coin"
 		},
 		{
-			"uid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662.material.shadow",
-			"type": "material",
-			"title": "Coin"
-		},
-		{
-			"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860.material.occlusion",
+			"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860.material.mask",
 			"type": "material",
 			"title": "Needle"
 		},
 		{
-			"uid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860.material.shadow",
-			"type": "material",
-			"title": "Needle"
-		},
-		{
-			"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776.material.occlusion",
+			"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776.material.mask",
 			"type": "material",
 			"title": "Flint And Steel"
 		},
 		{
-			"uid": "5ec333ad-e86f-42f1-a039-4c091aed7776.material.shadow",
-			"type": "material",
-			"title": "Flint And Steel"
-		},
-		{
-			"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda.material.occlusion",
+			"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda.material.mask",
 			"type": "material",
 			"title": "Campfire"
 		},
 		{
-			"uid": "5f35132b-f972-49a2-bc64-f4a45b841eda.material.shadow",
-			"type": "material",
-			"title": "Campfire"
-		},
-		{
-			"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd.material.occlusion",
+			"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd.material.mask",
 			"type": "material",
 			"title": "Teddy Bear"
 		},
 		{
-			"uid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd.material.shadow",
-			"type": "material",
-			"title": "Teddy Bear"
-		},
-		{
-			"uid": "628e4418-fbd2-4b67-b144-f42278181464.material.occlusion",
+			"uid": "628e4418-fbd2-4b67-b144-f42278181464.material.mask",
 			"type": "material",
 			"title": "Haunted Castle"
 		},
 		{
-			"uid": "628e4418-fbd2-4b67-b144-f42278181464.material.shadow",
-			"type": "material",
-			"title": "Haunted Castle"
-		},
-		{
-			"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca.material.occlusion",
+			"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca.material.mask",
 			"type": "material",
 			"title": "Bed With Teddy Bear"
 		},
 		{
-			"uid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca.material.shadow",
-			"type": "material",
-			"title": "Bed With Teddy Bear"
-		},
-		{
-			"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234.material.occlusion",
+			"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234.material.mask",
 			"type": "material",
 			"title": "Distant Ridge"
 		},
 		{
-			"uid": "67c6b3a4-b6b0-4de7-9061-9eac10383234.material.shadow",
-			"type": "material",
-			"title": "Distant Ridge"
-		},
-		{
-			"uid": "6b08925c-4692-4aa6-b576-086d7f826be8.material.occlusion",
+			"uid": "6b08925c-4692-4aa6-b576-086d7f826be8.material.mask",
 			"type": "material",
 			"title": "Scissors"
 		},
 		{
-			"uid": "6b08925c-4692-4aa6-b576-086d7f826be8.material.shadow",
-			"type": "material",
-			"title": "Scissors"
-		},
-		{
-			"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a.material.occlusion",
+			"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a.material.mask",
 			"type": "material",
 			"title": "Stonemason Camp"
 		},
 		{
-			"uid": "6cd982ec-f536-4867-abbf-adb8db07ee2a.material.shadow",
-			"type": "material",
-			"title": "Stonemason Camp"
-		},
-		{
-			"uid": "6f56ea81-920d-4253-a357-f0b932d34650.material.occlusion",
+			"uid": "6f56ea81-920d-4253-a357-f0b932d34650.material.mask",
 			"type": "material",
 			"title": "Loaded Merchant Ship"
 		},
 		{
-			"uid": "6f56ea81-920d-4253-a357-f0b932d34650.material.shadow",
-			"type": "material",
-			"title": "Loaded Merchant Ship"
-		},
-		{
-			"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6.material.occlusion",
+			"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6.material.mask",
 			"type": "material",
 			"title": "Planks"
 		},
 		{
-			"uid": "75c6a196-c2de-48a2-909f-31ec0ee651d6.material.shadow",
-			"type": "material",
-			"title": "Planks"
-		},
-		{
-			"uid": "803ad930-e3da-4f6b-9777-d010428315af.material.occlusion",
+			"uid": "803ad930-e3da-4f6b-9777-d010428315af.material.mask",
 			"type": "material",
 			"title": "Empty Bucket"
 		},
 		{
-			"uid": "803ad930-e3da-4f6b-9777-d010428315af.material.shadow",
-			"type": "material",
-			"title": "Empty Bucket"
-		},
-		{
-			"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6.material.occlusion",
+			"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6.material.mask",
 			"type": "material",
 			"title": "Pillow"
 		},
 		{
-			"uid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6.material.shadow",
-			"type": "material",
-			"title": "Pillow"
-		},
-		{
-			"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88.material.occlusion",
+			"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88.material.mask",
 			"type": "material",
 			"title": "Scissors"
 		},
 		{
-			"uid": "816fa266-2fcd-4ce1-aa1b-011337691a88.material.shadow",
-			"type": "material",
-			"title": "Scissors"
-		},
-		{
-			"uid": "84365088-ad47-4b23-ad87-2ded99fc4738.material.occlusion",
+			"uid": "84365088-ad47-4b23-ad87-2ded99fc4738.material.mask",
 			"type": "material",
 			"title": "Sewn Pillow With Coins"
 		},
 		{
-			"uid": "84365088-ad47-4b23-ad87-2ded99fc4738.material.shadow",
-			"type": "material",
-			"title": "Sewn Pillow With Coins"
-		},
-		{
-			"uid": "86bb0192-3012-41be-b184-212ac6701936.material.occlusion",
+			"uid": "86bb0192-3012-41be-b184-212ac6701936.material.mask",
 			"type": "material",
 			"title": "Empty Bed T1"
 		},
 		{
-			"uid": "86bb0192-3012-41be-b184-212ac6701936.material.shadow",
-			"type": "material",
-			"title": "Empty Bed T1"
-		},
-		{
-			"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e.material.occlusion",
+			"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e.material.mask",
 			"type": "material",
 			"title": "Pillow With Coins"
 		},
 		{
-			"uid": "8722755e-12dd-4ad8-9a61-fe44665e651e.material.shadow",
-			"type": "material",
-			"title": "Pillow With Coins"
-		},
-		{
-			"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe.material.occlusion",
+			"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe.material.mask",
 			"type": "material",
 			"title": "Joachimsthal"
 		},
 		{
-			"uid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe.material.shadow",
-			"type": "material",
-			"title": "Joachimsthal"
-		},
-		{
-			"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c.material.occlusion",
+			"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c.material.mask",
 			"type": "material",
 			"title": "Paper"
 		},
 		{
-			"uid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c.material.shadow",
-			"type": "material",
-			"title": "Paper"
-		},
-		{
-			"uid": "95406043-3e58-4022-a170-741b903c8259.material.occlusion",
+			"uid": "95406043-3e58-4022-a170-741b903c8259.material.mask",
 			"type": "material",
 			"title": "Haunted Bed With Teddy Bear"
 		},
 		{
-			"uid": "95406043-3e58-4022-a170-741b903c8259.material.shadow",
-			"type": "material",
-			"title": "Haunted Bed With Teddy Bear"
-		},
-		{
-			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.occlusion",
-			"type": "material",
-			"title": "Axe"
-		},
-		{
-			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.shadow",
+			"uid": "96fbfb05-b7d2-4f7c-889a-822a8b603383.material.mask",
 			"type": "material",
 			"title": "Axe"
 		},
@@ -8906,52 +8566,27 @@
 			"title": "Axe"
 		},
 		{
-			"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c.material.occlusion",
+			"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c.material.mask",
 			"type": "material",
 			"title": "Weaver"
 		},
 		{
-			"uid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c.material.shadow",
-			"type": "material",
-			"title": "Weaver"
-		},
-		{
-			"uid": "a193835e-1d8a-4870-a426-99f2ff03034d.material.occlusion",
+			"uid": "a193835e-1d8a-4870-a426-99f2ff03034d.material.mask",
 			"type": "material",
 			"title": "Water Bucket"
 		},
 		{
-			"uid": "a193835e-1d8a-4870-a426-99f2ff03034d.material.shadow",
-			"type": "material",
-			"title": "Water Bucket"
-		},
-		{
-			"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631.material.occlusion",
+			"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631.material.mask",
 			"type": "material",
 			"title": "Empty Well With Water Bucket"
 		},
 		{
-			"uid": "a53d92b7-d965-4b45-ad50-b9546cddb631.material.shadow",
-			"type": "material",
-			"title": "Empty Well With Water Bucket"
-		},
-		{
-			"uid": "a7b65318-da85-41af-b45b-a6c460698230.material.occlusion",
+			"uid": "a7b65318-da85-41af-b45b-a6c460698230.material.mask",
 			"type": "material",
 			"title": "Merchant Ship"
 		},
 		{
-			"uid": "a7b65318-da85-41af-b45b-a6c460698230.material.shadow",
-			"type": "material",
-			"title": "Merchant Ship"
-		},
-		{
-			"uid": "ab321d24-a103-4518-854c-f8d4e77a6998.material.occlusion",
-			"type": "material",
-			"title": "Teddy Bear"
-		},
-		{
-			"uid": "ab321d24-a103-4518-854c-f8d4e77a6998.material.shadow",
+			"uid": "ab321d24-a103-4518-854c-f8d4e77a6998.material.mask",
 			"type": "material",
 			"title": "Teddy Bear"
 		},
@@ -8966,12 +8601,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a.material.occlusion",
-			"type": "material",
-			"title": "Beagle Puppy Tearing Pillow With Coins"
-		},
-		{
-			"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a.material.shadow",
+			"uid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy Tearing Pillow With Coins"
 		},
@@ -9011,52 +8641,27 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "b0899056-8d46-4758-a369-d2d540204d92.material.occlusion",
+			"uid": "b0899056-8d46-4758-a369-d2d540204d92.material.mask",
 			"type": "material",
 			"title": "Cotton Fabric"
 		},
 		{
-			"uid": "b0899056-8d46-4758-a369-d2d540204d92.material.shadow",
-			"type": "material",
-			"title": "Cotton Fabric"
-		},
-		{
-			"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903.material.occlusion",
+			"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903.material.mask",
 			"type": "material",
 			"title": "Mint"
 		},
 		{
-			"uid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903.material.shadow",
-			"type": "material",
-			"title": "Mint"
-		},
-		{
-			"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d.material.occlusion",
+			"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d.material.mask",
 			"type": "material",
 			"title": "Wool"
 		},
 		{
-			"uid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d.material.shadow",
-			"type": "material",
-			"title": "Wool"
-		},
-		{
-			"uid": "b549cec8-d394-484b-af06-ebf00281bac9.material.occlusion",
+			"uid": "b549cec8-d394-484b-af06-ebf00281bac9.material.mask",
 			"type": "material",
 			"title": "Mint Timber Frame"
 		},
 		{
-			"uid": "b549cec8-d394-484b-af06-ebf00281bac9.material.shadow",
-			"type": "material",
-			"title": "Mint Timber Frame"
-		},
-		{
-			"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964.material.occlusion",
-			"type": "material",
-			"title": "Tree"
-		},
-		{
-			"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964.material.shadow",
+			"uid": "b573d8d4-af5c-4edf-84ef-5a7af8478964.material.mask",
 			"type": "material",
 			"title": "Tree"
 		},
@@ -9066,12 +8671,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0.material.occlusion",
-			"type": "material",
-			"title": "Flint And Steel"
-		},
-		{
-			"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0.material.shadow",
+			"uid": "b68a994c-4b30-4d45-84b1-f6a486b30df0.material.mask",
 			"type": "material",
 			"title": "Flint And Steel"
 		},
@@ -9091,12 +8691,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1.material.occlusion",
-			"type": "material",
-			"title": "Wood"
-		},
-		{
-			"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1.material.shadow",
+			"uid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1.material.mask",
 			"type": "material",
 			"title": "Wood"
 		},
@@ -9156,12 +8751,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6.material.occlusion",
-			"type": "material",
-			"title": "Fawn"
-		},
-		{
-			"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6.material.shadow",
+			"uid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6.material.mask",
 			"type": "material",
 			"title": "Fawn"
 		},
@@ -9171,12 +8761,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1.material.occlusion",
-			"type": "material",
-			"title": "Dollar Banknote"
-		},
-		{
-			"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1.material.shadow",
+			"uid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1.material.mask",
 			"type": "material",
 			"title": "Dollar Banknote"
 		},
@@ -9201,22 +8786,12 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "cd4f9d84-d506-40e0-adab-dd114116124c.material.occlusion",
+			"uid": "cd4f9d84-d506-40e0-adab-dd114116124c.material.mask",
 			"type": "material",
 			"title": "Wood T1"
 		},
 		{
-			"uid": "cd4f9d84-d506-40e0-adab-dd114116124c.material.shadow",
-			"type": "material",
-			"title": "Wood T1"
-		},
-		{
-			"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e.material.occlusion",
-			"type": "material",
-			"title": "Flame"
-		},
-		{
-			"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e.material.shadow",
+			"uid": "ceca0afa-fb00-464e-a997-e4de203f7f0e.material.mask",
 			"type": "material",
 			"title": "Flame"
 		},
@@ -9241,42 +8816,22 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315.material.occlusion",
+			"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315.material.mask",
 			"type": "material",
 			"title": "Shorn Sheep"
 		},
 		{
-			"uid": "d586cda2-f5cf-486f-a035-b9369f0f5315.material.shadow",
-			"type": "material",
-			"title": "Shorn Sheep"
-		},
-		{
-			"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82.material.occlusion",
+			"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82.material.mask",
 			"type": "material",
 			"title": "Beagle Puppy With Fawn"
 		},
 		{
-			"uid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82.material.shadow",
-			"type": "material",
-			"title": "Beagle Puppy With Fawn"
-		},
-		{
-			"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0.material.occlusion",
+			"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0.material.mask",
 			"type": "material",
 			"title": "Village"
 		},
 		{
-			"uid": "d893c245-abdd-4ce4-abe3-4df441c269b0.material.shadow",
-			"type": "material",
-			"title": "Village"
-		},
-		{
-			"uid": "d8d68271-c41c-4f51-9f40-b4c378296700.material.occlusion",
-			"type": "material",
-			"title": "Carpenter"
-		},
-		{
-			"uid": "d8d68271-c41c-4f51-9f40-b4c378296700.material.shadow",
+			"uid": "d8d68271-c41c-4f51-9f40-b4c378296700.material.mask",
 			"type": "material",
 			"title": "Carpenter"
 		},
@@ -9291,12 +8846,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f.material.occlusion",
-			"type": "material",
-			"title": "Cotton Wool"
-		},
-		{
-			"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f.material.shadow",
+			"uid": "e23da798-a2dc-4e90-aba7-bfaec039484f.material.mask",
 			"type": "material",
 			"title": "Cotton Wool"
 		},
@@ -9306,22 +8856,12 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "e453da27-b899-4501-8087-9d891cb0657d.material.occlusion",
+			"uid": "e453da27-b899-4501-8087-9d891cb0657d.material.mask",
 			"type": "material",
 			"title": "Mint Foundations"
 		},
 		{
-			"uid": "e453da27-b899-4501-8087-9d891cb0657d.material.shadow",
-			"type": "material",
-			"title": "Mint Foundations"
-		},
-		{
-			"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017.material.occlusion",
-			"type": "material",
-			"title": "Stone"
-		},
-		{
-			"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017.material.shadow",
+			"uid": "e679bab3-e537-4d50-9981-c4d3a5d5c017.material.mask",
 			"type": "material",
 			"title": "Stone"
 		},
@@ -9361,22 +8901,12 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0.material.occlusion",
+			"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0.material.mask",
 			"type": "material",
 			"title": "Brush"
 		},
 		{
-			"uid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0.material.shadow",
-			"type": "material",
-			"title": "Brush"
-		},
-		{
-			"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240.material.occlusion",
-			"type": "material",
-			"title": "Trimmed Dirty Brush"
-		},
-		{
-			"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240.material.shadow",
+			"uid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240.material.mask",
 			"type": "material",
 			"title": "Trimmed Dirty Brush"
 		},
@@ -9386,32 +8916,17 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663.material.occlusion",
+			"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663.material.mask",
 			"type": "material",
 			"title": "Loose Ash"
 		},
 		{
-			"uid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663.material.shadow",
-			"type": "material",
-			"title": "Loose Ash"
-		},
-		{
-			"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e.material.occlusion",
+			"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e.material.mask",
 			"type": "material",
 			"title": "Yarn"
 		},
 		{
-			"uid": "f8699b81-2ee6-4783-b383-23ccfe16365e.material.shadow",
-			"type": "material",
-			"title": "Yarn"
-		},
-		{
-			"uid": "f911bddd-593c-488f-b6c7-374b8b566869.material.occlusion",
-			"type": "material",
-			"title": "Dirty Brush"
-		},
-		{
-			"uid": "f911bddd-593c-488f-b6c7-374b8b566869.material.shadow",
+			"uid": "f911bddd-593c-488f-b6c7-374b8b566869.material.mask",
 			"type": "material",
 			"title": "Dirty Brush"
 		},
@@ -9431,12 +8946,7 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b.material.occlusion",
-			"type": "material",
-			"title": "Silver Ore"
-		},
-		{
-			"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b.material.shadow",
+			"uid": "fbce9855-934c-4579-9f9b-1d6d3fad351b.material.mask",
 			"type": "material",
 			"title": "Silver Ore"
 		},
@@ -9446,22 +8956,12 @@
 			"type": "artwork"
 		},
 		{
-			"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd.material.occlusion",
+			"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd.material.mask",
 			"type": "material",
 			"title": "Treasure Chest T2"
 		},
 		{
-			"uid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd.material.shadow",
-			"type": "material",
-			"title": "Treasure Chest T2"
-		},
-		{
-			"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042.material.occlusion",
-			"type": "material",
-			"title": "Wick"
-		},
-		{
-			"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042.material.shadow",
+			"uid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042.material.mask",
 			"type": "material",
 			"title": "Wick"
 		},

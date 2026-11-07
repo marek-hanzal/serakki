@@ -394,7 +394,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		blendDstAlpha: OneFactor,
 	});
 	maskMaterial.colorNode = Fn(() => {
-		const coverage = image.a.toVar();
+		const coverage = image.r.toVar();
 		// Local tiles use only the original baked mask.
 		If(skyPenumbra.y.greaterThan(0), () => {
 			const texcoord = uv();
@@ -402,7 +402,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			const radius = skyPenumbra.zw.mul(tip.mul(0.05));
 			const baseLevel = float(0);
 			const sampleOffsetFn = (x: number, y: number) =>
-				image.sample(texcoord.add(radius.mul(vec2(x, y)))).level(baseLevel).a;
+				image.sample(texcoord.add(radius.mul(vec2(x, y)))).level(baseLevel).r;
 			const edges = sampleOffsetFn(-1, 0)
 				.add(sampleOffsetFn(1, 0))
 				.add(sampleOffsetFn(0, -1))

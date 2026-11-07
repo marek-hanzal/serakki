@@ -132,13 +132,12 @@ const createControlledTextures = (
 		releases.set(url, releaseFn);
 		return {
 			releaseFn,
-			occlusionTextureFx: Effect.succeed(undefined),
-			shadowTextureFx:
+			maskTextureFx:
 				controlledShadows && options?.shadow
 					? Effect.promise(
 							() =>
 								new Promise<Texture>((resolve) => {
-									resolves.set(`shadow:${url}`, resolve);
+									resolves.set(`mask:${url}`, resolve);
 								}),
 						).pipe(Effect.map(createTestShadowMask))
 					: Effect.succeed(undefined),
@@ -510,7 +509,7 @@ describe("texture readiness", () => {
 		staleSurface.dispose();
 	});
 
-	it("waits for emission, Glow, bloom and shared shadows before publishing the complete artwork revision", async () => {
+	it("waits for emission, Glow, bloom and the shared mask before publishing the complete artwork revision", async () => {
 		let resolveBoundsFn: ((bounds: ArtworkBounds) => void) | undefined;
 		const bounds = {
 			left: 0.125,
@@ -559,7 +558,7 @@ describe("texture readiness", () => {
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
 		expect(visual.shadowMask).toBeUndefined();
-		resolves.get("shadow:resource:primary")?.(whiteTexture);
+		resolves.get("mask:resource:primary")?.(whiteTexture);
 		await Promise.resolve();
 		await Promise.resolve();
 		expect(visual.textureState).toBe("loading");
@@ -588,6 +587,9 @@ describe("texture readiness", () => {
 		expect(visual.primaryBloom).toBe(whiteTexture);
 		expect(visual.primaryGlowTexture).toBe(whiteTexture);
 		expect(visual.primaryGlowBloom).toBe(whiteTexture);
+		expect(visual.shadowMask?.texture).toBe(whiteTexture);
+		expect(visual.occlusionMask).toBe(visual.shadowMask);
+		expect(visual.primaryOcclusion.material.map).toBeNull();
 		const glow = visual.item.material.definition.glow;
 		const glowOwner = visual.primaryGlow;
 		const glowMesh = visual.container.children.find(

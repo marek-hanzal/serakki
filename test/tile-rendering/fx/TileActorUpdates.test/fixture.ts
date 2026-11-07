@@ -64,8 +64,7 @@ export const createHarnessFn = (
 	const acquireFn = (source: MediaUrl) => ({
 		releaseFn: () => {},
 		textureFx: textureFxFn(readMediaUrlKeyFn(source)),
-		shadowTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
-		occlusionTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
+		maskTextureFx: Effect.succeed(createTestShadowMask(whiteTexture)),
 	});
 	const textures = {
 		acquireMaterialFn: (material: ArtworkMaterial) => ({

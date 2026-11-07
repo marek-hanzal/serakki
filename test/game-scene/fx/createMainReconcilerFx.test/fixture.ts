@@ -562,8 +562,7 @@ export const createReconcilerHarness = ({
 				acquireMaterialFn: () => ({
 					releaseFn: () => {},
 					textureFx: Effect.die("Unexpected material texture load."),
-					shadowTextureFx: Effect.die("Unexpected shadow load."),
-					occlusionTextureFx: Effect.die("Unexpected contact-shadow load."),
+					maskTextureFx: Effect.die("Unexpected shadow/contact-mask load."),
 				}),
 				closeFx: Effect.void,
 			} satisfies TextureStore,

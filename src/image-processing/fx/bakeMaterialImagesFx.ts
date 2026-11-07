@@ -38,12 +38,8 @@ export const bakeMaterialImagesFx = Effect.fn("bakeMaterialImagesFx")(function* 
 	const textures: Record<string, Uint8Array<ArrayBuffer>> = {};
 	for (const [channel, image] of [
 		[
-			"shadow",
-			baked.masks.shadow,
-		],
-		[
-			"occlusion",
-			baked.masks.occlusion,
+			"mask",
+			baked.masks.image,
 		],
 		[
 			"surface",

@@ -54,8 +54,7 @@ it("refreshes changed Material bytes, bounds edited palettes and retires a cold 
 	const acquireFn = vi.fn(
 		(): TextureStore.Lease => ({
 			textureFx: block ? Deferred.await(cold) : Effect.succeed(whiteTexture),
-			shadowTextureFx: Effect.succeed(undefined),
-			occlusionTextureFx: Effect.succeed(undefined),
+			maskTextureFx: Effect.succeed(undefined),
 			releaseFn,
 		}),
 	);

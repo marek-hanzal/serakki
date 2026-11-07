@@ -7,8 +7,7 @@ const isSameMaterialFn = (left: ArtworkMaterial, right: ArtworkMaterial) => {
 	return (
 		left.definition === right.definition &&
 		left.surface === right.surface &&
-		left.shadow === right.shadow &&
-		left.occlusion === right.occlusion &&
+		left.mask === right.mask &&
 		left.bloom === right.bloom &&
 		left.glowBloom === right.glowBloom &&
 		left.albedo === right.albedo &&

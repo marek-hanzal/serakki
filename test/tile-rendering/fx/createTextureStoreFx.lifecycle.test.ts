@@ -16,6 +16,7 @@ const bitmapFn = () =>
 		close: vi.fn(),
 	}) satisfies ImageBitmap;
 const haloSource = "lamp.material.bloom.f16";
+const maskSource = "lamp.material.mask.avif";
 const readBytesFx = (source: MediaUrl) =>
 	useMediaUrlFx(source, () => Effect.succeed(new Uint8Array(8)));
 const download = vi.hoisted(() =>
@@ -61,6 +62,7 @@ const litFn = (): ArtworkMaterial => ({
 		},
 	},
 	bloom: haloSource,
+	mask: maskSource,
 });
 beforeEach(() => {
 	vi.stubGlobal(
@@ -74,15 +76,22 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("shares a pending image decode across stores and closes the bitmap after its final owner retires", async () => {
+it("shares a pending mask decode across stores and closes the bitmap after its final owner retires", async () => {
 	const pending = Deferred.makeUnsafe<ImageBitmap>();
-	decode.mockImplementation(() => Effect.runPromise(Deferred.await(pending)));
+	decode
+		.mockImplementationOnce(async () => bitmapFn())
+		.mockImplementation(() => Effect.runPromise(Deferred.await(pending)));
 	const first = storeFn(),
 		second = storeFn();
-	const material = createTestArtworkMaterial("shared");
-	first.acquireMaterialFn(material);
-	second.acquireMaterialFn(material);
-	await vi.waitFor(() => expect(decode).toHaveBeenCalledOnce());
+	const material = litFn();
+	first.acquireMaterialFn(material, {
+		shadow: true,
+	});
+	second.acquireMaterialFn(material, {
+		shadow: true,
+	});
+	await vi.waitFor(() => expect(decode).toHaveBeenCalledTimes(2));
+	expect(download.mock.calls.filter(([source]) => source === maskSource)).toHaveLength(1);
 	await Effect.runPromise(first.closeFx);
 
 	let closed = false;
@@ -131,23 +140,28 @@ it("aborts the final flat f16 transport pin and joins its finalizer before close
 it("preserves a transport cleanup defect while degrading an ordinary missing prepared effect", async () => {
 	const missing = storeFn();
 	download.mockImplementation((source) =>
-		source === haloSource
-			? Effect.fail(new Error("Missing optional f16"))
+		source === haloSource || source === maskSource
+			? Effect.fail(new Error("Missing optional prepared effect"))
 			: readBytesFx(source),
 	);
-	const fallback = missing.acquireMaterialFn(litFn());
+	const fallback = missing.acquireMaterialFn(litFn(), {
+		shadow: true,
+	});
 	expect(await Effect.runPromise(fallback.bloomTextureFx!)).toBeUndefined();
+	expect(await Effect.runPromise(fallback.maskTextureFx)).toBeUndefined();
 	expect(await Effect.runPromise(fallback.textureFx)).toBeDefined();
 	await Effect.runPromise(missing.closeFx);
 	const defect = new Error("Transport cleanup defect");
 	download.mockImplementation((source) =>
-		source === haloSource
+		source === maskSource
 			? Effect.fail(new Error("Fetch failed")).pipe(Effect.ensuring(Effect.die(defect)))
 			: readBytesFx(source),
 	);
 	const broken = storeFn(),
-		lease = broken.acquireMaterialFn(litFn());
-	const result = await Effect.runPromiseExit(lease.bloomTextureFx!);
+		lease = broken.acquireMaterialFn(litFn(), {
+			shadow: true,
+		});
+	const result = await Effect.runPromiseExit(lease.maskTextureFx);
 	expect(Exit.isFailure(result)).toBe(true);
 	const close = await Effect.runPromiseExit(broken.closeFx);
 	if (Exit.isSuccess(close)) throw Error("Cleanup Cause was lost");

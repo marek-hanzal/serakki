@@ -63,7 +63,7 @@ authorizes deletion.
 - **Value:** practice uses ordinary flat prepared AVIF/f16 resources. Its generated
   placement data is held by `TutorialMaterialBakes` and included in `TutorialConfig`.
   Artwork changes require rebaking with `artwork-material/bakeArtworkMaterialFx`;
-  the bundled-media proof loads masks and checks their padded dimensions.
+  the bundled-media proof loads each packed cast/contact mask and checks its padded dimensions.
   Entry and application packaging do not generate pixels.
 - **Type:** canonical `GameConfigSchema.Type`, `ItemSchema.Type` and
   `StartSchema.Type` check authored practice literals. Runtime parsing is not their

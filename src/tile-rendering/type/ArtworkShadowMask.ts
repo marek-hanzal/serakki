@@ -1,6 +1,6 @@
 import type { Texture } from "three/webgpu";
 
-/** A blurred alpha silhouette; padding belongs to the mask, never the Item's footprint. */
+/** Silhouette geometry excludes padding. Material uses packed R/G; dynamic Board AO retains alpha. */
 export interface ArtworkShadowMask {
 	readonly texture: Texture;
 	readonly width: number;

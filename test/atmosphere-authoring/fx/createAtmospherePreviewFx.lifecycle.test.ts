@@ -176,8 +176,7 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 						throw new Error("Missing controlled texture loads.");
 					return {
 						textureFx: Effect.succeed(whiteTexture),
-						shadowTextureFx: Effect.succeed(undefined),
-						occlusionTextureFx: Effect.succeed(undefined),
+						maskTextureFx: Effect.succeed(undefined),
 						normalTextureFx: Effect.succeed(whiteTexture),
 						surfaceTextureFx: Deferred.await(load),
 						emissiveTextureFx: Effect.succeed(whiteTexture),

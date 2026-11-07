@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { Context, Effect, Option } from "effect";
-import { HalfFloatType } from "three/webgpu";
+import { HalfFloatType, NoColorSpace } from "three/webgpu";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createTestArtworkMaterial } from "~test/tile-rendering/support/createTestArtworkMaterial";
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
@@ -42,23 +42,61 @@ it("shares versioned images in their acquisition Context and keeps independent M
 		createTextureStoreFx(16).pipe(Effect.provideService(ExecutionHost, selected)),
 	);
 	stores.push(store);
-	const material = createTestArtworkMaterial(source),
-		first = store.acquireMaterialFn(material),
-		second = store.acquireMaterialFn(material);
+	const material: ArtworkMaterial = {
+		...createTestArtworkMaterial(source),
+		definition: {
+			...createTestArtworkMaterial(source).definition,
+			baked: {
+				alphaBounds: {
+					left: 0.1,
+					top: 0.2,
+					right: 0.8,
+					bottom: 0.9,
+				},
+				mask: {
+					width: 2,
+					height: 3,
+					padding: 1,
+				},
+			},
+		},
+		mask: {
+			...source,
+			key: "shared.mask",
+		},
+	};
+	const first = store.acquireMaterialFn(material, {
+			shadow: true,
+		}),
+		second = store.acquireMaterialFn(material, {
+			shadow: true,
+		});
 	const texture = await Effect.runPromise(
 		first.textureFx.pipe(Effect.provideService(ExecutionHost, {})),
 	);
 	expect(await Effect.runPromise(second.textureFx)).toBe(texture);
-	expect(decode).toHaveBeenCalledOnce();
+	const mask = await Effect.runPromise(first.maskTextureFx);
+	if (mask === undefined) throw Error("Missing shared Material mask");
+	expect(mask).toEqual({
+		texture: mask.texture,
+		...material.definition.baked?.mask,
+	});
+	expect((await Effect.runPromise(second.maskTextureFx))?.texture).toBe(mask.texture);
+	expect(mask.texture.colorSpace).toBe(NoColorSpace);
+	expect(decode).toHaveBeenCalledTimes(2);
 	const dispose = vi.spyOn(texture, "dispose");
+	const disposeMask = vi.spyOn(mask.texture, "dispose");
 	expect(observed).toEqual([
+		selected,
 		selected,
 	]);
 	first.releaseFn();
 	expect(dispose).not.toHaveBeenCalled();
+	expect(disposeMask).not.toHaveBeenCalled();
 	second.releaseFn();
 	await Effect.runPromise(store.closeFx);
 	expect(dispose).toHaveBeenCalledOnce();
+	expect(disposeMask).toHaveBeenCalledOnce();
 });
 it("counts flat f16 texture bytes in the decoded idle budget", async () => {
 	const store = Effect.runSync(createTextureStoreFx(32));

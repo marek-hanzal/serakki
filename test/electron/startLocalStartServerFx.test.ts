@@ -170,7 +170,7 @@ describe("packaged local Start server", () => {
 						Effect.sync(() => {
 							if (
 								switchDuringMaterialStaging &&
-								/\.material\.(shadow|occlusion)$/u.test(basename(target))
+								/\.material\.mask$/u.test(basename(target))
 							) {
 								rejectedStagingPaths.push(target);
 								activeProjectId = undefined;
@@ -373,8 +373,7 @@ describe("packaged local Start server", () => {
 		const opaque = await readSnapshot();
 		const maskUids = (
 			[
-				"shadow",
-				"occlusion",
+				"mask",
 			] as const
 		).map((channel) => readMaterialBakeResourceUidFn(material.uid, channel));
 		const masks = async (projectRoot: string) =>

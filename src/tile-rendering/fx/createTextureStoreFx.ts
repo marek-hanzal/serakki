@@ -309,12 +309,8 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						.otherwise(() => undefined);
 					const mask = definition.baked?.mask;
 					const masksEnabled = options?.shadow && mask !== undefined;
-					const shadowImageFx = takeFn(
-						masksEnabled ? material.shadow : undefined,
-						true,
-					)?.textureFx;
-					const occlusionImageFx = takeFn(
-						masksEnabled ? material.occlusion : undefined,
+					const maskImageFx = takeFn(
+						masksEnabled ? material.mask : undefined,
 						true,
 					)?.textureFx;
 					return {
@@ -330,8 +326,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						bloomTextureFx: bloom === undefined ? undefined : optionalFx(bloom),
 						glowBloomTextureFx:
 							glowBloom === undefined ? undefined : optionalFx(glowBloom),
-						shadowTextureFx: maskFx(shadowImageFx, mask),
-						occlusionTextureFx: maskFx(occlusionImageFx, mask),
+						maskTextureFx: maskFx(maskImageFx, mask),
 						releaseFn: () => {
 							for (const lease of leases) lease.releaseFn();
 						},

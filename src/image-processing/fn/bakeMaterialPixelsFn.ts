@@ -146,10 +146,19 @@ const gaussianFn = (input: Float32Array, width: number, height: number, sigma: n
 	return output;
 };
 
-const alphaImageFn = (alpha: Float32Array, width: number, height: number) => {
-	const data = new Uint8ClampedArray(width * height * 4).fill(255);
-	for (let index = 0; index < alpha.length; index++)
-		data[index * 4 + 3] = Math.max(0, Math.min(1, alpha[index]!)) * 255;
+// Independent scalar fields share one opaque data texture; alpha never premultiplies either mask.
+const maskImageFn = (
+	shadow: Float32Array,
+	contact: Float32Array,
+	width: number,
+	height: number,
+) => {
+	const data = new Uint8ClampedArray(width * height * 4);
+	for (let index = 0; index < shadow.length; index++) {
+		data[index * 4] = Math.max(0, Math.min(1, shadow[index]!)) * 255;
+		data[index * 4 + 1] = Math.max(0, Math.min(1, contact[index]!)) * 255;
+		data[index * 4 + 3] = 255;
+	}
 	return imageFn(width, height, data);
 };
 
@@ -211,8 +220,7 @@ const masksFn = (albedo: ImageData) => {
 		contentWidth,
 		contentHeight,
 		padding,
-		shadow: alphaImageFn(gaussianFn(alpha, width, height, sigma), width, height),
-		occlusion: alphaImageFn(contact, width, height),
+		image: maskImageFn(gaussianFn(alpha, width, height, sigma), contact, width, height),
 	};
 };
 

@@ -5,5 +5,5 @@ export interface MaterialBake {
 	readonly textures: Partial<Record<MaterialBake.Channel, Uint8Array>>;
 }
 export namespace MaterialBake {
-	export type Channel = "surface" | "shadow" | "occlusion" | "bloom" | "glowBloom";
+	export type Channel = "surface" | "mask" | "bloom" | "glowBloom";
 }

@@ -4,8 +4,7 @@ import type { MaterialBake } from "~/artwork-material/type/MaterialBake";
 export const readMaterialTextureChannelsFn = (
 	material: MaterialSchema.Type,
 ): MaterialBake.Channel[] => [
-	"shadow",
-	"occlusion",
+	"mask",
 	...([
 		material.roughness,
 		material.metallic,

@@ -128,7 +128,7 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		});
 	try {
 		await renderFn();
-		expect(result?.shadow).toBe(urls.get("1:material.material.shadow:original"));
+		expect(result?.mask).toBe(urls.get("1:material.material.mask:original"));
 		await settleFn();
 		expect(bakes).toHaveLength(0);
 		draft = {
@@ -167,7 +167,7 @@ it("reuses accepted textures through uniform edits and adopts Save after a pixel
 		await renderFn();
 		await settleFn();
 		expect(result?.definition.baked).toBe(canonical.baked);
-		expect(result?.shadow).toBe(urls.get("2:material.material.shadow:original"));
+		expect(result?.mask).toBe(urls.get("2:material.material.mask:original"));
 		expect(bakes).toHaveLength(1);
 	} finally {
 		await act(async () => root.unmount());

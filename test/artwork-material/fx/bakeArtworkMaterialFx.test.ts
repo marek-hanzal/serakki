@@ -187,12 +187,12 @@ it("bakes exact prepared AVIFs, scalar channels, alpha geometry and weak indepen
 		right: 1,
 		bottom: 1,
 	});
-	const ao = await readTestImage(bake.textures.occlusion!);
+	const mask = await readTestImage(bake.textures.mask!);
 	expect(
 		[
-			...ao.bytes,
+			...mask.bytes,
 		]
-			.filter((_, i) => i % 4 === 3)
+			.filter((_, i) => i % 4 !== 3)
 			.every((value) => value === 0),
 	).toBe(true);
 });
@@ -230,7 +230,14 @@ it("bakes visible alpha bounds in both axes for placement without runtime scanni
 		right: 7 / 8,
 		bottom: 6 / 8,
 	});
-	const image = await readTestImage(bake.textures.shadow!);
+	const image = await readTestImage(bake.textures.mask!);
 	expect(image.width).toBe(bake.data.mask.width + 2 * bake.data.mask.padding);
 	expect(image.height).toBe(bake.data.mask.height + 2 * bake.data.mask.padding);
+	const shadow = image.bytes.filter((_, index) => index % 4 === 0);
+	const contact = image.bytes.filter((_, index) => index % 4 === 1);
+	expect(shadow.some((value) => value > 0 && value < 255)).toBe(true);
+	expect(contact.some((value) => value > 0 && value < 255)).toBe(true);
+	expect(contact).not.toEqual(shadow);
+	expect(image.bytes.every((value, index) => index % 4 !== 2 || value === 0)).toBe(true);
+	expect(image.bytes.every((value, index) => index % 4 !== 3 || value === 255)).toBe(true);
 });

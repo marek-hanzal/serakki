@@ -296,7 +296,9 @@ an independent canonical incident-light query, without presentation masks or vis
 canvas remounts with active pins, a 64MiB decoded idle LRU and acquisition Effect Context. Color and
 linear data roles stay separate. All source AVIFs and flat prepared maps use this same cache; raw f16
 halos read their dimensions from generated `Material.baked`, which also supplies alpha bounds and
-mask content sizes/padding. Studio Save and unsaved preview share
+mask content sizes/padding. One opaque linear Material `mask` texture supplies cast coverage in R
+and contact coverage in G through one lease; the independent draw poses remain unchanged. Dynamic
+Board AO retains its own canvas-alpha mask. Studio Save and unsaved preview share
 [`bakeArtworkMaterialFx`](../artwork-material/fx/bakeArtworkMaterialFx.ts); Game performs no pixel bake,
 archive unpacking or extra provenance admission. Optional missing derived effects are omitted while
 base Artwork remains visible. Image sources decode to oriented bitmaps before first draw so WebGPU

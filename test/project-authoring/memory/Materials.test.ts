@@ -202,7 +202,7 @@ it("keeps an authored resource whose UID collides with a generated texture", asy
 				...studioTestPayload.resources,
 				{
 					...studioTestPayload.resources[1]!,
-					uid: "item-water.material.shadow",
+					uid: "item-water.material.mask",
 				},
 			],
 		}),

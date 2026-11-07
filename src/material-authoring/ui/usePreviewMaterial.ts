@@ -59,8 +59,7 @@ export const usePreviewMaterial = (
 			? undefined
 			: readMaterialBakeResourceUidFn(definition.uid, channel);
 	const surface = useResourceUrl(savedUidFn("surface"));
-	const shadow = useResourceUrl(savedUidFn("shadow"));
-	const occlusion = useResourceUrl(savedUidFn("occlusion"));
+	const mask = useResourceUrl(savedUidFn("mask"));
 	const bloom = useResourceUrl(savedUidFn("bloom"));
 	const glowBloom = useResourceUrl(savedUidFn("glowBloom"));
 	const sources = useMemo(
@@ -201,8 +200,7 @@ export const usePreviewMaterial = (
 				emissive,
 				glow,
 				surface,
-				shadow,
-				occlusion,
+				mask,
 				bloom,
 				glowBloom,
 			};
@@ -251,8 +249,7 @@ export const usePreviewMaterial = (
 		emissive,
 		glow,
 		surface,
-		shadow,
-		occlusion,
+		mask,
 		bloom,
 		glowBloom,
 	]);

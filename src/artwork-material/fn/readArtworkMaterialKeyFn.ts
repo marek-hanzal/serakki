@@ -8,8 +8,7 @@ export const readArtworkMaterialKeyFn = (material: ArtworkMaterial): string =>
 		...[
 			material.albedo,
 			material.surface,
-			material.shadow,
-			material.occlusion,
+			material.mask,
 			material.bloom,
 			material.glowBloom,
 			material.normal,

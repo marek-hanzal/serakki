@@ -152,8 +152,7 @@ describe("scene presentation requests", () => {
 				return {
 					releaseFn,
 					textureFx: Effect.succeed(texture),
-					shadowTextureFx: Effect.succeed(undefined),
-					occlusionTextureFx: Effect.succeed(undefined),
+					maskTextureFx: Effect.succeed(undefined),
 				};
 			},
 			closeFx: Effect.void,
