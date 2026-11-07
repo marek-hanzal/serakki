@@ -8,7 +8,6 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
 it("replaces one Board and its Inventory tree while retaining another Space's exact work", () => {
@@ -165,6 +164,7 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 				space: home,
 				spaceUid: "replacement",
 			});
+			expect(transition.removed.map(({ id }) => id)).toContain("runtime:forge");
 			const after = transition.runtime;
 			yield* assertRuntimeFx({
 				runtime: after,
@@ -198,72 +198,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					},
 				},
 			]);
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-});
-
-it("discards the owner and its active paid Job when replacing its Space", () => {
-	const config = createJobTestConfig();
-	config.spaces.push({
-		uid: "replacement",
-		title: "Replacement",
-		atmosphereUid: "atmosphere:default",
-		width: 2,
-		height: 1,
-		mask: [],
-		conditions: [],
-		board: [
-			{
-				itemUid: "tool",
-				x: 1,
-				y: 0,
-			},
-		],
-	});
-	config.items.forge.production!.lines[0].input = [];
-	delete config.items.forge.production!.lines[0].available;
-	Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnItemFx({
-				id: "runtime:forge",
-				itemUid: "forge",
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			});
-			yield* startLineFx({
-				ownerItemId: "runtime:forge",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
-			});
-			const before = yield* readRuntimeFx();
-			expect(before.jobs).toHaveLength(1);
-			const transition = yield* resetSpaceRuntimeFx({
-				runtime: before,
-				space: before.currentSpace,
-				spaceUid: "replacement",
-			});
-			yield* assertRuntimeFx({
-				runtime: transition.runtime,
-			});
-			expect(transition.removed.map(({ id }) => id)).toContain("runtime:forge");
-			expect(transition.runtime.items.map(({ item }) => item.uid)).toEqual([
-				"tool",
-			]);
-			expect(transition.runtime.jobs).toEqual([]);
 		}).pipe(
 			useGameFx({
 				config,
