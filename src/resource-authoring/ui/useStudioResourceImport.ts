@@ -2,6 +2,7 @@ import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { isMatching } from "ts-pattern";
 import {
 	use,
 	useLayoutEffect,
@@ -112,14 +113,17 @@ export const useStudioResourceImport = ({
 			`./${type === "image" ? "images" : type}/`,
 			"preserve",
 		);
-		return router
-			.matchRoutes(router.state.location)
-			.some(
-				(match) =>
-					match.routeId === routeId &&
-					"projectId" in match.params &&
-					match.params.projectId === projectId,
-			);
+		return router.matchRoutes(router.state.location).some((route) =>
+			isMatching(
+				{
+					routeId,
+					params: {
+						projectId,
+					},
+				},
+				route,
+			),
+		);
 	};
 	const openFilesImportFn = () => {
 		const input = filesInputRef.current;

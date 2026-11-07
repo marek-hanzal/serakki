@@ -1,6 +1,7 @@
 import { optimizeImportedVisualsFx } from "./optimizeImportedVisualsFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import { prepareVisualResourceFx } from "~/game-config-resource/fx/prepareVisualResourceFx";
 import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -36,20 +37,25 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 			Effect.gen(function* () {
 				const input = yield* Effect.tryPromise(() => file.arrayBuffer());
 				const source = new Uint8Array(input);
-				if (type !== "artwork" && type !== "image" && !hasOggOpusHeadersFn(source))
-					return yield* Effect.fail(
-						new Error(
-							"Audio must be converted to Ogg/Opus in the Studio before upload.",
-						),
-					);
-				const bytes = yield* type === "artwork" || type === "image"
-					? prepareVisualResourceFx({
+				const bytes = yield* match(type)
+					.with(P.union("artwork", "image"), (type) =>
+						prepareVisualResourceFx({
 							bytes: source,
 							name: file.name,
 							uid,
 							type,
-						})
-					: Effect.succeed(source);
+						}),
+					)
+					.with(P.union("music", "sfx"), () =>
+						hasOggOpusHeadersFn(source)
+							? Effect.succeed(source)
+							: Effect.fail(
+									new Error(
+										"Audio must be converted to Ogg/Opus in the Studio before upload.",
+									),
+								),
+					)
+					.exhaustive();
 				return {
 					resource: {
 						uid,
@@ -94,7 +100,9 @@ export const createBrowserStudioResourceFilesFx = Effect.fn("createBrowserStudio
 								);
 							}),
 						{
-							concurrency: type === "artwork" || type === "image" ? 2 : 1,
+							concurrency: match(type)
+								.with(P.union("artwork", "image"), () => 2)
+								.otherwise(() => 1),
 						},
 					).pipe(withBrowserImageProcessingFx);
 					const saved = yield* repository

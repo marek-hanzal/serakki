@@ -4,6 +4,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 
 import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
@@ -150,18 +151,23 @@ export function importStudioSelectedResourceFilesFx(
 			}),
 			(temporaryRoot) =>
 				Effect.gen(function* () {
-					const resources = yield* type === "artwork" || type === "image"
-						? prepareVisualFilesFx(
+					const resources = yield* match(type)
+						.with(P.union("artwork", "image"), (type) =>
+							prepareVisualFilesFx(
 								{
 									files: props.files,
 									type,
 								},
 								temporaryRoot,
-							)
-						: prepareAudioFilesFx({
+							),
+						)
+						.with(P.union("music", "sfx"), (type) =>
+							prepareAudioFilesFx({
 								files: props.files,
 								type,
-							});
+							}),
+						)
+						.exhaustive();
 					const saved = yield* props.repository.upsertResourceFilesFx({
 						expectedRevision: props.expectedRevision,
 						admitWriteFn: props.admitWriteFn,

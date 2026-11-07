@@ -1,5 +1,6 @@
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { Effect, Option } from "effect";
+import { match, P } from "ts-pattern";
 
 import { publishStudioProjectFx } from "~/authoring-session/fx/publishStudioProjectFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -42,8 +43,9 @@ export const importStudioResourcesFx = Effect.fn("importStudioResourcesFx")(func
 							message: "Resource imports are unavailable in this Studio.",
 						}),
 					);
-				const files = yield* props.type === "music" || props.type === "sfx"
-					? prepareStudioAudioFilesFx(props.files).pipe(
+				const files = yield* match(props.type)
+					.with(P.union("music", "sfx"), () =>
+						prepareStudioAudioFilesFx(props.files).pipe(
 							Effect.mapError(
 								(cause) =>
 									new ProjectRepositoryError({
@@ -52,8 +54,9 @@ export const importStudioResourcesFx = Effect.fn("importStudioResourcesFx")(func
 										cause,
 									}),
 							),
-						)
-					: Effect.succeed(props.files);
+						),
+					)
+					.otherwise(() => Effect.succeed(props.files));
 				const result = yield* resourceFiles.importResourcesFx({
 					files,
 					projectId: props.projectId,
