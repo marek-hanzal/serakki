@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type GameConfig } from "~/game-config/type/GameConfig";
 import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
@@ -39,23 +40,31 @@ const readRelatedItemIdsFn = (
 			const descriptor = Object.getOwnPropertyDescriptor(value, key);
 			if (descriptor === undefined) return true;
 			if (typeof key !== "string" || (enumerableOnly && !descriptor.enumerable)) return true;
-			if (!("value" in descriptor)) {
-				result.truncated = true;
-				return true;
-			}
-			const entry: unknown = descriptor.value;
-			if (identify && typeof entry === "string") {
-				const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
-				const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
-				if (isRuntimeId || isItemUid) {
-					const identity = IdSchema.safeParse(entry);
-					if (!identity.success) result.truncated = true;
-					else if (isRuntimeId) result.runtimeIds.add(identity.data);
-					else result.itemUids.add(identity.data);
-				}
-			}
-			readRelatedItemIdsFn(entry, result, depth + 1, seen);
-			return true;
+			return match(descriptor)
+				.with(
+					{
+						value: P.select(),
+					},
+					(selectedEntry) => {
+						const entry: unknown = selectedEntry;
+						if (identify && typeof entry === "string") {
+							const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
+							const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
+							if (isRuntimeId || isItemUid) {
+								const identity = IdSchema.safeParse(entry);
+								if (!identity.success) result.truncated = true;
+								else if (isRuntimeId) result.runtimeIds.add(identity.data);
+								else result.itemUids.add(identity.data);
+							}
+						}
+						readRelatedItemIdsFn(entry, result, depth + 1, seen);
+						return true;
+					},
+				)
+				.otherwise(() => {
+					result.truncated = true;
+					return true;
+				});
 		};
 		// Error links are normally non-enumerable and precede custom fields. Reading
 		// descriptors avoids executing unknown accessors while retaining complete IDs.
