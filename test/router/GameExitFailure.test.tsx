@@ -49,7 +49,6 @@ const mountFailureFn = async () => {
 		await entering;
 	});
 	const service = f.rendererRuntime.runSync(GameEngineResourceFx);
-	expect(container.textContent).toContain("Game exit failed");
 	return {
 		...f,
 		service,

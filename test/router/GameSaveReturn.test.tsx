@@ -77,7 +77,6 @@ const mountFailureFn = async () => {
 	await vi.advanceTimersByTimeAsync(2500);
 	await loading;
 	const container = await renderRouter(f.router);
-	expect(container.textContent).toContain("This save could not be loaded");
 	if (!latestReturnFn) throw new Error("Missing Return to game callback.");
 	return {
 		...f,

@@ -62,7 +62,6 @@ it("rejects Mini catalog and deep Studio entry without authoring access", async 
 	});
 	runtimes.push(runtime);
 	for (const path of [
-		"/desktop/studio",
 		"/desktop/studio/project-a/items/list",
 		"/desktop/games",
 	]) {

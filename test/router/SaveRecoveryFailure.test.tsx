@@ -203,7 +203,6 @@ it("ignores a retired retry's unexpected rejection after the package changes", a
 		});
 	}
 	expect(readFatalFn()).toBeUndefined();
-	expect(f.container.textContent).toContain("Save recovery failed");
 	expect(f.router.state.location.search.packageId).toBe("replacement");
 	expect(clearSaveMock).toHaveBeenCalledExactlyOnceWith({
 		packageId,

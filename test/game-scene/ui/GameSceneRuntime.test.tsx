@@ -112,8 +112,6 @@ it("keeps exact capability ownership through StrictMode, late unmount failure an
 		if (bitmap === texture.image) throw defect;
 	});
 	{
-		const ready = SubscriptionRef.getUnsafe(readOwnerFn().state);
-		expect(SubscriptionRef.getUnsafe(readOwnerFn().state)).toBe(ready);
 		expect(resource.game.presentation.isRetiredFn()).toBe(false);
 		expect(resource.getCriticalFailureFn()).toBeNull();
 

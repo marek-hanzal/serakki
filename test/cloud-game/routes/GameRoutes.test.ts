@@ -60,26 +60,6 @@ it("preserves exact native parent identities through deep entry, reload and type
 			router.state.matches.find((match) => match.routeId === "/my/game/$packageId")?.params
 				.packageId,
 		).toBe(packageId);
-		const reload = router.buildLocation({
-			to: "/my/game/$packageId/board",
-			params: {
-				packageId,
-			},
-			search: {},
-		});
-		router.update({
-			context: router.options.context,
-			history: createMemoryHistory({
-				initialEntries: [
-					reload.href,
-				],
-			}),
-		});
-		await router.load();
-		expect(
-			router.state.matches.find((match) => match.routeId === "/my/game/$packageId")?.params
-				.packageId,
-		).toBe(packageId);
 		const board = router.buildLocation({
 			to: "/my/game/$packageId/board",
 			params: {

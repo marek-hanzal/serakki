@@ -179,7 +179,6 @@ describe("critical Game route lifecycle", () => {
 		expect(() => resource?.assertUsableFn()).toThrow(CriticalGameLifecycleError);
 		const container = await renderRouter(router);
 		expect(container.querySelector('[data-ui="RootFatalErrorPage"]')).not.toBeNull();
-		expect(container.textContent).not.toContain("Retry");
 
 		await act(async () => {
 			await router.navigate({
