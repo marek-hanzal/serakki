@@ -100,6 +100,112 @@ export namespace createLightFieldFx {
 const equalValuesFn = (left: readonly unknown[], right: readonly unknown[]) =>
 	left.length === right.length && left.every((value, index) => value === right[index]);
 
+type CoverageKey = readonly [
+	sourceVersion: number,
+	ownerId: IdSchema.Type | undefined,
+	casterVersion: number,
+	fillVersion: number,
+	...policy: unknown[],
+];
+
+interface ShadowGeometry {
+	readonly width: number;
+	readonly height: number;
+	readonly paddingX: number;
+	readonly paddingY: number;
+	readonly across: number;
+	readonly depth: number;
+}
+
+const readShadowGeometryFn = (caster: createLightFieldFx.Caster): ShadowGeometry => {
+	const size = caster.size * 1.15;
+	const right = Math.SQRT1_2 * size;
+	const up = Math.SQRT2 * size * 0.8;
+	const paddingX = 1 + (2 * caster.primary.padding) / caster.primary.width;
+	const paddingY = 1 + (2 * caster.primary.padding) / caster.primary.height;
+	const width = right * paddingX;
+	const height = up * paddingY;
+	// Keep image axes aligned to the view and shorten the shadow around its visible foot.
+	const across = (0.5 - caster.imageAnchorX) * right;
+	const depth = (0.5 - caster.imageAnchorY) * up;
+	return {
+		width,
+		height,
+		paddingX,
+		paddingY,
+		across,
+		depth,
+	};
+};
+
+const isOutsideSourceFn = (
+	x: number,
+	y: number,
+	geometry: ShadowGeometry,
+	source: PointLight,
+	frame: Pick<createLightFieldFx.Frame, "board" | "cellSize">,
+	resolution: number,
+) => {
+	// Drawing and cache reuse share the exact padded quad, float32 source and filter margin.
+	const halfExtent = (Math.abs(geometry.width) + Math.abs(geometry.height)) / 2;
+	const dx = Math.max(
+		0,
+		Math.abs(x - Math.fround(source.x) * frame.cellSize) -
+			halfExtent -
+			frame.board.width / resolution,
+	);
+	const dy = Math.max(
+		0,
+		Math.abs(y - Math.fround(source.y) * frame.cellSize) -
+			halfExtent -
+			frame.board.height / resolution,
+	);
+	const radius = Math.fround(source.radius) * frame.cellSize;
+	return dx * dx + dy * dy > radius * radius;
+};
+
+const isMovedCasterOutsideSourceFn = ({
+	caster,
+	geometry,
+	x,
+	y,
+	source,
+	frame,
+	resolution,
+}: {
+	readonly caster: createLightFieldFx.Caster;
+	readonly geometry: ShadowGeometry;
+	readonly x: number;
+	readonly y: number;
+	readonly source: PointLight;
+	readonly frame: Pick<createLightFieldFx.Frame, "board" | "cellSize">;
+	readonly resolution: number;
+}) => {
+	const outsideFn = (position: { readonly x: number; readonly y: number }) => {
+		const pose = readShadowPoseFn({
+			x: position.x,
+			y: position.y,
+			offset: caster.offset,
+			source,
+		});
+		return isOutsideSourceFn(
+			pose.x * frame.cellSize + geometry.across + geometry.depth,
+			pose.y * frame.cellSize - geometry.across + geometry.depth,
+			geometry,
+			source,
+			frame,
+			resolution,
+		);
+	};
+	// The old footprint must be cleared even when the new pose is already out of range.
+	return (
+		outsideFn({
+			x,
+			y,
+		}) && outsideFn(caster)
+	);
+};
+
 // Exposure is selected from unoccluded energy. Each mask removes only its own
 // source, while local light fills the atmospheric Sun/Moon mask independently.
 const localLightCode = `
@@ -311,12 +417,16 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 		return vec3(coverage.mul(alpha));
 	})();
 	maskMaterial.opacityNode = float(1);
-	let previousKeys: readonly (readonly unknown[])[] = [];
-	let previousCasters: readonly unknown[] = [];
+	let previousKeys: readonly CoverageKey[] = [];
+	let previousCellSize: number | undefined;
 	let casterVersion = 0;
 	let fillVersion = 0;
 	let previousSamples: readonly {
 		readonly caster: createLightFieldFx.Caster;
+		readonly geometryKey: readonly unknown[];
+		readonly geometry: ShadowGeometry;
+		readonly x: number;
+		readonly y: number;
 		readonly sourceVersion: number;
 		readonly illumination: AtmosphereLighting;
 		readonly fills: ReadonlyMap<IdSchema.Type, number>;
@@ -368,7 +478,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			closed = true;
 			lastFrame = undefined;
 			previousSamples = [];
-			previousCasters = [];
+			previousCellSize = undefined;
 			previousKeys = [];
 		}).pipe(
 			Effect.ensuring(Effect.sync(() => atlas.dispose())),
@@ -496,13 +606,20 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				};
 				sourceTexture.needsUpdate = true;
 			}
-			const casterKey = [
-				cellSize,
-				...frame.casters.flatMap((caster) => [
+			let castersChanged =
+				previousCellSize !== cellSize || previousSamples.length !== frame.casters.length;
+			let passiveMotion = !castersChanged;
+			const moves: {
+				readonly caster: createLightFieldFx.Caster;
+				readonly geometry: ShadowGeometry;
+				readonly x: number;
+				readonly y: number;
+			}[] = [];
+			let fillsChanged = false;
+			const samples = frame.casters.map((caster, index) => {
+				const geometryKey = [
 					caster.key,
 					caster.ownerId,
-					caster.x,
-					caster.y,
 					caster.imageAnchorX,
 					caster.imageAnchorY,
 					caster.imageTop,
@@ -514,25 +631,36 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					caster.primary.padding,
 					caster.offset?.x,
 					caster.offset?.y,
-				]),
-			];
-			if (!equalValuesFn(previousCasters, casterKey)) {
-				previousCasters = casterKey;
-				casterVersion++;
-			}
-			let fillsChanged = false;
-			const samples = frame.casters.map((caster, index) => {
+				];
+				const previous = previousSamples[index];
+				const sameGeometry =
+					previous !== undefined && equalValuesFn(previous.geometryKey, geometryKey);
+				const geometry = sameGeometry ? previous.geometry : readShadowGeometryFn(caster);
+				const moved =
+					previous !== undefined && (previous.x !== caster.x || previous.y !== caster.y);
+				if (!sameGeometry || moved) castersChanged = true;
+				if (
+					!sameGeometry ||
+					(moved && frame.sources.some((source) => source.ownerId === caster.ownerId))
+				)
+					passiveMotion = false;
+				if (moved)
+					moves.push({
+						caster,
+						geometry,
+						x: previous.x,
+						y: previous.y,
+					});
 				const illumination = frame.lighting.sampleFn(
 					(caster.x * cellSize - frame.board.x) / frame.board.width,
 					(caster.y * cellSize - frame.board.y) / frame.board.height,
 				);
-				const previous = previousSamples[index];
 				// Exact receiver inputs own fill; Sun pose, image size and camera motion do not.
 				const fills =
 					previous !== undefined &&
 					previous.sourceVersion === sourceVersion &&
-					previous.caster.x === caster.x &&
-					previous.caster.y === caster.y &&
+					previous.x === caster.x &&
+					previous.y === caster.y &&
 					previous.illumination.board.color === illumination.board.color &&
 					previous.illumination.board.intensity === illumination.board.intensity &&
 					previous.illumination.shadowCapacity === illumination.shadowCapacity
@@ -551,16 +679,23 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							[
 								...fills,
 							].some(([ownerId, fill]) => previous.fills.get(ownerId) !== fill)))
-				)
+				) {
 					fillsChanged = true;
+					// A changed stationary receiver is not explained by passive translation.
+					if (!moved) passiveMotion = false;
+				}
 				return {
 					caster,
+					geometryKey,
+					geometry,
+					x: caster.x,
+					y: caster.y,
 					sourceVersion,
 					illumination,
 					fills,
 				};
 			});
-			previousSamples = samples;
+			if (castersChanged) casterVersion++;
 			// biome-ignore lint/plugin/review-if-heavy-block: Board geometry, atmosphere, sources, casters and fills each invalidate a different part of the light field.
 			if (fillsChanged) fillVersion++;
 			const bodies = samples.flatMap(({ illumination }) => [
@@ -581,7 +716,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				-1,
 			);
 			blank.scale.set(frame.board.width, frame.board.height, 1);
-			const nextKeys: unknown[][] = [];
+			const nextKeys: CoverageKey[] = [];
 			const previousTarget = renderer.getRenderTarget(),
 				autoClear = renderer.autoClear;
 			try {
@@ -597,6 +732,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						emptyAtlas = true;
 					}
 					previousKeys = [];
+					previousSamples = samples;
+					previousCellSize = cellSize;
 					return;
 				}
 				emptyAtlas = false;
@@ -628,9 +765,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						}))
 						.otherwise((source) => ({
 							ownerId: source.ownerId,
-							key: [
-								fillVersion,
-							],
+							key: [],
 							softenTip: false,
 							readPosesFn: ({ caster, fills }: (typeof samples)[number]) => {
 								const fill = fills.get(source.ownerId) ?? 0;
@@ -648,15 +783,31 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								};
 							},
 						}));
-					const key: unknown[] = [
+					const previous = previousKeys[tile];
+					// Keep whole-field source/policy invalidation. Only passive XY motion can
+					// retain a local tile whose old AND new silhouettes were outside its disk.
+					const retainLocal =
+						source !== undefined &&
+						previous !== undefined &&
+						passiveMotion &&
+						moves.every((move) =>
+							isMovedCasterOutsideSourceFn({
+								...move,
+								source,
+								frame,
+								resolution,
+							}),
+						);
+					const localFillVersion = retainLocal ? previous[3] : fillVersion;
+					const key: CoverageKey = [
 						sourceVersion,
 						tilePolicy.ownerId,
-						casterVersion,
+						retainLocal ? previous[2] : casterVersion,
+						source === undefined ? 0 : localFillVersion,
 						...tilePolicy.key,
 						...frame.lighting.policyKey,
 					];
 					nextKeys.push(key);
-					const previous = previousKeys[tile];
 					if (previous !== undefined && equalValuesFn(previous, key)) continue;
 					try {
 						let used = 0;
@@ -669,40 +820,22 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							const { fill, poses } = shadow;
 							for (const pose of poses) {
 								if (pose.alpha <= 0) continue;
-								const size = caster.size * 1.15;
-								const right = Math.SQRT1_2 * size;
-								const up = Math.SQRT2 * size * 0.8;
-								const paddingX =
-									1 + (2 * caster.primary.padding) / caster.primary.width;
-								const paddingY =
-									1 + (2 * caster.primary.padding) / caster.primary.height;
-								const width = right * paddingX;
-								const height = up * paddingY;
-								// Keep image axes aligned to the view and shorten the shadow
-								// around its visible foot in Board space.
-								const across = (0.5 - caster.imageAnchorX) * right;
-								const depth = (0.5 - caster.imageAnchorY) * up;
+								const { width, height, paddingX, paddingY, across, depth } =
+									sampled.geometry;
 								const x = pose.x * cellSize + across + depth;
 								const y = pose.y * cellSize - across + depth;
-								if (source !== undefined) {
-									// The matrix below gives this XY half-extent. One atlas texel
-									// retains coverage that linear sampling can carry past the quad.
-									const halfExtent = (Math.abs(width) + Math.abs(height)) / 2;
-									const dx = Math.max(
-										0,
-										Math.abs(x - Math.fround(source.x) * cellSize) -
-											halfExtent -
-											frame.board.width / resolution,
-									);
-									const dy = Math.max(
-										0,
-										Math.abs(y - Math.fround(source.y) * cellSize) -
-											halfExtent -
-											frame.board.height / resolution,
-									);
-									const radius = Math.fround(source.radius) * cellSize;
-									if (dx * dx + dy * dy > radius * radius) continue;
-								}
+								if (
+									source !== undefined &&
+									isOutsideSourceFn(
+										x,
+										y,
+										sampled.geometry,
+										source,
+										frame,
+										resolution,
+									)
+								)
+									continue;
 								let copy = copies[used++];
 								if (copy === undefined) {
 									const mesh = new Mesh(unitGeometry, maskMaterial);
@@ -774,6 +907,9 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 				renderer.autoClear = autoClear;
 			}
 			previousKeys = nextKeys;
+			// A rejected submission must not acknowledge new poses while keeping old tile pixels.
+			previousSamples = samples;
+			previousCellSize = cellSize;
 		}),
 		closeFx: closeExitFx.pipe(
 			Effect.flatMap((exit) => exit),

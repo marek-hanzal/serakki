@@ -270,7 +270,12 @@ body blend during retargeting. There are no native shadow maps, GI, SSGI or real
 walls and their mesh lighting remain a later capability.
 Caster geometry is compared once per update. Exact source revision, receiver XY, ambient color/intensity
 and shadow capacity own cached competing-light fill. Local tiles do not depend on the Sun/Moon pose;
-the atmospheric tile still tracks every receiver's bodies. All caches retire with this light-field owner.
+the atmospheric tile still tracks every receiver's bodies. Only passive XY translations with unchanged
+caster membership, order and shape may retain local coverage: both old and new padded projected
+silhouettes must be outside that lamp's existing float32-radius/one-texel culling margin. Source/policy
+changes, other geometry changes and changed fill at an unmoved receiver retain whole-field invalidation.
+Comparison samples advance only after successful submission, so a rejected update cannot acknowledge
+stale coverage. All caches retire with this light-field owner.
 
 [ArtworkMaterial](../artwork-material/type/ArtworkMaterial.ts) carries exact resolved media for the
 selected Material. [createArtworkMaterialShaderFx](../tile-rendering/fx/createArtworkMaterialShaderFx.ts)

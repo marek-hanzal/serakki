@@ -15,8 +15,9 @@ import {
 	createTestTexture,
 } from "~test/tile-rendering/support/createTestTexture";
 
-it("culls distant local-mask geometry but keeps the complete filtered shadow footprint", () => {
+it("retains complete filtered shadow footprints across local culling and passive motion", () => {
 	let target: RenderTarget | null = null;
+	let rejectNext = false;
 	const submissions: number[] = [];
 	const renderer = {
 		autoClear: false,
@@ -27,6 +28,10 @@ it("culls distant local-mask geometry but keeps the complete filtered shadow foo
 		render: (scene: Object3D) => {
 			// Each mask pass retains one opaque clearing quad in addition to its casters.
 			submissions.push(scene.children.filter(({ visible }) => visible).length - 1);
+			if (rejectNext) {
+				rejectNext = false;
+				throw new Error("Rejected shadow submission");
+			}
 		},
 	};
 	const application = {
@@ -194,6 +199,88 @@ it("culls distant local-mask geometry but keeps the complete filtered shadow foo
 			}),
 		);
 		expect(submissions).toEqual([
+			1,
+			0,
+		]);
+		let movingFrame: createLightFieldFx.Frame = {
+			...frame,
+			sources: [
+				lamp,
+				{
+					...lamp,
+					id: "distant",
+					ownerId: "distant",
+					x: 30,
+					y: 30,
+				},
+			],
+			casters: [
+				caster,
+			],
+		};
+		const moveFn = (x: number, y: number) => {
+			submissions.length = 0;
+			movingFrame = {
+				...movingFrame,
+				casters: [
+					{
+						...caster,
+						x,
+						y,
+					},
+				],
+			};
+			Effect.runSync(owner.updateFx(movingFrame));
+			return [
+				...submissions,
+			];
+		};
+		expect(moveFn(4, 4)).toEqual([
+			1,
+			1,
+			0,
+		]);
+		// The distant tile is retained, not cleared/redrawn beside this moving silhouette.
+		expect(moveFn(4.1, 4)).toEqual([
+			1,
+			1,
+		]);
+		// Crossing the field clears the old local tile and populates the new one.
+		expect(moveFn(30, 30)).toEqual([
+			1,
+			0,
+			1,
+		]);
+		expect(moveFn(30.1, 30)).toEqual([
+			1,
+			1,
+		]);
+		expect(moveFn(40, 40)).toEqual([
+			1,
+			0,
+		]);
+		expect(moveFn(41, 41)).toEqual([
+			1,
+		]);
+		rejectNext = true;
+		expect(() => moveFn(4.1, 4)).toThrow("Rejected shadow submission");
+		// A rejected frame cannot acknowledge the new pose and reuse stale local coverage.
+		expect(moveFn(4.1, 4)).toEqual([
+			1,
+			1,
+		]);
+		submissions.length = 0;
+		Effect.runSync(
+			owner.updateFx({
+				...movingFrame,
+				sources: movingFrame.sources.map((source) => ({
+					...source,
+					saturation: 0.5,
+				})),
+			}),
+		);
+		expect(submissions).toEqual([
+			1,
 			1,
 			0,
 		]);
