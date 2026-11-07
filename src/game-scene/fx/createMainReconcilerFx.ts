@@ -8,6 +8,7 @@ import { createBoardActorHydratorFx } from "~/tile-presentation/fx/createBoardAc
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
+import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
@@ -184,35 +185,56 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		// Contact retirement can synchronously admit this same canonical replacement.
 		const existing = actorStore.actors.get(item.id);
 		if (existing !== undefined) return existing;
-		const actor = yield* createTileActorFx({
-			frames: application.frames,
-			item,
-			textures,
-		});
-		// Prepare the first drawable pose before publishing the actor to the scene.
-		const initialPose = origin ?? pose;
-		yield* animator.setFx({
-			actor,
-			channel: "lifecycle-opacity",
-			alpha: hidden ? 0 : 1,
-		});
-		yield* animator.setFx({
-			actor,
-			channel: "pose",
-			scale: initialPose.size / Math.max(1, pose.size),
-			x: initialPose.x,
-			y: initialPose.y,
-		});
-		yield* drag.attachActorFx(actor);
-		yield* updateActorFx({
-			actor,
-			item,
-			pose,
-		});
-		yield* drag.prepareActorAssistanceFx(actor);
-		yield* actorStore.setActorFx(actor);
-		(origin === undefined ? pose.layer : surface.transientActorLayer).add(actor.container);
-		return actor;
+		return yield* Effect.uninterruptibleMask((restoreFx) =>
+			Effect.gen(function* () {
+				const actor = yield* createTileActorFx({
+					frames: application.frames,
+					item,
+					textures,
+				});
+				// Until store adoption, failed or interrupted preparation owns this actor's rollback.
+				yield* restoreFx(
+					Effect.gen(function* () {
+						const initialPose = origin ?? pose;
+						yield* animator.setFx({
+							actor,
+							channel: "lifecycle-opacity",
+							alpha: hidden ? 0 : 1,
+						});
+						yield* animator.setFx({
+							actor,
+							channel: "pose",
+							scale: initialPose.size / Math.max(1, pose.size),
+							x: initialPose.x,
+							y: initialPose.y,
+						});
+						yield* drag.attachActorFx(actor);
+						yield* updateActorFx({
+							actor,
+							item,
+							pose,
+						});
+						yield* drag.prepareActorAssistanceFx(actor);
+					}),
+				).pipe(
+					Effect.onError(() =>
+						drag
+							.detachActorFx(actor)
+							.pipe(
+								Effect.ensuring(presentation.cancelActorFx(actor)),
+								Effect.ensuring(animator.cancelActorFx(actor)),
+								Effect.ensuring(destroyTileActorFx(actor)),
+							),
+					),
+				);
+				// Publish only the fully prepared actor, before interruption can escape the handoff.
+				yield* actorStore.setActorFx(actor);
+				(origin === undefined ? pose.layer : surface.transientActorLayer).add(
+					actor.container,
+				);
+				return actor;
+			}),
+		);
 	});
 
 	const retireHeldSwapFx = Effect.fnUntraced(function* (actor: TileActor) {

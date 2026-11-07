@@ -1,12 +1,15 @@
+// @vitest-environment jsdom
+
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect } from "effect";
-import { describe, expect, it } from "vitest";
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
+import { describe, expect, it, vi } from "vitest";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
+import { updateActorProgressFx } from "~/tile-rendering/fx/updateActorProgressFx";
 
 import {
 	boardLocation,
@@ -16,6 +19,7 @@ import {
 	createRuntimeItem,
 	projectionProbeState as projectionState,
 	transition,
+	updateTileActorMock,
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / snapshot ownership", () => {
@@ -547,6 +551,144 @@ describe("main reconciliation / snapshot ownership", () => {
 		harness.travels[0]?.onCompleteFn?.();
 		expect(harness.refreshHover).toHaveBeenCalledTimes(hoverRefreshesBeforeArrival + 1);
 	});
+	it("rolls back an unpublished actor after progress Canvas failure and retains every cleanup cause", () => {
+		const existing = createActor(createItem("runtime:existing", boardLocation));
+		const item = createItem(
+			"runtime:progress",
+			{
+				...boardLocation,
+				position: {
+					x: 1,
+					y: 0,
+				},
+			},
+			{
+				progressRatio: 0.5,
+			},
+		);
+		const harness = createReconcilerHarness({
+			actor: existing,
+		});
+		const created: TileActor[] = [];
+		const releaseTextures = vi.fn();
+		const cancelReady = vi.fn();
+		const disposeProgress = vi.fn();
+		const disposeMaterial = vi.fn();
+		const detachDefect = new Error("detach failed");
+		const geometryDefect = new Error("progress disposal failed");
+		const canvas = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+		harness.drag.attachActorFx = (actor) =>
+			Effect.sync(() => {
+				created.push(actor);
+				vi.spyOn(actor.currentVisual, "releaseTexturesFn").mockImplementation(
+					releaseTextures,
+				);
+				actor.currentVisual.readyListeners.add({
+					onReadyFn: vi.fn(),
+					onCancelFn: cancelReady,
+				});
+				actor.progressBar.geometry.addEventListener("dispose", () => {
+					disposeProgress();
+					throw geometryDefect;
+				});
+				actor.progressBar.material.addEventListener("dispose", disposeMaterial);
+				// The provisional actor reaches the actual progress failure; ordinary faces stay mocked.
+				updateTileActorMock.mockImplementationOnce(updateActorProgressFx);
+			});
+		const detachFx = harness.drag.detachActorFx;
+		harness.drag.detachActorFx = (actor) =>
+			detachFx(actor).pipe(Effect.andThen(Effect.die(detachDefect)));
+		projectionState.main = [
+			existing.item,
+			item,
+		];
+		const result = Effect.runSyncExit(harness.reconciler.hydrateFx(transition(2)));
+		expect(Exit.isFailure(result)).toBe(true);
+		if (!Exit.isFailure(result)) throw new Error("Expected progress Canvas failure.");
+		expect(result.cause.reasons.filter(Cause.isDieReason).map(({ defect }) => defect)).toEqual([
+			expect.objectContaining({
+				message: "Progress canvas is unavailable.",
+			}),
+			detachDefect,
+			geometryDefect,
+		]);
+		const actor = created[0];
+		if (actor === undefined) throw new Error("Missing provisional actor.");
+		expect(canvas).toHaveBeenCalledOnce();
+		expect(harness.actors.get(item.id)).toBeUndefined();
+		expect(harness.actors.get(existing.item.id)).toBe(existing);
+		expect(existing.closed).toBe(false);
+		expect(actor.container.parent).toBeNull();
+		expect(actor.closed).toBe(true);
+		expect(actor.currentVisual.textureState).toBe("destroyed");
+		expect(harness.detached).toContain(actor);
+		expect(harness.canceledActors).toContain(actor);
+		expect(cancelReady).toHaveBeenCalledOnce();
+		expect(releaseTextures).toHaveBeenCalledOnce();
+		expect(disposeProgress).toHaveBeenCalledOnce();
+		expect(disposeMaterial).toHaveBeenCalledOnce();
+		Effect.runSync(harness.reconciler.closeFx);
+	});
+
+	it("retires an actor interrupted during assistance before store or layer adoption", async () => {
+		const existing = createActor(createItem("runtime:existing", boardLocation));
+		const item = createItem("runtime:pending", {
+			...boardLocation,
+			position: {
+				x: 1,
+				y: 0,
+			},
+		});
+		const harness = createReconcilerHarness({
+			actor: existing,
+		});
+		const entered = Effect.runSync(Deferred.make<void>());
+		const created: TileActor[] = [];
+		const releaseTextures = vi.fn();
+		const cancelReady = vi.fn();
+		harness.drag.prepareActorAssistanceFx = (actor) =>
+			Effect.gen(function* () {
+				created.push(actor);
+				vi.spyOn(actor.currentVisual, "releaseTexturesFn").mockImplementation(
+					releaseTextures,
+				);
+				actor.currentVisual.readyListeners.add({
+					onReadyFn: vi.fn(),
+					onCancelFn: cancelReady,
+				});
+				yield* Deferred.succeed(entered, undefined);
+				yield* Effect.never;
+			});
+		projectionState.main = [
+			existing.item,
+			item,
+		];
+		const pending = Effect.runFork(harness.reconciler.hydrateFx(transition(2)));
+		try {
+			await Effect.runPromise(Deferred.await(entered));
+			const actor = created[0];
+			if (actor === undefined) throw new Error("Missing provisional actor.");
+			expect(actor.container.parent).toBeNull();
+			expect(harness.actors.has(item.id)).toBe(false);
+			await Effect.runPromise(Fiber.interrupt(pending));
+			const result = await Effect.runPromise(Fiber.await(pending));
+			expect(Exit.isFailure(result) && Cause.hasInterruptsOnly(result.cause)).toBe(true);
+			expect(actor.closed).toBe(true);
+			expect(actor.currentVisual.textureState).toBe("destroyed");
+			expect(actor.container.parent).toBeNull();
+			expect(harness.actors.has(item.id)).toBe(false);
+			expect(harness.actors.get(existing.item.id)).toBe(existing);
+			expect(existing.closed).toBe(false);
+			expect(harness.detached).toContain(actor);
+			expect(harness.canceledActors).toContain(actor);
+			expect(cancelReady).toHaveBeenCalledOnce();
+			expect(releaseTextures).toHaveBeenCalledOnce();
+		} finally {
+			await Effect.runPromise(Fiber.interrupt(pending));
+			Effect.runSync(harness.reconciler.closeFx);
+		}
+	});
+
 	it("prepares originated actor assistance before publication and keeps a departing flight noninteractive", () => {
 		const origin = createItem("runtime:origin", boardLocation);
 		const output = createItem("runtime:output", {

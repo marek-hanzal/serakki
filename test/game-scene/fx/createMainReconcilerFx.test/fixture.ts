@@ -19,6 +19,7 @@ import { BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from "three/webgpu
 import { Effect } from "effect";
 
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
+import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 
@@ -106,21 +107,25 @@ vi.mock("~/tile-rendering/fx/createActorVisualFx", async () => {
 vi.mock("~/tile-rendering/fx/updateTileActorFx", async () => {
 	const { Effect: EffectModule } = await import("effect");
 	return {
-		updateTileActorFx: ({
-			actor,
-			item,
-			size,
-		}: {
-			readonly actor: TileActor;
-			readonly item: TileActorItem;
-			readonly size: number;
-		}) =>
-			EffectModule.sync(() => {
-				actor.item = item;
-				actor.size = size;
-			}),
+		updateTileActorFx: vi.fn(
+			({
+				actor,
+				item,
+				size,
+			}: {
+				readonly actor: TileActor;
+				readonly item: TileActorItem;
+				readonly size: number;
+			}) =>
+				EffectModule.sync(() => {
+					actor.item = item;
+					actor.size = size;
+				}),
+		),
 	};
 });
+
+export const updateTileActorMock = vi.mocked(updateTileActorFx);
 
 export const boardLocation = {
 	scope: "board" as const,
@@ -352,7 +357,7 @@ export const createDrag = () => {
 		drag: {
 			refreshAssistanceFx: Effect.void,
 			prepareActorAssistanceFx: (_actor: TileActor) => Effect.void,
-			attachActorFx: () => Effect.void,
+			attachActorFx: (_actor: TileActor) => Effect.void,
 			cancelInteractionFx: Effect.void,
 			clearHoverFx: (actor: TileActor) =>
 				Effect.sync(() => {
@@ -528,7 +533,7 @@ export const createReconcilerHarness = ({
 	const canvas = Object.assign(new EventTarget(), {
 		isConnected: true,
 	});
-	// Only media hydration is mocked; the reconciler receives semantic frames directly.
+	// Media hydration is mocked; the reconciler receives semantic frames directly.
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Media hydration is mocked and this scene fixture admits no session operations.
 	const game = {} as GameEngine;
 	const reconciler = Effect.runSync(
