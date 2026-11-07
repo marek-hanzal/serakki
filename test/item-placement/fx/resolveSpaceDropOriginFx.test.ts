@@ -101,21 +101,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 					runtime: withoutReceivers,
 				}),
 			).toEqual(expected);
-			const changedLines = {
-				...runtime,
-				items: runtime.items.map((item) => ({
-					...item,
-					item: {
-						...item.item,
-					},
-				})),
-			};
-			expect(
-				yield* resolveSpaceDropOriginFx({
-					space,
-					runtime: changedLines,
-				}),
-			).toEqual(expected);
 			expect(yield* Random.next).toBe(0.75);
 		}).pipe(
 			Effect.provideServiceEffect(

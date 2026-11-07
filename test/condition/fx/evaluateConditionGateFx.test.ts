@@ -1,6 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect, Result } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -24,11 +24,6 @@ it("pins the optional availability Condition to the explicit runtime instead of 
 	const runtime = lineRunRuntime({
 		permit: true,
 	});
-	const readFn = vi.fn(() =>
-		lineRunRuntime({
-			blocker: true,
-		}),
-	);
 	const gate = Effect.runSync(
 		evaluateConditionGateFx({
 			definitions: lineRunTestConfig.items.workshop,
@@ -38,14 +33,13 @@ it("pins the optional availability Condition to the explicit runtime instead of 
 		}).pipe(
 			Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)),
 			Effect.provideService(RuntimeFx, {
-				read: Effect.sync(readFn),
+				read: Effect.die("The explicit gate must not read ambient Runtime."),
 			}),
 		),
 	);
 	expect(gate).toMatchObject({
 		active: false,
 	});
-	expect(readFn).not.toHaveBeenCalled();
 });
 
 it("permits omitted availability without invented facts and retains real Condition admission failures", () => {

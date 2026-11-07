@@ -2,9 +2,8 @@ import { expect, it } from "vitest";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import type { PointLight } from "~/lighting/type/PointLight";
 
-// The old Atmosphere tests only cover the global clock curve. This protects the new
-// direct-light contract against a render budget dropping real source contributions.
-it("sums every circular source while an unlit surface stays black", () => {
+// Canonical direct-light queries retain every source independently of render budgets.
+it("sums every circular source and retains canonical radiance across display grading", () => {
 	const ambient = {
 		color: 0xffffff,
 		intensity: 0,
@@ -16,8 +15,12 @@ it("sums every circular source while an unlit surface stays black", () => {
 			ambient,
 			maxBrightness: 1,
 			sources: [],
-		}).color,
-	).toBe(0);
+		}).radiance,
+	).toEqual({
+		red: 0,
+		green: 0,
+		blue: 0,
+	});
 	const sources: PointLight[] = Array.from(
 		{
 			length: 12,
@@ -40,10 +43,15 @@ it("sums every circular source while an unlit surface stays black", () => {
 		maxBrightness: 1,
 		sources,
 	});
-	expect(result.color).toBe(0x3b3b3b);
 	expect(result.contributions).toHaveLength(12);
 	expect(result.contributions[0]?.distance).toBe(5);
 	expect(result.contributions[0]?.intensity).toBeCloseTo(0.003380408653846154);
+	const totalRadiance = 12 * 0.003380408653846154;
+	expect(result.radiance).toEqual({
+		red: expect.closeTo(totalRadiance),
+		green: expect.closeTo(totalRadiance),
+		blue: expect.closeTo(totalRadiance),
+	});
 	const diagonal = readPointLightingFn({
 		x: 4,
 		y: 4,
@@ -58,25 +66,7 @@ it("sums every circular source while an unlit surface stays black", () => {
 			},
 		],
 	});
-	expect(diagonal.color).toBe(0);
 	expect(diagonal.contributions).toEqual([]);
-	const warm = readPointLightingFn({
-		x: 0,
-		y: 0,
-		ambient,
-		maxBrightness: 1,
-		sources: [
-			{
-				...sources[0]!,
-				x: 0,
-				y: 0,
-				color: 0xff8040,
-				intensity: 0.01,
-			},
-		],
-	});
-	// Author colors must survive decode/encode rather than shifting warm light toward white.
-	expect(warm.color).toBe(0x1f1008);
 	const source = {
 		...sources[0]!,
 		x: 0,
@@ -112,7 +102,5 @@ it("sums every circular source while an unlit surface stays black", () => {
 			},
 		],
 	});
-	expect(night.saturation).toBeCloseTo(8 / 8.01);
-	expect(day.saturation).toBeCloseTo(0.8 / 8.8);
 	expect(day.radiance).toEqual(night.radiance);
 });

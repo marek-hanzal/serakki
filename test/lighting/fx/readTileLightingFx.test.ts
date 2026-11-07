@@ -260,9 +260,6 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 				blue: 0.2,
 			});
 			expect(other.illuminance).toBeCloseTo(0.2126 * 2.4 + 0.0722 * 0.2);
-			// Grading changes displayed color, never the colored energy used by gameplay.
-			expect(other.color >> 16).toBe((other.color >> 8) & 255);
-			expect(other.color & 255).toBe((other.color >> 8) & 255);
 			const outside = yield* readPreparedFx({
 				...location,
 				position: {

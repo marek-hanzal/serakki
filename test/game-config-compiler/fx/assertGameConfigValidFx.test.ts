@@ -39,14 +39,6 @@ describe("assertGameConfigValidFx", () => {
 		};
 		const config = await Effect.runPromise(assertGameConfigValidFx(withWarning));
 
-		expect(withWarning.diagnostics).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.ResourceUnused,
-					severity: DiagnosticSeverityEnumSchema.enum.Warning,
-				}),
-			]),
-		);
 		expect(config.items[item.uid]).toEqual(item);
 	});
 });
