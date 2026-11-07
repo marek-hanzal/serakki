@@ -22,27 +22,21 @@ export const createRuntimeValidationFx = () =>
 						previousRuntime === undefined ? undefined : validated.get(previousRuntime);
 					const baseline = previous?.config === config ? previous : undefined;
 					validated.delete(runtime);
-					const result = yield* checkRuntimeFx({
+					return yield* checkRuntimeFx({
 						runtime,
 						baseline,
+						onValidItemsFn: (items) => {
+							// Item-local proofs survive other successful worlds under this exact Config; weak entries retain no Item history.
+							const validatedItems =
+								baseline?.validatedItems ?? new WeakSet<RuntimeItemSchema.Type>();
+							for (const item of items) validatedItems.add(item);
+							validated.set(runtime, {
+								runtime,
+								config,
+								validatedItems,
+							});
+						},
 					});
-					if (result.issues.length === 0) {
-						// Item-local proofs survive other successful worlds under this exact Config; weak entries retain no Item history.
-						const validatedItems =
-							baseline?.validatedItems ?? new WeakSet<RuntimeItemSchema.Type>();
-						const previousItems = baseline?.runtime.items;
-						if (previousItems !== runtime.items)
-							for (let index = 0; index < runtime.items.length; index += 1) {
-								const item = runtime.items[index];
-								if (previousItems?.[index] !== item) validatedItems.add(item);
-							}
-						validated.set(runtime, {
-							runtime,
-							config,
-							validatedItems,
-						});
-					}
-					return result;
 				}),
 		} satisfies RuntimeValidationFx["Service"];
 	});

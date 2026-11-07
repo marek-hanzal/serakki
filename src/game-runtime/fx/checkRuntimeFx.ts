@@ -36,6 +36,8 @@ export namespace checkRuntimeFx {
 interface CheckRuntimeProps {
 	runtime: RuntimeSchema.Type;
 	baseline?: checkRuntimeFx.Baseline;
+	/** The receipt owner receives local proofs only after every candidate check succeeds. */
+	readonly onValidItemsFn?: (items: readonly RuntimeItemSchema.Type[]) => void;
 }
 
 /** Reuse only proven immutable inputs; a changed global relationship still checks the whole candidate. */
@@ -201,6 +203,7 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 export const checkRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	baseline,
+	onValidItemsFn,
 }: CheckRuntimeProps) {
 	const config = yield* GameConfigFx;
 	const scope = yield* readCheckScopeFx(
@@ -221,7 +224,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
 
-	return {
+	const result = {
 		issues: [
 			...(runtime.spaceSimulationCursor === undefined ||
 			SpaceSimulationCursorSchema.safeParse(runtime.spaceSimulationCursor).success
@@ -275,4 +278,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 			...locationIssues,
 		],
 	} satisfies RuntimeCheckResultSchema.Type;
+	if (result.issues.length === 0) onValidItemsFn?.(scope.items);
+	return result;
 });
