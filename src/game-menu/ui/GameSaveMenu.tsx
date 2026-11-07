@@ -1,6 +1,5 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { ArrowLeft, ArrowRight, Clock3, History, Save, LoaderCircle } from "lucide-react";
-import { DateTime } from "luxon";
 import { motion } from "motion/react";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
@@ -51,6 +50,42 @@ interface GameSaveMenuProps {
 	readonly onCloseFn: () => void;
 }
 
+/** Save age is elapsed time; Intl owns localized wording rather than calendar arithmetic. */
+const readSaveAgeFn = (savedAt: number, now: number) => {
+	const elapsed = (savedAt - now) / 1_000;
+	const units = [
+		[
+			"year",
+			365 * 24 * 60 * 60,
+		],
+		[
+			"month",
+			30 * 24 * 60 * 60,
+		],
+		[
+			"day",
+			24 * 60 * 60,
+		],
+		[
+			"hour",
+			60 * 60,
+		],
+		[
+			"minute",
+			60,
+		],
+		[
+			"second",
+			1,
+		],
+	] as const;
+	const [unit, seconds] = units.find(([, seconds]) => Math.abs(elapsed) >= seconds) ?? units[5];
+	return {
+		unit,
+		value: Math.trunc(elapsed / seconds),
+	};
+};
+
 /** A dedicated paused-menu view; each mount owns one fresh, cancellable slot read. */
 export const GameSaveMenu = ({
 	game,
@@ -64,10 +99,20 @@ export const GameSaveMenu = ({
 	const focus = useOverlayFocus({
 		onCloseFn,
 	});
-	const { saves, error, pending, refreshFn } = useGameSaveSlots({
+	const { saves, readAtMs, error, pending, refreshFn } = useGameSaveSlots({
 		game,
 	});
 	const empty = saves !== undefined && !saves.some((save) => save.savedAt !== null);
+	const dateFormatter = new Intl.DateTimeFormat(language, {
+		year: "numeric",
+		month: "short",
+		day: "numeric",
+		hour: "numeric",
+		minute: "2-digit",
+	});
+	const ageFormatter = new Intl.RelativeTimeFormat(language, {
+		style: "short",
+	});
 	return (
 		<div
 			ref={focus.overlayRef}
@@ -142,9 +187,11 @@ export const GameSaveMenu = ({
 						{slots.map(({ slot, label, Icon }) => {
 							const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
 							const available = savedAt != null;
-							const saved = available
-								? DateTime.fromMillis(savedAt).setLocale(language)
-								: undefined;
+							const saved = available ? new Date(savedAt) : undefined;
+							const age =
+								available && readAtMs !== undefined
+									? readSaveAgeFn(savedAt, readAtMs)
+									: undefined;
 							return (
 								<Button
 									key={slot}
@@ -171,11 +218,9 @@ export const GameSaveMenu = ({
 										}
 										label={translate(label)}
 										description={
-											saved === undefined
+											age === undefined
 												? translate(pending ? "Checking…" : "Not available")
-												: saved.toRelative({
-														style: "short",
-													})
+												: ageFormatter.format(age.value, age.unit)
 										}
 										details={
 											slot === "manual" ? (
@@ -191,9 +236,9 @@ export const GameSaveMenu = ({
 										) : (
 											<time
 												className="block text-xs text-muted"
-												dateTime={saved.toISO() ?? undefined}
+												dateTime={saved.toISOString()}
 											>
-												{saved.toLocaleString(DateTime.DATETIME_MED)}
+												{dateFormatter.format(saved)}
 											</time>
 										)}
 										<span className="mt-2 flex items-center justify-between text-sm font-semibold text-muted group-data-[ui-available=true]:text-accent">

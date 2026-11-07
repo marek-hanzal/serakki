@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Clock, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -15,6 +15,7 @@ export namespace useGameSaveSlots {
 
 	export interface Output {
 		readonly saves: readonly GameSaveStorage.Slot[] | undefined;
+		readonly readAtMs: number | undefined;
 		readonly error: string | undefined;
 		readonly pending: boolean;
 		readonly refreshFn: () => void;
@@ -37,7 +38,10 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 						!Cause.hasInterruptsOnly(exit.cause)
 					)
 						game.failStopFn("presentation", exit.cause);
-					return yield* exit;
+					return {
+						saves: yield* exit,
+						readAtMs: yield* Clock.currentTimeMillis,
+					};
 				}),
 			).pipe(Atom.setIdleTTL(0)),
 		[
@@ -46,7 +50,7 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 	);
 	const lookup = useAtomValue(lookupAtom);
 	const refreshFn = useAtomRefresh(lookupAtom);
-	const saves = AsyncResult.isSuccess(lookup) && !lookup.waiting ? lookup.value : undefined;
+	const snapshot = AsyncResult.isSuccess(lookup) && !lookup.waiting ? lookup.value : undefined;
 	let error: string | undefined;
 	if (AsyncResult.isFailure(lookup) && !lookup.waiting) {
 		const failure = readExactCauseFailureFn(lookup.cause);
@@ -54,7 +58,8 @@ export const useGameSaveSlots = ({ game }: useGameSaveSlots.Props): useGameSaveS
 		error = failure.value instanceof Error ? failure.value.message : String(failure.value);
 	}
 	return {
-		saves,
+		saves: snapshot?.saves,
+		readAtMs: snapshot?.readAtMs,
 		error,
 		pending: AsyncResult.isInitial(lookup) || lookup.waiting,
 		refreshFn,

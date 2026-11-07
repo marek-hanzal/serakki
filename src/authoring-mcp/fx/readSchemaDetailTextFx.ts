@@ -1,8 +1,8 @@
 import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { McpReadSuggestionError } from "~/authoring-mcp/error/McpReadSuggestionError";
 import { Buffer } from "node:buffer";
-import { evaluate, parse } from "@swaggerexpert/json-pointer";
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
+import { readJsonPointerFn } from "~/authoring-mcp/fn/readJsonPointerFn";
 import { match } from "ts-pattern";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 
@@ -68,7 +68,7 @@ const suggestSchemaIdsFn = (schemas: Readonly<Record<string, unknown>>, id: stri
 	})(query).slice(0, 3);
 };
 
-/** Selection retains schema-map and annotation context; the library owns Pointer syntax and lookup. */
+/** Selection retains schema-map and annotation context after JSON Pointer admission. */
 const readPointerContextFn = (root: unknown, tokens: readonly string[]) => {
 	let value = root;
 	let context: "schema" | "map" | "literal" = "schema";
@@ -347,14 +347,9 @@ export const readSchemaDetailTextFx = Effect.fn("readSchemaDetailTextFx")(
 						reads,
 					});
 				}
-				const selected = evaluate(schemas[id], pointer, {
-					trace: false,
-				});
-				const tokens = parse(pointer, {
-					trace: false,
-				}).tree;
-				if (tokens === undefined)
-					throw new Error("JSON Pointer parser returned no reference tokens.");
+				const selection = readJsonPointerFn(schemas[id], pointer);
+				if (Result.isFailure(selection)) throw new Error(selection.failure);
+				const { value: selected, tokens } = selection.success;
 				const context = readPointerContextFn(schemas[id], tokens);
 				const chunks: string[] = [];
 				let bytes = 0;

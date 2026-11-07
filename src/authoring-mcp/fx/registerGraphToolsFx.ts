@@ -2,8 +2,8 @@ import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
-import { Effect } from "effect";
-import { evaluate } from "@swaggerexpert/json-pointer";
+import { Effect, Result } from "effect";
+import { readJsonPointerFn } from "~/authoring-mcp/fn/readJsonPointerFn";
 import { z } from "zod";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
@@ -464,11 +464,9 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 					try: () => {
 						const document = readGraphSchemaTextFn();
 						if (pointer === undefined || pointer === "") return document;
-						return JSON.stringify(
-							evaluate(JSON.parse(document), pointer, {
-								trace: false,
-							}),
-						);
+						const selection = readJsonPointerFn(JSON.parse(document), pointer);
+						if (Result.isFailure(selection)) throw new Error(selection.failure);
+						return JSON.stringify(selection.success.value);
 					},
 					catch: (cause) => cause,
 				}),

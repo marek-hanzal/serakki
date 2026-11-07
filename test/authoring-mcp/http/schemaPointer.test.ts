@@ -1,6 +1,36 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
+
+it("admits exact JSON members and rejects malformed or nonexistent pointer selections", () => {
+	const catalog = {
+		Root: JSON.parse(
+			'{"a/b":{"~key":[null,false]},"~1":"literal","":"empty","__proto__":{"value":"own"}}',
+		),
+	};
+	const readFn = (pointer: string) =>
+		JSON.parse(Effect.runSync(readSchemaDetailTextFx(catalog, "Root", 0, pointer)));
+	expect(readFn("/a~1b/~0key/0")).toBeNull();
+	expect(readFn("/a~1b/~0key/1")).toBe(false);
+	expect(readFn("/~01")).toBe("literal");
+	expect(readFn("/")).toBe("empty");
+	expect(readFn("/__proto__/value")).toBe("own");
+	for (const pointer of [
+		"properties",
+		"#/a~1b",
+		"/~",
+		"/~2",
+		"/missing",
+		"/toString",
+		"/a~1b/~0key/01",
+		"/a~1b/~0key/-",
+		"/a~1b/~0key/2",
+		"/a~1b/~0key/length",
+		"/a~1b/~0key/0/value",
+	])
+		expect(() => readFn(pointer), pointer).toThrow();
+});
+
 it("selects before expansion and the response budget without visiting unrelated references", () => {
 	const catalog = {
 		Root: {
