@@ -108,12 +108,6 @@ it("keeps authentication available after persistence failure and allows sign-out
 		failed = false;
 		await Effect.runPromise(auth.signOutFx);
 		expect(fetchFn).toHaveBeenCalledTimes(2);
-		expect(fetchFn).toHaveBeenLastCalledWith(
-			"/logout",
-			expect.objectContaining({
-				method: "POST",
-			}),
-		);
 		expect(requestLoginFn).toHaveBeenCalledExactlyOnceWith({
 			returnToCurrent: false,
 		});

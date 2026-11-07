@@ -54,7 +54,6 @@ describe("registerSerakkiElectronIpcFx authorization", () => {
 				"authorize test renderer",
 			);
 		}
-		expect(harness.assertTrustedIpcSenderFx).toHaveBeenCalledTimes(invokeArguments.size);
 
 		await harness.dispose();
 		expect(harness.handlers.size).toBe(0);

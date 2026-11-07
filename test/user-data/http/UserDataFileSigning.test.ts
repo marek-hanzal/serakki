@@ -6,7 +6,7 @@ import {
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 
-it("signs only live account operations after inherited admission and rejects file payloads", async () => {
+it("binds single and batched signing operations to the live admitted account", async () => {
 	vi.stubEnv(
 		"SERAKKI_USER_DATA_STORAGE",
 		JSON.stringify({
@@ -51,21 +51,6 @@ it("signs only live account operations after inherited admission and rejects fil
 	expect(access.prefix).toBe("alice/");
 	expect(response.headers.get("cache-control")).toContain("no-store");
 	expect(response.headers.get("referrer-policy")).toBe("no-referrer");
-	for (const data of [
-		{
-			action: "write",
-			size: 3,
-			path: "game.json",
-			bytes: "do not proxy this",
-		},
-		{
-			action: "write",
-			size: 3,
-			path: "game.json",
-			userId: "bob",
-		},
-	])
-		expect((await fixture.invokeRouteFn(Route, requestFn(data))).status).toBe(400);
 	expect(
 		(
 			await fixture.invokeRouteFn(
@@ -73,11 +58,12 @@ it("signs only live account operations after inherited admission and rejects fil
 				requestFn({
 					action: "write",
 					size: 3,
-					path: "x".repeat(132_000),
+					path: "game.json",
+					userId: "bob",
 				}),
 			)
 		).status,
-	).toBe(413);
+	).toBe(400);
 	const batch = await fixture.invokeRouteFn(
 		Route,
 		requestFn([

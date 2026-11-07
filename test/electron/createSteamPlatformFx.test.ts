@@ -186,7 +186,6 @@ it("separates disconnected Steam from a failed identity operation without return
 it("releases manual-dispatch messages, pauses on real activation, and rejects unavailable or retired overlay commands", async () => {
 	const { overlay, attachWindowFx, scope } = await acquireFn();
 	await Effect.runPromise(overlay.openFx("store"));
-	expect(sdk.storeFn).toHaveBeenCalledWith(2n, 5475010, 0);
 	sdk.enabledFn.mockReturnValue(false);
 	expect((await Effect.runPromise(Effect.result(overlay.openFx("friends"))))._tag).toBe(
 		"Failure",

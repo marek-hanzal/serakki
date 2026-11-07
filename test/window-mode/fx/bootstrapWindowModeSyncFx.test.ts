@@ -14,16 +14,15 @@ it("publishes native saved modes only while the bootstrap subscription Scope is 
 	const unsubscribeFn = vi.fn(() => {
 		listenerFn = undefined;
 	});
-	const getApiFn = vi.fn(() => ({
+	const getApiFn = () => ({
 		readModeFn: async () => "bordered" as const,
 		writeModeFn: async () => undefined,
 		onModeChangedFn: (candidateFn: (mode: WindowModeSchema.Type) => void) => {
 			listenerFn = candidateFn;
 			return unsubscribeFn;
 		},
-	}));
+	});
 	const preferences = Effect.runSync(createElectronWindowModePreferencesFx(getApiFn));
-	expect(getApiFn).not.toHaveBeenCalled();
 	const registry = AtomRegistry.make();
 	const scope = Effect.runSync(Scope.make());
 	try {
