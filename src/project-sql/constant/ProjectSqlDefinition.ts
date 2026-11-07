@@ -30,27 +30,12 @@ CREATE TABLE behavior_owners AS SELECT 'item:'||i.uid AS owner_id, i.uid AS owne
  json_array('items',i.uid) AS source_json, i.json FROM items i
  UNION ALL SELECT 'space:'||s.uid, NULL, s.uid, json_array('spaces',s.space_index), s.json FROM spaces s;
 CREATE UNIQUE INDEX behavior_owners_id ON behavior_owners(owner_id);
-CREATE TABLE lines AS SELECT i.owner_item_uid AS item_uid,i.owner_space_uid,i.owner_id,c.key AS line_index,
- NULL AS production_uid,json_insert(i.source_json,'$[#]','reactions','$[#]',r.key,'$[#]','lines','$[#]',c.key) AS source_json,
- json_extract(c.value,'$.uid') AS uid,json_extract(c.value,'$.title') AS title,
- json_extract(c.value,'$.outcome.type') AS outcome_form,c.value AS json
- FROM behavior_owners i,json_each(i.json,'$.reactions') r,json_each(r.value,'$.lines') c
- UNION ALL SELECT i.uid,NULL,'item:'||i.uid,p.key,json_extract(p.value,'$.uid'),
- json_array('items',i.uid,'production','lines',p.key),
- json_extract(p.value,'$.uid'),json_extract(p.value,'$.title'),
- json_extract(p.value,'$.outcome.type'),p.value
- FROM items i,json_each(i.json,'$.production.lines') p
- UNION ALL SELECT i.uid,NULL,'item:'||i.uid,c.key,NULL,
- json_array('items',i.uid,'interactions',m.key,b.value,c.key),
- json_extract(c.value,'$.uid'),json_extract(c.value,'$.title'),
- json_extract(c.value,'$.outcome.type'),c.value
- FROM items i,json_each(i.json,'$.interactions') m,json_each('["dragged","receiver"]') b,
- json_each(CASE WHEN json_type(m.value,'$.'||b.value)='array' THEN json_extract(m.value,'$.'||b.value) END) c
- UNION ALL SELECT i.owner_item_uid,i.owner_space_uid,i.owner_id,c.key,NULL,
- json_insert(i.source_json,'$[#]',t.value,'$[#]','lines','$[#]',c.key),
- json_extract(c.value,'$.uid'),json_extract(c.value,'$.title'),
- json_extract(c.value,'$.outcome.type'),c.value
- FROM behavior_owners i,json_each('["interval","lifetime"]') t,json_each(i.json,'$.'||t.value||'.lines') c;
+-- Keep the public no-affinity columns instead of inheriting Graph storage's TEXT declarations.
+CREATE TABLE lines(item_uid,owner_space_uid,owner_id,line_index,production_uid,source_json,uid,title,outcome_form,json);
+INSERT INTO lines SELECT i.owner_item_uid,i.owner_space_uid,i.owner_id,json_extract(o.source_json,'$[#-1]'),
+ CASE WHEN o.use_type='production' THEN o.line_uid END,o.source_json,
+ o.line_uid,json_extract(o.json,'$.data.title'),json_extract(o.json,'$.data.outcome.type'),json_extract(o.json,'$.data')
+ FROM graph_operations o JOIN behavior_owners i ON i.owner_id=o.owner_id WHERE o.kind='line';
 CREATE UNIQUE INDEX lines_uid ON lines(uid);
 CREATE INDEX lines_owner ON lines(item_uid);
 CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CASE WHEN substr(owner_id,1,5)='item:' THEN CAST(substr(CAST(owner_id AS BLOB),6) AS TEXT) END AS owner_item_uid, CASE WHEN substr(owner_id,1,6)='space:' THEN CAST(substr(CAST(owner_id AS BLOB),7) AS TEXT) END AS owner_space_uid, line_uid, execution_uid, use_type,

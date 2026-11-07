@@ -333,6 +333,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 		);
 		expect(schema).toContain("line_uses");
 		expect(schema).toContain("Columns: operation_id");
+		expect(schema).toContain(
+			"  Columns: item_uid, owner_space_uid, owner_id, line_index, production_uid, source_json, uid, title, outcome_form, json\n\n",
+		);
 		const rows = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 3,
@@ -404,15 +407,39 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				requestId: 4,
 				kind: "query",
 				format: "jsonl",
-				query: "SELECT json FROM lines WHERE uid=?",
+				query: "SELECT * FROM lines WHERE uid IN (?,?) ORDER BY uid",
 				params: [
+					"energy",
 					"shared",
 				],
 			}),
 		);
-		expect(JSON.parse(JSON.parse(raw).json).outcome.sets[0].roll[0].outcome[0].itemUid).toBe(
-			"B",
-		);
+		expect(raw.split("\n").map((row) => JSON.parse(row))).toEqual([
+			{
+				item_uid: "A",
+				owner_space_uid: null,
+				owner_id: "item:A",
+				line_index: 0,
+				production_uid: "energy",
+				source_json: '["items","A","production","lines",0]',
+				uid: "energy",
+				title: "shared:production:energy",
+				outcome_form: "roll-set",
+				json: JSON.stringify(config.itemById.get("A")?.production?.lines[0]),
+			},
+			{
+				item_uid: "A",
+				owner_space_uid: null,
+				owner_id: "item:A",
+				line_index: 0,
+				production_uid: null,
+				source_json: '["items","A","reactions",0,"lines",0]',
+				uid: "shared",
+				title: "shared",
+				outcome_form: "roll-set",
+				json: JSON.stringify(config.itemById.get("A")?.reactions?.[0]?.lines[0]),
+			},
+		]);
 		const scoped = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 5,
