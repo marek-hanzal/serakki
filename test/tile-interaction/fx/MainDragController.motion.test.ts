@@ -208,10 +208,14 @@ describe("main drag controller: motion", () => {
 			running: false,
 		} satisfies TileActorItem;
 
+		mounted.stage.emit("globalpointermove", pointer(10, 20));
 		mounted.actorEvents.emit("pointerdown", {
 			...pointer(10, 20, 0),
 			shiftKey: true,
 		});
+		const readsAtPress = mounted.dropTargetReads.length;
+		mounted.flushFrame();
+		expect(mounted.dropTargetReads).toHaveLength(readsAtPress);
 		mounted.stage.emit("pointerup", pointer(10, 20, 0));
 		mounted.canonicalItems.set(item.id, completedInstantRun);
 		await flushMicrotasks();

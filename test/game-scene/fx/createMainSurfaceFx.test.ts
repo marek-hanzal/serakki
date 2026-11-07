@@ -347,8 +347,11 @@ describe("main surface", () => {
 				new Vector3(),
 			);
 			if (ground === null) throw new Error("Missing ground intersection.");
-			const facts = Effect.runSync(surface.readTargetFactsFx(ground.x, -ground.y));
-			expect(Effect.runSync(surface.readHitActorFx(pointer))?.item.id).toBe(back.item.id);
+			const hit = Effect.runSync(surface.readHitActorFx(pointer));
+			expect(hit?.item.id).toBe(back.item.id);
+			const matrices = vi.spyOn(application.scene, "updateMatrixWorld");
+			const facts = Effect.runSync(surface.readTargetFactsFx(ground.x, -ground.y, hit));
+			expect(matrices).not.toHaveBeenCalled();
 			expect(facts.commandTarget).toMatchObject({
 				occupant: {
 					itemId: "back",
@@ -492,6 +495,17 @@ describe("main surface", () => {
 				y: 0,
 			},
 		});
+		const matrices = vi.spyOn(application.scene, "updateMatrixWorld");
+		expect(
+			Effect.runSync(
+				surface.readTargetFactsFx(
+					firstPose.x + firstPose.size / 2,
+					firstPose.y + firstPose.size / 2,
+					null,
+				),
+			),
+		).toEqual(firstFacts);
+		expect(matrices).not.toHaveBeenCalled();
 
 		const revisedFirst = {
 			...boardFirst,

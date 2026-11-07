@@ -371,6 +371,10 @@ Each step zooms around the latest wheel anchor. Wheel zoom remains available dur
 Engine preview owns drop validity; camera
 changes reproject hover and the held Item through the existing pointer owner after applying the
 complete transform. Hover feedback never changes hit geometry or command admission.
+Ordinary idle pointer movement keeps only its latest sample in the existing demand-frame slot.
+One physical pick supplies both hover and canonical target facts; it is never retained across frames.
+Camera, publication and modifier refreshes remain immediate and supersede queued idle work.
+Press/release still read fresh facts synchronously; leave, blocking and retirement cancel queued hover.
 Picking borrows each ready face's geometry and alpha bounds with a transform that skips only
 the actor's hover layer; authored scale, lifecycle/drop scale and the existing ground-pose lift policy remain intact.
 Idle hover marks both empty and occupied logical cells through the same retained

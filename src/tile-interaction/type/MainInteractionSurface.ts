@@ -34,6 +34,8 @@ export interface MainInteractionSurface {
 	readonly readTargetFactsFx: (
 		x: number,
 		y: number,
+		/** Only the current synchronous pick; null is a completed miss, undefined requests a pick. */
+		hitActor?: TileActor | null,
 	) => Effect.Effect<MainInteractionSurface.TargetFacts, never, never>;
 	readonly renderDropFeedbackFx: (
 		target: MainInteractionSurface.DropTarget | null,

@@ -319,32 +319,36 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				readBoardPoseFx: Effect.fn("MainSurface.readBoardPoseFx")((location) =>
 					Effect.sync(() => readLocationPoseFn(location)),
 				),
-				readTargetFactsFx: Effect.fn("MainSurface.readTargetFactsFx")((x, y) =>
-					Effect.gen(function* () {
-						const hit = yield* readHitActorFx(
-							application.projectFn({
-								x,
-								y,
-							}),
-						);
-						const location = hit?.item.location;
-						const target = match(location)
-							.returnType<MainInteractionSurface.DropTarget | null>()
-							.with(
-								{
-									space: board.space,
-									position: P.select(),
-								},
-								(position) => ({
-									kind: "slot",
-									layout,
-									x: position.x,
-									y: position.y,
-								}),
-							)
-							.otherwise(() => readDropTargetFn(x, y));
-						return yield* readTargetFactsFromTargetFx(target);
-					}),
+				readTargetFactsFx: Effect.fn("MainSurface.readTargetFactsFx")(
+					(x, y, hitActor?: TileActor | null) =>
+						Effect.gen(function* () {
+							const hit =
+								hitActor === undefined
+									? yield* readHitActorFx(
+											application.projectFn({
+												x,
+												y,
+											}),
+										)
+									: hitActor;
+							const location = hit?.item.location;
+							const target = match(location)
+								.returnType<MainInteractionSurface.DropTarget | null>()
+								.with(
+									{
+										space: board.space,
+										position: P.select(),
+									},
+									(position) => ({
+										kind: "slot",
+										layout,
+										x: position.x,
+										y: position.y,
+									}),
+								)
+								.otherwise(() => readDropTargetFn(x, y));
+							return yield* readTargetFactsFromTargetFx(target);
+						}),
 				),
 				redrawFx: Effect.gen(function* () {
 					layoutRevision += 1;

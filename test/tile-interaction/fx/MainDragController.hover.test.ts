@@ -8,7 +8,18 @@ import { item, keyboard, mountController, pointer } from "./MainDragController.t
 
 it("refreshes stationary hover from live action readiness and retires it with interaction ownership", () => {
 	const mounted = mountController();
-	mounted.actorEvents.emit("pointerenter", pointer(10, 20));
+	for (let index = 0; index < 250; index++)
+		mounted.actorEvents.emit("pointermove", pointer(10 + (index % 10), 20));
+	expect(mounted.hitActorReads).not.toHaveBeenCalled();
+	expect(mounted.dropTargetReads).toEqual([]);
+	mounted.flushFrame();
+	expect(mounted.hitActorReads).toHaveBeenCalledOnce();
+	expect(mounted.dropTargetReads).toEqual([
+		{
+			x: 19,
+			y: 20,
+		},
+	]);
 	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			kind: "slot",
@@ -117,6 +128,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 		...pointer(10, 20),
 		ctrlKey: true,
 	});
+	mounted.flushFrame();
 	expect(hoverKindFn()).toBe("queue");
 	mounted.actorEvents.emit("pointerdown", {
 		...pointer(10, 20),
@@ -127,6 +139,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	mounted.stage.emit("pointerup", pointer(10, 20));
 	expect(hoverKindFn()).toBe("action");
 	mounted.stage.emit("globalpointermove", pointer(10, 20));
+	mounted.flushFrame();
 	expect(hoverKindFn()).toBe("action");
 	mounted.setItem(direct);
 	mounted.setOccupant(direct);
@@ -194,6 +207,7 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	expect(mounted.dispatchCanvasEvent).toHaveBeenCalledTimes(callsDuringReturn);
 	mounted.setOccupant(null);
 	mounted.stage.emit("globalpointermove", pointer(60, 20));
+	mounted.flushFrame();
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
 			type: ItemHoverEvent,
@@ -223,7 +237,11 @@ it("refreshes stationary hover from live action readiness and retires it with in
 			detail: "action",
 		}),
 	);
+	const readsBeforeBlock = mounted.hitActorReads.mock.calls.length;
+	mounted.stage.emit("globalpointermove", pointer(30, 20));
 	Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
+	mounted.flushFrame();
+	expect(mounted.hitActorReads).toHaveBeenCalledTimes(readsBeforeBlock);
 	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(null);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
@@ -246,7 +264,11 @@ it("refreshes stationary hover from live action readiness and retires it with in
 			detail: "action",
 		}),
 	);
+	const readsBeforeLeave = mounted.hitActorReads.mock.calls.length;
+	mounted.stage.emit("globalpointermove", pointer(40, 20));
 	mounted.actorEvents.emit("pointerleave", pointer(10, 20));
+	mounted.flushFrame();
+	expect(mounted.hitActorReads).toHaveBeenCalledTimes(readsBeforeLeave);
 	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(null);
 	expect(mounted.dispatchCanvasEvent).toHaveBeenLastCalledWith(
 		expect.objectContaining({
@@ -265,5 +287,6 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	const retiredCalls = mounted.dispatchCanvasEvent.mock.calls.length;
 	mounted.keyboardTarget.emit(ctrl);
 	mounted.actorEvents.emit("pointerenter", pointer(10, 20));
+	mounted.flushFrame();
 	expect(mounted.dispatchCanvasEvent).toHaveBeenCalledTimes(retiredCalls);
 });

@@ -175,7 +175,7 @@ export const mountController = ({
 		releasePointerCapture: vi.fn(),
 		setPointerCapture: vi.fn(),
 	});
-	let forcedHitActor: TileActor | undefined;
+	let pointerHitActor: TileActor | undefined;
 	const dispatchPointerFn = (name: string, sample: FakePointerEvent, hitActor?: TileActor) => {
 		const type = name === "globalpointermove" || name === "pointerenter" ? "pointermove" : name;
 		const event = new Event(type, {
@@ -187,12 +187,9 @@ export const mountController = ({
 			clientX: sample.global.x,
 			clientY: sample.global.y,
 		});
-		forcedHitActor = hitActor;
-		try {
-			canvas.dispatchEvent(event);
-		} finally {
-			forcedHitActor = undefined;
-		}
+		// Deferred hover still observes the physical target at the latest pointer sample.
+		pointerHitActor = hitActor;
+		canvas.dispatchEvent(event);
 	};
 	const stage = new FakeEmitter(stageContainer, dispatchPointerFn);
 	const animateActor = vi.fn();
@@ -214,6 +211,7 @@ export const mountController = ({
 		readonly x: number;
 		readonly y: number;
 	}> = [];
+	const hitActorReads = vi.fn();
 	const transientActorLayer = new Group();
 	vi.spyOn(transientActorLayer, "add");
 	const actor = createDragActor(item);
@@ -490,10 +488,13 @@ export const mountController = ({
 	} as unknown as GameEngine;
 	const surface = {
 		readHitActorFx: () =>
-			Effect.succeed(
-				forcedHitActor ??
-					(currentOccupant === null ? null : (actors.get(currentOccupant.id) ?? null)),
-			),
+			Effect.sync(() => {
+				hitActorReads();
+				return (
+					pointerHitActor ??
+					(currentOccupant === null ? null : (actors.get(currentOccupant.id) ?? null))
+				);
+			}),
 		readActorPoseFx: (actorItem: TileActorItem) =>
 			Effect.succeed(actorPoses.get(actorItem.id) ?? currentActorPose),
 		readTargetFactsFx: (x: number, y: number) =>
@@ -635,6 +636,7 @@ export const mountController = ({
 		dropFeedback,
 		hoverFeedback,
 		dropTargetReads,
+		hitActorReads,
 		dispatchCanvasEvent,
 		finishCursorGrab,
 		flushFrame,

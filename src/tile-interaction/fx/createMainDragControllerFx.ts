@@ -237,6 +237,8 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	};
 	const refreshHoverAtPointerFn = () => {
 		if (closed || interactionBlocked || activeDrag !== null || hoverPointer === null) return;
+		// An explicit camera, projection or modifier refresh supersedes queued idle movement.
+		runSyncFn(pointerSampler.cancelFx);
 		const pointer = hoverPointer;
 		if (
 			pointer.x < 0 ||
@@ -248,9 +250,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			return;
 		}
 		const point = application.unprojectFn(pointer);
-		const facts = runSyncFn(surface.readTargetFactsFx(point.x, point.y));
+		const hitActor = readHitActorFn(pointer);
+		const facts = runSyncFn(surface.readTargetFactsFx(point.x, point.y, hitActor));
 		const actor =
-			readHitActorFn(pointer) ??
+			hitActor ??
 			(facts.occupant === null ? null : (actorStore.actors.get(facts.occupant.id) ?? null));
 		setHoveredActorFn(
 			actor !== null &&
@@ -316,7 +319,10 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 
 	const cancelInteractionFn = () => {
 		setHoveredActorFn(null);
-		if (activeDrag === null) return;
+		if (activeDrag === null) {
+			runSyncFn(pointerSampler.cancelFx);
+			return;
+		}
 		cancelDragFn(activeDrag);
 	};
 	const detachActorListenersFx = (actor: TileActor) =>
@@ -347,7 +353,12 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 
 	const applyPointerMoveFn = (sample: createPointerFrameSamplerFx.Sample) => {
 		const drag = activeDrag;
-		if (drag === null || sample.pointerId !== drag.pointerId) return;
+		if (drag === null) {
+			// Idle samples share the gesture's frame slot, but pick from the latest canvas pointer.
+			refreshHoverAtPointerFn();
+			return;
+		}
+		if (sample.pointerId !== drag.pointerId) return;
 		// Keep the latest pixel sample while Worker admission and semantic preview settle.
 		drag.lastPointerX = sample.x;
 		drag.lastPointerY = sample.y;
@@ -440,6 +451,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			cancelDragFn(drag);
 			return;
 		}
+		// biome-ignore lint/plugin/review-if-heavy-block: Idle/gesture admission, current-source validation, target preview and feedback publication are ordered boundaries, not variants of one decision.
 		if (previousPhase === "pressed" || previousKind !== drag.previewKind)
 			application.canvas.dispatchEvent(
 				new CustomEvent<ItemDragEvent.Detail>(ItemDragEvent, {
@@ -447,7 +459,6 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					detail: drag.previewKind ?? "drag",
 				}),
 			);
-		// biome-ignore lint/plugin/review-if-heavy-block: Threshold crossing, canonical source admission, target preview and hover retirement occur in pointer-sample order.
 		if (previousPhase === "pressed") setHoveredActorFn(null);
 	};
 
@@ -507,18 +518,15 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			y: pointer.y,
 		};
 		const drag = activeDrag;
-		if (drag === null) {
-			refreshHoverAtPointerFn();
-			return;
-		}
-		if (event.pointerId !== drag.pointerId) return;
+		if (closed || interactionBlocked) return;
+		if (drag !== null && event.pointerId !== drag.pointerId) return;
 		const point = application.unprojectFn(pointer);
 		const sample = {
 			pointerId: event.pointerId,
 			x: point.x,
 			y: point.y,
 		};
-		recordThresholdCrossingFn(event.pointerId, pointer);
+		if (drag !== null) recordThresholdCrossingFn(event.pointerId, pointer);
 		runSyncFn(pointerSampler.scheduleFx(sample));
 	};
 
@@ -659,11 +667,18 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	const pointerDownFn = (event: PointerEvent) => {
 		if (closed || interactionBlocked) return;
 		const pointer = readPointerPointFn(event);
+		if (activeDrag === null) {
+			hoverPointer = pointer;
+			hoverIntent = readActivationIntentFn(event);
+			// Retire pending hover at the press boundary; gesture admission still picks synchronously.
+			runSyncFn(pointerSampler.flushFx());
+			if (hoverPointer === null) return;
+		}
 		let actor = readHitActorFn(pointer);
 		if (actor === null) {
 			try {
 				const point = application.unprojectFn(pointer);
-				const facts = runSyncFn(surface.readTargetFactsFx(point.x, point.y));
+				const facts = runSyncFn(surface.readTargetFactsFx(point.x, point.y, null));
 				actor =
 					facts.occupant === null
 						? null
@@ -683,6 +698,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 
 	const clearHoverPointerFn = () => {
 		hoverPointer = null;
+		if (activeDrag === null) runSyncFn(pointerSampler.cancelFx);
 		setHoveredActorFn(null);
 	};
 	application.canvas.addEventListener("pointerleave", clearHoverPointerFn);
