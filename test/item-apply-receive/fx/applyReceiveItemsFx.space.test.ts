@@ -734,165 +734,155 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it.each([
-		"previous",
-	] as const)(
-		"rolls back successful transport and receiver replacement when later item outcomes cannot fit (%s)",
-		(space) => {
-			const config = makeConfig({
-				rule: {
-					uid: "interaction:57132342adc0ed50fac6e74a",
-					on: "receive" as const,
-					selector: {
-						type: "any",
-					},
-					dragged: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-											},
-										],
-									},
-								],
-							},
-						],
-					},
-					receiver: DirectOutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: guaranteedInteractionOutput({
-							quantity: 9,
-						}).sets.map((set) => ({
-							...set,
+	it("rolls back successful transport and receiver replacement when later item outcomes cannot fit", () => {
+		const config = makeConfig({
+			rule: {
+				uid: "interaction:57132342adc0ed50fac6e74a",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
 							roll: [
 								{
-									chance: 1 as const,
+									chance: 1,
 									outcome: [
 										{
-											type: "replace",
-											itemUid: "result",
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
 										},
 									],
 								},
-								...readOutcomeRollsFn(set),
 							],
-						})),
-					}),
-				},
-			});
-			const result = Effect.runSync(
-				attemptFx().pipe(
-					useGameFx({
-						config,
-						state: {
-							...makeState(),
-							previousSpace: readSpaceInstanceIdFn({
-								spaceUid: "room-7",
-							}),
 						},
-					}),
-				),
-			);
-			expect(result.attempt._tag === "Failure").toBe(true);
-			expect(result.after).toEqual(result.before);
-		},
-	);
-
-	it.each([
-		"previous",
-	] as const)(
-		"rolls back transport, target replacement and outcomes when the destination is full (%s)",
-		(space) => {
-			const config = makeConfig({
-				rule: {
-					uid: "interaction:a6e4aa7593c8351af0a63fbe",
-					on: "receive" as const,
-					selector: {
-						type: "any",
-					},
-					dragged: {
-						type: "roll-set",
-						sets: [
+					],
+				},
+				receiver: DirectOutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: guaranteedInteractionOutput({
+						quantity: 9,
+					}).sets.map((set) => ({
+						...set,
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 1 as const,
+								outcome: [
 									{
-										chance: 1,
-										outcome: [
-											{
-												type: "item",
-												subject: "self",
-												placement: "drop",
-												destination: space,
-											},
-										],
+										type: "replace",
+										itemUid: "result",
 									},
 								],
 							},
+							...readOutcomeRollsFn(set),
 						],
+					})),
+				}),
+			},
+		});
+		const result = Effect.runSync(
+			attemptFx().pipe(
+				useGameFx({
+					config,
+					state: {
+						...makeState(),
+						previousSpace: readSpaceInstanceIdFn({
+							spaceUid: "room-7",
+						}),
 					},
-					receiver: DirectOutcomePlanSchema.parse({
-						type: "roll-set",
-						sets: guaranteedInteractionOutput().sets.map((set) => ({
-							...set,
+				}),
+			),
+		);
+		expect(result.attempt._tag === "Failure").toBe(true);
+		expect(result.after).toEqual(result.before);
+	});
+
+	it("rolls back transport, target replacement and outcomes when the destination is full", () => {
+		const config = makeConfig({
+			rule: {
+				uid: "interaction:a6e4aa7593c8351af0a63fbe",
+				on: "receive" as const,
+				selector: {
+					type: "any",
+				},
+				dragged: {
+					type: "roll-set",
+					sets: [
+						{
+							type: "roll",
+							weight: 1,
 							roll: [
 								{
-									chance: 1 as const,
+									chance: 1,
 									outcome: [
 										{
-											type: "replace",
-											itemUid: "result",
+											type: "item",
+											subject: "self",
+											placement: "drop",
+											destination: "previous",
 										},
 									],
 								},
-								...readOutcomeRollsFn(set),
 							],
-						})),
-					}),
+						},
+					],
 				},
-			});
-			const state = {
-				...makeState(),
-				previousSpace: readSpaceInstanceIdFn({
-					spaceUid: "room-7",
+				receiver: DirectOutcomePlanSchema.parse({
+					type: "roll-set",
+					sets: guaranteedInteractionOutput().sets.map((set) => ({
+						...set,
+						roll: [
+							{
+								chance: 1 as const,
+								outcome: [
+									{
+										type: "replace",
+										itemUid: "result",
+									},
+								],
+							},
+							...readOutcomeRollsFn(set),
+						],
+					})),
 				}),
-			};
-			for (let y = 0; y < 2; y++)
-				for (let x = 0; x < 4; x++)
-					state.items.push(
-						boardItem(
-							`blocker:${x}:${y}`,
-							"blocker",
-							x,
-							readSpaceInstanceIdFn({
-								spaceUid: "room-7",
-							}),
-							y,
-						),
-					);
-			const result = Effect.runSync(
-				attemptFx().pipe(
-					useGameFx({
-						config,
-						state,
-					}),
-				),
-			);
-			expect(result.attempt._tag === "Failure").toBe(true);
-			expect(result.after).toEqual(result.before);
-		},
-	);
+			},
+		});
+		const state = {
+			...makeState(),
+			previousSpace: readSpaceInstanceIdFn({
+				spaceUid: "room-7",
+			}),
+		};
+		for (let y = 0; y < 2; y++)
+			for (let x = 0; x < 4; x++)
+				state.items.push(
+					boardItem(
+						`blocker:${x}:${y}`,
+						"blocker",
+						x,
+						readSpaceInstanceIdFn({
+							spaceUid: "room-7",
+						}),
+						y,
+					),
+				);
+		const result = Effect.runSync(
+			attemptFx().pipe(
+				useGameFx({
+					config,
+					state,
+				}),
+			),
+		);
+		expect(result.attempt._tag === "Failure").toBe(true);
+		expect(result.after).toEqual(result.before);
+	});
 
 	it("executes an explicit source interaction instead of the receiver transport", () => {
 		const config = makeConfig();

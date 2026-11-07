@@ -122,8 +122,6 @@ describe("RuntimeSaveLayerFx", () => {
 		try {
 			Effect.runSync(Deferred.succeed(releaseWrite, undefined));
 			expect((await fatalObserved).cause).toBe(mixedCause);
-			expect(Cause.hasFails(mixedCause)).toBe(true);
-			expect(Cause.hasDies(mixedCause)).toBe(true);
 		} finally {
 			unsubscribe();
 			await Effect.runPromise(session.disposeWithoutSaveFx);

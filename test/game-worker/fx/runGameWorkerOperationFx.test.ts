@@ -17,11 +17,10 @@ const ownerItemId = "runtime:forge";
 const space = readSpaceInstanceIdFn({
 	spaceUid: "home",
 });
-const executionFn = (uid: string) => uid;
-const first = executionFn("line:forge:run");
-const second = executionFn("production:second");
-const hidden = executionFn("production:hidden");
-const disabled = executionFn("production:disabled");
+const first = "line:forge:run";
+const second = "production:second";
+const hidden = "production:hidden";
+const disabled = "production:disabled";
 type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
 const context: RequestContext = {
 	boardEpoch: 7,

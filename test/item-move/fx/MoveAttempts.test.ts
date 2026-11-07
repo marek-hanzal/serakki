@@ -327,7 +327,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 				]);
 				expect(result.type).toBe("block");
 				expect(result.runtime).toBe(before);
-				expect(result.runtime).toBe(before);
 				expect(result.facts).toEqual([]);
 			}).pipe(
 				useGameFx({
