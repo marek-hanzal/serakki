@@ -88,11 +88,13 @@ const validateAtmospherePointReferenceFn = ({
 
 const validateSelectorReferenceFn = ({
 	config,
+	groups,
 	selector,
 	path,
 	source,
 }: {
 	config: GameConfig;
+	groups: ReadonlySet<string>;
 	selector: SelectorSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
@@ -120,9 +122,7 @@ const validateSelectorReferenceFn = ({
 				type: "group",
 			},
 			({ group }) => ({
-				exists: [
-					...config.itemById.values(),
-				].some((item) => item.groups?.includes(group)),
+				exists: groups.has(group),
 				field: "group",
 				type: DiagnosticRecordEntityEnumSchema.enum.Group,
 				id: group,
@@ -148,12 +148,14 @@ const validateSelectorReferenceFn = ({
 
 const validateLineReferencesFn = ({
 	config,
+	groups,
 	item,
 	line,
 	path,
 	source,
 }: {
 	config: GameConfig;
+	groups: ReadonlySet<string>;
 	item: ItemSchema.Type;
 	line: LineSchema.Type;
 	path: DiagnosticPathSchema.Type;
@@ -168,6 +170,7 @@ const validateLineReferencesFn = ({
 				({ query }) =>
 					validateSelectorReferenceFn({
 						config,
+						groups,
 						selector: query.selector,
 						path: [
 							...path,
@@ -186,6 +189,7 @@ const validateLineReferencesFn = ({
 				({ target, counterUid }) =>
 					validateCounterReferenceFn({
 						config,
+						groups,
 						target,
 						selfItems: readItemLineSubjectsFn({
 							item,
@@ -367,6 +371,7 @@ const validateCounterOwnersFn = ({
 /** Input and Outcome references may explicitly select a different definition. */
 const validateCounterReferenceFn = ({
 	config,
+	groups,
 	selfItems = [],
 	target,
 	counterUid,
@@ -374,6 +379,7 @@ const validateCounterReferenceFn = ({
 	source,
 }: {
 	readonly config: GameConfig;
+	readonly groups: ReadonlySet<string>;
 	readonly selfItems?: readonly ItemSchema.Type[];
 	readonly target: ExactItemTargetSchema.Type;
 	readonly counterUid: string;
@@ -393,6 +399,7 @@ const validateCounterReferenceFn = ({
 			? []
 			: validateSelectorReferenceFn({
 					config,
+					groups,
 					selector: {
 						type: "item",
 						itemUid: targetItemUid,
@@ -422,6 +429,7 @@ const validateCounterReferenceFn = ({
 
 const validateOutcomeFn = ({
 	config,
+	groups,
 	item,
 	selfItems,
 	drop,
@@ -429,6 +437,7 @@ const validateOutcomeFn = ({
 	source,
 }: {
 	config: GameConfig;
+	groups: ReadonlySet<string>;
 	item: Pick<ItemSchema.Type, "conditions">;
 	drop: OutcomeSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
@@ -446,6 +455,7 @@ const validateOutcomeFn = ({
 				diagnostics.push(
 					...validateSelectorReferenceFn({
 						config,
+						groups,
 						selector: drop.target,
 						path: [
 							...path,
@@ -463,6 +473,7 @@ const validateOutcomeFn = ({
 				diagnostics.push(
 					...validateCounterReferenceFn({
 						config,
+						groups,
 						target: drop.target,
 						selfItems,
 						counterUid: drop.counterUid,
@@ -483,6 +494,7 @@ const validateOutcomeFn = ({
 					diagnostics.push(
 						...validateSelectorReferenceFn({
 							config,
+							groups,
 							selector: {
 								type: "item",
 								itemUid: targetItemUid,
@@ -578,6 +590,7 @@ const validateOutcomeFn = ({
 					diagnostics.push(
 						...validateSelectorReferenceFn({
 							config,
+							groups,
 							selector:
 								target.type === "query" ? target.query.selector : target.selector,
 							path: [
@@ -625,6 +638,7 @@ const validateOutcomeFn = ({
 
 const validateOutcomeReferencesFn = ({
 	config,
+	groups,
 	item,
 	selfItems,
 	outcome,
@@ -632,6 +646,7 @@ const validateOutcomeReferencesFn = ({
 	source,
 }: {
 	config: GameConfig;
+	groups: ReadonlySet<string>;
 	item: Pick<ItemSchema.Type, "conditions">;
 	outcome: OutcomePlanSchema.Type | DirectOutcomePlanSchema.Type;
 	selfItems: readonly ItemSchema.Type[];
@@ -678,6 +693,7 @@ const validateOutcomeReferencesFn = ({
 					...validateOutcomeFn({
 						selfItems,
 						config,
+						groups,
 						item,
 						drop,
 						source,
@@ -699,17 +715,22 @@ const validateOutcomeReferencesFn = ({
 
 const validateItemLogicReferencesFn = ({
 	config,
+	groups,
+	items,
 	item,
 	itemUid,
 	source,
 }: {
 	config: GameConfig;
+	groups: ReadonlySet<string>;
+	items: readonly ItemSchema.Type[];
 	item: ItemSchema.Type;
 	itemUid: string;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
-	for (const [conditionIndex, condition] of item.conditions.entries())
+	for (const [conditionIndex, condition] of item.conditions.entries()) {
+		let counterSubjects: readonly ItemSchema.Type[] | undefined;
 		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
 			if (
 				isMatching(
@@ -718,16 +739,15 @@ const validateItemLogicReferencesFn = ({
 					},
 					rule,
 				)
-			)
+			) {
+				counterSubjects ??= readItemConditionSubjectsFn({
+					item,
+					items,
+					conditionUid: condition.uid,
+				});
 				diagnostics.push(
 					...validateCounterOwnersFn({
-						owners: readItemConditionSubjectsFn({
-							item,
-							items: [
-								...config.itemById.values(),
-							],
-							conditionUid: condition.uid,
-						}),
+						owners: counterSubjects,
 						counterUid: rule.counterUid,
 						path: [
 							"items",
@@ -739,6 +759,7 @@ const validateItemLogicReferencesFn = ({
 						source,
 					}),
 				);
+			}
 			match(rule)
 				.with(
 					{
@@ -772,6 +793,7 @@ const validateItemLogicReferencesFn = ({
 									diagnostics.push(
 										...validateSelectorReferenceFn({
 											config,
+											groups,
 											selector,
 											path: [
 												"items",
@@ -802,6 +824,7 @@ const validateItemLogicReferencesFn = ({
 			diagnostics.push(
 				...validateSelectorReferenceFn({
 					config,
+					groups,
 					selector: rule.query.selector,
 					path: [
 						"items",
@@ -816,6 +839,7 @@ const validateItemLogicReferencesFn = ({
 				}),
 			);
 		}
+	}
 	const conditionUids = new Set(item.conditions.map(({ uid }) => uid));
 	for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
 		if (conditionUids.has(alternative.conditionUid)) continue;
@@ -967,11 +991,13 @@ const validateItemLineUsesFn = ({
 /** Space supplies local definitions and query targets, never an Item-shaped subject. */
 const validateSpaceReferencesFn = ({
 	config,
+	groups,
 	space,
 	path,
 	source,
 }: {
 	readonly config: GameConfig;
+	readonly groups: ReadonlySet<string>;
 	readonly space: SpaceSchema.Type;
 	readonly path: DiagnosticPathSchema.Type;
 	readonly source?: string;
@@ -1030,6 +1056,7 @@ const validateSpaceReferencesFn = ({
 						diagnostics.push(
 							...validateSelectorReferenceFn({
 								config,
+								groups,
 								selector: query.selector,
 								path: [
 									...rulePath,
@@ -1052,6 +1079,7 @@ const validateSpaceReferencesFn = ({
 									diagnostics.push(
 										...validateSelectorReferenceFn({
 											config,
+											groups,
 											selector,
 											path: [
 												...rulePath,
@@ -1101,6 +1129,7 @@ const validateSpaceReferencesFn = ({
 						({ query }) =>
 							validateSelectorReferenceFn({
 								config,
+								groups,
 								selector: query.selector,
 								path: [
 									...inputPath,
@@ -1117,6 +1146,7 @@ const validateSpaceReferencesFn = ({
 						(input) =>
 							validateCounterReferenceFn({
 								config,
+								groups,
 								target: input.target,
 								counterUid: input.counterUid,
 								path: inputPath,
@@ -1131,6 +1161,7 @@ const validateSpaceReferencesFn = ({
 		diagnostics.push(
 			...validateOutcomeReferencesFn({
 				config,
+				groups,
 				item: space,
 				selfItems: [],
 				outcome: entry.outcome,
@@ -1154,12 +1185,14 @@ const validateSpaceReferencesFn = ({
 
 const validateItemOutcomeReferencesFn = ({
 	config,
+	groups,
 	items,
 	item,
 	itemUid,
 	source,
 }: {
 	readonly config: GameConfig;
+	readonly groups: ReadonlySet<string>;
 	readonly items: readonly ItemSchema.Type[];
 	readonly item: ItemSchema.Type;
 	readonly itemUid: string;
@@ -1215,6 +1248,7 @@ const validateItemOutcomeReferencesFn = ({
 		diagnostics.push(
 			...validateOutcomeReferencesFn({
 				config,
+				groups,
 				item,
 				outcome,
 				selfItems,
@@ -1241,6 +1275,10 @@ export const validateConfigReferencesFn = ({
 	provenance,
 }: validateConfigReferencesFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const items = [
+		...config.itemById.values(),
+	];
+	const groups = new Set(items.flatMap((item) => item.groups ?? []));
 	const materialUids = new Set(config.materials.map(({ uid }) => uid));
 	for (const usage of readMaterialUsagesFn(config)) {
 		if (usage.kind !== "atmosphere" || materialUids.has(usage.materialUid)) continue;
@@ -1286,6 +1324,7 @@ export const validateConfigReferencesFn = ({
 		diagnostics.push(
 			...validateSpaceReferencesFn({
 				config,
+				groups,
 				space,
 				path: [
 					"spaces",
@@ -1345,9 +1384,6 @@ export const validateConfigReferencesFn = ({
 		});
 	}
 
-	const items = [
-		...config.itemById.values(),
-	];
 	for (const [itemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(itemUid);
 		const artworkMaterials = [
@@ -1387,6 +1423,8 @@ export const validateConfigReferencesFn = ({
 		diagnostics.push(
 			...validateItemLogicReferencesFn({
 				config,
+				groups,
+				items,
 				item,
 				itemUid,
 				source,
@@ -1419,6 +1457,7 @@ export const validateConfigReferencesFn = ({
 			diagnostics.push(
 				...validateSelectorReferenceFn({
 					config,
+					groups,
 					selector: interaction.selector,
 					path: [
 						"items",
@@ -1440,6 +1479,7 @@ export const validateConfigReferencesFn = ({
 			diagnostics.push(
 				...validateLineReferencesFn({
 					config,
+					groups,
 					item,
 					line: line.line,
 					path: line.path,
@@ -1451,6 +1491,7 @@ export const validateConfigReferencesFn = ({
 		diagnostics.push(
 			...validateItemOutcomeReferencesFn({
 				config,
+				groups,
 				items,
 				item,
 				itemUid,

@@ -70,6 +70,8 @@ Studio, validation, CLI and Build must not create variants of source compilation
 
 [`readProjectValidationFx`](../authoring-mcp/fx/readProjectValidationFx.ts) borrows the already admitted project Config and prepares provenance once for both checks. No Config DTO crosses this report boundary, and validation does not mutate the borrowed snapshot. The prepared runtime catalog preserves canonical Game Config and State value shapes.
 
+[`validateConfigReferencesFn`](../game-config-validation/fn/validateConfigReferencesFn.ts) shares a call-local ordered Item population for Condition and Outcome checks and a group-name Set for selector validation. It resolves consumer-defined Self subjects lazily once per Item-local Condition containing Counter Rules, including dormant Conditions with no subjects. These scratch lookups never survive the call; new authoring candidates recompute memberships and subjects without changing diagnostic order or exact paths.
+
 ## Important invariants
 
 - `game-config` owns values only; it imports no source, validation, compiler, Studio, renderer, route or Electron behavior.
