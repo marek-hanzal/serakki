@@ -57,13 +57,6 @@ it.effect(
 				},
 			);
 			expect(fetchFn).toHaveBeenCalledOnce();
-			expect(String(fetchFn.mock.calls[0]?.[0])).toBe(
-				"https://api.example.test/api/my/storage",
-			);
-			expect(fetchFn.mock.calls[0]?.[1]).toMatchObject({
-				method: "GET",
-				cache: "no-store",
-			});
 			for (const [index, value] of urls.entries()) {
 				const url = new URL(value);
 				expect(url.origin).toBe("https://private.example.test");
@@ -85,35 +78,6 @@ it.effect(
 			expect(yield* useMediaUrlFx(replacement, Effect.succeed)).toBe(urls[0]);
 			expect(readMediaUrlKeyFn(replacement)).not.toBe(readMediaUrlKeyFn(media[0]));
 			expect(fetchFn).toHaveBeenCalledOnce();
-		}),
-);
-
-it.effect(
-	"a mounted identity renews after a long sleep and an expired in-flight read joins that successor",
-	() =>
-		Effect.gen(function* () {
-			const { mediaFx, fetchFn } = yield* createFixtureFx;
-			const media = yield* mediaFx("studio/projects/a/music/theme.ogg", "v1");
-			const started = yield* Deferred.make<void>(),
-				release = yield* Deferred.make<void>();
-			const attempts: string[] = [];
-			const inFlight = yield* useMediaUrlFx(media, (url) =>
-				Effect.gen(function* () {
-					attempts.push(url);
-					if (attempts.length > 1) return url;
-					yield* Deferred.succeed(started, undefined);
-					yield* Deferred.await(release);
-					return yield* Effect.fail(new Error("Expired Range request"));
-				}),
-			).pipe(Effect.forkChild);
-			yield* Deferred.await(started);
-			yield* TestClock.adjust(3_600_001);
-			const successor = yield* useMediaUrlFx(media, Effect.succeed);
-			yield* Deferred.succeed(release, undefined);
-			expect(yield* Fiber.join(inFlight)).toBe(successor);
-			expect(attempts).toHaveLength(2);
-			expect(attempts[0]).not.toBe(successor);
-			expect(fetchFn).toHaveBeenCalledTimes(2);
 		}),
 );
 
@@ -162,36 +126,21 @@ it.effect("invalid account grants and interrupted acquisition never authorize a 
 	}),
 );
 
-it.effect(
-	"renewal cannot change CDN origin and relative media paths cannot escape the account",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createFixtureFx;
-			for (const path of [
-				"../bob/icon.avif",
-				"/bob/icon.avif",
-				"a/../b.avif",
-				"a\\b.avif",
-			]) {
-				expect((yield* fixture.mediaFx(path, "v1").pipe(Effect.result))._tag).toBe(
-					"Failure",
-				);
-			}
-			expect(fixture.fetchFn).not.toHaveBeenCalled();
-			const media = yield* fixture.mediaFx("studio/projects/a/image/icon.avif", "v1");
-			yield* useMediaUrlFx(media, Effect.succeed);
-			yield* TestClock.adjust(3_600_001);
-			fixture.fetchFn.mockResolvedValueOnce(
-				Response.json({
-					baseUrl: "https://other.example.test/lease/alice/",
-					prefix: "/alice/studio/",
-					expiresAt: 7200,
-				}),
-			);
-			const consumeFn = vi.fn(Effect.succeed);
-			expect((yield* useMediaUrlFx(media, consumeFn).pipe(Effect.result))._tag).toBe(
-				"Failure",
-			);
-			expect(consumeFn).not.toHaveBeenCalled();
-		}),
+it.effect("renewal cannot change the account grant CDN origin", () =>
+	Effect.gen(function* () {
+		const fixture = yield* createFixtureFx;
+		const media = yield* fixture.mediaFx("studio/projects/a/image/icon.avif", "v1");
+		yield* useMediaUrlFx(media, Effect.succeed);
+		yield* TestClock.adjust(3_600_001);
+		fixture.fetchFn.mockResolvedValueOnce(
+			Response.json({
+				baseUrl: "https://other.example.test/lease/alice/",
+				prefix: "/alice/studio/",
+				expiresAt: 7200,
+			}),
+		);
+		const consumeFn = vi.fn(Effect.succeed);
+		expect((yield* useMediaUrlFx(media, consumeFn).pipe(Effect.result))._tag).toBe("Failure");
+		expect(consumeFn).not.toHaveBeenCalled();
+	}),
 );

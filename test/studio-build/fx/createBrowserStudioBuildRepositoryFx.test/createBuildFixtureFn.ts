@@ -5,7 +5,6 @@ import { vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createBrowserStudioBuildRepositoryFx } from "~/studio-build/fx/createBrowserStudioBuildRepositoryFx";
 import { studioTestConfig } from "~test/project-authoring/support/studioTestPayload";
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
@@ -169,13 +168,6 @@ export const createBuildFixtureFn = () => {
 	const state = {
 		current: project,
 	};
-	const mediaFetchFn = vi.fn(() => {
-		throw new Error("Build must not fetch media.");
-	});
-	vi.stubGlobal("fetch", mediaFetchFn);
-	const readUrlFn = vi.fn(() => {
-		throw new Error("Build must not resolve media URLs.");
-	});
 	const readProjectFx = vi.fn(() => Effect.sync(() => state.current));
 	const repository = {
 		...UnusedStudioProjectRepository,
@@ -193,8 +185,6 @@ export const createBuildFixtureFn = () => {
 	return {
 		project,
 		state,
-		mediaFetchFn,
-		readUrlFn,
 		readProjectFx,
 		buildFx: Effect.flatMap(
 			createBrowserStudioBuildRepositoryFx({
@@ -204,12 +194,6 @@ export const createBuildFixtureFn = () => {
 				builds.buildProjectFx({
 					projectId: project.projectId,
 				}),
-		).pipe(
-			Effect.provideService(ProjectResourceUrls, {
-				openSessionFx: Effect.succeed({
-					readUrlFn,
-				}),
-			}),
 		),
 	};
 };

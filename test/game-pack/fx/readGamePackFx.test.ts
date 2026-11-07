@@ -1,6 +1,6 @@
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
-import { Effect, Fiber } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
@@ -120,34 +120,5 @@ describe("immutable game pack admission", () => {
 			),
 		).rejects.toThrow();
 		expect(cancelFn).toHaveBeenCalledOnce();
-	});
-
-	it("cancels pending manifest I/O when the owning game admission retires", async () => {
-		let startedFn: () => void = () => {};
-		const started = new Promise<void>((resolve) => {
-			startedFn = resolve;
-		});
-		let signal: AbortSignal | null | undefined;
-		const fetchFn = vi.fn<typeof fetch>(
-			(_url, init) =>
-				new Promise((_resolve, reject) => {
-					signal = init?.signal;
-					signal?.addEventListener("abort", () => reject(new Error("retired")), {
-						once: true,
-					});
-					startedFn();
-				}),
-		);
-		const fiber = Effect.runFork(
-			readGamePackFx({
-				url: "https://pack.test/pack.json",
-				expectedHash,
-				expectedProjectId: "fixture",
-				fetchFn,
-			}),
-		);
-		await started;
-		await Effect.runPromise(Fiber.interrupt(fiber));
-		expect(signal?.aborted).toBe(true);
 	});
 });

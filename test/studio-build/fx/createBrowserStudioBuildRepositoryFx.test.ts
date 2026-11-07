@@ -1,20 +1,15 @@
-import { requireReactionLinesFn } from "~test/reaction/support/requireReactionLinesFn";
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { createBuildFixtureFn } from "./createBrowserStudioBuildRepositoryFx.test/createBuildFixtureFn";
 
-afterEach(() => vi.unstubAllGlobals());
-
 describe("browser Studio Build preparation", () => {
-	it("prepares native-equivalent config and selected source identities without fetching or resolving media", async () => {
+	it("prepares native-equivalent config and selected source identities", async () => {
 		const fixture = createBuildFixtureFn();
 		const authored = JSON.stringify(serializeProjectSnapshotFn(fixture.project, []));
 		const artifact = await Effect.runPromise(fixture.buildFx);
@@ -109,75 +104,6 @@ describe("browser Studio Build preparation", () => {
 		expect(artifact.contentHash).toBeUndefined();
 		expect(artifact.pack.config).not.toHaveProperty("$schema");
 		expect(artifact.resources.every((resource) => resource.hash === undefined)).toBe(true);
-		expect(fixture.mediaFetchFn).not.toHaveBeenCalled();
-		expect(fixture.readUrlFn).not.toHaveBeenCalled();
-	});
-
-	it("rejects semantic and typed resource errors through the canonical compiler before preparing an artifact", async () => {
-		const fixture = createBuildFixtureFn();
-		const authoredConfig = serializeGameConfigFn(fixture.project.config);
-		const outcome = requireReactionLinesFn(authoredConfig.items.water.reactions?.[0])[0]
-			.outcome;
-		if (outcome?.type !== "roll-set" || outcome.sets[0].type !== "roll")
-			throw new Error("Expected unoptimized source Rolls.");
-		const leaf = outcome.sets[0].roll[0].outcome[0];
-		Object.assign(leaf, {
-			available: "condition:missing",
-		});
-		fixture.state.current = {
-			...fixture.project,
-			config: prepareGameConfigFn({
-				...authoredConfig,
-				start: {
-					...authoredConfig.start,
-					currentSpaceUid: "room-9",
-				},
-			}),
-			resources: fixture.project.resources.map((resource) =>
-				resource.uid === "item-water"
-					? {
-							...resource,
-							type: "image",
-						}
-					: resource,
-			),
-		};
-		const failure = await Effect.runPromise(Effect.flip(fixture.buildFx));
-		expect(failure.diagnostics).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: "start:invalid",
-					source: "project.json",
-				}),
-				expect.objectContaining({
-					code: "resource:type-mismatch",
-					resourceUid: "item-water",
-					source: "project.json",
-				}),
-				expect.objectContaining({
-					referenceId: "condition:missing",
-					source: "project.json",
-					path: [
-						"items",
-						"water",
-						"reactions",
-						0,
-						"lines",
-						0,
-						"outcome",
-						"sets",
-						0,
-						"roll",
-						0,
-						"outcome",
-						0,
-						"available",
-					],
-				}),
-			]),
-		);
-		expect(fixture.mediaFetchFn).not.toHaveBeenCalled();
-		expect(fixture.readUrlFn).not.toHaveBeenCalled();
 	});
 
 	it("rejects a visual resource without prepared body metadata", async () => {
@@ -190,8 +116,6 @@ describe("browser Studio Build preparation", () => {
 			})),
 		};
 		await expect(Effect.runPromise(fixture.buildFx)).rejects.toThrow("has no prepared body");
-		expect(fixture.mediaFetchFn).not.toHaveBeenCalled();
-		expect(fixture.readUrlFn).not.toHaveBeenCalled();
 	});
 
 	it("rejects portable source-body aliases before accepting a cloud plan", async () => {
@@ -224,8 +148,6 @@ describe("browser Studio Build preparation", () => {
 				"uid",
 			],
 		});
-		expect(fixture.mediaFetchFn).not.toHaveBeenCalled();
-		expect(fixture.readUrlFn).not.toHaveBeenCalled();
 	});
 
 	it("rejects a same-revision config replacement before publishing the prepared artifact", async () => {

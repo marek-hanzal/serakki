@@ -10,20 +10,14 @@ import {
 	studioProjectIpcProject,
 } from "~test/electron/studio-project/ipc/support/createStudioProjectIpcRepository";
 
-export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
+export const createProjectApiFixtureFn = () => {
 	const repository = createStudioProjectIpcRepository();
 	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
 	const backend: ProjectBackend = {
-		ownership:
-			unavailableMessage === undefined
-				? {
-						type: "ready",
-						repository,
-					}
-				: {
-						type: "unavailable",
-						message: unavailableMessage,
-					},
+		ownership: {
+			type: "ready",
+			repository,
+		},
 		diagnostics: {
 			writeApplicationFx: vi.fn(() => Effect.void),
 		},

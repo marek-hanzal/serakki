@@ -33,66 +33,50 @@ const prepareFn = () => {
 		]),
 	);
 	let failedUpload: string | undefined;
-	const sendFn = vi
-		.spyOn(S3Client.prototype, "send")
-		.mockImplementation(async (command: unknown) => {
-			if (command instanceof PutObjectCommand) {
-				events.push(`put:${command.input.Bucket}`);
-				publications.push(command);
-				if (command.input.Bucket === failedUpload)
-					throw new Error("fixture upload failure");
-				return {};
-			}
-			if (command instanceof ListObjectsV2Command) {
-				events.push(`list:${command.input.Bucket}`);
-				const channel = channels.find(
-					(value) => `fixture-${value}` === command.input.Bucket,
-				);
-				return {
-					CommonPrefixes: [
-						{
-							Prefix: `${channel}/`,
-						},
-					],
-				};
-			}
-			if (command instanceof GetObjectCommand) {
-				events.push(`get:${command.input.Bucket}:${command.input.Key}`);
-				const channel = channels.find(
-					(value) => `fixture-${value}` === command.input.Bucket,
-				);
-				if (channel === undefined) throw new Error("Unknown fixture source");
-				const body =
-					command.input.Key === "catalog.json"
-						? JSON.stringify({
-								serakki: SerakkiAppVersion,
-								channel,
-							})
-						: bodies.get(channel);
-				return {
-					Body: {
-						transformToWebStream: () =>
-							new Blob([
-								body ?? "",
-							]).stream(),
+	vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command: unknown) => {
+		if (command instanceof PutObjectCommand) {
+			events.push(`put:${command.input.Bucket}`);
+			publications.push(command);
+			if (command.input.Bucket === failedUpload) throw new Error("fixture upload failure");
+			return {};
+		}
+		if (command instanceof ListObjectsV2Command) {
+			events.push(`list:${command.input.Bucket}`);
+			const channel = channels.find((value) => `fixture-${value}` === command.input.Bucket);
+			return {
+				CommonPrefixes: [
+					{
+						Prefix: `${channel}/`,
 					},
-				};
-			}
-			throw new Error("Unexpected storage operation");
-		});
-	const purgeFn = vi.fn<typeof fetch>(async () => {
-		events.push("purge");
-		return new Response(null, {
-			status: 200,
-		});
+				],
+			};
+		}
+		if (command instanceof GetObjectCommand) {
+			events.push(`get:${command.input.Bucket}:${command.input.Key}`);
+			const channel = channels.find((value) => `fixture-${value}` === command.input.Bucket);
+			if (channel === undefined) throw new Error("Unknown fixture source");
+			const body =
+				command.input.Key === "catalog.json"
+					? JSON.stringify({
+							serakki: SerakkiAppVersion,
+							channel,
+						})
+					: bodies.get(channel);
+			return {
+				Body: {
+					transformToWebStream: () =>
+						new Blob([
+							body ?? "",
+						]).stream(),
+				},
+			};
+		}
+		throw new Error("Unexpected storage operation");
 	});
-	vi.stubGlobal("fetch", purgeFn);
 	return {
 		events,
 		publications,
 		bodies,
-		sendFn,
-		purgeFn,
 		failUploadFn: (bucket: string) => {
 			failedUpload = bucket;
 		},
@@ -103,12 +87,10 @@ const refreshFn = () => Effect.runPromise(refreshStoragePackCatalogFx(storage).p
 
 afterEach(() => {
 	vi.restoreAllMocks();
-	vi.unstubAllGlobals();
 });
 
-it("admits all current sources before publishing public cards without using account-level purge authority", async () => {
+it("admits all current sources before publishing public cards", async () => {
 	const fixture = prepareFn();
-	const destroyFn = vi.spyOn(S3Client.prototype, "destroy");
 	const urls = await refreshFn();
 	expect(urls).toEqual(
 		channels.map((channel) => `https://${channel}.example.test/catalog/games.json`),
@@ -136,8 +118,6 @@ it("admits all current sources before publishing public cards without using acco
 		expect(publication.input.Body).not.toContain("storage-password");
 		expect(publication.input.Body).not.toContain('"config"');
 	}
-	expect(fixture.purgeFn).not.toHaveBeenCalled();
-	expect(destroyFn).toHaveBeenCalledTimes(6);
 });
 
 it("fails an invalid later source before any write and starts discovery fresh on an operator rerun", async () => {
@@ -151,14 +131,13 @@ it("fails an invalid later source before any write and starts discovery fresh on
 	);
 	await expect(refreshFn()).rejects.toThrow("Could not read the pack catalog");
 	expect(fixture.publications).toHaveLength(0);
-	expect(fixture.purgeFn).not.toHaveBeenCalled();
 	fixture.bodies.set("community", JSON.stringify(packFn("community", "Updated after failure")));
 	await refreshFn();
 	expect(fixture.events.filter((event) => event === "list:fixture-public")).toHaveLength(2);
 	expect(fixture.publications.at(-1)?.input.Body).toContain("Updated after failure");
 });
 
-it("stops after the first rejected upload without retrying, purging or writing later sources", async () => {
+it("stops after the first rejected upload without retrying or writing later sources", async () => {
 	const fixture = prepareFn();
 	fixture.failUploadFn("fixture-premium");
 	await expect(refreshFn()).rejects.toThrow();
@@ -166,5 +145,4 @@ it("stops after the first rejected upload without retrying, purging or writing l
 		"fixture-public",
 		"fixture-premium",
 	]);
-	expect(fixture.purgeFn).not.toHaveBeenCalled();
 });

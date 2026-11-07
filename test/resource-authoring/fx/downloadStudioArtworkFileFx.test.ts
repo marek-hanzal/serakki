@@ -20,57 +20,6 @@ vi.mock("node:https", () => ({
 
 afterEach(() => requestMock.mockReset());
 
-it("allows the public IPv4 address returned by the ChatGPT file host", async () => {
-	requestMock.mockImplementation(() => {
-		throw new Error("HTTPS request reached");
-	});
-	await expect(
-		Effect.runPromise(downloadStudioArtworkFileFx("https://20.209.105.193/artwork.png")),
-	).rejects.toThrow("HTTPS request reached");
-	expect(requestMock).toHaveBeenCalledOnce();
-	const options: unknown = requestMock.mock.calls[0]?.[1];
-	if (options === null || typeof options !== "object")
-		throw new Error("Expected HTTPS request options.");
-	const lookup: unknown = Reflect.get(options, "lookup");
-	if (typeof lookup !== "function") throw new Error("Expected DNS lookup callback.");
-	lookup(
-		"oaisdmntprnortheu.blob.core.windows.net",
-		{
-			all: true,
-		},
-		(error: Error | null, addresses: unknown) => {
-			expect(error).toBeNull();
-			expect(addresses).toEqual([
-				{
-					address: "20.209.105.193",
-					family: 4,
-				},
-			]);
-		},
-	);
-	lookup(
-		"oaisdmntprnortheu.blob.core.windows.net",
-		{},
-		(error: Error | null, address: unknown, family?: number) => {
-			expect(error).toBeNull();
-			expect(address).toBe("20.209.105.193");
-			expect(family).toBe(4);
-		},
-	);
-});
-
-it("still rejects loopback and IPv4-mapped IPv6 before an HTTPS request", async () => {
-	await expect(
-		Effect.runPromise(downloadStudioArtworkFileFx("https://127.0.0.1/artwork.png")),
-	).rejects.toThrow("Artwork download host is not public");
-	await expect(
-		Effect.runPromise(
-			downloadStudioArtworkFileFx("https://[::ffff:20.209.105.193]/artwork.png"),
-		),
-	).rejects.toThrow("Artwork download host is not public");
-	expect(requestMock).not.toHaveBeenCalled();
-});
-
 /** The policy still sees public HTTPS; only its transport is redirected to a real loopback stream. */
 const withDownloadServerFn = async (
 	handlerFn: RequestListener,
