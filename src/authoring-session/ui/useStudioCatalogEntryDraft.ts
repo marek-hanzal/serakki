@@ -2,6 +2,7 @@ import type { ParsedLocation } from "@tanstack/react-router";
 import { Cause } from "effect";
 import { useCallback, useState } from "react";
 import { z } from "zod";
+import { isMatching, match, P } from "ts-pattern";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { useStudioDraftSession } from "~/authoring-session/ui/useStudioDraftSession";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
@@ -170,12 +171,35 @@ export const useStudioCatalogEntryDraft = <
 	const commitFn = useCallback(
 		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
-			const parsed = schema.safeParse(value);
-			if (kind === "save" && !parsed.success) {
-				setErrorFn(parsed.error);
+			const result = {
+				kind,
+				parsed: schema.safeParse(value),
+			};
+			if (
+				isMatching(
+					{
+						kind: "save",
+						parsed: {
+							success: false,
+						},
+					},
+					result,
+				)
+			) {
+				setErrorFn(result.parsed.error);
 				return false;
 			}
-			const replacement = kind === "save" && parsed.success ? parsed.data : undefined;
+			const replacement = match(result)
+				.with(
+					{
+						kind: "save",
+						parsed: P.select({
+							success: true,
+						}),
+					},
+					(parsed) => parsed.data,
+				)
+				.otherwise(() => undefined);
 			const receipt = {
 				kind,
 				value,
