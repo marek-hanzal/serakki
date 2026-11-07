@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, session } from "electron";
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { ElectronMainError } from "./ElectronMainError";
 import type { LocalServerAdmission } from "~/application-backend/service/LocalServerAdmission";
 
@@ -65,14 +66,14 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				pathToFileURL(join(root, "server/index.mjs")).href
 			);
 			if (
-				// biome-ignore lint/plugin/review-long-condition: The packaged module and its default export must both be objects before the Fetch entry can be read.
-				typeof module !== "object" ||
-				module === null ||
-				!("default" in module) ||
-				typeof module.default !== "object" ||
-				module.default === null ||
-				!("fetch" in module.default) ||
-				typeof module.default.fetch !== "function"
+				!isMatching(
+					{
+						default: {
+							fetch: P.when((value) => typeof value === "function"),
+						},
+					},
+					module,
+				)
 			)
 				throw new Error("The packaged Fetch entry is unavailable.");
 			const moduleFetchFn = module.default.fetch;
@@ -211,10 +212,12 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 						unlinkSync(runtimeMetadataPath);
 					} catch (cause) {
 						if (
-							typeof cause !== "object" ||
-							cause === null ||
-							!("code" in cause) ||
-							cause.code !== "ENOENT"
+							!isMatching(
+								{
+									code: "ENOENT",
+								},
+								cause,
+							)
 						)
 							console.error(
 								"Serakki Studio runtime metadata cleanup failed.",
