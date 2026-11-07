@@ -32,12 +32,8 @@ it("cancels exact active work without refunding consumed material or cancelling 
 						uid: "energy",
 						title: "Energy",
 						initial: 2,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 2,
-						},
+						min: 0,
+						max: 2,
 					},
 				],
 				production: {

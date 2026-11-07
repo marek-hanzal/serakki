@@ -142,9 +142,7 @@ export const config = GameConfigSchema.parse({
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: {
-						base: 0,
-					},
+					min: 0,
 				},
 			],
 			conditions: [

@@ -26,7 +26,7 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 | Is there room? | Item drops need free cells. |
 | Did a Reaction already finish? | Make its Condition false, then true again. |
 | Did a Lifetime expire? | Zero alone does not remove the Item. Add a Remove Outcome if needed. |
-| Did a Counter reach its limit? | Check the value, costs, and any bound-changing Influences. Zero has no implicit consequence. |
+| Did a Counter reach its limit? | Check its value, costs and fixed limits on the Item definition. Zero has no implicit consequence. |
 
 Use the Item’s **Explore → Diagnostics** for additional authoring checks.
 

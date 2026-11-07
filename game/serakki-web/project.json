@@ -3169,45 +3169,15 @@
 						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 						"title": "Focus",
 						"initial": 8,
-						"min": {
-							"base": 0,
-							"influences": [
-								{
-									"uid": "7c1a5bc6-2c56-50f9-b45b-1d9e8f003cc4",
-									"title": "Campfire comfort",
-									"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
-									"modifier": {
-										"type": "adjustment",
-										"adjust": 2
-									}
-								}
-							]
-						},
-						"max": {
-							"base": 10,
-							"influences": [
-								{
-									"uid": "e31ae18b-7544-59b7-9761-6d8cfa4de0d5",
-									"title": "Weariness",
-									"conditionUid": "fba2bf3c-9d0d-527d-89b2-73bc40999666",
-									"modifier": {
-										"type": "multiplier",
-										"multiplier": 0.6
-									}
-								}
-							]
-						}
+						"min": 0,
+						"max": 10
 					},
 					{
 						"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 						"title": "Fatigue",
 						"initial": 0,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 10
-						}
+						"min": 0,
+						"max": 10
 					}
 				],
 				"reactions": [

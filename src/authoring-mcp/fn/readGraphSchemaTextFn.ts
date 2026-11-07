@@ -67,8 +67,6 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Influence → its gating Condition; Graph does not evaluate runtime activity.",
 	"item-counter":
 		"Item → its local Counter definition, including unused Counters. Counter identity includes the owning Item UID.",
-	"counter-influence":
-		"Counter → an ordered Influence reference on min or max. This is an authored bound adjustment, not a computed effective limit.",
 	"rule-counter":
 		"Group or primitive-root Condition → the Counter definition of each bound Self. The edge retains the comparison, NOT and source path. Dormant Conditions have no Counter edge.",
 	"counter-outcome":
@@ -106,7 +104,7 @@ export const readGraphSchemaTextFn = () =>
 			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			influence:
-				"influence:[owner Item UID,consumer type,consumer UID,value field,local Influence UID] (JSON tuple)",
+				"influence:[owner Item UID,production,Production UID,runtimeMs,local Influence UID] (JSON tuple)",
 			counter: "counter:[owner Item UID,local Counter UID] (JSON tuple)",
 			destination:
 				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",

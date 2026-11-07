@@ -129,7 +129,6 @@ const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[]
 				"condition-ruleset",
 				"influence-condition",
 				"item-counter",
-				"counter-influence",
 				"rule-counter",
 				"start-space",
 				() => undefined,

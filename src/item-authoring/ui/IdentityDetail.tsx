@@ -133,7 +133,6 @@ export const IdentityDetail = ({
 								{counters.map((counter) => (
 									<CounterDefinitionDetail
 										key={counter.uid}
-										item={item}
 										counter={counter}
 									/>
 								))}

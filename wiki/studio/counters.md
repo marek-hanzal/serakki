@@ -15,9 +15,9 @@ Open **View counters** in the Item editor or open **Counter** from a Rule, Input
 
 - **Name:** the label shown in Studio and to players, such as **Health**. Pack translations use this same Name; renaming preserves references.
 - **Initial value:** the value of a new copy.
-- **Minimum / Maximum:** its limits. Set at least one; use Minimum **0** when negatives make no sense.
+- **Minimum / Maximum:** fixed inclusive limits. Set at least one; use Minimum **0** when negatives make no sense. Initial must fit between the supplied limits.
 
-To change a limit conditionally, use this Counter’s **View influences → Create influence** and choose a change for its configured Minimum or Maximum. Set its Condition and values here; see [conditional Counter limits](influences.md#change-a-counters-capacity).
+Limits belong to the Item definition and do not change during play. For different stats, author separate Item definitions, such as Wolf and Level 2 Wolf. Replace can switch definitions, but creates a fresh identity and resets Counters to the new definition's Initial values.
 
 Save, then inspect an instance on the Board to see its value and limits.
 
@@ -30,7 +30,7 @@ Save, then inspect an instance on the Board to see its value and limits.
 | Regenerate | An input-free Line adding 1 Health, assigned to an Item **Interval** of five seconds. |
 | Spend durability | **View inputs → Create input → Counter cost**, **Self**, Durability, **Cost → 1**. |
 
-An Outcome clips at the limits: subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
+An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount without crossing the fixed Minimum; it never makes a partial payment. Production pays when work starts; queueing does not reserve points, and cancelling started work does not refund them.
 
 **Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
 

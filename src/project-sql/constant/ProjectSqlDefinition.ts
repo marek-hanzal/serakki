@@ -175,7 +175,7 @@ CREATE UNIQUE INDEX rule_sets_owner_uid ON rule_sets(owner_id,uid);
 CREATE TABLE counters AS SELECT i.uid AS owner_item_uid, j.key AS counter_index,
  json_extract(j.value,'$.uid') AS uid,
  json_extract(j.value,'$.title') AS title, json_extract(j.value,'$.initial') AS initial_value,
- json_extract(j.value,'$.min.base') AS minimum, json_extract(j.value,'$.max.base') AS maximum,
+ json_extract(j.value,'$.min') AS minimum, json_extract(j.value,'$.max') AS maximum,
  json_array('items',i.uid,'counters',j.key) AS source_json, j.value AS json
  FROM items i,json_each(i.json,'$.counters') j;
 CREATE UNIQUE INDEX counters_owner_uid ON counters(owner_item_uid,uid);
@@ -184,12 +184,7 @@ CREATE TABLE influences AS SELECT i.uid AS owner_item_uid, 'production' AS consu
  json_extract(j.value,'$.uid') AS uid, json_extract(j.value,'$.title') AS title,
  json_extract(j.value,'$.conditionUid') AS condition_uid,
  json_array('items',i.uid,'production','lines',p.key,'runtimeMs','influences',j.key) AS source_json, j.value AS json
- FROM items i,json_each(i.json,'$.production.lines') p,json_each(p.value,'$.runtimeMs.influences') j
- UNION ALL SELECT c.owner_item_uid, 'counter', c.uid, b.field, j.key,
- json_extract(j.value,'$.uid'), json_extract(j.value,'$.title'), json_extract(j.value,'$.conditionUid'),
- json_insert(c.source_json,'$[#]',b.field,'$[#]','influences','$[#]',j.key), j.value
- FROM counters c CROSS JOIN (SELECT 'min' AS field UNION ALL SELECT 'max') b
- CROSS JOIN json_each(c.json,'$.' || b.field || '.influences') j;
+ FROM items i,json_each(i.json,'$.production.lines') p,json_each(p.value,'$.runtimeMs.influences') j;
 CREATE UNIQUE INDEX influences_value_uid ON influences(owner_item_uid,consumer_type,consumer_uid,value_field,uid);
 CREATE TABLE counter_rules AS SELECT r.owner_item_uid, r.owner_space_uid, r.owner_id, r.condition_uid, r.parent_uid AS rule_set_uid, r.node_index AS rule_index,
  json_extract(r.json,'$.counterUid') AS counter_uid,
@@ -246,9 +241,9 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		conditions:
 			"One Item- or Space-local Condition, keyed by (owner_id,uid); owner_item_uid and owner_space_uid are mutually exclusive. Join every gate using BOTH owner_id and condition UID. json.root contains the complete tree; source_json preserves its exact authored position.",
 		influences:
-			"One embedded Influence, keyed by (owner_item_uid,consumer_type,consumer_uid,value_field,uid). consumer_type is production or counter; consumer_uid is the exact owner's raw UID. value_field is runtimeMs for Production or min/max for a Counter. condition_uid resolves to conditions using BOTH owner_item_uid and uid. json.modifier retains the factor or signed adjustment in the owning field's units. No effective runtime value or limit is computed.",
+			"One embedded Production duration Influence, keyed by (owner_item_uid,consumer_type,consumer_uid,value_field,uid). consumer_type is production; consumer_uid is the exact Production UID and value_field is runtimeMs. condition_uid resolves to conditions using BOTH owner_item_uid and uid. json.modifier retains the factor or signed millisecond adjustment. No effective runtime duration is computed.",
 		counters:
-			"One Item-local Counter definition, keyed by (owner_item_uid,uid). title stores its single English translatable Name, shared by Studio and player presentation. Names need not be unique and never transfer values; references use the immutable local UID. initial_value is the explicit fresh-instance value. minimum/maximum are the authored base bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value or influenced limit is projected.",
+			"One Item-local Counter definition, keyed by (owner_item_uid,uid). title stores its single English translatable Name, shared by Studio and player presentation. Names need not be unique and never transfer values; references use the immutable local UID. initial_value is the explicit fresh-instance value. minimum/maximum are the static authored numeric bounds; NULL is absent and at least one exists. Values use two decimal places with a separate technical safety guard. No current runtime value is projected.",
 		counter_rules:
 			"One Self Counter predicate at source_json. The enclosing Condition resolves on (owner_id,condition_uid). rule_set_uid is NULL for a primitive root. Join graph_edges kind rule-counter using json_insert(source_json,'$[#]','counterUid') to reach each bound Counter node through to_id. A dormant Condition has no Counter edges. minimum/maximum are comparison bounds with explicit inclusivity and primitive NOT.",
 		materials:

@@ -38,12 +38,8 @@ it("selects each live face in priority order from committed facts without changi
 				uid: "health",
 				title: "Health",
 				initial: 10,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 		],
 		conditions: [
@@ -129,8 +125,6 @@ it("selects each live face in priority order from committed facts without changi
 				counters: {
 					health: {
 						value: health,
-						min: 0,
-						max: 10,
 					},
 				},
 			}),
@@ -177,8 +171,6 @@ it("selects each live face in priority order from committed facts without changi
 						counters: {
 							health: {
 								value: 2,
-								min: 0,
-								max: 10,
 							},
 						},
 					}
@@ -217,8 +209,6 @@ it("selects each live face in priority order from committed facts without changi
 			counters: {
 				health: {
 					value: 10,
-					min: 0,
-					max: 10,
 				},
 			},
 		})),

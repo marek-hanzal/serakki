@@ -61,12 +61,8 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 5,
-						},
+						min: 0,
+						max: 5,
 					},
 				],
 				production: {
@@ -147,23 +143,8 @@ export const createCounterPaymentConfigFn = () => {
 						uid: "charge",
 						title: "Charge",
 						initial: 5.4,
-						min: {
-							base: 5,
-							influences: [
-								{
-									uid: "reserve",
-									title: "Protected reserve",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "adjustment",
-										adjust: 0.2,
-									},
-								},
-							],
-						},
-						max: {
-							base: 10,
-						},
+						min: 5.2,
+						max: 10,
 					},
 				],
 			},

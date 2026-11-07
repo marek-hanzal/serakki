@@ -40,7 +40,6 @@ export const GraphEdgeKindLabels = {
 	"condition-ruleset": "Condition group",
 	"influence-condition": "Influence condition",
 	"item-counter": "Item Counter",
-	"counter-influence": "Counter influence",
 	"rule-counter": "Counter requirement",
 	"counter-outcome": "Counter change",
 	"order-outcome": "Order",

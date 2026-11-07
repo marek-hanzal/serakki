@@ -131,9 +131,7 @@ export const setup = async ({
 							uid: "charge",
 							title: "Charge",
 							initial: 20,
-							min: {
-								base: 0,
-							},
+							min: 0,
 						},
 					],
 					production: {

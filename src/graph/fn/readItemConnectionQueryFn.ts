@@ -32,7 +32,6 @@ export const readItemConnectionQueryFn = (
 			"move-target",
 			"rule-counter",
 			"item-counter",
-			"counter-influence",
 			"line-condition",
 			"interaction-condition",
 			"reaction-condition",

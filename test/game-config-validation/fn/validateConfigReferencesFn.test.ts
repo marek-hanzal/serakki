@@ -529,20 +529,7 @@ describe("completed config reference validation", () => {
 						uid: "energy",
 						title: "Energy",
 						initial: 1,
-						max: {
-							base: 10,
-							influences: [
-								{
-									uid: "influence:capacity",
-									title: "Capacity",
-									conditionUid: "condition:capacity-missing",
-									modifier: {
-										type: "adjustment",
-										adjust: 1,
-									},
-								},
-							],
-						},
+						max: 10,
 					},
 				],
 				reactions: [
@@ -611,23 +598,6 @@ describe("completed config reference validation", () => {
 					"runtimeMs",
 					"influences",
 					1,
-					"conditionUid",
-				],
-			}),
-		);
-		expect(result.diagnostics).toContainEqual(
-			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-				referenceId: "condition:capacity-missing",
-				path: [
-					"items",
-					producer.uid,
-					"counters",
-					0,
-					"max",
-					"influences",
-					0,
 					"conditionUid",
 				],
 			}),

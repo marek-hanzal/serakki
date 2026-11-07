@@ -67,12 +67,8 @@ export const producer = ItemSchema.parse({
 			uid: "energy",
 			title: "Energy",
 			initial: 10,
-			min: {
-				base: 0,
-			},
-			max: {
-				base: 10,
-			},
+			min: 0,
+			max: 10,
 		},
 	],
 	lifetime: {
@@ -94,8 +90,6 @@ export const owner = RuntimeItemSchema.parse({
 	counters: {
 		energy: {
 			value: 3.25,
-			min: 0,
-			max: 4,
 		},
 	},
 	schedule: {

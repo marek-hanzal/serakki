@@ -1,5 +1,4 @@
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
-import { settleCountersFx } from "~/counter/fx/settleCountersFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
@@ -187,7 +186,7 @@ const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
  * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
  * New timed work starts at this boundary; admitted instant work settles here too.
  * Nested Outcomes complete inside their caller's draft, never in a later Tick.
- * Reaction waves observe those results before the one final Counter settlement.
+ * Reaction waves observe those results before navigation history settles.
  * Navigation history settles once before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
@@ -283,8 +282,6 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		spaces,
 	);
 	facts.push(...reacted.facts);
-	const completed = yield* settleCountersFx(reacted.runtime, spaces);
-	facts.push(...completed.facts);
 	return {
 		facts,
 		reactions: {
@@ -295,7 +292,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		},
 		runtime: settleRuntimeNavigationFn({
 			previousRuntime: stepStart,
-			runtime: completed.runtime,
+			runtime: reacted.runtime,
 		}),
 	} satisfies RuntimeStepResult & {
 		readonly reactions: ReactionWork;

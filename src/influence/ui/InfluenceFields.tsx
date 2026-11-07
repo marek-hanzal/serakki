@@ -1,7 +1,6 @@
 import { match } from "ts-pattern";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import type { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
@@ -13,12 +12,10 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 /** One value-owned change; its Condition is read from the surrounding Item draft. */
 export const InfluenceFields = ({
 	value,
-	target,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: InfluenceSchema.Type;
-	readonly target: readInfluenceChangeLabelFn.Target;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 	readonly onChangeFn: (value: InfluenceSchema.Type) => void;
 }) => {
@@ -93,49 +90,26 @@ export const InfluenceFields = ({
 						{
 							type: "adjustment",
 						},
-						({ adjust }) =>
-							target === "duration" ? (
-								<StudioDurationControl
-									name="influence-adjustment"
-									label="Time adjustment (mm:ss)"
-									error={readStudioFormValidationErrorFn(
-										validationIssues,
-										"modifier",
-										"adjust",
-									)}
-									clearLabel="Clear"
-									description="A negative value shortens duration. A positive value lengthens it."
-									value={adjust}
-									onChangeFn={(adjust) =>
-										changeModifierFn({
-											type: "adjustment",
-											adjust,
-										})
-									}
-								/>
-							) : (
-								<StudioNumberControl
-									name="influence-adjustment"
-									label="Adjustment"
-									error={readStudioFormValidationErrorFn(
-										validationIssues,
-										"modifier",
-										"adjust",
-									)}
-									clearLabel="Clear"
-									description="A positive amount raises this bound and a negative amount lowers it. Fixed adjustments follow multipliers."
-									min={-1_000_000}
-									max={1_000_000}
-									step={0.01}
-									value={adjust}
-									onChangeFn={(adjust) =>
-										changeModifierFn({
-											type: "adjustment",
-											adjust,
-										})
-									}
-								/>
-							),
+						({ adjust }) => (
+							<StudioDurationControl
+								name="influence-adjustment"
+								label="Time adjustment (mm:ss)"
+								error={readStudioFormValidationErrorFn(
+									validationIssues,
+									"modifier",
+									"adjust",
+								)}
+								clearLabel="Clear"
+								description="A negative value shortens duration. A positive value lengthens it."
+								value={adjust}
+								onChangeFn={(adjust) =>
+									changeModifierFn({
+										type: "adjustment",
+										adjust,
+									})
+								}
+							/>
+						),
 					)
 					.exhaustive()}
 			</StudioFormCard>

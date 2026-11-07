@@ -12,7 +12,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
-		readonly counterBound?: "min" | "max";
 		readonly reactionUid?: string;
 		readonly influenceUid?: string;
 		readonly productionUid?: string;
@@ -28,10 +27,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdRouteFn = (
 			conditionUid:
 				typeof search.conditionUid === "string" && search.conditionUid.length > 0
 					? search.conditionUid
-					: undefined,
-			counterBound:
-				search.counterBound === "min" || search.counterBound === "max"
-					? search.counterBound
 					: undefined,
 			influenceUid:
 				typeof search.influenceUid === "string" && search.influenceUid.length > 0

@@ -23,12 +23,8 @@ const configFn = () => {
 					{
 						uid: "charge",
 						title: "Charge",
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 10,
-						},
+						min: 0,
+						max: 10,
 						initial: 0,
 					},
 				],

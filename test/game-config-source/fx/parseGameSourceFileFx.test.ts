@@ -62,9 +62,7 @@ describe("parseGameSourceFileFx", () => {
 					uid: "__proto__",
 					title: "Energy",
 					initial: 1,
-					min: {
-						base: 0,
-					},
+					min: 0,
 				},
 			],
 			reactions: [

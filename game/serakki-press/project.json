@@ -22038,12 +22038,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -22448,12 +22444,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 6,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 6
-						}
+						"min": 0,
+						"max": 6
 					}
 				],
 				"trigger": "open",
@@ -23023,12 +23015,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -23402,12 +23390,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -24746,12 +24730,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -25231,12 +25211,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -25646,12 +25622,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -26229,12 +26201,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -26359,12 +26327,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -26561,12 +26525,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27272,12 +27232,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27606,12 +27562,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27837,12 +27789,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28001,12 +27949,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28116,12 +28060,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28494,12 +28434,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28697,12 +28633,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28796,12 +28728,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -30197,12 +30125,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -30647,12 +30571,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -31087,12 +31007,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -31238,12 +31154,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -32833,12 +32745,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -33394,12 +33302,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -33795,12 +33699,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -34216,12 +34116,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -34455,12 +34351,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -34862,12 +34754,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -35256,12 +35144,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -35738,12 +35622,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -36486,12 +36366,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -36741,12 +36617,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -36839,12 +36711,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -36982,12 +36850,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -37129,12 +36993,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -37597,12 +37457,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -37721,12 +37577,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38202,12 +38054,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38486,12 +38334,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38765,12 +38609,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -39457,12 +39297,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -40137,12 +39973,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -40855,12 +40687,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -41344,12 +41172,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -41508,12 +41332,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -41711,12 +41531,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -41835,12 +41651,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42270,12 +42082,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42398,12 +42206,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42511,12 +42315,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42623,12 +42423,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42789,12 +42585,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -43449,12 +43241,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -44472,12 +44260,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -45797,12 +45581,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -47037,12 +46817,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -47259,12 +47035,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -47752,12 +47524,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -47865,12 +47633,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -48846,12 +48610,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -49311,12 +49071,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -49789,12 +49545,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -50166,12 +49918,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -50340,12 +50088,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -50549,12 +50293,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -51136,12 +50876,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -52146,12 +51882,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -52349,12 +52081,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -53411,12 +53139,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -53564,12 +53288,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -55088,12 +54808,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 3,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 3
-						}
+						"min": 0,
+						"max": 3
 					}
 				],
 				"trigger": "open",
@@ -55156,12 +54872,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -55258,12 +54970,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -55966,12 +55674,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -56431,12 +56135,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -57154,12 +56854,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -57729,12 +57425,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -57862,12 +57554,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -58030,12 +57718,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -58245,12 +57929,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -58684,12 +58364,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -58998,12 +58674,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -59427,12 +59099,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -59783,12 +59451,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60062,12 +59726,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60320,12 +59980,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60538,12 +60194,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60690,12 +60342,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60860,12 +60508,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -61853,12 +61497,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -61956,12 +61596,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -62069,12 +61705,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -62612,12 +62244,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -62852,12 +62480,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -63228,12 +62852,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -63983,12 +63603,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -64112,12 +63728,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -64322,12 +63934,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -64479,12 +64087,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -64740,12 +64344,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 4,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 4
-						}
+						"min": 0,
+						"max": 4
 					}
 				],
 				"trigger": "open",
@@ -64875,12 +64475,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -65139,12 +64735,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -65502,12 +65094,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -65876,12 +65464,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -66033,12 +65617,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -66500,12 +66080,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -66992,12 +66568,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -67239,12 +66811,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -68631,12 +68199,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -68924,12 +68488,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -69169,12 +68729,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -70135,12 +69691,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -70719,12 +70271,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -70873,12 +70421,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -71018,12 +70562,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -71182,12 +70722,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -72967,12 +72503,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -73205,12 +72737,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -73635,12 +73163,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -74222,12 +73746,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -75398,12 +74918,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76036,12 +75552,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76129,12 +75641,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76224,12 +75732,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76424,12 +75928,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76597,12 +76097,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -77067,12 +76563,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -77932,12 +77424,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -78199,12 +77687,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -79438,12 +78922,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -81054,12 +80534,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -81152,12 +80628,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -81772,12 +81244,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -81921,12 +81389,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -82384,12 +81848,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -82549,12 +82009,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83362,12 +82818,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83475,12 +82927,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83633,12 +83081,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83761,12 +83205,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83893,12 +83333,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84102,12 +83538,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84220,12 +83652,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84459,12 +83887,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -85081,12 +84505,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -86009,12 +85429,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -86340,12 +85756,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 4,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 4
-						}
+						"min": 0,
+						"max": 4
 					}
 				],
 				"trigger": "open",
@@ -86681,12 +86093,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -88116,12 +87524,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -88293,12 +87697,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -89368,12 +88768,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -90602,12 +89998,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -90750,12 +90142,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -90852,12 +90240,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -91593,12 +90977,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -92240,12 +91620,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -93825,12 +93201,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -94835,12 +94207,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -96655,12 +96023,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -96801,12 +96165,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 4,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 4
-						}
+						"min": 0,
+						"max": 4
 					}
 				],
 				"trigger": "open",
@@ -96938,12 +96298,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -97180,12 +96536,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -97558,12 +96910,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -97821,12 +97169,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -98488,12 +97832,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -98959,12 +98299,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -99176,12 +98512,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -99403,12 +98735,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -100368,12 +99696,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -100807,12 +100131,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -101823,12 +101143,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -102283,12 +101599,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -102449,12 +101761,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -102814,12 +102122,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -103758,12 +103062,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -103902,12 +103202,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -104468,12 +103764,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -104631,12 +103923,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -104856,12 +104144,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -104998,12 +104282,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -105333,12 +104613,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -106194,12 +105470,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -106667,12 +105939,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -106886,12 +106154,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -107390,12 +106654,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -108167,12 +107427,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -108302,12 +107558,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -109084,12 +108336,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -109937,12 +109185,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -110066,12 +109310,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -110664,12 +109904,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -112148,12 +111384,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -113631,12 +112863,8 @@
 						"uid": "press-uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",

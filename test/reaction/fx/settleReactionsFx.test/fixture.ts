@@ -146,31 +146,21 @@ export const createReactionConfigFn = ({
 				uid: "hits",
 				title: "Hits",
 				initial: 0,
-				min: {
-					base: 0,
-				},
+				min: 0,
 			},
 			{
 				uid: "energy",
 				title: "Energy",
 				initial: 10,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 			{
 				uid: "gate",
 				title: "Gate",
 				initial: 1,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 1,
-				},
+				min: 0,
+				max: 1,
 			},
 		],
 		conditions: [
@@ -632,12 +622,8 @@ export const createReactionCycleConfigFn = () => {
 					uid: "energy",
 					title: "Energy",
 					initial: 0,
-					min: {
-						base: 0,
-					},
-					max: {
-						base: 1,
-					},
+					min: 0,
+					max: 1,
 				},
 			],
 			conditions: [
@@ -769,20 +755,6 @@ export const createTickReactionConfigFn = () => {
 					: {
 							...counter,
 							initial: 5,
-							max: {
-								base: counter.max!.base,
-								influences: [
-									{
-										uid: "cap",
-										title: "Cap",
-										conditionUid: "condition:daytime",
-										modifier: {
-											type: "adjustment",
-											adjust: -10,
-										},
-									},
-								],
-							},
 						},
 			),
 			conditions: [
@@ -843,48 +815,6 @@ export const createTickReactionConfigFn = () => {
 					},
 				],
 			},
-		},
-	});
-};
-
-export const createInvalidReactionCounterConfigFn = () => {
-	const actor = createReactionConfigFn().items.source;
-	return createReactionConfigFn({
-		source: {
-			reactions: [
-				{
-					uid: "watch",
-					title: "Watch",
-					conditionUid: "condition:daytime",
-					lines: [
-						{
-							...requireReactionLinesFn(actor.reactions?.[0])[0],
-							weight: 1,
-						},
-					],
-				},
-			],
-			counters: actor.counters?.map((counter) =>
-				counter.uid !== "energy"
-					? counter
-					: {
-							...counter,
-							min: {
-								base: counter.min!.base,
-								influences: [
-									{
-										uid: "invalid",
-										title: "Invalid",
-										conditionUid: "condition:daytime",
-										modifier: {
-											type: "adjustment",
-											adjust: 20,
-										},
-									},
-								],
-							},
-						},
-			),
 		},
 	});
 };

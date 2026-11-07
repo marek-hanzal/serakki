@@ -216,23 +216,8 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 						uid: "seen",
 						title: "Seen",
 						initial: 0,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 10,
-							influences: [
-								{
-									uid: "noon-bound",
-									title: "Noon bound",
-									conditionUid: "noon",
-									modifier: {
-										type: "adjustment",
-										adjust: -5,
-									},
-								},
-							],
-						},
+						min: 0,
+						max: 10,
 					},
 				],
 

@@ -104,11 +104,6 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 				runtimeMs.influences?.some(
 					({ conditionUid }) => conditionUid === boundConditionUid,
 				),
-		) ||
-		(item.counters ?? []).some(
-			({ min, max }) =>
-				min?.influences?.some(({ conditionUid }) => conditionUid === boundConditionUid) ||
-				max?.influences?.some(({ conditionUid }) => conditionUid === boundConditionUid),
 		)
 	)
 		subjects.set(item.uid, item);

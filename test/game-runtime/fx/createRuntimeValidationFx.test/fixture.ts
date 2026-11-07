@@ -33,12 +33,8 @@ export const loaded = prepareGameConfigFn({
 					uid: "energy",
 					title: "Energy",
 					initial: 2,
-					min: {
-						base: 0,
-					},
-					max: {
-						base: 10,
-					},
+					min: 0,
+					max: 10,
 				},
 			],
 			reactions: [
@@ -120,8 +116,6 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		counters: {
 			energy: {
 				value: 2,
-				min: 0,
-				max: 10,
 			},
 		},
 		reactions: {

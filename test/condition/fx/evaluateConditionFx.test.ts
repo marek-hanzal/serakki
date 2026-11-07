@@ -153,7 +153,6 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 									...item,
 									counters: {
 										charge: {
-											min: 0,
 											value: 0,
 										},
 									},

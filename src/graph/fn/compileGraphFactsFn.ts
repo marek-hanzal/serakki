@@ -451,7 +451,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				from,
 				"conditionUid",
 			];
-		if (kind === "line-influence" || kind === "counter-influence")
+		if (kind === "line-influence")
 			localSource = [
 				to,
 			];
@@ -1688,39 +1688,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			const counterNode = logicNodeFn("counter", item.uid, counter.uid, source);
 			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
-			for (const bound of [
-				"min",
-				"max",
-			] as const)
-				for (const [influenceIndex, influence] of (
-					counter[bound]?.influences ?? []
-				).entries()) {
-					const referenceSource = [
-						...source,
-						bound,
-						"influences",
-						influenceIndex,
-					];
-					edgeFn(
-						counterNode,
-						influenceNodeFn(
-							item.uid,
-							{
-								type: "counter",
-								uid: counter.uid,
-								bound,
-							},
-							influence,
-							referenceSource,
-						),
-						"counter-influence",
-						referenceSource,
-						undefined,
-						{
-							influenceIndex,
-						},
-					);
-				}
 		}
 	};
 	const compileOwnerLogicFactsFn = (authored: DefinitionOwner, base: Source) => {

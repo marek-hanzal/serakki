@@ -14,6 +14,6 @@ export const readGraphInfluenceIdFn = ({
 		ownerItemUid,
 		consumer.type,
 		consumer.uid,
-		consumer.type === "counter" ? consumer.bound : "runtimeMs",
+		"runtimeMs",
 		uid,
 	])}`;

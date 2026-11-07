@@ -1,4 +1,4 @@
-import { Clock3, Plus, Sparkles, X } from "lucide-react";
+import { Clock3, Sparkles, X } from "lucide-react";
 import { useContext } from "react";
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -30,21 +30,16 @@ export const InfluenceCollectionControl = ({
 	value,
 	onChangeFn,
 }: InfluenceCollectionControlProps) => {
-	const { counterUid, counterBound, productionUid, influenceUid } = useFormSession();
+	const { productionUid, influenceUid } = useFormSession();
 	const panels = useContext(StudioFormPanelsContext);
 	const influences = value ?? [];
 	const validationIssues = useFormValidationIssues(value);
 	const focusRequest = useFormValidationFocus(value);
-	const selectedField =
-		target === "duration"
-			? ownerUid === productionUid
-			: ownerUid === counterUid && counterBound === (target === "minimum" ? "min" : "max");
+	const selectedField = ownerUid === productionUid;
 	const selectedIndex = selectedField
 		? influences.findIndex(({ uid }) => uid === influenceUid)
 		: -1;
 	const title = {
-		minimum: "Minimum influences",
-		maximum: "Maximum influences",
 		duration: "Duration influences",
 	}[target];
 	const openLabel = `View ${title.toLowerCase()}`;
@@ -126,14 +121,9 @@ export const InfluenceCollectionControl = ({
 				},
 				{
 					id: "adjustment",
-					label: target === "duration" ? "Add time" : `Adjust ${target}`,
+					label: "Add time",
 					description: `Add or subtract a fixed amount from the ${target}.`,
-					icon:
-						target === "duration" ? (
-							<Clock3 className="size-5" />
-						) : (
-							<Plus className="size-5" />
-						),
+					icon: <Clock3 className="size-5" />,
 					onSelectFn: () =>
 						appendFn({
 							type: "adjustment",
@@ -168,7 +158,6 @@ export const InfluenceCollectionControl = ({
 			{(index) => (
 				<InfluenceFields
 					value={influences[index]}
-					target={target}
 					validationIssues={readStudioFormValidationIssuesFn(validationIssues, [
 						index,
 					])}

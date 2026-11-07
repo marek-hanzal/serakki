@@ -158,12 +158,8 @@ export const configFn = ({
 				uid: "count",
 				title: "Count",
 				initial: 0,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 100,
-				},
+				min: 0,
+				max: 100,
 			},
 		],
 
@@ -225,12 +221,8 @@ export const configFn = ({
 				uid: "count",
 				title: "Count",
 				initial: 0,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 100,
-				},
+				min: 0,
+				max: 100,
 			},
 		],
 	};

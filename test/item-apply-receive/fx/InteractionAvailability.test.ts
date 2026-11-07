@@ -76,9 +76,7 @@ it.each([
 							uid: "charge",
 							title: "Charge",
 							initial,
-							min: {
-								base: 0,
-							},
+							min: 0,
 						},
 					];
 				config.items.source.conditions.push(

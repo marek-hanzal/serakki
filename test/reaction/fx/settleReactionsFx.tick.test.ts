@@ -1,10 +1,11 @@
 import {
 	createTickReactionConfigFn,
-	createInvalidReactionCounterConfigFn,
+	createReactionConfigFn,
 } from "./settleReactionsFx.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import { RuntimeValidationFx } from "~/game-runtime/context/RuntimeValidationFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyLockOutcomeFx } from "~/outcome/fx/applyLockOutcomeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -17,7 +18,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
 
 // This higher boundary protects phase order and a single publication, not evaluator primitive behavior.
-it("closes Production and Reaction cascades in one Tick publication while final Counter clamps wait until the next step", () => {
+it("closes Production and Reaction cascades in one publication without changing untouched Counters", () => {
 	const config = createTickReactionConfigFn();
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -33,7 +34,7 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 					3,
 				],
 				[
-					"clamper",
+					"observer",
 					"result",
 					6,
 				],
@@ -58,15 +59,15 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 			expect([
 				valueFn(first.runtime, "z:source"),
 				valueFn(first.runtime, "a:target"),
-				valueFn(first.runtime, "clamper"),
+				valueFn(first.runtime, "observer"),
 			]).toEqual([
 				1,
 				1,
 				0,
 			]);
-			expect(valueFn(first.runtime, "clamper", "energy")).toBe(0);
+			expect(valueFn(first.runtime, "observer", "energy")).toBe(5);
 			expect(
-				first.runtime.items.find(({ id }) => id === "clamper")?.reactions?.watch.status,
+				first.runtime.items.find(({ id }) => id === "observer")?.reactions?.watch.status,
 			).toBe("armed");
 			const hydrated = yield* fromStateFx({
 				state: fromRuntimeFn({
@@ -80,12 +81,13 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 			expect(first.runtime.jobs).toEqual([]);
 			expect(
 				first.events.filter((event) => event.type === "counter:changed").length,
-			).toBeGreaterThanOrEqual(5);
+			).toBeGreaterThanOrEqual(4);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const second = yield* store.read;
-			expect(valueFn(second.runtime, "clamper")).toBe(1);
+			expect(valueFn(second.runtime, "observer")).toBe(0);
+			expect(valueFn(second.runtime, "observer", "energy")).toBe(5);
 			expect(
 				fromRuntimeFn({
 					runtime: resumed.runtime,
@@ -116,8 +118,12 @@ it("closes Production and Reaction cascades in one Tick publication while final 
 	);
 });
 
-it("rolls back Reaction output, observations, and unlocks with the enclosing Tick when final Counter settlement rejects", () => {
-	const config = createInvalidReactionCounterConfigFn();
+it("rolls back Reaction output, observations and unlocks when final commit validation rejects", () => {
+	const config = createReactionConfigFn();
+	config.items.source.reactions = config.items.source.reactions?.map((reaction) => ({
+		...reaction,
+		conditionUid: "condition:daytime",
+	}));
 	config.start.time = 599.975;
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -163,18 +169,37 @@ it("rolls back Reaction output, observations, and unlocks with the enclosing Tic
 					unlockConditionUid: "condition:daytime",
 				},
 			]);
-			const rejected = yield* Effect.result(
-				advanceRuntimeElapsedFx({
-					elapsedMs: 100,
+			const validation = yield* RuntimeValidationFx;
+			const rejected = yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			}).pipe(
+				Effect.provideService(RuntimeValidationFx, {
+					checkFx: (props) =>
+						Effect.gen(function* () {
+							expect(valueFn(props.runtime, "owner")).toBe(1);
+							expect(props.runtime.items[0]?.lineSelectionLocks).toBeUndefined();
+							expect(props.runtime.items[0]?.reactions?.watch.status).toBe("fired");
+							const result = yield* validation.checkFx(props);
+							return {
+								...result,
+								issues: [
+									...result.issues,
+									{
+										type: "item:counter" as const,
+										itemId: "owner",
+										counterUid: "energy",
+										reason: "invalid" as const,
+									},
+								],
+							};
+						}),
 				}),
+				Effect.result,
 			);
 			expect(rejected).toMatchObject({
 				_tag: "Failure",
 				failure: {
-					_tag: "CounterEvaluationError",
-					itemId: "owner",
-					counterUid: "energy",
-					reason: "invalid-bounds",
+					_tag: "RuntimeInvalidError",
 				},
 			});
 			expect(yield* store.read).toBe(before);

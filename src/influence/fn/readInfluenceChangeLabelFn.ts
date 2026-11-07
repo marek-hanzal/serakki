@@ -2,7 +2,7 @@ import { match } from "ts-pattern";
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 
 export namespace readInfluenceChangeLabelFn {
-	export type Target = "minimum" | "maximum" | "duration";
+	export type Target = "duration";
 }
 
 /** Describes the change in its owning field's units. */
@@ -11,8 +11,6 @@ export const readInfluenceChangeLabelFn = (
 	target: readInfluenceChangeLabelFn.Target,
 ): string => {
 	const label = {
-		minimum: "Minimum",
-		maximum: "Maximum",
 		duration: "Duration",
 	}[target];
 	return match(modifier)
@@ -29,7 +27,7 @@ export const readInfluenceChangeLabelFn = (
 			({ adjust }) => {
 				const sign = adjust >= 0 ? "+" : "−";
 				const amount = Math.abs(adjust);
-				return `${label} ${sign}${target === "duration" ? `${amount / 1000} s` : amount}`;
+				return `${label} ${sign}${amount / 1000} s`;
 			},
 		)
 		.exhaustive();

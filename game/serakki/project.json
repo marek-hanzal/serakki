@@ -16979,12 +16979,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -17082,12 +17078,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -18017,12 +18009,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -18158,12 +18146,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -18474,12 +18458,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -18866,12 +18846,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -19506,12 +19482,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -19634,12 +19606,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -19880,12 +19848,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -20347,12 +20311,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -20683,12 +20643,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -21076,12 +21032,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -21816,12 +21768,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -22237,12 +22185,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -22653,12 +22597,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -23118,12 +23058,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -23871,12 +23807,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -23949,12 +23881,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -24263,12 +24191,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -24477,12 +24401,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -24768,12 +24688,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -25152,12 +25068,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -25352,12 +25264,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 20,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 20
-						}
+						"min": 0,
+						"max": 20
 					}
 				],
 				"trigger": "open",
@@ -26120,12 +26028,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27255,12 +27159,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27401,12 +27301,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -27595,12 +27491,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 20,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 20
-						}
+						"min": 0,
+						"max": 20
 					}
 				],
 				"trigger": "open",
@@ -27673,12 +27565,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28017,12 +27905,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 10,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 10
-						}
+						"min": 0,
+						"max": 10
 					}
 				],
 				"trigger": "open",
@@ -28107,12 +27991,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28260,12 +28140,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -28576,12 +28452,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -29311,12 +29183,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 2,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 2
-						}
+						"min": 0,
+						"max": 2
 					}
 				],
 				"trigger": "open",
@@ -30219,12 +30087,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -30742,12 +30606,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 16,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 16
-						}
+						"min": 0,
+						"max": 16
 					}
 				],
 				"trigger": "open",
@@ -30922,12 +30782,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -31152,12 +31008,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -31363,12 +31215,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -31507,12 +31355,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 6,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 6
-						}
+						"min": 0,
+						"max": 6
 					}
 				],
 				"trigger": "open",
@@ -31712,12 +31556,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -32552,12 +32392,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -32713,12 +32549,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -32997,12 +32829,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -33440,12 +33268,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -33816,12 +33640,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -34191,12 +34011,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -34633,12 +34449,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -34774,12 +34586,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 50,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 50
-						}
+						"min": 0,
+						"max": 50
 					}
 				],
 				"trigger": "open",
@@ -34905,12 +34713,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -35101,12 +34905,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -35513,12 +35313,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -35768,12 +35564,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 12,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 12
-						}
+						"min": 0,
+						"max": 12
 					}
 				],
 				"trigger": "open",
@@ -36032,12 +35824,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -36647,12 +36435,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -38050,12 +37834,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38314,12 +38094,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38478,12 +38254,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -38850,12 +38622,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -39468,12 +39236,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -39652,12 +39416,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -40091,12 +39851,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -40343,12 +40099,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -40672,12 +40424,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -41041,12 +40789,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -41224,12 +40968,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -41999,12 +41739,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -42226,12 +41962,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -42948,12 +42680,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -43099,12 +42827,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -43168,12 +42892,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -43462,12 +43182,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -43728,12 +43444,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -44171,12 +43883,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -44468,12 +44176,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -44886,12 +44590,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 16,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 16
-						}
+						"min": 0,
+						"max": 16
 					}
 				],
 				"trigger": "open",
@@ -45028,12 +44728,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -45571,12 +45267,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -45866,12 +45558,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 16,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 16
-						}
+						"min": 0,
+						"max": 16
 					}
 				],
 				"trigger": "open",
@@ -45944,12 +45632,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -46128,12 +45812,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -46878,12 +46558,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -47116,12 +46792,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 4,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 4
-						}
+						"min": 0,
+						"max": 4
 					}
 				],
 				"trigger": "open",
@@ -47533,12 +47205,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 6,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 6
-						}
+						"min": 0,
+						"max": 6
 					}
 				],
 				"trigger": "open",
@@ -48204,12 +47872,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -48596,12 +48260,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -49304,12 +48964,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -51260,12 +50916,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -51561,12 +51213,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -52647,12 +52295,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -52945,12 +52589,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -57016,12 +56656,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -57720,12 +57356,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -58211,12 +57843,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -58375,12 +58003,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -58913,12 +58537,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -59403,12 +59023,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -59690,12 +59306,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60001,12 +59613,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 20,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 20
-						}
+						"min": 0,
+						"max": 20
 					}
 				],
 				"trigger": "open",
@@ -60438,12 +60046,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -60761,12 +60365,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -62519,12 +62119,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -62748,12 +62344,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -63730,12 +63322,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "default-production",
@@ -64040,12 +63628,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -64343,12 +63927,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -64411,12 +63991,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -65253,12 +64829,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -65586,12 +65158,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -65780,12 +65348,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 12,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 12
-						}
+						"min": 0,
+						"max": 12
 					}
 				],
 				"trigger": "open",
@@ -66385,12 +65949,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 12,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 12
-						}
+						"min": 0,
+						"max": 12
 					}
 				],
 				"trigger": "open",
@@ -66910,12 +66470,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -67242,12 +66798,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -67891,12 +67443,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 32,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 32
-						}
+						"min": 0,
+						"max": 32
 					}
 				],
 				"trigger": "open",
@@ -68231,12 +67779,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -68907,12 +68451,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -70956,12 +70496,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -71158,12 +70694,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 16,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 16
-						}
+						"min": 0,
+						"max": 16
 					}
 				],
 				"trigger": "open",
@@ -71388,12 +70920,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 6,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 6
-						}
+						"min": 0,
+						"max": 6
 					}
 				],
 				"trigger": "open",
@@ -71648,12 +71176,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -71781,12 +71305,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -72211,12 +71731,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -72391,12 +71907,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -72587,12 +72099,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -72978,12 +72486,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -73162,12 +72666,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -74376,12 +73876,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -75421,12 +74917,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -75854,12 +75346,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76385,12 +75873,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -76695,12 +76179,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -77018,12 +76498,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -77511,12 +76987,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -77905,12 +77377,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -78137,12 +77605,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -78295,12 +77759,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -78895,12 +78355,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -79104,12 +78560,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -79743,12 +79195,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -80198,12 +79646,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -80534,12 +79978,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -80748,12 +80188,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -81136,12 +80572,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 12,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 12
-						}
+						"min": 0,
+						"max": 12
 					}
 				],
 				"trigger": "open",
@@ -81204,12 +80636,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -81453,12 +80881,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -82462,12 +81886,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -82657,12 +82077,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -82798,12 +82214,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -82918,12 +82330,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 12,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 12
-						}
+						"min": 0,
+						"max": 12
 					}
 				],
 				"trigger": "open",
@@ -83328,12 +82736,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -83540,12 +82944,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84067,12 +83467,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84552,12 +83948,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84667,12 +84059,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84812,12 +84200,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -84979,12 +84363,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -85405,12 +84785,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -85617,12 +84993,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -85883,12 +85255,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -86431,12 +85799,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -86856,12 +86220,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -86996,12 +86356,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -87600,12 +86956,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -87746,12 +87098,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -88066,12 +87414,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -89122,12 +88466,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -89395,12 +88735,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -89903,12 +89239,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -90068,12 +89400,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -91110,12 +90438,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 16,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 16
-						}
+						"min": 0,
+						"max": 16
 					}
 				],
 				"trigger": "open",
@@ -91188,12 +90512,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -92551,12 +91871,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -92958,12 +92274,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 3,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 3
-						}
+						"min": 0,
+						"max": 3
 					}
 				],
 				"trigger": "open",
@@ -93540,12 +92852,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -93841,12 +93149,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -93980,12 +93284,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -94395,12 +93695,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -95297,12 +94593,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -96078,12 +95370,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 24,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 24
-						}
+						"min": 0,
+						"max": 24
 					}
 				],
 				"trigger": "open",
@@ -96515,12 +95803,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 10,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 10
-						}
+						"min": 0,
+						"max": 10
 					}
 				],
 				"trigger": "open",
@@ -97298,12 +96582,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -97772,12 +97052,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 8,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 8
-						}
+						"min": 0,
+						"max": 8
 					}
 				],
 				"trigger": "open",
@@ -98088,12 +97364,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -98277,12 +97549,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -98430,12 +97698,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -99060,12 +98324,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -99662,12 +98922,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -100219,12 +99475,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",
@@ -100398,12 +99650,8 @@
 						"uid": "uses",
 						"title": "Uses",
 						"initial": 1,
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 1
-						}
+						"min": 0,
+						"max": 1
 					}
 				],
 				"trigger": "open",

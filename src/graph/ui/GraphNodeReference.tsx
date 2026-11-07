@@ -96,13 +96,11 @@ export const GraphNodeReference = ({
 				params={{
 					projectId: project.projectId,
 					itemUid: node.ownerItemUid,
-					sectionId: consumer.type === "production" ? "production" : "identity",
+					sectionId: "production",
 				}}
 				search={{
 					influenceUid: node.localUid,
-					productionUid: consumer.type === "production" ? consumer.uid : undefined,
-					counterUid: consumer.type === "counter" ? consumer.uid : undefined,
-					counterBound: consumer.type === "counter" ? consumer.bound : undefined,
+					productionUid: consumer.uid,
 				}}
 			>
 				{node.title}

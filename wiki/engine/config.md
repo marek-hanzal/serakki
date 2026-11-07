@@ -14,7 +14,7 @@ A world combines **Items**, **Spaces**, and the rules that connect them.
 | [**Order**](../studio/orders.md) | Assign one Production request to a selected Item. |
 | [**Rules and Conditions**](../studio/rules.md) | Check surroundings, arrangements, values, light, time, and the current Space. |
 | [**Counters**](../studio/counters.md) | Give each Item health, durability, charge, or fatigue. |
-| [**Influences**](../studio/influences.md) | Change work duration or Counter limits when requirements pass. |
+| [**Influences**](../studio/influences.md) | Change work duration when requirements pass at job start. |
 | [**Artwork / Images / Cursors**](../studio/media.md) | Import reusable pictures and customize the pointer. |
 | [**Materials**](../studio/materials.md) | Give surfaces depth, reflections, emission, and glow; switch an Item’s appearance with Conditions. |
 | [**Atmospheres**](../studio/atmospheres.md) | Set environment light, shadows, and the day/night cycle. |

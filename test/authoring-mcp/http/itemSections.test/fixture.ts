@@ -16,12 +16,8 @@ export const counter = CounterSchema.parse({
 	uid: "energy",
 	title: "Energy",
 	initial: 5,
-	min: {
-		base: 0,
-	},
-	max: {
-		base: 10,
-	},
+	min: 0,
+	max: 10,
 });
 export const ruleSet = ConditionSchema.shape.root.parse({
 	type: "group" as const,

@@ -102,12 +102,8 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						uid: "fuel",
 						title: "Fuel",
 						initial: bankInitial,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 2,
-						},
+						min: 0,
+						max: 2,
 					},
 				],
 			},

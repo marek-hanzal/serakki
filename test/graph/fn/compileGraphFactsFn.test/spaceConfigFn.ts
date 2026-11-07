@@ -50,12 +50,8 @@ export const spaceConfigFn = () =>
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 10,
-						},
+						min: 0,
+						max: 10,
 					},
 				],
 			}),

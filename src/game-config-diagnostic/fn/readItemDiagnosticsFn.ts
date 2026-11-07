@@ -12,10 +12,6 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readMissingDefaultProductionDiagnosticsFn } from "./readMissingDefaultProductionDiagnosticsFn";
-import { CounterBoundsSchema } from "~/counter/schema/CounterBoundsSchema";
-import { resolveModValueFn } from "~/influence/fn/resolveModValueFn";
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import { readInfluenceChangeLabelFn } from "~/influence/fn/readInfluenceChangeLabelFn";
 
 export namespace readItemDiagnosticsFn {
 	export interface Props {
@@ -35,10 +31,7 @@ export namespace readItemDiagnosticsFn {
 
 	export interface Finding {
 		readonly id: string;
-		readonly code:
-			| "item:missing-default-production"
-			| "production:payment-live-gate"
-			| "counter:invalid-bound-scenario";
+		readonly code: "item:missing-default-production" | "production:payment-live-gate";
 		readonly severity: typeof DiagnosticSeverityEnumSchema.enum.Warning;
 		readonly title: string;
 		readonly detail: string;
@@ -243,114 +236,6 @@ const readPaymentFindingsFn = (
 	return findings;
 };
 
-/** Scenarios group shared Conditions; they never pretend independently toggled Influences are reachable. */
-const readBoundsFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Finding[] => {
-	const findings: readItemDiagnosticsFn.Finding[] = [];
-	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		const influences = (
-			[
-				"min",
-				"max",
-			] as const
-		).flatMap((bound) =>
-			(counter[bound]?.influences ?? []).map((influence, index) => ({
-				influence,
-				index,
-				bound,
-			})),
-		);
-		const conditionUids = [
-			...new Set(influences.map(({ influence }) => influence.conditionUid)),
-		].sort();
-		const scenarios = new Map<string, readonly string[]>();
-		for (const uid of conditionUids.slice(0, 32))
-			scenarios.set(readFindingIdFn(uid), [
-				uid,
-			]);
-		if (conditionUids.length > 1)
-			scenarios.set(readFindingIdFn(...conditionUids), conditionUids);
-		for (const activeUids of scenarios.values()) {
-			const active = new Set(activeUids);
-			const isActiveFn = (influence: InfluenceSchema.Type) =>
-				active.has(influence.conditionUid);
-			const bounds = CounterBoundsSchema.safeParse({
-				min:
-					counter.min === undefined
-						? undefined
-						: resolveModValueFn(counter.min, isActiveFn, 100),
-				max:
-					counter.max === undefined
-						? undefined
-						: resolveModValueFn(counter.max, isActiveFn, 100),
-			});
-			if (bounds.success) continue;
-			const selected = influences.filter(({ influence }) => isActiveFn(influence));
-			const conditionSources = activeUids.flatMap((uid) => {
-				const index = item.conditions.findIndex((condition) => condition.uid === uid);
-				const condition = item.conditions[index];
-				return condition === undefined
-					? []
-					: [
-							readSourceFn(
-								item,
-								"conditions",
-								`Active Condition ${readSingleLineValueFn(condition.title)} (${readSingleLineValueFn(uid)})`,
-								[
-									"conditions",
-									index,
-								],
-								uid,
-							),
-						];
-			});
-			findings.push({
-				id: readFindingIdFn(
-					"counter:invalid-bound-scenario",
-					item.uid,
-					counter.uid,
-					...activeUids,
-				),
-				code: "counter:invalid-bound-scenario",
-				severity: DiagnosticSeverityEnumSchema.enum.Warning,
-				title: "An assumed activation produces invalid Counter bounds",
-				detail: `${readSingleLineValueFn(counter.title)} has base bounds ${counter.min?.base ?? "open"}…${counter.max?.base ?? "open"}. With ${selected.map(({ influence, bound }) => `${readSingleLineValueFn(influence.title)}: ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`).join("; ")} active and all other bound Influences inactive, the canonical bounds calculation rejects the result (reversed, non-finite, outside the technical range). If reached during automatic playback, invalid bounds freeze the session without publishing that step.`,
-				evidence: `Conditional arithmetic witness only: assume ${activeUids.length === conditionUids.length ? "all selected Conditions true" : "this Condition true and the other selected Conditions false"}. Shared Condition UIDs switch together. No Condition is evaluated; OR/NOT, dependencies and reachability may make this assignment impossible. This is a possible configuration hazard, not a proven reachable state.`,
-				recommendation:
-					"Adjust the selected bound changes or their activation Conditions if unintended. Check every combination used by the content with the canonical bounds calculation before release; this limited advisory does not establish that the other combinations are safe.",
-				sources: [
-					readSourceFn(
-						item,
-						"counters",
-						`Counter ${readSingleLineValueFn(counter.title)} (${readSingleLineValueFn(counter.uid)})`,
-						[
-							"counters",
-							counterIndex,
-						],
-						counter.uid,
-					),
-					...selected.map(({ influence, index, bound }) =>
-						readSourceFn(
-							item,
-							"counters",
-							`Influence ${readSingleLineValueFn(influence.title)} (${readSingleLineValueFn(influence.uid)}): ${readInfluenceChangeLabelFn(influence.modifier, bound === "min" ? "minimum" : "maximum")}`,
-							[
-								"counters",
-								counterIndex,
-								bound,
-								"influences",
-								index,
-							],
-							counter.uid,
-						),
-					),
-					...conditionSources,
-				],
-			});
-		}
-	}
-	return findings;
-};
-
 /** Read one accepted config snapshot; no Runtime, Condition evaluation, cache or authoring mutation. */
 export const readItemDiagnosticsFn = ({
 	config,
@@ -408,7 +293,6 @@ export const readItemDiagnosticsFn = ({
 		[
 			...missingDefault,
 			...readPaymentFindingsFn(config, item),
-			...readBoundsFindingsFn(item),
 		].map((finding) => [
 			finding.id,
 			finding,
@@ -428,10 +312,9 @@ export const readItemDiagnosticsFn = ({
 			return left.id < right.id ? -1 : 1;
 		}),
 		coverage: [
-			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus live Enable/Disable Counter Rules; invalid Counter-bound activation scenarios.",
+			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus live Enable/Disable Counter Rules.",
 			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining OR/AND/NOT/veto uncertainty and query overlap. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate or future duration Influences.",
-			"Bounds checks use canonical arithmetic for the first 32 distinct selected Conditions alone (UID order) and for all selected Conditions together. Other activation combinations, dependency triggers and reachability are not analyzed. Conditions sharing a UID switch together; equivalent or contradictory Conditions are not solved.",
-			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content, advance a Board or replace release validation of all used bounds combinations.",
+			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content or advance a Board.",
 		],
 	};
 };

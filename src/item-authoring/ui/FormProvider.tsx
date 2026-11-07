@@ -8,7 +8,7 @@ import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringCon
 import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { FormContext } from "~/item-authoring/ui/FormContext";
 
-// Rules can open the Item's Counter editor, whose Influences can in turn edit Conditions.
+// Rules can open the Item's Counter editor without leaving the shared draft.
 const renderCounterPickerFn = (counterUid: string, onSelectFn: (uid: string) => void) => (
 	<ItemCountersControl
 		counterUid={counterUid}

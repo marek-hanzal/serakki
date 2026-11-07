@@ -37,23 +37,8 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 							{
 								uid: "energy",
 								title: "Energy",
-								min: {
-									base: 0,
-									influences: [
-										{
-											uid: "bad",
-											title: "Raise minimum",
-											conditionUid: "condition:daytime",
-											modifier: {
-												type: "adjustment",
-												adjust: 11,
-											},
-										},
-									],
-								},
-								max: {
-									base: 10,
-								},
+								min: 0,
+								max: 10,
 								initial: 0,
 							},
 						],
@@ -76,7 +61,7 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 		itemUid: "forge",
 	});
 	if (report === undefined) throw new Error("Missing fixture report");
-	expect(report.findings).toHaveLength(3);
+	expect(report.findings).toHaveLength(2);
 	let request: Parameters<typeof client.callTool>[0] = {
 		name: "item_diagnostics",
 		arguments: {
@@ -87,7 +72,6 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 	for (const page of [
 		1,
 		2,
-		3,
 	]) {
 		const result = await client.callTool(request);
 		expect(result.isError).not.toBe(true);
@@ -99,7 +83,7 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 			},
 			"segments",
 		);
-		if (page === 3) {
+		if (page === 2) {
 			expect(result.structuredContent).toBeUndefined();
 			expect(result.content).toEqual([
 				{

@@ -979,34 +979,22 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "old-energy",
 				title: "Energy",
 				initial: 2,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 			{
 				uid: "coincidental",
 				title: "Heat",
 				initial: 1,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 			{
 				uid: "removed",
 				title: "Removed",
 				initial: 4,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 		];
 		config.items.result.counters = [
@@ -1014,34 +1002,22 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 				uid: "new-energy",
 				title: "Renamed player label",
 				initial: 2,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 5,
-				},
+				min: 0,
+				max: 5,
 			},
 			{
 				uid: "coincidental",
 				title: "Luck",
 				initial: 3,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 			{
 				uid: "new",
 				title: "New",
 				initial: 7,
-				min: {
-					base: 0,
-				},
-				max: {
-					base: 10,
-				},
+				min: 0,
+				max: 10,
 			},
 		];
 		config.items.source.conditions = structuredClone(timeConditions.conditions);
@@ -1094,18 +1070,12 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 					...boardItem("target", 1),
 					counters: {
 						"old-energy": {
-							min: 0,
-							max: 10,
 							value: 9,
 						},
 						coincidental: {
-							min: 0,
-							max: 10,
 							value: 1,
 						},
 						removed: {
-							min: 0,
-							max: 10,
 							value: 4,
 						},
 					},
@@ -1139,18 +1109,12 @@ describe("applyReceiveItemsFx participant lifecycle", () => {
 		expect(replaced?.revision).not.toBe(beforeTarget?.revision);
 		expect(replaced?.counters).toEqual({
 			"new-energy": {
-				min: 0,
-				max: 5,
 				value: 2,
 			},
 			coincidental: {
-				min: 0,
-				max: 10,
 				value: 3,
 			},
 			new: {
-				min: 0,
-				max: 10,
 				value: 7,
 			},
 		});

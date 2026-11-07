@@ -103,20 +103,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: {
-							base: 10,
-							influences: [
-								{
-									uid: "warmth",
-									title: "Warmth",
-									conditionUid: "available",
-									modifier: {
-										type: "multiplier",
-										multiplier: 0.5,
-									},
-								},
-							],
-						},
+						max: 10,
 					},
 				],
 			}),
@@ -146,20 +133,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 						uid: "capacity",
 						title: "Capacity",
 						initial: 0,
-						max: {
-							base: 10,
-							influences: [
-								{
-									uid: "warmth",
-									title: "B warmth",
-									conditionUid: "available",
-									modifier: {
-										type: "multiplier",
-										multiplier: 2,
-									},
-								},
-							],
-						},
+						max: 10,
 					},
 				],
 			}),
@@ -257,38 +231,10 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				],
 				not: true,
 			},
-			{
-				from: readGraphInfluenceIdFn({
-					consumer: {
-						type: "counter",
-						uid: "capacity",
-						bound: "max",
-					},
-					ownerItemUid: "A",
-					uid: "warmth",
-				}),
-				to: readGraphLogicIdFn({
-					kind: "condition",
-					ownerItemUid: "A",
-					uid: "available",
-				}),
-				kind: "influence-condition",
-				source: [
-					"items",
-					"A",
-					"counters",
-					0,
-					"max",
-					"influences",
-					0,
-					"conditionUid",
-				],
-				not: undefined,
-			},
 		]),
 	);
-	expect(logic).toHaveLength(6);
-	expect(new Set(logic.map((edge) => edge.id)).size).toBe(6);
+	expect(logic).toHaveLength(5);
+	expect(new Set(logic.map((edge) => edge.id)).size).toBe(5);
 	expect(facts.nodes).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -308,16 +254,12 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				title: "Available",
 			}),
 			expect.objectContaining({
-				id: readGraphInfluenceIdFn({
-					consumer: {
-						type: "counter",
-						uid: "capacity",
-						bound: "max",
-					},
+				id: readGraphLogicIdFn({
+					kind: "counter",
 					ownerItemUid: "A",
-					uid: "warmth",
+					uid: "capacity",
 				}),
-				title: "Warmth",
+				title: "Capacity",
 			}),
 		]),
 	);

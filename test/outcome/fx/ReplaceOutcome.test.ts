@@ -42,7 +42,6 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 										movementHoldId: "old-gesture",
 										counters: {
 											coins: {
-												min: 0,
 												value: 1,
 											},
 										},
@@ -86,7 +85,6 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 		counters: {
 			coins: {
 				value: 5,
-				min: 0,
 			},
 		},
 	});

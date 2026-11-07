@@ -89,10 +89,7 @@ export const CounterPicker = ({
 								>
 									{(index) => (
 										<div className="grid gap-4">
-											<CounterDefinitionDetail
-												item={item}
-												counter={counters[index]}
-											/>
+											<CounterDefinitionDetail counter={counters[index]} />
 											<CounterOwnerEditLink
 												itemUid={item.uid}
 												counterUid={counters[index].uid}

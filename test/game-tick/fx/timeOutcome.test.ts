@@ -112,8 +112,6 @@ it.each<TimeOutcomePath>([
 					assigned.runtime.items.find(({ id }) => id === "water")?.counters?.seen,
 				).toEqual({
 					value: 1,
-					min: 0,
-					max: 5,
 				});
 				expect(
 					assigned.runtime.jobs.find(({ ownerItemId }) => ownerItemId === "tool")
@@ -160,8 +158,6 @@ it.each<TimeOutcomePath>([
 				expect(next.runtime.items.find(({ id }) => id === "water")?.counters?.seen).toEqual(
 					{
 						value: 1,
-						min: 0,
-						max: 10,
 					},
 				);
 				expect(

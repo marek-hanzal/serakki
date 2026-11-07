@@ -528,13 +528,13 @@ it("changes Interval timing without losing its Outputs and rejects Line edits on
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
-	const bounds = {
+	const durationInfluence = {
 		uid: "bounds",
 		title: "Bounds",
 		conditionUid: "condition:daytime",
 		modifier: {
 			type: "adjustment",
-			adjust: 0.25,
+			adjust: 250,
 		},
 	};
 	const production = before.config.itemById.get("forge")?.production?.lines[0];
@@ -546,18 +546,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "counters",
 				value: {
 					...counter,
-					max: {
-						base: 10,
-						influences: [
-							{
-								...bounds,
-								modifier: {
-									type: "multiplier",
-									multiplier: 0,
-								},
-							},
-						],
-					},
+					max: -1,
 				},
 			},
 		],
@@ -674,12 +663,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "counters",
 				value: {
 					...counter,
-					max: {
-						base: 10,
-						influences: [
-							bounds,
-						],
-					},
+					max: 10,
 				},
 			},
 			{
@@ -690,7 +674,10 @@ it("rejects invalid final references, capability violations, bounds, identity an
 					runtimeMs: {
 						...production.runtimeMs,
 						influences: [
-							bounds,
+							{
+								...durationInfluence,
+								conditionUid: "missing-condition",
+							},
 						],
 					},
 				},

@@ -123,7 +123,7 @@ export const KnowledgeCatalog = [
 		topic: "gameplay-rules",
 		parent: "gameplay",
 		description:
-			"Queries, local gates, Counter and Production Influences and named Condition recipes.",
+			"Queries, local gates, Production duration Influences and named Condition recipes.",
 		text: knowledgeGameplayRules,
 	},
 	{

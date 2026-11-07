@@ -512,8 +512,6 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 					retained === undefined
 						? {
 								value: counter.initial,
-								min: counter.min?.base,
-								max: counter.max?.base,
 							}
 						: retained.counters?.[counter.uid];
 				return state === undefined
@@ -522,8 +520,8 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							{
 								uid: counter.uid,
 								value: state.value,
-								min: state.min,
-								max: state.max,
+								min: counter.min,
+								max: counter.max,
 							},
 						];
 			}),

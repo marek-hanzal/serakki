@@ -644,7 +644,7 @@ const CounterOutcomeFields = ({
 				min={-1_000_000}
 				max={1_000_000}
 				step={0.01}
-				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Each selected instance is clipped to its applied bounds before the next Outcome."
+				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Each selected instance is clipped to its definition's fixed bounds before the next Outcome."
 				error={readStudioFormValidationErrorFn(validationIssues, "delta")}
 				onChangeFn={(delta) =>
 					onChangeFn({

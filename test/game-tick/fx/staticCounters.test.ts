@@ -1,4 +1,3 @@
-import { createCounterSettlementConfigFn } from "./counterSettlement.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
@@ -11,15 +10,15 @@ import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
+import { createStaticCounterConfigFn } from "./staticCounters.test/fixture";
 
-it("settles mutually dependent Counter limits from one post-outcome snapshot and preserves feedback across save and replay", () => {
-	const config = createCounterSettlementConfigFn();
+it("keeps definition-bounded Counter values across ordered Outcomes, save and replay", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			for (const [index, itemUid] of [
 				"source",
 				"target",
-			].entries()) {
+			].entries())
 				yield* spawnItemFx({
 					id: itemUid,
 					itemUid,
@@ -34,7 +33,6 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 						},
 					},
 				});
-			}
 			yield* enqueueDefaultLineFx({
 				ownerItemId: "source",
 			});
@@ -52,60 +50,33 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 				},
 				elapsedMs: 100,
 			});
-			// Equal Influence UIDs belong to separate Counters, never to an Item-wide cache.
-			const capacity = {
-				min: 0,
-				max: 19,
-				value: 19,
-			};
 			const expected = {
 				source: {
-					capacity,
-					reserve: {
-						min: 0,
-						max: 4,
-						value: 4,
-					},
 					energy: {
-						min: 0,
-						max: 3,
-						value: 3,
+						value: 7,
 					},
 				},
 				target: {
-					capacity,
-					reserve: {
-						min: 0,
-						max: 4,
-						value: 4,
-					},
 					energy: {
-						min: 0,
-						max: 4,
 						value: 4,
 					},
 				},
 			};
-			expect(
-				Object.fromEntries(
-					first.runtime.items.map((item) => [
-						item.id,
-						item.counters,
-					]),
-				),
-			).toEqual(expected);
-			expect(
-				Object.fromEntries(
-					reversed.runtime.items.map((item) => [
-						item.id,
-						item.counters,
-					]),
-				),
-			).toEqual(expected);
+			for (const result of [
+				first,
+				reversed,
+			])
+				expect(
+					Object.fromEntries(
+						result.runtime.items.map((item) => [
+							item.id,
+							item.counters,
+						]),
+					),
+				).toEqual(expected);
 			expect(first.runtime.time).toBe(720.0375);
 			expect(first.runtime.jobs).toEqual([]);
 			expect(first.runtime.jobQueue).toEqual([]);
-
 			const saved = (yield* decodeSerakkiSaveFx(
 				encodeSerakkiSaveFn({
 					version: "1.0",
@@ -122,7 +93,23 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 					runtime: hydrated,
 				}),
 			).toEqual(saved);
-
+			expect(
+				Object.fromEntries(
+					saved.items.map((item) => [
+						item.id,
+						item.counters,
+					]),
+				),
+			).toEqual(expected);
+			const corrupt = structuredClone(saved);
+			const energy = corrupt.items.find(({ id }) => id === "source")?.counters?.energy;
+			if (energy === undefined) throw new Error("Missing source Counter");
+			energy.value = 10.01;
+			expect(
+				(yield* fromStateFx({
+					state: corrupt,
+				}).pipe(Effect.result))._tag,
+			).toBe("Failure");
 			const next = yield* replayRuntimeStepsFx({
 				runtime: first.runtime,
 				elapsedMs: 100,
@@ -142,55 +129,23 @@ it("settles mutually dependent Counter limits from one post-outcome snapshot and
 						item.counters,
 					]),
 				),
-			).toEqual({
-				source: {
-					capacity,
-					reserve: {
-						min: 0,
-						max: 10,
-						value: 4,
-					},
-					energy: {
-						min: 0,
-						max: 10,
-						value: 3,
-					},
-				},
-				target: {
-					capacity,
-					reserve: {
-						min: 0,
-						max: 10,
-						value: 4,
-					},
-					energy: {
-						min: 0,
-						max: 10,
-						value: 4,
-					},
-				},
-			});
-			expect(
-				fromRuntimeFn({
-					runtime: resumed.runtime,
-				}),
-			).toEqual(
-				fromRuntimeFn({
-					runtime: next.runtime,
-				}),
-			);
-			expect(
-				fromRuntimeFn({
-					runtime: grouped.runtime,
-				}),
-			).toEqual(
-				fromRuntimeFn({
-					runtime: next.runtime,
-				}),
-			);
+			).toEqual(expected);
+			for (const result of [
+				resumed,
+				grouped,
+			])
+				expect(
+					fromRuntimeFn({
+						runtime: result.runtime,
+					}),
+				).toEqual(
+					fromRuntimeFn({
+						runtime: next.runtime,
+					}),
+				);
 		}).pipe(
 			useGameFx({
-				config,
+				config: createStaticCounterConfigFn(),
 			}),
 		),
 	);

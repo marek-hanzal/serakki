@@ -150,9 +150,7 @@ describe("Serapack translation exchange", () => {
 				uid: "energy",
 				title: "Energy",
 				initial: 2,
-				min: {
-					base: 0,
-				},
+				min: 0,
 			},
 		];
 		second.counters = [
@@ -160,9 +158,7 @@ describe("Serapack translation exchange", () => {
 				uid: "energy",
 				title: "Energy",
 				initial: -1,
-				max: {
-					base: 10,
-				},
+				max: 10,
 			},
 		];
 		const exported = exportPackTranslationsFn(prepareGameConfigFn(canonical), "cs");

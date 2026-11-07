@@ -144,34 +144,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy A",
 						initial: 2,
-						min: {
-							base: 0,
-							influences: [
-								{
-									uid: "wind",
-									title: "Wind minimum",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "adjustment",
-										adjust: 1,
-									},
-								},
-							],
-						},
-						max: {
-							base: 10,
-							influences: [
-								{
-									uid: "wind",
-									title: "Wind",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "adjustment",
-										adjust: 1,
-									},
-								},
-							],
-						},
+						min: 0,
+						max: 10,
 					},
 				],
 				conditions: [
@@ -285,9 +259,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						uid: "energy",
 						title: "Energy B",
 						initial: -1,
-						max: {
-							base: 5,
-						},
+						max: 5,
 					},
 				],
 				conditions: timeConditions.conditions.map((condition) => ({
@@ -519,10 +491,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT r.owner_item_uid,c.owner_item_uid AS counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
-			(SELECT count(*) FROM counters ci JOIN influences i ON i.consumer_type='counter' AND i.owner_item_uid=ci.owner_item_uid AND i.consumer_uid=ci.uid) AS bound_influences,
 			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='min') AS minimum_source,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='counter' AND consumer_uid='energy' AND uid='wind' AND value_field='max') AS maximum_source,
+			(SELECT minimum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_minimum,
+			(SELECT maximum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_maximum,
 			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source,
 			(SELECT count(*) FROM counter_rules d LEFT JOIN graph_edges de
 			 ON de.kind='rule-counter' AND de.source_json=json_insert(d.source_json,'$[#]','counterUid')
@@ -541,27 +512,10 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum: null,
 			maximum: 5,
 			minimum_inclusive: 0,
-			bound_influences: 2,
-			inline_occurrences: 3,
+			inline_occurrences: 1,
+			owner_minimum: 0,
+			owner_maximum: 10,
 			detached_rules: 1,
-			minimum_source: JSON.stringify([
-				"items",
-				"A",
-				"counters",
-				0,
-				"min",
-				"influences",
-				0,
-			]),
-			maximum_source: JSON.stringify([
-				"items",
-				"A",
-				"counters",
-				0,
-				"max",
-				"influences",
-				0,
-			]),
 			duration_source: JSON.stringify([
 				"items",
 				"A",

@@ -28,9 +28,7 @@ const litWater = ItemSchema.parse({
 		{
 			uid: "charge",
 			title: "Charge",
-			min: {
-				base: 0,
-			},
+			min: 0,
 			initial: 1,
 		},
 	],
@@ -143,7 +141,6 @@ export const snapshot = {
 			...itemFn("visible", origin, litWater),
 			counters: {
 				charge: {
-					min: 0,
 					value: 1,
 				},
 			},

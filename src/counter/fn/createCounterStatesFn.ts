@@ -1,6 +1,6 @@
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
-/** Every fresh identity starts with its definition's explicit values and base bounds. */
+/** Every fresh identity starts with its definition's explicit Counter values. */
 export const createCounterStatesFn = (
 	definitions: readonly CounterSchema.Type[],
 ): Record<string, CounterStateSchema.Type> | undefined => {
@@ -10,8 +10,6 @@ export const createCounterStatesFn = (
 			return [
 				definition.uid,
 				{
-					min: definition.min?.base,
-					max: definition.max?.base,
 					value: definition.initial,
 				},
 			];

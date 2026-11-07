@@ -1981,7 +1981,7 @@
 				"delta"
 			],
 			"additionalProperties": false,
-			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against the currently applied bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Apply a signed Counter change on exact Self or every physical query target. An empty query is a no-op. Each change saturates against its Item definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
 		},
 		"ExactItemTargetSchema": {
 			"oneOf": [
@@ -3629,12 +3629,12 @@
 			"type": "object",
 			"properties": {
 				"min": {
-					"description": "Optional minimum with its own conditional changes.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterModValueSchema"
+					"description": "Optional minimum; omission permits negative values down to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"max": {
-					"description": "Optional maximum with its own conditional changes.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterModValueSchema"
+					"description": "Optional maximum; omission permits values up to the technical guard.",
+					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				},
 				"uid": {
 					"type": "string",
@@ -3674,84 +3674,7 @@
 				"counter-bound-ordering",
 				"counter-initial-containment"
 			],
-			"description": "An Item-local named Counter with explicit initial value, at least one gameplay bound and optional conditional bound changes."
-		},
-		"CounterModValueSchema": {
-			"type": "object",
-			"properties": {
-				"base": {
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-				},
-				"influences": {
-					"description": "Ordered Item-local conditional changes to this value.",
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"uid": {
-								"description": "Immutable Influence UID, unique within its owning value.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"title": {
-								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-							},
-							"conditionUid": {
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"modifier": {
-								"oneOf": [
-									{
-										"type": "object",
-										"properties": {
-											"type": {
-												"type": "string",
-												"const": "multiplier"
-											},
-											"multiplier": {
-												"type": "number",
-												"exclusiveMinimum": 0
-											}
-										},
-										"required": [
-											"type",
-											"multiplier"
-										],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": {
-												"type": "string",
-												"const": "adjustment"
-											},
-											"adjust": {
-												"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
-											}
-										},
-										"required": [
-											"type",
-											"adjust"
-										],
-										"additionalProperties": false
-									}
-								]
-							}
-						},
-						"required": [
-							"uid",
-							"title",
-							"conditionUid",
-							"modifier"
-						],
-						"additionalProperties": false
-					}
-				}
-			},
-			"required": [
-				"base"
-			],
-			"additionalProperties": false
+			"description": "An Item-local named Counter with an explicit initial value and at least one fixed gameplay bound. Bounds never change on a live instance."
 		},
 		"InteractionSchema": {
 			"type": "object",

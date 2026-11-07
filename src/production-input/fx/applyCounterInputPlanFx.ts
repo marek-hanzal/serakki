@@ -26,6 +26,7 @@ export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 		runtime.items.findIndex((item) => item.id === plan.itemId);
 	const item = runtime.items[itemIndex];
 	const previous = item?.counters?.[plan.counterUid];
+	const definition = item?.item.counters?.find(({ uid }) => uid === plan.counterUid);
 	const value =
 		previous === undefined
 			? undefined
@@ -35,8 +36,9 @@ export const applyCounterInputPlanFx = Effect.fnUntraced(function* ({
 		item === undefined ||
 		item.item.uid !== plan.itemUid ||
 		previous === undefined ||
+		definition === undefined ||
 		value === undefined ||
-		value < (previous.min ?? -1_000_000)
+		value < (definition.min ?? -1_000_000)
 	)
 		return yield* new InputRunPlanInvalidError({
 			ownerItemId,

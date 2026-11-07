@@ -13,7 +13,7 @@ export namespace resolveCounterInputFx {
 	}
 }
 
-/** One stable eligible payer must cover the whole cost above its already applied minimum. */
+/** One stable eligible payer must cover the whole cost above its definition's fixed minimum. */
 export const resolveCounterInputFx = Effect.fnUntraced(function* ({
 	input,
 	spent,
@@ -28,10 +28,8 @@ export const resolveCounterInputFx = Effect.fnUntraced(function* ({
 	let plan: InputRun.CounterPlan | undefined;
 	for (const item of targets.toSorted((left, right) => left.id.localeCompare(right.id))) {
 		const state = item.counters?.[input.counterUid];
-		if (
-			state === undefined ||
-			!item.item.counters?.some((counter) => counter.uid === input.counterUid)
-		)
+		const definition = item.item.counters?.find(({ uid }) => uid === input.counterUid);
+		if (state === undefined || definition === undefined)
 			return yield* new CounterEvaluationError({
 				itemId: item.id,
 				counterUid: input.counterUid,
@@ -44,7 +42,7 @@ export const resolveCounterInputFx = Effect.fnUntraced(function* ({
 		]);
 		const remaining =
 			Math.round(state.value * 100) -
-			Math.round((state.min ?? -1_000_000) * 100) -
+			Math.round((definition.min ?? -1_000_000) * 100) -
 			(spent.get(key) ?? 0);
 		available = Math.max(available, remaining / 100);
 		if (plan === undefined && remaining >= cost)

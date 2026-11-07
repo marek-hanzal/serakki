@@ -97,7 +97,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 	);
 });
 
-it("replans one solvent payer per input against applied bounds and one shared start budget", () => {
+it("replans one solvent payer per input against fixed bounds and one shared start budget", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
@@ -122,8 +122,6 @@ it("replans one solvent payer per input against applied bounds and one shared st
 			const before = yield* readRuntimeFx();
 			expect(before.items.find(({ id }) => id === "payer:a")?.counters?.charge).toEqual({
 				value: 5.4,
-				min: 5.2,
-				max: 10,
 			});
 			expect(
 				yield* Effect.result(
@@ -186,8 +184,6 @@ it("replans one solvent payer per input against applied bounds and one shared st
 			])
 				expect(started.items.find(({ id }) => id === payerId)?.counters?.charge).toEqual({
 					value: 5.25,
-					min: 5.2,
-					max: 10,
 				});
 			for (const payerId of [
 				"payer:a",

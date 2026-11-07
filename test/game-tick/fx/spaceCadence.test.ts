@@ -67,23 +67,8 @@ const config = GameConfigSchema.parse({
 				{
 					uid: "energy",
 					title: "Energy",
-					min: {
-						base: 0,
-					},
-					max: {
-						base: 10,
-						influences: [
-							{
-								uid: "cap",
-								title: "Cap",
-								conditionUid: "condition:daytime",
-								modifier: {
-									type: "adjustment",
-									adjust: -5,
-								},
-							},
-						],
-					},
+					min: 0,
+					max: 10,
 					initial: 10,
 				},
 			],
@@ -174,8 +159,6 @@ it("credits every background owner once per rotation and the current room exactl
 				"armed",
 			);
 			expect(sleeping.items.find((item) => item.id === remote)?.counters?.energy).toEqual({
-				min: 0,
-				max: 10,
 				value: 10,
 			});
 			expect(sleeping.spaceExecutionByInstance?.[remote]).toEqual(
@@ -207,9 +190,7 @@ it("credits every background owner once per rotation and the current room exactl
 					runtime.items.find((item) => item.id === space)?.reactions?.watch.status,
 				).toBe("fired");
 				expect(runtime.items.find((item) => item.id === space)?.counters?.energy).toEqual({
-					min: 0,
-					max: 5,
-					value: 5,
+					value: 10,
 				});
 			}
 			expect(runtime.spaceExecutionByInstance?.[remote]?.schedule).toMatchObject({

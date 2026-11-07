@@ -42,12 +42,8 @@ const ownerCounters = [
 		uid: "charge",
 		title: "Charge",
 		initial: 8,
-		min: {
-			base: 0,
-		},
-		max: {
-			base: 10,
-		},
+		min: 0,
+		max: 10,
 	},
 ];
 
@@ -191,8 +187,6 @@ describe("Outcome settlement", () => {
 			result.transition.runtime.items.find((item) => item.id === "owner-live")?.counters,
 		).toEqual({
 			charge: {
-				min: 0,
-				max: 10,
 				value: 0.3,
 			},
 		});

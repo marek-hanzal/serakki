@@ -70,9 +70,7 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 							uid: "energy",
 							title: "Energy",
 							initial: 2,
-							max: {
-								base: 10,
-							},
+							max: 10,
 						},
 					],
 				}),

@@ -54,8 +54,6 @@ it("reuses valid immutable Items but checks each changed Item before admitting a
 					counters: {
 						energy: {
 							value: 3,
-							min: 0,
-							max: 10,
 						},
 					},
 				});
@@ -285,9 +283,7 @@ const invalidLocalStates: readonly [
 		{
 			counters: {
 				energy: {
-					value: NaN,
-					min: 0,
-					max: 10,
+					value: 11,
 				},
 			},
 		},

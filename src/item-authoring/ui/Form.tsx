@@ -68,7 +68,6 @@ export const Form = ({
 	ruleSetUid,
 	conditionUid,
 	counterUid,
-	counterBound,
 	reactionUid,
 	influenceUid,
 	productionUid,
@@ -110,7 +109,6 @@ export const Form = ({
 			ruleSetUid={ruleSetUid}
 			conditionUid={conditionUid}
 			counterUid={counterUid}
-			counterBound={counterBound}
 			reactionUid={reactionUid}
 			influenceUid={influenceUid}
 			productionUid={productionUid}

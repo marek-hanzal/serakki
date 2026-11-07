@@ -841,34 +841,6 @@ const validateItemLogicReferencesFn = ({
 			referenceId: reaction.conditionUid,
 		});
 	}
-	for (const [counterIndex, counter] of (item.counters ?? []).entries()) {
-		for (const bound of [
-			"min",
-			"max",
-		] as const) {
-			for (const [index, influence] of (counter[bound]?.influences ?? []).entries()) {
-				if (conditionUids.has(influence.conditionUid)) continue;
-				diagnostics.push({
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					severity: DiagnosticSeverityEnumSchema.enum.Error,
-					path: [
-						"items",
-						itemUid,
-						"counters",
-						counterIndex,
-						bound,
-						"influences",
-						index,
-						"conditionUid",
-					],
-					source,
-					message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
-					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-					referenceId: influence.conditionUid,
-				});
-			}
-		}
-	}
 	return diagnostics;
 };
 

@@ -46,12 +46,8 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 						uid: "energy",
 						title: "Energy",
 						initial: 5,
-						min: {
-							base: 0,
-						},
-						max: {
-							base: 10,
-						},
+						min: 0,
+						max: 10,
 					},
 				],
 				lifetime: {
@@ -188,13 +184,9 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 			itemUid: "completionOutput",
 			counterUid: "energy",
 			previous: {
-				min: 0,
-				max: 10,
 				value: 5,
 			},
 			state: {
-				min: 0,
-				max: 10,
 				value: 4,
 			},
 		},

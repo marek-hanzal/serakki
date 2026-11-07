@@ -181,7 +181,7 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 			uid: "energy",
 			value: 3.25,
 			min: 0,
-			max: 4,
+			max: 10,
 		},
 	]);
 	// The remote value must survive a clone and strict admission without host resources or execution plans.
@@ -231,8 +231,6 @@ it("follows replacements between publications and keeps the exact terminal subje
 		counters: {
 			energy: {
 				value: 1.5,
-				min: 0,
-				max: 2,
 			},
 		},
 	});
@@ -277,7 +275,7 @@ it("follows replacements between publications and keeps the exact terminal subje
 			uid: "energy",
 			value: 1.5,
 			min: 0,
-			max: 2,
+			max: 10,
 		},
 	]);
 	expect(detail.lifetime?.remainingMs).toBe(0);

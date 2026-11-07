@@ -1,5 +1,4 @@
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -20,12 +19,8 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		uid: "energy",
 		title: "Energy",
 		initial: 1,
-		min: {
-			base: 0,
-		},
-		max: {
-			base: 10,
-		},
+		min: 0,
+		max: 10,
 	};
 	const ruleSetFn = (uid: string, maximum = false, not = false) => ({
 		type: "group" as const,
@@ -296,99 +291,18 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	).toEqual([]);
 });
 
-it("uses canonical bounds for linked-Condition and combined witnesses without claiming activation reachability or warning on valid bound changes", () => {
+it("keeps static Counter bounds free of advice and binds reports to exact snapshot content", () => {
 	const base = createJobTestConfig();
-	const counterFn = (
-		uid: string,
-		minimumInfluences: InfluenceSchema.Type[],
-		maximumInfluences?: InfluenceSchema.Type[],
-	) => ({
-		uid,
-		title: uid,
-		initial: 0,
-		min: {
-			base: 0,
-			influences: minimumInfluences,
-		},
-		max: {
-			base: 10,
-			influences: maximumInfluences,
-		},
-	});
-	const influenceFn = (
-		uid: string,
-		conditionUid: string,
-		adjust: number,
-	): InfluenceSchema.Type => ({
-		uid,
-		title: uid,
-		conditionUid,
-		modifier: {
-			type: "adjustment",
-			adjust,
-		},
-	});
 	const item = ItemSchema.parse({
 		...base.items.forge,
-		conditions: [
-			...base.items.forge.conditions,
-			{
-				uid: "night",
-				title: "Night",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: "night",
-					title: "Night",
-					children: [
-						{
-							type: "time",
-							min: 0,
-							max: 100,
-						},
-					],
-					not: false,
-				},
-			},
-			{
-				uid: "day",
-				title: "Not Night",
-				root: {
-					type: "group" as const,
-					operator: "and" as const,
-					uid: "night:2:0",
-					title: "Night",
-					children: [
-						{
-							type: "time",
-							min: 0,
-							max: 100,
-						},
-					],
-					not: true,
-				},
-			},
-		],
 		counters: [
-			counterFn("hazard", [
-				influenceFn("bad", "night", 11),
-			]),
-			counterFn("control", [
-				influenceFn("safe", "night", 2),
-			]),
-			counterFn("combined", [
-				influenceFn("first", "night", 6),
-				influenceFn("second", "day", 6),
-			]),
-			counterFn(
-				"linked",
-				[
-					influenceFn("bad", "night", 11),
-				],
-				[
-					influenceFn("protect", "night", 11),
-				],
-			),
+			{
+				uid: "energy",
+				title: "Energy",
+				initial: 0,
+				min: 0,
+				max: 10,
+			},
 		],
 	});
 	const config = prepareGameConfigFn({
@@ -404,42 +318,7 @@ it("uses canonical bounds for linked-Condition and combined witnesses without cl
 		revision: 1,
 		itemUid: "forge",
 	});
-	expect(report?.findings.map(({ id }) => id)).toEqual([
-		"counter:invalid-bound-scenario/forge/combined/day/night",
-		"counter:invalid-bound-scenario/forge/hazard/night",
-	]);
-	expect(
-		report?.findings.every(({ evidence }) => evidence.includes("assignment impossible")),
-	).toBe(true);
-	expect(report?.findings[0]?.sources.filter(({ path }) => path.includes("influences"))).toEqual([
-		expect.objectContaining({
-			section: "counters",
-			definitionUid: "combined",
-			path: [
-				"items",
-				"forge",
-				"counters",
-				2,
-				"min",
-				"influences",
-				0,
-			],
-		}),
-		expect.objectContaining({
-			section: "counters",
-			definitionUid: "combined",
-			path: [
-				"items",
-				"forge",
-				"counters",
-				2,
-				"min",
-				"influences",
-				1,
-			],
-		}),
-	]);
-	expect(report?.coverage.join(" ")).toContain("Other activation combinations");
+	expect(report?.findings).toEqual([]);
 	const changed = prepareGameConfigFn({
 		...base,
 		items: {

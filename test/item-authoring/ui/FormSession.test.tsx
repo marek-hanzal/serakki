@@ -506,9 +506,7 @@ describe("item section form session", () => {
 					uid: "shared-charge",
 					title: "Owner charge",
 					initial: 1,
-					min: {
-						base: 0,
-					},
+					min: 0,
 				},
 			],
 			conditions: [
@@ -554,17 +552,13 @@ describe("item section form session", () => {
 					uid: "shared-charge",
 					title: "Shared charge",
 					initial: 1,
-					min: {
-						base: 0,
-					},
+					min: 0,
 				},
 				{
 					uid: "target-charge",
 					title: "Target charge",
 					initial: 1,
-					min: {
-						base: 0,
-					},
+					min: 0,
 				},
 			],
 		});
@@ -1604,12 +1598,8 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			uid: counterUid,
 			title: "Energy",
 			initial: 4.25,
-			min: {
-				base: 0,
-			},
-			max: {
-				base: 10,
-			},
+			min: 0,
+			max: 10,
 		}),
 	]);
 	expect(saved.conditions[counterConditionIndex].root).toMatchObject({

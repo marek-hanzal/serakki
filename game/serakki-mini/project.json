@@ -95670,45 +95670,15 @@
 				},
 				"counters": [
 					{
-						"min": {
-							"base": 0,
-							"influences": [
-								{
-									"uid": "4c2d3b9d-81c4-593b-b3fc-e03f4894c33a",
-									"title": "Campfire comfort",
-									"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
-									"modifier": {
-										"type": "adjustment",
-										"adjust": 2
-									}
-								}
-							]
-						},
-						"max": {
-							"base": 10,
-							"influences": [
-								{
-									"uid": "7b70c878-5018-5cee-92bd-ad00c488ce1c",
-									"title": "Weariness",
-									"conditionUid": "bd18fc5d-eac6-5571-9460-9bee0c68a691",
-									"modifier": {
-										"type": "multiplier",
-										"multiplier": 0.6
-									}
-								}
-							]
-						},
+						"min": 0,
+						"max": 10,
 						"uid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
 						"title": "Focus",
 						"initial": 8
 					},
 					{
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 10
-						},
+						"min": 0,
+						"max": 10,
 						"uid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
 						"title": "Fatigue",
 						"initial": 0
@@ -95898,12 +95868,8 @@
 				},
 				"counters": [
 					{
-						"min": {
-							"base": 0
-						},
-						"max": {
-							"base": 3
-						},
+						"min": 0,
+						"max": 3,
 						"uid": "32a6eca0-5826-4ec0-ab29-242b5f49dd99",
 						"title": "Rocks",
 						"initial": 3

@@ -82,9 +82,7 @@ export const configFn = (material = false) => {
 						uid: "coins",
 						title: "Coins",
 						initial: 5,
-						min: {
-							base: 0,
-						},
+						min: 0,
 					},
 				],
 				production: {

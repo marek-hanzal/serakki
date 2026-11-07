@@ -49,7 +49,12 @@ export const applyCounterChangeFx = Effect.fnUntraced(function* ({
 		)
 			continue;
 		const previous = item.counters?.[outcome.counterUid];
-		if (!Object.hasOwn(item.counters ?? {}, outcome.counterUid) || previous === undefined)
+		const definition = item.item.counters?.find(({ uid }) => uid === outcome.counterUid);
+		if (
+			!Object.hasOwn(item.counters ?? {}, outcome.counterUid) ||
+			previous === undefined ||
+			definition === undefined
+		)
 			return yield* new CounterEvaluationError({
 				itemId: item.id,
 				counterUid: outcome.counterUid,
@@ -57,7 +62,7 @@ export const applyCounterChangeFx = Effect.fnUntraced(function* ({
 			});
 		const value = clampCounterFn(
 			(Math.round(previous.value * 100) + Math.round(outcome.delta * 100)) / 100,
-			previous,
+			definition,
 		);
 		if (value === previous.value) {
 			if (single !== undefined) break;
