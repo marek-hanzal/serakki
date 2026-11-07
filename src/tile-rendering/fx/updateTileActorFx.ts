@@ -100,7 +100,7 @@ export const updateTileActorFx = Effect.fnUntraced(function* ({
 		}
 	}
 	if (visualChanged) yield* frames.invalidateFx;
-	// Progress and Clock belong to the actor, so they follow canonical state even while artwork loads.
+	// Production progress belongs to the actor and follows canonical state while artwork loads.
 	yield* updateActorProgressFx({
 		actor,
 		frames,

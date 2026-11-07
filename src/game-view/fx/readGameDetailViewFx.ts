@@ -244,14 +244,76 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 }) {
 	return yield* Effect.gen(function* () {
 		const config = yield* GameConfigFx;
-		const live =
-			subject.kind === "instance"
-				? runtime.items.find(({ id }) => id === subject.itemId)
-				: undefined;
-		const retained = subject.kind === "removed" ? subject.snapshot : live;
-		const item =
-			subject.kind === "definition" ? config.itemById.get(subject.itemUid) : retained?.item;
-		if (item === undefined)
+		const resolved = match(subject)
+			.returnType<
+				| {
+						readonly live: RuntimeItemSchema.Type | undefined;
+						readonly retained: RuntimeItemSchema.Type | undefined;
+						readonly item: ItemSchema.Type;
+						readonly target: GameViewSchema.DetailTarget;
+				  }
+				| undefined
+			>()
+			.with(
+				{
+					kind: "definition",
+				},
+				({ itemUid }) => {
+					const item = config.itemById.get(itemUid);
+					if (item === undefined) return undefined;
+					return {
+						live: undefined,
+						retained: undefined,
+						item,
+						target: {
+							kind: "definition",
+							itemUid,
+						},
+					};
+				},
+			)
+			.with(
+				{
+					kind: "removed",
+				},
+				({ snapshot, removedAtSequence }) => {
+					const item = snapshot?.item;
+					if (item === undefined) return undefined;
+					return {
+						live: undefined,
+						retained: snapshot,
+						item,
+						target: {
+							kind: "removed",
+							itemId: snapshot.id,
+							itemUid: item.uid,
+							removedAtSequence,
+						},
+					};
+				},
+			)
+			.with(
+				{
+					kind: "instance",
+				},
+				({ itemId }) => {
+					const live = runtime.items.find(({ id }) => id === itemId);
+					const item = live?.item;
+					if (live === undefined || item === undefined) return undefined;
+					return {
+						live,
+						retained: live,
+						item,
+						target: {
+							kind: "live",
+							itemId: live.id,
+							itemUid: item.uid,
+						},
+					};
+				},
+			)
+			.exhaustive();
+		if (resolved === undefined)
 			return {
 				watchId,
 				target: {
@@ -264,43 +326,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				canMake: false,
 				lines: [],
 			} satisfies GameViewSchema.Detail;
-		const target: GameViewSchema.DetailTarget = match(subject)
-			.with(
-				{
-					kind: "definition",
-				},
-				({ itemUid }) => ({
-					kind: "definition" as const,
-					itemUid,
-				}),
-			)
-			.with(
-				{
-					kind: "removed",
-				},
-				({ snapshot, removedAtSequence }) => ({
-					kind: "removed" as const,
-					itemId: snapshot.id,
-					itemUid: snapshot.item.uid,
-					removedAtSequence,
-				}),
-			)
-			.with(
-				{
-					kind: "instance",
-				},
-				() =>
-					live === undefined
-						? {
-								kind: "unavailable" as const,
-							}
-						: {
-								kind: "live" as const,
-								itemId: live.id,
-								itemUid: live.item.uid,
-							},
-			)
-			.exhaustive();
+		const { live, retained, item, target } = resolved;
 		const productionLines = (item.production?.lines ?? []).filter(
 			() => item.ui === "production" || item.ui === "simple-production",
 		);

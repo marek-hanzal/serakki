@@ -321,7 +321,7 @@ export const createAnimator = () => {
 				Effect.sync(() => {
 					clearChannel(write.actor, write.channel);
 					writes.push(write);
-					// biome-ignore lint/plugin/no-switch: The fixture applies distinct imperative Pixi writes for each animation channel.
+					// biome-ignore lint/plugin/no-switch: The fixture applies distinct imperative Three.js writes for each animation channel.
 					switch (write.channel) {
 						case "pose":
 							write.actor.container.position.set(write.x, write.y, 0);
@@ -547,7 +547,7 @@ export const createReconcilerHarness = ({
 					prepareFx: Effect.void,
 					flushFx: Effect.void,
 				},
-				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The harness supplies canvas geometry, stage scale and frame invalidation; a live Pixi Application requires renderer initialization.
+				// biome-ignore lint/nursery/noUnsafeTypeAssertion: The harness supplies canvas geometry, stage scale and frame invalidation; a live native application requires renderer initialization.
 			} as unknown as SceneApplication,
 			drag: dragHarness.drag,
 			game,
