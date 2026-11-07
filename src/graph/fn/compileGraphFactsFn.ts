@@ -1,4 +1,3 @@
-import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
@@ -1217,14 +1216,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		execution,
 		source,
 		owner,
-		base,
 	}: {
 		authored: DefinitionOwner;
 		line: LineSchema.Type;
 		execution: GraphLineUse;
 		source: Source;
 		owner: string;
-		base: Source;
 	}) => {
 		const definition = authored.definition;
 		const ownerKind = authored.kind;
@@ -1270,69 +1267,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					execution.uid,
 				]),
 		);
-		const executionSource = match(execution)
-			.returnType<Source>()
-			.with(
-				{
-					type: "interaction",
-				},
-				({ sourceUid, interactionBranch, lineUid }) => {
-					const index = (authoredItem?.interactions ?? []).findIndex(
-						({ uid }) => uid === sourceUid,
-					);
-					const branch = interactionBranch === "dragged" ? "dragged" : "receiver";
-					return [
-						...base,
-						"interactions",
-						index,
-						branch,
-						readInteractionLinesFn(
-							authoredItem?.interactions?.[index]?.[branch],
-						).findIndex(({ uid }) => uid === lineUid),
-					];
-				},
-			)
-			.with(
-				{
-					type: "production",
-				},
-				(execution) => [
-					...base,
-					"production",
-					"lines",
-					(authoredItem?.production?.lines ?? []).findIndex(
-						({ uid }) => uid === execution.sourceUid,
-					),
-				],
-			)
-			.with(
-				{
-					type: "reaction",
-				},
-				({ sourceUid, lineUid }) => {
-					const index = (definition.reactions ?? []).findIndex(
-						({ uid }) => uid === sourceUid,
-					);
-					return [
-						...base,
-						"reactions",
-						index,
-						"lines",
-						definition.reactions?.[index]?.lines.findIndex(
-							(reference) => reference.uid === lineUid,
-						) ?? -1,
-					];
-				},
-			)
-			.otherwise((execution) => [
-				...base,
-				execution.type,
-				"lines",
-				(readTimerLinesFn(definition, execution.type) ?? []).findIndex(
-					({ uid }) => uid === line.uid,
-				),
-			]);
-
 		const interaction = match(execution)
 			.with(
 				{
@@ -1350,6 +1284,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						items,
 						executionUid: execution.uid,
 					}).map(({ uid }) => `item:${uid}`);
+		// Each embedded Line has one canonical occurrence, shared by its execution metadata.
 		operationFn({
 			id,
 			owner,
@@ -1357,19 +1292,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			source,
 			data: line,
 			execution,
-			executionSource,
+			executionSource: source,
 			interactionAvailableConditionUid: interaction?.available,
 			selfItemUids: selfSubjects.map((subject) => subject.slice("item:".length)),
 		});
 
 		if (interaction !== undefined)
-			interactionReferencesFn(
-				definition.uid,
-				owner,
-				id,
-				interaction,
-				executionSource.slice(0, -2),
-			);
+			interactionReferencesFn(definition.uid, owner, id, interaction, source.slice(0, -2));
 
 		if (
 			isMatching(
@@ -1377,11 +1306,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					type: "reaction",
 				},
 				execution,
-			) &&
-			executionSource !== undefined
+			)
 		) {
 			const triggerSource = [
-				...executionSource.slice(0, -2),
+				...source.slice(0, -2),
 				"conditionUid",
 			];
 			edgeFn(
@@ -1467,7 +1395,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		if (execution.available !== undefined) {
 			const conditionField = "available";
 			const conditionSource = [
-				...executionSource,
+				...source,
 				conditionField,
 			];
 			edgeFn(
@@ -1491,7 +1419,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			if (execution.visible !== undefined) {
 				const conditionField = "visible";
 				const conditionSource = [
-					...executionSource,
+					...source,
 					conditionField,
 				];
 				edgeFn(
@@ -1513,7 +1441,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 
 		for (const [influenceIndex, influence] of (execution.influences ?? []).entries()) {
 			const influenceSource = [
-				...executionSource,
+				...source,
 				"runtimeMs",
 				"influences",
 				influenceIndex,
@@ -1549,7 +1477,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			selfSubjects,
 		);
 	};
-	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string, base: Source) => {
+	const compileItemLineFactsFn = (item: ItemSchema.Type, owner: string) => {
 		const executions = readItemLineUsesFn({
 			item,
 		});
@@ -1575,7 +1503,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							: execution,
 					source,
 					owner,
-					base,
 				});
 		}
 	};
@@ -2027,7 +1954,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			},
 			base,
 		);
-		compileItemLineFactsFn(item, owner, base);
+		compileItemLineFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
 		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
@@ -2089,7 +2016,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						...path,
 					],
 					owner,
-					base,
 				});
 		}
 		const atmosphereSource = [
