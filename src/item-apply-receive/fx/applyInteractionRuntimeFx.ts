@@ -2,6 +2,7 @@ import { prepareLineSelectionFx } from "~/production-line/fx/prepareLineSelectio
 import type { LineSelectionPool } from "~/production-line/type/LineSelectionPool";
 
 import { Effect, Option } from "effect";
+import { match } from "ts-pattern";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -85,7 +86,22 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				ownerItemId: source.id,
 				runtime,
 			});
-		const owner = rule.on === "receive" ? target : source;
+		const { owner, order } = match(rule.on)
+			.with("apply", () => ({
+				owner: source,
+				order: [
+					"dragged",
+					"target",
+				] as const,
+			}))
+			.with("receive", () => ({
+				owner: target,
+				order: [
+					"target",
+					"dragged",
+				] as const,
+			}))
+			.exhaustive();
 		const conditionRuntime = yield* readRuntimeFx();
 		if (rule.available !== undefined)
 			yield* assertInteractionAvailabilityFx({
@@ -99,21 +115,19 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 		const prepared: PreparedBranch[] = [];
 		const payments: Parameters<typeof applyLineInputsFx>[0]["lines"][number][] = [];
 		// The rule owner claims inputs and applies Outcomes before its counterparty.
-		const order =
-			rule.on === "apply"
-				? ([
-						"dragged",
-						"target",
-					] as const)
-				: ([
-						"target",
-						"dragged",
-					] as const);
 		let selectionRuntime = runtime;
 		for (const branch of order) {
-			const action = branch === "dragged" ? rule.dragged : rule.receiver;
+			const { action, subject } = match(branch)
+				.with("dragged", () => ({
+					action: rule.dragged,
+					subject: source,
+				}))
+				.with("target", () => ({
+					action: rule.receiver,
+					subject: target,
+				}))
+				.exhaustive();
 			if (action === undefined) continue;
-			const subject = branch === "dragged" ? source : target;
 			const context = {
 				definitions: owner.item,
 				ownerItemId: subject.id,
