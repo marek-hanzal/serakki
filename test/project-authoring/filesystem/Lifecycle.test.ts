@@ -122,13 +122,12 @@ describe("filesystem Studio project lifecycle", () => {
 		const rolledBack = await Effect.runPromise(Fiber.await(creating));
 		if (Exit.isSuccess(rolledBack)) throw new Error("Failed Create was accepted.");
 		expect(rolledBack.cause.reasons.some(Cause.isInterruptReason)).toBe(true);
-		const rollback = rolledBack.cause.reasons.find(Cause.isDieReason);
-		if (rollback === undefined || !Cause.isCause(rollback.defect))
-			throw new Error("Create rollback Cause was flattened.");
-		expect(rollback.defect.reasons).toHaveLength(3);
-		expect(rollback.defect.reasons.find(Cause.isInterruptReason)?.fiberId).toBe(cancelling.id);
-		expect(rollback.defect.reasons.find(Cause.isFailReason)?.error).toBe(failure);
-		expect(rollback.defect.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
+		expect(Cause.hasFails(rolledBack.cause)).toBe(false);
+		expect(rolledBack.cause.reasons).toHaveLength(3);
+		expect(rolledBack.cause.reasons.find(Cause.isInterruptReason)?.fiberId).toBe(cancelling.id);
+		const defects = rolledBack.cause.reasons.filter(Cause.isDieReason);
+		expect(defects[0]?.defect).toBe(failure);
+		expect(defects[1]?.defect).toBe(defect);
 		expect(cleanupAttempts).toEqual([
 			pending,
 			root,

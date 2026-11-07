@@ -124,11 +124,12 @@ describe("FilesystemWrite", () => {
 		const failures = fatal.defect.reasons.filter(Cause.isFailReason);
 		expect(failures.map(({ error }) => error)).toEqual([
 			recovered[0],
-			cleanupFailure,
 		]);
 		expect(failures[0]?.error).toBe(recovered[0]);
-		expect(failures[1]?.error).toBe(cleanupFailure);
-		expect(fatal.defect.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupDefect);
+		const defects = fatal.defect.reasons.filter(Cause.isDieReason);
+		expect(defects).toHaveLength(2);
+		expect(defects[0]?.defect).toBe(cleanupFailure);
+		expect(defects[1]?.defect).toBe(cleanupDefect);
 		expect(fatal.defect.reasons.find(Cause.isInterruptReason)?.fiberId).toBe(999_999);
 		expect(recovered).toHaveLength(2);
 		expect(reentered).toBe(false);

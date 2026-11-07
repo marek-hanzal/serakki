@@ -233,6 +233,7 @@ describe("game load action lifecycle", () => {
 	});
 
 	it("discards a late Game completion after its load route has been cancelled", async () => {
+		vi.useRealTimers();
 		const creationGate = Effect.runSync(Deferred.make<void>());
 		const discard = vi.fn();
 		createGameFxMock.mockReturnValue(
@@ -262,7 +263,7 @@ describe("game load action lifecycle", () => {
 			});
 			await Promise.resolve();
 			Effect.runSync(Deferred.succeed(creationGate, undefined));
-			await vi.advanceTimersByTimeAsync(0);
+			await new Promise<void>((resolve) => setTimeout(resolve, 0));
 			await navigation;
 		});
 		await loading;
@@ -270,7 +271,7 @@ describe("game load action lifecycle", () => {
 		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 		await waitForEffectSettlement(() => expect(discard).toHaveBeenCalledOnce());
 		expect(
-			rendererRuntime.runSync(
+			await rendererRuntime.runPromise(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();

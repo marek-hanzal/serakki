@@ -194,7 +194,7 @@ verify_macos_application() {
 verify_packaged_steam() {
 	local resources="$1" platform="$2" architecture="$3" file native
 	native="node_modules/koffi/build/koffi/${platform}_${architecture}/koffi.node"
-	cmp "$native" "$resources/app.asar.unpacked/$native" || return $?
+	cmp ".out/desktop/koffi/${platform}_${architecture}/koffi.node" "$resources/app.asar.unpacked/$native" || return $?
 	for file in .out/desktop/steam/*.dll .out/desktop/steam/*/*.dll \
 		.out/desktop/steam/*/*.dylib .out/desktop/steam/*/*.so; do
 		[[ -f "$file" ]] || continue

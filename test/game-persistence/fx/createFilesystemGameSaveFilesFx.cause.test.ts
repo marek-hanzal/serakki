@@ -107,11 +107,14 @@ it("keeps partial pending bytes away from the live save and preserves write plus
 	expect(await Effect.runPromise(native.exists(pending))).toBe(false);
 	mixedWrite = false;
 	cleanup = "mixed";
-	const both = fatalCauseFn(await Effect.runPromiseExit(saves.writeFx(key, Uint8Array.of(4))));
+	const combined = await Effect.runPromiseExit(saves.writeFx(key, Uint8Array.of(4)));
+	if (Exit.isSuccess(combined)) throw new Error("Failed save operation was accepted");
+	const both = combined.cause;
+	expect(Cause.hasFails(both)).toBe(false);
 	expect(both.reasons).toHaveLength(2);
 	expect(both.reasons[0]).toMatchObject({
-		_tag: "Fail",
-		error: {
+		_tag: "Die",
+		defect: {
 			_tag: "GameSaveFilesError",
 			operation: "replace current save",
 			cause: failure,

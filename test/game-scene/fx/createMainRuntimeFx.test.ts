@@ -460,16 +460,18 @@ describe("main scene ownership", () => {
 		if (Exit.isFailure(result)) {
 			expect(result.cause.reasons).toMatchObject([
 				{
-					_tag: "Fail",
-					error: state.failure,
+					_tag: "Die",
+					defect: state.failure,
 				},
 				{
 					_tag: "Die",
 					defect: cleanupDefect,
 				},
 			]);
-			expect(result.cause.reasons.find(Cause.isFailReason)?.error).toBe(state.failure);
-			expect(result.cause.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupDefect);
+			expect(Cause.hasFails(result.cause)).toBe(false);
+			const defects = result.cause.reasons.filter(Cause.isDieReason);
+			expect(defects[0]?.defect).toBe(state.failure);
+			expect(defects[1]?.defect).toBe(cleanupDefect);
 		}
 	});
 	it("keeps actors before parent layers on later initialization failure and suppresses late native callbacks", async () => {

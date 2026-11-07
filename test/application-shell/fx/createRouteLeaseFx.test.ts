@@ -1,4 +1,4 @@
-import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createRouteLeaseFx } from "~/application-shell/fx/createRouteLeaseFx";
 
@@ -139,10 +139,11 @@ it("closes provisional resources on preparation interruption and preserves both 
 		).pipe(Scope.provide(parent)),
 	);
 	if (Exit.isSuccess(exit)) throw new Error("Expected preparation failure.");
-	expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(preparation));
-	expect(exit.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect)).toContain(
-		cleanup,
-	);
+	expect(Cause.hasFails(exit.cause)).toBe(false);
+	const defects = exit.cause.reasons.filter(Cause.isDieReason);
+	expect(defects).toHaveLength(2);
+	expect(defects[0]?.defect).toBe(preparation);
+	expect(defects[1]?.defect).toBe(cleanup);
 	await Effect.runPromise(Scope.close(parent, Exit.void));
 	expect(parentReleasedFn).toHaveBeenCalledOnce();
 });

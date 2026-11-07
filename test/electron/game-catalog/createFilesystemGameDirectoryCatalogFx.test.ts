@@ -242,10 +242,10 @@ it("settles a rejected catalog replacement and retains its pending cleanup Cause
 	if (Exit.isSuccess(exit)) throw new Error("Rejected replacement was accepted");
 	expect(exit.cause.reasons).toHaveLength(2);
 	expect(exit.cause.reasons[0]).toMatchObject({
-		_tag: "Fail",
-		error: failure,
+		_tag: "Die",
+		defect: failure,
 	});
-	expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toBe(failure);
+	expect(exit.cause.reasons.find(Cause.isDieReason)?.defect).toBe(failure);
 	const cleanup = exit.cause.reasons[1];
 	if (!Cause.isDieReason(cleanup) || !Cause.isCause(cleanup.defect))
 		throw new Error("Pending cleanup Cause was hidden");

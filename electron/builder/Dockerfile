@@ -1,11 +1,13 @@
-FROM ghcr.io/jdx/mise:2026.10.17@sha256:a80f941369a7cc3af35d6eca41c63756f6a243367b52bdeda481954cd6fca0e2 AS mise
+FROM ghcr.io/jdx/mise:2026.11.4@sha256:085be191bbe51dbe93894681b7f29f6c014ae267e7a365c0b8b6a2fdd882ac63 AS mise
 # Wine 10.0 avoids Wine 11.0's QEMU uninstaller crash on Apple Silicon (Wine bug 58084).
 FROM electronuserland/builder:22-wine-03.25@sha256:8bb6fa0f99a00a5b845521910508958ebbb682b59221f0aa4b82102c22174164 AS base
 
 # Remove dev tools and upstream Node/Yarn; APT retains Wine runtime dependencies.
 # Git/LFS removal hooks fail under QEMU, so keep their small dependency set.
 FROM base AS packaging-system
-RUN apt-get purge -y --auto-remove \
+# Node 26 needs libatomic even after the compiler packages are removed.
+RUN apt-mark manual libatomic1 \
+    && apt-get purge -y --auto-remove \
         build-essential gcc-multilib g++-multilib qtbase5-dev autoconf \
         libssl-dev libsecret-1-dev rpm ssh powershell \
     && rm -rf /root/.wine /usr/local /yarn /usr/bin/yarn \
@@ -33,10 +35,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const packages = new Set([
-    'electron-builder', 'tsx',
+    'electron-builder', 'tsx', 'vite',
     '@effect/platform-node', '@tanstack/router-generator',
     'effect', 'ts-pattern', 'zod',
-    'fflate', '@resvg/resvg-wasm', 'koffi',
+    'unified', 'remark-parse', 'remark-gfm',
+    'fflate', '@resvg/resvg-wasm', '@sqlite.org/sqlite-wasm', 'koffi',
     ...Object.keys(manifest.dependencies).filter((name) => name.startsWith('@jsquash/')),
 ]);
 manifest.name = 'serakki-builder';
@@ -76,7 +79,7 @@ CMD ["/bin/bash"]
 COPY --from=tools /opt/serakki/ /opt/serakki/
 COPY --from=dependencies /project/node_modules/ node_modules/
 # Packaging reads the original app metadata, including its pinned Electron version.
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY Argcfile.sh electron-builder.yml tsconfig.json ./
 COPY electron/builder/beforeBuild.mjs electron/builder/afterPack.mjs electron/builder/
 COPY electron/resources/ electron/resources/

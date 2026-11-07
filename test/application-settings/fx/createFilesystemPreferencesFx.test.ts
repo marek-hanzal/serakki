@@ -268,8 +268,8 @@ it("retains rename and pending cleanup Causes while releasing the native lock fo
 						throw new Error("Missing persistence Cause");
 					expect(fatal.defect.reasons).toMatchObject([
 						{
-							_tag: "Fail",
-							error: renameError,
+							_tag: "Die",
+							defect: renameError,
 						},
 						{
 							_tag: "Die",

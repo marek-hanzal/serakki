@@ -18,8 +18,16 @@ ASAR 4 and Universal 3 move together because Universal 2 expects ASAR's removed
 default export. The Squirrel peer is optional through `packageExtensions`: our
 Windows target is NSIS, so its unused installer and temporary-file dependencies
 are not installed. These repairs stay local to the packager's dependency tree.
-The small `global-agent` patch retains native Node HTTPS TLS options while its
-upstream 4.1.3 guard only recognizes `secureEndpoint`.
+`global-agent` 4.1.7 preserves native Node HTTPS TLS options upstream, so it needs
+no local patch.
+
+Koffi 3 ships native binaries in platform packages. Before packaging, the existing
+`beforeBuild` hook downloads the exact target archive pinned in `package-lock.json`,
+verifies its SHA-512 integrity and extracts only its native binary. This supports
+macOS arm64 and Windows x64 independently of the builder host. Packaging therefore
+requires access to that locked archive; game execution remains offline. The
+package includes Koffi’s JS/CJS loader and the selected binary at its documented
+fallback path. Post-pack verification compares those bytes before signing.
 
 The Board renderer uses pinned Three.js WebGPU through its public node-material and render-pipeline
 APIs. It requires a WebGPU adapter and verifies the selected backend. On upgrade, exercise real

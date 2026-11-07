@@ -2,6 +2,7 @@ import { readFile, readdir, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import { z } from "zod";
 
 const packageSchema = z.looseObject({
@@ -115,11 +116,26 @@ const readRootLicenseFallbackFx = (
 			);
 		return yield* Effect.tryPromise({
 			try: async (signal) => {
-				if (/^@(?:esbuild\/|rolldown\/binding-)/.test(metadata.name)) {
-					const owner = metadata.name.startsWith("@esbuild/") ? "esbuild" : "rolldown";
-					const ownerFile = createRequire(join(root, "package.json")).resolve(
-						`${owner}/package.json`,
-					);
+				if (/^@(?:esbuild\/|rolldown\/binding-|koromix\/koffi-)/.test(metadata.name)) {
+					const owner = match(metadata.name)
+						.with(P.string.startsWith("@esbuild/"), () => ({
+							name: "esbuild",
+							license: "LICENSE.md",
+						}))
+						.with(P.string.startsWith("@koromix/koffi-"), () => ({
+							name: "koffi",
+							license: "LICENSE.txt",
+						}))
+						.otherwise(() => ({
+							name: "rolldown",
+							license: "LICENSE",
+						}));
+					const requireFn = createRequire(join(root, "package.json"));
+					// Koffi exposes its entrypoint, but keeps package metadata behind its export map.
+					const ownerFile =
+						owner.name === "koffi"
+							? join(dirname(requireFn.resolve("koffi")), "package.json")
+							: requireFn.resolve(`${owner.name}/package.json`);
 					const ownerMetadata = packageSchema.parse(
 						JSON.parse(
 							await readFile(ownerFile, {
@@ -132,10 +148,7 @@ const readRootLicenseFallbackFx = (
 						throw new Error(
 							`License owner version mismatch for ${identity}: ${ownerMetadata.version}.`,
 						);
-					const file = join(
-						dirname(ownerFile),
-						owner === "esbuild" ? "LICENSE.md" : "LICENSE",
-					);
+					const file = join(dirname(ownerFile), owner.license);
 					const text = await readFile(file, {
 						encoding: "utf8",
 						signal,
@@ -143,7 +156,7 @@ const readRootLicenseFallbackFx = (
 					if (!text.trim())
 						throw new Error(`Empty license owner text for ${identity}: ${file}.`);
 					return [
-						`--- ${relative(resolve(), file).replaceAll("\\", "/")} (${owner}@${ownerMetadata.version}) ---\n${text}`,
+						`--- ${relative(resolve(), file).replaceAll("\\", "/")} (${owner.name}@${ownerMetadata.version}) ---\n${text}`,
 					];
 				}
 				throw new Error(

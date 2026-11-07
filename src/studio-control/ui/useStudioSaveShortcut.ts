@@ -26,6 +26,8 @@ export const useStudioSaveShortcut = ({
 		},
 		{
 			target,
+			// Scoped Save runs before the modal's delegated handler isolates the event.
+			capture: target !== undefined,
 			ignoreInputs: false,
 			preventDefault: true,
 			stopPropagation: true,

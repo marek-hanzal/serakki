@@ -20,7 +20,9 @@ export const createNodeProjectSqlFx = createProjectSqlClientFx(
 				postMessageFn: (request) => worker.postMessage(request),
 				subscribeFn: (replyFn, failFn) => {
 					worker.on("message", replyFn);
-					worker.on("error", (error) => failFn(error.message));
+					worker.on("error", (error) =>
+						failFn(error instanceof Error ? error.message : String(error)),
+					);
 					worker.on("exit", (code) => failFn(`SQL worker exited (${code}).`));
 				},
 				terminateFn: async () => {

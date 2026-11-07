@@ -126,11 +126,13 @@ it.each([
 		);
 		if (Exit.isSuccess(exit)) throw new Error("Worker construction failure was hidden.");
 		if (cleanupFails) {
-			const reason = exit.cause.reasons[0];
-			if (!Cause.isDieReason(reason) || !Cause.isCause(reason.defect))
-				throw new Error("Worker cleanup Cause was not kept fatal.");
-			expect(Cause.hasFails(reason.defect)).toBe(true);
-			expect(reason.defect.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupError);
+			expect(Cause.hasFails(exit.cause)).toBe(false);
+			const defects = exit.cause.reasons.filter(Cause.isDieReason);
+			expect(defects).toHaveLength(2);
+			expect(defects[0]?.defect).toMatchObject({
+				_tag: "ImageProcessingError",
+			});
+			expect(defects[1]?.defect).toBe(cleanupError);
 		} else {
 			expect(exit.cause.reasons.find(Cause.isFailReason)?.error).toMatchObject({
 				_tag: "ImageProcessingError",

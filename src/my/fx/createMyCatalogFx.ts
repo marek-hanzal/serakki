@@ -22,9 +22,18 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 			const fiber = yield* Effect.forkIn(readFx, scope);
 			return yield* Fiber.join(fiber).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
 		});
-	const [productsFx, invalidateProductsFx] = yield* Effect.cachedInvalidateWithTTL(
-		readInScopeFx(readHttpStripeCatalogFx(publicFetchFn)),
-		(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
+	const products = yield* Cache.makeWith(
+		(_key: void) => readInScopeFx(readHttpStripeCatalogFx(publicFetchFn)),
+		{
+			capacity: 1,
+			timeToLive: (exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
+		},
+	);
+	const productsFx = Cache.get(products, undefined);
+	const invalidateProductsFx = Cache.getSuccess(products, undefined).pipe(
+		Effect.flatMap((current) =>
+			Option.isSome(current) ? Cache.invalidate(products, undefined) : Effect.void,
+		),
 	);
 	const entitlements = yield* Cache.makeWith(
 		(_key: void) => readInScopeFx(readHttpEntitlementsFx(fetchFn)),
@@ -52,22 +61,32 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 			...new Set(catalogUrls),
 		],
 		(url) =>
-			Effect.map(
-				Effect.cachedInvalidateWithTTL(
-					readInScopeFx(
-						readHttpPackCatalogFx({
-							url,
-							fetchFn: publicFetchFn,
-						}),
-					),
-					(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
-				),
-				([readFx, invalidateFx]) => ({
+			Effect.gen(function* () {
+				const cache = yield* Cache.makeWith(
+					(_key: void) =>
+						readInScopeFx(
+							readHttpPackCatalogFx({
+								url,
+								fetchFn: publicFetchFn,
+							}),
+						),
+					{
+						capacity: 1,
+						timeToLive: (exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
+					},
+				);
+				return {
 					url,
-					readFx,
-					invalidateFx,
-				}),
-			),
+					readFx: Cache.get(cache, undefined),
+					invalidateFx: Cache.getSuccess(cache, undefined).pipe(
+						Effect.flatMap((current) =>
+							Option.isSome(current)
+								? Cache.invalidate(cache, undefined)
+								: Effect.void,
+						),
+					),
+				};
+			}),
 	);
 	const invalidatePublicFx = Effect.all(
 		[
