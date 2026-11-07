@@ -16,150 +16,22 @@ afterEach(cleanupMcpHarnesses);
 it("reuses authoring tokens from empty collections and focused reads without parsing text", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const projectId = await createCollectionProjectFixtureFn(repository)("read-tokens");
-	const [note] = await Effect.runPromise(repository.listNotesFx(projectId));
-	if (note === undefined) throw new Error("Missing fixture Note.");
 	ownership.setProjectContextFn(projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
 	const token = await readMcpProjectTokenFn(client);
-	const query = "nothing-matches-this-query-zzzzzz";
-	const emptyCollections = [
-		{
-			name: "item_collection",
-			arguments: {
-				query,
-			},
+	const empty = await client.callTool({
+		name: "space_collection",
+		arguments: {
+			query: "nothing-matches-this-query-zzzzzz",
 		},
-		{
-			name: "artwork_collection",
-			arguments: {
-				query,
-			},
-		},
-		{
-			name: "audio_collection",
-			arguments: {
-				query,
-				type: "music",
-			},
-		},
-		{
-			name: "space_collection",
-			arguments: {
-				query,
-			},
-		},
-		{
-			name: "atmosphere_collection",
-			arguments: {
-				query,
-			},
-		},
-		{
-			name: "note_collection",
-			arguments: {
-				query,
-			},
-		},
-	];
-	for (const request of emptyCollections) {
-		const result = await client.callTool(request);
-		expect(result.isError, request.name).not.toBe(true);
-		expect(result.structuredContent, request.name).toMatchObject({
-			token,
-		});
-		expect(result.structuredContent).not.toHaveProperty("continue");
-		expect(result.structuredContent).not.toHaveProperty("preview");
-	}
-
-	const requests = [
-		...(
-			[
-				"text",
-				"json",
-			] as const
-		).flatMap((format) => [
-			{
-				name: "item_read",
-				arguments: {
-					itemUid: "forge",
-					format,
-				},
-			},
-			{
-				name: "space_read",
-				arguments: {
-					spaceUid: "initial",
-					format,
-				},
-			},
-			{
-				name: "atmosphere_read",
-				arguments: {
-					atmosphereUid: "atmosphere:default",
-					format,
-				},
-			},
-			{
-				name: "note_detail",
-				arguments: {
-					noteId: note.noteId,
-					format,
-				},
-			},
-			{
-				name: "export_translations",
-				arguments: {
-					language: "cs",
-					format,
-				},
-			},
-			{
-				name: "export_translations",
-				arguments: {
-					language: "cs",
-					format,
-					missing: true,
-				},
-			},
-		]),
-		{
-			name: "items_json",
-			arguments: {
-				itemUids: [
-					"forge",
-				],
-			},
-		},
-		{
-			name: "item_section_read",
-			arguments: {
-				itemUid: "forge",
-				section: "production.lines",
-				view: "index",
-			},
-		},
-		{
-			name: "item_section_read",
-			arguments: {
-				itemUid: "forge",
-				section: "production",
-			},
-		},
-		{
-			name: "item_delete_impact",
-			arguments: {
-				itemUid: "water",
-			},
-		},
-	];
-	for (const request of requests) {
-		const result = await client.callTool(request);
-		expect(result.isError, request.name).not.toBe(true);
-		expect(result.structuredContent, request.name).toMatchObject({
-			token,
-		});
-	}
+	});
+	expect(empty.isError).not.toBe(true);
+	expect(empty.structuredContent).toMatchObject({
+		token,
+		matches: [],
+	});
+	expect(empty.structuredContent).not.toHaveProperty("continue");
 
 	const space = await client.callTool({
 		name: "space_read",

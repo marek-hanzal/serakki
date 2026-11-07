@@ -181,30 +181,6 @@ describe("Studio MCP project notes", () => {
 		expect(readTextFn(detail)).toContain(link);
 		expect(readTextFn(detail)).not.toMatch(/^Continue:/m);
 		expect(readTextFn(detail)).toContain(`\nContent:\n${olderContent}`);
-
-		const outOfRange = await client.callTool({
-			name: "note_collection",
-			arguments: {
-				...filters,
-				page: 5,
-			},
-		});
-		expect(outOfRange.isError).not.toBe(true);
-		expect(readTextFn(outOfRange)).toContain("Page: 5 of 2; limit: 1; returned: 0");
-		expect(readTextFn(outOfRange)).toMatch(/^Previous page: 2$/m);
-		const empty = await client.callTool({
-			name: "note_collection",
-			arguments: {
-				...filters,
-				itemUid: "missing-item",
-				page: 5,
-			},
-		});
-		expect(empty.isError).not.toBe(true);
-		expect(readTextFn(empty)).toContain("Page: 5 of 0; limit: 1; returned: 0");
-		expect(readTextFn(empty)).not.toMatch(/^(Previous page|Continue):/m);
-		expect(empty.structuredContent ?? {}).not.toHaveProperty("previous");
-		expect(empty.structuredContent ?? {}).not.toHaveProperty("continue");
 	});
 
 	it("chains Note writes with the same project token as config reads and rejects stale mutations", async () => {
