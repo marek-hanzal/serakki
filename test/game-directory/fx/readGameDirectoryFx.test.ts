@@ -152,7 +152,7 @@ describe("compiled game admission", () => {
 	);
 
 	it.effect(
-		"rejects wrong identity, semantic references and writer major before exposing game input",
+		"rejects wrong identity, semantic and resource references and writer major before exposing game input",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -168,6 +168,7 @@ describe("compiled game admission", () => {
 					))._tag,
 				).toBe("Failure");
 				const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
+				pack.config.spaces[0].atmosphereUid = "absent";
 				pack.resources[0].type = "artwork";
 				yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
 				expect(
@@ -180,6 +181,26 @@ describe("compiled game admission", () => {
 					_tag: "Failure",
 					failure: {
 						_tag: "GameValidationError",
+						diagnostics: [
+							{
+								code: "config:missing-reference",
+								path: [
+									"spaces",
+									0,
+									"atmosphereUid",
+								],
+								referenceId: "absent",
+							},
+							{
+								code: "resource:type-mismatch",
+								path: [
+									"resources",
+									"hero",
+								],
+								expectedType: "image",
+								actualType: "artwork",
+							},
+						],
 					},
 				});
 				yield* writeTestGameDirectoryFx(

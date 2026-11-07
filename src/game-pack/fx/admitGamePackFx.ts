@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import type { GamePackSchema } from "../schema/GamePackSchema";
 import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
@@ -12,17 +12,18 @@ import { GameValidationError } from "~/game-config-diagnostic/error/GameValidati
 export const admitGamePackFx = Effect.fn("admitGamePackFx")(function* (pack: GamePackSchema.Type) {
 	const incompatibility = readSerakkiVersionIncompatibilityFn("Game", pack.serakki);
 	if (incompatibility !== undefined) return yield* Effect.fail(incompatibility);
-	const provenance = {
+	const config = prepareGameConfigFn(pack.config);
+	const provenance = prepareGameSourceProvenanceFn({
 		items: {},
-	};
+	});
 	const diagnostics = [
-		...(yield* validateGameConfigFx({
-			config: pack.config,
+		...(yield* validatePreparedGameConfigFx({
+			config,
 			provenance,
 		})),
 		...validateGameResourcesFn({
-			config: prepareGameConfigFn(pack.config),
-			provenance: prepareGameSourceProvenanceFn(provenance),
+			config,
+			provenance,
 			resources: pack.resources.map((resource) => ({
 				...resource,
 				path: readGameResourcePathFn(resource),
