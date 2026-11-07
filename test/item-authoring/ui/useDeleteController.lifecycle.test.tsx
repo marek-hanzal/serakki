@@ -11,19 +11,17 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-it.each([
-	true,
-])("retires force confirmation on Item/project replacement (force: %s)", async (force) => {
+it("retires force confirmation on Item/project replacement", async () => {
 	fixture = await mountFn({
-		blocked: force,
+		blocked: true,
 	});
 	const f = fixture;
 	const closed = readFn();
-	await act(async () => closed.openFn(force));
+	await act(async () => closed.openFn(true));
 	const old = readFn();
 	await f.navigateFn(pathFn("view-a", "stone"));
 	await act(async () => {
-		closed.openFn(force);
+		closed.openFn(true);
 		await old.confirmFn();
 	});
 	expect(f.deleteItemFn).not.toHaveBeenCalled();
@@ -35,16 +33,16 @@ it.each([
 	await f.navigateFn(pathFn("view-b"));
 	await act(async () => {
 		await second.confirmFn();
-		old.openFn(force);
+		old.openFn(true);
 	});
 	expect(f.deleteItemFn).not.toHaveBeenCalled();
 	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(force));
+	await act(async () => readFn().openFn(true));
 	await act(async () => readFn().confirmFn());
 	expect(f.deleteItemFn).toHaveBeenCalledExactlyOnceWith({
 		projectId: "view-b",
 		itemUid: "water",
-		force,
+		force: true,
 		expectedRevision: 1,
 	});
 	expect(projectFn().config.itemById.has("water")).toBe(true);

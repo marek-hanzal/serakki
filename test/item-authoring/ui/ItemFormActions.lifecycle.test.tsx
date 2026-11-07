@@ -156,21 +156,17 @@ it("does not admit a user Save whose awaited validation finishes inside an Exit 
 	}
 });
 
-it.each([
-	"Exit",
-])("keeps the %s-owned Save admitted while ordinary form actions are locked", async (command) => {
+it("keeps the Exit-owned Save admitted while ordinary form actions are locked", async () => {
 	const f = await mountFn();
 	await act(async () => {
-		if (command === "Exit") f.exitFn();
-		else f.refreshFn();
+		f.exitFn();
 	});
 	expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true);
 	await act(async () => f.unsaved.decideFn("save"));
 	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
 	expect(f.writeFn).toHaveBeenCalledOnce();
 	expect(readProjectFn().config.itemById.get("water")?.title).toBe("Local draft");
-	if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-	else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
+	expect(f.leaveFn).toHaveBeenCalledOnce();
 });
 
 it("settles an accepted Item Save as pristine when Exit starts before its native commit returns", async () => {

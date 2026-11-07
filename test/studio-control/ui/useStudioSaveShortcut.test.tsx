@@ -24,11 +24,7 @@ const Probe = ({
 		saveEnabled: enabled,
 		saveFn,
 	});
-	return (
-		<div>
-			<textarea />
-		</div>
-	);
+	return null;
 };
 const setup = () => {
 	const container = document.createElement("div");

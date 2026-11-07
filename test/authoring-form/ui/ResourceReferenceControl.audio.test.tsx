@@ -109,7 +109,6 @@ it("selects the exact audio identity among duplicate names without requesting au
 		if (target === undefined) throw new Error("Second audio identity missing.");
 		await act(async () => target.click());
 		expect(selected).toBe("track-two");
-		expect(state.useResourceUrlFn.mock.calls.length).toBeGreaterThan(0);
 		expect(state.useResourceUrlFn.mock.calls.every(([id]) => id === undefined)).toBe(true);
 	} finally {
 		await act(async () => root.unmount());

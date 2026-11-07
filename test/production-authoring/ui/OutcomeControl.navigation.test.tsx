@@ -173,8 +173,6 @@ it("keeps a set's outcomes and route-selected nested editors through Condition e
 							outcomeSetIndex: 1,
 							outcomeRollIndex: 2,
 							outcomeIndex: 1,
-							ruleIndex: 1,
-							whenIndex: 1,
 						},
 					}}
 				>

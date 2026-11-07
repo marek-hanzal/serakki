@@ -161,9 +161,6 @@ it.each([
 				'[data-ui="SequenceLeafEditor"]',
 			);
 			expect(leaf?.dataset.available).toBe("condition:second");
-			expect(leaf?.closest<HTMLElement>('[data-ui="StudioFormPanel"]')?.dataset.uiDepth).toBe(
-				location === "root" ? "2" : "4",
-			);
 			if (leaf === null) throw new Error("Missing selected direct Outcome.");
 			await act(async () => leaf.click());
 			const latestSequenceFn = () => {

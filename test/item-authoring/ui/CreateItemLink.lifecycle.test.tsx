@@ -125,36 +125,31 @@ it.each([
 	},
 );
 
-it.each([
-	"c",
-])(
-	"settles one accepted %s creation without replaying its waiting form navigation",
-	async (key) => {
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: pathFn(key),
-			formLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const retainedFn = shortcutFn(key);
-		try {
-			await act(async () => retainedFn());
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledOnce());
-			const acceptedHref = f.router.state.location.href;
-			const navigate = vi.spyOn(f.router, "navigate");
-			await act(async () => retainedFn());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.router.state.location.href).toBe(acceptedHref);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
-		expect(loaderFn).toHaveBeenCalledOnce();
-		expect(f.router.state.location.search).toEqual({
-			create: true,
-			defaultTitle: "art-a",
-			resourceUid: "art-a",
-		});
-	},
-);
+it("settles one accepted C creation without replaying its waiting form navigation", async () => {
+	const gate = Promise.withResolvers<void>();
+	const loaderFn = vi.fn(() => gate.promise);
+	fixture = await createFixtureFn({
+		initialPath: pathFn("c"),
+		formLoaderFn: loaderFn,
+	});
+	const f = fixture;
+	const retainedFn = shortcutFn("c");
+	try {
+		await act(async () => retainedFn());
+		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledOnce());
+		const acceptedHref = f.router.state.location.href;
+		const navigate = vi.spyOn(f.router, "navigate");
+		await act(async () => retainedFn());
+		expect(navigate).not.toHaveBeenCalled();
+		expect(f.router.state.location.href).toBe(acceptedHref);
+	} finally {
+		await act(async () => gate.resolve());
+	}
+	await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
+	expect(loaderFn).toHaveBeenCalledOnce();
+	expect(f.router.state.location.search).toEqual({
+		create: true,
+		defaultTitle: "art-a",
+		resourceUid: "art-a",
+	});
+});
