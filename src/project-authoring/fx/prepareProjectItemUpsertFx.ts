@@ -1,8 +1,7 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { assertSpaceReferencesFx } from "~/project-authoring/fx/assertSpaceReferencesFx";
@@ -13,22 +12,22 @@ import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assert
 import { assertMaterialReferencesFx } from "~/project-authoring/fx/assertMaterialReferencesFx";
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 
-/** Compose an Item edit, then admit its references and project-wide Line identities. */
+/** Compose the core's detached Item with admitted peers, then recheck cross-definition invariants. */
 export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx")(function* (
 	project: ProjectPayloadSchema.Type,
 	item: ItemSchema.Type,
 ) {
 	const previous = project.config;
-	const { itemById, ...fields } = previous;
-	const config = prepareGameConfigFn(
-		GameConfigSchema.parse({
-			...fields,
-			items: {
-				...Object.fromEntries(itemById),
-				[item.uid]: item,
-			},
-		}),
-	);
+	const items = {
+		...Object.fromEntries(previous.itemById),
+		[item.uid]: item,
+	};
+	// Canonical record parsing omits this key; keep the prepared catalog round-trippable.
+	delete items.__proto__;
+	const config: GameConfig = {
+		...previous,
+		itemById: new Map(Object.entries(items)),
+	};
 	yield* assertSpaceReferencesFx(config, previous, "upsert-item");
 	yield* assertPlaylistReferencesFx(config, previous, "upsert-item");
 	yield* assertMaterialReferencesFx(config, "upsert-item");
