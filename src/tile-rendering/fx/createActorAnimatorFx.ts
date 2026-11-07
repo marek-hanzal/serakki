@@ -152,9 +152,8 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 							animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
 						cancelChannelFn(actor, channel);
 						cancelFn(animationsByOwner.get(ownerKey));
-						// Cancellation callbacks are allowed to retire the actor synchronously. Three.js
-						// destroys its transform internals at that point, so even reading the old pose
-						// would be a use-after-destroy.
+						// Reentrant cancellation callbacks may logically retire the actor or this owner.
+						// Do not start a successor animation after either has retired.
 						if (closed || actor.closed) return;
 
 						const fromX = actor.container.position.x;
