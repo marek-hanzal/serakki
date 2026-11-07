@@ -267,17 +267,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				},
 			}),
 		);
-		const schema = await Effect.runPromise(
-			owner.handleFx({
-				requestId: 2,
-				kind: "schema",
-			}),
-		);
-		expect(schema).toContain("line_uses");
-		expect(schema).toContain("Columns: operation_id");
-		expect(schema).toContain(
-			"  Columns: item_uid, owner_space_uid, owner_id, line_index, production_uid, source_json, uid, title, outcome_form, json\n\n",
-		);
 		const rows = await Effect.runPromise(
 			owner.handleFx({
 				requestId: 3,

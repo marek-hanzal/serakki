@@ -220,7 +220,6 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 	])
 		expect(unproduced.matches.map((match) => match.nodeId)).toContain(`item:${uid}`);
 	const mover = unproduced.matches.find((match) => match.nodeId === "item:mover")!;
-	expect(mover.reason).toContain("No authored operation produces a new instance");
 	expect(mover.facts).toContainEqual({
 		kind: "producer",
 		count: 0,

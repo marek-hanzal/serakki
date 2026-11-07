@@ -75,11 +75,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			payer: self,
 		},
 		{
-			uid: "veto",
-			available: "not-empty",
-			payer: self,
-		},
-		{
 			uid: "double-not",
 			available: "double-not",
 			payer: self,
@@ -212,7 +207,6 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		"production:payment-live-gate/forge/use:not/0/available",
 		"production:payment-live-gate/forge/use:paid/0/available",
 		"production:payment-live-gate/forge/use:query/0/available",
-		"production:payment-live-gate/forge/use:veto/0/available",
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);

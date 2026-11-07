@@ -207,16 +207,6 @@ export const factualAuditProjectFn = () => ({
 						},
 					],
 				}),
-				emptyLifetime: itemFn("emptyLifetime", {
-					interval: [
-						{
-							uid: "phase",
-							intervalMs: 100,
-							type: "sequence",
-							outcome: [],
-						},
-					],
-				}),
 				emptyLine: itemFn("emptyLine", {
 					production: {
 						maxQueueSize: 1,

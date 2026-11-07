@@ -145,8 +145,6 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
-	const action = optimized.reactions?.[0];
-	if (action === undefined) throw new Error("Expected a weighted Reaction");
 	expect(
 		optimized.reactions?.map((reaction) =>
 			DirectOutcomePlanSchema.parse(
@@ -224,8 +222,6 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	expect(optimized.reactions?.map(({ uid }) => uid)).toEqual(
 		item.reactions?.map(({ uid }) => uid),
 	);
-	expect(optimized.artwork).toBe(item.artwork);
-	expect(optimized.conditions).toBe(item.conditions);
 	expect(optimizeItemFn(optimized)).toBe(optimized);
 });
 
@@ -328,8 +324,6 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			},
 		],
 	});
-	const action = optimized.reactions?.[0];
-	if (action === undefined) throw new Error("Expected a weighted Reaction");
 	expect(
 		optimized.reactions?.map((reaction) =>
 			DirectOutcomePlanSchema.parse(

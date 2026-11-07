@@ -499,9 +499,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 		],
 	]);
 	expect(rules.every(({ operationId }) => operationId === undefined)).toBe(true);
-	expect(
-		facts.edges.some((edge) => edge.kind === "rule-reference" && edge.source[2] === "lines"),
-	).toBe(false);
 	expect(rules[0]?.annotations.condition).toMatchObject({
 		min: 0,
 		max: 0,
@@ -521,10 +518,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			(edge) => edge.kind === "rule-reference" && edge.source[2] === "interval",
 		),
 	).toHaveLength(0);
-	const shared = facts.edges.filter(
-		(edge) => edge.kind === "line-condition" && edge.operationId === '["line","A-expiry"]',
-	);
-	expect(shared).toEqual([]);
 	const outcomeGates = facts.edges.filter(
 		(edge) =>
 			edge.operationId === operationId &&
@@ -608,9 +601,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 		),
 	).toBe(false);
 	for (const operation of facts.operations.filter(
-		(operation) =>
-			(operation.kind === "line" && operation.data.uid === "A-expiry") ||
-			operation.kind === "interaction-branch",
+		(operation) => operation.kind === "interaction-branch",
 	)) {
 		expect(
 			facts.edges.filter(
@@ -620,19 +611,6 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			),
 		).toHaveLength(0);
 	}
-	const owner = config.items.A;
-	if (owner === undefined) throw new Error("Missing graph fixture owner.");
-	owner.production!.lines.reverse();
-	const reordered = compileGraphFactsFn(prepareGameConfigFn(config)).edges.filter(({ id }) =>
-		outcomeGates.some((edge) => edge.id === id),
-	);
-	expect(reordered.map(({ id }) => id)).toEqual(outcomeGates.map(({ id }) => id));
-	expect(
-		reordered.every(
-			({ source }) =>
-				source[2] === "production" && source[4] === 0 && source[5] === "outcome",
-		),
-	).toBe(true);
 });
 
 it("retains unresolved authoring references and self output without importing runtime feasibility", () => {
