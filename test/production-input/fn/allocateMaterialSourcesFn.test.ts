@@ -23,12 +23,7 @@ it("bounds candidate reads for a large conflict-free material batch", () => {
 			quantity,
 		},
 	]);
-	expect(result).toEqual(
-		candidates.map((sourceItemId) => ({
-			inputIndex: 0,
-			sourceItemId,
-		})),
-	);
+	expect(result.get(0)).toEqual(candidates);
 	// Count selection and result projection together, without a wall-clock threshold.
 	expect(reads).toBeLessThanOrEqual(3 * quantity);
 });
@@ -63,30 +58,34 @@ it("reroutes through occupied slots while preserving multi-item candidate order"
 		}),
 	);
 	// The last slot takes d; its old owner takes a, whose old owner takes the free c.
-	expect(allocateMaterialSourcesFn(Object.freeze(inputs))).toEqual([
-		{
-			inputIndex: 0,
-			sourceItemId: "b",
-		},
-		{
-			inputIndex: 0,
-			sourceItemId: "c",
-		},
-		{
-			inputIndex: 1,
-			sourceItemId: "a",
-		},
-		{
-			inputIndex: 1,
-			sourceItemId: "e",
-		},
-		{
-			inputIndex: 2,
-			sourceItemId: "f",
-		},
-		{
-			inputIndex: 3,
-			sourceItemId: "d",
-		},
-	]);
+	expect(allocateMaterialSourcesFn(Object.freeze(inputs))).toEqual(
+		new Map([
+			[
+				0,
+				[
+					"b",
+					"c",
+				],
+			],
+			[
+				1,
+				[
+					"a",
+					"e",
+				],
+			],
+			[
+				2,
+				[
+					"f",
+				],
+			],
+			[
+				3,
+				[
+					"d",
+				],
+			],
+		]),
+	);
 });

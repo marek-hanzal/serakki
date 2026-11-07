@@ -3,20 +3,15 @@ export namespace allocateMaterialSourcesFn {
 		readonly inputIndex: number;
 		/** Eligible runtime identities in the caller's deterministic source order. */
 		readonly itemIds: readonly string[];
-		/** Exact additional quantity after fixed stored/in-flight claims. */
+		/** Exact number of distinct identities required by this input. */
 		readonly quantity: number;
-	}
-
-	export interface Entry {
-		readonly inputIndex: number;
-		readonly sourceItemId: string;
 	}
 }
 
 /** Allocates disjoint material identities; overlapping groups may require an alternating path. */
 export const allocateMaterialSourcesFn = (
 	inputs: readonly allocateMaterialSourcesFn.Slot[],
-): readonly allocateMaterialSourcesFn.Entry[] => {
+): ReadonlyMap<number, readonly string[]> => {
 	const slots = inputs.map((input) => ({
 		...input,
 		nextCandidateIndex: 0,
@@ -24,16 +19,7 @@ export const allocateMaterialSourcesFn = (
 	}));
 	type Slot = (typeof slots)[number];
 	const ownerByItemId = new Map<string, Slot>();
-	const allocateOneFn = (start: Slot): boolean => {
-		// Claims only grow, even when their owners change. Resume only this direct scan;
-		// the fallback must revisit occupied candidates to find alternating paths.
-		while (start.nextCandidateIndex < start.itemIds.length) {
-			const itemId = start.itemIds[start.nextCandidateIndex++];
-			if (itemId === undefined || ownerByItemId.has(itemId)) continue;
-			start.selected.add(itemId);
-			ownerByItemId.set(itemId, start);
-			return true;
-		}
+	const findReassignmentPathFn = (start: Slot, owners: ReadonlyMap<string, Slot>) => {
 		const pending = [
 			start,
 		];
@@ -49,20 +35,13 @@ export const allocateMaterialSourcesFn = (
 		]);
 		for (const slot of pending) {
 			for (const itemId of slot.itemIds) {
-				const owner = ownerByItemId.get(itemId);
-				if (owner === undefined) {
-					let destination = slot;
-					let availableId = itemId;
-					while (true) {
-						destination.selected.add(availableId);
-						ownerByItemId.set(availableId, destination);
-						const path = pathBySlot.get(destination);
-						if (path === undefined) return true;
-						destination.selected.delete(path.itemId);
-						availableId = path.itemId;
-						destination = path.slot;
-					}
-				}
+				const owner = owners.get(itemId);
+				if (owner === undefined)
+					return {
+						slot,
+						itemId,
+						pathBySlot,
+					};
 				if (visited.has(owner)) continue;
 				visited.add(owner);
 				pathBySlot.set(owner, {
@@ -72,7 +51,31 @@ export const allocateMaterialSourcesFn = (
 				pending.push(owner);
 			}
 		}
-		return false;
+		return undefined;
+	};
+	const allocateOneFn = (start: Slot): boolean => {
+		// Resume direct scans, but search every candidate again when rerouting occupied slots.
+		while (start.nextCandidateIndex < start.itemIds.length) {
+			const itemId = start.itemIds[start.nextCandidateIndex++];
+			if (itemId === undefined || ownerByItemId.has(itemId)) continue;
+			start.selected.add(itemId);
+			ownerByItemId.set(itemId, start);
+			return true;
+		}
+		const reassignment = findReassignmentPathFn(start, ownerByItemId);
+		if (reassignment === undefined) return false;
+		// Only a complete path changes ownership; failed searches leave all allocations intact.
+		let destination = reassignment.slot;
+		let availableId = reassignment.itemId;
+		while (true) {
+			destination.selected.add(availableId);
+			ownerByItemId.set(availableId, destination);
+			const path = reassignment.pathBySlot.get(destination);
+			if (path === undefined) return true;
+			destination.selected.delete(path.itemId);
+			availableId = path.itemId;
+			destination = path.slot;
+		}
 	};
 	// Preserve narrow-first choices; reroute an earlier claim to satisfy another input.
 	const orderedSlots = [
@@ -81,12 +84,11 @@ export const allocateMaterialSourcesFn = (
 	for (const slot of orderedSlots) {
 		while (slot.selected.size < slot.quantity) if (!allocateOneFn(slot)) break;
 	}
-	return orderedSlots.flatMap((slot) =>
-		slot.itemIds
-			.filter((id) => slot.selected.has(id))
-			.map((sourceItemId) => ({
-				inputIndex: slot.inputIndex,
-				sourceItemId,
-			})),
+	// Reassignment changes Set insertion order; callers receive the original candidate order.
+	return new Map(
+		orderedSlots.map((slot) => [
+			slot.inputIndex,
+			slot.itemIds.filter((id) => slot.selected.has(id)),
+		]),
 	);
 };
