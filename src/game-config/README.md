@@ -106,7 +106,7 @@ Item Diagnostics is a pure accepted-config projection under `game-config-diagnos
 
 `config.spaces` is the one required catalogue. Definitions have no ownership mode. Their `mask` lists excluded coordinates (`[]` is a full rectangle); canonical validation rejects duplicate/outside exclusions, a fully disabled Board and initial Items on excluded cells. `start.currentSpaceUid` selects the initial global instance; `start.initialSpaceUids` explicitly determines eager global initialization. Both global and Item-owned destinations select the same stable definition UID. Semantic validation and deletion guards follow `in-space` Rules, navigation, transport, explicit Item placement, resets and startup references with exact provenance. Project `meta.defaultSpaceSize` supplies defaults for new definitions only; it is never runtime geometry for an undefined room.
 
-Space definitions own local `conditions`, direct `reactions` and direct `interval` collections. Each consumer resolves its own authored definitions; none owns a Line or input payment. [SpaceSchema](../space/schema/SpaceSchema.ts) owns no-Self admission.
+Space definitions own local `conditions` and direct `interval` collections. Each consumer resolves its own authored definitions; none owns a Line or input payment. [SpaceSchema](../space/schema/SpaceSchema.ts) owns no-Self admission.
 
 The Runtime owns exact instance IDs and their active definition mapping. Reset may replace the active definition while preserving the instance identity; Graph only describes the authored references, never live instances. Save hydration restores instance state without expanding layouts again. All existing instances participate in Tick, regardless of ownership or visibility.
 

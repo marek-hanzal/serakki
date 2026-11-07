@@ -12,7 +12,16 @@ export namespace useSpaceFormNavigation {
 	export interface Props {
 		readonly space?: SpaceSchema.Type;
 		readonly section: SpaceSection;
-		readonly selection?: FormSelection;
+		readonly selection?: Pick<
+			FormSelection,
+			| "lineUid"
+			| "ruleSetUid"
+			| "conditionUid"
+			| "intervalUid"
+			| "outcomeSetIndex"
+			| "outcomeRollIndex"
+			| "outcomeIndex"
+		>;
 	}
 
 	export interface Output {

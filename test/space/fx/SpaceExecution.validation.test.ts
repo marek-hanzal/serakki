@@ -5,7 +5,6 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
-import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { configFn, initializeFx, globalRoom } from "./SpaceExecution.test/fixture";
@@ -129,7 +128,6 @@ it("rejects forbidden Space logic at engine validation and consumer entry with e
 					stepStart: runtime,
 				}),
 			);
-			yield* checkFx(settleReactionsFx(runtime));
 		}).pipe(
 			useGameFx({
 				config: configFn(),

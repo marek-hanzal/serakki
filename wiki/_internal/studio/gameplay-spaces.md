@@ -12,11 +12,11 @@ Hint: Item Instance, Space
 
 An Inventory is a Space owned by one Item instance: two boxes never share contents. Each instance creates at most one room per Space UID, initialized on first use and preserved on later visits. Destroying the owner recursively destroys its Inventories and their contents. Nested or self-referential Inventories are allowed.
 
-## Space Line behavior
+## Space timer behavior
 
-Hint: Space Reactions Interval Origin
+Hint: Space Interval Origin
 
-A Space owns its Conditions and Reactions. Canonical configuration and MCP also retain Space Intervals; Studio has no Space timer editor. Reactions own direct `sequence`, `roll` or `roll-set` Outcomes with an optional Available Condition. Intervals also own direct Outcome plans. Every initialized global or Inventory instance runs independent saved timer/Reaction state, including offscreen; re-entry adds no consumer. Reset replaces that exact execution generation, and Inventory destruction discards it. Each Interval has its own UID and saved phase, retries on later pulses, and never implies room removal; Reactions retain their normal waiting policy and share the Item/Space wave budget.
+A Space owns local Conditions. Canonical configuration and MCP also retain Space Intervals; Studio has no Space timer editor. Each Interval has a direct `sequence`, `roll` or `roll-set` Outcome plan with an optional Available Condition, an owner-local UID and an independent saved phase. Every initialized global or Inventory instance runs its own timers, including offscreen. Re-entry preserves them, reset replaces the exact execution generation, and Inventory destruction discards it. A blocked or unavailable pulse retries at the next period without implicit room removal.
 
 Item and Space Intervals have no input payments. A Space has no Self Item, own Counters or implied Inventory owner. Use Item Drop, queried Counter changes and Order, global/Previous navigation, Space reset, Time, Playlist or Atmosphere. Self Drop, Move, Remove, Replace, Counter Self and Item Inventory destinations reject canonical admission.
 

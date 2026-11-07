@@ -63,7 +63,7 @@ CREATE TABLE reactions AS SELECT i.owner_item_uid, i.owner_space_uid, i.owner_id
  json_extract(r.value,'$.type') AS action_type,
  json_extract(r.value,'$.available') AS available_condition_uid,
  json_insert(i.source_json,'$[#]','reactions','$[#]',r.key) AS source_json, r.value AS json
- FROM behavior_owners i,json_each(i.json,'$.reactions') r;
+ FROM behavior_owners i,json_each(i.json,'$.reactions') r WHERE i.owner_item_uid IS NOT NULL;
 CREATE UNIQUE INDEX reactions_owner_uid ON reactions(owner_id,uid);
 CREATE TABLE line_inputs AS SELECT l.uid AS line_uid, i.key AS input_index,
  l.item_uid AS owner_item_uid, l.owner_space_uid, l.owner_id, json_extract(i.value,'$.type') AS type,
@@ -199,7 +199,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		intervals:
 			"One periodic action per authored Item or Space, keyed by (owner_id,uid). interval_index is authored execution order; interval_ms is its period. source_json includes that array index. Each plan joins graph_operations(kind=interval, data.uid) on its exact owner and UID. An unavailable or blocked attempt waits until the next pulse. No runtime phase is projected.",
 		reactions:
-			"One Item- or Space-local Reaction header, keyed by (owner_id,uid). condition_uid and available_condition_uid join conditions on BOTH owner_id and uid. action_type is sequence, roll or roll-set; join graph_operations(kind='reaction', owner_id, data.uid) and outcomes(operation_id). Outcomes retain their sets and rolls. source_json is the exact authored occurrence. Unavailability or a blocked Outcome keeps an activation pending; false cancels/rearms it.",
+			"One Item-local Reaction header, keyed by (owner_id,uid). condition_uid and available_condition_uid join conditions on BOTH owner_id and uid. action_type is sequence, roll or roll-set; join graph_operations(kind='reaction', owner_id, data.uid) and outcomes(operation_id). Outcomes retain their sets and rolls. source_json is the exact authored occurrence. Unavailability or a blocked Outcome keeps an activation pending; false cancels/rearms it.",
 		line_use_subjects:
 			"One statically known possible Self definition per Line operation. Join on operation_id; subject_item_uid + a Self Counter UID joins counters. Direct interaction branches expose Self through graph_operations.json selfItemUids. This projects authored possibilities, not runtime eligibility. Ordinary consumers bind their owner; counterparty branches expand their Item/Group/Any selector. Conditions still belong to owner_item_uid.",
 		line_inputs:
@@ -239,7 +239,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 	guide: `Read-only analytical SQLite projection; no Runtime, Board state, feasibility or acquisition estimates.
 Start with sql_schema, then small SELECTs; use LIMIT and explicit ORDER BY for repeatable pages.
 SQL values: TEXT/INTEGER/REAL/NULL; booleans are 0/1. All *_ms columns are milliseconds; indexes are zero-based. json/config_json/source_json columns are JSON TEXT, preserved as strings in JSONL. Use json_extract, json_each or json_tree to explore every field, including fields without normalized columns.
-RuleSet/Condition/Reaction UIDs are scoped to one authored Item or Space. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Counters remain Item-only, joined on owner_item_uid AND uid. A UID-only join mixes unrelated definitions. Counter Rules resolve their Self definitions through rule-counter edges. Counter costs and mutations use counter_owner_item_uid for explicit query targets. Counter values, bounds, costs and deltas use authored decimal values.
+RuleSet and Condition UIDs are scoped to one authored Item or Space; Reaction UIDs are Item-local. Join their tables on owner_id AND uid; owner_item_uid and owner_space_uid are mutually exclusive. Counters remain Item-only, joined on owner_item_uid AND uid. A UID-only join mixes unrelated definitions. Counter Rules resolve their Self definitions through rule-counter edges. Counter costs and mutations use counter_owner_item_uid for explicit query targets. Counter values, bounds, costs and deltas use authored decimal values.
 Item groups are authored definition memberships in item_groups. Group selectors retain one authored row; join group_name (or selector_group_name) to inspect all concrete member definitions. Membership expansion never changes Line/operation/Outcome counts and never establishes runtime presence or consumability.
 Pattern cells remain complete in condition_nodes.json. For type=pattern expand json_each(json,'$.cells') and extend source_json with cells and the cell key. graph_edges rule-reference rows retain the exact selector source and patternCell annotation.
 Only one read statement is admitted (SELECT, WITH, EXPLAIN). Bind ? placeholders through params, never interpolate values. Writes, ATTACH, transaction control and PRAGMA statements are rejected.

@@ -29,7 +29,6 @@ const emptyWorkFn = () => ({
 	interactions: 0,
 	jobs: 0,
 	hits: 0,
-	spaceHits: 0,
 	evaluations: 0,
 	attempts: 0,
 });
@@ -158,15 +157,8 @@ const runFx = Effect.gen(function* () {
 					activity.moves += Number(event.type === "item:moved");
 					activity.interactions += Number(event.type === "item:interacted");
 					activity.jobs += Number(event.type === "job:completed");
-					if (event.type === "counter:changed") {
-						if (event.counterUid === "hits")
-							activity.hits += Math.max(0, event.state.value - event.previous.value);
-						if (event.counterUid === "spaceHits")
-							activity.spaceHits += Math.max(
-								0,
-								event.state.value - event.previous.value,
-							);
-					}
+					if (event.type === "counter:changed" && event.counterUid === "hits")
+						activity.hits += Math.max(0, event.state.value - event.previous.value);
 				}
 			}
 			all.push(...samples);
@@ -174,7 +166,6 @@ const runFx = Effect.gen(function* () {
 			work.interactions += activity.interactions;
 			work.jobs += activity.jobs;
 			work.hits += activity.hits;
-			work.spaceHits += activity.spaceHits;
 			work.evaluations += activity.evaluations;
 			work.attempts += activity.attempts;
 			const runtime = yield* readRuntimeFx();
@@ -204,7 +195,6 @@ const runFx = Effect.gen(function* () {
 				"interactions",
 				"jobs",
 				"hits",
-				"spaceHits",
 				"attempts",
 			] as const)
 				assert(

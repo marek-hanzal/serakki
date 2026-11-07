@@ -87,9 +87,6 @@ describe("parseGameSourceFileFx", () => {
 				},
 			],
 			conditions: item.conditions,
-			reactions: [
-				createReactionFn(),
-			],
 		};
 		const result = Effect.runSync(
 			parseGameSourceFileFx({
@@ -126,7 +123,6 @@ describe("parseGameSourceFileFx", () => {
 			`${code} config.items.water.interval.0.uid`,
 			`${code} config.items.water.reactions.0.uid`,
 			`${code} config.spaces.0.interval.0.uid`,
-			`${code} config.spaces.0.reactions.0.uid`,
 		]);
 	});
 

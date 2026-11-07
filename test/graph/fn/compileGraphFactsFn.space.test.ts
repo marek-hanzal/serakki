@@ -23,7 +23,6 @@ it("keeps Space direct plans and their Condition references separate from matchi
 	expect(operations.map((operation) => operation.kind)).toEqual([
 		"interval",
 		"interval",
-		"reaction",
 	]);
 	const nodes = new Map(
 		facts.nodes.map((node) => [
@@ -39,9 +38,7 @@ it("keeps Space direct plans and their Condition references separate from matchi
 			(edge) => edge.operationId === operation.id && edge.to === "item:B",
 		);
 		if (output === undefined) throw Error("Missing direct plan output");
-		expect(output.kind).toBe(
-			operation.kind === "reaction" ? "reaction-item-outcome" : "interval-item-outcome",
-		);
+		expect(output.kind).toBe("interval-item-outcome");
 		expect(output.source.slice(0, 4)).toEqual(operation.source);
 		const text = readGraphFlowEvidenceFn(
 			operation,

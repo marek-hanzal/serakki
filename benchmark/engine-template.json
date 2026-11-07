@@ -99,173 +99,6 @@
 						},
 						"min": 1
 					}
-				},
-				{
-					"uid": "space-ready",
-					"title": "space-ready",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:pulse-ready"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				},
-				{
-					"uid": "extra-ready:0",
-					"title": "phase-on",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-on"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				},
-				{
-					"uid": "extra-ready:1",
-					"title": "phase-on",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-on"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				},
-				{
-					"uid": "extra-ready:2",
-					"title": "phase-on",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-on"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				},
-				{
-					"uid": "extra-ready:3",
-					"title": "phase-on",
-					"root": {
-						"type": "range",
-						"query": {
-							"selector": {
-								"type": "item",
-								"itemUid": "stress:phase-on"
-							},
-							"distance": "any"
-						},
-						"min": 1
-					}
-				}
-			],
-			"reactions": [
-				{
-					"uid": "watch",
-					"title": "Space watch",
-					"conditionUid": "space-ready",
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "query",
-								"itemUid": "stress:clock",
-								"distance": "far"
-							},
-							"counterUid": "spaceHits",
-							"delta": 1
-						}
-					]
-				},
-				{
-					"uid": "extra-watch:0",
-					"title": "Space extra watch 0",
-					"conditionUid": "extra-ready:0",
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "query",
-								"itemUid": "stress:clock",
-								"distance": "far"
-							},
-							"counterUid": "spaceHits",
-							"delta": 1
-						}
-					]
-				},
-				{
-					"uid": "extra-watch:1",
-					"title": "Space extra watch 1",
-					"conditionUid": "extra-ready:1",
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "query",
-								"itemUid": "stress:clock",
-								"distance": "far"
-							},
-							"counterUid": "spaceHits",
-							"delta": 1
-						}
-					]
-				},
-				{
-					"uid": "extra-watch:2",
-					"title": "Space extra watch 2",
-					"conditionUid": "extra-ready:2",
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "query",
-								"itemUid": "stress:clock",
-								"distance": "far"
-							},
-							"counterUid": "spaceHits",
-							"delta": 1
-						}
-					]
-				},
-				{
-					"uid": "extra-watch:3",
-					"title": "Space extra watch 3",
-					"conditionUid": "extra-ready:3",
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "counter",
-							"target": {
-								"type": "query",
-								"itemUid": "stress:clock",
-								"distance": "far"
-							},
-							"counterUid": "spaceHits",
-							"delta": 1
-						}
-					]
 				}
 			]
 		}
@@ -354,12 +187,6 @@
 					"uid": "energy",
 					"title": "energy",
 					"initial": 5
-				},
-				{
-					"min": 0,
-					"uid": "spaceHits",
-					"title": "spaceHits",
-					"initial": 0
 				}
 			],
 			"conditions": [
@@ -942,16 +769,6 @@
 							"itemUid": "stress:phase-on"
 						},
 						{
-							"type": "item",
-							"subject": "item",
-							"itemUid": "stress:pulse-ready",
-							"placement": "drop",
-							"quantity": {
-								"min": 1,
-								"max": 1
-							}
-						},
-						{
 							"type": "atmosphere",
 							"atmosphereUid": "stress:atmosphere:b"
 						}
@@ -981,42 +798,8 @@
 							"itemUid": "stress:phase-off"
 						},
 						{
-							"type": "item",
-							"subject": "item",
-							"itemUid": "stress:pulse-ready",
-							"placement": "drop",
-							"quantity": {
-								"min": 1,
-								"max": 1
-							}
-						},
-						{
 							"type": "atmosphere",
 							"atmosphereUid": "stress:atmosphere:a"
-						}
-					]
-				}
-			]
-		},
-		"stress:pulse-ready": {
-			"uid": "stress:pulse-ready",
-			"title": "stress:pulse-ready",
-			"ui": "detail",
-			"trigger": "open",
-			"progress": "default",
-			"artwork": {
-				"scale": 1,
-				"materialUid": "stress:material"
-			},
-			"conditions": [],
-			"interval": [
-				{
-					"uid": "phase",
-					"intervalMs": 100,
-					"type": "sequence",
-					"outcome": [
-						{
-							"type": "remove"
 						}
 					]
 				}

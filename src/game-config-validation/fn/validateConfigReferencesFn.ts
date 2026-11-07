@@ -965,11 +965,6 @@ const validateSpaceReferencesFn = ({
 			referenceId,
 			message: `Space ${space.title} references missing ${reference} ${referenceId}.`,
 		});
-	const conditionFn = (uid: string | undefined, relativePath: DiagnosticPathSchema.Type) => {
-		if (uid === undefined) return;
-		if (!space.conditions.some((entry) => entry.uid === uid))
-			missingFn(DiagnosticRecordEntityEnumSchema.enum.Condition, uid, relativePath);
-	};
 	for (const [conditionIndex, condition] of space.conditions.entries())
 		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
 			const rulePath = [
@@ -1040,13 +1035,6 @@ const validateSpaceReferencesFn = ({
 				)
 				.otherwise(() => undefined);
 		}
-	for (const [index, reaction] of (space.reactions ?? []).entries())
-		conditionFn(reaction.conditionUid, [
-			"reactions",
-			index,
-			"conditionUid",
-		]);
-
 	for (const entry of readSpaceOutcomeEntriesFn(space)) {
 		diagnostics.push(
 			...validateOutcomeReferencesFn({

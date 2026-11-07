@@ -1,6 +1,5 @@
 import { readScheduleStateIssueFn } from "~/item-schedule/fn/readScheduleStateIssueFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readReactionStateIssuesFn } from "~/reaction/fn/readReactionStateIssuesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { SpaceExecutionIssueSchema } from "~/space/schema/SpaceExecutionIssueSchema";
@@ -10,7 +9,7 @@ import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginF
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 import type { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 
-/** Commit and hydration require the saved phase and activation receipts without restarting them. */
+/** Commit and hydration require the saved timer phases without restarting them. */
 export const checkSpaceExecutionStatesFn = ({
 	runtime,
 	config,
@@ -45,17 +44,13 @@ export const checkSpaceExecutionStatesFn = ({
 					],
 					message: issue.message,
 				});
-		const addFn = (reason: SpaceExecutionIssueSchema.Type["reason"], reactionUid?: string) =>
+		const addFn = (reason: SpaceExecutionIssueSchema.Type["reason"]) =>
 			issues.push({
 				type: "space:execution",
 				space,
 				reason,
-				reactionUid,
 			});
-		if (
-			definition === undefined ||
-			(definition.interval === undefined && !definition.reactions?.length)
-		) {
+		if (definition === undefined || definition.interval === undefined) {
 			if (state !== undefined) addFn("unexpected-state");
 			continue;
 		}
@@ -67,7 +62,7 @@ export const checkSpaceExecutionStatesFn = ({
 			addFn("invalid-state");
 			continue;
 		}
-		// biome-ignore lint/plugin/review-if-heavy-block: Definition, receipt and origin checks report distinct diagnostics before schedule and Reaction validation.
+		// biome-ignore lint/plugin/review-if-heavy-block: Definition, receipt and origin checks report distinct diagnostics before schedule validation.
 		if (
 			!isSpaceCellFn({
 				geometry: definition,
@@ -83,12 +78,6 @@ export const checkSpaceExecutionStatesFn = ({
 			state: state.schedule,
 		});
 		if (scheduleIssue !== undefined) addFn(scheduleIssue);
-		for (const { reactionUid } of readReactionStateIssuesFn({
-			definitions: definition.reactions ?? [],
-			states: state.reactions,
-			sequence: state.reactionSequence,
-		}))
-			addFn("invalid-reaction", reactionUid);
 	}
 	return issues;
 };

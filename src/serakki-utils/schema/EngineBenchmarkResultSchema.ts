@@ -16,7 +16,6 @@ const work = z
 		interactions: z.number(),
 		jobs: z.number(),
 		hits: z.number(),
-		spaceHits: z.number(),
 		evaluations: z.number(),
 		attempts: z.number(),
 	})

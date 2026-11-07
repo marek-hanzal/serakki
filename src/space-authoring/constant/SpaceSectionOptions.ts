@@ -22,11 +22,6 @@ export const SpaceSectionOptions = [
 		label: "Conditions",
 		shortcut: "c",
 	},
-	{
-		value: "reactions",
-		label: "Reactions",
-		shortcut: "e",
-	},
 ] as const satisfies readonly {
 	readonly value: SpaceSection;
 	readonly label: string;

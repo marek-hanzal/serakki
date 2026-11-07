@@ -1368,11 +1368,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
-	const compileReactionFactsFn = (
-		{ kind, definition }: DefinitionOwner,
-		owner: string,
-		base: Source,
-	) => {
+	const compileReactionFactsFn = (definition: ItemSchema.Type, owner: string, base: Source) => {
 		for (const { outcome, path } of readReactionOutcomeEntriesFn(definition)) {
 			const source = [
 				...base,
@@ -1396,23 +1392,14 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			];
 			edgeFn(
 				owner,
-				logicNodeFn("condition", definition.uid, outcome.conditionUid, triggerSource, kind),
+				logicNodeFn("condition", definition.uid, outcome.conditionUid, triggerSource),
 				"reaction-condition",
 				triggerSource,
 				id,
 			);
-			outcomeFn(
+			outcomeFn(owner, id, outcome, source, "reaction-item-outcome", [
 				owner,
-				id,
-				outcome,
-				source,
-				"reaction-item-outcome",
-				kind === "item"
-					? [
-							owner,
-						]
-					: [],
-			);
+			]);
 		}
 	};
 	const compileScheduleFactsFn = (
@@ -1746,14 +1733,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		);
 		compileItemLineFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
-		compileReactionFactsFn(
-			{
-				kind: "item",
-				definition: item,
-			},
-			owner,
-			base,
-		);
+		compileReactionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
 		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
 			const source = [
@@ -1795,14 +1775,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "space",
 				definition: space,
 			},
-			base,
-		);
-		compileReactionFactsFn(
-			{
-				kind: "space",
-				definition: space,
-			},
-			owner,
 			base,
 		);
 		compileScheduleFactsFn(space, owner, base);

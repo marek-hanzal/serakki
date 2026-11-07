@@ -89,15 +89,6 @@ export const spaceConfigFn = () =>
 							},
 						},
 					],
-					reactions: [
-						{
-							uid: "pulse",
-							title: "Room reaction",
-							conditionUid: "gate",
-							available: "gate",
-							...outputFn("B"),
-						},
-					],
 					interval: [
 						{
 							uid: "interval",

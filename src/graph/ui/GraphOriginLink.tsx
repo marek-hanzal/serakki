@@ -81,29 +81,7 @@ export const GraphOriginLink = ({
 					(entry) => `space:${entry.uid}` === operation.owner,
 				);
 				if (space === undefined) return null;
-				const sectionId = match(operation)
-					.with(
-						{
-							kind: "reaction",
-						},
-						() => "reactions" as const,
-					)
-					.with(
-						{
-							kind: "interval",
-						},
-						() => "general" as const,
-					)
-					.with(
-						{
-							kind: "line",
-						},
-						(line) =>
-							match(readLineOriginFn(line).sectionId)
-								.with("reactions", (section) => section)
-								.otherwise(() => "general" as const),
-					)
-					.otherwise(() => "general" as const);
+				const sectionId = "general";
 				return (
 					<ButtonLink
 						data-action={`edit space ${space.uid} ${sectionId}`}
@@ -125,20 +103,12 @@ export const GraphOriginLink = ({
 							outcomeIndex: match(operation)
 								.with(
 									{
-										kind: P.union("interval", "reaction"),
+										kind: "interval",
 										data: {
 											type: P.union("sequence", "roll", "roll-set"),
 										},
 									},
 									() => annotations.outcomeIndex,
-								)
-								.otherwise(() => undefined),
-							reactionUid: match(operation)
-								.with(
-									{
-										kind: "reaction",
-									},
-									({ data }) => data.uid,
 								)
 								.otherwise(() => undefined),
 						}}

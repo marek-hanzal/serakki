@@ -1,4 +1,3 @@
-import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { optimizeItemFn } from "~/item-authoring/fn/optimizeItemFn";
 import { optimizeConditionsFn } from "~/condition/fn/optimizeConditionsFn";
@@ -14,14 +13,12 @@ export const optimizeGameConfigFn = (config: GameConfigSchema.Type): GameConfigS
 	);
 	const spaces = config.spaces.map((space) => {
 		const conditions = optimizeConditionsFn(space.conditions);
-		const reactions = optimizeReactionsFn(space.reactions);
 
-		return conditions === space.conditions && reactions === space.reactions
+		return conditions === space.conditions
 			? space
 			: {
 					...space,
 					conditions,
-					reactions,
 				};
 	});
 	return entries.every(([uid, item]) => item === config.items[uid]) &&

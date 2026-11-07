@@ -116,63 +116,55 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 		typeof conditionIssue?.path[1] === "number"
 			? value.conditions[conditionIssue.path[1]]
 			: undefined;
-	const rootList = section === "reactions";
 	const content = (
 		<div
-			className="grid w-full min-h-0 gap-6 data-[ui-list=true]:flex data-[ui-list=true]:flex-1 data-[ui-list=true]:flex-col data-[ui-board=true]:h-full data-[ui-board=true]:py-6 data-[ui-board=true]:grid-rows-[auto_minmax(0,1fr)]"
+			className="grid w-full min-h-0 gap-6 data-[ui-board=true]:h-full data-[ui-board=true]:py-6 data-[ui-board=true]:grid-rows-[auto_minmax(0,1fr)]"
 			{...readDataUiFn({
 				dataUi: "SpaceForm",
 				state: {
 					board: section === "board",
-					list: rootList,
 				},
 			})}
 		>
-			{rootList ? null : (
-				<StudioFormSectionDivider
-					title={sectionTitle}
-					afterTitle={
-						section === "board" && invalidCondition !== undefined
-							? match(space)
-									.with(P.nullish, () => (
-										<LinkButtonLink
-											data-action="fix condition"
-											from={studioEntry}
-											to="./spaces/new/$sectionId"
-											params={{
-												projectId: project.projectId,
-												sectionId: "general",
-											}}
-											onClick={() =>
-												openConditionRepairFn(invalidCondition.uid)
-											}
-										>
-											Fix condition:{" "}
-											{invalidCondition.title || "Unnamed Condition"}
-										</LinkButtonLink>
-									))
-									.otherwise((space) => (
-										<LinkButtonLink
-											data-action="fix condition"
-											from={studioEntry}
-											to="./spaces/$spaceUid/form/$sectionId"
-											params={{
-												projectId: project.projectId,
-												spaceUid: space.uid,
-												sectionId: "general",
-											}}
-											onClick={() =>
-												openConditionRepairFn(invalidCondition.uid)
-											}
-										>
-											Fix condition:{" "}
-											{invalidCondition.title || "Unnamed Condition"}
-										</LinkButtonLink>
-									))
-							: undefined
-					}
-				/>
-			)}
+			<StudioFormSectionDivider
+				title={sectionTitle}
+				afterTitle={
+					section === "board" && invalidCondition !== undefined
+						? match(space)
+								.with(P.nullish, () => (
+									<LinkButtonLink
+										data-action="fix condition"
+										from={studioEntry}
+										to="./spaces/new/$sectionId"
+										params={{
+											projectId: project.projectId,
+											sectionId: "general",
+										}}
+										onClick={() => openConditionRepairFn(invalidCondition.uid)}
+									>
+										Fix condition:{" "}
+										{invalidCondition.title || "Unnamed Condition"}
+									</LinkButtonLink>
+								))
+								.otherwise((space) => (
+									<LinkButtonLink
+										data-action="fix condition"
+										from={studioEntry}
+										to="./spaces/$spaceUid/form/$sectionId"
+										params={{
+											projectId: project.projectId,
+											spaceUid: space.uid,
+											sectionId: "general",
+										}}
+										onClick={() => openConditionRepairFn(invalidCondition.uid)}
+									>
+										Fix condition:{" "}
+										{invalidCondition.title || "Unnamed Condition"}
+									</LinkButtonLink>
+								))
+						: undefined
+				}
+			/>
 			{section === "board" || invalidCondition === undefined ? null : (
 				<LinkButton
 					data-action="fix condition"
@@ -201,10 +193,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 					triggerHidden
 				/>
 			)}
-			<div
-				className="flex min-w-0 min-h-0 flex-col gap-6 data-[ui-list=true]:flex-1"
-				data-ui-list={rootList}
-			>
+			<div className="flex min-w-0 min-h-0 flex-col gap-6">
 				{match(section)
 					.with("general", () => (
 						<StudioFormCard>
@@ -395,18 +384,11 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 							)}
 						</>
 					))
-					.with("conditions", "reactions", (section) => (
+					.with("conditions", (section) => (
 						<SpaceExecutionFields
 							key={`${section}:${selection.conditionUid ?? ""}`}
 							section={section}
 							value={value}
-							onChangeFn={(next) => {
-								touchFieldFn(section);
-								setValueFn((current) => ({
-									...current,
-									[section]: next[section],
-								}));
-							}}
 						/>
 					))
 					.exhaustive()}
@@ -493,7 +475,7 @@ export const SpaceForm = ({ space, section, selection = {} }: SpaceFormProps) =>
 					<StudioFormPanels
 						key={section}
 						title={sectionTitle}
-						rootList={rootList}
+						rootList={false}
 					>
 						{content}
 						{section === "general" ? (

@@ -18,14 +18,12 @@ export const SpaceExecutionIssueSchema = z
 			)
 			.optional(),
 		message: z.string().optional(),
-		reactionUid: IdSchema.optional(),
 		reason: z.enum([
 			"missing-state",
 			"unexpected-state",
 			"invalid-state",
 			"invalid-origin",
 			"invalid-phase",
-			"invalid-reaction",
 			"unsupported-rule",
 			"unsupported-outcome",
 		]),

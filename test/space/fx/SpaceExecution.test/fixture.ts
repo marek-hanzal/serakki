@@ -175,16 +175,6 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						]),
 					},
 				],
-				reactions: [
-					{
-						uid: "weather",
-						title: "Weather",
-						conditionUid: "condition:daytime",
-						...tableFn([
-							spawnFn("fog"),
-						]),
-					},
-				],
 				...room,
 			},
 			{

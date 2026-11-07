@@ -17,7 +17,6 @@ export const CreateSpaceInputSchema = SpaceLayoutSchema.safeExtend({
 	mask: SpaceSchema.shape.mask,
 	origin: SpaceSchema.shape.origin,
 	conditions: SpaceSchema.shape.conditions,
-	reactions: SpaceSchema.shape.reactions,
 	interval: SpaceSchema.shape.interval,
 }).meta({
 	...SpaceLayoutSchema.meta(),

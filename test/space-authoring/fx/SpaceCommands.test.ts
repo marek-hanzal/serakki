@@ -75,7 +75,7 @@ it("rejects referenced deletion before persistence", async () => {
 	expect(write).not.toHaveBeenCalled();
 });
 
-it("copies independent Space Lines with fresh global UIDs while retaining every consumer binding", () => {
+it("copies independent Space Conditions and timers while retaining their local identities", () => {
 	const original = SpaceSchema.parse({
 		uid: "original",
 		title: "Original",
@@ -84,25 +84,6 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-		reactions: [
-			{
-				uid: "reaction",
-				title: "Reaction",
-				conditionUid: "condition:daytime",
-				type: "roll",
-				roll: [
-					{
-						chance: 0,
-						outcome: [
-							{
-								type: "time",
-								time: 0,
-							},
-						],
-					},
-				],
-			},
-		],
 		interval: [
 			{
 				uid: "interval",
@@ -122,7 +103,6 @@ it("copies independent Space Lines with fresh global UIDs while retaining every 
 	for (let generation = 0; generation < 8; generation += 1) {
 		const copied = SpaceSchema.parse(copySpaceFn(previous, `copy-${generation}`));
 		expect(copied.conditions).toEqual(original.conditions);
-		expect(copied.reactions).toEqual(original.reactions);
 		expect(copied.interval).toEqual(original.interval);
 		previous = copied;
 	}

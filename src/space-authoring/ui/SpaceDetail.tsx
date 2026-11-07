@@ -99,7 +99,6 @@ const SpaceDeleteBlockerLink = ({
 						},
 						search: {
 							lineUid: target.lineUid,
-							reactionUid: target.reactionUid,
 							outcomeSet: target.outcomeSet,
 							outcomeRoll: target.outcomeRoll,
 							outcomeIndex: target.outcomeIndex,
@@ -302,7 +301,7 @@ export const SpaceDetail = ({
 							<SpaceAtmosphereSection atmosphereUid={space.atmosphereUid} />
 						</StudioRootCard>
 					))
-					.with("conditions", "reactions", (section) => (
+					.with("conditions", (section) => (
 						<SpaceExecutionDetail
 							conditionUid={search.conditionUid}
 							space={space}

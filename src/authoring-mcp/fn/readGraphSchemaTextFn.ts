@@ -111,7 +111,7 @@ export const readGraphSchemaTextFn = () =>
 			"interaction-branch":
 				"A direct Outcome plan for Dragged or Target, with sequence, roll or roll-set form. Identified by the author, interactionUid and interactionBranch, with exact selfItemUids. Its source addresses the branch. The branch's Available Condition uses its participant as Self, while the header's Available Condition uses the author.",
 			reaction:
-				"An Item- or Space-owned Reaction's direct sequence, roll or roll-set Outcome plan. Identified by owner and reactionUid; carries the local trigger reactionConditionUid and optional availableConditionUid. Its source addresses the complete Reaction record.",
+				"An Item-owned Reaction's direct sequence, roll or roll-set Outcome plan. Identified by owner and reactionUid; carries the local trigger reactionConditionUid and optional availableConditionUid. Its source addresses the complete Reaction record.",
 			interval:
 				"One owner-local recurring interval, identified by immutable intervalUid, with a period and a direct sequence, roll or roll-set Outcome plan and optional availability Condition.",
 		},

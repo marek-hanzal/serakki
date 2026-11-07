@@ -13,21 +13,11 @@ A **Line** says what a recipe needs and what it does. Production owns its recipe
 
 On **Items**, open **Behavior → Interval**, create an Interval and set its period. The column Flow keeps the list, selected Interval and its action together. **On pulse** chooses **Lines** or **Outputs**. Lines can require Inputs and are selected by weight; direct Outputs support sequences, rolls and weighted sets. Every pulse is one atomic attempt.
 
-## Let the Space act
-
-A Space can run **Reactions** with its own Outcomes. Open a Space Condition from the field where it is used. Use these triggers for wildlife, room-wide puzzles, or events without a helper Item.
-
-| Trigger | Space behavior |
-| --- | --- |
-| **Reaction** | Wait for its Condition and optional Available gate; apply Outcomes once per activation. |
-
-Space Reactions can create Items, change Counters on selected Items, or change the world. They cannot change Self: a Space has no acting Item. Each initialized room runs independently, including offscreen; leaving and returning preserves its activations.
-
-[Add a rabbit spawner and make a Space react to a beacon.](examples/living-space.md)
+[Add a rabbit spawner with an Item Interval.](examples/living-space.md)
 
 ## Configure a Reaction
 
-Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a row or choose **Create reaction** to open the editor next to the list. Set its **Name** and trigger **Condition**. An optional **Available** Condition makes the Reaction wait while that requirement is false.
+Open **Behavior → Reactions** on an Item. Select a row or choose **Create reaction** to open the editor next to the list. Set its **Name** and trigger **Condition**. An optional **Available** Condition makes the Reaction wait while that requirement is false.
 
 Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**. Reactions have no Lines, material Inputs, or Counter costs.
 

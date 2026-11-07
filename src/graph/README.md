@@ -29,7 +29,7 @@ Pattern Rules contribute one `rule-reference` occurrence per selected definition
 
 ## Facts and identities
 
-Space definitions own local Lines, RuleSets, Conditions and Reaction headers too. Their operations use the exact `space:<UID>` owner; Line uses qualify that owner in operation identity. Space logic IDs encode `["space", ownerSpaceUid, localUid]` and expose `ownerSpaceUid`, keeping them distinct from an Item with the same UID. Shared compilation preserves every material/query-Counter input, gate, alternative, output and consumer source path. Space use metadata has no Self Item, Default, UI or work duration. Studio links open Conditions or Reactions; Space timer origins open General because Space timers have no UI editor. Graph contains no execution generation, timer phase, occupancy or activation state.
+Space definitions own local Conditions, RuleSets and direct Intervals. Their operations use the exact `space:<UID>` owner. Space logic IDs encode `["space", ownerSpaceUid, localUid]` and expose `ownerSpaceUid`, keeping them distinct from an Item with the same UID. Compilation preserves exact gates, alternatives, outputs and source paths without a Self Item, input payments or work duration. Studio links open Conditions; Space timer origins open General because Space timers have no UI editor. Graph contains no execution generation, timer phase, occupancy or activation state.
 
 In Space Rules create one `rule-space` edge from the exact Item-owned RuleSet to its selected Space definition. Each occurrence retains its exact `rules[ruleIndex].spaceUid` source, NOT and Rule index. Repeated references remain distinct. This is a definition reference, never an Item dependency, runtime instance, operation or evaluated eligibility.
 
@@ -51,7 +51,7 @@ Every edge is one authored occurrence. Parallel Production inputs, multiple Rule
 
 Each Line operation holds its authored Production recipe in `data` and derived Production metadata in `execution`. Both `source` and `executionSource` address the exact Production row. Intervals use direct `interval` operations with their own UID, period and complete Outcome plan.
 
-Reaction operation IDs qualify the Item or Space owner and local Reaction UID. The header’s `conditionUid` supplies a `reaction-condition` edge; the direct plan’s optional `available` supplies a separate availability reference. Summaries retain Reaction title, trigger Condition and Outcome form. Reactions produce no Line operations or candidate-use metadata.
+Reaction operation IDs qualify the Item owner and local Reaction UID. The header’s `conditionUid` supplies a `reaction-condition` edge; the direct plan’s optional `available` supplies a separate availability reference. Summaries retain Reaction title, trigger Condition and Outcome form. Reactions produce no Line operations or candidate-use metadata.
 
 `remove-outcome` records explicit owner-to-owner removal behavior. It participates as an Outcome occurrence and behavior fact, never a producer or acquisition-flow output. Its Condition gates retain their exact authored paths. Interval scheduling does not imply removal; only the actual Outcomes do.
 

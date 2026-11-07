@@ -1,8 +1,8 @@
 # Make a Space come alive
 
-Use a Rabbit burrow Item to grow a meadow’s rabbit population, and let the Space react when a beacon appears.
+Use a Rabbit burrow Item to grow a meadow’s rabbit population.
 
-Create **Rabbit**, **Rabbit burrow** and **Beacon** Items, a roomy **Meadow** Space, and a visibly different **Storm** Atmosphere. Place the burrow in Meadow.
+Create **Rabbit** and **Rabbit burrow** Items and a roomy **Meadow** Space. Place the burrow in Meadow.
 
 ## Spawn up to three rabbits
 
@@ -14,18 +14,10 @@ Create **Rabbit**, **Rabbit burrow** and **Beacon** Items, a roomy **Meadow** Sp
 
 > **Avoid an endless flood.** The count Condition caps this spawner. Drops still need free cells; blocked pulses are skipped.
 
-## Let a beacon bring a storm
-
-1. In Meadow’s **Reactions**, choose **Create reaction** and name it **Beacon brings storm**. Open **Condition → Set up rules → Item exists**, then select **Beacon** and **Search area → Any**.
-2. Choose **Set up outcomes → Direct outcomes → Create outcome → Atmosphere**. Select **Storm** and save.
-3. In the Space’s **Board** editor, paint a Beacon and Save. Open the live Board: Meadow blends into Storm over one game minute.
-
-Removing the Beacon does not undo the change. To restore the original atmosphere, add an opposite Condition using **Must not be met** and a second Reaction selecting that Atmosphere.
-
 ## A timed event instead
 
 For a visitor arriving after 30 seconds, give a waiting Item an Interval whose action replaces it with the visitor. The waiting phase ends on success; a blocked arrival tries again 30 seconds later.
 
-**Origin matters:** nearby checks and local drops use **General → Execution origin**, normally the geometric center. Choose **Exact cell** if that center is disabled. The reference itself occupies no cell.
+**Origin matters:** the burrow’s checks and local drops use that Item’s actual cell in its current Space.
 
 [Actions and timing](../gameplay.md) · [Outcomes](../outcomes.md)

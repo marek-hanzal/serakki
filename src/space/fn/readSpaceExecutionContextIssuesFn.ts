@@ -7,13 +7,11 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 export namespace readSpaceExecutionContextIssuesFn {
 	/** SpaceSchema calls this refinement; its input names the leaf capabilities without a schema cycle. */
 	export interface Props extends Pick<ConditionDefinitions, "conditions"> {
 		readonly interval?: readonly IntervalSchema.Type[];
-		readonly reactions?: readonly ReactionSchema.Type[];
 	}
 
 	export interface Issue {

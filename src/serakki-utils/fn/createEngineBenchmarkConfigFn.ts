@@ -66,8 +66,6 @@ export const createEngineBenchmarkConfigFn = (
 			placeFn("stress:fuel", 1, height - 1);
 			placeFn(`stress:courier:${index}`, 2, height - 1);
 			placeFn("stress:phase-off", 3, height - 1);
-			// The Space Reaction consumes the ready marker in the step that spawns it.
-			vacancies.add((height - 1) * width + 4);
 			items[`stress:courier:${index}`] = rebindFn(
 				rebindFn(
 					template.items["stress:courier:0"],
@@ -133,7 +131,6 @@ export const createEngineBenchmarkConfigFn = (
 			height,
 			board,
 			interval: enabled ? rebound.interval : undefined,
-			reactions: enabled ? rebound.reactions : [],
 		};
 	});
 	return {

@@ -101,25 +101,6 @@ const config = GameConfigSchema.parse({
 							outcome: [],
 						},
 					],
-					reactions: [
-						{
-							uid: "watch",
-							title: "Watch",
-							conditionUid: "condition:daytime",
-							type: "roll",
-							roll: [
-								{
-									chance: 0,
-									outcome: [
-										{
-											type: "time",
-											time: 0,
-										},
-									],
-								},
-							],
-						},
-					],
 				},
 	),
 });
@@ -217,9 +198,6 @@ it("credits every background owner once per rotation and the current room exactl
 					pulseSequence: 0,
 				},
 			});
-			expect(runtime.spaceExecutionByInstance?.[remote]?.reactions?.watch.status).toBe(
-				"fired",
-			);
 			expect(runtime.time).toBe(720 + steps * 0.0375);
 		}).pipe(
 			useGameFx({

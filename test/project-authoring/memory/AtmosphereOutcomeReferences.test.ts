@@ -51,11 +51,10 @@ it("guards Atmosphere Outcome references in Item and Space Reactions without cle
 			];
 		else {
 			const room = source.spaces[0]!;
-			room.reactions = [
+			room.interval = [
 				{
-					uid: "react",
-					title: "React",
-					conditionUid: "condition:daytime",
+					uid: "interval",
+					intervalMs: 100,
 					...plan,
 				},
 			];
@@ -84,7 +83,7 @@ it("guards Atmosphere Outcome references in Item and Space Reactions without cle
 		const path =
 			owner === "item"
 				? "items.water.reactions.0.sets.0.roll.0.outcome.0.atmosphereUid"
-				: "spaces.0.reactions.0.sets.0.roll.0.outcome.0.atmosphereUid";
+				: "spaces.0.interval.0.sets.0.roll.0.outcome.0.atmosphereUid";
 		const diagnostics = validateConfigReferencesFn({
 			config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 			provenance: {

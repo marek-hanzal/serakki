@@ -53,8 +53,18 @@ export const createBuildFixtureFn = () => {
 				? {
 						...space,
 						...timeConditions,
-						reactions: [
-							reaction,
+						interval: [
+							{
+								uid: "interval",
+								intervalMs: 100,
+								type: "sequence",
+								outcome: [
+									{
+										type: "time",
+										time: 60,
+									},
+								],
+							},
 						],
 					}
 				: space,

@@ -14,20 +14,6 @@ it("validates the addressed Space's exact local references without blocking an u
 		height: 3,
 		board: [],
 		conditions: timeConditions.conditions,
-		reactions: [
-			{
-				uid: "react",
-				title: "React",
-				conditionUid: "condition:daytime",
-				type: "sequence",
-				outcome: [
-					{
-						type: "time",
-						time: 0,
-					},
-				],
-			},
-		],
 		interval: [
 			{
 				uid: "interval",
@@ -41,7 +27,6 @@ it("validates the addressed Space's exact local references without blocking an u
 	const peer = SpaceSchema.parse({
 		...candidate,
 		uid: "unfinished",
-		reactions: undefined,
 		interval: [
 			{
 				uid: "interval",
@@ -64,20 +49,6 @@ it("validates the addressed Space's exact local references without blocking an u
 	const issues = readSpaceAuthoringIssuesFn(
 		{
 			...candidate,
-			reactions: [
-				{
-					uid: "react",
-					title: "React",
-					conditionUid: "missing-trigger",
-					type: "sequence",
-					outcome: [
-						{
-							type: "time",
-							time: 0,
-						},
-					],
-				},
-			],
 			interval: [
 				{
 					uid: "phase",
@@ -103,11 +74,6 @@ it("validates the addressed Space's exact local references without blocking an u
 	);
 	expect(issues.map(({ path }) => path)).toEqual(
 		expect.arrayContaining([
-			[
-				"reactions",
-				0,
-				"conditionUid",
-			],
 			[
 				"interval",
 				0,

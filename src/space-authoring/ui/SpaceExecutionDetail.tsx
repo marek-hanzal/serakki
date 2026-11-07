@@ -1,16 +1,8 @@
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { SpaceSection } from "~/space-authoring/type/SpaceSection";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { RuleSummary } from "~/rule/ui/RuleSummary";
-import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
-import { DetailFact } from "~/item-authoring/ui/DetailFact";
-import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 
 /** Read-only authored behavior; no feasibility or live execution state is inferred here. */
 export const SpaceExecutionDetail = ({
@@ -22,68 +14,6 @@ export const SpaceExecutionDetail = ({
 	readonly section: SpaceSection;
 	readonly conditionUid?: string;
 }) => {
-	const { config } = useStudioProject();
-	const renderOutcomesFn = (plan: OutcomePlanSchema.Type | undefined) =>
-		readOutcomeSetsFn(plan).map((set, setIndex) => (
-			<div
-				className="grid gap-2"
-				key={setIndex}
-			>
-				<h3 className="font-semibold">
-					{match(set)
-						.with(
-							{
-								weight: P.number,
-							},
-							({ weight }) => `Outcome set ${setIndex + 1} · weight ${weight}`,
-						)
-						.otherwise(() => "Outcomes")}
-				</h3>
-				{readOutcomeRollsFn(set).map((roll, rollIndex) => (
-					<ul
-						className="grid gap-1"
-						key={rollIndex}
-					>
-						{roll.outcome.map((outcome, index) => {
-							const presentation = readOutcomePresentationFn({
-								outcome,
-								items: config.itemById,
-								conditions: space.conditions,
-								spaces: config.spaces,
-								playlists: config.music?.playlists,
-								atmospheres: config.atmospheres,
-								readItemLabelFn: (uid, fallback) =>
-									config.itemById.get(uid)?.title ?? fallback,
-							});
-							return (
-								<li key={index}>
-									{set.type === "roll"
-										? `Roll ${rollIndex + 1} · ${Number((roll.chance * 100).toFixed(6))}% · `
-										: null}
-									{presentation.label} · {presentation.summary}
-								</li>
-							);
-						})}
-					</ul>
-				))}
-			</div>
-		));
-	const renderActionFn = (plan: ReactionSchema.Type) => (
-		<>
-			{plan.available === undefined ? null : (
-				<DetailFacts>
-					<DetailFact
-						label="Available"
-						value={
-							space.conditions.find(({ uid }) => uid === plan.available)?.title ??
-							plan.available
-						}
-					/>
-				</DetailFacts>
-			)}
-			{renderOutcomesFn(plan)}
-		</>
-	);
 	const content = match(section)
 		.with("conditions", () =>
 			space.conditions
@@ -97,22 +27,6 @@ export const SpaceExecutionDetail = ({
 						<RuleSummary condition={condition} />
 					</StudioRootCard>
 				)),
-		)
-		.with("reactions", () =>
-			(space.reactions ?? []).map((reaction) => (
-				<StudioRootCard
-					key={reaction.uid}
-					dataUi="SpaceReactionDetail"
-				>
-					<h2 className="font-semibold">{reaction.title}</h2>
-					<p>
-						Condition:{" "}
-						{space.conditions.find(({ uid }) => uid === reaction.conditionUid)?.title ??
-							reaction.conditionUid}
-					</p>
-					{renderActionFn(reaction)}
-				</StudioRootCard>
-			)),
 		)
 		.otherwise(() => null);
 	return (

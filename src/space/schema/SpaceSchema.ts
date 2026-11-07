@@ -8,7 +8,6 @@ import { SpaceLayoutSchema } from "./SpaceLayoutSchema";
 import { SpaceMaskSchema } from "./SpaceMaskSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
@@ -25,7 +24,6 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 		"Exact execution origin; omission selects floor(width/2), floor(height/2). It occupies no cell.",
 	),
 	conditions: z.array(ConditionSchema).default([]),
-	reactions: z.array(ReactionSchema).optional(),
 	interval: z
 		.array(IntervalSchema)
 		.nonempty()
@@ -42,23 +40,18 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 				path,
 				message,
 			});
-		for (const field of [
-			"conditions",
-			"reactions",
-		] as const) {
-			const seen = new Set<string>();
-			for (const [index, entry] of (space[field] ?? []).entries()) {
-				if (seen.has(entry.uid))
-					rejectFn(
-						[
-							field,
-							index,
-							"uid",
-						],
-						`${field} UIDs must be unique within this Space.`,
-					);
-				seen.add(entry.uid);
-			}
+		const seen = new Set<string>();
+		for (const [index, condition] of space.conditions.entries()) {
+			if (seen.has(condition.uid))
+				rejectFn(
+					[
+						"conditions",
+						index,
+						"uid",
+					],
+					"conditions UIDs must be unique within this Space.",
+				);
+			seen.add(condition.uid);
 		}
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of space.conditions.entries())
@@ -76,11 +69,7 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 					);
 				groups.add(group.uid);
 			}
-		if (
-			space.origin !== undefined ||
-			space.interval !== undefined ||
-			(space.reactions?.length ?? 0) > 0
-		) {
+		if (space.origin !== undefined || space.interval !== undefined) {
 			const position = space.origin ?? {
 				x: Math.floor(space.width / 2),
 				y: Math.floor(space.height / 2),
@@ -113,11 +102,10 @@ export const SpaceSchema = SpaceLayoutSchema.safeExtend({
 			"unique-space-local-logic-uids",
 			"space-supported-execution-context",
 			"enabled-space-execution-origin",
-			"project-unique-line-uids",
 			"space-local-consumer-references",
 		],
 		description:
-			"A named Space definition that owns its Board geometry, initial Board contents, local Conditions, Reactions and timers. Every exact instance executes independently with no Self Item. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations and project-wide Line identities.",
+			"A named Space definition that owns its Board geometry, initial Board contents, local Conditions and timers. Every exact instance executes its timers independently with no Self Item. Reactions belong only to Items. Active consumers require an enabled exact origin, defaulting to the geometric center. Canonical validation checks local references, supported operations.",
 	});
 
 export type SpaceSchema = typeof SpaceSchema;

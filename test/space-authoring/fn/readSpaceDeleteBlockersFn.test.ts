@@ -186,11 +186,10 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 		uid: "B",
 		title: "Referrer",
 		conditions: timeConditions.conditions,
-		reactions: [
+		interval: [
 			{
-				uid: "react",
-				title: "React",
-				conditionUid: "condition:daytime",
+				uid: "interval",
+				intervalMs: 100,
 				type: "roll-set",
 				sets: [
 					{
@@ -227,7 +226,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 	expect(blockers[0].path).toEqual([
 		"spaces",
 		1,
-		"reactions",
+		"interval",
 		0,
 		"sets",
 		0,
@@ -249,7 +248,7 @@ it("retains the exact referring Space when deleting an earlier catalogue entry s
 			uid: "B",
 		},
 		lineUid: undefined,
-		reactionUid: "react",
+		intervalUid: "interval",
 		outcomeSet: 0,
 		outcomeRoll: 0,
 		outcomeIndex: 0,

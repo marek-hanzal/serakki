@@ -38,7 +38,7 @@ export const ReactionSchema = z
 	.meta({
 		id: "ReactionSchema",
 		description:
-			"An Item- or Space-local Condition with direct Outcomes. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation.",
+			"An Item-local Condition with direct Outcomes. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation.",
 	});
 
 export type ReactionSchema = typeof ReactionSchema;

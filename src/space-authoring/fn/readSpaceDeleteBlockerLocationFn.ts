@@ -30,8 +30,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 		| {
 				readonly kind: "space";
 				readonly space: SpaceSchema.Type;
-				readonly sectionId: "general" | "reactions";
-				readonly reactionUid?: string;
+				readonly sectionId: "general";
 				readonly intervalUid?: string;
 				readonly lineUid?: string;
 				readonly outcomeSet?: number;
@@ -64,8 +63,7 @@ export namespace readSpaceDeleteBlockerLocationFn {
 
 interface SpaceRecipeLocation {
 	readonly line?: LineSchema.Type;
-	readonly sectionId: "general" | "reactions";
-	readonly reactionUid?: string;
+	readonly sectionId: "general";
 	readonly intervalUid?: string;
 	readonly outcomeSet?: number;
 	readonly outcomeRoll?: number;
@@ -123,21 +121,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					.returnType<SpaceRecipeLocation>()
 					.with(
 						[
-							"reactions",
-							P.number,
-							...P.array(),
-						],
-						(path) => ({
-							sectionId: "reactions" as const,
-							reactionUid: space.reactions?.[path[1]]?.uid,
-							outcomeSet: readPathIndexFn(path, "sets"),
-							outcomeRoll: readPathIndexFn(path, "roll"),
-							outcomeIndex: readPathIndexFn(path, "outcome"),
-						}),
-					)
-
-					.with(
-						[
 							"interval",
 							P.number,
 							P.union("outcome", "roll", "sets"),
@@ -155,7 +138,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					.otherwise(() => ({
 						line: undefined,
 						sectionId: "general" as const,
-						reactionUid: undefined,
 						outcomeIndex: undefined,
 					}));
 				return {
@@ -163,7 +145,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					space,
 					sectionId: recipe.sectionId,
 					lineUid: recipe.line?.uid,
-					reactionUid: recipe.reactionUid,
 					intervalUid: recipe.intervalUid,
 					outcomeSet: recipe.outcomeSet,
 					outcomeRoll: recipe.outcomeRoll,
@@ -174,7 +155,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							}),
 					location:
 						recipe.line?.title ??
-						space.reactions?.find(({ uid }) => uid === recipe.reactionUid)?.title ??
 						(recipe.sectionId === "general"
 							? "Space"
 							: (sectionLabelById[recipe.sectionId] ?? "Space")),

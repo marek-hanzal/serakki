@@ -187,7 +187,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 					mask: input.mask,
 					origin: input.origin,
 					conditions: input.conditions,
-					reactions: input.reactions,
 					interval: input.interval,
 				}),
 		)
@@ -203,10 +202,6 @@ export const mutateSpaceFx = Effect.fn("mutateSpaceFx")(function* ({
 						input.patch.origin === null
 							? undefined
 							: (input.patch.origin ?? previous!.origin),
-					reactions:
-						input.patch.reactions === null
-							? undefined
-							: (input.patch.reactions ?? previous!.reactions),
 					interval:
 						input.patch.interval === null
 							? undefined
