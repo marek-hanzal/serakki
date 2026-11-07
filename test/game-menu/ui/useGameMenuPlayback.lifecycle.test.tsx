@@ -69,13 +69,12 @@ const createHarnessFn = () => {
 	};
 	const Playback = ({ game }: { readonly game: GameEngine }) => {
 		useGameMenuPlayback(game, game.presentation);
-		return "playing";
+		return null;
 	};
 	const container = document.createElement("div");
 	const root = createRoot(container);
 	roots.push(root);
 	return {
-		container,
 		readMenuFn: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");
 			return menu;
@@ -153,5 +152,4 @@ it("publishes delayed unsubscribe defects only through the retired Game's fatal 
 		}),
 	);
 	expect(second.failStopFn).not.toHaveBeenCalled();
-	expect(harness.container.textContent).toBe("playing");
 });

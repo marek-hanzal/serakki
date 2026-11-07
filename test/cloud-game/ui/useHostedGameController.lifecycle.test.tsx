@@ -91,40 +91,33 @@ it.each([
 	}
 });
 
-it.each([
-	[
-		"mixed failure",
-		Cause.combine(
-			Cause.fail("Restore rejected"),
-			Cause.combine(Cause.die(new Error("Restore defect")), Cause.interrupt(42)),
-		),
-	],
-] as const)(
-	"passes the complete %s Cause from the active cloud command to its caller",
-	async (_name, cause: Cause.Cause<unknown>) => {
-		const resource = makeResource({
-			packageId: "A",
-			prepareRestoreFx: () => Effect.failCause(cause),
+it("passes the complete mixed failure Cause from the active cloud command to its caller", async () => {
+	const cause = Cause.combine(
+		Cause.fail("Restore rejected"),
+		Cause.combine(Cause.die(new Error("Restore defect")), Cause.interrupt(42)),
+	);
+	const resource = makeResource({
+		packageId: "A",
+		prepareRestoreFx: () => Effect.failCause(cause),
+	});
+	const harness = createHarness(() => Effect.succeed(resource));
+	runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
+	const route = await mountGameRouteFn();
+	try {
+		await act(async () => {
+			const pending = route.readControllerFn("A").navigation.loadFn("manual");
+			const rejection = pending.catch((error: unknown) => error);
+			const exit: Exit.Exit<unknown, unknown> =
+				await runtimeEdge.runPromiseExitFn.mock.results.at(-1)?.value;
+			if (Exit.isSuccess(exit)) throw new Error("Restore unexpectedly succeeded.");
+			expect(await rejection).toBe(exit.cause);
 		});
-		const harness = createHarness(() => Effect.succeed(resource));
-		runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
-		const route = await mountGameRouteFn();
-		try {
-			await act(async () => {
-				const pending = route.readControllerFn("A").navigation.loadFn("manual");
-				const rejection = pending.catch((error: unknown) => error);
-				const exit: Exit.Exit<unknown, unknown> =
-					await runtimeEdge.runPromiseExitFn.mock.results.at(-1)?.value;
-				if (Exit.isSuccess(exit)) throw new Error("Restore unexpectedly succeeded.");
-				expect(await rejection).toBe(exit.cause);
-			});
-			expect(route.router.state.matches.at(-1)?.routeId).toBe("/my/game/$packageId/board");
-			expect(await harness.current()).toBe(resource);
-		} finally {
-			await route.unmountFn();
-		}
-	},
-);
+		expect(route.router.state.matches.at(-1)?.routeId).toBe("/my/game/$packageId/board");
+		expect(await harness.current()).toBe(resource);
+	} finally {
+		await route.unmountFn();
+	}
+});
 
 it.each([
 	"load",

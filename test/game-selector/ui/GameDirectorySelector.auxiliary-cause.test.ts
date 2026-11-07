@@ -62,20 +62,13 @@ describe("Game directory selector admission Cause boundary", () => {
 		expect(catalog.importFileFx).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		[
-			"failure with interruption",
-			Cause.combine(Cause.fail("failed"), Cause.interrupt()),
-		],
-	] as const)(
-		"raises the original %s Cause at the mounted boundary without catalog mutation",
-		async (_name, cause) => {
-			const { container, caughtFn, catalog, ready } = await renderAuxiliaryActionFn(cause);
-			expect(caughtFn).toHaveBeenCalledOnce();
-			expect(caughtFn.mock.calls[0][0]).toBe(cause);
-			expect(container.querySelector('[data-ui="GameDirectorySelector"]')).toBeNull();
-			expect(SubscriptionRef.getUnsafe(catalog.state)).toBe(ready);
-			expect(catalog.importFileFx).not.toHaveBeenCalled();
-		},
-	);
+	it("raises the original failure with interruption Cause at the mounted boundary without catalog mutation", async () => {
+		const cause = Cause.combine(Cause.fail("failed"), Cause.interrupt());
+		const { container, caughtFn, catalog, ready } = await renderAuxiliaryActionFn(cause);
+		expect(caughtFn).toHaveBeenCalledOnce();
+		expect(caughtFn.mock.calls[0][0]).toBe(cause);
+		expect(container.querySelector('[data-ui="GameDirectorySelector"]')).toBeNull();
+		expect(SubscriptionRef.getUnsafe(catalog.state)).toBe(ready);
+		expect(catalog.importFileFx).not.toHaveBeenCalled();
+	});
 });

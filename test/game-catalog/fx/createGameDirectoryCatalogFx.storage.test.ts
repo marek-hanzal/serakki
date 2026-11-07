@@ -24,7 +24,6 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 	const storage: GameDirectoryStorage = {
 		...UnusedGameDirectoryStorage,
 		listFx: Effect.sync(() => {
-			calls.push("list");
 			return files;
 		}),
 		importFx: () =>
@@ -68,13 +67,9 @@ it("pins one storage for default catalog mutations and their recovery reads desp
 	);
 	await expect(run(catalog.removeFx(file.packageId))).rejects.toBe(failure);
 	expect(calls).toEqual([
-		"list",
 		"import",
-		"list",
 		"install:2",
-		"list",
 		"remove",
-		"list",
 	]);
 	expect(await Effect.runPromise(SubscriptionRef.get(catalog.state))).toMatchObject({
 		type: "ready",

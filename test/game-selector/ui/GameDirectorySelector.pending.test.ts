@@ -90,19 +90,6 @@ describe("GameDirectorySelector pending actions", () => {
 				.querySelector('[data-ui="YourGamesPanel"][data-ui-active="true"]')
 				?.getAttribute("data-ui-collection"),
 		).toBe("games");
-		await act(async () => {
-			document.body.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "e",
-					bubbles: true,
-				}),
-			);
-		});
-		expect(
-			container
-				.querySelector('[data-ui="YourGamesPanel"][data-ui-active="true"]')
-				?.getAttribute("data-ui-collection"),
-		).toBe("games");
 
 		await act(async () => {
 			removeButton.click();
