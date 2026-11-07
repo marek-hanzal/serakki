@@ -311,12 +311,10 @@ const SunMoonFields = ({
 
 export const AtmosphereLightingFields = ({
 	value,
-	travellingFront,
 	pointPreview,
 	onChangeFn,
 }: {
 	readonly value: AtmosphereLightingFrameSchema.Type;
-	readonly travellingFront: ReactNode;
 	readonly pointPreview: ReactNode;
 	readonly onChangeFn: (frame: AtmosphereLightingFrameSchema.Type) => void;
 }) => (
@@ -377,7 +375,6 @@ export const AtmosphereLightingFields = ({
 				})
 			}
 		/>
-		{travellingFront}
 		<StudioFormDetailPanel
 			title="Ambient"
 			icon={Sun}

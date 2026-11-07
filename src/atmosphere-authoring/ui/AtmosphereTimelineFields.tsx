@@ -1,6 +1,9 @@
 import { Effect } from "effect";
 import { Clock } from "lucide-react";
 import { useState } from "react";
+import { match } from "ts-pattern";
+import { StudioFormDetailPanel } from "~/studio-control/ui/StudioFormDetailPanel";
+import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
@@ -270,36 +273,86 @@ export const AtmosphereTimelineFields = ({
 							) : null}
 						</div>
 						{frames.length > 1 ? (
-							<StudioValueField
-								label="Transition duration"
-								description="The Board blends from the previous appearance over this duration. The blend ends at Point time, when the whole Board shows the new appearance."
-								error={blendError}
+							<StudioFormDetailPanel
+								title="Transition"
+								icon={Clock}
+								selectionKey={point.uid}
+								triggerFn={(openFn) => (
+									<StudioPanelOpenButton
+										data-action="open atmosphere transition"
+										label="Transition"
+										summary={match(point.blend)
+											.with(
+												{
+													duration: 0,
+												},
+												() => "Instant change",
+											)
+											.with(
+												{
+													angle: null,
+												},
+												({ duration }) =>
+													`${formatGameTimeFn(duration)} · Even transition`,
+											)
+											.otherwise(
+												({ duration }) =>
+													`${formatGameTimeFn(duration)} · Travelling front`,
+											)}
+										icon={Clock}
+										onOpenFn={openFn}
+									/>
+								)}
 							>
-								<StudioTimeInput
-									dataUi="AtmosphereBlendDuration"
-									kind="duration"
-									title="Transition duration"
-									time={point.blend.duration}
-									invalid={blendError !== undefined}
-									onCommitFn={(duration) => {
-										const replacement = {
-											...point,
-											blend: {
-												...point.blend,
-												duration,
-											},
-										};
-										const error = readBlendErrorFn(
-											frames.map((frame, frameIndex) =>
-												frameIndex === entry ? replacement : frame,
-											),
-											entry,
-										);
-										setDurationErrorFn(error);
-										if (error === undefined) changePointFn(replacement);
-									}}
-								/>
-							</StudioValueField>
+								{() => (
+									<>
+										<StudioValueField
+											label="Transition duration"
+											description="The Board blends from the previous appearance over this duration. The blend ends at Point time, when the whole Board shows the new appearance."
+											error={blendError}
+										>
+											<StudioTimeInput
+												dataUi="AtmosphereBlendDuration"
+												kind="duration"
+												title="Transition duration"
+												time={point.blend.duration}
+												invalid={blendError !== undefined}
+												onCommitFn={(duration) => {
+													const replacement = {
+														...point,
+														blend: {
+															...point.blend,
+															duration,
+														},
+													};
+													const error = readBlendErrorFn(
+														frames.map((frame, frameIndex) =>
+															frameIndex === entry
+																? replacement
+																: frame,
+														),
+														entry,
+													);
+													setDurationErrorFn(error);
+													if (error === undefined)
+														changePointFn(replacement);
+												}}
+											/>
+										</StudioValueField>
+										{point.blend.duration > 0 ? (
+											<AtmosphereSweepFields
+												value={point.blend}
+												onChangeFn={(blend) =>
+													changePointFn({
+														...point,
+														blend,
+													})
+												}
+											/>
+										) : null}
+									</>
+								)}
+							</StudioFormDetailPanel>
 						) : null}
 						<AtmosphereLightingFields
 							value={point.frame}
@@ -316,19 +369,6 @@ export const AtmosphereTimelineFields = ({
 										],
 									}}
 								/>
-							}
-							travellingFront={
-								frames.length > 1 && point.blend.duration > 0 ? (
-									<AtmosphereSweepFields
-										value={point.blend}
-										onChangeFn={(blend) =>
-											changePointFn({
-												...point,
-												blend,
-											})
-										}
-									/>
-								) : null
 							}
 							onChangeFn={(frame) =>
 								changePointFn({
