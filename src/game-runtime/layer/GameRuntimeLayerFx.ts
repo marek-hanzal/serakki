@@ -17,8 +17,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
-import { compileConditionFn } from "~/condition/fn/compileConditionFn";
-import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn";
 import { SpaceExecutionChecksFx } from "~/space/context/SpaceExecutionChecksFx";
 import { readSpaceExecutionContextIssuesFn } from "~/space/fn/readSpaceExecutionContextIssuesFn";
 
@@ -42,16 +41,12 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 				]),
 			),
 	);
-	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () => {
-		const plans = new Map<ConditionSchema.Group, readonly compileConditionFn.Step[]>();
-		for (const owner of [
+	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () =>
+		compileConditionPlansFn([
 			...config.itemById.values(),
 			...config.spaces,
-		])
-			for (const { root } of owner.conditions)
-				if (root.type === "group") plans.set(root, compileConditionFn(root));
-		return plans;
-	});
+		]),
+	);
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
 		(initialRuntime === undefined

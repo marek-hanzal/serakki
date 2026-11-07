@@ -98,6 +98,16 @@ new commits replace the pending endpoint rather than enqueueing snapshots or eva
 every discarded view. ACK follows application to the host cache, before display listeners
 and independently of React/Pixi/rAF. Missing display frames cannot stall the engine.
 
+The publication owner compiles immutable Condition programs once for its exact Config through
+[`compileConditionPlansFn`](../condition/fn/compileConditionPlansFn.ts), the same preparation used
+by the Runtime layer. Its weak Item ordinal index shares only exact-array topology. Each admitted
+projection acquires fresh lazy query candidates, physical ancestry lookups and lighting sources
+for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
+capture and frame revisions precede any preparation yield. No evaluated Condition result or
+snapshot-local preparation survives into another publication; nested reads of another Runtime
+retain their existing mismatch fallback. Credit, coalescing, cadence and the value-only protocol
+are unchanged.
+
 The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
 against the acknowledged publication, plus small replaced Detail/interaction values. They are
 semantic patches, not arbitrary JSON patches. Board identity has its own epoch. Current

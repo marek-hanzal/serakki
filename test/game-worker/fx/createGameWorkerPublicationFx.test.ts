@@ -1,4 +1,4 @@
-import { Effect, Exit, Scope } from "effect";
+import { Effect, Exit, Option, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -11,6 +11,10 @@ import { startFx } from "~/game-start/fx/startFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -47,6 +51,9 @@ describe("Worker publication credit", () => {
 			| Effect.Success<ReturnType<typeof createGameWorkerPublicationFx>>
 			| undefined;
 		const failures: unknown[] = [];
+		const preparations = new Set<unknown>();
+		let conditionPlans: unknown;
+		let projections = 0;
 		const sweep = {
 			angle: null,
 			irregularity: 0,
@@ -122,7 +129,35 @@ describe("Worker publication credit", () => {
 						entrySeen: false,
 						cheats: runtime.cheats,
 					}),
-					readInteractionFx: () => Effect.succeed(null),
+					readInteractionFx: (runtime) =>
+						Effect.gen(function* () {
+							const plans = Option.getOrThrow(
+								yield* Effect.serviceOption(ConditionPlansFx),
+							);
+							expect(plans.size).toBeGreaterThan(0);
+							if (projections > 0) expect(plans).toBe(conditionPlans);
+							conditionPlans = plans;
+							const query = Option.getOrThrow(
+								yield* Effect.serviceOption(ItemQueryCandidatesFx),
+							);
+							const physical = Option.getOrThrow(
+								yield* Effect.serviceOption(ItemPhysicalContextFx),
+							);
+							const lighting = Option.getOrThrow(
+								yield* Effect.serviceOption(LightingSourcesFx),
+							);
+							for (const prepared of [
+								query,
+								physical,
+								lighting,
+							]) {
+								expect(prepared.runtime).toBe(runtime);
+								expect(preparations.has(prepared)).toBe(false);
+								preparations.add(prepared);
+							}
+							projections += 1;
+							return null;
+						}),
 					followFn: () => undefined,
 					postFrameFn: (frame) => frames.push(structuredClone(frame)),
 					failFn: (cause) => {
@@ -202,6 +237,7 @@ describe("Worker publication credit", () => {
 			expect(advanced.assignmentRevision).toBe(retargeted.assignmentRevision);
 			expect(advanced.transition?.source).toEqual(retargeted.transition?.source);
 			expect(advanced.transition?.progress).toBeGreaterThan(0);
+			expect(projections).toBe(3);
 		} finally {
 			publication?.stopFn();
 			await Effect.runPromise(Scope.close(scope, Exit.void));

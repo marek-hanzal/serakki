@@ -1,6 +1,17 @@
 import { Clock, Deferred, Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
+import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
+import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
+import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -38,6 +49,11 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
 	readonly failFn: (cause: unknown) => void;
 }) {
+	const conditionPlans = compileConditionPlansFn([
+		...config.itemById.values(),
+		...config.spaces,
+	]);
+	const itemIndex = yield* createRuntimeItemIndexFx();
 	let current = session.getTransitionSnapshotFn();
 	let boardEpoch = 0;
 	let assignmentRevision = 0;
@@ -180,7 +196,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		navigationBaselinePending = true;
 		dirtyFn();
 	};
-	// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Frame credit, cadence, snapshot ownership and retry state are checked within the single publication loop.
 	const publishFx = Effect.gen(function* () {
 		while (!stopped) {
 			if (!dirty || inFlight !== null) {
@@ -195,6 +210,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const selected = selection;
 			const selectedSubject = subject;
 			const epoch = boardEpoch;
+			const assignment = assignmentRevision;
 			const step = simulationStep;
 			const capturedFacts = facts;
 			const capturedNavigationNotice = navigationNotice;
@@ -205,24 +221,44 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			facts = [];
 			reset = false;
 			dirty = false;
-			const board =
-				selected.boardObservationRevision !== null
-					? yield* readGameBoardViewFx({
-							runtime: snapshot.runtime,
-							boardEpoch: epoch,
-							assignmentRevision,
-							navigationNotice: capturedNavigationNotice,
-						})
-					: null;
-			const detail =
-				selected.detail !== null && selectedSubject !== null
-					? yield* readGameDetailViewFx({
-							runtime: snapshot.runtime,
-							watchId: selected.detail.watchId,
-							subject: selectedSubject,
-						})
-					: null;
-			const interaction = yield* interactionFx;
+			const { board, detail, interaction } = yield* Effect.gen(function* () {
+				const queryCandidates = yield* createItemQueryCandidatesFx(snapshot.runtime);
+				const physicalContext = yield* createItemPhysicalContextReaderFx(snapshot.runtime);
+				const lightingSources = yield* createLightingSourcesFx(snapshot.runtime);
+				// Only immutable programs and weak ordinal metadata outlive this projection.
+				// Candidate values, ancestry lookups and light sources belong to this exact snapshot.
+				return yield* Effect.gen(function* () {
+					const board =
+						selected.boardObservationRevision !== null
+							? yield* readGameBoardViewFx({
+									runtime: snapshot.runtime,
+									boardEpoch: epoch,
+									assignmentRevision: assignment,
+									navigationNotice: capturedNavigationNotice,
+								})
+							: null;
+					const detail =
+						selected.detail !== null && selectedSubject !== null
+							? yield* readGameDetailViewFx({
+									runtime: snapshot.runtime,
+									watchId: selected.detail.watchId,
+									subject: selectedSubject,
+								})
+							: null;
+					return {
+						board,
+						detail,
+						interaction: yield* interactionFx,
+					};
+				}).pipe(
+					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
+					Effect.provideService(ItemPhysicalContextFx, physicalContext),
+					Effect.provideService(LightingSourcesFx, lightingSources),
+					Effect.provideService(RuntimeFx, {
+						read: Effect.succeed(snapshot.runtime),
+					}),
+				);
+			});
 			if (stopped) break;
 			if (selection !== selected) {
 				dirty = true;
@@ -288,6 +324,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		}
 	}).pipe(
 		Effect.provideService(GameConfigFx, config),
+		Effect.provideService(ConditionPlansFx, conditionPlans),
+		Effect.provideService(RuntimeItemIndexFx, itemIndex),
 		Effect.catchCause((cause) => Effect.sync(() => failFn(cause))),
 	);
 	yield* Effect.forkScoped(publishFx);
