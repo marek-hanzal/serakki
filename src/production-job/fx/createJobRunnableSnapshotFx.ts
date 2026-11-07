@@ -1,14 +1,16 @@
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-import { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
-import { resolveSnapshotJobRunnableFx } from "~/production-job/fx/resolveSnapshotJobRunnableFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
+import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
+import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace createJobRunnableSnapshotFx {
 	export interface Result {
@@ -30,7 +32,9 @@ export namespace createJobRunnableSnapshotFx {
 export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 ) {
-	let snapshot: readJobRunnableSnapshotFn.Result | undefined;
+	const sharedIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	const index = sharedIndex ?? (yield* createRuntimeItemIndexFx());
+	let prepared = false;
 	return {
 		resolveRunnableFx: Effect.fnUntraced(function* ({
 			job,
@@ -43,11 +47,26 @@ export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 				return yield* Effect.die(
 					new Error("Job runnable snapshot does not match Runtime."),
 				);
-			snapshot ??= readJobRunnableSnapshotFn(runtime);
-			return yield* resolveSnapshotJobRunnableFx({
-				job,
-				snapshot,
+			if (!prepared) {
+				index.readPopulationFn(runtime.items);
+				prepared = true;
+			}
+			const { owner, line } = yield* readBoardItemLineFx({
+				ownerItemId: job.ownerItemId,
+				executionUid: job.executionUid,
+				runtime,
+			}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
+			if (line.available === undefined) return true;
+			const gate = yield* evaluateConditionGateFx({
+				definitions: owner.item,
+				conditionUid: line.available,
+				explain: false,
+				origin: owner.location,
+				subject: owner,
+				subjectItemId: owner.id,
+				runtime,
 			});
+			return gate.active;
 		}),
 	} satisfies createJobRunnableSnapshotFx.Result;
 });

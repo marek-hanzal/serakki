@@ -3,8 +3,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-import { readJobRunnableSnapshotFn } from "~/production-job/fn/readJobRunnableSnapshotFn";
-import { resolveSnapshotJobRunnableFx } from "~/production-job/fx/resolveSnapshotJobRunnableFx";
+import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 
 /** Freezes continuation for the whole step cohort, including ready jobs that can only settle. */
 export const resolveJobsStepRunnableFx = Effect.fnUntraced(function* ({
@@ -15,14 +14,14 @@ export const resolveJobsStepRunnableFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const runnableByJobId = new Map<IdSchema.Type, boolean>();
-	let snapshot: readJobRunnableSnapshotFn.Result | undefined;
+	if (jobs.length === 0) return runnableByJobId;
+	const snapshot = yield* createJobRunnableSnapshotFx(runtime);
 	for (const job of jobs) {
-		snapshot ??= readJobRunnableSnapshotFn(runtime);
 		runnableByJobId.set(
 			job.id,
-			yield* resolveSnapshotJobRunnableFx({
+			yield* snapshot.resolveRunnableFx({
 				job,
-				snapshot,
+				runtime,
 			}),
 		);
 	}

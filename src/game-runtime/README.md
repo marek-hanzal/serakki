@@ -61,6 +61,8 @@ Runtime and State carry `simpleMode`, an exact-save assistance choice. Generic n
 
 Runtime and State also carry monotonic `entrySeen`: omission means false and projection writes the effective boolean. [`acknowledgeGameEntryFx`](fx/acknowledgeGameEntryFx.ts) atomically returns true only for its first false→true commit; repeated acknowledgements retain the exact Runtime. The installed player's first ready Board admits it through the ordinary Game command/save boundary. It acknowledges tutorial and authored letter for that save; the global tutorial preference and Settings never clear it. Hydration preserves it, while a new game starts false. Gameplay, Tick and Studio authoring do not inspect this receipt.
 
+[createJobRunnableSnapshotFx](../production-job/fx/createJobRunnableSnapshotFx.ts) shares the supplied Item index for Tick continuation and Worker Board publication. The first Job read lazily prepares identity ordinals; projections without Jobs do no preparation. Standalone calls own a local fallback. Each capability accepts only its exact Runtime, reads current Item values through the canonical owner/Production reader, and reevaluates live Available Conditions. It retains no Item-value map or gate results. Runtime validation and Job credit/settlement order are unchanged.
+
 When scoped Job work selects the step-start Item cohort, Item timers reuse that local selection. Every captured ordinal is verified against the exact current draft before use; indexless and duplicate-ID fallbacks keep ordinary resolution behavior.
 
 ## Neighboring owners
