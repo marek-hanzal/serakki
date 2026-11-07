@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import type { GameCompilationResultSchema } from "../schema/GameCompilationResultSchema";
 import type { GameSourceFile } from "~/game-config-source/type/GameSourceFile";
@@ -94,17 +94,19 @@ export const compileGameSourceFx = Effect.fn("compileGameSourceFx")(function* (
 	}
 
 	if (!skipValidation) {
+		const config = prepareGameConfigFn(parsed.data);
+		const preparedProvenance = prepareGameSourceProvenanceFn(provenance);
 		diagnostics.push(
-			...(yield* validateGameConfigFx({
-				config: parsed.data,
-				provenance,
+			...(yield* validatePreparedGameConfigFx({
+				config,
+				provenance: preparedProvenance,
 			})),
 		);
 		if (resources !== undefined)
 			diagnostics.push(
 				...validateGameResourcesFn({
-					config: prepareGameConfigFn(parsed.data),
-					provenance: prepareGameSourceProvenanceFn(provenance),
+					config,
+					provenance: preparedProvenance,
 					resources,
 				}),
 			);

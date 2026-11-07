@@ -3,13 +3,12 @@ import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagno
 import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceExtensionFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameSourceProvenanceFn } from "~/game-config-source/fn/prepareGameSourceProvenanceFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
-import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
+import { validatePreparedGameConfigFx } from "~/game-config-validation/fx/validatePreparedGameConfigFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 
-/** Reads canonical saved-project semantic and resource-reference diagnostics. */
+/** Reads accepted-project diagnostics without copying its immutable Config snapshot. */
 export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(function* (
 	project: ProjectPayloadSchema.Type,
 	{
@@ -20,28 +19,29 @@ export const readProjectValidationFx = Effect.fn("readProjectValidationFx")(func
 		readonly includeWarnings: boolean;
 	},
 ) {
+	const config = project.config;
 	const source = `studio:${project.projectId}`;
-	const provenance = {
+	const provenance = prepareGameSourceProvenanceFn({
 		meta: source,
 		resources: source,
 		cursors: source,
 		spaces: source,
 		start: source,
 		items: Object.fromEntries(
-			Array.from(project.config.itemById.keys()).map((uid) => [
+			Array.from(config.itemById.keys()).map((uid) => [
 				uid,
 				source,
 			]),
 		),
-	};
+	});
 	const diagnostics = [
-		...(yield* validateGameConfigFx({
-			config: serializeGameConfigFn(project.config),
+		...(yield* validatePreparedGameConfigFx({
+			config,
 			provenance,
 		})),
 		...validateGameResourcesFn({
-			config: project.config,
-			provenance: prepareGameSourceProvenanceFn(provenance),
+			config,
+			provenance,
 			resources: project.resources.map(({ uid, type }) => ({
 				uid,
 				path: `${source}/${type}/${uid}.${readResourceExtensionFn(type, uid)}`,

@@ -66,7 +66,9 @@ Studio, validation, CLI and Build must not create variants of source compilation
 
 [`validateGameConfigFx`](../game-config-validation/fx/validateGameConfigFx.ts) owns canonical input detachment and provenance preparation, then delegates every semantic rule to [`validatePreparedGameConfigFx`](../game-config-validation/fx/validatePreparedGameConfigFx.ts). [`admitGamePackFx`](../game-pack/fx/admitGamePackFx.ts) gates writer compatibility first, prepares Config and provenance once per execution, and shares those exact snapshots across semantic and resource validation. Neither entrypoint retains a cache or prepares input before its Effect runs.
 
-Compiler admission reads one complete config and assigns its snapshot path to field and Item provenance. The prepared runtime catalog preserves canonical Game Config and State value shapes.
+[`compileGameSourceFx`](../game-config-compiler/fx/compileGameSourceFx.ts) reads one complete config and assigns its snapshot path to field and Item provenance. After canonical parsing it prepares Config and provenance once for semantic and optional resource checks; its returned Config and provenance stay canonical.
+
+[`readProjectValidationFx`](../authoring-mcp/fx/readProjectValidationFx.ts) borrows the already admitted project Config and prepares provenance once for both checks. No Config DTO crosses this report boundary, and validation does not mutate the borrowed snapshot. The prepared runtime catalog preserves canonical Game Config and State value shapes.
 
 ## Important invariants
 
