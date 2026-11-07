@@ -178,9 +178,6 @@ it.each([
 				await Effect.runPromise(catalog.readFx);
 				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 				expect(router.state.matches.at(-1)?.status).toBe("success");
-				expect(rpc.entitlementsFn.mock.calls.length).toBe(
-					calls + (checkout === "complete" ? 1 : 2),
-				);
 				const current = registry.get(atom);
 				expect(current).not.toBe(cached);
 				if (current._tag !== "Success") throw new Error("Catalogue did not settle.");

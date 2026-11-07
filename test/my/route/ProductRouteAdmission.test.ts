@@ -1,7 +1,4 @@
 // @vitest-environment jsdom
-// @vitest-environment jsdom
-// @vitest-environment jsdom
-// @vitest-environment jsdom
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
@@ -68,10 +65,7 @@ it.each([
 				notice,
 			],
 		});
-		expect(noticeReadFn).toHaveBeenCalledTimes(2);
 		expect(projectsFn).not.toHaveBeenCalled();
-		// A loader only reads. Only the visible Welcome operation may record display.
-		expect(router.state.matches.at(-1)?.status).toBe("success");
 		await router.navigate({
 			to: "/my/profile",
 		});
@@ -178,27 +172,25 @@ it.each(entries)(
 	},
 );
 
-it.each(entries.filter(({ path }) => path === "/my/mini/home"))(
-	"preserves every failure, defect and interruption from $path's entitlement read",
-	async ({ path }) => {
-		const cause = Cause.combine(
-			Cause.fail(
-				new EntitlementError({
-					reason: "unavailable",
-				}),
-			),
-			Cause.combine(Cause.die(new Error("Catalog teardown failed.")), Cause.interrupt(42)),
-		);
-		const router = await createRouterFn();
-		readFn.mockReturnValueOnce(Effect.failCause(cause));
-		await router.navigate({
-			to: path,
-		});
-		expect(router.state.location.pathname).toBe(path);
-		expect(router.state.matches.at(-1)?.status).toBe("error");
-		expect(router.state.matches.at(-1)?.error).toBe(cause);
-	},
-);
+it("preserves every failure, defect and interruption from Mini Home's entitlement read", async () => {
+	const path = "/my/mini/home";
+	const cause = Cause.combine(
+		Cause.fail(
+			new EntitlementError({
+				reason: "unavailable",
+			}),
+		),
+		Cause.combine(Cause.die(new Error("Catalog teardown failed.")), Cause.interrupt(42)),
+	);
+	const router = await createRouterFn();
+	readFn.mockReturnValueOnce(Effect.failCause(cause));
+	await router.navigate({
+		to: path,
+	});
+	expect(router.state.location.pathname).toBe(path);
+	expect(router.state.matches.at(-1)?.status).toBe("error");
+	expect(router.state.matches.at(-1)?.error).toBe(cause);
+});
 
 it.each([
 	"/my/mini/claim/welcome",

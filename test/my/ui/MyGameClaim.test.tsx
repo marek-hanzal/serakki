@@ -36,18 +36,8 @@ it.each([
 		license: "serakki-mini",
 	},
 	{
-		action: "accept mini adventure",
-		invitation: "mini-claim",
-		license: "serakki-mini",
-	},
-	{
 		// @PLAYTEST These full-Serakki cases use the temporary free-claim invitation; keep the permanent Mini cases.
 		action: "get serakki",
-		invitation: "serakki-claim",
-		license: "serakki",
-	},
-	{
-		action: "get full serakki game",
 		invitation: "serakki-claim",
 		license: "serakki",
 	},

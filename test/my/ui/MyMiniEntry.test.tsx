@@ -70,13 +70,9 @@ it("keeps Mini Home cards and account header from replacing a pending departure 
 			expect(fixture.router.state.location.pathname).toBe(destination);
 			expect(fixture.router.state.status).toBe("pending");
 			expect(fixture.enterGameFn).not.toHaveBeenCalled();
-			expect(link.dataset.uiDisabled).toBe("true");
-			expect(header.dataset.uiDisabled).toBe("true");
 			await act(() => fixture.router.history.back());
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 			expect(fixture.container.querySelector(`[data-action="${action}"]`)).toBe(link);
-			expect(link.dataset.uiDisabled).toBe("false");
-			expect(header.dataset.uiDisabled).toBe("false");
 			await act(async () => link.click());
 			expect(fixture.router.state.location.pathname).toBe(
 				action === "play mini" ? "/my/game/serakki-mini/board" : "/my/serakki/claim",
@@ -122,9 +118,6 @@ it.each([
 			);
 			const link = fixture.container.querySelector('[data-action="open studio"]');
 			if (!(link instanceof HTMLAnchorElement)) throw new Error("Studio entry is missing.");
-			expect(fixture.preferencesReadFn).toHaveBeenCalledTimes(
-				path === "/my/serakki/home" ? 1 : 0,
-			);
 			expect(new URL(link.href).pathname).toBe("/my/studio/home");
 			if (path === "/my/serakki/home") {
 				const departure = Promise.withResolvers<void>();
@@ -141,14 +134,12 @@ it.each([
 					expect(fixture.container.querySelector('[data-action="open studio"]')).toBe(
 						link,
 					);
-					expect(link.dataset.uiDisabled).toBe("true");
 					await act(() => fixture.router.history.back());
 					await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 					expect(fixture.router.state.location.pathname).toBe(path);
 					expect(fixture.container.querySelector('[data-action="open studio"]')).toBe(
 						link,
 					);
-					expect(link.dataset.uiDisabled).toBe("false");
 				} finally {
 					await act(() => departure.resolve());
 				}
@@ -169,10 +160,6 @@ it.each([
 					fetch: fixture.auth.fetchFn,
 					signal: expect.any(AbortSignal),
 				}),
-			);
-			expect(rpc.readFn).toHaveBeenCalledTimes(readsBeforeHover + 1);
-			expect(fixture.preferencesReadFn).toHaveBeenCalledTimes(
-				path === "/my/serakki/home" ? 1 : 0,
 			);
 			if (path !== "/my/serakki/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {

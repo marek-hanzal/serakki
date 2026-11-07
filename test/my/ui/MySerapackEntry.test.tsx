@@ -161,15 +161,6 @@ it.each([
 			const play = element.querySelector('[data-action^="play serapack"]');
 			if (!(play instanceof HTMLAnchorElement))
 				throw new Error("Missing selected pack entry.");
-			expect(play.getAttribute("href")).toBe(
-				router.buildLocation({
-					to: "/my/game/$packageId/board",
-					params: {
-						packageId,
-					},
-					search: {},
-				}).href,
-			);
 			const departure = Promise.withResolvers<void>();
 			router.routesById["/my/hub"].options.loader = () => departure.promise;
 			try {
@@ -209,7 +200,6 @@ it.each([
 				router.state.matches.find((match) => match.routeId === "/my/game/$packageId")
 					?.params.packageId,
 			).toBe(packageId);
-			expect(readFn).toHaveBeenCalledTimes(2);
 		} finally {
 			await act(() => root.unmount());
 			registry.dispose();

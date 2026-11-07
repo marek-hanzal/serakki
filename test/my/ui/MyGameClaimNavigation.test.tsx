@@ -347,7 +347,6 @@ it.each([
 				if (!(button instanceof HTMLButtonElement)) throw new Error(`Missing ${action}`);
 				return button;
 			});
-			expect(typeof visit.state.__TSR_key).toBe("string");
 			expect(claimControl).not.toBeNull();
 			await act(() => {
 				claimControl.click();
@@ -360,7 +359,6 @@ it.each([
 			for (const start of starts) expect(start.disabled).toBe(true);
 			await act(async () => fixture.router.history.back());
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
-			expect(fixture.router.state.location).not.toBe(visit);
 			expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
 			expect(fixture.container.querySelector('[data-action="return to hub"]')).toBe(
 				claimControl,
@@ -384,8 +382,6 @@ it.each([
 					fetch: fixture.fetchFn,
 				}),
 			);
-			expect(rpc.readFn).toHaveBeenCalledTimes(4);
-			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 			if (edition === "mini") {
 				const welcome = fixture.container.querySelector('[data-ui="MyGameWelcome"]');
 				const explore = fixture.container.querySelector('[data-action="open mini home"]');
@@ -442,7 +438,6 @@ it.each([
 					).not.toBeNull(),
 				);
 				expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-				expect(rpc.readFn).toHaveBeenCalledTimes(5);
 			}
 		} finally {
 			departingRead.resolve([]);

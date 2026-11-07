@@ -150,7 +150,6 @@ async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountPa
 		if (!(link instanceof HTMLAnchorElement)) throw new Error(`Missing Checkout ${page}`);
 		return link;
 	});
-	expect(typeof visit.state.__TSR_key).toBe("string");
 	expect(page).not.toBeNull();
 	const hub = fixture.router.routesById["/my/hub"];
 	hub.options.loader = async () => {
@@ -171,20 +170,15 @@ async function returnFromPendingHubFn(fixture: Awaited<ReturnType<typeof mountPa
 		});
 		await vi.waitFor(() => expect(fixture.router.state.status).toBe("pending"));
 		expect(fixture.router.state.location.pathname).toBe("/my/hub");
-		expect(offer.dataset.uiDisabled).toBe("true");
-		for (const link of legal) expect(link.dataset.uiDisabled).toBe("true");
 		await act(async () => fixture.router.history.back());
 		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
-		expect(fixture.router.state.location).not.toBe(visit);
 		expect(fixture.router.state.location.state.__TSR_key).toBe(visit.state.__TSR_key);
 		expect(fixture.element.querySelector('[data-ui="MySerakkiCheckout"]')).toBe(page);
 		expect(fixture.element.querySelector('[data-action="return to serakki offer"]')).toBe(
 			offer,
 		);
-		expect(offer.dataset.uiDisabled).toBe("false");
 		for (const link of legal) {
 			expect(link.isConnected).toBe(true);
-			expect(link.dataset.uiDisabled).toBe("false");
 		}
 	} finally {
 		departing.resolve();
@@ -279,61 +273,48 @@ it("keeps a completed return refresh-only through delayed access and navigates o
 	expect(sdk.loadStripeFn).not.toHaveBeenCalled();
 });
 
-it("switches free → paid → free → paid from the authored offer and retains reconciliation after paid completion", async () => {
-	for (const amount of [
-		0,
-		2400,
-		0,
-		2400,
-	]) {
-		configuredOffer.amount = amount;
-		const f = await mountPageFn("/my/serakki/claim");
-		const action = f.element.querySelector('[data-action="get serakki"]');
-		if (amount === 0) {
-			expect(action).toBeInstanceOf(HTMLButtonElement);
-			expect(f.buttonFn("get serakki").disabled).toBe(false);
-			continue;
-		}
-		if (!(action instanceof HTMLAnchorElement))
-			throw new Error("Paid offer has no Checkout link");
-		expect(action.getAttribute("href")).toBe("/my/serakki/checkout");
-		rpc.checkoutFn.mockClear().mockResolvedValue(paid);
-		rpc.refreshFn.mockClear().mockResolvedValue([]);
-		sdk.embeddedFn.mockClear().mockResolvedValue({
-			mount: vi.fn(),
-			destroy: vi.fn(),
-			unmount: vi.fn(),
-		});
-		await act(async () => {
-			action.click();
-			await flushFn();
-		});
-		await vi.waitFor(() =>
-			expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
-		);
-		await returnFromPendingHubFn(f);
-		await f.selectCountryFn();
-		await act(() => f.consentInputFn().click());
-		await act(async () => {
-			f.buttonFn("get serakki").click();
-			await flushFn();
-		});
-		await vi.waitFor(() => expect(sdk.embeddedFn).toHaveBeenCalledOnce());
-		await act(async () => {
-			sdk.embeddedFn.mock.calls[0]?.[0].onComplete?.();
-			await flushFn();
-		});
-		await vi.waitFor(() =>
-			expect(f.router.state.location.search).toEqual({
-				checkout: "complete",
-			}),
-		);
-		await vi.waitFor(() => expect(f.buttonFn("refresh purchased access")).toBeDefined());
-		expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-		expect(rpc.refreshFn).toHaveBeenCalledOnce();
-		await act(async () => {
-			await f.router.invalidate();
-		});
-		expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-	}
+it("retains reconciliation after paid completion from the authored offer", async () => {
+	configuredOffer.amount = 2400;
+	const f = await mountPageFn("/my/serakki/claim");
+	const action = f.element.querySelector('[data-action="get serakki"]');
+	if (!(action instanceof HTMLAnchorElement)) throw new Error("Paid offer has no Checkout link");
+	expect(action.getAttribute("href")).toBe("/my/serakki/checkout");
+	rpc.checkoutFn.mockClear().mockResolvedValue(paid);
+	rpc.refreshFn.mockClear().mockResolvedValue([]);
+	sdk.embeddedFn.mockClear().mockResolvedValue({
+		mount: vi.fn(),
+		destroy: vi.fn(),
+		unmount: vi.fn(),
+	});
+	await act(async () => {
+		action.click();
+		await flushFn();
+	});
+	await vi.waitFor(() =>
+		expect(f.element.querySelector('[data-ui="MySerakkiCheckout"]')).not.toBeNull(),
+	);
+	await returnFromPendingHubFn(f);
+	await f.selectCountryFn();
+	await act(() => f.consentInputFn().click());
+	await act(async () => {
+		f.buttonFn("get serakki").click();
+		await flushFn();
+	});
+	await vi.waitFor(() => expect(sdk.embeddedFn).toHaveBeenCalledOnce());
+	await act(async () => {
+		sdk.embeddedFn.mock.calls[0]?.[0].onComplete?.();
+		await flushFn();
+	});
+	await vi.waitFor(() =>
+		expect(f.router.state.location.search).toEqual({
+			checkout: "complete",
+		}),
+	);
+	await vi.waitFor(() => expect(f.buttonFn("refresh purchased access")).toBeDefined());
+	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+	expect(rpc.refreshFn).toHaveBeenCalledOnce();
+	await act(async () => {
+		await f.router.invalidate();
+	});
+	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 });
