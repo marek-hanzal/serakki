@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1793887265941,
+	"revision": 1794016819356,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -2785,34 +2785,23 @@
 					}
 				},
 				"lifetime": {
-					"durationMs": 3000,
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
-							"title": "Expiry",
-							"description": "Resolves this item’s outcome when its lifetime ends.",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "remove"
-									},
-									{
-										"type": "item",
-										"placement": "drop",
-										"subject": "item",
-										"itemUid": "embers",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										}
-									}
-								]
-							},
-							"weight": 1
+							"type": "remove"
+						},
+						{
+							"type": "item",
+							"placement": "drop",
+							"subject": "item",
+							"itemUid": "embers",
+							"quantity": {
+								"min": 1,
+								"max": 1
+							}
 						}
-					]
+					],
+					"durationMs": 3000
 				},
 				"conditions": []
 			},
@@ -2827,34 +2816,23 @@
 					"materialUid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
 				},
 				"lifetime": {
-					"durationMs": 3000,
-					"lines": [
+					"type": "sequence",
+					"outcome": [
 						{
-							"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
-							"title": "Expiry",
-							"description": "Resolves this item’s outcome when its lifetime ends.",
-							"input": [],
-							"outcome": {
-								"type": "sequence",
-								"outcome": [
-									{
-										"type": "remove"
-									},
-									{
-										"type": "item",
-										"placement": "drop",
-										"subject": "item",
-										"itemUid": "ash",
-										"quantity": {
-											"min": 1,
-											"max": 1
-										}
-									}
-								]
-							},
-							"weight": 1
+							"type": "remove"
+						},
+						{
+							"type": "item",
+							"placement": "drop",
+							"subject": "item",
+							"itemUid": "ash",
+							"quantity": {
+								"min": 1,
+								"max": 1
+							}
 						}
-					]
+					],
+					"durationMs": 3000
 				},
 				"conditions": []
 			},
