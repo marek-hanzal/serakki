@@ -3,18 +3,10 @@ import { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSche
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LocationSchema } from "~/item-location/schema/LocationSchema";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
-const InputTargetSchema = z
-	.object({
-		ownerItemId: IdSchema,
-		executionUid: IdSchema,
-		inputIndex: NonNegativeIntegerSchema,
-	})
-	.strict();
 const SuccessBaseSchema = z
 	.object({
 		id: IdSchema,
@@ -67,7 +59,7 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			.object({
 				itemId: IdSchema,
 				itemUid: IdSchema,
-				previousLocation: LocationSchema,
+				previousLocation: BoardLocationSchema,
 			})
 			.strict(),
 	}).strict(),
@@ -80,18 +72,6 @@ const SuccessSchema = z.discriminatedUnion("type", [
 				executionUid: IdSchema,
 			})
 			.strict(),
-	}).strict(),
-	SuccessBaseSchema.extend({
-		type: z.literal("autofill_input"),
-		result: InputTargetSchema.extend({
-			scheduledItemCount: NonNegativeIntegerSchema,
-		}),
-	}).strict(),
-	SuccessBaseSchema.extend({
-		type: z.literal("withdraw_input"),
-		result: InputTargetSchema.extend({
-			withdrawnItemCount: NonNegativeIntegerSchema,
-		}),
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("clear_queue"),

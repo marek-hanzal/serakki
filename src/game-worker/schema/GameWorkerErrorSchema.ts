@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 
 /** Finite process-boundary failures; message and domainTag are diagnostic, never dispatch keys. */
 export const GameWorkerErrorSchema = z
@@ -20,8 +19,6 @@ export const GameWorkerErrorSchema = z
 			"owner-unavailable",
 			"control-unavailable",
 			"queue-full",
-			"input-closed",
-			"input-empty",
 			"cheats-disabled",
 			"admission-rejected",
 			"interaction-busy",
@@ -36,7 +33,6 @@ export const GameWorkerErrorSchema = z
 		message: z.string().max(8192),
 		itemId: IdSchema.optional(),
 		executionUid: IdSchema.optional(),
-		inputIndex: NonNegativeIntegerSchema.optional(),
 		domainTag: z.string().max(256).optional(),
 		diagnosticId: IdSchema.optional(),
 	})

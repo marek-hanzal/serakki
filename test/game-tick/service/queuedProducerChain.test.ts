@@ -19,9 +19,6 @@ describe("queued producer chain", () => {
 		expect(result.settledSteps).toBeLessThan(100);
 		expect(result.completed.jobs).toEqual([]);
 		expect(result.completed.jobQueue).toEqual([]);
-		expect(result.completed.items.some((item) => item.location.scope === "delivery")).toBe(
-			false,
-		);
 		expect(result.completed.items.filter((item) => item.item.uid === "final").length).toBe(1);
 	});
 });

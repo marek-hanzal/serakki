@@ -67,8 +67,6 @@ export const readGameWorkerOriginErrorFn = ({
 					"production.cancelJob",
 					"production.clearQueue",
 					"production.removeQueuedRequest",
-					"input.autofill",
-					"input.withdraw",
 				),
 			},
 			({ payload }) => ({

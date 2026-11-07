@@ -14,11 +14,7 @@ export const target = {
 	inputIndex: 0,
 };
 
-export const createConfigFn = (
-	quantity: number,
-	mode: "consume" | "reserve" = "consume",
-	maxQueueSize = 3,
-) => {
+export const createConfigFn = (quantity: number, maxQueueSize = 3) => {
 	const base = createJobTestConfig(maxQueueSize, 2_000);
 	return GameConfigSchema.parse({
 		...base,
@@ -36,7 +32,6 @@ export const createConfigFn = (
 							input: [
 								{
 									type: "materials",
-									mode,
 									quantity,
 									query: {
 										distance: "far",
@@ -48,10 +43,31 @@ export const createConfigFn = (
 								},
 							],
 							uid: "work",
+							available: undefined,
 							runtimeMs: {
 								base: 2000,
 							},
 							ui: "default",
+						},
+						{
+							uid: "small",
+							title: "Small recipe",
+							input: [
+								{
+									type: "materials",
+									quantity: 1,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+								},
+							],
+							runtimeMs: {
+								base: 2000,
+							},
 						},
 					],
 				},

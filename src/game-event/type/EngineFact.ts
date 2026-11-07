@@ -1,7 +1,6 @@
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import type { SpaceExecutionIdentity } from "~/space/type/SpaceExecutionIdentity";
@@ -74,17 +73,6 @@ export type EngineFact =
 			readonly visible: boolean;
 			/** Only identities produced by this lifecycle's own outcome count as replacements. */
 			readonly replacementItemIds: readonly IdSchema.Type[];
-	  }
-	| {
-			readonly type: "autofill:admitted";
-			readonly space: string;
-			readonly ownerItemId: IdSchema.Type;
-			readonly itemUid: IdSchema.Type;
-			readonly executionUid: IdSchema.Type;
-			readonly deliveries: readonly {
-				readonly id: IdSchema.Type;
-				readonly revision: RevisionSchema.Type;
-			}[];
 	  }
 	| {
 			readonly type: "job:admitted";

@@ -79,7 +79,6 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 										type: "materials",
 										query: queryFn("marker", "any"),
 										quantity: 1,
-										mode: "consume",
 									},
 								],
 								outcome: {

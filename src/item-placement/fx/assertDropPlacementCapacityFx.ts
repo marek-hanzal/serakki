@@ -33,7 +33,6 @@ export const assertDropPlacementCapacityFx = Effect.fnUntraced(function* ({
 		runtime,
 	})) {
 		if (
-			location.scope === "board" &&
 			location.space === boardSpace &&
 			isSpaceCellFn({
 				geometry,

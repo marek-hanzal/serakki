@@ -23,11 +23,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { removeRuntimeItemForTestFx } from "~test/item-interaction/support/removeRuntimeItemForTestFx";
 
 const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
@@ -391,7 +387,7 @@ describe("Outcome settlement", () => {
 		]);
 	});
 
-	it("strict Remove blocks earned Production with no return capacity, then returns each captured reservation once", () => {
+	it("explicit Remove completes earned Production on a full Board without return capacity", () => {
 		const outcome = tableFn([
 			{
 				type: "playlist",
@@ -406,50 +402,10 @@ describe("Outcome settlement", () => {
 			}),
 		]);
 		const config = configFn(outcome, 2);
-		config.items.owner!.production!.lines[0]!.input = [
-			{
-				type: "materials",
-				mode: "reserve",
-				quantity: 2,
-				query: {
-					distance: "far",
-					selector: {
-						type: "item",
-						itemUid: "reward",
-					},
-				},
-			},
-		];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				for (const id of [
-					"reservation:a",
-					"reservation:b",
-				]) {
-					const material = yield* spawnItemFx({
-						id,
-						itemUid: "reward",
-						location: {
-							...origin,
-							position: {
-								x: 1,
-								y: 0,
-							},
-						},
-					});
-					yield* bufferInputMaterialForTestFx({
-						ownerItemId: "owner-live",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "run",
-						}),
-						inputIndex: 0,
-						sourceItemId: material.id,
-						sourceItemRevision: material.revision,
-					});
-				}
-				const blocker = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "blocker",
 					itemUid: "reward",
 					location: {
@@ -467,48 +423,6 @@ describe("Outcome settlement", () => {
 					elapsedMs: BackgroundSimulationWindowMs,
 				});
 				const transitions = yield* CommittedTransitionsFx;
-				const before = yield* transitions.read;
-				const job = before.runtime.jobs.find((job) => job.ownerItemId === "owner-live");
-				if (job === undefined) throw new Error("Expected the blocked earned Production.");
-				expect(job.remainingMs).toBe(0);
-				expect(before.runtime.currentPlaylistUid).toBeUndefined();
-				for (const id of [
-					"reservation:a",
-					"reservation:b",
-				])
-					expect(
-						before.runtime.items.find((item) => item.id === id)?.location,
-					).toMatchObject({
-						scope: "reserved",
-						jobId: job.id,
-					});
-				const rejected = yield* modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						const completion = yield* completeJobTransitionFx({
-							jobId: job.id,
-							runtime,
-						});
-						return [
-							undefined,
-							completion.runtime,
-							completion.facts,
-						] as const;
-					}),
-				).pipe(Effect.result);
-				expect(rejected).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "PlacementUnavailableError",
-					},
-				});
-				expect(yield* transitions.read).toBe(before);
-				yield* removeRuntimeItemForTestFx({
-					itemId: blocker.id,
-					revision: blocker.revision,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: BackgroundSimulationWindowMs,
-				});
 				return yield* transitions.read;
 			}).pipe(
 				useGameFx({
@@ -517,11 +431,9 @@ describe("Outcome settlement", () => {
 			),
 		);
 		expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
-			"reservation:a",
-			"reservation:b",
+			"blocker",
 		]);
 		expect(result.runtime.items.map((item) => item.location)).toEqual([
-			origin,
 			{
 				...origin,
 				position: {
@@ -538,8 +450,7 @@ describe("Outcome settlement", () => {
 				spaceUid: "room-2",
 			}),
 		);
-		expect(result.events.filter((event) => event.type === "item:placed")).toHaveLength(2);
-		expect(result.events.filter((event) => event.type === "job:completed")).toHaveLength(1);
+		expect(result.events.filter((event) => event.type === "item:placed")).toHaveLength(0);
 		expect(result.events.filter((event) => event.type === "job:aborted")).toEqual([]);
 		expect(
 			result.events.filter(

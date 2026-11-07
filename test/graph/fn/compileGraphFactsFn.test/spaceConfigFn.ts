@@ -104,7 +104,6 @@ export const spaceConfigFn = () =>
 											{
 												type: "materials",
 												query: queryFn("B", "any"),
-												mode: "consume",
 												quantity: 1,
 											},
 											{
@@ -135,7 +134,6 @@ export const spaceConfigFn = () =>
 										{
 											type: "materials",
 											query: queryFn("B", "any"),
-											mode: "consume",
 											quantity: 1,
 										},
 										{
@@ -165,7 +163,6 @@ export const spaceConfigFn = () =>
 										{
 											type: "materials",
 											query: queryFn("B", "any"),
-											mode: "consume",
 											quantity: 1,
 										},
 										{

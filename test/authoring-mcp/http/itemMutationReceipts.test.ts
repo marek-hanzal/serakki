@@ -47,6 +47,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 	let receipt = await callFn("create_item", {
 		token: await readMcpProjectTokenFn(client),
 		...timeConditions,
+		conditions: config.items.forge.conditions,
 		title: "Receipt fixture",
 		ui: "simple-production",
 		trigger: "default-production",

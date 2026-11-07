@@ -132,18 +132,8 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 									: {
 											...item,
 											location: {
-												scope: "delivery" as const,
-												phase: "returning" as const,
-												generation: 1,
-												remainingDurationMs: 10000,
-												origin: {
-													...location,
-													position: {
-														x: 4,
-														y: 0,
-													},
-												},
-												returnFrom: location,
+												...location,
+												space: initialized.space,
 											},
 										},
 							),

@@ -91,7 +91,6 @@ const createConfig = () => {
 					lines: forge.production!.lines.map((production) => ({
 						...production,
 						available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
-						...production,
 						outcome: {
 							type: "roll-set",
 							sets: [
@@ -171,7 +170,7 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 			}),
 			position: {
 				x: 4,
-				y: 1,
+				y: 0,
 			},
 		},
 	});
@@ -215,7 +214,7 @@ describe("multi-space owner ownership graph", () => {
 		]);
 	});
 
-	it("resumes with a destination dependency and materializes outcomes plus reservations there", () => {
+	it("resumes with a destination dependency and places output there without moving Board tools", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareTravelFx();
@@ -266,7 +265,7 @@ describe("multi-space owner ownership graph", () => {
 							spaceUid: "remote",
 						}),
 			),
-		).toBe(true);
+		).toBe(false);
 		expect(
 			runtime.items.some(
 				(item) =>

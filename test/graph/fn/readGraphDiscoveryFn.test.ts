@@ -85,7 +85,6 @@ const factsFn = (count: number) =>
 									{
 										type: "materials",
 										query: queryFn("B"),
-										mode: "reserve",
 										quantity: 2,
 									},
 								],
@@ -346,7 +345,7 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 		(edge) =>
 			edge.kind === "line-material" &&
 			edge.annotations.input?.type === "materials" &&
-			edge.annotations.input.mode === "reserve",
+			edge.annotations.inputIndex === 1,
 	)!;
 	const input = readGraphDiscoveryFn(
 		{
@@ -360,7 +359,6 @@ it("retains relationship meaning while leaving outcome bookkeeping to hydration"
 	);
 	expect(input.edges[0].metadata).toEqual({
 		inputType: "materials",
-		mode: "reserve",
 		distance: "close",
 		quantity: 1,
 		inputIndex: 1,
@@ -440,7 +438,6 @@ it("retains material quantity and selection distance on exact input occurrences"
 		nodeId: "item:B",
 		metadata: {
 			quantity: 2,
-			mode: "reserve",
 			distance: "far",
 		},
 	});

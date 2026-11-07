@@ -5,16 +5,15 @@ import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import {
 	itemFn,
+	boardFn,
 	prepareQueueFx,
 	queueConfig,
 	requestFn,
 } from "./advanceRuntimeStepFx.queue.test/queueRuntime";
 
-it("admits an arriving cohort at the boundary, settles instant work once, and ignores unrelated empty timers", () => {
+it("admits a complete Board cohort at the boundary, settles instant work once, and ignores unrelated empty timers", () => {
 	for (const durationMs of [
 		0,
 		1_000,
@@ -55,38 +54,11 @@ it("admits an arriving cohort at the boundary, settles instant work once, and ig
 				Effect.gen(function* () {
 					const prepared = yield* prepareQueueFx(
 						[
-							{
-								...requestFn("arriving", "line:water"),
-								materialSelected: true,
-							},
+							requestFn("arriving", "line:water"),
 							requestFn("next", "line:later"),
 						],
 						[
-							itemFn("water:arriving", "water", {
-								scope: "delivery",
-								phase: "outbound",
-								generation: 0,
-								origin: {
-									scope: "board",
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									position: {
-										x: 2,
-										y: 0,
-									},
-								},
-								target: {
-									kind: "line-input",
-									ownerItemId: "owner:a",
-									executionUid: readItemLineUseUidFn({
-										type: "production",
-										uid: "line:water",
-									}),
-									inputIndex: 0,
-								},
-								remainingDurationMs: 100,
-							}),
+							itemFn("water:arriving", "water", boardFn(2)),
 						],
 					);
 					const runtime = {

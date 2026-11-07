@@ -259,7 +259,7 @@ describe("fromStateFx", () => {
 		}
 	});
 
-	it("rejects saved occupants and return leases excluded by loaded geometry without rewriting the save", () => {
+	it("rejects saved occupants excluded by loaded geometry without rewriting the save", () => {
 		const home = readSpaceInstanceIdFn({
 			spaceUid: "start",
 		});
@@ -280,25 +280,11 @@ describe("fromStateFx", () => {
 				{
 					...state.items[1],
 					location: {
-						scope: "delivery",
-						phase: "returning",
-						generation: 0,
-						remainingDurationMs: 100,
-						origin: {
-							scope: "board",
-							space: home,
-							position: {
-								x: 0,
-								y: 0,
-							},
-						},
-						returnFrom: {
-							scope: "board",
-							space: home,
-							position: {
-								x: 1,
-								y: 1,
-							},
+						scope: "board",
+						space: home,
+						position: {
+							x: 0,
+							y: 0,
 						},
 					},
 				},
@@ -351,10 +337,7 @@ describe("fromStateFx", () => {
 					issues: invalidState.items.map((item) => ({
 						type: "location:unavailable",
 						itemId: item.id,
-						location:
-							item.location.scope === "delivery"
-								? item.location.origin
-								: item.location,
+						location: item.location,
 					})),
 				},
 			});

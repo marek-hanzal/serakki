@@ -31,12 +31,9 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 			`  - Job ${readSingleLineValueFn(job.jobId)}; owner: ${readSingleLineValueFn(status.ownerItemId)}; line: ${readSingleLineValueFn(job.lineTitle ?? "title unavailable")} [${readSingleLineValueFn(job.executionUid)}].`,
 			`    Work duration: ${job.durationMs} ms; work remaining: ${job.remainingMs} ms${job.remainingMs === 0 ? " (job still active; settlement not confirmed)" : ""}.`,
 			`    State: ${job.status}; can continue: ${job.canContinue}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(job.blockers))}.`,
-			`    Live reserved material roots: ${job.materials.reserved}.`,
 		);
 	if (status.jobs.length > 0)
-		output.push(
-			"Consume was paid at start; use runtime_snapshot for exact living reservation identities.",
-		);
+		output.push("Material and Counter inputs were paid permanently at start.");
 	output.push("Pending requests (accepted intent, not active jobs or committed materials):");
 	if (status.requests.length === 0) output.push("  none.");
 	for (const request of status.requests)
@@ -51,7 +48,6 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}; queue slot available: ${status.queue?.available === true}.`,
 			`    Enqueue allowed: ${line.enqueue.allowed}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(line.enqueue.blockers))}.`,
 			`    New start allowed: ${line.start.allowed}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(line.start.blockers))}.`,
-			`    Autofill source coverage for a new start: ${line.autofill.complete ? "complete" : "incomplete"}; ${line.autofill.selectedItemCount} Board source item(s) selected, ${line.autofill.missingQuantity} required material item(s) missing.`,
 			`    Inputs by zero-based index: ${line.inputs.length === 0 ? "none" : escapeJsonLineSeparatorsFn(JSON.stringify(line.inputs))}.`,
 		);
 		for (const blocker of line.ruleBlockers)

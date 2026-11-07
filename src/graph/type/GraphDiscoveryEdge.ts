@@ -25,7 +25,6 @@ export interface GraphDiscoveryEdge {
 		readonly selectorType?: "item" | "group" | "any";
 		readonly group?: string;
 		readonly inputType?: "materials" | "counter";
-		readonly mode?: "consume" | "reserve";
 		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantity?: number;
 		readonly quantityMin?: number;

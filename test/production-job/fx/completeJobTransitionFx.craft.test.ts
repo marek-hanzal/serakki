@@ -3,7 +3,6 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -14,13 +13,13 @@ import {
 } from "~test/production-job/fx/completeJobTransitionFx.craft.test/fixture";
 
 describe("craft job completion transition", () => {
-	it("returns the reservation before a later authored drop after explicit owner removal", () => {
+	it("preserves the Board tool while later authored output uses the removed owner's cell", () => {
 		const runtime = runCraft(
 			Effect.gen(function* () {
 				const owner = yield* spawnCraftFx({
-					itemUid: "craft:reserve",
+					itemUid: "craft:tool",
 				});
-				const tool = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "runtime:tool",
 					itemUid: "item:tool",
 					location: {
@@ -34,21 +33,11 @@ describe("craft job completion transition", () => {
 						},
 					},
 				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId: owner.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:craft:reserve",
-					}),
-					inputIndex: 0,
-					sourceItemId: tool.id,
-					sourceItemRevision: tool.revision,
-				});
 				yield* startLineFx({
 					ownerItemId: owner.id,
 					executionUid: readItemLineUseUidFn({
 						type: "production",
-						uid: "line:craft:reserve",
+						uid: "line:craft:tool",
 					}),
 				});
 				yield* advanceRuntimeElapsedFx({
@@ -59,7 +48,7 @@ describe("craft job completion transition", () => {
 		);
 
 		expect(runtime.jobs).toEqual([]);
-		expect(runtime.items.some((item) => item.item.uid === "craft:reserve")).toBe(false);
+		expect(runtime.items.some((item) => item.item.uid === "craft:tool")).toBe(false);
 		expect(runtime.items).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -72,7 +61,7 @@ describe("craft job completion transition", () => {
 							spaceUid: "home",
 						}),
 						position: {
-							x: 1,
+							x: 0,
 							y: 0,
 						},
 					},
@@ -87,14 +76,13 @@ describe("craft job completion transition", () => {
 							spaceUid: "home",
 						}),
 						position: {
-							x: 0,
+							x: 1,
 							y: 0,
 						},
 					},
 				}),
 			]),
 		);
-		expect(runtime.items.some((item) => item.location.scope === "reserved")).toBe(false);
 	});
 
 	it("places ordered craft output from the departed owner's origin", () => {

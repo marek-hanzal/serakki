@@ -17,7 +17,6 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { applyPositionedItemInteractionsFx } from "./applyPositionedItemInteractionsFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 
 export namespace applyItemOutcomeFx {
 	export interface Props {
@@ -58,7 +57,6 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 						target: selectDropTargetFn({
 							candidates: destination.runtime.items.filter(
 								(item) =>
-									item.location.scope === "board" &&
 									item.location.space === destination.space &&
 									matchesItemSelectorFn({
 										item: item.item,
@@ -107,10 +105,9 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 		target === undefined
 			? undefined
 			: prepared.runtime.items.find(
-					(item): item is BoardRuntimeItemSchema.Type =>
+					(item) =>
 						item.id === target.itemId &&
 						item.item.uid === target.itemUid &&
-						item.location.scope === "board" &&
 						isSameGridLocationFn({
 							left: item.location,
 							right: target.location,
@@ -137,13 +134,11 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 		selected ??
 		(prepared.destination?.type !== "position"
 			? undefined
-			: destinationRuntime.items.find(
-					(item): item is BoardRuntimeItemSchema.Type =>
-						item.location.scope === "board" &&
-						isSameGridLocationFn({
-							left: item.location,
-							right: placementOrigin,
-						}),
+			: destinationRuntime.items.find((item) =>
+					isSameGridLocationFn({
+						left: item.location,
+						right: placementOrigin,
+					}),
 				));
 	let draft = destinationRuntime;
 	const results: PlacementPlan[] = [];

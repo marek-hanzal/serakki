@@ -1,6 +1,4 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -17,123 +15,41 @@ export const boardFn = (x: number) => ({
 		y: 0,
 	},
 });
-export const fixtureFn = (width = 2) => {
+export const fixtureFn = () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
 		spaces: base.spaces.map((space) => ({
 			...space,
-			width,
+			width: 3,
 			height: 1,
 		})),
-		meta: {
-			...base.meta,
-			defaultSpaceSize: {
-				width,
-				height: 1,
-			},
-		},
 		items: {
 			...base.items,
 			forge: {
-				...timeConditions,
 				...base.items.forge,
 				production: {
-					...base.items.forge.production!,
+					maxQueueSize: 2,
 					lines: [
-						base.items.forge.production!.lines[0],
 						{
 							...base.items.forge.production!.lines[0],
-							...base.items.forge.production!.lines[0],
-							title: "Stored holder",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "holder",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-							uid: "line:forge:stored-holder",
-						},
-						{
-							...base.items.forge.production!.lines[0],
-							...base.items.forge.production!.lines[0],
-							title: "Stored water",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "water",
-										},
-									},
-									quantity: 5,
-									mode: "consume",
-								},
-							],
-							uid: "line:forge:stored-water",
+							input: [],
 						},
 					],
 				},
 			},
-			tool: {
-				...timeConditions,
-				...base.items.tool,
-			},
-			water: {
-				...timeConditions,
-				...base.items.water,
-			},
-			holder: {
-				...timeConditions,
-				...base.items.forge,
-				uid: "holder",
-			},
 		},
 	});
-	const itemFn = (
-		id: string,
-		itemId: string,
-		location: RuntimeItemSchema.Type["location"],
-	): RuntimeItemSchema.Type => ({
+	const itemFn = (id: string, x: number): RuntimeItemSchema.Type => ({
 		id,
-		item: config.items[itemId],
-		location,
+		item: config.items.forge,
+		location: boardFn(x),
 		revision: `revision:${id}`,
+		interactionSequence: 7,
 	});
-	const owner = itemFn("owner", "forge", boardFn(0));
-	const inputFn = (
-		ownerItemId: string,
-		inputIndex: number,
-		lineUid = "line:forge:stored-holder",
-	) => ({
-		scope: "input" as const,
-		ownerItemId,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: lineUid,
-		}),
-		inputIndex,
-	});
-	const reserve = {
-		...itemFn("reserve", "tool", {
-			scope: "reserved",
-			jobId: "job",
-			inputIndex: 1,
-		}),
-	};
-	const buffer = itemFn("buffer", "holder", inputFn(owner.id, 0));
-	const child = itemFn("child", "water", inputFn(buffer.id, 0, "line:forge:run"));
-	const blocker = itemFn("blocker", "water", boardFn(1));
+	const owner = itemFn("owner", 0);
+	const survivor = itemFn("survivor", 1);
+	const peer = itemFn("peer", 2);
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
 			enabled: false,
@@ -141,20 +57,14 @@ export const fixtureFn = (width = 2) => {
 			speedUpGameplay: false,
 		},
 		time: 720,
-		currentSpace: readSpaceInstanceIdFn({
-			spaceUid: "home",
-		}),
+		currentSpace: boardFn(0).space,
 		spaceUidByInstance: {
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
+			[boardFn(0).space]: "home",
 		},
 		items: [
 			owner,
-			blocker,
-			buffer,
-			child,
-			reserve,
+			survivor,
+			peer,
 		],
 		jobs: [
 			{
@@ -180,17 +90,14 @@ export const fixtureFn = (width = 2) => {
 		],
 		defaultProductionByOwnerItemId: {
 			[owner.id]: "line:forge:run",
-			[buffer.id]: "line:forge:run",
+			[survivor.id]: "line:forge:run",
 		},
 	};
 	return {
 		config,
 		runtime,
 		owner,
-		reserve,
-		buffer,
-		child,
-		itemFn,
-		inputFn,
+		survivor,
+		peer,
 	};
 };

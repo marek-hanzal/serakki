@@ -252,10 +252,6 @@ const lineFields = {
 	...ownerFields,
 	executionUid: IdSchema,
 };
-const inputFields = {
-	...lineFields,
-	inputIndex: counterSchema,
-};
 const enabledSchema = z
 	.object({
 		enabled: z.boolean(),
@@ -421,26 +417,6 @@ const operationSchema = z.discriminatedUnion("op", [
 				.object({
 					...ownerFields,
 					queueRequestId: IdSchema,
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("input.autofill"),
-			payload: z.object(inputFields).strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("input.withdraw"),
-			payload: z
-				.object({
-					...inputFields,
-					amount: z.enum([
-						"one",
-						"all",
-					]),
 				})
 				.strict(),
 		})
@@ -694,10 +670,6 @@ const boardReadSchema = z.discriminatedUnion("kind", [
 					.object({
 						itemId: IdSchema,
 						location: BoardLocationSchema,
-						kind: z.enum([
-							"board",
-							"delivery-origin",
-						]),
 					})
 					.strict(),
 			),
@@ -857,26 +829,6 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: z
 				.object({
 					removed: z.boolean(),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("input.autofill"),
-			value: z
-				.object({
-					scheduledItemCount: counterSchema,
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("input.withdraw"),
-			value: z
-				.object({
-					withdrawnItemCount: counterSchema,
 				})
 				.strict(),
 		})
@@ -1073,7 +1025,6 @@ const boardPatchSchema = z.discriminatedUnion("kind", [
 				})
 				.strict()
 				.optional(),
-			deliveries: GameViewSchema.shape.board.unwrap().shape.deliveries.optional(),
 			environment: GameViewSchema.shape.board.unwrap().shape.environment.optional(),
 			navigationNotice: GameViewSchema.shape.board.unwrap().shape.navigationNotice.optional(),
 		})

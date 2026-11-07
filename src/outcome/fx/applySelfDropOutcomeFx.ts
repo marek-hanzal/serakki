@@ -19,7 +19,7 @@ export const applySelfDropOutcomeFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 }) {
 	const owner = runtime.items.find(({ id }) => id === outcome.ownerItemId);
-	if (owner?.location.scope !== "board")
+	if (owner === undefined)
 		return {
 			runtime,
 			facts: [],

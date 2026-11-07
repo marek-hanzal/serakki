@@ -1,15 +1,10 @@
 import { Effect, Option } from "effect";
-import { isMatching } from "ts-pattern";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { placeRuntimeItemFx } from "~/item-placement/fx/placeRuntimeItemFx";
-import { releaseOwnerInputsFx } from "~/production-input/fx/releaseOwnerInputsFx";
-import { abortJobRuntimeFx } from "~/production-job/fx/abortJobRuntimeFx";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { readEmptyLocationsFn } from "~/item-placement/fn/readEmptyLocationsFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -23,10 +18,8 @@ export namespace forceRemoveRuntimeItemFx {
 		readonly item: RuntimeItemSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		/** Completion can detach a Job before its reservations leave that captured ownership. */
-		readonly ownershipRuntime?: RuntimeSchema.Type;
-		/** A hard replacement occupies the released cell before ordinary material returns. */
-		readonly replacement?: BoardRuntimeItemSchema.Type;
+		/** A hard replacement must occupy the exact released cell. */
+		readonly replacement?: RuntimeItemSchema.Type;
 	}
 
 	export interface Result {
@@ -35,28 +28,14 @@ export namespace forceRemoveRuntimeItemFx {
 	}
 }
 
-/** Cancels work, frees the exact identity, then returns reservations before buffers.
- * Returns require complete capacity. Nothing publishes here. */
+/** Cancels owned work and removes the exact identity and its Inventories. Nothing publishes here. */
 export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	item,
 	origin,
 	runtime,
-	ownershipRuntime = runtime,
 	replacement,
 }: forceRemoveRuntimeItemFx.Props) {
 	const jobs = runtime.jobs.filter((job) => job.ownerItemId === item.id);
-	const jobIds = new Set([
-		...ownershipRuntime.jobs.filter((job) => job.ownerItemId === item.id).map((job) => job.id),
-		...jobs.map((job) => job.id),
-	]);
-	const reservations =
-		jobIds.size === 0
-			? []
-			: runtime.items.filter(
-					(candidate) =>
-						candidate.location.scope === "reserved" &&
-						jobIds.has(candidate.location.jobId),
-				);
 	const facts: EngineFact[] = jobs.map((job) => ({
 		type: "job:aborted",
 		space: origin.space,
@@ -68,11 +47,13 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	}));
 	let draft: RuntimeSchema.Type = {
 		...runtime,
-		jobs: jobIds.size === 0 ? runtime.jobs : runtime.jobs.filter((job) => !jobIds.has(job.id)),
+		jobs:
+			jobs.length === 0
+				? runtime.jobs
+				: runtime.jobs.filter((job) => job.ownerItemId !== item.id),
 		jobQueue: runtime.jobQueue.filter((request) => request.ownerItemId !== item.id),
 	};
 	const removed = yield* removeRuntimeItemIdentityFx({
-		ownershipRuntime,
 		item,
 		runtime: draft,
 	});
@@ -127,42 +108,6 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 			location: replacement.location,
 		});
 	}
-	for (const reservation of reservations) {
-		if (!draft.items.some((candidate) => candidate.id === reservation.id)) continue;
-		const placed = yield* placeRuntimeItemFx({
-			itemId: reservation.id,
-			origin,
-			originItemId: item.id,
-			runtime: draft,
-		});
-		draft = placed.runtime;
-		facts.push(...placed.events);
-	}
-	const materialLocation = item.location;
-	if (
-		isMatching(
-			{
-				scope: "reserved",
-			},
-			materialLocation,
-		) &&
-		draft.jobs.some((job) => job.id === materialLocation.jobId)
-	) {
-		const reconciled = yield* abortJobRuntimeFx({
-			reason: "material-removed",
-			jobId: materialLocation.jobId,
-			runtime: draft,
-		});
-		draft = reconciled.runtime;
-		facts.push(...reconciled.facts);
-	}
-	const released = yield* releaseOwnerInputsFx({
-		owner: item,
-		origin,
-		runtime: draft,
-	});
-	draft = released.runtime;
-	facts.push(...released.events);
 	return {
 		runtime: draft,
 		facts,

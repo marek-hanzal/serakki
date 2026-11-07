@@ -244,8 +244,8 @@ it("observes directional Pattern changes per instance, rearms on false and never
 	);
 });
 
-// Immediate inputs lack Production buffers; protect pending activation and exact atomic cohort allocation.
-it("waits for missing inputs, then pays once and fills narrow minima before broad optional supply", () => {
+// Reaction retries retain activation only; broad and narrow selectors must consume disjoint identities.
+it("waits for missing inputs, then pays once and allocates narrow and broad material requirements", () => {
 	const config = createReactionInputsConfigFn();
 	Effect.runSync(
 		Effect.gen(function* () {
@@ -274,12 +274,8 @@ it("waits for missing inputs, then pays once and fills narrow minima before broa
 				1,
 			]);
 			expect(applied.runtime.items.map(({ id }) => id).sort()).toEqual([
-				"near",
 				"owner",
 			]);
-			expect(applied.runtime.items.find(({ id }) => id === "near")?.location).toEqual(
-				locationFn(1),
-			);
 			expect(applied.runtime.jobs).toEqual([]);
 			expect(applied.runtime.jobQueue).toEqual([]);
 			expect(

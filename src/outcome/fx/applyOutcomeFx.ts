@@ -17,16 +17,12 @@ import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { readItemPhysicalAncestryFx } from "~/item-location/fx/readItemPhysicalAncestryFx";
-import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 export namespace applyOutcomeFx {
 	export interface Props {
 		readonly outcome: ResolvedOutcome;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		/** Live pre-settlement ancestry, independent of the pinned condition snapshot. */
-		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 
@@ -47,7 +43,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	origin,
 	runtime,
-	ownershipRuntime = runtime,
 	visitedInteractions,
 }: applyOutcomeFx.Props) {
 	return yield* Effect.gen(function* () {
@@ -155,7 +150,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 						const applied = yield* replaceOutcomeSelfFx({
 							...outcome,
 							runtime: draft,
-							ownershipRuntime,
 						});
 						draft = applied.runtime;
 						if (applied.facts.length > 0)
@@ -191,27 +185,10 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 					Effect.gen(function* () {
 						const owner = draft.items.find((item) => item.id === operation.ownerItemId);
 						if (owner === undefined) return;
-						// Live ancestors own current positions; a detached Job retains only its captured edge.
-						const { origin: removalOrigin } = yield* readItemPhysicalAncestryFx({
-							item: owner,
-							runtime: draft,
-							lookup: {
-								readItemFx: (itemId) =>
-									readRuntimeItemByIdFx({
-										itemId,
-										runtime: draft,
-									}),
-								readJobFx: (jobId) =>
-									Effect.succeed(
-										draft.jobs.find((job) => job.id === jobId) ??
-											ownershipRuntime.jobs.find((job) => job.id === jobId),
-									),
-							},
-						});
+						const removalOrigin = owner.location;
 						const removed = yield* forceRemoveRuntimeItemFx({
 							item: owner,
 							origin: removalOrigin,
-							ownershipRuntime,
 							runtime: draft,
 						});
 						draft = removed.runtime;
@@ -225,7 +202,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 									itemId: owner.id,
 									itemUid: owner.item.uid,
 									location: removalOrigin,
-									visible: owner.location.scope === "board",
+									visible: true,
 									replacementItemIds: [],
 								},
 							],
@@ -359,7 +336,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 					Effect.gen(function* () {
 						const applied = yield* resetSpaceRuntimeFx({
 							runtime: draft,
-							ownershipRuntime,
 							space: outcome.space,
 							spaceUid: outcome.spaceUid,
 						});
@@ -402,11 +378,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 					error,
 				} satisfies applyOutcomeFx.Result),
 			InputRunPlanInvalidError: (error) =>
-				Effect.succeed({
-					type: "block",
-					error,
-				} satisfies applyOutcomeFx.Result),
-			ItemStatefulError: (error) =>
 				Effect.succeed({
 					type: "block",
 					error,

@@ -214,7 +214,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			);
 			await session.runFn(
 				advanceRuntimeElapsedFx({
-					elapsedMs: 2_000,
+					elapsedMs: 1_000,
 				}),
 			);
 			await session.runFn(

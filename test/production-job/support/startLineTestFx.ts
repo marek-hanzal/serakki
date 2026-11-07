@@ -1,4 +1,3 @@
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { Effect } from "effect";
 
@@ -57,10 +56,7 @@ export const startLineFx = Effect.fn("startLineTestFx")(function* ({
 				[
 					{
 						type: GameEventEnumSchema.enum.JobStarted,
-						space: (yield* readItemPhysicalContextFx({
-							item: owner,
-							runtime,
-						})).origin.space,
+						space: owner.location.space,
 						itemUid: owner.item.uid,
 						jobId: job.id,
 						ownerItemId: job.ownerItemId,

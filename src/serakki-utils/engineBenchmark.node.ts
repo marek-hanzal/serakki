@@ -28,7 +28,6 @@ const emptyWorkFn = () => ({
 	moves: 0,
 	interactions: 0,
 	jobs: 0,
-	deliveries: 0,
 	expiries: 0,
 	hits: 0,
 	spaceHits: 0,
@@ -160,7 +159,6 @@ const runFx = Effect.gen(function* () {
 					activity.moves += Number(event.type === "item:moved");
 					activity.interactions += Number(event.type === "item:interacted");
 					activity.jobs += Number(event.type === "job:completed");
-					activity.deliveries += Number(event.type === "line-input:autofill-started");
 					activity.expiries += Number(event.type === "item:expired");
 					if (event.type === "counter:changed") {
 						if (event.counterUid === "hits")
@@ -177,7 +175,6 @@ const runFx = Effect.gen(function* () {
 			work.moves += activity.moves;
 			work.interactions += activity.interactions;
 			work.jobs += activity.jobs;
-			work.deliveries += activity.deliveries;
 			work.expiries += activity.expiries;
 			work.hits += activity.hits;
 			work.spaceHits += activity.spaceHits;
@@ -209,7 +206,6 @@ const runFx = Effect.gen(function* () {
 				"moves",
 				"interactions",
 				"jobs",
-				"deliveries",
 				"expiries",
 				"hits",
 				"spaceHits",

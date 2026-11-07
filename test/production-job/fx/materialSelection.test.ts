@@ -1,18 +1,16 @@
-import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
+import { spawnItemFx } from "~test/support/spawnItemFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
+import { attemptQueuedLineStartFx } from "~/production-job/fx/attemptQueuedLineStartFx";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import {
 	createConfigFn,
 	target,
@@ -20,114 +18,49 @@ import {
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
 
-it.each([
-	"consume",
-	"reserve",
-] as const)(
-	"keeps late supply out of one selected %s cohort, including after save hydration",
-	(mode) => {
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* spawnWaterFx("selected");
-				yield* enqueueLineFx(target);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const selected = yield* readRuntimeFx();
-				expect(selected.jobQueue[0].materialSelected).toBe(true);
-				expect(selected.items.find((item) => item.id === "selected")?.location.scope).toBe(
-					"delivery",
-				);
-				const state = StateSchema.parse(
-					JSON.parse(
-						JSON.stringify(
-							fromRuntimeFn({
-								runtime: selected,
-							}),
-						),
-					),
-				);
-				const hydrated = yield* fromStateFx({
-					state,
-				});
-				yield* modifyRuntimeFx(() =>
-					Effect.succeed([
-						undefined,
-						hydrated,
-					] as const),
-				);
-				yield* spawnWaterFx("late", 4);
-				expect(yield* autofillLineInputFx(target)).toBe(0);
-				const execution = readItemLineUseFn({
-					item: hydrated.items[0].item,
-					executionUid: target.executionUid,
-				});
-				if (execution === undefined)
-					return yield* Effect.die(new Error("Expected hydrated execution."));
-				const inputs = yield* readItemLineInputsFx({
-					...target,
-					line: execution,
-					runtime: yield* readRuntimeFx(),
-				});
-				expect(inputs[0]).toMatchObject({
-					type: "materials",
-					canAutofill: false,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 600,
-				});
-				const running = yield* readRuntimeFx();
-				expect(running.jobs).toHaveLength(1);
-				expect(running.items.find((item) => item.id === "late")?.location.scope).toBe(
-					"board",
-				);
-				expect(running.items.find((item) => item.id === "selected")?.location.scope).toBe(
-					mode === "consume" ? undefined : "reserved",
-				);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: running,
-					})).issues,
-				).toEqual([]);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2_000,
-				});
-				yield* enqueueLineFx(target);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				expect(
-					(yield* readRuntimeFx()).items.find((item) => item.id === "late")?.location
-						.scope,
-				).toBe(mode === "consume" ? "delivery" : "board");
-			}).pipe(
-				useGameFx({
-					config: createConfigFn(1, mode),
-				}),
-			),
-		);
-	},
-);
-
-it("seals already incoming targeted material before late supply", () => {
+it("consumes the exact complete Board cohort at start and never charges late supply after hydration", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("selected");
-			expect(yield* autofillLineInputFx(target)).toBe(1);
 			yield* enqueueLineFx(target);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			expect((yield* readRuntimeFx()).jobQueue[0].materialSelected).toBe(true);
+			const started = yield* readRuntimeFx();
+			expect(started.jobs).toHaveLength(1);
+			expect(started.jobs[0].remainingMs).toBe(2000);
+			expect(started.jobQueue).toEqual([]);
+			expect(started.items.some(({ id }) => id === "selected")).toBe(false);
+			const hydrated = yield* fromStateFx({
+				state: StateSchema.parse(
+					JSON.parse(
+						JSON.stringify(
+							fromRuntimeFn({
+								runtime: started,
+							}),
+						),
+					),
+				),
+			});
+			yield* modifyRuntimeFx(() =>
+				Effect.succeed([
+					undefined,
+					hydrated,
+				] as const),
+			);
 			yield* spawnWaterFx("late", 4);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 600,
+				elapsedMs: 2000,
 			});
-			const runtime = yield* readRuntimeFx();
-			expect(runtime.jobs).toHaveLength(1);
-			expect(runtime.items.find((item) => item.id === "late")?.location.scope).toBe("board");
+			const completed = yield* readRuntimeFx();
+			expect(completed.jobs).toEqual([]);
+			expect(completed.items.find(({ id }) => id === "late")?.location.position.x).toBe(4);
+			yield* enqueueLineFx(target);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			expect((yield* readRuntimeFx()).items.some(({ id }) => id === "late")).toBe(false);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn(1),
@@ -136,34 +69,67 @@ it("seals already incoming targeted material before late supply", () => {
 	);
 });
 
-it("preserves partial staging until the complete exact quantity, then excludes late supply", () => {
+it("leaves an incomplete recipe wholly unclaimed so a competing owner can use its stock", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			yield* spawnWaterFx("first");
-			yield* enqueueLineFx(target);
+			const request = yield* enqueueLineFx(target);
+			const before = yield* readRuntimeFx();
+			const blocked = yield* attemptQueuedLineStartFx({
+				requestId: request.id,
+				runtime: before,
+			});
+			expect(blocked.type).toBe("blocked");
+			expect(blocked.runtime).toBe(before);
+			yield* spawnItemFx({
+				id: "competitor",
+				itemUid: "forge",
+				location: {
+					...before.items[0].location,
+					position: {
+						x: 3,
+						y: 1,
+					},
+				},
+			});
+			yield* enqueueLineFx({
+				ownerItemId: "competitor",
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "small",
+				}),
+			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			const partial = yield* readRuntimeFx();
-			expect(partial.jobQueue[0].materialSelected).toBeUndefined();
-			expect(partial.items.find((item) => item.id === "first")?.location.scope).toBe(
-				"delivery",
-			);
-			yield* spawnWaterFx("second", 2);
+			const competed = yield* readRuntimeFx();
+			expect(competed.jobs).toMatchObject([
+				{
+					ownerItemId: "competitor",
+					remainingMs: 2000,
+				},
+			]);
+			expect(competed.jobQueue).toEqual([
+				request,
+			]);
+			expect(competed.items.some(({ id }) => id === "first")).toBe(false);
+			yield* spawnWaterFx("second", 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			expect((yield* readRuntimeFx()).jobQueue[0].materialSelected).toBe(true);
-			yield* spawnWaterFx("late", 4);
+			expect((yield* readRuntimeFx()).items.some(({ id }) => id === "second")).toBe(true);
+			yield* spawnWaterFx("third", 2);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 600,
+				elapsedMs: 100,
 			});
-			const running = yield* readRuntimeFx();
-			expect(running.jobs).toHaveLength(1);
-			expect(running.items.find((item) => item.id === "first")).toBeUndefined();
-			expect(running.items.find((item) => item.id === "second")).toBeUndefined();
-			expect(running.items.find((item) => item.id === "late")?.location.scope).toBe("board");
+			const started = yield* readRuntimeFx();
+			expect(started.jobs.map(({ ownerItemId }) => ownerItemId)).toEqual([
+				"competitor",
+				"owner",
+			]);
+			expect(started.jobQueue).toEqual([]);
+			expect(started.items.some(({ item }) => item.uid === "water")).toBe(false);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn(2),
@@ -172,40 +138,36 @@ it("preserves partial staging until the complete exact quantity, then excludes l
 	);
 });
 
-it("keeps a lost selected material blocked and prevents a later same-line request from replacing it", () => {
+it("resolves fresh stock after loss instead of retaining a selected cohort or blocking later same-line intent", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
-			yield* spawnWaterFx("selected");
+			yield* spawnWaterFx("lost");
+			const first = yield* enqueueLineFx(target);
 			yield* enqueueLineFx(target);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
-			// Represents a selected identity's completed expiry; new stock must not replace its cohort.
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
 					{
 						...runtime,
-						items: runtime.items.filter((item) => item.id !== "selected"),
+						items: runtime.items.filter(({ id }) => id !== "lost"),
 					},
 				] as const),
 			);
-			yield* spawnWaterFx("late", 4);
-			yield* enqueueLineFx(target);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 600,
+				elapsedMs: 100,
 			});
-			const blocked = yield* readRuntimeFx();
-			expect(blocked.jobs).toEqual([]);
-			expect(blocked.jobQueue).toHaveLength(2);
-			expect(blocked.items.find((item) => item.id === "late")?.location.scope).toBe("board");
-			yield* clearItemJobQueueFx(target);
-			yield* enqueueLineFx(target);
+			const waiting = yield* readRuntimeFx();
+			expect(waiting.jobs).toEqual([]);
+			expect(waiting.jobQueue[0]).toEqual(first);
+			yield* spawnWaterFx("replacement", 4);
 			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 800,
+				elapsedMs: 100,
 			});
-			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
+			const started = yield* readRuntimeFx();
+			expect(started.jobs).toHaveLength(1);
+			expect(started.jobQueue).toEqual(waiting.jobQueue.slice(1));
+			expect(started.items.some(({ id }) => id === "replacement")).toBe(false);
 		}).pipe(
 			useGameFx({
 				config: createConfigFn(1),

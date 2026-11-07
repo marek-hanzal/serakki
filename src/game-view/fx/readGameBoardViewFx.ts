@@ -1,12 +1,10 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { readGameBoardActorsFx } from "~/game-view/fx/readGameBoardActorsFx";
-import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
 
 /** One pinned semantic Board read serves both the subscribed scene and explicit diagnostics. */
 export const readGameBoardViewFx = Effect.fnUntraced(function* ({
@@ -56,48 +54,6 @@ export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 						},
 					}),
 		};
-		const deliveries: GameViewSchema.Delivery[] = [];
-		for (const item of runtime.items) {
-			const location = item.location;
-			if (location.scope !== "delivery" || location.origin.space !== space) continue;
-			const target =
-				location.phase === "outbound"
-					? runtime.items.find(({ id }) => id === location.target.ownerItemId)
-					: undefined;
-			deliveries.push({
-				itemId: item.id,
-				itemUid: item.item.uid,
-				materialUid: yield* readGameItemMaterialFx({
-					item: item.item,
-					subject: {
-						item,
-						runtime,
-					},
-				}),
-				generation: location.generation,
-				phase: location.phase,
-				origin: location.origin,
-				destination: match(location)
-					.with(
-						{
-							phase: "returning",
-						},
-						({ origin }) => origin,
-					)
-					.with(
-						{
-							phase: "outbound",
-						},
-						() => (target?.location.scope === "board" ? target.location : null),
-					)
-					.exhaustive(),
-				...(location.phase === "outbound"
-					? {
-							targetItemId: location.target.ownerItemId,
-						}
-					: {}),
-			});
-		}
 		return {
 			boardEpoch,
 			space,
@@ -107,7 +63,6 @@ export const readGameBoardViewFx = Effect.fnUntraced(function* ({
 				runtime,
 				space,
 			}),
-			deliveries,
 			environment,
 		} satisfies GameViewSchema.Board;
 	}).pipe(

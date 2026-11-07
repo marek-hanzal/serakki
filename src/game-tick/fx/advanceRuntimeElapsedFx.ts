@@ -2,7 +2,6 @@ import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferen
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
-import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
@@ -15,14 +14,10 @@ import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { Effect } from "effect";
 
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import type { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
-import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
-import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
@@ -52,16 +47,11 @@ export namespace advanceRuntimeElapsedFx {
 		| SpaceNotFoundError
 		| RuntimeInvalidError
 		| ItemNotFoundError
-		| ItemNotOnBoardError
-		| ItemNotOnGridError
-		| ItemStatefulError
 		| PlacementPlanInvalidError
 		| PlacementUnavailableError
 		| ItemLineUseNotFoundError
-		| ItemJobScopedError
 		| JobOwnerBusyError
 		| JobQueueFullError
-		| InputContextError
 		| InputRunPlanInvalidError
 		| JobNotFoundError
 		| JobNotReadyError

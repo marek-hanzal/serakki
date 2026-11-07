@@ -20,7 +20,6 @@ import {
 const materialFn = (itemUid: string) => ({
 	type: "materials",
 	query: queryFn(itemUid),
-	mode: "consume",
 	quantity: 1,
 });
 const readFn = (

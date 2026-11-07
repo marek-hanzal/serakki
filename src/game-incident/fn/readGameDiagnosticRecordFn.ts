@@ -98,7 +98,6 @@ export const readGameDiagnosticRecordFn = (
 		queueAdded: [],
 		queueRemoved: [],
 		defaultProductionsChanged: [],
-		deliveries: [],
 		truncated: false,
 	};
 	const data = {
@@ -137,7 +136,6 @@ export const readGameDiagnosticRecordFn = (
 		props.history.defaultProductionsChanged,
 		budget,
 	);
-	history.deliveries = readCollectionFn(props.history.deliveries, budget);
 	history.truncated = budget.truncated;
 	data.historyTruncated = budget.truncated;
 	return record;

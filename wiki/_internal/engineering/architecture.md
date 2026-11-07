@@ -46,7 +46,7 @@ The stable graph-wide constraints are:
 - `src/game-value` owns only immutable scalar schemas and imports no aggregate, runtime, authoring or platform owner.
 - `src/filesystem-write` owns only mechanical lock, path and file-write capability and imports no product consumer.
 - `src/item-revision` stays upstream of Runtime and command owners except for its exact type-only Game Value ID contract.
-- Game Tick may orchestrate Job, Delivery and item-schedule lifecycle; those owners never import Tick clock, replay or loop.
+- Game Tick may orchestrate Job and Item-schedule lifecycle; those owners never import Tick clock, replay or loop.
 - Game Session stays package-independent and runs in a dedicated Worker. Installed/Playable Game consume the finite `game-worker` client; the Worker server composes Game Session. Renderer code receives value projections, never a Runtime or arbitrary engine execution capability.
 - Exact schemas stay upstream from operations inside a concrete module path even when the domain-level graph has a return edge.
 
@@ -226,7 +226,7 @@ State      → serializable gameplay state
 
 `GameConfigSchema` is the canonical JSON/IPC shape. At admission, `prepareGameConfigFn` creates the detached `GameConfig` snapshot with `itemById`; runtime, hydration and presentation read that catalog rather than arbitrary properties of a record. `serializeGameConfigFn` produces the canonical DTO at write/transport boundaries. The two representations have one-way preparation and explicit publication, not synchronized mutable stores.
 
-Production Jobs represent already-paid work. Successful start destroys Consume roots and their passive owned state, including Inventories, in the same unpublished candidate as payments and Job creation. Runtime and State retain neither live consumed Items nor a `job` Item-location variant or consumption journal; the Job object remains. Input, Delivery and reserved identities retain their ordinary live ownership and timers. Active Job validation requires its living Reserve cohort, not a historical Consume cohort. Failed start publishes none of the candidate; later completion/cancellation neither repeats consumption nor refunds it.
+Every living Item has one canonical Board location. Production Jobs represent already-paid work: start selects a complete disjoint Board material cohort, pays every Counter cost first, destroys selected identities and their Inventories, and creates the Job in one unpublished candidate. Queue intent claims nothing and waits without partial effects. Failure publishes no payment, destruction or Job; ready output retries and cancellation never repay or refund. Runtime/State retain no input buffers, deliveries, reservations, consumed cohort or payment journal. Live Available remains the continuation gate; ordinary tool-presence Conditions may share busy witnesses and any matching replacement can resume paused work.
 
 Game Runtime owns one `SubscriptionRef<CommittedTransition>`:
 

@@ -4,7 +4,6 @@ import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 import { startFx } from "~/game-start/fx/startFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -31,7 +30,7 @@ it.each([
 			Effect.gen(function* () {
 				const started = yield* startFx();
 				const ownerItemId = started.items[0]!.id;
-				const water = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "runtime:water",
 					itemUid: "water",
 					location: {
@@ -44,16 +43,6 @@ it.each([
 							y: 0,
 						},
 					},
-				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:bounded",
-					}),
-					inputIndex: 0,
-					sourceItemId: water.id,
-					sourceItemRevision: water.revision,
 				});
 				const request = yield* enqueueLineFx({
 					ownerItemId,

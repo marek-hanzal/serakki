@@ -1,7 +1,5 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
-
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
@@ -12,10 +10,8 @@ import {
 	board,
 	config,
 	preparedConfig,
-	heldFn,
 	itemFn,
 	job,
-	line,
 	liveOwnerFn,
 	runRunnablePathsFn,
 	runtimeFn,
@@ -23,91 +19,11 @@ import {
 
 describe("active-job pinned snapshot resolution", () => {
 	it.each([
-		"reserved",
-	] as const)(
-		"keeps fired Lifetime %s material runnable without recharging its inputs",
-		(scope) => {
-			const runtime = runtimeFn([
-				itemFn(),
-				heldFn(scope, {
-					schedule: {
-						remainingDurationMs: 0,
-					},
-				}),
-			]);
-			expect(runRunnablePathsFn(runtime)).toEqual([
-				true,
-				true,
-				true,
-			]);
-			const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
-			for (const selectedSnapshot of [
-				undefined,
-				snapshot,
-			])
-				expect(
-					Effect.runSync(
-						resolveActiveJobStatusFx({
-							job: {
-								...job,
-								remainingMs: 0,
-							},
-							runtime,
-							snapshot: selectedSnapshot,
-						}).pipe(Effect.provideService(GameConfigFx, preparedConfig)),
-					),
-				).toBe("awaiting-outcome");
-		},
-	);
-
-	it.each([
-		"reserved",
-	] as const)("ignores another Job's %s material when its Lifetime already fired", (scope) => {
-		const owned = heldFn(scope);
-		const unrelated = heldFn(scope, {
-			id: "other-material",
-			location: {
-				scope,
-				jobId: "job:other",
-				inputIndex: 0,
-			},
-			schedule: {
-				remainingDurationMs: 0,
-			},
-		});
-		expect(
-			runRunnablePathsFn(
-				runtimeFn([
-					itemFn(),
-					owned,
-					unrelated,
-				]),
-			),
-		).toEqual([
-			true,
-			true,
-			true,
-		]);
-	});
-
-	it.each([
 		{
 			name: "missing owner",
 			items: [],
 			error: {
 				_tag: "ItemNotFoundError",
-				itemId: "owner",
-			},
-		},
-		{
-			name: "non-Board owner",
-			items: [
-				heldFn("reserved", {
-					id: "owner",
-				}),
-			],
-			error: {
-				_tag: "ItemNotOnBoardError",
 				itemId: "owner",
 			},
 		},
@@ -128,52 +44,43 @@ describe("active-job pinned snapshot resolution", () => {
 	])("preserves the canonical $name failure before later batch failures", ({ items, error }) => {
 		const runtime = runtimeFn(items);
 		const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
-		const later = {
-			...job,
-			id: "job:a",
-			ownerItemId: "missing-later",
-		};
-		const runFn = <Error>(effect: Effect.Effect<unknown, Error, RuntimeFx | GameConfigFx>) =>
-			Effect.runSync(
-				Effect.flip(effect).pipe(
-					Effect.provideService(GameConfigFx, preparedConfig),
-					Effect.provideService(RuntimeFx, {
-						read: Effect.succeed(
-							runtimeFn([
-								itemFn(),
-							]),
-						),
-					}),
+		const effects = [
+			resolveJobRunnableFx({
+				job,
+				runtime,
+				snapshot,
+			}).pipe(Effect.asVoid),
+			resolveJobRunnableFx({
+				job,
+				runtime,
+			}).pipe(Effect.asVoid),
+			resolveJobsStepRunnableFx({
+				jobs: [
+					job,
+					{
+						...job,
+						id: "later",
+						ownerItemId: "missing-later",
+					},
+				],
+				runtime,
+			}).pipe(Effect.asVoid),
+		];
+		for (const effect of effects)
+			expect(
+				Effect.runSync(
+					Effect.flip(effect).pipe(
+						Effect.provideService(GameConfigFx, preparedConfig),
+						Effect.provideService(RuntimeFx, {
+							read: Effect.succeed(
+								runtimeFn([
+									itemFn(),
+								]),
+							),
+						}),
+					),
 				),
-			);
-		expect(
-			runFn(
-				resolveJobRunnableFx({
-					job,
-					runtime,
-					snapshot,
-				}),
-			),
-		).toMatchObject(error);
-		expect(
-			runFn(
-				resolveJobRunnableFx({
-					job,
-					runtime,
-				}),
-			),
-		).toMatchObject(error);
-		expect(
-			runFn(
-				resolveJobsStepRunnableFx({
-					jobs: [
-						job,
-						later,
-					],
-					runtime,
-				}),
-			),
-		).toMatchObject(error);
+			).toMatchObject(error);
 	});
 
 	it("returns batch entries in input order with distinct owner availability", () => {
@@ -189,8 +96,8 @@ describe("active-job pinned snapshot resolution", () => {
 					...config.items.forge,
 					production: {
 						...config.items.forge.production!,
-						lines: config.items.forge.production!.lines.map((production) => ({
-							...production,
+						lines: config.items.forge.production!.lines.map((line) => ({
+							...line,
 							available: "condition:nighttime",
 						})),
 					},
@@ -229,7 +136,7 @@ describe("active-job pinned snapshot resolution", () => {
 		]);
 	});
 
-	it("uses the same continuation decision for ready-job status and fixed-step settlement", () => {
+	it("uses the same live continuation decision for ready-job status and fixed-step settlement", () => {
 		for (const enable of [
 			true,
 			false,
@@ -244,8 +151,8 @@ describe("active-job pinned snapshot resolution", () => {
 						...config.items.forge,
 						production: {
 							...config.items.forge.production!,
-							lines: config.items.forge.production!.lines.map((production) => ({
-								...production,
+							lines: config.items.forge.production!.lines.map((line) => ({
+								...line,
 								available: enable ? "condition:daytime" : "condition:nighttime",
 							})),
 						},
@@ -258,30 +165,26 @@ describe("active-job pinned snapshot resolution", () => {
 			const result = Effect.runSync(
 				Effect.gen(function* () {
 					const snapshot = yield* createJobRunnableSnapshotFx(runtime);
-					const status = yield* resolveActiveJobStatusFx({
-						job: readyJob,
-						runtime,
-					});
-					const projectedStatus = yield* resolveActiveJobStatusFx({
-						job: readyJob,
-						runtime,
-						snapshot,
-					});
-					const single = yield* resolveJobRunnableFx({
-						job: readyJob,
-						runtime,
-					});
-					const batch = yield* resolveJobsStepRunnableFx({
-						jobs: [
-							readyJob,
-						],
-						runtime,
-					});
 					return {
-						status,
-						projectedStatus,
-						single,
-						batch: batch.get(job.id),
+						status: yield* resolveActiveJobStatusFx({
+							job: readyJob,
+							runtime,
+						}),
+						projected: yield* resolveActiveJobStatusFx({
+							job: readyJob,
+							runtime,
+							snapshot,
+						}),
+						single: yield* resolveJobRunnableFx({
+							job: readyJob,
+							runtime,
+						}),
+						batch: (yield* resolveJobsStepRunnableFx({
+							jobs: [
+								readyJob,
+							],
+							runtime,
+						})).get(job.id),
 					};
 				}).pipe(
 					Effect.provideService(GameConfigFx, preparedConfig),
@@ -292,88 +195,66 @@ describe("active-job pinned snapshot resolution", () => {
 			);
 			expect(result).toEqual({
 				status: enable ? "awaiting-outcome" : "paused",
-				projectedStatus: enable ? "awaiting-outcome" : "paused",
+				projected: enable ? "awaiting-outcome" : "paused",
 				single: enable,
 				batch: enable,
 			});
 		}
 	});
 
-	it("rebuilds each batch from its exact runtime while unchanged owners see nearby and held changes", () => {
+	it("rebuilds each batch from its exact Runtime while unchanged owners see nearby Board changes", () => {
 		const owner = liveOwnerFn();
-		const selectedJob = {
-			...job,
-		};
-		const nearWater = itemFn("water", config.items.water, {
+		const near = itemFn("water", config.items.water, {
 			...board,
 			position: {
 				x: 1,
 				y: 0,
 			},
 		});
-		const farWater = {
-			...nearWater,
-			location: {
-				...board,
-				position: {
-					x: 3,
-					y: 0,
+		const enabled = runtimeFn([
+			owner,
+			near,
+		]);
+		const moved = runtimeFn([
+			owner,
+			{
+				...near,
+				location: {
+					...board,
+					position: {
+						x: 3,
+						y: 0,
+					},
 				},
 			},
-		};
-		const hiddenTool = itemFn("tool", config.items.tool, {
-			scope: "input",
-			ownerItemId: owner.id,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: line.uid,
+		]);
+		const disabled = runtimeFn([
+			owner,
+			near,
+			itemFn("tool", config.items.tool, {
+				...board,
+				position: {
+					x: 2,
+					y: 0,
+				},
 			}),
-			inputIndex: 0,
-		});
-		const enabled = runtimeFn(
-			[
-				owner,
-				nearWater,
-			],
-			[
-				selectedJob,
-			],
-		);
-		const moved = runtimeFn(
-			[
-				owner,
-				farWater,
-			],
-			[
-				selectedJob,
-			],
-		);
-		const disabled = runtimeFn(
-			[
-				owner,
-				nearWater,
-				hiddenTool,
-			],
-			[
-				selectedJob,
-			],
-		);
-		expect(runRunnablePathsFn(enabled, selectedJob, disabled)).toEqual([
+		]);
+		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
 			true,
 			true,
 			true,
 		]);
-		expect(runRunnablePathsFn(moved, selectedJob, enabled)).toEqual([
+		expect(runRunnablePathsFn(moved, job, enabled)).toEqual([
 			false,
 			false,
 			false,
 		]);
-		expect(runRunnablePathsFn(disabled, selectedJob, enabled)).toEqual([
+		expect(runRunnablePathsFn(disabled, job, enabled)).toEqual([
 			false,
 			false,
 			false,
 		]);
-		expect(runRunnablePathsFn(enabled, selectedJob, disabled)).toEqual([
+		expect(runRunnablePathsFn(enabled, job, disabled)).toEqual([
 			true,
 			true,
 			true,
@@ -385,9 +266,6 @@ describe("active-job pinned snapshot resolution", () => {
 			itemFn(),
 		]);
 		const snapshot = Effect.runSync(createJobRunnableSnapshotFx(runtime));
-		const other = {
-			...runtime,
-		};
 		for (const materialized of [
 			false,
 			true,
@@ -404,7 +282,9 @@ describe("active-job pinned snapshot resolution", () => {
 				Effect.exit(
 					resolveActiveJobStatusFx({
 						job,
-						runtime: other,
+						runtime: {
+							...runtime,
+						},
 						snapshot,
 					}),
 				).pipe(Effect.provideService(GameConfigFx, preparedConfig)),

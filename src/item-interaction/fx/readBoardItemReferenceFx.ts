@@ -1,5 +1,4 @@
-import { Effect, Option } from "effect";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
+import { Effect } from "effect";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
@@ -13,11 +12,7 @@ export const readBoardItemReferenceFx = Effect.fnUntraced(function* ({
 	readonly reference: BoardItemReference;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const candidate = runtime.items.find(({ id }) => id === reference.itemId);
-	const item =
-		candidate === undefined
-			? undefined
-			: Option.getOrUndefined(narrowBoardRuntimeItemFn(candidate));
+	const item = runtime.items.find(({ id }) => id === reference.itemId);
 	if (
 		item === undefined ||
 		item.item.uid !== reference.itemUid ||

@@ -5,5 +5,5 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 export class MoveBlockedError extends Data.TaggedError("MoveBlockedError")<{
 	readonly itemId: IdSchema.Type;
 	readonly itemUid: IdSchema.Type;
-	readonly reason: "held" | "not-on-board" | "no-route" | "no-interaction";
+	readonly reason: "held" | "no-route" | "no-interaction";
 }> {}

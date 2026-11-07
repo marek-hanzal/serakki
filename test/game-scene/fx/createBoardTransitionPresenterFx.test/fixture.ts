@@ -22,7 +22,6 @@ export const transition = (sequence: number, space: string, reset = false): Game
 			space,
 			spaceUid: space,
 			actors: [],
-			deliveries: [],
 			environment: {
 				atmosphereUid: null,
 				assignmentRevision: 0,

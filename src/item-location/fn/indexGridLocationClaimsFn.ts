@@ -1,7 +1,7 @@
 import type { readGridLocationClaimsFn } from "./readGridLocationClaimsFn";
 import { readGridLocationKeyFn } from "./readGridLocationKeyFn";
 
-/** Groups canonical occupants and delivery-origin leases by concrete grid cell. */
+/** Groups canonical occupants by concrete Board cell. */
 export const indexGridLocationClaimsFn = (
 	claims: ReadonlyArray<readGridLocationClaimsFn.Claim>,
 ) => {

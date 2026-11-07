@@ -1,7 +1,7 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
@@ -20,7 +20,7 @@ export const locationFn = (x: number) => ({
 export const moveFx = (itemId: string) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const subject = yield* readBoardRuntimeItemByIdFx({
+			const subject = yield* readRuntimeItemByIdFx({
 				itemId,
 				runtime,
 			});
@@ -112,7 +112,7 @@ export const configFn = () =>
 
 export const acquireFx = (itemId: string, x: number) =>
 	Effect.gen(function* () {
-		const item = yield* readBoardRuntimeItemByIdFx({
+		const item = yield* readRuntimeItemByIdFx({
 			itemId,
 			runtime: yield* readRuntimeFx(),
 		});

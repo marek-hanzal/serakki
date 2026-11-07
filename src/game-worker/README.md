@@ -52,7 +52,6 @@ operation discriminator; no result is inferred from arrival order.
 | `item.activate` | Domain activation |
 | `production.enqueue`, `production.setDefault` | Exact Production intent and default choice |
 | `production.cancelJob`, `production.clearQueue`, `production.removeQueuedRequest` | Exact job/queue cancellation; whole-owner clear is tool-only |
-| `input.autofill`, `input.withdraw` | Engine-owned input selection and withdrawal |
 | `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
 | `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
@@ -104,7 +103,7 @@ by the Runtime layer. Static reference failures remain data until their original
 live origin and Counter subject admission still run on every check. Only the same Config object and
 exact authored root may reuse a plan; another Config or unknown root compiles locally. Its weak Item
 ordinal index shares only exact-array topology. Each admitted
-projection acquires fresh lazy query candidates, physical ancestry lookups and lighting sources
+projection acquires fresh lazy Board query candidates and lighting sources
 for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
 capture and frame revisions precede any preparation yield. No evaluated Condition result or
 snapshot-local preparation survives into another publication; nested reads of another Runtime

@@ -49,7 +49,6 @@ export const spawnFn = (itemUid: string): ItemOutcomeSchema.Type => ({
 export const costs: InputSchema.Type[] = [
 	{
 		type: "materials",
-		mode: "consume",
 		query: {
 			selector: {
 				type: "item",

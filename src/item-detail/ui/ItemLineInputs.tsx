@@ -1,30 +1,12 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
-import { ItemClockProgress } from "~/item-detail/ui/ItemClockProgress";
-import { match, P } from "ts-pattern";
-import {
-	Check,
-	X,
-	CircleCheck,
-	CircleDot,
-	CircleDashed,
-	CircleAlert,
-	LockKeyhole,
-	LoaderCircle,
-	MousePointer2,
-	Undo2,
-	Scan,
-	Gauge,
-	Tags,
-	Asterisk,
-} from "lucide-react";
-import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
+import { match } from "ts-pattern";
+import { Check, X, CircleCheck, CircleAlert, Scan, Gauge, Tags, Asterisk } from "lucide-react";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
@@ -76,7 +58,7 @@ const GroupInputMembers = ({ group }: { readonly group: string }) => {
 	);
 };
 
-// Player input reach excludes held material; Studio's query descriptions also cover rule queries.
+// Material inputs read only eligible Board stock.
 const inputReachDescription = {
 	any: "Anywhere on the same board as this item.",
 	self: "On the same square as this item.",
@@ -149,7 +131,7 @@ const ItemLineInputBadge = ({
 }: {
 	readonly input: Pick<
 		readItemLineInputsFx.MaterialInput,
-		"filled" | "quantity" | "availableQuantity" | "committed"
+		"quantity" | "availableQuantity" | "paid"
 	>;
 	readonly full: boolean;
 	readonly distanceLabel?: string;
@@ -157,18 +139,11 @@ const ItemLineInputBadge = ({
 }) => {
 	if (disabled) return null;
 	const total = input.quantity;
-	const unavailable = input.filled === 0 && input.availableQuantity === 0 && !input.committed;
+	const unavailable = input.availableQuantity === 0 && !input.paid;
 	const amount = (
 		<span className="inline-flex h-4 items-baseline justify-center tabular-nums">
-			{input.filled === 0 ? (
-				<span className="text-[0.6875rem] text-secondary-foreground/75">×</span>
-			) : null}
-			<span className="text-sm leading-4 font-bold">
-				{input.filled === 0 ? total : input.filled}
-			</span>
-			{input.filled === 0 ? null : (
-				<span className="text-[0.6875rem] text-secondary-foreground/75">/{total}</span>
-			)}
+			<span className="text-[0.6875rem] text-secondary-foreground/75">×</span>
+			<span className="text-sm leading-4 font-bold">{total}</span>
 		</span>
 	);
 	const indicator = match({
@@ -206,90 +181,47 @@ const ItemLineInputBadge = ({
 	);
 };
 
-const ItemLineInputTooltipHint = ({
-	label,
-	available,
-	icon,
-	children,
-}: {
-	readonly label: string;
-	readonly available: boolean;
-	readonly icon: ReactNode;
-	readonly children: ReactNode;
-}) => (
-	<div
-		className="group/input-hint grid min-h-10 content-start gap-0.5"
-		{...readDataUiFn({
-			dataUi: "ItemLineInputTooltipHint",
-			state: {
-				available,
-			},
-		})}
-	>
-		<span className="flex items-center gap-1.5 text-[0.6875rem] leading-4 text-muted">
-			{icon}
-			{label}
-		</span>
-		<span className="text-xs leading-5 text-subtle group-data-[ui-available=true]/input-hint:text-foreground">
-			{children}
-		</span>
-	</div>
-);
-
-/** A fixed reading order keeps state, stock, scope and admitted pointer actions distinct. */
+/** Requirements and current allocation are facts, not a second input interaction surface. */
 const ItemLineInputTooltip = ({
 	input,
 	title,
 	groupMembers,
-	disabled,
-	pending,
 }: {
 	readonly input: readItemLineInputsFx.MaterialInput;
 	readonly title: string;
 	readonly groupMembers?: ReactNode;
-	readonly disabled: boolean;
-	readonly pending: boolean;
 }) => {
 	const { translate } = useGameTranslation();
 	const status = match(input)
 		.with(
 			{
-				committed: true,
+				ready: undefined,
+				paid: false,
 			},
 			() => ({
-				kind: "committed",
-				icon: LockKeyhole,
-				label: translate("Being used by this recipe."),
+				kind: "reference",
+				icon: Scan,
+				label: translate("Reference"),
 			}),
 		)
-		.when(
-			({ filled, quantity }) => filled === quantity,
+		.with(
+			{
+				paid: true,
+			},
+			() => ({
+				kind: "paid",
+				icon: CircleCheck,
+				label: translate("Paid when work started."),
+			}),
+		)
+		.with(
+			{
+				ready: true,
+			},
 			() => ({
 				kind: "ready",
 				icon: CircleCheck,
 				label: translate("Ready for this recipe."),
-			}),
-		)
-		.with(
-			{
-				filled: P.number.gt(0),
-			},
-			() => ({
-				kind: "partial",
-				icon: CircleDashed,
-				label: input.available
-					? translate("There's more available.")
-					: translate("You still need a few more."),
-			}),
-		)
-		.with(
-			{
-				available: true,
-			},
-			() => ({
-				kind: "available",
-				icon: CircleDot,
-				label: translate("There's some available."),
 			}),
 		)
 		.otherwise(() => ({
@@ -298,32 +230,6 @@ const ItemLineInputTooltip = ({
 			label: translate("You still need this ingredient."),
 		}));
 	const StatusIcon = status.icon;
-	const canAutofill = input.canAutofill && !disabled;
-	const canWithdraw = input.canWithdraw && !disabled;
-	const withdrawHint = match({
-		available: canWithdraw,
-		committed: input.committed,
-		empty: input.filled === 0,
-	})
-		.with(
-			{
-				available: true,
-			},
-			() => translate("Put one back"),
-		)
-		.with(
-			{
-				committed: true,
-			},
-			() => translate("In use"),
-		)
-		.with(
-			{
-				empty: true,
-			},
-			() => translate("Nothing to put back"),
-		)
-		.otherwise(() => translate("Can't return it yet"));
 	return (
 		<div
 			className="group/input-tooltip grid gap-3"
@@ -354,22 +260,16 @@ const ItemLineInputTooltip = ({
 						{input.quantity}
 					</strong>
 				</div>
-				<div className="grid content-start gap-0.5">
-					<span className="text-[0.6875rem] leading-4 text-muted">
-						{translate("Prepared")}
-					</span>
-					<strong className="text-base leading-6 font-semibold text-foreground">
-						{input.filled}
-					</strong>
-				</div>
-				<div className="grid content-start gap-0.5">
-					<span className="text-[0.6875rem] leading-4 text-muted">
-						{translate("Available")}
-					</span>
-					<strong className="text-base leading-6 font-semibold text-foreground">
-						{input.availableQuantity}
-					</strong>
-				</div>
+				{input.availableQuantity === undefined ? null : (
+					<div className="grid content-start gap-0.5">
+						<span className="text-[0.6875rem] leading-4 text-muted">
+							{translate("Available")}
+						</span>
+						<strong className="text-base leading-6 font-semibold text-foreground">
+							{input.availableQuantity}
+						</strong>
+					</div>
+				)}
 			</div>
 			<div
 				className="flex items-start gap-2 border-t border-line/60 pt-3"
@@ -378,40 +278,7 @@ const ItemLineInputTooltip = ({
 				<Scan className="mt-0.5 size-3.5 shrink-0 text-subtle" />
 				<p className="min-w-0 text-[0.6875rem] leading-[1.125rem] text-muted">
 					{translate(inputReachDescription[input.distance])}{" "}
-					{translate("Only items out on the board can be brought over.")}
 				</p>
-			</div>
-			<div
-				className="grid grid-cols-2 gap-3 border-t border-line/60 pt-3"
-				data-ui="ItemLineInputTooltipActions"
-			>
-				{pending ? (
-					<div className="col-span-2 flex h-10 items-center gap-2 text-muted">
-						<LoaderCircle className="size-3.5 shrink-0 animate-spin" />
-						<span className="min-w-0 leading-5">
-							{translate("Moving ingredients…")}
-						</span>
-					</div>
-				) : (
-					<>
-						<ItemLineInputTooltipHint
-							label={translate("Left click")}
-							available={canAutofill}
-							icon={<MousePointer2 className="size-3.5 shrink-0" />}
-						>
-							{input.filled === input.quantity
-								? translate("Prepared")
-								: translate("Bring it here")}
-						</ItemLineInputTooltipHint>
-						<ItemLineInputTooltipHint
-							label={translate("Right click")}
-							available={canWithdraw}
-							icon={<Undo2 className="size-3.5 shrink-0" />}
-						>
-							{withdrawHint}
-						</ItemLineInputTooltipHint>
-					</>
-				)}
 			</div>
 		</div>
 	);
@@ -500,7 +367,7 @@ interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly ruleDisabled: boolean;
 }
 
-/** Material offers delivery actions; Counter costs remain read-only payment facts. */
+/** Both Material and Counter requirements expose canonical readiness and paid work. */
 export const ItemLineInputs = ({
 	ownerItemId,
 	ownerItemUid,
@@ -516,12 +383,6 @@ export const ItemLineInputs = ({
 
 	const game = useGameEngine();
 	const disabled = inputDisabled || ruleDisabled;
-	const controller = useItemLineInputController({
-		ownerItemId,
-		executionUid: line.uid,
-		disabled,
-		defaultOnly: compact,
-	});
 	const inputs = useItemLineInputs({
 		ownerItemId,
 		ownerItemUid,
@@ -615,11 +476,7 @@ export const ItemLineInputs = ({
 								)
 								.exhaustive();
 
-							const full = input.filled === input.quantity;
-							const actionDisabled =
-								disabled ||
-								controller.pending ||
-								(!input.canWithdraw && !input.canAutofill);
+							const full = input.paid || input.ready === true;
 							const showDistance = input.distance !== "far";
 							return (
 								<Tooltip
@@ -631,38 +488,12 @@ export const ItemLineInputs = ({
 											input={input}
 											title={selection.title}
 											groupMembers={selection.groupMembers}
-											disabled={disabled || controller.pending}
-											pending={controller.pending}
 										/>
 									}
 								>
-									<button
-										data-action={`autofill input ${input.inputIndex + 1}`}
-										type="button"
-										disabled={actionDisabled}
-										{...readDataUiFn({
-											dataUi: "ItemLineInputControl",
-											state: {
-												cursor: readControlCursorSemanticFn({
-													disabled: actionDisabled,
-													intent:
-														controller.pending && !ruleDisabled
-															? "wait"
-															: undefined,
-												}),
-											},
-										})}
-										onClick={() => {
-											if (input.canAutofill)
-												controller.activateFn(input.inputIndex, "autofill");
-										}}
-										onContextMenu={(event) => {
-											event.preventDefault();
-											event.stopPropagation();
-											if (input.canWithdraw)
-												controller.activateFn(input.inputIndex, "withdraw");
-										}}
-										className="relative block cursor-pointer disabled:cursor-default data-[ui-cursor=default]:cursor-default group-data-[ui-layout=strip]/line-inputs:shrink-0"
+									<span
+										data-ui="ItemLineInputControl"
+										className="relative block group-data-[ui-layout=strip]/line-inputs:shrink-0"
 										data-input-index={input.inputIndex}
 									>
 										<span
@@ -677,13 +508,6 @@ export const ItemLineInputs = ({
 										>
 											{selection.artwork}
 										</span>
-										{input.clock !== undefined ? (
-											<ItemClockProgress
-												className="absolute -top-1 -left-1 z-30 size-6"
-												remainingMs={input.clock.remainingMs}
-												durationMs={input.clock.durationMs}
-											/>
-										) : null}
 										<ItemLineInputBadge
 											input={input}
 											full={full}
@@ -698,7 +522,7 @@ export const ItemLineInputs = ({
 													: undefined
 											}
 										/>
-									</button>
+									</span>
 								</Tooltip>
 							);
 						},

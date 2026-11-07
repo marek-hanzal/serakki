@@ -23,7 +23,6 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 			? [
 					{
 						type: "materials",
-						mode: "consume",
 						quantity: 1,
 						query: {
 							selector: {

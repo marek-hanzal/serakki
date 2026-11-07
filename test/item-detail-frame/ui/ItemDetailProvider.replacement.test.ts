@@ -19,7 +19,6 @@ const board = (boardEpoch: number): GameViewSchema.Board => ({
 	space: "space",
 	spaceUid: "space",
 	actors: [],
-	deliveries: [],
 	environment: {
 		atmosphereUid: null,
 		assignmentRevision: 0,

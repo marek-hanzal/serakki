@@ -1,8 +1,7 @@
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 
-/** Follow exact Inventory owners through Board cells and Delivery home leases. */
+/** Follow exact Inventory owners through canonical Board cells. */
 export const readInventoryCycleItemsFn = ({
 	items,
 	placement,
@@ -41,11 +40,9 @@ export const readInventoryCycleItemsFn = ({
 			}
 			positions.set(owner, path.length);
 			path.push(owner);
-			const space: IdSchema.Type | undefined =
-				placement?.item === owner
-					? placement.space
-					: readPhysicalRootOriginFn(owner.location)?.space;
-			owner = space === undefined ? undefined : ownersBySpace.get(space);
+			const space: IdSchema.Type =
+				placement?.item === owner ? placement.space : owner.location.space;
+			owner = ownersBySpace.get(space);
 		}
 		for (const item of path) settled.add(item);
 	}

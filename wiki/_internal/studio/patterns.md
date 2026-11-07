@@ -36,7 +36,7 @@ Give the Closed/Open Bookcase variants a short Interval with input-free Lines ga
 
 A Past/Present/Future selector can offer three-second Production bindings whose Lines consume the chosen room objects. One 100% roll explicitly Removes the current selector and creates its next state plus the selected objects in their new age. Set Target space and Drop origin X/Y for each placed result; these are placement origins, not reservations. Use a named Available Condition and its hints for prerequisites such as a repaired clock.
 
-Production interface Simple hides the delivery list while retaining the Line's requirements. Keep separate recipes or Item states to preserve a lamp's switch state or whether a book's key was taken, so revisiting an age does not recreate a reward. Unlisted belongings stay untouched. This changes Item states, not the game clock; reaching Lifetime zero does not implicitly remove the selector.
+Production interface Simple hides the input list while retaining the Line's requirements. Keep separate recipes or Item states to preserve a lamp's switch state or whether a book's key was taken, so revisiting an age does not recreate a reward. Unlisted belongings stay untouched. This changes Item states, not the game clock; reaching Lifetime zero does not implicitly remove the selector.
 
 ### A conditional change without a Board countdown
 
@@ -91,7 +91,7 @@ For dawn or a timed ending, place a Moon Item with finite Lifetime beside a succ
 
 Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
-Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently consume ready Board ingredients and pay Counter costs atomically with Outcomes; it does not stage delivery or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
+Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently consume ready Board ingredients and pay Counter costs atomically with Outcomes; it does not stage inputs or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
 
 ## Alternative Production Routes
 
@@ -103,7 +103,7 @@ Give one producer several Lines for the same product with different inputs and e
 
 Hint: Material Input, Rules, Item Outcome
 
-There is no built-in global gold or mana balance. An Item's value comes from what a recipe or gate requires, so authors can make key resources act as currency without a special currency system. Serakki represents work and expertise with Labor and Knowledge Items: building a forge can require both, alongside physical materials. Use Line inputs when the cost should be consumed or reserved; use Rules when mere presence should unlock an action.
+There is no built-in global gold or mana balance. An Item's value comes from what a recipe or gate requires, so authors can make key resources act as currency without a special currency system. Serakki represents work and expertise with Labor and Knowledge Items: building a forge can require both, alongside physical materials. Use Line inputs when the cost should be consumed; use Rules when mere presence should unlock an action.
 
 Tiers are an optional authoring convention, not an engine rank. Ordinary work might accept Labor Tier 1, while a precise masterwork requires Labor Tier 4; Knowledge and other resources can use the same idea. Each tier is an authored Item, and recipes must explicitly request the intended one. Authors decide whether tiers exist and how to obtain them.
 
@@ -255,6 +255,6 @@ Choose a named homeland Space as the initial global destination; point shared re
 
 Hint: Production, Order Item, Line Inputs
 
-Represent a product request as a physical Order Item. Require it alongside materials on a Line, then expose that recipe through Production—for example, a corn Order, water and seeds. The player starts the Production request; its queue and Autofill can wait for those physical inputs, and the accepted Job consumes the Order under ordinary material rules. An Interval cannot collect or buffer this recipe's materials.
+Represent a product request as a physical Order Item. Require it alongside materials on a Line, then expose that recipe through Production—for example, a corn Order, water and seeds. The player starts the Production request; its queue can wait without claiming partial Board supply, and the accepted Job consumes the Order under ordinary material rules. An Interval instead needs all consumable materials ready on the Board at its pulse.
 
 Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

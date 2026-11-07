@@ -221,7 +221,6 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 	const input = {
 		type: "materials",
 		query: queryFn("provider"),
-		mode: "consume",
 		quantity: 1,
 	};
 	const index = compileGraphOperationIndexFn(

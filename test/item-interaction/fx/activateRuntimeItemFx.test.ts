@@ -28,6 +28,10 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 				production: {
 					...forge.production,
 					defaultLineUid: forge.production?.lines[0]?.uid,
+					lines: forge.production!.lines.map((line) => ({
+						...line,
+						available: undefined,
+					})),
 				},
 				...patch,
 			},
@@ -60,7 +64,7 @@ const referenceFn = (item: RuntimeItemSchema.Type) => {
 };
 
 describe("activateRuntimeItemFx", () => {
-	it("uses trigger independently of presentation and preserves a missing-material enqueue through Autofill", () => {
+	it("uses trigger independently of presentation and preserves missing-material intent until complete Board start", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnOwnerFx;
@@ -115,9 +119,8 @@ describe("activateRuntimeItemFx", () => {
 		expect(result.queued.jobQueue).toHaveLength(1);
 		expect(result.waiting.jobQueue).toHaveLength(1);
 		expect(result.waiting.jobs).toHaveLength(0);
-		expect(
-			result.delivering.items.filter((item) => item.location.scope === "delivery"),
-		).toHaveLength(4);
+		expect(result.delivering.jobs).toHaveLength(1);
+		expect(result.delivering.jobQueue).toEqual([]);
 		expect(result.after.jobQueue).toHaveLength(0);
 		expect(result.after.jobs).toHaveLength(0);
 		expect(result.after.items.filter((item) => item.item.uid === "water")).toHaveLength(0);

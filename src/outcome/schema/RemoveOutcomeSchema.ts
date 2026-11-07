@@ -11,7 +11,7 @@ export const RemoveOutcomeSchema = z
 	.meta({
 		id: "RemoveOutcomeSchema",
 		description:
-			"Remove exact Self and its owned state. Return reservations and buffered materials strictly; insufficient capacity blocks the entire operation.",
+			"Permanently remove exact Self, its owned Inventories and pending or paid work without refunds or return placement.",
 	});
 
 export type RemoveOutcomeSchema = typeof RemoveOutcomeSchema;

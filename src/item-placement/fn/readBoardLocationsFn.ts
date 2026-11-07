@@ -2,7 +2,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 
 interface ReadBoardLocationsProps {
 	readonly geometry: SpaceGeometry;
@@ -15,7 +14,7 @@ export const readBoardLocationsFn = ({ geometry, space }: ReadBoardLocationsProp
 		geometry,
 	}).map(
 		(position): BoardLocationSchema.Type => ({
-			scope: LocationScopeEnumSchema.enum.Board,
+			scope: "board",
 			space,
 			position,
 		}),

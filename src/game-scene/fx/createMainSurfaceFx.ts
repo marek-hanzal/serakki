@@ -22,7 +22,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
@@ -141,7 +140,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const readTargetLocationFn = (
 				target: MainInteractionSurface.DropTarget,
 			): BoardLocationSchema.Type => ({
-				scope: LocationScopeEnumSchema.enum.Board,
+				scope: "board",
 				space: board.space,
 				position: {
 					x: target.x,

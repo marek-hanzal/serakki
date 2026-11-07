@@ -3,11 +3,9 @@ import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import {
 	createLine,
 	createOutput,
@@ -20,50 +18,46 @@ import { configFn, costs } from "./ImmediateTimerInputs.test/fixture";
 it.each([
 	"interval",
 	"lifetime",
-] as const)(
-	"%s pays immediate Materials and Self Counter costs while Reserve stays on the Board",
-	(type) =>
-		Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnClockItemFx();
-				yield* spawnClockItemFx("permit", 1);
-				const tool = yield* spawnClockItemFx("result", 2);
+] as const)("%s consumes both Board Materials and pays its Self Counter once", (type) =>
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnClockItemFx();
+			yield* spawnClockItemFx("permit", 1);
+			const tool = yield* spawnClockItemFx("result", 2);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const paid = yield* readRuntimeFx();
+			expect(paid.items.some(({ item }) => item.uid === "permit")).toBe(false);
+			expect(paid.items.find(({ id }) => id === tool.id)).toBeUndefined();
+			expect(paid.items.find(({ item }) => item.uid === "clock")?.counters?.fuel.value).toBe(
+				1,
+			);
+			expect(paid.items.filter(({ item }) => item.uid === "expired")).toHaveLength(1);
+			expect(paid.jobs).toEqual([]);
+			expect(paid.jobQueue).toEqual([]);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			expect(
+				(yield* readRuntimeFx()).items.find(({ item }) => item.uid === "clock")?.counters
+					?.fuel.value,
+			).toBe(1);
+			if (type === "lifetime") {
+				yield* spawnClockItemFx("permit", 5);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
 				});
-				const paid = yield* readRuntimeFx();
-				expect(paid.items.some(({ item }) => item.uid === "permit")).toBe(false);
-				expect(paid.items.find(({ id }) => id === tool.id)?.location).toEqual(
-					tool.location,
-				);
 				expect(
-					paid.items.find(({ item }) => item.uid === "clock")?.counters?.fuel.value,
-				).toBe(1);
-				expect(paid.items.filter(({ item }) => item.uid === "expired")).toHaveLength(1);
-				expect(paid.jobs).toEqual([]);
-				expect(paid.jobQueue).toEqual([]);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				expect(
-					(yield* readRuntimeFx()).items.find(({ item }) => item.uid === "clock")
-						?.counters?.fuel.value,
-				).toBe(1);
-				if (type === "lifetime") {
-					yield* spawnClockItemFx("permit", 5);
-					yield* advanceRuntimeElapsedFx({
-						elapsedMs: 100,
-					});
-					expect(
-						(yield* readRuntimeFx()).items.some(({ item }) => item.uid === "permit"),
-					).toBe(true);
-				}
-			}).pipe(
-				useGameFx({
-					config: configFn(type),
-				}),
-			),
+					(yield* readRuntimeFx()).items.some(({ item }) => item.uid === "permit"),
+				).toBe(true);
+			}
+		}).pipe(
+			useGameFx({
+				config: configFn(type),
+			}),
 		),
+	),
 );
 
 it("filters a high-weight Line with unavailable inputs before selecting a ready sibling", () => {
@@ -172,7 +166,7 @@ it("pays input-only timer Lines even when they have no Outcomes", () => {
 	);
 });
 
-it("uses the holder's physical origin for held Lifetime Materials and the held Item for Self costs", () => {
+it("uses the exact Board timer origin for Materials and its own identity for Self costs", () => {
 	const config = configFn("lifetime");
 	readTimerLinesFn(config.items.clock, "lifetime")![0].input = [
 		costs[0],
@@ -199,7 +193,6 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 						input: [
 							{
 								type: "materials",
-								mode: "consume",
 								query: {
 									selector: {
 										type: "item",
@@ -222,33 +215,9 @@ it("uses the holder's physical origin for held Lifetime Materials and the held I
 	};
 	Effect.runSync(
 		Effect.gen(function* () {
-			const owner = yield* spawnClockItemFx();
-			const holder = yield* spawnClockItemFx("result", 3);
+			const owner = yield* spawnClockItemFx("clock", 3);
+			const holder = yield* spawnClockItemFx("result", 0);
 			yield* spawnClockItemFx("permit", 4);
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.succeed([
-					undefined,
-					{
-						...runtime,
-						items: runtime.items.map((item) =>
-							item.id === owner.id
-								? {
-										...item,
-										location: {
-											scope: "input" as const,
-											ownerItemId: holder.id,
-											executionUid: readItemLineUseUidFn({
-												type: "production",
-												uid: "store",
-											}),
-											inputIndex: 0,
-										},
-									}
-								: item,
-						),
-					},
-				] as const),
-			);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});

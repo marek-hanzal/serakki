@@ -44,7 +44,7 @@ describe("main drag controller: recovery", () => {
 		mounted.onDrop.mockResolvedValueOnce({
 			kind: "reject",
 			itemId: mounted.actor.item.id,
-			reason: "invalid-source",
+			reason: "stale-source",
 		});
 		mounted.stage.emit("pointerup", pointer(45, 20));
 		await flushMicrotasks();

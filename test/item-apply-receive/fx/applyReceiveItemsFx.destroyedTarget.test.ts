@@ -28,7 +28,6 @@ it.each([
 						? [
 								{
 									type: "materials",
-									mode: "consume",
 									quantity: 1,
 									query: {
 										selector: {

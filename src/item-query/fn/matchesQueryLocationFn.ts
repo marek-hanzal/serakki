@@ -2,7 +2,7 @@ import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceF
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 
-/** Shared spatial reach for runtime queries and material sources, including delivery origins. */
+/** Shared spatial reach for runtime queries and Board material sources. */
 export const matchesQueryLocationFn = ({
 	location,
 	origin,

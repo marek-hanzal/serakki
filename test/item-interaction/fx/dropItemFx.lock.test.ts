@@ -1,7 +1,7 @@
 import { readInteractionLinesFn } from "~/item-apply-receive/fn/readInteractionLinesFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
@@ -23,11 +23,11 @@ import {
 
 const dropFx = Effect.fnUntraced(function* (sourceId = "owner", targetId = "partner") {
 	const runtime = yield* readRuntimeFx();
-	const source = yield* readBoardRuntimeItemByIdFx({
+	const source = yield* readRuntimeItemByIdFx({
 		runtime,
 		itemId: sourceId,
 	});
-	const target = yield* readBoardRuntimeItemByIdFx({
+	const target = yield* readRuntimeItemByIdFx({
 		runtime,
 		itemId: targetId,
 	});

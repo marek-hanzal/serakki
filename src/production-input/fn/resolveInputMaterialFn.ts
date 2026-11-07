@@ -5,20 +5,22 @@ import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
 export namespace resolveInputMaterialFn {
 	export interface Props {
 		readonly input: MaterialSchema.Type;
-		readonly storedQuantity: NonNegativeIntegerSchema.Type;
+		readonly availableQuantity: NonNegativeIntegerSchema.Type;
 	}
 }
 
-/** Resolves whether the stored material cohort exactly satisfies one input. */
-export const resolveInputMaterialFn = ({ input, storedQuantity }: resolveInputMaterialFn.Props) => {
+/** Reports this slot's disjoint allocation, without claiming or spending stock. */
+export const resolveInputMaterialFn = ({
+	input,
+	availableQuantity,
+}: resolveInputMaterialFn.Props) => {
 	const required = input.quantity;
 
 	return {
 		type: input.type,
-		mode: input.mode,
 		required,
-		storedQuantity,
-		missingQuantity: Math.max(0, required - storedQuantity),
-		ready: storedQuantity === required,
+		availableQuantity,
+		missingQuantity: Math.max(0, required - availableQuantity),
+		ready: availableQuantity === required,
 	} satisfies InputRun.MaterialResolution;
 };

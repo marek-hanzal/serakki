@@ -77,9 +77,6 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 			});
 			yield* spawnWaterFx("selected");
 			yield* enqueueLineFx(target);
-			yield* advanceRuntimeElapsedFx({
-				elapsedMs: 100,
-			});
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.succeed([
 					undefined,
@@ -163,12 +160,9 @@ it("projects Production queue readiness while Reaction-only owners expose no wor
 				jobId: paid.jobs[0].id,
 				canContinue: true,
 			});
-			expect(status.jobs[0].materials).toEqual({
-				reserved: 0,
-			});
 		}).pipe(
 			useGameFx({
-				config: createConfigFn(1, "consume", 1),
+				config: createConfigFn(1, 1),
 			}),
 		),
 	);

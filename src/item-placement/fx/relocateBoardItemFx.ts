@@ -3,7 +3,7 @@ import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { Effect } from "effect";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -11,7 +11,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { readInventoryCycleItemsFn } from "~/space/fn/readInventoryCycleItemsFn";
 
-/** Moves an existing Board identity in the caller's candidate, preserving all owned state and delivery leases. */
+/** Moves an existing Board identity in the caller's candidate, preserving all owned state. */
 export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	itemId,
 	origin,
@@ -25,7 +25,7 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly placement?: PlacementSchema.Type;
 }) {
-	const item = yield* readBoardRuntimeItemByIdFx({
+	const item = yield* readRuntimeItemByIdFx({
 		itemId,
 		runtime,
 	});

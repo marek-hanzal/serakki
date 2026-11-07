@@ -91,7 +91,6 @@ export const auditProjectFn = () => ({
 								input: [
 									{
 										type: "materials",
-										mode: "consume",
 										query: queryFn("material"),
 										quantity: 1,
 									},

@@ -16,7 +16,6 @@ export namespace evaluateLineFx {
 		readonly executionUid: IdSchema.Type;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly materialSource?: "buffers" | "world";
 		readonly priorInput?: readonly InputRun.Plan[];
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
@@ -41,7 +40,6 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 	executionUid,
 	origin,
 	runtime,
-	materialSource,
 	priorInput,
 	conditionRuntime,
 	conditionOrigin,
@@ -62,7 +60,6 @@ export const evaluateLineFx = Effect.fnUntraced(function* ({
 	// A subject captured for older Conditions cannot supply current-draft Counter affordability.
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
-		materialSource,
 		priorInput,
 		ownerItemId,
 		executionUid,

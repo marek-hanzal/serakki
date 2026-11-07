@@ -15,7 +15,7 @@ const InputRowClassName =
 const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 	const eyebrow = (
 		<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-			{input.mode === "consume" ? "Consumed" : "Reserved"}
+			Consumed
 		</span>
 	);
 	return (

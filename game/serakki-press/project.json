@@ -12661,7 +12661,6 @@
 				"job:started": "ijw32mlemae12vdyp0kz9lo7",
 				"job:aborted": "avaxbsa7uaxoo01y9lfnc4qx",
 				"item:spawned": "elimu23r1lj7128bampftj0s",
-				"item:input-stored": "uoimkyf8dxad8q4fvjoznz0j",
 				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
 				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
 				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
@@ -12670,7 +12669,6 @@
 				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
 				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
 				"item:swapped": "hp5epo5hznpiearnat1ufe96",
-				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4",
 				"item:moved": "jds2ufexkrwsd8d971fr167p",
 				"item:interacted": "vl75fu7cnkiv0tmprga9t3cx"
 			}
@@ -24943,7 +24941,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -26025,7 +26022,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27277,7 +27273,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27315,7 +27310,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27378,7 +27372,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -28455,7 +28448,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30145,7 +30137,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30183,7 +30174,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30221,7 +30211,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30259,7 +30248,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30297,7 +30285,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30335,7 +30322,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30373,7 +30359,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31358,7 +31343,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31397,7 +31381,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31436,7 +31419,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -34746,6 +34728,34 @@
 							"counterUid": "press-uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "925be043-8c95-4c6a-87f8-019cec4de5df",
+						"title": "Unlock The Survey Archive requirements",
+						"root": {
+							"type": "group",
+							"uid": "0be9816d-bbb5-49d4-b1ca-0223e42ce6d5",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "press-uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "urnuqbnsf8mvhrmfkmk2j1wr"
+										},
+										"distance": "any"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -34771,23 +34781,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "urnuqbnsf8mvhrmfkmk2j1wr"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "tt0k526mdtdww0v9hebp5hed"
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -34829,7 +34826,7 @@
 									}
 								]
 							},
-							"available": "45567822-1c60-51e3-8115-baf7f8f77930",
+							"available": "925be043-8c95-4c6a-87f8-019cec4de5df",
 							"artwork": "h7mrxmr8psvnaok29fwqao9e",
 							"runtimeMs": {
 								"base": 0
@@ -35704,7 +35701,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -35742,7 +35738,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -35780,7 +35775,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -36732,7 +36726,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -36744,7 +36737,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -39165,7 +39157,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -39451,7 +39442,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -39491,7 +39481,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -39503,7 +39492,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43262,7 +43250,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43274,7 +43261,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43286,7 +43272,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43298,7 +43283,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43310,7 +43294,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43322,7 +43305,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43334,7 +43316,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43496,7 +43477,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43508,7 +43488,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43520,7 +43499,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43532,7 +43510,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43544,7 +43521,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43556,7 +43532,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43568,7 +43543,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43730,7 +43704,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43742,7 +43715,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43754,7 +43726,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43766,7 +43737,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43778,7 +43748,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43790,7 +43759,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43802,7 +43770,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43964,7 +43931,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43976,7 +43942,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43988,7 +43953,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -44000,7 +43964,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -44012,7 +43975,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -44024,7 +43986,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -44036,7 +43997,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -45602,7 +45562,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45614,7 +45573,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45626,7 +45584,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45638,7 +45595,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45650,7 +45606,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45662,7 +45617,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45674,7 +45628,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -45836,7 +45789,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45848,7 +45800,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45860,7 +45811,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45872,7 +45822,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45884,7 +45833,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45896,7 +45844,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45908,7 +45855,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -46070,7 +46016,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46082,7 +46027,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46094,7 +46038,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46106,7 +46049,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46118,7 +46060,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46130,7 +46071,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46142,7 +46082,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -46304,7 +46243,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46316,7 +46254,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46328,7 +46265,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46340,7 +46276,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46352,7 +46287,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46364,7 +46298,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -46376,7 +46309,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -46753,7 +46685,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -47056,7 +46987,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48823,7 +48753,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -50897,7 +50826,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50909,7 +50837,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50921,7 +50848,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50933,7 +50859,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50945,7 +50870,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50957,7 +50881,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -50969,7 +50892,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -51131,7 +51053,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51143,7 +51064,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51155,7 +51075,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51167,7 +51086,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51179,7 +51097,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51191,7 +51108,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51203,7 +51119,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -51365,7 +51280,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51377,7 +51291,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51389,7 +51302,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51401,7 +51313,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51413,7 +51324,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51425,7 +51335,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51437,7 +51346,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -51599,7 +51507,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51611,7 +51518,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51623,7 +51529,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51635,7 +51540,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51647,7 +51551,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51659,7 +51562,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -51671,7 +51573,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53161,7 +53062,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53173,7 +53073,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53185,7 +53084,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53197,7 +53095,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53854,6 +53751,126 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "fa8fe4de-27f5-4cbc-a73e-2379d87109b2",
+						"title": "Trace The Western Observatory requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pz24h2xjelsaayvwauha3bsq"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "c74f08fb-ecc0-4f50-88c0-c9df8b5bc550",
+						"title": "Trace The Overgrown Shrine requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pnnmvoacojy2a5z31fz4m13u"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "924a07b8-e5cd-4431-af8e-f0e336b43d53",
+						"title": "Trace The Courtyard Cistern — Blooming Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jitv527kiwjyym0f8tzsnka1"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "27c903c2-3cc4-49d1-b75c-303d9f9a1d69",
+						"title": "Trace The Abandoned Mine requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "wyhrb29r7pxsu51zeowewzwk"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "526b4293-5d82-4ae1-821d-d897000595b0",
+						"title": "Trace The Forgotten Library — Mine Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "1eaec15f-04a7-4a93-a020-6d1bca34e2ff",
+						"title": "Trace The Courtyard Cistern — Scorched Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "otjpdkdjtej8seuwp74npy7b"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "55bdd8a8-8a43-4f14-a6ec-f7f9c50df9e2",
+						"title": "Trace The Forgotten Library — Sooty Mine Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "dg4vygy4tv28a946htvjr7hp"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "64d84fef-a493-41b3-86c6-449b6284f5de",
+						"title": "Survey The Homeward Crossing requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+								},
+								"distance": "any"
+							},
+							"min": 1
+						}
 					}
 				],
 				"trigger": "default-production",
@@ -53865,20 +53882,7 @@
 							"uid": "u168q7j5ihmoc6k1odui3gdf",
 							"title": "Trace The Western Observatory",
 							"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "pz24h2xjelsaayvwauha3bsq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -53899,26 +53903,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "46ec5e55-eeab-5657-b16d-c3bd857c0a4b"
+							"visible": "46ec5e55-eeab-5657-b16d-c3bd857c0a4b",
+							"available": "fa8fe4de-27f5-4cbc-a73e-2379d87109b2"
 						},
 						{
 							"uid": "s3ktszyu8yfmgjrooyomsnwk",
 							"title": "Trace The Overgrown Shrine",
 							"description": "Study the Observatory Insight Token to reveal this entrance here. The token stays with you. Restoring the entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "pnnmvoacojy2a5z31fz4m13u"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -53939,26 +53931,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "96c09627-bae5-5262-8873-fcd8c41e3c0f"
+							"visible": "96c09627-bae5-5262-8873-fcd8c41e3c0f",
+							"available": "c74f08fb-ecc0-4f50-88c0-c9df8b5bc550"
 						},
 						{
 							"uid": "lrl4norhxesbyg3yvx2rlwju",
 							"title": "Trace The Courtyard Cistern — Blooming Token",
 							"description": "Follow the Blooming Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "jitv527kiwjyym0f8tzsnka1"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -53979,7 +53959,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "c5f607a8-2ec0-5ec6-b039-55368b1039a5"
+							"visible": "c5f607a8-2ec0-5ec6-b039-55368b1039a5",
+							"available": "924a07b8-e5cd-4431-af8e-f0e336b43d53"
 						},
 						{
 							"uid": "ec4zy6qusynla09ct9j876dx",
@@ -53995,19 +53976,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "wyhrb29r7pxsu51zeowewzwk"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -54031,26 +53999,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "e7a6b7d0-47ab-5c98-a21a-47d399aee452"
+							"visible": "e7a6b7d0-47ab-5c98-a21a-47d399aee452",
+							"available": "27c903c2-3cc4-49d1-b75c-303d9f9a1d69"
 						},
 						{
 							"uid": "jbu4vxagglsupgx2gpw3f8o0",
 							"title": "Trace The Forgotten Library — Mine Token",
 							"description": "Study the Mine Insight Token to trace the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -54071,7 +54027,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "4ef2e9ed-2b07-5f6e-b8d7-42c2a876f901"
+							"visible": "4ef2e9ed-2b07-5f6e-b8d7-42c2a876f901",
+							"available": "526b4293-5d82-4ae1-821d-d897000595b0"
 						},
 						{
 							"uid": "k5g6qfols90r1rbqlbjupsxb",
@@ -54087,7 +54044,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54117,20 +54073,7 @@
 							"uid": "aol060paqx8sdalne4ovsl1g",
 							"title": "Trace The Courtyard Cistern — Scorched Token",
 							"description": "Follow the Scorched Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "otjpdkdjtej8seuwp74npy7b"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -54151,26 +54094,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "fdc25001-000b-562d-99b5-fbdf444f4696"
+							"visible": "fdc25001-000b-562d-99b5-fbdf444f4696",
+							"available": "1eaec15f-04a7-4a93-a020-6d1bca34e2ff"
 						},
 						{
 							"uid": "yemzpt1ph6xmf167909kfmwt",
 							"title": "Trace The Forgotten Library — Sooty Mine Token",
 							"description": "The sooty record still points to the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "dg4vygy4tv28a946htvjr7hp"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -54191,26 +54122,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "1d9870d8-d041-548a-9778-7ea842e311da"
+							"visible": "1d9870d8-d041-548a-9778-7ea842e311da",
+							"available": "55bdd8a8-8a43-4f14-a6ec-f7f9c50df9e2"
 						},
 						{
 							"uid": "cnnvanhe17jeq24nermaredj",
 							"title": "Survey The Homeward Crossing",
 							"description": "Lend the Spectral Family Seal to mark the foundations. The seal is returned, together with a guide to the materials and new workings in the places you explored.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -54333,7 +54252,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "106c8b53-9a77-5292-8c79-15474c0f32cb"
+							"visible": "106c8b53-9a77-5292-8c79-15474c0f32cb",
+							"available": "64d84fef-a493-41b3-86c6-449b6284f5de"
 						}
 					]
 				}
@@ -55887,7 +55807,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57739,7 +57658,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58577,7 +58495,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -60364,7 +60281,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -60376,7 +60292,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -62472,6 +62387,65 @@
 							"counterUid": "press-uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "4663ce4c-4099-4b6a-aa42-b3fddd5ec0d2",
+						"title": "Copy The Old Archive Record requirements",
+						"root": {
+							"type": "group",
+							"uid": "4343d1d2-20cd-4729-a713-2785939d132d",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "group",
+									"uid": "42a264b0-1018-4950-8f39-3f7e6871f469",
+									"title": "",
+									"operator": "and",
+									"children": [
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "t4krrz704nb282u0fr079agy"
+												},
+												"distance": "any"
+											},
+											"min": 1,
+											"hint": "Bring the intact old ledger into this room before copying."
+										},
+										{
+											"type": "counter",
+											"counterUid": "press-uses",
+											"min": 1
+										}
+									]
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "t4krrz704nb282u0fr079agy"
+										},
+										"distance": "any"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+										},
+										"distance": "any"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -62497,35 +62471,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "t4krrz704nb282u0fr079agy"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "b091dqrb1h3nql4xxscpo6jw"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "yd45r8m2aa6f2hm51upbol0a"
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -62557,7 +62506,7 @@
 									}
 								]
 							},
-							"available": "4a13bd24-4f5b-5af3-b251-2c61f99241ab",
+							"available": "4663ce4c-4099-4b6a-aa42-b3fddd5ec0d2",
 							"artwork": "bu2b3t8t3d6dd6xglj7h7ns7",
 							"runtimeMs": {
 								"base": 8000
@@ -63749,7 +63698,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -63761,7 +63709,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68749,7 +68696,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69711,7 +69657,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69749,7 +69694,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69787,7 +69731,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69825,7 +69768,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69863,7 +69805,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69901,7 +69842,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69939,7 +69879,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -70293,7 +70232,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -70305,7 +70243,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -72597,7 +72534,23 @@
 					"scale": 1,
 					"materialUid": "a8ee8eae-a191-40a9-bae3-f2556ca1d983"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "68860204-445e-4975-bd13-2619e1bec7b6",
+						"title": "Write And Fold The Sheets requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+								},
+								"distance": "any"
+							},
+							"min": 1
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"maxQueueSize": 1,
@@ -72616,19 +72569,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "b091dqrb1h3nql4xxscpo6jw"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -72640,7 +72580,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -72673,7 +72612,8 @@
 							"runtimeMs": {
 								"base": 8000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "68860204-445e-4975-bd13-2619e1bec7b6"
 						}
 					]
 				}
@@ -73768,7 +73708,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73780,7 +73719,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73792,7 +73730,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73804,7 +73741,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73816,7 +73752,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73828,7 +73763,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -73840,7 +73774,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -74002,7 +73935,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74014,7 +73946,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74026,7 +73957,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74038,7 +73968,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74050,7 +73979,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74062,7 +73990,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74074,7 +74001,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -74236,7 +74162,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74248,7 +74173,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74260,7 +74184,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74272,7 +74195,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74284,7 +74206,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74296,7 +74217,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74308,7 +74228,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -74470,7 +74389,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74482,7 +74400,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74494,7 +74411,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74506,7 +74422,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74518,7 +74433,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74530,7 +74444,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74542,7 +74455,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76608,7 +76520,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76646,7 +76557,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76709,7 +76619,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -77155,7 +77064,38 @@
 					"scale": 1,
 					"materialUid": "3888b345-e0c4-4798-abd3-10dcb673e317"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "2bd937b0-333e-41b1-81b6-38cba7c6ef91",
+						"title": "Dress A Marble Block requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "73b29ed5-5d07-4c07-884d-e724751d59a7",
+						"title": "Sort Mica From Tailings requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"maxQueueSize": 1,
@@ -77174,19 +77114,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -77209,7 +77136,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "2bd937b0-333e-41b1-81b6-38cba7c6ef91"
 						},
 						{
 							"uid": "pc9nl12y1ekeg8kw2m9qkhi9",
@@ -77225,19 +77153,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -77260,7 +77175,8 @@
 							"runtimeMs": {
 								"base": 1200
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "73b29ed5-5d07-4c07-884d-e724751d59a7"
 						}
 					]
 				}
@@ -79001,7 +78917,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79039,7 +78954,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -80968,7 +80882,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -81008,7 +80921,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -81020,7 +80932,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -81060,7 +80971,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -81072,7 +80982,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -82029,7 +81938,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -84956,7 +84864,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -84996,7 +84903,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -85008,7 +84914,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -85450,7 +85355,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -85489,7 +85393,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -85501,7 +85404,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -85544,7 +85446,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -85556,7 +85457,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -85596,7 +85496,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -85608,7 +85507,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -85670,7 +85568,23 @@
 					"scale": 1,
 					"materialUid": "4ba43d48-363a-43d3-9005-d7d053f87f5e"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "255be57a-9d35-4e2c-b1f8-809f5a998fe9",
+						"title": "Cut A Timber Brace requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "rayixo9xp0iw60h90b4adlos"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"maxQueueSize": 1,
@@ -85689,19 +85603,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "rayixo9xp0iw60h90b4adlos"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -85723,7 +85624,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "255be57a-9d35-4e2c-b1f8-809f5a998fe9"
 						}
 					]
 				}
@@ -87544,7 +87446,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -90518,7 +90419,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -91641,7 +91541,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91653,7 +91552,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91665,7 +91563,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91677,7 +91574,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91689,7 +91585,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91701,7 +91596,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91713,7 +91607,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -91875,7 +91768,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91887,7 +91779,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91899,7 +91790,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91911,7 +91801,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91923,7 +91812,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91935,7 +91823,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91947,7 +91834,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92109,7 +91995,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92121,7 +92006,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92133,7 +92017,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92145,7 +92028,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92157,7 +92039,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92169,7 +92050,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92181,7 +92061,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92343,7 +92222,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92355,7 +92233,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92367,7 +92244,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92379,7 +92255,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92391,7 +92266,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92403,7 +92277,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92415,7 +92288,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93222,7 +93094,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93234,7 +93105,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93246,7 +93116,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93258,7 +93127,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93270,7 +93138,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93282,7 +93149,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93294,7 +93160,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93456,7 +93321,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93468,7 +93332,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93480,7 +93343,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93492,7 +93354,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93504,7 +93365,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93516,7 +93376,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93528,7 +93387,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93690,7 +93548,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93702,7 +93559,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93714,7 +93570,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93726,7 +93581,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93738,7 +93592,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93750,7 +93603,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93762,7 +93614,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93924,7 +93775,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93936,7 +93786,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93948,7 +93797,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93960,7 +93808,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93972,7 +93819,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93984,7 +93830,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -93996,7 +93841,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -96978,7 +96822,38 @@
 					"scale": 1,
 					"materialUid": "3888b345-e0c4-4798-abd3-10dcb673e317"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "c315bc19-5af3-4297-8a5a-ae4a6c639ea4",
+						"title": "Dress A Marble Block requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "f05d7d52-5ea9-4849-9364-f828474fb65a",
+						"title": "Sort Mica From Tailings requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"maxQueueSize": 1,
@@ -96997,19 +96872,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -97032,7 +96894,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "c315bc19-5af3-4297-8a5a-ae4a6c639ea4"
 						},
 						{
 							"uid": "rgl7pi7i7oeq92t92wtiqqrf",
@@ -97048,19 +96911,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -97083,7 +96933,8 @@
 							"runtimeMs": {
 								"base": 1200
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "f05d7d52-5ea9-4849-9364-f828474fb65a"
 						}
 					]
 				}
@@ -101163,7 +101014,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -101201,7 +101051,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -101239,7 +101088,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -101277,7 +101125,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -101433,7 +101280,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -105490,7 +105336,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -105528,7 +105373,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -105566,7 +105410,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -105604,7 +105447,6 @@
 										},
 										"distance": "close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -105760,7 +105602,6 @@
 										},
 										"distance": "self"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106746,7 +106587,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106785,7 +106625,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106824,7 +106663,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106863,7 +106701,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106902,7 +106739,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -106941,7 +106777,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -107448,7 +107283,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109926,7 +109760,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109938,7 +109771,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109950,7 +109782,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109962,7 +109793,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109974,7 +109804,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109986,7 +109815,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -109998,7 +109826,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -110160,7 +109987,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110172,7 +109998,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110184,7 +110009,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110196,7 +110020,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110208,7 +110031,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110220,7 +110042,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110232,7 +110053,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -110394,7 +110214,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110406,7 +110225,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110418,7 +110236,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110430,7 +110247,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110442,7 +110258,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110454,7 +110269,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110466,7 +110280,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -110628,7 +110441,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110640,7 +110452,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110652,7 +110463,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110664,7 +110474,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110676,7 +110485,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110688,7 +110496,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -110700,7 +110507,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -111405,7 +111211,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111417,7 +111222,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111429,7 +111233,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111441,7 +111244,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111453,7 +111255,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111465,7 +111266,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111477,7 +111277,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -111639,7 +111438,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111651,7 +111449,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111663,7 +111460,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111675,7 +111471,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111687,7 +111482,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111699,7 +111493,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111711,7 +111504,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -111873,7 +111665,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111885,7 +111676,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111897,7 +111687,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111909,7 +111698,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111921,7 +111709,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111933,7 +111720,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -111945,7 +111731,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -112107,7 +111892,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112119,7 +111903,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112131,7 +111914,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112143,7 +111925,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112155,7 +111936,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112167,7 +111947,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112179,7 +111958,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -112884,7 +112662,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112896,7 +112673,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112908,7 +112684,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112920,7 +112695,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112932,7 +112706,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112944,7 +112717,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -112956,7 +112728,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -113118,7 +112889,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113130,7 +112900,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113142,7 +112911,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113154,7 +112922,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113166,7 +112933,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113178,7 +112944,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113190,7 +112955,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -113352,7 +113116,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113364,7 +113127,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113376,7 +113138,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113388,7 +113149,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113400,7 +113160,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113412,7 +113171,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113424,7 +113182,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -113586,7 +113343,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113598,7 +113354,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113610,7 +113365,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113622,7 +113376,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113634,7 +113387,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113646,7 +113398,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -113658,7 +113409,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],

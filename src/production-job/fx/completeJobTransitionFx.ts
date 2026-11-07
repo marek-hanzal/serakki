@@ -1,16 +1,11 @@
 import { Effect, Option } from "effect";
-import { isMatching } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { settleJobRuntimeFx } from "~/production-job/fx/settleJobRuntimeFx";
-import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import type { ReservedRuntimeItemSchema } from "~/game-runtime/schema/ReservedRuntimeItemSchema";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -21,7 +16,7 @@ interface CompleteJobTransitionProps {
 }
 
 /**
- * Applies one ready Production output and returns its reservations.
+ * Applies one already-paid Production output.
  * Output conditions share this completion's input snapshot, including earlier Tick
  * transitions but excluding this completion's partial candidate.
  */
@@ -51,15 +46,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	const runtimeOwner = runtime.items[ownerSlot];
 	if (runtimeOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
-	const owner = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeOwner));
-	const completionOwner = owner;
-	if (completionOwner === undefined)
-		return yield* Effect.fail(
-			new ItemNotOnBoardError({
-				itemId: runtimeOwner.id,
-				location: runtimeOwner.location,
-			}),
-		);
+	const completionOwner = runtimeOwner;
 	const line = readItemLineUseFn({
 		item: completionOwner.item,
 		executionUid: job.executionUid,
@@ -68,20 +55,6 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		return yield* Effect.die(
 			new Error(`Job ${job.id} Production ${job.executionUid} is missing.`),
 		);
-	const reservations: ReservedRuntimeItemSchema.Type[] = [];
-	const isReservedByJobFn = isMatching({
-		location: {
-			scope: LocationScopeEnumSchema.enum.Reserved,
-			jobId: job.id,
-		},
-	});
-	const population = runtimeItemIndex?.peekPopulationFn(runtime.items);
-	const length = population === undefined ? runtime.items.length : population.held.length;
-	// Topology narrows candidates; scope and Job membership remain current snapshot values.
-	for (let ordinal = 0; ordinal < length; ordinal += 1) {
-		const item = runtime.items[population === undefined ? ordinal : population.held[ordinal]];
-		if (isReservedByJobFn(item)) reservations.push(item);
-	}
 	const completionRuntime = {
 		...runtime,
 		jobs: runtime.jobs.filter((candidate) => candidate.id !== job.id),
@@ -90,11 +63,10 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		job,
 		lineUid: line.lineUid,
 		program: settleJobRuntimeFx({
-			ownershipRuntime: runtime,
+			contextRuntime: runtime,
 			job,
 			lineOutcome: line.outcome,
 			owner: completionOwner,
-			reservations,
 			runtime: completionRuntime,
 		}).pipe(
 			Effect.provideService(RuntimeFx, {

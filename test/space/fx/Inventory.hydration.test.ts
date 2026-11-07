@@ -127,8 +127,7 @@ it("rejects uninitialized named global references across navigation and physical
 		"previousSpace",
 		"items.0.location.space",
 		"items.1.location.space",
-		"items.2.location.origin.space",
-		"items.2.location.returnFrom.space",
+		"items.2.location.space",
 	]);
 	for (const issue of issues)
 		expect(issue).toMatchObject({

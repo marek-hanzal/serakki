@@ -43,6 +43,10 @@ const config = GameConfigSchema.parse({
 							production: {
 								...item.production,
 								defaultLineUid: item.production.lines[0]?.uid,
+								lines: item.production.lines.map((line) => ({
+									...line,
+									available: undefined,
+								})),
 							},
 						}),
 			},

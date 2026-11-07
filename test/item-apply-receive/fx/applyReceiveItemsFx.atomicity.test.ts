@@ -105,7 +105,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 					input: [
 						{
 							type: "materials",
-							mode: "consume",
 							quantity: 1,
 							query: {
 								distance: "far",
@@ -257,7 +256,6 @@ describe("applyReceiveItemsFx atomicity", () => {
 						input: [
 							{
 								type: "materials",
-								mode: "consume",
 								quantity: 1,
 								query: {
 									distance: "any",

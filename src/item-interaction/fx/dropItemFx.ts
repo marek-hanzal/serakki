@@ -7,10 +7,10 @@ import { readDropItemPlanFx } from "~/item-interaction/fx/readDropItemPlanFx";
 import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
-const currentActorFn = (item: BoardRuntimeItemSchema.Type | undefined) =>
+const currentActorFn = (item: RuntimeItemSchema.Type | undefined) =>
 	item === undefined
 		? null
 		: {
@@ -230,10 +230,8 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 				InputRunPlanInvalidError: blockedFx,
 				DropDestinationUnavailableError: blockedFx,
 				SpaceNotFoundError: blockedFx,
-				ItemStatefulError: blockedFx,
 				PlacementUnavailableError: blockedFx,
 				JobOwnerBusyError: blockedFx,
-				ItemJobScopedError: blockedFx,
 				InteractionSameItemError: blockedFx,
 			}),
 		);

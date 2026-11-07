@@ -1,6 +1,5 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { escapeJsonLineSeparatorsFn } from "~/game-config-diagnostic/fn/escapeJsonLineSeparatorsFn";
-import { match } from "ts-pattern";
 import type { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Exit, Option } from "effect";
@@ -267,28 +266,15 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId,
 						},
 					}).pipe(Effect.option);
-					const coverage = Option.isSome(status)
+					const lineStatus = Option.isSome(status)
 						? status.value.value.lines.find(
 								(line) => line.executionUid === request.executionUid,
-							)?.autofill
+							)
 						: undefined;
-					const materialStatus = match(coverage)
-						.with(undefined, () => "Material coverage could not be read.")
-						.with(
-							{
-								complete: true,
-							},
-							(value) =>
-								`Material coverage now: complete; ${value.selectedItemCount} Board source item(s) available for Autofill.`,
-						)
-						.with(
-							{
-								complete: false,
-							},
-							(value) =>
-								`Material coverage now: incomplete; ${value.missingQuantity} material item(s) missing after available Autofill sources.`,
-						)
-						.exhaustive();
+					const materialStatus =
+						lineStatus === undefined
+							? "Input readiness could not be read."
+							: `Board inputs now: ${lineStatus.inputsReady ? "ready" : "not ready"}.`;
 					return {
 						type: "enqueue_line" as const,
 						result: {
@@ -296,49 +282,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId,
 							executionUid: request.executionUid,
 						},
-						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.executionUid)}. ${materialStatus} No Job or Autofill has run yet; use tick to dispatch.`,
-					};
-				}
-				case "autofill_input": {
-					yield* requireManualFx;
-					const { scheduledItemCount } = yield* requestFx({
-						op: "input.autofill",
-						payload: {
-							origin: {
-								kind: "tool",
-							},
-							...command.data,
-						},
-					});
-					return {
-						type: "autofill_input" as const,
-						result: {
-							...command.data,
-							scheduledItemCount,
-						},
-						text: `Autofill scheduled ${scheduledItemCount} item(s) for input ${command.data.inputIndex} of line ${readSingleLineValueFn(command.data.executionUid)} on item instance ${readSingleLineValueFn(command.data.ownerItemId)}. No Job was enqueued or started; use tick to advance delivery.`,
-					};
-				}
-				case "withdraw_input": {
-					yield* requireManualFx;
-					const { amount = "one", ...target } = command.data;
-					const result = yield* requestFx({
-						op: "input.withdraw",
-						payload: {
-							origin: {
-								kind: "tool",
-							},
-							...target,
-							amount,
-						},
-					});
-					return {
-						type: "withdraw_input" as const,
-						result: {
-							...target,
-							withdrawnItemCount: result.withdrawnItemCount,
-						},
-						text: `Withdrew ${result.withdrawnItemCount} buffered item(s) from input ${target.inputIndex} of line ${readSingleLineValueFn(target.executionUid)} on item instance ${readSingleLineValueFn(target.ownerItemId)}; pending requests for this line were cleared.`,
+						text: `Queued request ${readSingleLineValueFn(request.queueRequestId)} for item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.executionUid)}. ${materialStatus} No Job has started; use tick to dispatch.`,
 					};
 				}
 				case "clear_queue": {

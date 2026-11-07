@@ -7,31 +7,10 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 
-const readCandidatesFn = (
-	runtime: RuntimeSchema.Type,
-	local: readonly number[],
-	held: readonly number[],
-) => {
-	const candidates: RuntimeItemSchema.Type[] = [];
-	let cursor = 0;
-	// Merge original ordinals, not IDs: consumers rely on order and distinct entries may share an ID.
-	for (const index of local) {
-		while (cursor < held.length && held[cursor] < index) {
-			candidates.push(runtime.items[held[cursor]]);
-			cursor += 1;
-		}
-		candidates.push(runtime.items[index]);
-	}
-	for (; cursor < held.length; cursor += 1) candidates.push(runtime.items[held[cursor]]);
-	return candidates;
-};
-
 const prepareBoardCellsFn = (runtime: RuntimeSchema.Type, local: readonly number[]) => {
 	const cells = new Map<string, number[]>();
 	for (const index of local) {
 		const location = runtime.items[index].location;
-		// Delivery origins are placement claims, not standing occupants for Pattern.
-		if (location.scope !== "board") continue;
 		const key = `${location.position.x}:${location.position.y}`;
 		const occupants = cells.get(key);
 		if (occupants === undefined)
@@ -58,10 +37,8 @@ export const createItemQueryCandidatesFx = (runtime: RuntimeSchema.Type) =>
 					const cached = candidatesBySpace.get(space);
 					if (cached !== undefined) return cached;
 					population ??= index.readPopulationFn(runtime.items);
-					const candidates = readCandidatesFn(
-						runtime,
-						population.bySpace.get(space) ?? [],
-						population.held,
+					const candidates = (population.bySpace.get(space) ?? []).map(
+						(ordinal) => runtime.items[ordinal],
 					);
 					candidatesBySpace.set(space, candidates);
 					return candidates;

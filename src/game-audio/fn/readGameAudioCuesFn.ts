@@ -18,7 +18,6 @@ const maximumBatchCues = 6;
 const cuePriority: Record<AudibleGameEvent, number> = {
 	[GameEventEnumSchema.enum.CurrentSpaceChanged]: 1,
 	[GameEventEnumSchema.enum.JobQueued]: 1,
-	[GameEventEnumSchema.enum.LineInputAutofillStarted]: 2,
 	[GameEventEnumSchema.enum.JobQueueCleared]: 2,
 	[GameEventEnumSchema.enum.JobStarted]: 2,
 	[GameEventEnumSchema.enum.JobCompleted]: 3,
@@ -30,7 +29,6 @@ const cuePriority: Record<AudibleGameEvent, number> = {
 	[GameEventEnumSchema.enum.ItemMoved]: 2,
 	[GameEventEnumSchema.enum.ItemSwapped]: 2,
 	[GameEventEnumSchema.enum.ItemConsumed]: 2,
-	[GameEventEnumSchema.enum.ItemInputStored]: 2,
 	[GameEventEnumSchema.enum.ItemDisappeared]: 3,
 };
 
@@ -66,12 +64,6 @@ const readGameAudioCueFn = (event: GameEventSchema.Type): GameEventAudioCue | un
 				type: GameEventEnumSchema.enum.CurrentSpaceChanged,
 			},
 			() => cueFn(GameEventEnumSchema.enum.CurrentSpaceChanged, 1),
-		)
-		.with(
-			{
-				type: GameEventEnumSchema.enum.LineInputAutofillStarted,
-			},
-			(event) => cueFn(event.type, strengthForQuantityFn(event.scheduledQuantity)),
 		)
 		.with(
 			{
@@ -138,12 +130,6 @@ const readGameAudioCueFn = (event: GameEventSchema.Type): GameEventAudioCue | un
 				type: GameEventEnumSchema.enum.ItemConsumed,
 			},
 			() => cueFn(GameEventEnumSchema.enum.ItemConsumed, 1),
-		)
-		.with(
-			{
-				type: GameEventEnumSchema.enum.ItemInputStored,
-			},
-			() => cueFn(GameEventEnumSchema.enum.ItemInputStored, 1),
 		)
 		.with(
 			{

@@ -11,9 +11,6 @@ import { expect, it } from "vitest";
 
 import { prepareFx, locationFn, order } from "./OrderOutcome.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -176,46 +173,13 @@ it("keeps dead Self Order a no-op while an exact pinned Query and a later capaci
 	expect(result.after).toBe(result.before);
 });
 
-it("rolls full-Board buffered cleanup back, then returns the exact material beside the same-cell successor", () => {
+it("replaces on a full Board while preserving an independent peer beside the fresh same-cell successor", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();
 			const ticket = (yield* readRuntimeFx()).items.find(({ id }) => id === "ticket")!;
-			yield* bufferInputMaterialForTestFx({
-				ownerItemId: "near",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "recipe:slow",
-				}),
-				inputIndex: 2,
-				sourceItemId: ticket.id,
-				sourceItemRevision: ticket.revision,
-			});
 			yield* fillBoardFx();
 			const before = yield* (yield* CommittedTransitionsFx).read;
-			const blocked = yield* Effect.result(
-				applyFx([
-					[
-						replacement,
-					],
-				]),
-			);
-			const afterBlock = yield* (yield* CommittedTransitionsFx).read;
-			yield* modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					const filler = runtime.items.find(({ id }) => id === "filler:0:1")!;
-					const removed = yield* forceRemoveRuntimeItemFx({
-						item: filler,
-						origin: locationFn(0, 1),
-						runtime,
-					});
-					return [
-						undefined,
-						removed.runtime,
-						removed.facts,
-					] as const;
-				}),
-			);
 			yield* applyFx([
 				[
 					replacement,
@@ -223,8 +187,7 @@ it("rolls full-Board buffered cleanup back, then returns the exact material besi
 			]);
 			return {
 				before,
-				blocked,
-				afterBlock,
+				ticket,
 				after: yield* readRuntimeFx(),
 			};
 		}).pipe(
@@ -233,14 +196,8 @@ it("rolls full-Board buffered cleanup back, then returns the exact material besi
 			}),
 		),
 	);
-	expect(Result.isFailure(result.blocked)).toBe(true);
-	if (Result.isFailure(result.blocked))
-		expect(result.blocked.failure._tag).toBe("PlacementUnavailableError");
-	expect(result.afterBlock).toBe(result.before);
 	expect(result.after.items.some(({ id }) => id === "near")).toBe(false);
-	expect(result.after.items.find(({ id }) => id === "ticket")?.location).toEqual(
-		locationFn(0, 1),
-	);
+	expect(result.after.items.find(({ id }) => id === "ticket")).toBe(result.ticket);
 	expect(
 		result.after.items.find(({ id, item }) => item.uid === "forge" && id !== "far")?.location,
 	).toEqual(locationFn(1));

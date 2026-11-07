@@ -5,7 +5,6 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
@@ -100,15 +99,11 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				type: GameEventEnumSchema.enum.ItemExpired,
 				itemId: item.id,
 				itemUid: item.item.uid,
-				location: (yield* readItemPhysicalContextFx({
-					item,
-					runtime: draft,
-				})).origin,
+				location: item.location,
 			});
 		}
-		// Held interval clocks retain their phase, but only a Board owner emits a pulse.
 		const due = [
-			...(pulse && item.location.scope === "board"
+			...(pulse
 				? [
 						"interval" as const,
 					]
@@ -135,10 +130,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				continue;
 			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
 			draft = withClockUpdatesFn(draft, items);
-			const { origin } = yield* readItemPhysicalContextFx({
-				item: current,
-				runtime: draft,
-			});
+			const origin = current.location;
 			const randomSeed = `serakki:${type}:v2:${item.id}:${item.item.uid}:${state.pulseSequence ?? 0}`;
 			const attempted =
 				sequence === undefined

@@ -13,7 +13,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
 import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineFx";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { queryFx } from "~/item-query/fx/queryFx";
 
 vi.mock("~/item-query/fx/queryFx", async (importOriginal) => {
@@ -183,10 +182,7 @@ it("keeps visibility and Influence queries outside active-job and trigger availa
 					executionUid: line.uid,
 				})),
 				subjectItemId: runtime.items[0].id,
-				origin: (yield* readItemPhysicalContextFx({
-					item: runtime.items[0],
-					runtime,
-				})).origin,
+				origin: runtime.items[0].location,
 				runtime,
 				randomSeed: "eligibility-only",
 			});

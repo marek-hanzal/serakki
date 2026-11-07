@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticEventSchema } from "~/game-incident/schema/GameDiagnosticEventSchema";
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
@@ -10,19 +9,6 @@ const GameDiagnosticDefaultProductionChangeSchema = z
 		owner: GameDiagnosticItemReferenceSchema,
 		previousProductionUid: IdSchema.nullable(),
 		productionUid: IdSchema.nullable(),
-	})
-	.strict();
-
-const GameDiagnosticDeliverySchema = z
-	.object({
-		item: GameDiagnosticItemReferenceSchema,
-		generation: z.number().int().nonnegative(),
-		phase: z.enum([
-			"outbound",
-			"returning",
-		]),
-		origin: DiagnosticValueSchema,
-		endpoint: DiagnosticValueSchema,
 	})
 	.strict();
 
@@ -41,7 +27,6 @@ export const GameDiagnosticHistoryEntrySchema = z
 		queueAdded: z.array(GameDiagnosticQueueReferenceSchema).max(100),
 		queueRemoved: z.array(GameDiagnosticQueueReferenceSchema).max(100),
 		defaultProductionsChanged: z.array(GameDiagnosticDefaultProductionChangeSchema).max(100),
-		deliveries: z.array(GameDiagnosticDeliverySchema).max(100),
 		truncated: z.boolean(),
 	})
 	.strict();

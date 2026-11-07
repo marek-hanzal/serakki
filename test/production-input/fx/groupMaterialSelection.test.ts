@@ -12,9 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
-import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
-import { autofillLineInputsRuntimeFx } from "~/production-input/fx/autofillLineInputsRuntimeFx";
-import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeliveriesRuntimeFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 
@@ -37,7 +35,6 @@ const config = GameConfigSchema.parse({
 						"C",
 					].map((group) => ({
 						type: "materials",
-						mode: "consume",
 						quantity: 1,
 						query: {
 							distance: "any",
@@ -108,7 +105,7 @@ const target = {
 	}),
 };
 
-it("satisfies overlapping group requirements with disjoint identities through world selection, delivery and stored readiness", () => {
+it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint Board cohort or no consumption", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
@@ -148,7 +145,6 @@ it("satisfies overlapping group requirements with disjoint identities through wo
 				inputs,
 				origin: workshopLocation,
 				runtime,
-				materialSource: "world",
 			});
 			expect(
 				world.map(({ plan }) =>
@@ -170,7 +166,6 @@ it("satisfies overlapping group requirements with disjoint identities through wo
 				inputs: anyInputs,
 				origin: workshopLocation,
 				runtime,
-				materialSource: "world",
 			});
 			const anyIds = anyWorld.flatMap(({ plan }) =>
 				plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
@@ -188,80 +183,40 @@ it("satisfies overlapping group requirements with disjoint identities through wo
 					"c",
 				]),
 			);
-			const plan = yield* planLineInputAutofillFx({
-				...target,
-				runtime,
-			});
-			expect(plan.entry).toEqual([
-				{
-					inputIndex: 0,
-					sourceItemId: "b",
-				},
-				{
-					inputIndex: 1,
-					sourceItemId: "c",
-				},
-				{
-					inputIndex: 2,
-					sourceItemId: "a",
-				},
-			]);
-			expect(plan.remainingMissingQuantity).toBe(0);
-			const short = yield* planLineInputAutofillFx({
-				...target,
-				runtime: {
-					...runtime,
-					items: runtime.items.filter(({ id }) => id !== "b"),
-				},
-			});
-			expect(short.remainingMissingQuantity).toBe(1);
-			expect(new Set(short.entry.map(({ sourceItemId }) => sourceItemId)).size).toBe(
-				short.entry.length,
-			);
-			const admitted = yield* autofillLineInputsRuntimeFx({
-				...target,
-				runtime,
-			});
-			expect(admitted.result.scheduledQuantity).toBe(3);
-			let delivered = admitted.runtime;
-			for (let step = 0; step < 30; step++)
-				delivered = (yield* advanceDeliveriesRuntimeFx(delivered)).runtime;
-			const anyStored = yield* resolveLineInputsFx({
-				...target,
-				inputs: anyInputs,
-				origin: workshopLocation,
-				runtime: delivered,
-			});
-			expect(anyStored.map(({ resolution }) => resolution.ready)).toEqual([
-				true,
-				true,
-				true,
-			]);
-			const stored = yield* resolveLineInputsFx({
-				...target,
-				inputs,
-				origin: workshopLocation,
-				runtime: delivered,
-			});
-			expect(stored.map(({ resolution }) => resolution.ready)).toEqual([
-				true,
-				true,
-				true,
-			]);
+			const short = {
+				...runtime,
+				items: runtime.items.filter(({ id }) => id !== "b"),
+			};
 			expect(
-				stored.map(({ plan }) =>
-					plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
+				yield* Effect.result(
+					startLineRuntimeFx({
+						...target,
+						runtime: short,
+					}),
 				),
-			).toEqual([
-				[
-					"b",
-				],
-				[
-					"c",
-				],
-				[
-					"a",
-				],
+			).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "LineRunUnavailableError",
+				},
+			});
+			expect(short.items.map(({ id }) => id)).toEqual([
+				"owner",
+				"a",
+				"c",
+			]);
+			const [, started] = yield* startLineRuntimeFx({
+				...target,
+				runtime,
+			});
+			expect(started.items.map(({ id }) => id)).toEqual([
+				"owner",
+			]);
+			expect(runtime.items.map(({ id }) => id)).toEqual([
+				"owner",
+				"a",
+				"b",
+				"c",
 			]);
 		}).pipe(
 			useGameFx({

@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
@@ -205,7 +205,7 @@ export const saveFx = Effect.gen(function* () {
 });
 export const applyFx = modifyRuntimeFx((runtime) =>
 	Effect.gen(function* () {
-		const subject = yield* readBoardRuntimeItemByIdFx({
+		const subject = yield* readRuntimeItemByIdFx({
 			itemId: "moving",
 			runtime,
 		});

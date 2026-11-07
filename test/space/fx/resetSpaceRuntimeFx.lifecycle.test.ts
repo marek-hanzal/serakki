@@ -1,82 +1,49 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { timeConditions } from "~test/condition/support/timeConditions";
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 import { expect, it } from "vitest";
-import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-it("replaces one space and its full ownership tree while retaining another space's work", () => {
-	const base = createJobTestConfig();
-	const config = GameConfigSchema.parse({
-		...base,
-		spaces: [
-			...base.spaces,
+it("replaces one Board and its Inventory tree while retaining another Space's exact work", () => {
+	const config = createJobTestConfig();
+	config.spaces.push({
+		uid: "replacement",
+		title: "Replacement",
+		atmosphereUid: "atmosphere:default",
+		width: 2,
+		height: 1,
+		mask: [],
+		conditions: [],
+		board: [
 			{
-				atmosphereUid: "atmosphere:default",
-				uid: "replacement",
-				title: "Replacement",
-				width: 2,
-				height: 1,
-				board: [
-					{
-						itemUid: "tool",
-						x: 1,
-						y: 0,
-					},
-				],
+				itemUid: "tool",
+				x: 1,
+				y: 0,
 			},
 		],
-		items: {
-			...base.items,
-			water: {
-				...timeConditions,
-				...base.items.water,
-
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: "water:buffer",
-							title: "Buffer",
-							description: "Buffer",
-							input: [
-								{
-									type: "materials",
-									query: {
-										distance: "far",
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
-									},
-									quantity: 1,
-									mode: "consume",
-								},
-							],
-							runtimeMs: {
-								base: 1000,
-							},
-							ui: "default",
-						},
-					],
-				},
-				lifetime: {
-					durationMs: 10000,
-					lines: [],
-				},
-			},
-		},
 	});
-	const result = Effect.runSync(
+	config.items.water.lifetime = {
+		durationMs: 10000,
+		lines: [],
+	};
+	const home = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	});
+	const remote = readSpaceInstanceIdFn({
+		spaceUid: "room-7",
+	});
+	const room = readSpaceInstanceIdFn({
+		spaceUid: "home",
+		ownerItemId: "container",
+	});
+	Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareJobLineFx();
 			yield* startLineFx({
@@ -86,197 +53,84 @@ it("replaces one space and its full ownership tree while retaining another space
 					uid: "line:forge:run",
 				}),
 			});
-			const prepared = yield* readRuntimeFx();
-			const buffered = prepared.items.find(
-				(item) => item.item.uid === "water" && item.location.scope === "board",
-			)!;
-			const travelling = prepared.items.find(
-				(item) =>
-					item.item.uid === "water" &&
-					item.location.scope === "board" &&
-					item.id !== buffered.id,
-			)!;
+			const paid = yield* readRuntimeFx();
 			const source: RuntimeSchema.Type = {
-				...prepared,
+				...paid,
 				spaceUidByInstance: {
-					...prepared.spaceUidByInstance,
-					[readSpaceInstanceIdFn({
-						spaceUid: "room-7",
-					})]: "room-7",
+					...paid.spaceUidByInstance,
+					[remote]: "room-7",
+					[room]: "home",
 				},
 				items: [
-					...prepared.items.map((item) => {
-						if (item.id === buffered.id)
-							return {
-								...item,
-								location: {
-									scope: "input" as const,
-									ownerItemId: "buffer-owner",
-									executionUid: readItemLineUseUidFn({
-										type: "production",
-										uid: "line:forge:run",
-									}),
-									inputIndex: 0,
-								},
-							};
-						if (item.id === travelling.id && item.location.scope === "board")
-							return {
-								...item,
-								location: {
-									scope: "delivery" as const,
-									phase: "outbound" as const,
-									generation: 0,
-									remainingDurationMs: 100,
-									origin: item.location,
-									target: {
-										kind: "line-input" as const,
-										ownerItemId: "buffer-owner",
-										executionUid: readItemLineUseUidFn({
-											type: "production",
-											uid: "line:forge:run",
-										}),
-										inputIndex: 0,
-									},
-								},
-							};
-						return item;
-					}),
+					...paid.items,
 					{
-						id: "buffer-owner",
-						revision: "buffer-owner-revision",
-						item: config.items.forge!,
+						id: "container",
+						item: config.items.water,
+						revision: "container",
+						inventories: {
+							home: room,
+						},
+						schedule: {
+							remainingDurationMs: 10000,
+						},
 						location: {
 							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
+							space: home,
 							position: {
-								x: 4,
+								x: 1,
 								y: 0,
 							},
 						},
 					},
 					{
-						id: "nested-tool",
-						revision: "nested-revision",
-						item: config.items.tool!,
+						id: "interior",
+						item: config.items.tool,
+						revision: "interior",
 						location: {
-							scope: "input",
-							ownerItemId: buffered.id,
-							executionUid: readItemLineUseUidFn({
-								type: "production",
-								uid: "water:buffer",
-							}),
-							inputIndex: 0,
+							scope: "board",
+							space: room,
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
 					},
 				],
 				jobQueue: [
 					{
-						id: "queued-forge",
+						id: "queued",
 						ownerItemId: "runtime:forge",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
+						executionUid: paid.jobs[0].executionUid,
 					},
 				],
 				defaultProductionByOwnerItemId: {
 					"runtime:forge": "line:forge:run",
-					[buffered.id]: "water:buffer",
 				},
 			};
-			// Duplicate complete runtime work with explicit independent IDs in space 7.
-			const ids = new Map([
-				...source.items.map(
-					({ id }) =>
-						[
-							id,
-							`other:${id}`,
-						] as const,
-				),
-				...source.jobs.map(
-					({ id }) =>
-						[
-							id,
-							`other:${id}`,
-						] as const,
-				),
-			]);
-			const other: RuntimeSchema.Type = {
-				...source,
-				items: source.items.map((item) => ({
+			const other = {
+				items: paid.items.map((item) => ({
 					...item,
-					id: ids.get(item.id)!,
-					location: match(item.location)
-						.with(
-							{
-								scope: "board",
-							},
-							(location) => ({
-								...location,
-								space: readSpaceInstanceIdFn({
-									spaceUid: "room-7",
-								}),
-							}),
-						)
-						.with(
-							{
-								scope: "input",
-							},
-							(location) => ({
-								...location,
-								ownerItemId: ids.get(location.ownerItemId)!,
-							}),
-						)
-						.with(
-							{
-								scope: "delivery",
-								phase: "outbound",
-							},
-							(location) => ({
-								...location,
-								origin: {
-									...location.origin,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "room-7",
-									}),
-								},
-								target: {
-									...location.target,
-									ownerItemId: ids.get(location.target.ownerItemId)!,
-								},
-							}),
-						)
-						.with(
-							{
-								scope: "reserved",
-							},
-							(location) => ({
-								...location,
-								jobId: ids.get(location.jobId)!,
-							}),
-						)
-						.otherwise((location) => location),
+					id: `other:${item.id}`,
+					location: {
+						...item.location,
+						space: remote,
+					},
 				})),
-				jobs: source.jobs.map((job) => ({
+				jobs: paid.jobs.map((job) => ({
 					...job,
-					id: ids.get(job.id)!,
-					ownerItemId: ids.get(job.ownerItemId)!,
+					id: `other:${job.id}`,
+					ownerItemId: `other:${job.ownerItemId}`,
 				})),
 				jobQueue: source.jobQueue.map((request) => ({
 					...request,
 					id: `other:${request.id}`,
-					ownerItemId: ids.get(request.ownerItemId)!,
+					ownerItemId: `other:${request.ownerItemId}`,
 				})),
-				defaultProductionByOwnerItemId: Object.fromEntries(
-					Object.entries(source.defaultProductionByOwnerItemId).map(([id, lineUid]) => [
-						ids.get(id)!,
-						lineUid,
-					]),
-				),
+				defaultProductionByOwnerItemId: {
+					"other:runtime:forge": "line:forge:run",
+				},
 			};
-			const before: RuntimeSchema.Type = {
+			const before = {
 				...source,
 				items: [
 					...source.items,
@@ -300,125 +154,71 @@ it("replaces one space and its full ownership tree while retaining another space
 			});
 			const transition = yield* resetSpaceRuntimeFx({
 				runtime: before,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: home,
 				spaceUid: "replacement",
 			});
+			const after = transition.runtime;
 			yield* assertRuntimeFx({
-				runtime: transition.runtime,
+				runtime: after,
 			});
-			return {
-				before,
-				other,
-				after: transition.runtime,
-				removedIds: source.items.map(({ id }) => id),
-			};
+			expect(before.jobs).toHaveLength(2);
+			expect(after.items.filter(({ id }) => id.startsWith("other:"))).toEqual(other.items);
+			expect(after.jobs).toEqual(other.jobs);
+			expect(after.jobQueue).toEqual(other.jobQueue);
+			expect(after.defaultProductionByOwnerItemId).toEqual(
+				other.defaultProductionByOwnerItemId,
+			);
+			expect(after.items.some(({ id }) => source.items.some((item) => item.id === id))).toBe(
+				false,
+			);
+			expect(after.spaceUidByInstance).toEqual({
+				[home]: "replacement",
+				[remote]: "room-7",
+			});
+			expect(after.items.filter(({ id }) => !id.startsWith("other:"))).toMatchObject([
+				{
+					item: {
+						uid: "tool",
+					},
+					location: {
+						scope: "board",
+						space: home,
+						position: {
+							x: 1,
+							y: 0,
+						},
+					},
+				},
+			]);
 		}).pipe(
 			useGameFx({
 				config,
 			}),
 		),
 	);
+});
 
-	expect(result.before.jobs).toHaveLength(2);
-	expect(result.before.items.some((item) => item.location.scope === "delivery")).toBe(true);
-	expect(result.before.items.some((item) => item.location.scope === "reserved")).toBe(true);
-	expect(result.before.items.some((item) => item.schedule !== undefined)).toBe(true);
-	expect(result.after.items.filter((item) => item.id.startsWith("other:"))).toEqual(
-		result.other.items,
-	);
-	expect(result.after.jobs).toEqual(result.other.jobs);
-	expect(result.after.jobQueue).toEqual(result.other.jobQueue);
-	expect(result.after.defaultProductionByOwnerItemId).toEqual(
-		result.other.defaultProductionByOwnerItemId,
-	);
-	expect(result.after.items.some(({ id }) => result.removedIds.includes(id))).toBe(false);
-	const created = result.after.items.filter((item) => !item.id.startsWith("other:"));
-	expect(created).toHaveLength(1);
-	expect(created[0]).toMatchObject({
-		item: {
-			uid: "tool",
-		},
-		location: {
-			scope: "board",
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			position: {
+it("discards the owner and its active paid Job when replacing its Space", () => {
+	const config = createJobTestConfig();
+	config.spaces.push({
+		uid: "replacement",
+		title: "Replacement",
+		atmosphereUid: "atmosphere:default",
+		width: 2,
+		height: 1,
+		mask: [],
+		conditions: [],
+		board: [
+			{
+				itemUid: "tool",
 				x: 1,
 				y: 0,
 			},
-		},
+		],
 	});
-	expect(
-		result.after.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})
-		],
-	).toBe("replacement");
-	expect(
-		result.after.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			})
-		],
-	).toBe(
-		result.before.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "room-7",
-			})
-		],
-	);
-});
-
-it("discards the owner and its active Job when replacing its Space", () => {
-	const base = createJobTestConfig();
-	const config = GameConfigSchema.parse({
-		...base,
-		spaces: [
-			...base.spaces,
-			{
-				atmosphereUid: "atmosphere:default",
-				uid: "replacement",
-				title: "Replacement",
-				width: 2,
-				height: 1,
-				board: [
-					{
-						itemUid: "tool",
-						x: 1,
-						y: 0,
-					},
-				],
-			},
-		],
-		items: {
-			...base.items,
-			forge: {
-				...timeConditions,
-				...base.items.forge,
-
-				production: {
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: "line:forge:run",
-							title: "Run",
-							description: "Wait for the scheduled reset.",
-							input: [],
-							runtimeMs: {
-								base: 1000,
-							},
-							ui: "default",
-						},
-					],
-				},
-			},
-		},
-	});
-	const result = Effect.runSync(
+	config.items.forge.production!.lines[0].input = [];
+	delete config.items.forge.production!.lines[0].available;
+	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnItemFx({
 				id: "runtime:forge",
@@ -442,41 +242,24 @@ it("discards the owner and its active Job when replacing its Space", () => {
 				}),
 			});
 			const before = yield* readRuntimeFx();
-			yield* assertRuntimeFx({
-				runtime: before,
-			});
+			expect(before.jobs).toHaveLength(1);
 			const transition = yield* resetSpaceRuntimeFx({
 				runtime: before,
-				space: readSpaceInstanceIdFn({
-					spaceUid: "home",
-				}),
+				space: before.currentSpace,
 				spaceUid: "replacement",
 			});
 			yield* assertRuntimeFx({
 				runtime: transition.runtime,
 			});
-			return {
-				before,
-				transition,
-			};
+			expect(transition.removed.map(({ id }) => id)).toContain("runtime:forge");
+			expect(transition.runtime.items.map(({ item }) => item.uid)).toEqual([
+				"tool",
+			]);
+			expect(transition.runtime.jobs).toEqual([]);
 		}).pipe(
 			useGameFx({
 				config,
 			}),
 		),
 	);
-
-	expect(result.before.items.find((item) => item.id === "runtime:forge")?.location.scope).toBe(
-		"board",
-	);
-	expect(result.before.jobs).toHaveLength(1);
-	for (const transition of [
-		result.transition,
-	]) {
-		expect(transition.removed.map((item) => item.id)).toContain("runtime:forge");
-		expect(transition.runtime.items.map((item) => item.item.uid)).toEqual([
-			"tool",
-		]);
-		expect(transition.runtime.jobs).toEqual([]);
-	}
 });

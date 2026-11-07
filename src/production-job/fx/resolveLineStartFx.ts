@@ -5,7 +5,6 @@ import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexF
 import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import type { JobQueueResolutionSchema } from "~/production-job/schema/JobQueueResolutionSchema";
 import type { LineRun } from "~/production-job/type/LineRun";
@@ -32,7 +31,6 @@ export namespace resolveLineStartFx {
 		readonly run: LineRun.Resolution;
 		readonly queue: JobQueueResolutionSchema.Type;
 		readonly ready: boolean;
-		readonly hasPendingDeliveries: boolean;
 	}
 }
 
@@ -72,25 +70,11 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 		runtime,
 		owner,
 	});
-	const deliveryClaims =
-		snapshot === undefined
-			? readLineInputDeliveryClaimsFn({
-					ownerItemId,
-					executionUid,
-					runtime,
-				})
-			: yield* snapshot.readClaimsFx({
-					ownerItemId,
-					executionUid,
-					runtime,
-				});
-
 	return {
 		ownerItemId,
 		executionUid,
 		run,
 		queue,
-		hasPendingDeliveries: deliveryClaims.length > 0,
-		ready: run.ready && queue.available && deliveryClaims.length === 0,
+		ready: run.ready && queue.available,
 	} satisfies resolveLineStartFx.Result;
 });

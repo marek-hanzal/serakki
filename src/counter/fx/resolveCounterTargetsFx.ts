@@ -65,7 +65,6 @@ export const resolveCounterTargetsFx = Effect.fnUntraced(function* ({
 							reason: "missing-origin",
 						});
 					return yield* queryFx({
-						candidates: "physical",
 						origin,
 						query: {
 							selector: {

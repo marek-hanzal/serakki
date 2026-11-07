@@ -46,68 +46,6 @@ export const configFn = () => {
 			]),
 		});
 	}
-	config.items.producer = {
-		...owner,
-		uid: "producer",
-		title: "Producer",
-
-		production: {
-			maxQueueSize: 1,
-			defaultLineUid: "reserve-work",
-			lines: [
-				{
-					...production.lines[0],
-					...production.lines[0],
-					title: "Reserve owner",
-					outcome: undefined,
-					input: [
-						{
-							type: "materials",
-							mode: "reserve",
-							quantity: 1,
-							query: {
-								selector: {
-									type: "item",
-									itemUid: "owner",
-								},
-								distance: "far",
-							},
-						},
-					],
-					uid: "reserve-work",
-					runtimeMs: {
-						base: 2000,
-					},
-				},
-			],
-		},
-	};
-	config.items.portal = {
-		...config.items.reward,
-		uid: "portal",
-		title: "Portal",
-		ui: "detail",
-
-		interactions: [
-			{
-				uid: "receive-previous",
-				on: "receive",
-				selector: {
-					type: "any",
-				},
-				dragged: [
-					{
-						...production.lines[0],
-						uid: "receiver-previous",
-						title: "Receiver Previous",
-						input: [],
-						outcome: drop,
-						weight: 1,
-					},
-				],
-			},
-		],
-	};
 	return config;
 };
 

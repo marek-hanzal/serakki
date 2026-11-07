@@ -93,6 +93,12 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 				itemUid: "water",
 			},
 		});
+		await client.requestFn({
+			op: "cheat.spawnItem",
+			payload: {
+				itemUid: "tool",
+			},
+		});
 		const game = {
 			...createGameEngineFixture(prepareGameConfigFn(config)).game,
 			...client,

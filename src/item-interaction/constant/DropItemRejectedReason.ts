@@ -3,7 +3,6 @@ export const DropItemRejectedReason = {
 	Blocked: "blocked",
 	StaleSource: "stale-source",
 	StaleTarget: "stale-target",
-	InvalidSource: "invalid-source",
 	InvalidTarget: "invalid-target",
 } as const;
 

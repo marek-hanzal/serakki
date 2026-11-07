@@ -106,7 +106,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 						},
 					];
 		});
-	const deliveryItems = runtime.items.filter((item) => item.location.scope === "delivery");
 	const runtimeItemsById = readGameDiagnosticItemIndexFn([
 		runtime,
 		...(previous === null
@@ -126,32 +125,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			previousProductionUid,
 			productionUid,
 		}));
-	const deliveryResults = deliveryItems
-		.slice(0, GameDiagnosticCollectionLimit)
-		.flatMap((item) => {
-			const location = item.location;
-			if (location.scope !== "delivery") return [];
-			const origin = toDiagnosticValueResultFn(location.origin);
-			const endpoint = toDiagnosticValueResultFn(
-				location.phase === "outbound" ? location.target : location.returnFrom,
-			);
-			return [
-				{
-					delivery: {
-						item: readGameDiagnosticItemReferenceFn({
-							config,
-							runtimeItemId: item.id,
-							runtimeItemsById,
-						}),
-						generation: location.generation,
-						phase: location.phase,
-						origin: origin.value,
-						endpoint: endpoint.value,
-					},
-					truncated: origin.truncated || endpoint.truncated,
-				},
-			];
-		});
 	const eventResults = transition.events.slice(0, GameDiagnosticCollectionLimit).map((event) => {
 		const { type, ...rawDetails } = event;
 		const related = readGameDiagnosticRelatedItemsResultFn.withIndexFn({
@@ -182,10 +155,8 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			queueAdded,
 			queueRemoved,
 			defaultLineChanges,
-			deliveryItems,
 		].some((collection) => collection.length > GameDiagnosticCollectionLimit) ||
-		eventResults.some((result) => result.truncated) ||
-		deliveryResults.some((result) => result.truncated);
+		eventResults.some((result) => result.truncated);
 	return {
 		sequence: transition.sequence,
 		observedAt,
@@ -200,7 +171,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 		queueAdded: readQueueFn(config, queueAdded, runtimeItemsById),
 		queueRemoved: readQueueFn(config, queueRemoved, runtimeItemsById),
 		defaultProductionsChanged,
-		deliveries: deliveryResults.map((result) => result.delivery),
 		truncated,
 	};
 };

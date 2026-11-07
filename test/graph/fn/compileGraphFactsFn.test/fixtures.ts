@@ -271,13 +271,11 @@ export const adversarialConfigFn = () => {
 								{
 									type: "materials",
 									query: queryFn("B"),
-									mode: "consume",
 									quantity: 1,
 								},
 								{
 									type: "materials",
 									query: queryFn("B", "close"),
-									mode: "reserve",
 									quantity: 1,
 								},
 							],

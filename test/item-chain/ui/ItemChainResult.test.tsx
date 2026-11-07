@@ -456,7 +456,6 @@ it("keeps use, set and Order conditions in their exact Item or Space namespace a
 			{
 				type: "materials",
 				query,
-				mode: "consume",
 				quantity: 1,
 			},
 			{

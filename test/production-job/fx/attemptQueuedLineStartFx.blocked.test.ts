@@ -12,7 +12,7 @@ describe("queued blocked probes", () => {
 	it.each<Blocker>([
 		"missing-input",
 		"rule",
-	])("preserves input, reservations, deliveries and randomness on %s rejection", (blocker) => {
+	])("preserves Board stock, queue and randomness on %s rejection", (blocker) => {
 		const { config, runtime, request } = createBlockedQueueFixture(blocker);
 		const snapshot = structuredClone(runtime);
 		const expectedRandom = Effect.runSync(Random.next.pipe(Random.withSeed("queue-probes")));

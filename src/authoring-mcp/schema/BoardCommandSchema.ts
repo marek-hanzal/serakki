@@ -2,7 +2,6 @@ import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInsta
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
 const CoordinateSchema = z.number().int().nonnegative();
@@ -82,38 +81,6 @@ export const BoardCommandSchema = z
 								.object({
 									ownerItemId: IdSchema,
 									executionUid: IdSchema.optional(),
-								})
-								.strict(),
-						})
-						.strict(),
-					z
-						.object({
-							id: IdSchema,
-							type: z.literal("autofill_input"),
-							data: z
-								.object({
-									ownerItemId: IdSchema,
-									executionUid: IdSchema,
-									inputIndex: NonNegativeIntegerSchema,
-								})
-								.strict(),
-						})
-						.strict(),
-					z
-						.object({
-							id: IdSchema,
-							type: z.literal("withdraw_input"),
-							data: z
-								.object({
-									ownerItemId: IdSchema,
-									executionUid: IdSchema,
-									inputIndex: NonNegativeIntegerSchema,
-									amount: z
-										.enum([
-											"one",
-											"all",
-										])
-										.optional(),
 								})
 								.strict(),
 						})

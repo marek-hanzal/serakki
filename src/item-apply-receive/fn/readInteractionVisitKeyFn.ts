@@ -1,4 +1,4 @@
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 
 /** Reentry guards identify the authored rule on its current definition owner. */
@@ -8,8 +8,8 @@ export const readInteractionVisitKeyFn = ({
 	rule,
 	ruleIndex,
 }: {
-	readonly source: BoardRuntimeItemSchema.Type;
-	readonly target: BoardRuntimeItemSchema.Type;
+	readonly source: RuntimeItemSchema.Type;
+	readonly target: RuntimeItemSchema.Type;
 	readonly rule: InteractionSchema.Type;
 	readonly ruleIndex: number;
 }): string =>

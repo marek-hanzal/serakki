@@ -3,7 +3,7 @@ import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesF
 import { ownerDefinition } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { itemFn, inputFn } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
+import { itemFn } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 import {
 	boardAtFn,
 	cells,
@@ -95,21 +95,6 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					runtime: wrongDirection,
 				})).active,
 			).toBe(false);
-			const hidden = {
-				...withoutRight,
-				items: [
-					...withoutRight.items,
-					{
-						...right,
-						location: inputFn("holder"),
-					},
-				],
-			};
-			expect(
-				(yield* readPatternFx({
-					runtime: hidden,
-				})).active,
-			).toBe(false);
 			const filledLast = {
 				...world,
 				items: [
@@ -153,26 +138,19 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 					],
 				})).active,
 			).toBe(true);
-			const delivery = {
+			const remote = {
 				...world,
 				items: [
 					...world.items,
-					itemFn("flying", {
-						scope: "delivery",
-						phase: "returning",
-						generation: 0,
-						origin: boardAtFn(3, 3),
-						returnFrom: boardAtFn(4, 4),
-						remainingDurationMs: 100,
-					}),
+					itemFn("remote-empty-cell", boardAtFn(3, 3, away)),
 				],
 			};
 			for (const preparation of [
 				prepared,
-				yield* createItemQueryCandidatesFx(delivery),
+				yield* createItemQueryCandidatesFx(remote),
 			]) {
 				const result = yield* readPatternFx({
-					runtime: delivery,
+					runtime: remote,
 				}).pipe(Effect.provideService(ItemQueryCandidatesFx, preparation));
 				expect(result.active).toBe(true);
 			}

@@ -1,14 +1,13 @@
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
 import { Effect } from "effect";
-import { isMatching, match, P } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readLineRuleBlockersFn } from "~/production-line/fn/readLineRuleBlockersFn";
-import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
 import { resolveJobQueueFx } from "~/production-job/fx/resolveJobQueueFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
@@ -67,7 +66,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 	readonly ownerItemId: IdSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 }) {
-	const owner = yield* readBoardRuntimeItemByIdFx({
+	const owner = yield* readRuntimeItemByIdFx({
 		itemId: ownerItemId,
 		runtime,
 	});
@@ -90,14 +89,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
 		(job) =>
 			Effect.gen(function* () {
-				const reservations = runtime.items.filter(
-					isMatching({
-						location: {
-							scope: "reserved",
-							jobId: job.id,
-						},
-					}),
-				);
 				const line = readItemLineUseFn({
 					item: owner.item,
 					executionUid: job.executionUid,
@@ -118,9 +109,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					}),
 					canContinue: blockers.length === 0,
 					blockers,
-					materials: {
-						reserved: reservations.length,
-					},
 				};
 			}),
 	);
@@ -139,11 +127,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				origin: owner.location,
 				subject: owner,
 				subjectItemId: owner.id,
-				runtime,
-			});
-			const coverage = yield* readLineInputAutofillCoverageFx({
-				ownerItemId,
-				executionUid: line.uid,
 				runtime,
 			});
 			const ruleBlockers = readLineRuleBlockersFn({
@@ -182,11 +165,12 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 						{
 							type: "materials",
 						},
-						({ missingQuantity, ready }) => ({
+						({ availableQuantity, missingQuantity, ready }) => ({
 							inputIndex,
 							type: "materials",
 							ready,
 							missingQuantity,
+							availableQuantity,
 						}),
 					)
 					.with(
@@ -232,10 +216,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				startBlockers.push({
 					type: "owner-busy",
 				});
-			if (start.hasPendingDeliveries)
-				startBlockers.push({
-					type: "pending-delivery",
-				});
 			return {
 				executionUid: line.uid,
 				title: line.title,
@@ -252,11 +232,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				start: {
 					allowed: start.ready && startBlockers.length === 0,
 					blockers: startBlockers,
-				},
-				autofill: {
-					complete: coverage.type === "complete",
-					selectedItemCount: coverage.plan.entry.length,
-					missingQuantity: coverage.plan.remainingMissingQuantity,
 				},
 			};
 		}),

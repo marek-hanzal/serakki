@@ -1,148 +1,157 @@
-import { timeConditions } from "~test/condition/support/timeConditions";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-import { useGameFx } from "~test/support/useGameFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
+import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import {
-	config,
-	state,
-	expireStoredMaterialFx,
-} from "~test/production-input/fx/expiredStoredMaterial.test/fixture";
 
-it.each([
-	"consume",
-	"reserve",
-] as const)(
-	"admits %s material whose Lifetime already fired without replaying its expiration",
-	(mode) => {
-		const owner = config.items.producer;
-		const variant = GameConfigSchema.parse({
-			...config,
-			items: {
-				...config.items,
-				producer: {
-					...timeConditions,
-					...owner,
-					production: {
-						...owner.production!,
-						lines: owner.production!.lines.map((production) => ({
-							...production,
-							...owner.production!.lines[0],
+it("consumes Board material whose Lifetime already fired without replaying expiration", () => {
+	const base = createJobTestConfig();
+	const config = GameConfigSchema.parse({
+		...base,
+		items: {
+			...base.items,
+			forge: {
+				...base.items.forge,
+				production: {
+					...base.items.forge.production!,
+					lines: [
+						{
+							...base.items.forge.production!.lines[0],
+							available: undefined,
+							runtimeMs: {
+								base: 200,
+							},
 							input: [
 								{
-									...owner.production!.lines[0].input[0],
-									mode,
+									type: "materials",
 									quantity: 2,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
 								},
 							],
-							uid: production.uid,
-						})),
+						},
+					],
+				},
+			},
+			water: {
+				...base.items.water,
+				lifetime: {
+					type: "sequence",
+					durationMs: 10000,
+					outcome: [
+						{
+							type: "remove",
+						},
+					],
+				},
+			},
+		},
+	});
+	const space = readSpaceInstanceIdFn({
+		spaceUid: "home",
+	});
+	const state = StateSchema.parse({
+		cheats: {
+			enabled: false,
+			everEnabled: false,
+			speedUpGameplay: false,
+		},
+		time: 720,
+		currentSpace: space,
+		spaceUidByInstance: {
+			[space]: "home",
+		},
+		jobs: [],
+		jobQueue: [],
+		items: [
+			{
+				id: "owner",
+				itemUid: "forge",
+				location: {
+					scope: "board",
+					space,
+					position: {
+						x: 0,
+						y: 0,
 					},
 				},
 			},
-		});
-		const executionUid = readItemLineUseUidFn({
-			type: "production",
-			uid: "work",
-		});
-		const loaded = StateSchema.parse({
-			...state,
-			items: [
-				...state.items,
-				{
-					id: "usable",
-					itemUid: "food",
-					schedule: {
-						remainingDurationMs: 10_000,
-					},
-					location: {
-						scope: "input",
-						ownerItemId: "owner",
-						executionUid,
-						inputIndex: 0,
+			...[
+				[
+					"stale",
+					0,
+				],
+				[
+					"usable",
+					10000,
+				],
+			].map(([id, remainingDurationMs], index) => ({
+				id,
+				itemUid: "water",
+				schedule: {
+					remainingDurationMs,
+				},
+				location: {
+					scope: "board",
+					space,
+					position: {
+						x: index + 1,
+						y: 0,
 					},
 				},
-			],
-		});
-		Effect.runSync(
-			Effect.gen(function* () {
-				const before = yield* expireStoredMaterialFx;
-				const resolution = yield* resolveLineStartFx({
-					ownerItemId: "owner",
-					executionUid,
-					runtime: before,
-				});
-				expect(resolution.ready).toBe(true);
-				expect(resolution.run.input[0].resolution).toMatchObject({
-					storedQuantity: 2,
-					missingQuantity: 0,
-				});
-				yield* enqueueLineFx({
-					ownerItemId: "owner",
-					executionUid,
-				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const started = yield* readRuntimeFx();
-				expect(started.jobs).toHaveLength(1);
-				for (const id of [
-					"stale",
-					"usable",
-				])
-					expect(started.items.find((item) => item.id === id)?.location.scope).toBe(
-						mode === "consume" ? undefined : "reserved",
-					);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: started,
-					})).issues,
-				).toEqual([]);
-				for (const id of [
-					"blocker:2",
-					"blocker:3",
-				]) {
-					const blocker = (yield* readRuntimeFx()).items.find((item) => item.id === id)!;
-					yield* removeCheatItemFx({
-						kind: "exact",
-						item: {
-							itemId: id,
-							revision: blocker.revision,
-						},
-					});
-				}
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 200,
-				});
-				const completed = yield* readRuntimeFx();
-				expect(completed.jobs).toEqual([]);
-				for (const id of [
-					"stale",
-					"usable",
-				])
-					expect(completed.items.find((item) => item.id === id)?.location.scope).toBe(
-						mode === "consume" ? undefined : "board",
-					);
-				expect(completed.items.some((item) => item.item.uid === "waste")).toBe(false);
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: completed,
-					})).issues,
-				).toEqual([]);
-			}).pipe(
-				useGameFx({
-					config: variant,
-					state: loaded,
+			})),
+		],
+	});
+	Effect.runSync(
+		Effect.gen(function* () {
+			const target = {
+				ownerItemId: "owner",
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "line:forge:run",
 				}),
-			),
-		);
-	},
-);
+			};
+			const before = yield* readRuntimeFx();
+			const resolution = yield* resolveLineStartFx({
+				...target,
+				runtime: before,
+			});
+			expect(resolution.ready).toBe(true);
+			expect(resolution.run.input[0].resolution).toMatchObject({
+				availableQuantity: 2,
+				missingQuantity: 0,
+			});
+			yield* enqueueLineFx(target);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const started = yield* readRuntimeFx();
+			expect(started.jobs).toHaveLength(1);
+			expect(started.items.map(({ id }) => id)).toEqual([
+				"owner",
+			]);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 200,
+			});
+			expect((yield* readRuntimeFx()).jobs).toEqual([]);
+			expect((yield* readRuntimeFx()).items).toEqual(started.items);
+		}).pipe(
+			useGameFx({
+				config,
+				state,
+			}),
+		),
+	);
+});

@@ -39,7 +39,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		...entry.queueAdded.map((request) => request.owner),
 		...entry.queueRemoved.map((request) => request.owner),
 		...entry.defaultProductionsChanged.map((change) => change.owner),
-		...entry.deliveries.map((delivery) => delivery.item),
 	]);
 	const seenItemReferences = new Set<string>();
 	const uniqueItemReferences = itemReferences.filter((reference) => {
@@ -111,14 +110,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 			for (const change of entry.defaultProductionsChanged) {
 				lines.push(
 					`- ${formatGameDiagnosticItemPointerTextFn(change.owner)} · ${change.previousProductionUid ?? "none"} → ${change.productionUid ?? "none"}`,
-				);
-			}
-		}
-		if (entry.deliveries.length > 0) {
-			lines.push("", "Active deliveries:");
-			for (const delivery of entry.deliveries) {
-				lines.push(
-					`- ${formatGameDiagnosticItemPointerTextFn(delivery.item)} · ${delivery.phase} generation ${delivery.generation}`,
 				);
 			}
 		}

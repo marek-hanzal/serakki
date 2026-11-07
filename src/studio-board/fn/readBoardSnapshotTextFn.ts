@@ -56,7 +56,7 @@ export const readBoardSnapshotTextFn = ({
 		const { x, y } = claim.location.position;
 		cells.set(`${x},${y}`, symbol);
 		legend.push(
-			`- ${symbol} = ${readSingleLineValueFn(item?.item.title ?? "Unknown item")} [item definition:${readSingleLineValueFn(item?.item.uid ?? "unknown")}; live instance:${readSingleLineValueFn(claim.itemId)}] at (x=${x}, y=${y})${claim.kind === "delivery-origin" ? "; delivery origin reserved, item is in transit" : "; item on Board"}`,
+			`- ${symbol} = ${readSingleLineValueFn(item?.item.title ?? "Unknown item")} [item definition:${readSingleLineValueFn(item?.item.uid ?? "unknown")}; live instance:${readSingleLineValueFn(claim.itemId)}] at (x=${x}, y=${y}); item on Board`,
 		);
 	});
 	const width = Math.max(
@@ -66,7 +66,7 @@ export const readBoardSnapshotTextFn = ({
 	const rowWidth = String(size.height - 1).length;
 	const lines = [
 		`Space: ${readSingleLineValueFn(space)} (active${space === runtime.currentSpace ? ", current" : ""})`,
-		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied or reserved: ${claims.length}`,
+		`Board: ${size.width} × ${size.height}; playable: ${size.width * size.height - size.mask.length}; occupied: ${claims.length}`,
 		`Space: ${readSingleLineValueFn(runtime.spaceUidByInstance[space] ?? "none")}`,
 		"Map: each cell contains one symbol. Column headers are x, row headers are y; (0,0) is the top-left cell. X increases right, Y increases down.",
 		`${"x".padStart(rowWidth)}  ${Array.from(
@@ -97,7 +97,7 @@ export const readBoardSnapshotTextFn = ({
 			).join(" ")}`,
 		);
 	lines.push(
-		"Legend: . = empty and free; # = disabled, absent Board surface. Letter symbols identify one live item or a reserved delivery-origin cell; read the matching entry below.",
+		"Legend: . = empty and free; # = disabled, absent Board surface. Letter symbols identify one live item; read the matching entry below.",
 		...legend,
 	);
 	return lines.join("\n");

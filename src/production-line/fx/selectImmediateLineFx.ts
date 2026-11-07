@@ -63,7 +63,6 @@ export const selectImmediateLineFx = Effect.fnUntraced(function* ({
 			executionUid: candidate.executionUid,
 			origin,
 			runtime,
-			materialSource: "world",
 			priorInput,
 			conditionRuntime,
 			subject: conditionSubject,

@@ -52,7 +52,6 @@ const board = (
 			...changes,
 		},
 	],
-	deliveries: [],
 	environment: {
 		atmosphereUid: null,
 		assignmentRevision: 0,

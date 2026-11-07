@@ -2,31 +2,26 @@ import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { LocationSchema } from "~/item-location/schema/LocationSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { createCounterStatesFn } from "~/counter/fn/createCounterStatesFn";
 import { createReactionStatesFn } from "~/reaction/fn/createReactionStatesFn";
 
-interface CreateRuntimeItemProps<Location extends LocationSchema.Type> {
+interface CreateRuntimeItemProps {
 	id: IdSchema.Type;
 	item: ItemSchema.Type;
-	location: Location;
+	location: BoardLocationSchema.Type;
 }
-
-type CreateRuntimeItemResult<Location extends LocationSchema.Type> = Omit<
-	RuntimeItemSchema.Type,
-	"location"
-> & {
-	location: Location;
-};
 
 /**
  * Creates one fully hydrated runtime item with its initial revision.
  */
-export const createRuntimeItemFx = Effect.fnUntraced(function* <
-	Location extends LocationSchema.Type,
->({ id, item, location }: CreateRuntimeItemProps<Location>) {
+export const createRuntimeItemFx = Effect.fnUntraced(function* ({
+	id,
+	item,
+	location,
+}: CreateRuntimeItemProps) {
 	const revision = yield* createRevisionFx();
 	const hasSchedule = item.lifetime !== undefined || item.interval !== undefined;
 	return {
@@ -42,5 +37,5 @@ export const createRuntimeItemFx = Effect.fnUntraced(function* <
 					remainingDurationMs: item.lifetime?.durationMs,
 				},
 		revision,
-	} satisfies CreateRuntimeItemResult<Location>;
+	} satisfies RuntimeItemSchema.Type;
 });

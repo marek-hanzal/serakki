@@ -59,6 +59,7 @@ export const configFn = (material = false) => {
 	const forge = base.items.forge;
 	const recipe = {
 		...forge.production!.lines[0],
+		available: undefined,
 		input: [
 			{
 				type: "counter",
@@ -124,7 +125,6 @@ export const configFn = (material = false) => {
 								input: [
 									{
 										type: "materials",
-										mode: "consume",
 										quantity: 1,
 										query: {
 											selector: {

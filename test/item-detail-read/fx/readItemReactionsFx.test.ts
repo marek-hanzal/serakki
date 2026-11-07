@@ -9,7 +9,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-it("projects Reaction world inputs and saved activation independently of Production buffers without dispatching a read", () => {
+it("projects Reaction Board inputs and saved activation without dispatching a read", () => {
 	const base = createJobTestConfig();
 	const forge = base.items.forge;
 	const recipe = forge.production!.lines[0];
@@ -38,7 +38,7 @@ it("projects Reaction world inputs and saved activation independently of Product
 								title: recipe.title,
 								description: recipe.description,
 								input: recipe.input.map((input) =>
-									input.type === "materials" && input.mode === "consume"
+									input.type === "materials"
 										? {
 												...input,
 												query: {
@@ -142,12 +142,7 @@ it("projects Reaction world inputs and saved activation independently of Product
 	).toMatchObject([
 		{
 			type: "materials",
-			storedQuantity: 3,
-			ready: true,
-		},
-		{
-			type: "materials",
-			storedQuantity: 1,
+			availableQuantity: 3,
 			ready: true,
 		},
 	]);
@@ -155,7 +150,6 @@ it("projects Reaction world inputs and saved activation independently of Product
 	expect(result.unchanged).toBe(result.before);
 	expect(result.after.jobs).toHaveLength(0);
 	expect(result.after.jobQueue).toHaveLength(0);
-	expect(result.after.items.filter((item) => item.location.scope === "delivery")).toHaveLength(0);
 	expect(result.after.items.filter(({ item }) => item.uid === "water")).toHaveLength(0);
 	expect(result.settled[0]?.status).toBe("fired");
 });

@@ -50,12 +50,17 @@ export const clearItemJobQueueState = {
 			},
 		},
 		{
-			id: "active:reservation",
+			id: "shared:tool",
 			itemUid: "tool",
 			location: {
-				scope: "reserved",
-				jobId: "job:active",
-				inputIndex: 1,
+				scope: "board",
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				position: {
+					x: 2,
+					y: 0,
+				},
 			},
 		},
 	],

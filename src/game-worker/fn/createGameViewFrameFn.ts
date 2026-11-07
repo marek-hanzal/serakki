@@ -19,7 +19,6 @@ type Comparable =
 	| GameViewSchema.Interaction
 	| GameViewSchema.Environment
 	| GameViewSchema.NavigationNotice
-	| readonly GameViewSchema.Delivery[]
 	| null;
 const sameValueFn = (left: Comparable, right: Comparable) =>
 	left === right || JSON.stringify(left) === JSON.stringify(right);
@@ -53,17 +52,14 @@ const boardChangeFn = (
 	const remove = previous.actors
 		.filter((actor) => !currentIds.has(actor.id))
 		.map((actor) => actor.id);
-	const deliveriesChanged = !sameValueFn(previous.deliveries, current.deliveries);
 	const environmentChanged = !sameValueFn(previous.environment, current.environment);
 	const navigationNoticeChanged = !sameValueFn(
 		previous.navigationNotice,
 		current.navigationNotice,
 	);
 	if (
-		// biome-ignore lint/plugin/review-long-condition: An empty patch requires no item delta and no changes to deliveries, environment or navigation.
 		upsert.length === 0 &&
 		remove.length === 0 &&
-		!deliveriesChanged &&
 		!environmentChanged &&
 		!navigationNoticeChanged
 	)
@@ -79,11 +75,6 @@ const boardChangeFn = (
 						remove,
 					},
 				}),
-		...(deliveriesChanged
-			? {
-					deliveries: current.deliveries,
-				}
-			: {}),
 		...(environmentChanged
 			? {
 					environment: current.environment,

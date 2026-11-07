@@ -15,7 +15,6 @@ const work = z
 		moves: z.number(),
 		interactions: z.number(),
 		jobs: z.number(),
-		deliveries: z.number(),
 		expiries: z.number(),
 		hits: z.number(),
 		spaceHits: z.number(),

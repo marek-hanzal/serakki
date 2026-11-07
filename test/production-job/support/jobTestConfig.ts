@@ -1,10 +1,8 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { Effect } from "effect";
 
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
@@ -82,6 +80,24 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 				...baseItem({
 					id: "forge",
 				}),
+				conditions: [
+					...timeConditions.conditions,
+					{
+						uid: "condition:tool",
+						title: "Tool nearby",
+						root: {
+							type: "range",
+							min: 1,
+							query: {
+								distance: "far",
+								selector: {
+									type: "item",
+									itemUid: "tool",
+								},
+							},
+						},
+					},
+				],
 
 				production: {
 					maxQueueSize,
@@ -101,21 +117,9 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 										},
 									},
 									quantity: 3,
-									mode: "consume",
-								},
-								{
-									type: "materials",
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item",
-											itemUid: "tool",
-										},
-									},
-									quantity: 1,
-									mode: "reserve",
 								},
 							],
+							available: "condition:tool",
 							runtimeMs: {
 								base: runtimeMs,
 							},
@@ -189,7 +193,7 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 		},
 	});
 	for (let index = 0; index < 6; index += 1) {
-		const water = yield* spawnItemFx({
+		yield* spawnItemFx({
 			id: index === 0 ? "runtime:water" : `runtime:water:${index}`,
 			itemUid: "water",
 			location: {
@@ -203,20 +207,9 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 				},
 			},
 		});
-		if (index < 3)
-			yield* bufferInputMaterialForTestFx({
-				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
-				inputIndex: 0,
-				sourceItemId: water.id,
-				sourceItemRevision: water.revision,
-			});
 	}
 	for (let index = 0; index < 2; index += 1) {
-		const tool = yield* spawnItemFx({
+		yield* spawnItemFx({
 			id: index === 0 ? "runtime:tool" : `runtime:tool:${index}`,
 			itemUid: "tool",
 			location: {
@@ -225,22 +218,11 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 					spaceUid: "home",
 				}),
 				position: {
-					x: 2,
-					y: 0,
+					x: index === 0 ? 4 : 0,
+					y: 1,
 				},
 			},
 		});
-		if (index === 0)
-			yield* bufferInputMaterialForTestFx({
-				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:run",
-				}),
-				inputIndex: 1,
-				sourceItemId: tool.id,
-				sourceItemRevision: tool.revision,
-			});
 	}
 
 	return owner;

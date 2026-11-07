@@ -104,7 +104,6 @@ it("reports authored paths even when a later operation names an earlier consumed
 							input: [
 								{
 									type: "materials",
-									mode: "consume",
 									query: queryFn("A"),
 									quantity: 1,
 								},

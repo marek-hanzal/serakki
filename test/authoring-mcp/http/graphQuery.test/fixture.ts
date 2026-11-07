@@ -13,13 +13,13 @@ export const createGraphDiscoveryFixtureFn = async () => {
 	const base = createJobTestConfig();
 	const feedLine = {
 		...base.items.forge!.production!.lines[0],
+		available: undefined,
 		uid: "line:puppy:feed",
 		title: "Feed Puppy",
 		description: "PRIVATE_LINE_DOCUMENT",
 		input: [
 			{
 				type: "materials",
-				mode: "consume",
 				quantity: 1,
 				query: {
 					distance: "far",
@@ -40,6 +40,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 		items: {
 			puppy: {
 				...base.items.forge,
+				conditions: base.items.water.conditions,
 				uid: "puppy",
 				title: "Beagle Puppy",
 				description: "PRIVATE_ITEM_DOCUMENT",

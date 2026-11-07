@@ -85,6 +85,28 @@ const craftItem = ({
 		progress: "default",
 		title: id,
 		uid: id,
+		conditions: [
+			...timeConditions.conditions,
+			...(inputItemUid === undefined
+				? []
+				: [
+						{
+							uid: "tool",
+							title: "Tool",
+							root: {
+								type: "range" as const,
+								min: 1,
+								query: {
+									distance: "far" as const,
+									selector: {
+										type: "item" as const,
+										itemUid: inputItemUid,
+									},
+								},
+							},
+						},
+					]),
+		],
 
 		production: {
 			maxQueueSize: 1,
@@ -92,23 +114,8 @@ const craftItem = ({
 				{
 					uid: `line:${id}`,
 					description: `line:${id}`,
-					input:
-						inputItemUid === undefined
-							? []
-							: [
-									{
-										mode: "reserve",
-										quantity: 1,
-										query: {
-											distance: "far" as const,
-											selector: {
-												itemUid: inputItemUid,
-												type: "item",
-											},
-										},
-										type: "materials",
-									},
-								],
+					input: [],
+					available: inputItemUid === undefined ? undefined : "tool",
 					outcome: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: (
@@ -163,7 +170,7 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 	materials: [
 		"craft:ordered-outcome",
 		"craft:random",
-		"craft:reserve",
+		"craft:tool",
 		"craft:sink",
 		"item:blocker",
 		"item:bonus",
@@ -194,8 +201,8 @@ export const craftCompletionConfig = GameConfigSchema.parse({
 			id: "craft:random",
 			outcome: randomOutput("item:random-a", "item:random-b"),
 		}),
-		"craft:reserve": craftItem({
-			id: "craft:reserve",
+		"craft:tool": craftItem({
+			id: "craft:tool",
 			inputItemUid: "item:tool",
 			outcome: guaranteedOutput("item:product"),
 		}),

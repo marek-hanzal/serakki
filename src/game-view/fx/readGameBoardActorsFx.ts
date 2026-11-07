@@ -1,6 +1,6 @@
 import { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLineAdmissionSnapshotFx";
 import { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
-import { Array, Effect, Result } from "effect";
+import { Effect, Result } from "effect";
 import { isMatching } from "ts-pattern";
 
 import type { JobSchema } from "~/production-job/schema/JobSchema";
@@ -10,7 +10,6 @@ import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntim
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -31,7 +30,7 @@ const readQueueBadgeCountFx = Effect.fnUntraced(function* ({
 	let count = jobs.filter((job) => job.durationMs > 0).length;
 	for (const [index, request] of requests.entries()) {
 		// Only the immediately startable instant request is a one-frame x1 artifact.
-		// A request waiting for inputs, delivery, or an earlier job remains real queue work.
+		// A request waiting for inputs or an earlier job remains real queue work.
 		if (jobs.length > 0 || index > 0) {
 			count += 1;
 			continue;
@@ -54,12 +53,6 @@ const readQueueBadgeCountFx = Effect.fnUntraced(function* ({
 			count += 1;
 			continue;
 		}
-		const claims = yield* snapshot.readClaimsFx({
-			ownerItemId: item.id,
-			executionUid: request.executionUid,
-			runtime,
-		});
-		if (claims.length > 0) count += 1;
 	}
 	return count > 0 ? count : undefined;
 });
@@ -92,9 +85,7 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 	readonly runtime: RuntimeSchema.Type;
 	readonly space?: string;
 }) {
-	const gridItems = Array.getSomes(runtime.items.map(narrowBoardRuntimeItemFn)).filter(
-		(item) => item.location.space === space,
-	);
+	const gridItems = runtime.items.filter((item) => item.location.space === space);
 
 	if (gridItems.length === 0) return [];
 

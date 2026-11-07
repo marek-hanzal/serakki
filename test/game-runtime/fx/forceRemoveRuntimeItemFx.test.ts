@@ -1,190 +1,58 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { Effect, Exit } from "effect";
-import { describe, expect, it } from "vitest";
+import { Effect } from "effect";
+import { expect, it } from "vitest";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { boardFn, fixtureFn } from "./forceRemoveRuntimeItemFx.test/fixture";
 
-describe("forceRemoveRuntimeItemFx", () => {
-	it("rejects the complete removal when reservations leave no room for buffered material", () => {
-		const { config, runtime, owner } = fixtureFn();
-		const original = structuredClone(runtime);
-		Effect.runSync(
-			Effect.gen(function* () {
-				expect(
-					(yield* checkRuntimeFx({
-						runtime,
-					})).issues,
-				).toEqual([]);
-				const result = yield* forceRemoveRuntimeItemFx({
-					item: owner,
-					origin: boardFn(0),
+it("removes the exact owner and its paid work/intent without disturbing surviving stateful Board identities", () => {
+	const { config, runtime, owner, survivor, peer } = fixtureFn();
+	const before = structuredClone(runtime);
+	Effect.runSync(
+		Effect.gen(function* () {
+			expect(
+				(yield* checkRuntimeFx({
 					runtime,
-				}).pipe(Effect.result);
-				expect(result).toMatchObject({
-					_tag: "Failure",
-					failure: {
-						_tag: "PlacementUnavailableError",
-						reason: "board:full",
-					},
-				});
-				expect(runtime).toEqual(original);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(config),
-						initialRuntime: runtime,
-					}),
-				),
-			),
-		);
-	});
-	it("preserves a returned stateful buffer identity, its nested materials and selected line when they fit", () => {
-		const { config, runtime, owner, reserve, buffer, child } = fixtureFn(3);
-		Effect.runSync(
-			Effect.gen(function* () {
-				const result = yield* forceRemoveRuntimeItemFx({
-					item: owner,
-					origin: boardFn(0),
-					runtime,
-				});
-				expect(result.runtime.items.find((item) => item.id === buffer.id)).toMatchObject({
-					id: buffer.id,
-					location: boardFn(2),
-				});
-				expect(result.runtime.items.find((item) => item.id === child.id)).toEqual(child);
-				expect(result.runtime.items.find((item) => item.id === reserve.id)).toMatchObject({
-					id: reserve.id,
-					location: boardFn(0),
-				});
-				expect(result.runtime.jobs).toEqual([]);
-				expect(result.runtime.jobQueue).toEqual([]);
-				expect(result.facts).toEqual(
-					expect.arrayContaining([
-						expect.objectContaining({
-							type: "job:aborted",
-							jobId: "job",
-							ownerItemId: owner.id,
-							reason: "owner-removed",
-						}),
-					]),
-				);
-				expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
-					[buffer.id]: "line:forge:run",
-				});
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: result.runtime,
-					})).issues,
-				).toEqual([]);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(config),
-						initialRuntime: runtime,
-					}),
-				),
-			),
-		);
-	});
-	it("redirects incoming deliveries while preserving their return-cell lease before material unloading", () => {
-		const { config, runtime, owner, itemFn } = fixtureFn(3);
-		const delivery = itemFn("delivery", "water", {
-			scope: "delivery",
-			phase: "outbound",
-			generation: 0,
-			origin: boardFn(1),
-			remainingDurationMs: 100,
-			target: {
-				kind: "line-input",
-				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:forge:stored-water",
-				}),
-				inputIndex: 0,
-			},
-		});
-		const draft = {
-			...runtime,
-			items: [
-				...runtime.items.filter((item) => item.id !== "blocker"),
-				delivery,
-			],
-		};
-		Effect.runSync(
-			Effect.gen(function* () {
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: draft,
-					})).issues,
-				).toEqual([]);
-				const result = yield* forceRemoveRuntimeItemFx({
-					item: owner,
-					origin: boardFn(0),
-					runtime: draft,
-				});
-				expect(result.runtime.items.map((item) => item.id).sort()).toEqual([
-					"buffer",
-					"child",
-					"delivery",
-					"reserve",
-				]);
-				expect(result.runtime.items.find((item) => item.id === delivery.id)).toMatchObject({
-					location: {
-						scope: "delivery",
-						phase: "returning",
-						generation: 1,
-						origin: boardFn(1),
-						returnFrom: boardFn(0),
-					},
-				});
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: result.runtime,
-					})).issues,
-				).toEqual([]);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(config),
-						initialRuntime: runtime,
-					}),
-				),
-			),
-		);
-	});
-	it("does not mutate the input runtime when an unexpected defect interrupts material placement", () => {
-		const { config, runtime, owner } = fixtureFn(3);
-		const original = structuredClone(runtime);
-		let identities = 0;
-		const result = Effect.runSyncExit(
-			forceRemoveRuntimeItemFx({
+				})).issues,
+			).toEqual([]);
+			const result = yield* forceRemoveRuntimeItemFx({
 				item: owner,
 				origin: boardFn(0),
 				runtime,
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(config),
-						initialRuntime: runtime,
-					}),
-				),
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.suspend(() =>
-						++identities === 1
-							? Effect.succeed("first-revision")
-							: Effect.die("identity source failed"),
-					),
-				),
+			});
+			expect(result.runtime.items).toEqual([
+				survivor,
+				peer,
+			]);
+			expect(result.runtime.items[0]).toBe(survivor);
+			expect(result.runtime.items[1]).toBe(peer);
+			expect(result.runtime.jobs).toEqual([]);
+			expect(result.runtime.jobQueue).toEqual([]);
+			expect(result.runtime.defaultProductionByOwnerItemId).toEqual({
+				[survivor.id]: "line:forge:run",
+			});
+			expect(result.facts).toContainEqual(
+				expect.objectContaining({
+					type: "job:aborted",
+					jobId: "job",
+					ownerItemId: owner.id,
+					reason: "owner-removed",
+				}),
+			);
+			expect(
+				(yield* checkRuntimeFx({
+					runtime: result.runtime,
+				})).issues,
+			).toEqual([]);
+			expect(runtime).toEqual(before);
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: prepareGameConfigFn(config),
+					initialRuntime: runtime,
+				}),
 			),
-		);
-		expect(Exit.isFailure(result)).toBe(true);
-		expect(identities).toBe(2);
-		expect(runtime).toEqual(original);
-	});
+		),
+	);
 });

@@ -8,7 +8,7 @@
 2. Choose **View lines → Create Line**. Under **Direct outcomes**, add **Move**.
 3. Keep **Destination → Wander**, leave Inputs empty, and save. Use **Available** on the Line or Outcome to add a movement requirement.
 
-Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes, occupants and delivery-origin claims block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
+Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes and occupants block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
 
 ## Approach a target
 
@@ -44,7 +44,7 @@ For **Drop - Local → Place → Item**, choose **Target**:
 | **Query** | An Item or Group and **Search area** in the action’s Space. Select the nearest matching Board Item from the action’s actual origin. |
 | **Space** | A global **Space** and an Item or Group. Select its first matching Board Item by row, then column. |
 
-Query candidates are ordered by horizontal plus vertical distance, with row/column order breaking ties. Search area keeps its usual diagonal-inclusive ranges. Its search origin is independent of the Drop’s placement anchor. Held ingredients are not targets.
+Query candidates are ordered by horizontal plus vertical distance, with row/column order breaking ties. Search area keeps its usual diagonal-inclusive ranges. Its search origin is independent of the Drop’s placement anchor. All living Items remain Board targets under the ordinary selector policy.
 
 **The whole quantity is placed first. Only its first newly placed Item attempts one Apply / Receive with the target.** Remaining copies do not retry. No matching Apply / Receive means ordinary spawn succeeds; no Swap or nearby-target search is implied.
 

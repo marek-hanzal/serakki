@@ -7,7 +7,6 @@ import { Clock, Deferred, Effect, Fiber } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -48,9 +47,9 @@ const removeAvailableWaterFx = Effect.fn("removeAvailableWaterFx")(function* () 
 	}
 });
 
-const refillBufferedWaterFx = Effect.fn("refillBufferedWaterFx")(function* () {
+const refillBoardWaterFx = Effect.fn("refillBoardWaterFx")(function* () {
 	for (let index = 0; index < 3; index += 1) {
-		const water = yield* spawnItemFx({
+		yield* spawnItemFx({
 			id: `runtime:water:refill:${index}`,
 			itemUid: "water",
 			location: {
@@ -59,17 +58,10 @@ const refillBufferedWaterFx = Effect.fn("refillBufferedWaterFx")(function* () {
 					spaceUid: "home",
 				}),
 				position: {
-					x: 3,
+					x: index + 1,
 					y: 0,
 				},
 			},
-		});
-		yield* bufferInputMaterialForTestFx({
-			ownerItemId: props.ownerItemId,
-			executionUid: props.executionUid,
-			inputIndex: 0,
-			sourceItemId: water.id,
-			sourceItemRevision: water.revision,
 		});
 	}
 });
@@ -375,7 +367,6 @@ describe("explicit runtime advancement", () => {
 		expect(result.runtime.jobQueue).toEqual([]);
 		expect(result.runtime.items.filter((item) => item.item.uid === "water")).toEqual([]);
 		expect(result.runtime.items.filter((item) => item.item.uid === "tool").length).toBe(2);
-		expect(result.runtime.items.some((item) => item.location.scope === "reserved")).toBe(false);
 	});
 
 	it("retries a blocked queue-only owner on a later fixed step", () => {
@@ -391,7 +382,7 @@ describe("explicit runtime advancement", () => {
 				});
 				const blocked = yield* readRuntimeFx();
 
-				yield* refillBufferedWaterFx();
+				yield* refillBoardWaterFx();
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 500,
 				});
@@ -409,7 +400,7 @@ describe("explicit runtime advancement", () => {
 		expect(result.blocked.jobs).toEqual([]);
 		expect(result.blocked.jobQueue).toHaveLength(1);
 		expect(result.resumed.jobs).toHaveLength(1);
-		expect(result.resumed.jobs[0]?.remainingMs).toBe(800);
+		expect(result.resumed.jobs[0]?.remainingMs).toBe(600);
 		expect(result.resumed.jobQueue).toEqual([]);
 	});
 

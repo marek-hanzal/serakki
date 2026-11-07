@@ -1,6 +1,5 @@
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
@@ -11,7 +10,7 @@ import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnq
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import type { JobQueueRequestSchema } from "~/production-job/schema/JobQueueRequestSchema";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { readItemLineUseFn } from "~/item-definition/fn/readItemLineUseFn";
@@ -49,7 +48,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 	conditionOrigin,
 	conditionSubject,
 }: enqueueLineRuntimeFx.Props) {
-	const owner = yield* readBoardRuntimeItemByIdFx({
+	const owner = yield* readRuntimeItemByIdFx({
 		itemId: ownerItemId,
 		runtime,
 	});
@@ -105,10 +104,7 @@ export const enqueueLineRuntimeFx = Effect.fnUntraced(function* ({
 		events: [
 			{
 				type: "job:queued",
-				space: (yield* readItemPhysicalContextFx({
-					item: owner,
-					runtime,
-				})).origin.space,
+				space: owner.location.space,
 				requestId: request.id,
 				ownerItemId,
 				itemUid: owner.item.uid,

@@ -7,7 +7,6 @@ export const GameEventEnumSchema = z
 		CounterChanged: "counter:changed",
 		CurrentSpaceChanged: "current-space:changed",
 		JobQueued: "job:queued",
-		LineInputAutofillStarted: "line-input:autofill-started",
 		JobQueueCleared: "job-queue:cleared",
 		JobStarted: "job:started",
 		JobCompleted: "job:completed",
@@ -19,7 +18,6 @@ export const GameEventEnumSchema = z
 		ItemMoved: "item:moved",
 		ItemSwapped: "item:swapped",
 		ItemConsumed: "item:consumed",
-		ItemInputStored: "item:input-stored",
 		ItemDisappeared: "item:disappeared",
 		ItemRemoved: "item:removed",
 	})

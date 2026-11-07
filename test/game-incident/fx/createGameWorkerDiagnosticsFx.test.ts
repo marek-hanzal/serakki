@@ -41,7 +41,7 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 	}) satisfies CommittedTransitionSchema.Type;
 
 describe("Game diagnostics", () => {
-	it("keeps tick-only commits quiet while preserving semantic, delivery, and fatal context", () => {
+	it("keeps tick-only commits quiet while preserving semantic and fatal context", () => {
 		const scope = Effect.runSync(Scope.make());
 		let transitionListener: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
 		let performanceListener: ((sample: TickPerformance) => void) | undefined;
@@ -161,34 +161,9 @@ describe("Game diagnostics", () => {
 					result: {
 						issues: [
 							{
-								type: "job:owner-not-on-grid",
+								type: "job:owner-missing",
 								jobId: "job:stuck",
 								ownerItemId: "runtime:item:worker",
-								location: {
-									scope: "delivery",
-									phase: "outbound",
-									generation: 0,
-									remainingDurationMs: 500,
-									origin: {
-										scope: "board",
-										space: readSpaceInstanceIdFn({
-											spaceUid: "home",
-										}),
-										position: {
-											x: 2,
-											y: 3,
-										},
-									},
-									target: {
-										kind: "line-input",
-										ownerItemId: "runtime:item:upgrade",
-										executionUid: readItemLineUseUidFn({
-											type: "production",
-											uid: "line:upgrade",
-										}),
-										inputIndex: 0,
-									},
-								},
 							},
 						],
 					},
@@ -208,7 +183,7 @@ describe("Game diagnostics", () => {
 									result: {
 										issues: [
 											{
-												type: "job:owner-not-on-grid",
+												type: "job:owner-missing",
 												jobId: "job:stuck",
 												ownerItemId: "runtime:item:worker",
 											},

@@ -6,7 +6,7 @@ import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { selectItemLineFx } from "~/item-definition/fx/selectItemLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
+import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /** Selection, unlock, inputs and Outcomes share one attempt; the timer's pulse is already consumed. */
@@ -59,7 +59,7 @@ export const attemptItemTimerLineFx = Effect.fnUntraced(function* ({
 										unlockEvaluation: selected.unlockEvaluation,
 									},
 					});
-		const paid = yield* applyImmediateLineInputsFx({
+		const paid = yield* applyLineInputsFx({
 			lines: [
 				{
 					input,

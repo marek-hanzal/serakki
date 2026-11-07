@@ -3,7 +3,6 @@ import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { Effect } from "effect";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -20,7 +19,6 @@ export namespace createJobRunnableSnapshotFx {
 			boolean,
 			| ConditionEvaluationError
 			| ItemNotFoundError
-			| ItemNotOnBoardError
 			| ItemLineUseNotFoundError
 			| SpaceNotFoundError,
 			GameConfigFx

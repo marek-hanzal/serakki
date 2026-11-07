@@ -1,6 +1,6 @@
 import { Effect, Random } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { InteractionRandomSeedFx } from "~/item-apply-receive/context/InteractionRandomSeedFx";
 import { InteractionRuntimeFx } from "~/item-apply-receive/context/InteractionRuntimeFx";
@@ -27,15 +27,12 @@ export const applyPositionedItemInteractionsFx = Effect.fnUntraced(function* ({
 	visitedInteractions = new Set<string>(),
 }: {
 	readonly placement: PlacementPlan;
-	readonly target: BoardRuntimeItemSchema.Type;
+	readonly target: RuntimeItemSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly visitedInteractions?: ReadonlySet<string>;
 }) {
 	const spawned = placement.spawn[0];
-	const source = runtime.items.find(
-		(item): item is BoardRuntimeItemSchema.Type =>
-			item.id === spawned?.id && item.location.scope === "board",
-	);
+	const source = runtime.items.find((item) => item.id === spawned?.id);
 	if (
 		source === undefined ||
 		source.id === target.id ||
@@ -90,7 +87,6 @@ export const applyPositionedItemInteractionsFx = Effect.fnUntraced(function* ({
 	}).pipe(
 		Effect.provideService(InteractionRandomSeedFx, Random.next),
 		Effect.catchTags({
-			ItemStatefulError: rejectInteractionFx,
 			InteractionUnavailableError: rejectInteractionFx,
 			InputRunPlanInvalidError: rejectInteractionFx,
 			DropDestinationUnavailableError: rejectInteractionFx,

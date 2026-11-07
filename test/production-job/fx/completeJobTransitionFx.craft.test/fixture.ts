@@ -6,7 +6,7 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { craftCompletionConfig } from "~test/production-job/fx/completeJobTransitionFx.craft.test/config";
 
-type CraftItemId = "craft:ordered-outcome" | "craft:random" | "craft:reserve" | "craft:sink";
+type CraftItemId = "craft:ordered-outcome" | "craft:random" | "craft:tool" | "craft:sink";
 
 export const runCraft = <A, E>(
 	effect: Effect.Effect<A, E, Layer.Success<ReturnType<typeof GameLayerFx>>>,

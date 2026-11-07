@@ -9,7 +9,6 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
-import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import type { LocationUnavailableIssueSchema } from "~/game-runtime/schema/LocationUnavailableIssueSchema";
 import { checkInventoriesFn } from "~/space/fn/checkInventoriesFn";
 import { checkRuntimeItemSchedulesFn } from "~/item-schedule/fn/checkRuntimeItemSchedulesFn";
@@ -19,20 +18,15 @@ import { match, P } from "ts-pattern";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 import type { DuplicateItemIdIssueSchema } from "~/game-runtime/schema/DuplicateItemIdIssueSchema";
-import type { ItemOwnershipCycleIssueSchema } from "~/game-runtime/schema/ItemOwnershipCycleIssueSchema";
 import type { LocationOccupiedIssueSchema } from "~/game-runtime/schema/LocationOccupiedIssueSchema";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 import type { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
 import { indexGridLocationClaimsFn } from "~/item-location/fn/indexGridLocationClaimsFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
-import { checkRuntimeDeliveriesFn } from "~/production-delivery/fn/checkRuntimeDeliveriesFn";
-import { checkRuntimeInputLocationsFn } from "~/production-input/fn/checkRuntimeInputLocationsFn";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
 import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { indexRuntimeValidationItemsFn } from "~/game-runtime/fn/indexRuntimeValidationItemsFn";
 
 export namespace checkRuntimeFx {
 	/** Internal evidence supplied only by the session's successful validation owner. */
@@ -47,86 +41,6 @@ interface CheckRuntimeProps {
 	runtime: RuntimeSchema.Type;
 	baseline?: checkRuntimeFx.Baseline;
 }
-
-const hasSameOwnershipFn = (before: LocationSchema.Type, after: LocationSchema.Type) =>
-	match(before)
-		.with(
-			{
-				scope: P.union("board", "delivery"),
-			},
-			() => after.scope === "board" || after.scope === "delivery",
-		)
-		.with(
-			{
-				scope: "input",
-			},
-			(location) => after.scope === "input" && location.ownerItemId === after.ownerItemId,
-		)
-		.with(
-			{
-				scope: "reserved",
-			},
-			(location) => after.scope === "reserved" && location.jobId === after.jobId,
-		)
-		.exhaustive();
-
-/** Inventory validity reads reference Spaces and scope, never grid coordinates or travel progress. */
-const hasSameInventoryLocationFn = (before: LocationSchema.Type, after: LocationSchema.Type) =>
-	match([
-		before,
-		after,
-	] as const)
-		.with(
-			[
-				{
-					scope: "board",
-				},
-				{
-					scope: "board",
-				},
-			],
-			([left, right]) => left.space === right.space,
-		)
-		.with(
-			[
-				{
-					scope: "delivery",
-					phase: "outbound",
-				},
-				{
-					scope: "delivery",
-					phase: "outbound",
-				},
-			],
-			([left, right]) => left.origin.space === right.origin.space,
-		)
-		.with(
-			[
-				{
-					scope: "delivery",
-					phase: "returning",
-				},
-				{
-					scope: "delivery",
-					phase: "returning",
-				},
-			],
-			([left, right]) =>
-				left.origin.space === right.origin.space &&
-				left.returnFrom.space === right.returnFrom.space,
-		)
-		.with(
-			[
-				{
-					scope: P.union("input", "reserved"),
-				},
-				{
-					scope: P.union("input", "reserved"),
-				},
-			],
-			() => true,
-		)
-		.otherwise(() => false);
 
 const readChangedSpaceExecutionsFn = (
 	previous: RuntimeSchema.Type,
@@ -162,7 +76,6 @@ const readCheckScopeFx = (
 				items: runtime.items,
 				sameIds: false,
 				sameDefinitions: false,
-				sameOwnership: false,
 				sameLocations: false,
 				sameInventories: false,
 				spaces: undefined,
@@ -170,7 +83,6 @@ const readCheckScopeFx = (
 		const previous = baseline.runtime;
 		let sameIds = previous.items.length === runtime.items.length;
 		let sameDefinitions = sameIds;
-		let sameOwnership = sameIds;
 		let sameLocations = sameIds && previous.spaceUidByInstance === runtime.spaceUidByInstance;
 		let sameInventories =
 			sameLocations &&
@@ -183,7 +95,6 @@ const readCheckScopeFx = (
 			if (before === undefined || before.id !== item.id) {
 				sameIds = false;
 				sameDefinitions = false;
-				sameOwnership = false;
 				sameLocations = false;
 				sameInventories = false;
 				continue;
@@ -191,33 +102,17 @@ const readCheckScopeFx = (
 			if (before === item) continue;
 			if (before.item !== item.item) sameDefinitions = false;
 			if (before.inventories !== item.inventories) sameInventories = false;
-			// biome-ignore lint/plugin/review-if-heavy-block: Definition, inventory, location and ownership reuse have separate proofs. Unchanged location skips only the location-dependent checks.
+			// Definition, Inventory and location reuse have separate immutable-input proofs.
+			// biome-ignore lint/plugin/review-if-heavy-block: These independent immutable-input guards establish different validation proofs, not variants of one decision.
 			if (before.location === item.location) continue;
-			if (sameInventories && !hasSameInventoryLocationFn(before.location, item.location))
-				sameInventories = false;
-			if (sameOwnership && !hasSameOwnershipFn(before.location, item.location))
-				sameOwnership = false;
-			if (
-				readPhysicalRootOriginFn(before.location) !==
-				readPhysicalRootOriginFn(item.location)
-			)
-				sameLocations = false;
-		}
-		if (sameOwnership && previous.jobs !== runtime.jobs) {
-			sameOwnership =
-				previous.jobs.length === runtime.jobs.length &&
-				runtime.jobs.every(
-					(job, index) =>
-						job.id === previous.jobs[index]?.id &&
-						job.ownerItemId === previous.jobs[index]?.ownerItemId,
-				);
+			if (before.location.space !== item.location.space) sameInventories = false;
+			sameLocations = false;
 		}
 
 		return {
 			items,
 			sameIds,
 			sameDefinitions,
-			sameOwnership,
 			sameLocations,
 			sameInventories,
 			spaces: readChangedSpaceExecutionsFn(previous, runtime),
@@ -243,63 +138,7 @@ const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 	return issues;
 };
 
-const readOwnershipParentFn = (
-	location: LocationSchema.Type,
-	jobOwners: ReadonlyMap<IdSchema.Type, IdSchema.Type>,
-): IdSchema.Type | undefined => {
-	// biome-ignore lint/plugin/no-switch: Profiled whole-runtime validation avoids ts-pattern work for every Item.
-	switch (location.scope) {
-		case "input":
-			return location.ownerItemId;
-		case "reserved":
-			return jobOwners.get(location.jobId);
-		case "board":
-		case "delivery":
-			return undefined;
-		default:
-			return location satisfies never;
-	}
-};
-
-const checkRuntimeOwnershipCyclesFn = (runtime: RuntimeSchema.Type) => {
-	const issues: ItemOwnershipCycleIssueSchema.Type[] = [];
-	const jobOwners = new Map<IdSchema.Type, IdSchema.Type>();
-	for (const job of runtime.jobs) {
-		if (!jobOwners.has(job.id)) jobOwners.set(job.id, job.ownerItemId);
-	}
-	const parents = new Map<IdSchema.Type, IdSchema.Type | undefined>();
-	for (const item of runtime.items) {
-		// Other checkers report duplicate and missing identities; follow their first-owner resolution.
-		if (parents.has(item.id)) continue;
-		parents.set(item.id, readOwnershipParentFn(item.location, jobOwners));
-	}
-	const settled = new Set<IdSchema.Type>();
-	for (const itemId of parents.keys()) {
-		// Roots cannot form a cycle; neither roots nor settled ancestry need another scratch path.
-		if (parents.get(itemId) === undefined || settled.has(itemId)) continue;
-		const path: IdSchema.Type[] = [];
-		const positions = new Map<IdSchema.Type, number>();
-		let current: IdSchema.Type | undefined = itemId;
-		while (current !== undefined && parents.has(current) && !settled.has(current)) {
-			const position = positions.get(current);
-			if (position !== undefined) {
-				issues.push({
-					type: RuntimeCheckIssueEnumSchema.enum.ItemOwnershipCycle,
-					itemIds: path.slice(position),
-				});
-				break;
-			}
-			positions.set(current, path.length);
-			path.push(current);
-			current = parents.get(current);
-		}
-		// Each ancestry is visited once, including trees feeding an already reported cycle.
-		for (const visited of path) settled.add(visited);
-	}
-	return issues;
-};
-
-/** Commit and hydration use loaded geometry for occupied cells, leases and retained work origins. */
+/** Commit and hydration use loaded geometry for every occupied Board cell. */
 const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig) => {
 	const occupancyIssues: LocationOccupiedIssueSchema.Type[] = [];
 	const geometryIssues: LocationUnavailableIssueSchema.Type[] = [];
@@ -319,8 +158,7 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 	}
 	const geometryBySpace = new Map<IdSchema.Type, SpaceGeometry | undefined>();
 	for (const item of runtime.items) {
-		const location = readPhysicalRootOriginFn(item.location);
-		if (location === undefined) continue;
+		const location = item.location;
 		// One immutable validation pass shares definition lookup, never cell checks.
 		if (!geometryBySpace.has(location.space))
 			geometryBySpace.set(
@@ -332,7 +170,7 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 				}),
 			);
 		const geometry = geometryBySpace.get(location.space);
-		// Missing instance ownership has its own issue. Delivery.returnFrom is a historical point, not a cell lease.
+		// Missing initialized instances have their own Inventory issue.
 		if (
 			geometry === undefined ||
 			isSpaceCellFn({
@@ -372,18 +210,8 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 			: checkRuntimeDefaultLinesFn({
 					runtime,
 				});
-	const itemIndex = indexRuntimeValidationItemsFn(runtime);
-	const inputLocationIssues = checkRuntimeInputLocationsFn({
-		runtime,
-		itemIndex,
-	});
-	const deliveryIssues = checkRuntimeDeliveriesFn({
-		runtime,
-		itemIndex,
-	});
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
-		itemIndex,
 	});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
 	const spaceChecks = Option.getOrUndefined(yield* Effect.serviceOption(SpaceExecutionChecksFx));
@@ -467,11 +295,8 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 						config,
 					})),
 			...itemIdIssues,
-			...(scope.sameOwnership ? [] : checkRuntimeOwnershipCyclesFn(runtime)),
 			...checkRuntimeItemSchedulesFn(runtime, scope.items),
 			...defaultLineIssues,
-			...inputLocationIssues,
-			...deliveryIssues,
 			...jobIssues,
 			...locationIssues,
 		],

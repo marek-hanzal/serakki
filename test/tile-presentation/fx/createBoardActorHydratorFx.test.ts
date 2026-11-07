@@ -86,7 +86,6 @@ it("keeps live Board metadata and media exact while reusing only the current act
 			actor,
 			neighbor,
 		],
-		deliveries: [],
 		environment: {
 			atmosphereUid: null,
 			assignmentRevision: 0,

@@ -3003,7 +3003,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -3372,7 +3371,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -3384,7 +3382,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -3423,7 +3420,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -3435,7 +3431,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -4534,7 +4529,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -4546,7 +4540,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -4608,7 +4601,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -6076,7 +6068,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -6235,7 +6226,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -6353,7 +6343,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -6365,7 +6354,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -6404,7 +6392,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -6416,7 +6403,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -7582,7 +7568,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],

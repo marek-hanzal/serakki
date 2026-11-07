@@ -180,7 +180,7 @@ export const readGraphFlowEvidenceFn = (
 								type: "materials",
 							},
 							(input) =>
-								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ×${input.quantity}; mode=${input.mode}`,
+								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ×${input.quantity}; consumed`,
 						)
 						.with(
 							{

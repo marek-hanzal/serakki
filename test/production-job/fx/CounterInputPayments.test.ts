@@ -97,7 +97,7 @@ it("pays the last Counter point only at start and preserves paid work through bl
 	);
 });
 
-it("replans one solvent payer per input against fixed bounds and one shared start budget", () => {
+it("replans one solvent payer per cost and pays the exact shared budget before consuming those payers", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const owner = yield* spawnItemFx({
@@ -146,7 +146,7 @@ it("replans one solvent payer per input against fixed bounds and one shared star
 				...pair,
 				runtime: before,
 			});
-			expect(planned.plan?.input).toMatchObject([
+			expect(planned.plan?.input.slice(1)).toMatchObject([
 				{
 					type: "counter",
 					itemId: "payer:a",
@@ -178,18 +178,29 @@ it("replans one solvent payer per input against fixed bounds and one shared star
 			});
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(1);
+			const startTransition = yield* (yield* CommittedTransitionsFx).read;
+			expect(
+				startTransition.events.filter(({ type }) => type === "counter:changed"),
+			).toHaveLength(2);
 			for (const payerId of [
 				"payer:a",
 				"payer:b",
-			])
-				expect(started.items.find(({ id }) => id === payerId)?.counters?.charge).toEqual({
-					value: 5.25,
-				});
-			for (const payerId of [
-				"payer:a",
-				"payer:b",
-			])
-				yield* removeBoardItemFx(payerId);
+			]) {
+				expect(started.items.some(({ id }) => id === payerId)).toBe(false);
+				expect(startTransition.events).toContainEqual(
+					expect.objectContaining({
+						type: "item:removed",
+						snapshot: expect.objectContaining({
+							id: payerId,
+							counters: {
+								charge: {
+									value: 5.25,
+								},
+							},
+						}),
+					}),
+				);
+			}
 			const paid = yield* readRuntimeFx();
 			const line = readItemLineUseFn({
 				item: owner.item,
@@ -197,12 +208,12 @@ it("replans one solvent payer per input against fixed bounds and one shared star
 			});
 			if (line === undefined) throw new Error("Expected Counter payment Production.");
 			expect(
-				yield* readItemLineInputsFx({
+				(yield* readItemLineInputsFx({
 					ownerItemId: owner.id,
 					ownerItemUid: owner.item.uid,
 					line,
 					runtime: paid,
-				}),
+				})).slice(1),
 			).toMatchObject([
 				{
 					type: "counter",

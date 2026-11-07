@@ -82,7 +82,6 @@ export const resolveDropTargetFx = Effect.fnUntraced(function* ({
 				queryFx({
 					origin,
 					query,
-					candidates: "board",
 				}).pipe(
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(runtime),
@@ -100,7 +99,6 @@ export const resolveDropTargetFx = Effect.fnUntraced(function* ({
 				return Effect.succeed(
 					runtime.items.filter(
 						(item) =>
-							item.location.scope === "board" &&
 							item.location.space === space &&
 							Object.hasOwn(runtime.spaceUidByInstance, space) &&
 							matchesItemSelectorFn({

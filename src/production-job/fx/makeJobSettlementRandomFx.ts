@@ -8,7 +8,7 @@ const JobCompletionRandomVersion = 3;
 /**
  * Runs the owned program with the deterministic random stream for one stable job settlement.
  *
- * Retries, blocked delivery and state restore must replay the same random
+ * Retries, blocked output and state restore must replay the same random
  * choices. Wall-clock state is deliberately excluded.
  */
 export const makeJobSettlementRandomFx = Effect.fnUntraced(function* <Result, Error, Requirements>({

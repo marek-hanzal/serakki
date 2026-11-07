@@ -21,7 +21,6 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 												type: "materials",
 												query: queryFn("input", "close"),
 												quantity: 2,
-												mode: "reserve",
 											},
 										],
 										outcome: {
@@ -151,7 +150,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 			"]" +
 			"",
 	);
-	expect(text).toContain("input [item:input]; distance=close; ×2; mode=reserve");
+	expect(text).toContain("input [item:input]; distance=close; ×2; consumed");
 	expect(text).toContain(
 		"Output set 1 available Condition: Set guard [" +
 			JSON.stringify(

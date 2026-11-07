@@ -11,7 +11,7 @@ import type { readSpaceLineEntriesFn } from "~/space/fn/readSpaceLineEntriesFn";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { selectImmediateLineFx } from "./selectImmediateLineFx";
-import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
+import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
@@ -128,7 +128,7 @@ export const attemptImmediateLineFx = Effect.fnUntraced(function* ({
 										lineUid: line.uid,
 									},
 					});
-		const paid = yield* applyImmediateLineInputsFx({
+		const paid = yield* applyLineInputsFx({
 			lines: [
 				{
 					input,

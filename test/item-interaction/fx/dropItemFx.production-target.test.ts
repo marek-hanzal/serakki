@@ -129,9 +129,6 @@ const setupFx = () =>
 		const source = runtime.items.find((item) => item.id === "runtime:water");
 		if (owner === undefined || source === undefined)
 			throw new Error("Missing drop setup items.");
-		if (owner.location.scope === "input" || source.location.scope === "input") {
-			throw new Error("Expected visible grid setup items.");
-		}
 		return {
 			owner,
 			source,

@@ -62,7 +62,6 @@ const materialInput = (itemId: string) => ({
 		},
 	},
 	quantity: 1,
-	mode: "consume" as const,
 });
 
 const producer = ({
@@ -251,11 +250,7 @@ export const runChain = (
 					elapsedMs: space === queued.currentSpace ? 100 : BackgroundSimulationWindowMs,
 				});
 				const settled = yield* readRuntimeFx();
-				if (
-					settled.jobs.length === 0 &&
-					settled.jobQueue.length === 0 &&
-					settled.items.every((item) => item.location.scope !== "delivery")
-				) {
+				if (settled.jobs.length === 0 && settled.jobQueue.length === 0) {
 					break;
 				}
 			}

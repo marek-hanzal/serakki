@@ -3,13 +3,10 @@ import { z } from "zod";
 
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
-import { LocationScopeEnumSchema } from "./LocationScopeEnumSchema";
 /** One concrete board-space location usable as a spatial gameplay origin. */
 export const BoardLocationSchema = z
 	.object({
-		scope: LocationScopeEnumSchema.extract([
-			"Board",
-		]),
+		scope: z.literal("board"),
 		space: IdSchema.describe("The explicit board space containing the item."),
 		position: PositionSchema.describe("The coordinates inside the board space."),
 	})

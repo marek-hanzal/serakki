@@ -1,238 +1,160 @@
-import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { it as effectIt } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
-import { describe, expect, it } from "vitest";
-import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { removeInventoryItemFx } from "~test/space/support/inventoryTestConfig";
-import { useGameFx } from "~test/support/useGameFx";
+import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { removeInventoryItemFx } from "~test/space/support/inventoryTestConfig";
+import { useGameFx } from "~test/support/useGameFx";
 import {
 	prepareReturningInventoryMaterialFx,
 	returningInventoryConfigFn,
 	returningInventoryStateFn,
 } from "./Inventory.returningDelivery.test/fixture";
 
-describe("Inventory destruction during material return", () => {
-	it.each([
-		"remove",
-		"expire",
-	] as const)(
-		"settles a remote identity at its leased home when its return room is destroyed by %s",
-		(mode) => {
-			const state = returningInventoryStateFn();
-			if (mode === "expire")
-				state.items[0]!.schedule = {
-					remainingDurationMs: 100,
-				};
-			const result = Effect.runSync(
-				Effect.gen(function* () {
-					const before = yield* prepareReturningInventoryMaterialFx;
-					if (mode === "expire")
-						yield* advanceRuntimeElapsedFx({
-							elapsedMs: 100,
-						});
-					else yield* removeInventoryItemFx("first");
-					const after = yield* readRuntimeFx();
-					const hydrated = yield* fromStateFx({
-						state: fromRuntimeFn({
-							runtime: after,
-						}),
-					});
-					return {
-						before,
-						after,
-						hydrated,
-					};
-				}).pipe(
-					useGameFx({
-						config: returningInventoryConfigFn(mode === "expire"),
-						state,
-					}),
-				),
-			);
-			const material = result.before.items.find(({ id }) => id === "material")!;
-			expect(material.location).toMatchObject({
-				scope: "delivery",
-				phase: "returning",
-				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 2,
-						y: 0,
-					},
-				},
-				returnFrom: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "room",
-						ownerItemId: "first",
-					}),
-				},
-			});
-			expect(result.after.items.find(({ id }) => id === "material")).toEqual({
-				...material,
-				revision: expect.any(String),
-				location: {
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 2,
-						y: 0,
-					},
-				},
-			});
-			for (const id of [
-				"buffered-child",
-				"room-content",
-				"nested-content",
-			])
-				expect(result.after.items.find((item) => item.id === id)).toBe(
-					result.before.items.find((item) => item.id === id),
-				);
-			expect(result.after.defaultProductionByOwnerItemId).toEqual({
-				material: "hold",
-			});
-			expect(result.after.spaceUidByInstance).toEqual({
-				[readSpaceInstanceIdFn({
-					spaceUid: "home",
-				})]: "home",
-				[readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "material",
-				})]: "room",
-				[readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "buffered-child",
-				})]: "room",
-			});
-			expect(result.after.items.some(({ id }) => id === "first" || id === "producer")).toBe(
-				false,
-			);
-			expect(
-				fromRuntimeFn({
-					runtime: result.hydrated,
-				}),
-			).toEqual(
-				fromRuntimeFn({
-					runtime: result.after,
-				}),
-			);
-		},
-	);
-
-	it("discards a returning home inside a nested room before attempting settlement", () => {
+it.each([
+	"remove",
+	"expire",
+] as const)(
+	"preserves independent Board identity and nested Inventory when a remote room is destroyed by %s",
+	(mode) => {
 		const state = returningInventoryStateFn();
-		state.items[0]!.inventories = {
-			room: readSpaceInstanceIdFn({
-				spaceUid: "room",
-				ownerItemId: "first",
-			}),
-		};
-		state.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "room",
-				ownerItemId: "first",
-			})
-		] = "room";
-		state.spaceUidByInstance[
-			readSpaceInstanceIdFn({
-				spaceUid: "room",
-				ownerItemId: "room-owner",
-			})
-		] = "room";
-		state.items.push({
-			id: "room-owner",
-			itemUid: "token",
-			location: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "first",
-				}),
-				position: {
-					x: 0,
-					y: 0,
-				},
-			},
-			inventories: {
-				room: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "room-owner",
-				}),
-			},
-		});
-		state.items.find(({ id }) => id === "material")!.location = {
-			scope: "delivery",
-			phase: "returning",
-			generation: 1,
-			origin: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "room-owner",
-				}),
-				position: {
-					x: 1,
-					y: 0,
-				},
-			},
-			returnFrom: {
-				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "first",
-				}),
-				position: {
-					x: 1,
-					y: 0,
-				},
-			},
-			remainingDurationMs: 300,
-		};
-		const result = Effect.runSync(
+		if (mode === "expire")
+			state.items[0]!.schedule = {
+				remainingDurationMs: 100,
+			};
+		Effect.runSync(
 			Effect.gen(function* () {
-				const before = yield* readRuntimeFx();
-				const after = yield* removeInventoryItemFx("first");
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				return {
-					before,
-					after,
-					transition,
-				};
+				const before = yield* prepareReturningInventoryMaterialFx;
+				if (mode === "expire")
+					yield* advanceRuntimeElapsedFx({
+						elapsedMs: 100,
+					});
+				else yield* removeInventoryItemFx("first");
+				const after = yield* readRuntimeFx();
+				for (const id of [
+					"material",
+					"child",
+					"room-content",
+					"nested-content",
+				])
+					expect(after.items.find((item) => item.id === id)).toBe(
+						before.items.find((item) => item.id === id),
+					);
+				expect(after.items.some(({ id }) => id === "first" || id === "producer")).toBe(
+					false,
+				);
+				expect(after.defaultProductionByOwnerItemId).toEqual({
+					material: "hold",
+				});
+				expect(after.spaceUidByInstance).toEqual({
+					[readSpaceInstanceIdFn({
+						spaceUid: "home",
+					})]: "home",
+					[readSpaceInstanceIdFn({
+						spaceUid: "room",
+						ownerItemId: "material",
+					})]: "room",
+					[readSpaceInstanceIdFn({
+						spaceUid: "room",
+						ownerItemId: "child",
+					})]: "room",
+				});
+				const stateAfter = fromRuntimeFn({
+					runtime: after,
+				});
+				expect(
+					fromRuntimeFn({
+						runtime: yield* fromStateFx({
+							state: stateAfter,
+						}),
+					}),
+				).toEqual(stateAfter);
 			}).pipe(
 				useGameFx({
-					config: returningInventoryConfigFn(),
+					config: returningInventoryConfigFn(mode === "expire"),
 					state,
 				}),
 			),
 		);
-		expect(result.after.items.map(({ id }) => id)).toEqual([
-			"producer",
-		]);
-		expect(result.after.spaceUidByInstance).toEqual({
-			[readSpaceInstanceIdFn({
-				spaceUid: "home",
-			})]: "home",
-		});
-		expect(result.after.defaultProductionByOwnerItemId).toEqual({});
-		expect(result.after.jobs).toEqual([]);
-		expect(result.after.jobQueue).toEqual([]);
-		expect(result.transition.events).toContainEqual({
-			type: "item:removed",
-			snapshot: result.before.items.find(({ id }) => id === "material"),
-		});
-	});
+	},
+);
 
-	effectIt.effect("keeps a real session running when Tick expires a remote return room", () =>
+it("destroys a Board root inside a nested room and its own Inventory tree without settlement", () => {
+	const state = returningInventoryStateFn();
+	const firstRoom = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "first",
+	});
+	const nestedRoom = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "room-owner",
+	});
+	state.items[0]!.inventories = {
+		room: firstRoom,
+	};
+	state.spaceUidByInstance[firstRoom] = "room";
+	state.spaceUidByInstance[nestedRoom] = "room";
+	state.items.push({
+		id: "room-owner",
+		itemUid: "token",
+		inventories: {
+			room: nestedRoom,
+		},
+		location: {
+			scope: "board",
+			space: firstRoom,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+	});
+	state.items[2]!.location = {
+		scope: "board",
+		space: nestedRoom,
+		position: {
+			x: 1,
+			y: 0,
+		},
+	};
+	Effect.runSync(
+		Effect.gen(function* () {
+			const before = yield* readRuntimeFx();
+			const after = yield* removeInventoryItemFx("first");
+			expect(after.items.map(({ id }) => id)).toEqual([
+				"producer",
+			]);
+			expect(after.spaceUidByInstance).toEqual({
+				[readSpaceInstanceIdFn({
+					spaceUid: "home",
+				})]: "home",
+			});
+			expect(after.defaultProductionByOwnerItemId).toEqual({});
+			expect(after.jobs).toEqual([]);
+			expect(after.jobQueue).toEqual([]);
+			expect((yield* (yield* CommittedTransitionsFx).read).events).toContainEqual({
+				type: "item:removed",
+				snapshot: before.items.find(({ id }) => id === "material"),
+			});
+		}).pipe(
+			useGameFx({
+				config: returningInventoryConfigFn(),
+				state,
+			}),
+		),
+	);
+});
+
+effectIt.effect(
+	"keeps a real session running when Tick destroys a remote Inventory while independent Board owners survive",
+	() =>
 		Effect.gen(function* () {
 			const state = returningInventoryStateFn();
 			state.items[0]!.schedule = {
@@ -249,20 +171,10 @@ describe("Inventory destruction during material return", () => {
 				expect(session.getFatalErrorFn()).toBeNull();
 				expect(
 					session.getSnapshotFn().items.find(({ id }) => id === "material")?.location,
-				).toEqual({
-					scope: "board",
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 2,
-						y: 0,
-					},
-				});
+				).toEqual(state.items[2]!.location);
 				expect(session.getSnapshotFn().items.some(({ id }) => id === "first")).toBe(false);
 			} finally {
 				yield* session.disposeWithoutSaveFx;
 			}
 		}),
-	);
-});
+);

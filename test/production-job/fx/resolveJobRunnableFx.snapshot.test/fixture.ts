@@ -9,7 +9,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { LocationSchema } from "~/item-location/schema/LocationSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
@@ -23,6 +23,13 @@ export const config = GameConfigSchema.parse({
 		...baseConfig.items,
 		forge: {
 			...baseConfig.items.forge,
+			production: {
+				...baseConfig.items.forge.production!,
+				lines: baseConfig.items.forge.production!.lines.map((line) => ({
+					...line,
+					available: undefined,
+				})),
+			},
 			conditions: [
 				...baseConfig.items.forge.conditions,
 				{
@@ -143,24 +150,12 @@ export const job: JobSchema.Type = {
 export const itemFn = (
 	id = "owner",
 	item: ItemSchema.Type = config.items.forge,
-	location: LocationSchema.Type = board,
+	location: BoardLocationSchema.Type = board,
 ): RuntimeItemSchema.Type => ({
 	id,
 	item,
 	location,
 	revision: "unchanged",
-});
-
-export const heldFn = (
-	scope: "reserved",
-	patch: Partial<RuntimeItemSchema.Type> = {},
-): RuntimeItemSchema.Type => ({
-	...itemFn("held", config.items.water, {
-		scope,
-		jobId: job.id,
-		inputIndex: 0,
-	}),
-	...patch,
 });
 
 export const runtimeFn = (

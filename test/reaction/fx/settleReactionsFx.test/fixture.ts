@@ -432,7 +432,6 @@ export const createReactionInputsConfigFn = () => {
 									},
 									{
 										type: "materials",
-										mode: "consume",
 										quantity: 1,
 										query: {
 											selector: {
@@ -444,7 +443,6 @@ export const createReactionInputsConfigFn = () => {
 									},
 									{
 										type: "materials",
-										mode: "reserve",
 										quantity: 1,
 										query: {
 											selector: {
@@ -511,7 +509,6 @@ export const createReactionBlockedConfigFn = () => {
 								},
 								{
 									type: "materials",
-									mode: "consume",
 									quantity: 1,
 									query: {
 										selector: {
@@ -570,7 +567,6 @@ export const createReactionBlockedConfigFn = () => {
 										},
 										{
 											type: "materials",
-											mode: "consume",
 											quantity: 1,
 											query: {
 												selector: {

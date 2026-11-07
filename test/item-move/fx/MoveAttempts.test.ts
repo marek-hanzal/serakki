@@ -5,7 +5,7 @@ import { createInteractionTestConfig } from "~test/item-apply-receive/support/cr
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
@@ -163,7 +163,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 		);
 	});
 
-	it("treats another Item's in-flight delivery origin as claimed until delivery settles", () => {
+	it("blocks on a real Board occupant until complete Production consumption frees its cell", () => {
 		const config = configFn(3);
 
 		config.items.target.production = {
@@ -176,7 +176,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 						input: [
 							{
 								type: "materials",
-								mode: "consume",
 								quantity: 1,
 								query: {
 									selector: {
@@ -210,14 +209,6 @@ describe("Move Outcome routing and atomic attempts", () => {
 						uid: "receive-fuel-use",
 					}),
 				});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const delivering = yield* readRuntimeFx();
-				expect(delivering.items.find(({ id }) => id === "fuel")?.location).toMatchObject({
-					scope: "delivery",
-					origin: locationFn(1),
-				});
 				const blocked: attemptImmediateLineFx.Result = yield* attemptFx([
 					move,
 				]);
@@ -226,8 +217,9 @@ describe("Move Outcome routing and atomic attempts", () => {
 					locationFn(0),
 				);
 				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 3000,
+					elapsedMs: 100,
 				});
+				expect((yield* readRuntimeFx()).items.some(({ id }) => id === "fuel")).toBe(false);
 				expect(
 					(yield* attemptFx([
 						move,
@@ -343,7 +335,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnFx(2);
-				const source = yield* readBoardRuntimeItemByIdFx({
+				const source = yield* readRuntimeItemByIdFx({
 					itemId: "mover",
 					runtime: yield* readRuntimeFx(),
 				});

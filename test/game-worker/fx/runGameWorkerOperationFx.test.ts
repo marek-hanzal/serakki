@@ -61,6 +61,7 @@ const config = GameConfigSchema.parse({
 					{
 						...originalLine,
 						input: [],
+						available: undefined,
 						uid: "line:forge:run",
 						runtimeMs: {
 							base: 1000,
@@ -73,6 +74,7 @@ const config = GameConfigSchema.parse({
 							input: [],
 						},
 						uid: "production:second",
+						available: undefined,
 						runtimeMs: {
 							base: 1000,
 						},
@@ -84,6 +86,7 @@ const config = GameConfigSchema.parse({
 							input: [],
 						},
 						uid: "production:hidden",
+						available: undefined,
 						runtimeMs: {
 							base: 1000,
 						},
@@ -241,20 +244,6 @@ describe("runGameWorkerOperationFx", () => {
 			).rejects.toMatchObject({
 				code: "admission-rejected",
 				domainTag: "LineRunUnavailableError",
-			});
-			await expect(
-				requestFn({
-					op: "input.autofill",
-					payload: {
-						ownerItemId,
-						origin: tool,
-						executionUid: first,
-						inputIndex: 999,
-					},
-				}),
-			).rejects.toMatchObject({
-				code: "control-unavailable",
-				inputIndex: 999,
 			});
 			expect(session.getSnapshotFn().jobQueue).toHaveLength(1);
 			expect(session.getFatalErrorFn()).toBeNull();
@@ -482,21 +471,15 @@ describe("runGameWorkerOperationFx", () => {
 								id: ownerItemId,
 								itemUid: "forge",
 							},
-							inputItems: expect.any(Array),
+							inventoryRootItems: [],
 						},
 					},
 				},
 			});
 			if (result.op !== "studio.inspectState" || result.value.value.kind !== "item")
 				throw new Error("Expected Item diagnostic.");
-			expect(result.value.value.value.inputItems).toHaveLength(4);
-			for (const item of [
-				result.value.value.value.selectedItem,
-				...result.value.value.value.inputItems,
-			]) {
-				expect(item).not.toHaveProperty("item");
-				expect(item.revision).toEqual(expect.any(String));
-			}
+			expect(result.value.value.value.selectedItem).not.toHaveProperty("item");
+			expect(result.value.value.value.selectedItem.revision).toEqual(expect.any(String));
 			const frame = {
 				protocol: 1,
 				sessionId: "test",
@@ -515,16 +498,12 @@ describe("runGameWorkerOperationFx", () => {
 					executionUid: first,
 				}),
 			);
-			const jobItem = session
-				.getSnapshotFn()
-				.items.find((item) => item.location.scope === "reserved");
-			if (jobItem === undefined) throw new Error("Missing job-owned fixture Item.");
 			const jobDiagnostic = await requestFn({
 				op: "studio.inspectState",
 				payload: {
 					focus: {
 						kind: "item",
-						itemId: jobItem.id,
+						itemId: ownerItemId,
 					},
 				},
 			});
@@ -533,11 +512,13 @@ describe("runGameWorkerOperationFx", () => {
 					value: {
 						kind: "item",
 						value: {
-							containingJob: {
-								ownerItemId,
-							},
+							jobs: [
+								{
+									ownerItemId,
+								},
+							],
 							selectedItem: {
-								itemUid: "tool",
+								itemUid: "forge",
 							},
 						},
 					},

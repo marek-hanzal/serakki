@@ -14,7 +14,7 @@ import {
 	placementTestConfig,
 } from "~test/item-placement/support/placementTestConfig";
 
-it("rejects insufficient enabled-cell capacity before allocating identities, including return leases", () => {
+it("rejects insufficient enabled-cell capacity before allocating identities", () => {
 	let identities = 0;
 	const item = {
 		id: "origin",
@@ -47,15 +47,8 @@ it("rejects insufficient enabled-cell capacity before allocating identities, inc
 			},
 			{
 				...item,
-				id: "travelling",
-				location: {
-					scope: "delivery",
-					phase: "returning",
-					generation: 0,
-					origin: boardLocation(1),
-					returnFrom: boardLocation(3),
-					remainingDurationMs: 100,
-				},
+				id: "occupant",
+				location: boardLocation(1),
 			},
 			{
 				...item,
@@ -131,7 +124,7 @@ it("rejects insufficient enabled-cell capacity before allocating identities, inc
 	);
 });
 
-it("places one random spawn on enabled cells beyond occupants and leases with exact entropy", () => {
+it("places one random spawn on enabled cells beyond occupants with exact entropy", () => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...placementTestConfig,
@@ -188,17 +181,10 @@ it("places one random spawn on enabled cells beyond occupants and leases with ex
 				location: origin,
 			},
 			{
-				id: "returning",
+				id: "occupant",
 				item: placementTestConfig.items.origin,
 				revision: "revision:returning",
-				location: {
-					scope: "delivery",
-					phase: "returning",
-					generation: 0,
-					origin: boardLocation(1),
-					returnFrom: origin,
-					remainingDurationMs: 100,
-				},
+				location: boardLocation(1),
 			},
 		],
 	};

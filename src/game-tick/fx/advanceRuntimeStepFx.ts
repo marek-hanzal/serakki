@@ -2,14 +2,11 @@ import { advanceSpaceSchedulesFx } from "~/space/fx/advanceSpaceSchedulesFx";
 import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { Effect } from "effect";
-import { isMatching, P } from "ts-pattern";
 
-import { advanceDeliveriesRuntimeFx } from "~/production-delivery/fx/advanceDeliveriesRuntimeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -59,16 +56,12 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 		itemId: job.ownerItemId,
 		runtime,
 	});
-	const { origin } = yield* readItemPhysicalContextFx({
-		item: owner,
-		runtime,
-	});
 	return {
 		runtime: completion.runtime,
 		facts: [
 			{
 				type: GameEventEnumSchema.enum.JobCompleted,
-				space: origin.space,
+				space: owner.location.space,
 				jobId: job.id,
 				ownerItemId: job.ownerItemId,
 				itemUid: owner.item.uid,
@@ -107,10 +100,7 @@ const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 		facts: [
 			{
 				type: "job:admitted",
-				space: (yield* readItemPhysicalContextFx({
-					item: owner,
-					runtime,
-				})).origin.space,
+				space: owner.location.space,
 				jobId: attempt.job.id,
 				ownerItemId: attempt.job.ownerItemId,
 				itemUid: owner.item.uid,
@@ -123,7 +113,7 @@ const dispatchQueueRequestFx = Effect.fnUntraced(function* (
 	} as const;
 });
 
-/** One ordered pass per step; a start or useful delivery claims its owner for this boundary. */
+/** One ordered pass per step; only a successful start claims its owner for this boundary. */
 const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 	spaces?: ReadonlySet<string>,
@@ -146,28 +136,11 @@ const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
 				itemId: request.ownerItemId,
 				runtime: draft,
 			}).pipe(Effect.catchTag("ItemNotFoundError", () => Effect.succeed(undefined)));
-			if (
-				owner === undefined ||
-				!spaces.has(
-					(yield* readItemPhysicalContextFx({
-						item: owner,
-						runtime: draft,
-					})).origin.space,
-				)
-			)
-				continue;
+			if (owner === undefined || !spaces.has(owner.location.space)) continue;
 		}
 
 		const dispatched = yield* dispatchQueueRequestFx(request.id, draft);
-		if (
-			!isMatching(
-				{
-					type: P.union("started", "delivery-scheduled", "material-selected"),
-				},
-				dispatched,
-			)
-		)
-			continue;
+		if (dispatched.type !== "started") continue;
 		handledOwnerItemIds.add(request.ownerItemId);
 		draft = dispatched.runtime;
 		facts.push(...dispatched.facts);
@@ -182,7 +155,7 @@ const dispatchIdleQueueRequestsFx = Effect.fnUntraced(function* (
 /**
  * Advances one canonical fixed simulation step from one shared step-start snapshot.
  *
- * Only existing deliveries, work and scheduled identities earn elapsed time.
+ * Only existing work and scheduled identities earn elapsed time.
  * World time earns its quantum first; later explicit assignments win, including
  * assignments equal to step-start time. The clock jump earns no simulation work.
  * Frozen Jobs settle by stable ID, followed by timer reactions and one queue pass.
@@ -195,33 +168,30 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	stepStart: RuntimeSchema.Type,
 	spaces?: ReadonlySet<string>,
 ) {
-	// Credit belongs to physical ownership at step start, before arrivals or Outcomes move it.
+	// Credit belongs to Board membership at step start, before Outcomes move it.
 	const stepStartItems =
 		spaces === undefined || stepStart.jobs.length === 0
 			? undefined
 			: yield* readRuntimeSpaceItemsFx(stepStart, spaces);
 	const timedOwners =
 		stepStartItems === undefined ? undefined : new Set(stepStartItems.map((item) => item.id));
-	const deliveryStart = yield* advanceDeliveriesRuntimeFx(
-		setRuntimeGameTimeFn({
-			runtime: stepStart,
-			time: advanceGameTimeFn(stepStart.time),
-		}),
-		spaces,
-	);
+	const workStart = setRuntimeGameTimeFn({
+		runtime: stepStart,
+		time: advanceGameTimeFn(stepStart.time),
+	});
 	const jobs = sortJobsFn(
 		timedOwners === undefined
-			? deliveryStart.runtime.jobs
-			: deliveryStart.runtime.jobs.filter((job) => timedOwners.has(job.ownerItemId)),
+			? workStart.jobs
+			: workStart.jobs.filter((job) => timedOwners.has(job.ownerItemId)),
 	);
 	const runnableByJobId = yield* resolveJobsStepRunnableFx({
 		jobs,
-		runtime: deliveryStart.runtime,
+		runtime: workStart,
 	});
 
 	let jobsAdvanced = false;
 	// Every frozen runnable decision earns this step before completion changes the draft.
-	const advancedJobs = deliveryStart.runtime.jobs.map((job) => {
+	const advancedJobs = workStart.jobs.map((job) => {
 		if (job.remainingMs === 0 || runnableByJobId.get(job.id) !== true) return job;
 		jobsAdvanced = true;
 		return {
@@ -231,15 +201,13 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	});
 	let draft = jobsAdvanced
 		? {
-				...deliveryStart.runtime,
+				...workStart,
 				jobs: advancedJobs,
 			}
-		: deliveryStart.runtime;
+		: workStart;
 	let jobsById = indexJobsFn(draft.jobs);
 
-	const facts: EngineFact[] = [
-		...deliveryStart.events,
-	];
+	const facts: EngineFact[] = [];
 	for (const job of jobs) {
 		if (runnableByJobId.get(job.id) !== true) continue;
 		const liveJob = jobsById.get(job.id);

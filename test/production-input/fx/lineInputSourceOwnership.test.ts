@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { autofillLineInputsFx } from "~test/support/autofillLineInputsFx";
+import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -231,7 +233,7 @@ const queueRequest = (id: string, ownerItemId: string, lineUid: string) => ({
 });
 
 describe("line input source ownership", () => {
-	it("keeps an active owner out of autofill", () => {
+	it("keeps an active owner out of material admission", () => {
 		const activeState = state({
 			jobQueue: [
 				queueRequest(upgradeRequestId, upgradeOwnerItemId, upgradeLineUid),
@@ -257,7 +259,8 @@ describe("line input source ownership", () => {
 					productionUid: null,
 				});
 				const before = yield* readRuntimeFx();
-				const autofill = yield* autofillLineInputsFx({
+				const run = yield* resolveLineRunFx({
+					runtime: before,
 					ownerItemId: upgradeOwnerItemId,
 					executionUid: readItemLineUseUidFn({
 						type: "production",
@@ -266,7 +269,7 @@ describe("line input source ownership", () => {
 				});
 				return {
 					after: yield* readRuntimeFx(),
-					autofill,
+					run,
 					before,
 				};
 			}).pipe(
@@ -277,10 +280,8 @@ describe("line input source ownership", () => {
 			),
 		);
 
-		expect(result.autofill).toEqual({
-			remainingMissingQuantity: 1,
-			scheduledQuantity: 0,
-		});
+		expect(result.run.ready).toBe(false);
+		expect(result.run.plan).toBeUndefined();
 		expect(result.after).toEqual(result.before);
 	});
 
@@ -331,16 +332,23 @@ describe("line input source ownership", () => {
 		);
 	});
 
-	it("rejects an enqueue committed after the source entered delivery", () => {
+	it("rejects enqueue after the source was consumed by an earlier atomic start", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				yield* autofillLineInputsFx({
+				const [, consumed] = yield* startLineRuntimeFx({
+					runtime: yield* readRuntimeFx(),
 					ownerItemId: upgradeOwnerItemId,
 					executionUid: readItemLineUseUidFn({
 						type: "production",
 						uid: upgradeLineUid,
 					}),
 				});
+				yield* modifyRuntimeFx(() =>
+					Effect.succeed([
+						undefined,
+						consumed,
+					] as const),
+				);
 				const beforeEnqueue = yield* readRuntimeFx();
 				const enqueue = yield* Effect.result(
 					enqueueLineFx({
@@ -369,7 +377,7 @@ describe("line input source ownership", () => {
 		expect(Result.isFailure(result.enqueue)).toBe(true);
 		if (Result.isFailure(result.enqueue)) {
 			expect(result.enqueue.failure).toMatchObject({
-				_tag: "ItemNotOnBoardError",
+				_tag: "ItemNotFoundError",
 				itemId: workerOwnerItemId,
 			});
 		}

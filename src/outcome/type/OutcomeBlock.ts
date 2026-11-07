@@ -3,7 +3,6 @@ import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
-import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
@@ -18,7 +17,6 @@ export type OutcomeBlock =
 	| PlacementUnavailableError
 	| InteractionUnavailableError
 	| InputRunPlanInvalidError
-	| ItemStatefulError
 	| JobOwnerBusyError
 	| DropDestinationUnavailableError
 	| SpaceNotFoundError

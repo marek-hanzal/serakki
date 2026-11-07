@@ -349,7 +349,6 @@ export const transition: GameSceneFrame = {
 		}),
 		spaceUid: "home",
 		actors: [],
-		deliveries: [],
 		environment: {
 			atmosphereUid: "atmosphere:default",
 			assignmentRevision: 0,

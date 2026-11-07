@@ -28,7 +28,6 @@ it("retains Detail across a Game wrapper change without replaying a historical S
 		space: "space",
 		spaceUid: "initial",
 		actors: [],
-		deliveries: [],
 		environment: {
 			atmosphereUid: null,
 			assignmentRevision: 0,

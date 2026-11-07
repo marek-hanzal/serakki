@@ -7,9 +7,8 @@ import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { attemptItemTimerLineFx } from "~/item-schedule/fx/attemptItemTimerLineFx";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 
-it("uses the timer attempt's entry ancestry when its owner and buffers did not exist in the ambient snapshot", () => {
+it("uses the timer attempt's Board origin when its owner did not exist in the ambient snapshot", () => {
 	const config = createJobTestConfig();
 	config.spaces = [
 		...config.spaces,
@@ -62,15 +61,12 @@ it("uses the timer attempt's entry ancestry when its owner and buffers did not e
 			const earlier = yield* readRuntimeFx();
 			const owner = yield* prepareJobLineFx();
 			const runtime = yield* readRuntimeFx();
-			expect(runtime.items.some((item) => item.location.scope === "input")).toBe(true);
-			const { origin } = yield* readItemPhysicalContextFx({
-				item: owner,
-				runtime,
-			});
+			expect(earlier.items).toEqual([]);
+			expect(runtime.items.some(({ id }) => id === owner.id)).toBe(true);
 			const attempted = yield* attemptItemTimerLineFx({
 				item: owner,
 				type: "lifetime",
-				origin,
+				origin: owner.location,
 				runtime,
 				randomSeed: "entry-ancestry",
 			}).pipe(

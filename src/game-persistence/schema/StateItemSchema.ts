@@ -4,7 +4,7 @@ import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema"
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { LocationSchema } from "~/item-location/schema/LocationSchema";
+import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
 
@@ -38,8 +38,8 @@ export const StateItemSchema = z
 		/**
 		 * Current concrete location owned by this persisted item.
 		 */
-		location: LocationSchema.describe(
-			"The current concrete location owned by this persisted item.",
+		location: BoardLocationSchema.describe(
+			"The exact Board cell occupied by this persisted item.",
 		),
 	})
 	.strict()

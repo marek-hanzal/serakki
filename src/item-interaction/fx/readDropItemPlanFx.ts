@@ -1,10 +1,9 @@
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
@@ -18,13 +17,13 @@ export namespace readDropItemPlanFx {
 	export type Result =
 		| {
 				readonly kind: "move";
-				readonly source: BoardRuntimeItemSchema.Type;
+				readonly source: RuntimeItemSchema.Type;
 				readonly location: BoardLocationSchema.Type;
 		  }
 		| {
 				readonly kind: "swap" | "interaction";
-				readonly source: BoardRuntimeItemSchema.Type;
-				readonly target: BoardRuntimeItemSchema.Type;
+				readonly source: RuntimeItemSchema.Type;
+				readonly target: RuntimeItemSchema.Type;
 		  }
 		| {
 				readonly kind: "ignored";
@@ -78,8 +77,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 			.exhaustive()
 	)
 		return rejectedFn(DropItemRejectedReason.StaleSource);
-	const source = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeSource));
-	if (source === undefined) return rejectedFn(DropItemRejectedReason.InvalidSource);
+	const source = runtimeSource;
 	if (
 		!isSameGridLocationFn({
 			left: source.location,
@@ -92,7 +90,6 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 			kind: "ignored",
 			reason: DropItemIgnoredReason.SameLocation,
 		} satisfies readDropItemPlanFx.Result;
-	// biome-ignore lint/plugin/review-if-heavy-block: Admission checks preserve the order of source, destination and placement rejection before occupied-slot interaction planning.
 	if (target.occupant === null) {
 		if (source.location.space !== target.location.space)
 			return rejectedFn(DropItemRejectedReason.InvalidTarget);
@@ -122,6 +119,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	}
 	const occupant = target.occupant;
 	const runtimeTarget = runtime.items.find((item) => item.id === occupant.itemId);
+	// biome-ignore lint/plugin/review-if-heavy-block: Independent source and destination admission guards retain rejection precedence before interaction selection.
 	if (
 		runtimeTarget === undefined ||
 		!match(command)
@@ -146,8 +144,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 			.otherwise(() => false)
 	)
 		return rejectedFn(DropItemRejectedReason.StaleTarget);
-	const targetItem = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeTarget));
-	if (targetItem === undefined) return rejectedFn(DropItemRejectedReason.InvalidTarget);
+	const targetItem = runtimeTarget;
 	if (
 		!isSameGridLocationFn({
 			left: targetItem.location,

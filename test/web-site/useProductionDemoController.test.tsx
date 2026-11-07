@@ -131,7 +131,6 @@ it("responds once to the exact watched Production's cosmetic starts and never re
 							shortcutAvailable: false,
 						},
 					],
-					deliveries: [],
 					environment: {
 						atmosphereUid: null,
 						assignmentRevision: 0,

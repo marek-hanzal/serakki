@@ -3,8 +3,7 @@ import { match } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
-import { reconcileOutboundDeliveriesRuntimeFx } from "~/production-delivery/fx/reconcileOutboundDeliveriesRuntimeFx";
-import { applyInputRunPlanFx } from "~/production-input/fx/applyInputRunPlanFx";
+import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
 import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
@@ -12,7 +11,6 @@ import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { LineRun } from "~/production-job/type/LineRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeEventResult } from "~/game-runtime/type/RuntimeEventResult";
 
 const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 	resolution,
@@ -81,42 +79,6 @@ const createJobFx = Effect.fnUntraced(function* ({
 	} satisfies JobSchema.Type;
 });
 
-const applyLineRunPlanFx = Effect.fnUntraced(function* ({
-	job,
-	plan,
-	runtime,
-}: {
-	readonly job: JobSchema.Type;
-	readonly plan: LineRun.Plan;
-	readonly runtime: RuntimeSchema.Type;
-}) {
-	// Payments precede material cleanup: a consumed ownership tree may contain a payer.
-	const inputs = Array.from(plan.input.entries());
-	let draft = runtime;
-	const events: RuntimeEventResult["events"][number][] = [];
-	for (const [inputIndex, input] of [
-		...inputs.filter(([, input]) => input.type === "counter"),
-		...inputs.filter(([, input]) => input.type === "materials"),
-	]) {
-		// Consume can destroy the Inventory containing this producer and its captured work.
-		if (!draft.jobs.some((candidate) => candidate.id === job.id)) break;
-		const applied = yield* applyInputRunPlanFx({
-			jobId: job.id,
-			ownerItemId: plan.ownerItemId,
-			executionUid: plan.executionUid,
-			inputIndex,
-			plan: input,
-			runtime: draft,
-		});
-		draft = applied.runtime;
-		events.push(...applied.events);
-	}
-	return {
-		events,
-		runtime: draft,
-	} satisfies RuntimeEventResult;
-});
-
 export namespace startLineRuntimeFx {
 	export interface Props {
 		ownerItemId: IdSchema.Type;
@@ -127,8 +89,7 @@ export namespace startLineRuntimeFx {
 /**
  * Canonical internal start pipeline used by direct starts and queue dispatch.
  *
- * Job identity precedes input settlement because reservations refer to it.
- * Consume retires its identities; payment, reservations and work commit together.
+ * Complete Board input payment and work commit together; no input identity is retained.
  */
 export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 	ownerItemId,
@@ -155,17 +116,19 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 			job,
 		],
 	} satisfies RuntimeSchema.Type;
-	const inputTransition = yield* applyLineRunPlanFx({
-		job,
-		plan,
+	const inputTransition = yield* applyLineInputsFx({
+		lines: [
+			{
+				ownerItemId,
+				executionUid,
+				input: plan.input,
+			},
+		],
 		runtime: jobRuntime,
-	});
-	const reconciledRuntime = yield* reconcileOutboundDeliveriesRuntimeFx({
-		runtime: inputTransition.runtime,
 	});
 	return [
 		job,
-		reconciledRuntime,
-		inputTransition.events,
+		inputTransition.runtime,
+		inputTransition.facts,
 	] as const;
 });

@@ -102,7 +102,7 @@ it.each([
 	"hidden",
 	"watch",
 ] as const)(
-	"rejects connected Make, Input, Default and Clear after %s supersedes their displayed projection",
+	"rejects connected Make, Default and Clear after %s supersedes their displayed projection",
 	async (supersession) => {
 		const queued = {
 			...mainLine,
@@ -131,7 +131,6 @@ it.each([
 			},
 		});
 		await f.renderFn();
-		const input = f.buttonFn('[data-ui="ItemLineInputControl"]');
 		const select = f.buttonFn('[data-action="toggle default production line"]');
 		const clear = f.buttonFn('[data-ui="ItemLineClear"]');
 		const row = f.container.querySelector<HTMLElement>('[data-ui="ItemProductionRow"]');
@@ -150,12 +149,6 @@ it.each([
 								},
 							],
 			});
-			input.click();
-			input.dispatchEvent(
-				new MouseEvent("contextmenu", {
-					bubbles: true,
-				}),
-			);
 			select.click();
 			clear.click();
 			row?.click();

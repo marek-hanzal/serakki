@@ -3,9 +3,8 @@ import { Effect } from "effect";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceBoardOperationError";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
@@ -15,8 +14,8 @@ import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteracti
 export namespace applyReceiveItemsRuntimeFx {
 	export interface Props {
 		readonly runtime: RuntimeSchema.Type;
-		readonly source: BoardRuntimeItemSchema.Type;
-		readonly target: BoardRuntimeItemSchema.Type;
+		readonly source: RuntimeItemSchema.Type;
+		readonly target: RuntimeItemSchema.Type;
 	}
 	export interface Result {
 		readonly event: Extract<
@@ -25,10 +24,10 @@ export namespace applyReceiveItemsRuntimeFx {
 				type: "item:interacted";
 			}
 		>;
-		readonly sourceBefore: BoardRuntimeItemSchema.Type;
-		readonly targetBefore: BoardRuntimeItemSchema.Type;
-		readonly sourceAfter?: BoardRuntimeItemSchema.Type;
-		readonly targetAfter?: BoardRuntimeItemSchema.Type;
+		readonly sourceBefore: RuntimeItemSchema.Type;
+		readonly targetBefore: RuntimeItemSchema.Type;
+		readonly sourceAfter?: RuntimeItemSchema.Type;
+		readonly targetAfter?: RuntimeItemSchema.Type;
 	}
 }
 
@@ -89,14 +88,8 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 		interactionUid: resolved.rule.uid,
 		on: resolved.rule.on,
 	} satisfies applyReceiveItemsRuntimeFx.Result["event"];
-	const sourceAfter = nextRuntime.items.find(
-		(item): item is BoardRuntimeItemSchema.Type =>
-			item.id === source.id && item.location.scope === LocationScopeEnumSchema.enum.Board,
-	);
-	const targetAfter = nextRuntime.items.find(
-		(item): item is BoardRuntimeItemSchema.Type =>
-			item.id === target.id && item.location.scope === LocationScopeEnumSchema.enum.Board,
-	);
+	const sourceAfter = nextRuntime.items.find((item) => item.id === source.id);
+	const targetAfter = nextRuntime.items.find((item) => item.id === target.id);
 	const result = {
 		event,
 		sourceBefore: source,

@@ -7,9 +7,6 @@ export const JobQueueRequestSchema = z
 		id: IdSchema,
 		ownerItemId: IdSchema,
 		executionUid: IdSchema,
-
-		/** The cohort lives in this line's Input/Delivery locations; further collection is sealed. */
-		materialSelected: z.literal(true).optional(),
 	})
 	.strict()
 	.meta({

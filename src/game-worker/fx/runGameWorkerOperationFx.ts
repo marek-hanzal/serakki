@@ -19,8 +19,6 @@ import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
@@ -132,7 +130,7 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		)
 		.with(
 			{
-				_tag: P.union("ItemNotFoundError", "ItemNotOnBoardError", "ItemJobScopedError"),
+				_tag: "ItemNotFoundError",
 				itemId: P.string,
 			},
 			({ _tag, itemId }) => ({
@@ -179,54 +177,6 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 				message: "The Production cannot accept this request.",
 				itemId: ownerItemId,
 				executionUid,
-				domainTag: _tag,
-			}),
-		)
-		.with(
-			{
-				_tag: "LineInputClosedError",
-				ownerItemId: P.string,
-				executionUid: P.string,
-				inputIndex: P.number,
-			},
-			({ _tag, ownerItemId, executionUid, inputIndex }) => ({
-				code: "input-closed",
-				message: "The material input is closed.",
-				itemId: ownerItemId,
-				executionUid,
-				inputIndex,
-				domainTag: _tag,
-			}),
-		)
-		.with(
-			{
-				_tag: "LineInputEmptyError",
-				ownerItemId: P.string,
-				executionUid: P.string,
-				inputIndex: P.number,
-			},
-			({ _tag, ownerItemId, executionUid, inputIndex }) => ({
-				code: "input-empty",
-				message: "The material input is empty.",
-				itemId: ownerItemId,
-				executionUid,
-				inputIndex,
-				domainTag: _tag,
-			}),
-		)
-		.with(
-			{
-				_tag: "InputMaterialNotFoundError",
-				ownerItemId: P.string,
-				executionUid: P.string,
-				inputIndex: P.number,
-			},
-			({ _tag, ownerItemId, executionUid, inputIndex }) => ({
-				code: "control-unavailable",
-				message: "The requested material input does not exist.",
-				itemId: ownerItemId,
-				executionUid,
-				inputIndex,
 				domainTag: _tag,
 			}),
 		)
@@ -489,34 +439,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						value: {
 							removed: removed.length > 0,
 						},
-					};
-				}),
-		)
-		.with(
-			{
-				op: "input.autofill",
-			},
-			({ op, payload }) =>
-				Effect.gen(function* () {
-					yield* assertLineControlFx(payload);
-					return {
-						op,
-						value: {
-							scheduledItemCount: yield* autofillLineInputFx(payload),
-						},
-					};
-				}),
-		)
-		.with(
-			{
-				op: "input.withdraw",
-			},
-			({ op, payload }) =>
-				Effect.gen(function* () {
-					yield* assertLineControlFx(payload);
-					return {
-						op,
-						value: yield* withdrawLineInputFx(payload),
 					};
 				}),
 		)

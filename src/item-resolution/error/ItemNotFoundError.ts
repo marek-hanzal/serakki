@@ -1,7 +1,7 @@
 import { Data } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { LocationSchema } from "~/item-location/schema/LocationSchema";
+import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
 /**
  * An item lookup found no canonical item or no live item at one location.
@@ -9,5 +9,5 @@ import type { LocationSchema } from "~/item-location/schema/LocationSchema";
 export class ItemNotFoundError extends Data.TaggedError("ItemNotFoundError")<{
 	itemUid?: IdSchema.Type;
 	itemId?: IdSchema.Type;
-	location?: LocationSchema.Type;
+	location?: BoardLocationSchema.Type;
 }> {}

@@ -7,7 +7,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import {
@@ -28,24 +27,14 @@ const target = {
 
 it.each([
 	{
-		mode: "consume",
 		distance: "any",
 	},
 	{
-		mode: "reserve",
-		distance: "any",
-	},
-	{
-		mode: "consume",
-		distance: "spaces",
-	},
-	{
-		mode: "reserve",
 		distance: "spaces",
 	},
 ] as const)(
-	"keeps $distance presence through storage, then removes Consume or retains Reserve at $mode start",
-	({ mode, distance }) => {
+	"observes $distance material absence after Board consumption and pauses already-paid work",
+	({ distance }) => {
 		const query = {
 			distance,
 			selector: {
@@ -76,7 +65,6 @@ it.each([
 								input: [
 									{
 										type: "materials",
-										mode,
 										query: {
 											...query,
 											distance: "far",
@@ -150,25 +138,6 @@ it.each([
 					location: sourceLocation(1),
 				});
 				yield* checkPresenceFx(true);
-				expect(
-					yield* autofillLineInputFx({
-						...target,
-						inputIndex: 0,
-					}),
-				).toBe(1);
-				expect(
-					(yield* readRuntimeFx()).items.find((item) => item.id === "material")?.location
-						.scope,
-				).toBe("delivery");
-				yield* checkPresenceFx(true);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 2000,
-				});
-				expect(
-					(yield* readRuntimeFx()).items.find((item) => item.id === "material")?.location
-						.scope,
-				).toBe("input");
-				yield* checkPresenceFx(true);
 				yield* enqueueLineFx(target);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 100,
@@ -176,22 +145,18 @@ it.each([
 				const running = yield* readRuntimeFx();
 				expect(running.jobs).toHaveLength(1);
 				expect(running.items.find((item) => item.id === "material")?.location.scope).toBe(
-					mode === "consume" ? undefined : "reserved",
+					undefined,
 				);
-				yield* checkPresenceFx(mode === "reserve");
+				yield* checkPresenceFx(false);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,
 				});
 				const completed = yield* readRuntimeFx();
-				if (mode === "consume") {
-					expect(completed.jobs).toEqual(running.jobs);
-					expect(completed.jobs[0]?.remainingMs).toBe(1000);
-				} else expect(completed.jobs).toEqual([]);
+				expect(completed.jobs).toEqual(running.jobs);
+				expect(completed.jobs[0]?.remainingMs).toBe(1000);
 				expect(completed.jobQueue).toEqual([]);
-				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(
-					mode === "consume" ? 0 : 1,
-				);
-				yield* checkPresenceFx(mode === "reserve");
+				expect(completed.items.filter((item) => item.id === "material")).toHaveLength(0);
+				yield* checkPresenceFx(false);
 			}).pipe(
 				useGameFx({
 					config,

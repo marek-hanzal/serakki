@@ -4,7 +4,6 @@ import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferen
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
-import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -17,17 +16,10 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import type { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
-import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import type { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
-import type { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
-import type { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
@@ -39,8 +31,8 @@ interface InteractionRuntimeProps {
 	readonly rule: InteractionSchema.Type;
 	readonly ruleIndex: number;
 	readonly runtime: RuntimeSchema.Type;
-	readonly source: BoardRuntimeItemSchema.Type;
-	readonly target: BoardRuntimeItemSchema.Type;
+	readonly source: RuntimeItemSchema.Type;
+	readonly target: RuntimeItemSchema.Type;
 	readonly visitedInteractions?: ReadonlySet<string>;
 }
 
@@ -61,21 +53,13 @@ export type InteractionRuntimeError =
 	| DropDestinationUnavailableError
 	| CounterEvaluationError
 	| ConditionEvaluationError
-	| ItemJobScopedError
 	| ItemNotFoundError
-	| ItemNotOnBoardError
-	| ItemNotOnGridError
-	| ItemStatefulError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
 	| ItemLineUseNotFoundError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
-	| InputContextError
 	| InputRunPlanInvalidError
-	| JobNotFoundError
-	| JobNotReadyError
-	| JobQueueFullError
 	| SpaceNotFoundError
 	| ItemOutcomeInteractionUnavailableError;
 

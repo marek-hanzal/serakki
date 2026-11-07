@@ -1,4 +1,3 @@
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
@@ -11,7 +10,7 @@ import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemRef
 import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { removeRuntimeItemFx } from "~/game-runtime/fx/removeRuntimeItemFx";
+import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { readRuntimeCommandTargetFx } from "~/game-runtime/fx/readRuntimeCommandTargetFx";
 
 export namespace removeItemRuntimeTransitionFx {
@@ -69,15 +68,12 @@ export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 
 	const disappearedEvent = {
 		type: GameEventEnumSchema.enum.ItemDisappeared,
-		space: (yield* readItemPhysicalContextFx({
-			item,
-			runtime,
-		})).origin.space,
+		space: item.location.space,
 		itemId: item.id,
 		itemUid: item.item.uid,
 		location: item.location,
 	} satisfies GameEventSchema.Type;
-	const removal = yield* removeRuntimeItemFx({
+	const removal = yield* removeRuntimeItemIdentityFx({
 		item,
 		runtime,
 	});

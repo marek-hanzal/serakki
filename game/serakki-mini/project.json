@@ -15470,7 +15470,6 @@
 				"job:started": "ijw32mlemae12vdyp0kz9lo7",
 				"job:aborted": "avaxbsa7uaxoo01y9lfnc4qx",
 				"item:spawned": "elimu23r1lj7128bampftj0s",
-				"item:input-stored": "uoimkyf8dxad8q4fvjoznz0j",
 				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
 				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
 				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
@@ -15478,8 +15477,7 @@
 				"item:expired": "huor6bfv03ctq6aj3xs7sudw",
 				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
 				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
-				"item:swapped": "hp5epo5hznpiearnat1ufe96",
-				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4"
+				"item:swapped": "hp5epo5hznpiearnat1ufe96"
 			}
 		},
 		"spaces": [
@@ -56583,7 +56581,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58649,7 +58646,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58688,7 +58684,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58727,7 +58722,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -64572,7 +64566,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -64831,7 +64824,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -64871,7 +64863,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -64883,7 +64874,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68184,7 +68174,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -72812,6 +72801,126 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "8d47e290-18f1-435d-a515-804ffcd9a4f8",
+						"title": "Trace The Western Observatory requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pz24h2xjelsaayvwauha3bsq"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "d46becc8-22f6-4fbe-923e-dbd11c6de883",
+						"title": "Trace The Overgrown Shrine requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "pnnmvoacojy2a5z31fz4m13u"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "9c178365-11a4-4e3f-a130-30c92f4d5ef3",
+						"title": "Trace The Courtyard Cistern — Blooming Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "jitv527kiwjyym0f8tzsnka1"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "27854374-2182-4cdb-b66d-8855ae0808da",
+						"title": "Trace The Abandoned Mine requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "wyhrb29r7pxsu51zeowewzwk"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "9c4770f8-373a-45b3-817c-d9ecc2b2facb",
+						"title": "Trace The Forgotten Library — Mine Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "9f01cf26-4da4-44d7-afa6-1de429e626fa",
+						"title": "Trace The Courtyard Cistern — Scorched Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "otjpdkdjtej8seuwp74npy7b"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "0c0676d6-aab0-43ce-a4ca-33f88e7341b0",
+						"title": "Trace The Forgotten Library — Sooty Mine Token requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "dg4vygy4tv28a946htvjr7hp"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "d0a78e81-a52e-48c0-9bd9-aaa63e1a939a",
+						"title": "Survey The Homeward Crossing requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
+								},
+								"distance": "any"
+							},
+							"min": 1
+						}
 					}
 				],
 				"production": {
@@ -72821,20 +72930,7 @@
 							"uid": "5e3773cd-508e-4516-a431-431ef5e4c025",
 							"title": "Trace The Western Observatory",
 							"description": "Study the recovered clue to reveal this entrance here. The clue is returned. The entrance leads to the same preserved rooms even when restored.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "pz24h2xjelsaayvwauha3bsq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -72855,26 +72951,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3"
+							"visible": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3",
+							"available": "8d47e290-18f1-435d-a515-804ffcd9a4f8"
 						},
 						{
 							"uid": "45c66dba-55fa-44e4-9d93-19ec79e814ae",
 							"title": "Trace The Overgrown Shrine",
 							"description": "Study the Observatory Insight Token to reveal this entrance here. The token stays with you. Restoring the entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "pnnmvoacojy2a5z31fz4m13u"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -72895,26 +72979,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a"
+							"visible": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a",
+							"available": "d46becc8-22f6-4fbe-923e-dbd11c6de883"
 						},
 						{
 							"uid": "dad0e050-bfa8-42c1-a5b9-a02b47f34921",
 							"title": "Trace The Courtyard Cistern — Blooming Token",
 							"description": "Follow the Blooming Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "jitv527kiwjyym0f8tzsnka1"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -72935,7 +73007,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b"
+							"visible": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b",
+							"available": "9c178365-11a4-4e3f-a130-30c92f4d5ef3"
 						},
 						{
 							"uid": "d8d6de72-e5a3-4067-a168-48582a7a3e41",
@@ -72951,19 +73024,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "wyhrb29r7pxsu51zeowewzwk"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -72987,26 +73047,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "d5f014b4-b4a6-5382-97ab-fd726960ee8a"
+							"visible": "d5f014b4-b4a6-5382-97ab-fd726960ee8a",
+							"available": "27854374-2182-4cdb-b66d-8855ae0808da"
 						},
 						{
 							"uid": "a8ad897e-ee4b-429e-bd4b-51ff57da872e",
 							"title": "Trace The Forgotten Library — Mine Token",
 							"description": "Study the Mine Insight Token to trace the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "nmmog6sedrrbe3xdkuuxh5uk"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -73027,7 +73075,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "fc97bdc6-d201-574e-bda9-17dc40e3093a"
+							"visible": "fc97bdc6-d201-574e-bda9-17dc40e3093a",
+							"available": "9c4770f8-373a-45b3-817c-d9ecc2b2facb"
 						},
 						{
 							"uid": "d88952d6-3007-4f58-8787-f1f73ba4cb2d",
@@ -73043,7 +73092,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -73073,20 +73121,7 @@
 							"uid": "e74eec5c-ad13-48cc-8370-aae2d2dac330",
 							"title": "Trace The Courtyard Cistern — Scorched Token",
 							"description": "Follow the Scorched Garden Token to reveal the Courtyard Cistern. The token stays with you; a restored entrance leads to the same preserved rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "otjpdkdjtej8seuwp74npy7b"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -73107,26 +73142,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "f0122754-5cc5-5535-a138-30ca6a619786"
+							"visible": "f0122754-5cc5-5535-a138-30ca6a619786",
+							"available": "9f01cf26-4da4-44d7-afa6-1de429e626fa"
 						},
 						{
 							"uid": "33864d90-afcc-40f6-a9e1-7f20fc8b21a2",
 							"title": "Trace The Forgotten Library — Sooty Mine Token",
 							"description": "The sooty record still points to the Forgotten Library. Your token is returned; restoring the entrance preserves the same rooms.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "dg4vygy4tv28a946htvjr7hp"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -73147,26 +73170,14 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "93332c4e-af4e-5a38-bd17-31c1216a6756"
+							"visible": "93332c4e-af4e-5a38-bd17-31c1216a6756",
+							"available": "0c0676d6-aab0-43ce-a4ca-33f88e7341b0"
 						},
 						{
 							"uid": "2bd0e296-6480-4583-8a13-0747a3a01c12",
 							"title": "Survey The Homeward Crossing",
 							"description": "Lend the Spectral Family Seal to mark the foundations. The seal is returned, together with a guide to the materials and new workings in the places you explored.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "y1gx6ltz9l1yxx0r7git8z74"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -73289,7 +73300,8 @@
 								"base": 3000
 							},
 							"ui": "default",
-							"visible": "d2fee078-e90f-56d4-9e8e-db0816b6b956"
+							"visible": "d2fee078-e90f-56d4-9e8e-db0816b6b956",
+							"available": "d0a78e81-a52e-48c0-9bd9-aaa63e1a939a"
 						}
 					]
 				}
@@ -86286,6 +86298,21 @@
 							"not": false,
 							"hint": "Bring a lit reading lamp closer."
 						}
+					},
+					{
+						"uid": "e4f56e2d-8ff2-436a-9545-2f72933a6447",
+						"title": "Write And Fold The Sheets requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "b091dqrb1h3nql4xxscpo6jw"
+								},
+								"distance": "any"
+							},
+							"min": 1
+						}
 					}
 				],
 				"production": {
@@ -86305,19 +86332,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "b091dqrb1h3nql4xxscpo6jw"
-										},
-										"distance": "any"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -86329,7 +86343,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -86373,7 +86386,8 @@
 									}
 								]
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "e4f56e2d-8ff2-436a-9545-2f72933a6447"
 						}
 					]
 				}
@@ -88281,7 +88295,38 @@
 					"scale": 1,
 					"materialUid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "41d88a2b-ac76-435d-8610-279a410d806d",
+						"title": "Dress A Marble Block requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "ba0cc576-c574-4c10-abf4-6669db3187ab",
+						"title": "Sort Mica From Tailings requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -88299,19 +88344,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -88334,7 +88366,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "41d88a2b-ac76-435d-8610-279a410d806d"
 						},
 						{
 							"uid": "1d04e80d-53df-469f-a56a-75884f22c24f",
@@ -88350,19 +88383,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -88385,7 +88405,8 @@
 							"runtimeMs": {
 								"base": 1200
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "ba0cc576-c574-4c10-abf4-6669db3187ab"
 						}
 					]
 				}
@@ -91901,7 +91922,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -91941,7 +91961,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -91953,7 +91972,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -91993,7 +92011,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -92005,7 +92022,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -94956,7 +94972,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -94996,7 +95011,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -95008,7 +95022,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95523,7 +95536,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95563,7 +95575,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -95575,7 +95586,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95615,7 +95625,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -95627,7 +95636,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95711,6 +95719,21 @@
 							"min": 1,
 							"not": false
 						}
+					},
+					{
+						"uid": "0d3e9bd0-e256-40cb-9d88-b0fd6900aade",
+						"title": "Cut A Timber Brace requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "rayixo9xp0iw60h90b4adlos"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
 					}
 				],
 				"reactions": [
@@ -95767,19 +95790,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "rayixo9xp0iw60h90b4adlos"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -95817,7 +95827,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "0d3e9bd0-e256-40cb-9d88-b0fd6900aade"
 						},
 						{
 							"uid": "168e047b-b449-5ea9-9566-42bde78f79e6",
@@ -103596,7 +103607,38 @@
 					"scale": 1,
 					"materialUid": "e85d5d0e-cf6f-4708-9ede-c169e97bedb7"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "ed27b777-7342-46dd-9ecf-da37c9a19705",
+						"title": "Dress A Marble Block requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "243e5e15-a114-427a-8548-b815d3705713",
+						"title": "Sort Mica From Tailings requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "p6q15wrnq6xhioq021b0sy9t"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"production": {
 					"maxQueueSize": 1,
 					"lines": [
@@ -103614,19 +103656,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "trvw5lpizj3ohjpqy8w3acwo"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -103649,7 +103678,8 @@
 							"runtimeMs": {
 								"base": 2000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "ed27b777-7342-46dd-9ecf-da37c9a19705"
 						},
 						{
 							"uid": "9ccd8f0f-1ead-446c-9394-66d9290433e3",
@@ -103665,19 +103695,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "p6q15wrnq6xhioq021b0sy9t"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -103700,7 +103717,8 @@
 							"runtimeMs": {
 								"base": 1200
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "243e5e15-a114-427a-8548-b815d3705713"
 						}
 					]
 				}
@@ -109434,7 +109452,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109473,7 +109490,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109512,7 +109528,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109551,7 +109566,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109590,7 +109604,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -109629,7 +109642,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -111883,7 +111895,6 @@
 											},
 											"distance": "close"
 										},
-										"mode": "consume",
 										"quantity": 1
 									}
 								],
@@ -112022,7 +112033,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -112061,7 +112071,6 @@
 										},
 										"distance": "any"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],

@@ -4,7 +4,6 @@ import type { InputRunPlanInvalidError } from "~/production-input/error/InputRun
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { Data } from "effect";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
-import type { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 
@@ -19,7 +18,6 @@ export class ItemOutcomeInteractionUnavailableError extends Data.TaggedError(
 		| InteractionUnavailableError
 		| InputRunPlanInvalidError
 		| DropDestinationUnavailableError
-		| ItemStatefulError
 		| JobOwnerBusyError
 		| SpaceNotFoundError;
 }> {}

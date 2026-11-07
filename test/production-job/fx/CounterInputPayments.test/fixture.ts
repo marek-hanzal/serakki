@@ -112,6 +112,17 @@ export const createCounterPaymentConfigFn = () => {
 							uid: "pair",
 							title: "Split payments",
 							input: [
+								{
+									type: "materials",
+									quantity: 2,
+									query: {
+										distance: "far",
+										selector: {
+											type: "item",
+											itemUid: "water",
+										},
+									},
+								},
 								counterInput,
 								counterInput,
 							],

@@ -9,7 +9,6 @@ import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -40,7 +39,7 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		},
 	});
 	for (let index = 0; index < 3; index += 1) {
-		const water = yield* spawnItemFx({
+		yield* spawnItemFx({
 			id: `runtime:water:${id}:${index}`,
 			itemUid: "water",
 			location: {
@@ -54,18 +53,8 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 				},
 			},
 		});
-		yield* bufferInputMaterialForTestFx({
-			ownerItemId: owner.id,
-			executionUid: readItemLineUseUidFn({
-				type: "production",
-				uid: lineUid,
-			}),
-			inputIndex: 0,
-			sourceItemId: water.id,
-			sourceItemRevision: water.revision,
-		});
 	}
-	const tool = yield* spawnItemFx({
+	yield* spawnItemFx({
 		id: `runtime:tool:${id}`,
 		itemUid: "tool",
 		location: {
@@ -74,20 +63,10 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 				spaceUid: "home",
 			}),
 			position: {
-				x: 2,
+				x: 4,
 				y,
 			},
 		},
-	});
-	yield* bufferInputMaterialForTestFx({
-		ownerItemId: owner.id,
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: lineUid,
-		}),
-		inputIndex: 1,
-		sourceItemId: tool.id,
-		sourceItemRevision: tool.revision,
 	});
 	return owner;
 });
@@ -217,6 +196,20 @@ describe("GameSession Speed up admission", () => {
 							},
 						});
 					}
+					yield* spawnItemFx({
+						id: "runtime:tool",
+						itemUid: "tool",
+						location: {
+							scope: "board",
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 4,
+								y: 0,
+							},
+						},
+					});
 				}),
 			);
 
@@ -268,20 +261,6 @@ describe("GameSession Speed up admission", () => {
 							}),
 							position: {
 								x: 3,
-								y: 0,
-							},
-						},
-					});
-					yield* spawnItemFx({
-						id: "runtime:tool:late",
-						itemUid: "tool",
-						location: {
-							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 4,
 								y: 0,
 							},
 						},

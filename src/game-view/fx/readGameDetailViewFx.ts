@@ -11,11 +11,8 @@ import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
-import { readLineInputAutofillCoverageFx } from "~/production-input/fx/readLineInputAutofillCoverageFx";
-import { isItemProductionAdmissionOpenFn } from "~/production-job/fn/isItemProductionAdmissionOpenFn";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
@@ -43,10 +40,7 @@ const readBlockingHintFn = ({
 }): GameViewSchema.RuleHint | undefined =>
 	!visible || gate.active ? undefined : readRuleHintFn(gate);
 
-const projectInputFn = (
-	input: readItemLineInputsFx.Input,
-	controllable: boolean,
-): GameViewSchema.DetailInput =>
+const projectInputFn = (input: readItemLineInputsFx.Input): GameViewSchema.DetailInput =>
 	match(input)
 		.with(
 			{
@@ -64,25 +58,12 @@ const projectInputFn = (
 			{
 				type: "materials",
 			},
-			({
-				inputIndex,
-				filled,
-				available,
-				availableQuantity,
-				committed,
-				canWithdraw,
-				canAutofill,
-				clock,
-			}) => ({
+			({ inputIndex, availableQuantity, ready, paid }) => ({
 				type: "materials" as const,
 				inputIndex,
-				filled,
-				available,
 				availableQuantity,
-				committed,
-				canWithdraw: controllable && canWithdraw,
-				canAutofill: controllable && canAutofill,
-				clock,
+				ready,
+				paid,
 			}),
 		)
 		.exhaustive();
@@ -116,10 +97,10 @@ const projectReactionFn = (reaction: readItemReactionsFx.Reaction): GameViewSche
 							{
 								type: "materials",
 							},
-							({ storedQuantity, ready }) => ({
+							({ availableQuantity, ready }) => ({
 								type: "materials" as const,
 								inputIndex,
-								storedQuantity,
+								availableQuantity,
 								ready,
 							}),
 						)
@@ -166,10 +147,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 			queueReady: false,
 			playReady: false,
 		};
-	const { origin } = yield* readItemPhysicalContextFx({
-		item: owner,
-		runtime,
-	});
+	const origin = owner.location;
 	const visibility = yield* evaluateConditionGateFx({
 		definitions: owner.item,
 		conditionUid: line.visible,
@@ -180,17 +158,6 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	const visible = visibility.active;
-	if (owner.location.scope !== "board")
-		return {
-			line,
-			runtimeMs: line.runtimeMs.base,
-			visible,
-			enabled: false,
-			blockingHint: undefined,
-			materialVisualAvailable: false,
-			queueReady: false,
-			playReady: false,
-		};
 	const availability = yield* evaluateConditionGateFx({
 		definitions: owner.item,
 		conditionUid: line.available,
@@ -208,31 +175,20 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 	});
 	const enabled = availability.active;
-	const hasMaterialInput = line.input.length > 0;
-	const inspectMaterials = visible && enabled && hasMaterialInput;
-	const coverage = inspectMaterials
-		? yield* readLineInputAutofillCoverageFx({
-				ownerItemId: owner.id,
-				executionUid: line.uid,
-				runtime,
-			})
-		: undefined;
-	const materialsAvailable = coverage?.type === "complete";
-	const materialVisualAvailable =
-		// Own outbound claims keep the tint stable; only settled material admits a start.
-		materialsAvailable || coverage?.plan.remainingMissingQuantityWithIncoming === 0;
+	const input = yield* resolveLineInputsFx({
+		inputs: line.input,
+		ownerItemId: owner.id,
+		executionUid: line.uid,
+		origin,
+		subject: owner,
+		runtime,
+	});
+	const materialsAvailable = input.every(({ resolution }) => resolution.ready);
+	const materialVisualAvailable = materialsAvailable;
 	let queueReady = false;
 	let playReady = false;
-	const productionAdmissionOpen = visible && enabled && isItemProductionAdmissionOpenFn(owner);
+	const productionAdmissionOpen = visible && enabled;
 	if (productionAdmissionOpen) {
-		const input = yield* resolveLineInputsFx({
-			inputs: line.input,
-			ownerItemId: owner.id,
-			executionUid: line.uid,
-			origin,
-			subject: owner,
-			runtime,
-		});
 		const queue = yield* resolveJobQueueFx({
 			owner,
 			runtime,
@@ -250,7 +206,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 				),
 			);
 		}
-		playReady = queueReady && (!hasMaterialInput || materialsAvailable);
+		playReady = queueReady && materialsAvailable;
 	}
 	return {
 		line,
@@ -346,7 +302,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 				remainingMs: job?.remainingMs,
 				durationMs: job?.durationMs,
 			},
-			inputs: inputs.map((input) => projectInputFn(input, controllable)),
+			inputs: inputs.map(projectInputFn),
 		});
 	}
 	return lines;

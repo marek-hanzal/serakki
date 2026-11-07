@@ -22,7 +22,6 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			},
 		},
 		quantity: 2,
-		mode: "consume",
 	};
 	const localLogic = {
 		conditions: [
@@ -75,6 +74,15 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 			forge: {
 				...timeConditions,
 				...forge,
+				counters: [
+					{
+						uid: "energy",
+						title: "Energy",
+						min: 0,
+						max: 2,
+						initial: 2,
+					},
+				],
 
 				production: {
 					maxQueueSize: 2,
@@ -84,6 +92,14 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							title: "Blocked",
 							description: "Blocked work",
 							input: [
+								{
+									type: "counter",
+									target: {
+										type: "self",
+									},
+									counterUid: "energy",
+									cost: 1,
+								},
 								material,
 							],
 							available:
@@ -163,6 +179,11 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				id: "owner",
 				revision: "revision:owner",
 				item: config.items.forge,
+				counters: {
+					energy: {
+						value: 2,
+					},
+				},
 
 				location: board(0),
 			},
@@ -178,15 +199,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 				revision: "revision:buffer",
 				item: config.items.water,
 
-				location: {
-					scope: "input",
-					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "blocked",
-					}),
-					inputIndex: 0,
-				},
+				location: board(1),
 			},
 		],
 	};
@@ -202,7 +215,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 					spaceUid: "home",
 				}),
 				position: {
-					x: 0,
+					x: 3,
 					y: 0,
 				},
 			},

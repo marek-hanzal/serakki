@@ -91,7 +91,7 @@ export const SpaceExecutionDetail = ({
 									type: "materials",
 								},
 								(input) =>
-									`${input.mode} · ${readSelectorLabelFn({
+									`Consumed · ${readSelectorLabelFn({
 										selector: input.query.selector,
 										items: config.itemById,
 									})} · ${input.quantity} · ${input.query.distance}`,

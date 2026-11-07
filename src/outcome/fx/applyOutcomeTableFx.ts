@@ -9,8 +9,6 @@ export namespace applyOutcomeTableFx {
 	export interface Props {
 		readonly outcome: resolveOutcomeTableFx.Result;
 		readonly runtime: RuntimeSchema.Type;
-		/** Live pre-settlement ownership, independent of the pinned condition snapshot. */
-		readonly ownershipRuntime?: RuntimeSchema.Type;
 		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 }
@@ -19,7 +17,6 @@ export namespace applyOutcomeTableFx {
 export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	outcome: table,
 	runtime,
-	ownershipRuntime = runtime,
 	visitedInteractions,
 }: applyOutcomeTableFx.Props) {
 	let draft = runtime;
@@ -38,7 +35,6 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 			outcome,
 			origin: table.placementOrigin,
 			runtime: draft,
-			ownershipRuntime,
 			visitedInteractions,
 		});
 		if (result.type === "block") return result;

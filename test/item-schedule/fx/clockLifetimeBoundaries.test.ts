@@ -8,7 +8,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
 import { readTimerLinesFn } from "~/item-schedule/fn/readTimerLinesFn";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -28,7 +27,7 @@ const board = (x: number) => ({
 });
 
 describe("Clock lifetime boundaries", () => {
-	it("ages phase and lifetime outside Board and across a scope transition", () => {
+	it("ages Board phase and lifetime in the selected Space across a position change", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
@@ -66,16 +65,6 @@ describe("Clock lifetime boundaries", () => {
 
 					location: board(1),
 				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:owner",
-					}),
-					inputIndex: 0,
-					sourceItemId: material.id,
-					sourceItemRevision: material.revision,
-				});
 				const stored = yield* readRuntimeFx();
 				const aging = yield* advanceItemSchedulesFx({
 					stepStart: stored,
@@ -100,7 +89,7 @@ describe("Clock lifetime boundaries", () => {
 						item.id === material.id
 							? {
 									...item,
-									location: board(1),
+									location: board(2),
 								}
 							: item,
 					),
@@ -132,7 +121,7 @@ describe("Clock lifetime boundaries", () => {
 			});
 		}
 	});
-	it("explicitly removes a buffered Clock owner and returns its buffered roots from the outer owner", () => {
+	it("explicitly removes a Board Clock owner without relocating its independent peers", () => {
 		const base = createTemporaryMaterialLifecycleTestConfig();
 		const config = GameConfigSchema.parse({
 			...base,
@@ -163,7 +152,6 @@ describe("Clock lifetime boundaries", () => {
 												},
 											},
 											quantity: 1,
-											mode: "consume",
 										},
 									],
 								}),
@@ -216,41 +204,17 @@ describe("Clock lifetime boundaries", () => {
 
 					location: board(0),
 				});
-				const material = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "material",
 					itemUid: "temporary",
 
 					location: board(1),
 				});
-				const child = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "child",
 					itemUid: "residue",
 
 					location: board(2),
-				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId: material.id,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "buffer",
-					}),
-					inputIndex: 0,
-					sourceItemId: child.id,
-					sourceItemRevision: child.revision,
-				});
-				const current = (yield* readRuntimeFx()).items.find(
-					(item) => item.id === material.id,
-				);
-				if (current === undefined) throw new Error("Missing material owner.");
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:owner",
-					}),
-					inputIndex: 0,
-					sourceItemId: current.id,
-					sourceItemRevision: current.revision,
 				});
 				return yield* tickClockFx(100);
 			}).pipe(
@@ -334,21 +298,11 @@ describe("Clock lifetime boundaries", () => {
 
 					location: board(0),
 				});
-				const material = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "material",
 					itemUid: "temporary",
 
 					location: board(1),
-				});
-				yield* bufferInputMaterialForTestFx({
-					ownerItemId: "owner",
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:owner",
-					}),
-					inputIndex: 0,
-					sourceItemId: material.id,
-					sourceItemRevision: material.revision,
 				});
 				yield* startLineFx({
 					ownerItemId: "owner",

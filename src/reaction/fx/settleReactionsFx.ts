@@ -4,8 +4,6 @@ import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCand
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { Effect, Option } from "effect";
-import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
-import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { isMatching, match, P } from "ts-pattern";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -21,7 +19,6 @@ import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { assertSpaceExecutionContextFx } from "~/space/fx/assertSpaceExecutionContextFx";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { readSpaceExecutionOriginFn } from "~/space/fn/readSpaceExecutionOriginFn";
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { attemptImmediateLineFx } from "~/production-line/fx/attemptImmediateLineFx";
@@ -106,10 +103,7 @@ const readOwnerFx = Effect.fnUntraced(function* (identity: Identity, runtime: Ru
 					return {
 						identity,
 						definitions: item.item,
-						origin: (yield* readItemPhysicalContextFx({
-							item,
-							runtime,
-						})).origin,
+						origin: item.location,
 						states: item.reactions,
 						sequence: item.reactionSequence ?? 0,
 						subject: item,
@@ -243,10 +237,7 @@ const readOwnersFx = Effect.fnUntraced(function* (
 				itemUid: item.item.uid,
 			},
 			definitions: item.item,
-			origin: (yield* readItemPhysicalContextFx({
-				item,
-				runtime,
-			})).origin,
+			origin: item.location,
 			states: item.reactions,
 			sequence: item.reactionSequence ?? 0,
 			subject: item,
@@ -458,7 +449,6 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 	attempted: ReadonlySet<string>,
 	spaces?: ReadonlySet<string>,
 ) {
-	const physicalContext = yield* createItemPhysicalContextReaderFx(runtime);
 	const queryCandidates = yield* createItemQueryCandidatesFx(runtime);
 	const lightingSources = yield* createLightingSourcesFx(runtime);
 	// Bind once per observation wave, not per Condition. This scope ends before
@@ -467,7 +457,6 @@ const observeReactionsFx = Effect.fnUntraced(function* (
 		const owners = yield* readOwnersFx(runtime, spaces);
 		return yield* observeOwnersFx(runtime, attempted, owners);
 	}).pipe(
-		Effect.provideService(ItemPhysicalContextFx, physicalContext),
 		Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
 		Effect.provideService(LightingSourcesFx, lightingSources),
 		Effect.provideService(RuntimeFx, {
@@ -535,7 +524,14 @@ const attemptReactionFx = Effect.fnUntraced(function* (
 			)
 			.exhaustive(),
 	};
-	if (isMatching({ type: "sequence" }, reaction))
+	if (
+		isMatching(
+			{
+				type: "sequence",
+			},
+			reaction,
+		)
+	)
 		return yield* attemptDirectOutcomeSequenceFx({
 			...context,
 			...execution,
@@ -665,7 +661,14 @@ export const settleReactionsFx = Effect.fnUntraced(function* (
 			const applied = yield* attemptReactionFx(owner, activation, draft);
 			changed ||= applied.runtime !== draft;
 			draft = applied.runtime;
-			if (isMatching({ type: P.union("success", "noop") }, applied))
+			if (
+				isMatching(
+					{
+						type: P.union("success", "noop"),
+					},
+					applied,
+				)
+			)
 				draft = yield* markActivationFx(draft, activation, "fired");
 			facts.push(...applied.facts);
 		}

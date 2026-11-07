@@ -4,7 +4,6 @@ import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readG
 import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
 import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import {
-	board,
 	config,
 	historyPropsFn,
 	identityRuntimesFn,
@@ -375,19 +374,9 @@ describe("diagnostic history delta boundaries", () => {
 
 	it.each([
 		101,
-	])("bounds %i default changes and deliveries with exact overflow marking", (count) => {
+	])("bounds %i default changes with exact overflow marking", (count) => {
 		const ids = idsFn(count).sort((left, right) => left.localeCompare(right));
-		const items = ids.map((id) => ({
-			...itemFn(id),
-			location: {
-				scope: "delivery" as const,
-				phase: "returning" as const,
-				generation: 0,
-				remainingDurationMs: 50,
-				origin: board,
-				returnFrom: board,
-			},
-		}));
+		const items = ids.map((id) => itemFn(id));
 		const entry = readGameDiagnosticHistoryEntryFn(
 			historyPropsFn(
 				runtimeFn({
@@ -407,7 +396,6 @@ describe("diagnostic history delta boundaries", () => {
 		expect(entry.defaultProductionsChanged.map(({ owner }) => owner.runtimeItemId)).toEqual(
 			ids.slice(0, 100),
 		);
-		expect(entry.deliveries.map(({ item }) => item.runtimeItemId)).toEqual(ids.slice(0, 100));
 		expect(entry.truncated).toBe(count > 100);
 	});
 });

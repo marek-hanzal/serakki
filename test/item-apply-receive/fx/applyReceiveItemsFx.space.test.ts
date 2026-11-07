@@ -741,7 +741,7 @@ describe("receiver-owned Space interaction", () => {
 		});
 	});
 
-	it("preserves buffered material ownership and queued production when its owner travels", () => {
+	it("preserves Inventory contents and queued production when its owner travels", () => {
 		const config = makeConfig();
 
 		config.items.source.production = {
@@ -762,7 +762,6 @@ describe("receiver-owned Space interaction", () => {
 								},
 							},
 							quantity: 1,
-							mode: "reserve",
 						},
 					],
 					runtimeMs: {
@@ -773,19 +772,15 @@ describe("receiver-owned Space interaction", () => {
 			],
 		};
 		const state = makeState();
-		state.items.push({
-			id: "buffer",
-			itemUid: "blocker",
-			location: {
-				scope: "input",
-				ownerItemId: "runtime:source",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line",
-				}),
-				inputIndex: 0,
-			},
+		const inventory = readSpaceInstanceIdFn({
+			spaceUid: "home",
+			ownerItemId: "runtime:source",
 		});
+		state.items[0]!.inventories = {
+			home: inventory,
+		};
+		state.spaceUidByInstance[inventory] = "home";
+		state.items.push(boardItem("inventory:material", "blocker", 0, inventory));
 		state.jobQueue.push({
 			id: "request",
 			ownerItemId: "runtime:source",
@@ -803,9 +798,15 @@ describe("receiver-owned Space interaction", () => {
 			),
 		);
 		expect(result.attempt._tag === "Success").toBe(true);
-		expect(result.after.items.find((item) => item.id === "buffer")).toEqual(
-			result.before.items.find((item) => item.id === "buffer"),
+		expect(result.after.items.find((item) => item.id === "inventory:material")).toBe(
+			result.before.items.find((item) => item.id === "inventory:material"),
 		);
+		expect(
+			result.after.items.find((item) => item.id === "runtime:source")?.inventories,
+		).toEqual({
+			home: inventory,
+		});
+		expect(result.after.spaceUidByInstance).toEqual(result.before.spaceUidByInstance);
 		expect(result.after.jobQueue).toEqual(result.before.jobQueue);
 		expect(
 			result.after.items.find((item) => item.id === "runtime:source")?.location,

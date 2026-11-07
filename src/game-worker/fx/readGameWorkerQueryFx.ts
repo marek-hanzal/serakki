@@ -108,12 +108,7 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 								}),
 								claims: readGridLocationClaimsFn({
 									runtime,
-								})
-									.filter((claim) => claim.location.space === space)
-									.map(({ kind, ...claim }) => ({
-										...claim,
-										kind: kind === "occupant" ? "board" : "delivery-origin",
-									})),
+								}).filter((claim) => claim.location.space === space),
 							},
 						},
 					};

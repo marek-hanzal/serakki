@@ -8,8 +8,6 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
-import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
-import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
@@ -220,10 +218,9 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			dirty = false;
 			const { board, detail, interaction } = yield* Effect.gen(function* () {
 				const queryCandidates = yield* createItemQueryCandidatesFx(snapshot.runtime);
-				const physicalContext = yield* createItemPhysicalContextReaderFx(snapshot.runtime);
 				const lightingSources = yield* createLightingSourcesFx(snapshot.runtime);
 				// Only immutable programs and weak ordinal metadata outlive this projection.
-				// Candidate values, ancestry lookups and light sources belong to this exact snapshot.
+				// Candidate values and light sources belong to this exact snapshot.
 				return yield* Effect.gen(function* () {
 					const board =
 						selected.boardObservationRevision !== null
@@ -249,7 +246,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 					};
 				}).pipe(
 					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
-					Effect.provideService(ItemPhysicalContextFx, physicalContext),
 					Effect.provideService(LightingSourcesFx, lightingSources),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(snapshot.runtime),

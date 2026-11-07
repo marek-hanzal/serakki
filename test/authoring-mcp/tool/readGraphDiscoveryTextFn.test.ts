@@ -92,7 +92,6 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 		edgeKind: "line-material",
 		metadata: {
 			inputIndex: 7,
-			mode: "reserve",
 			quantity: 2,
 		},
 	};
@@ -145,8 +144,8 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 		[
 			...rows.slice(0, -2),
 			rows.at(-2),
-			"  input: Fawn [item:fawn] ×2; line-material; inputIndex=7; mode=reserve",
-			"  input: Fawn [item:fawn] ×2; line-material; inputIndex=0; mode=reserve",
+			"  input: Fawn [item:fawn] ×2; line-material; inputIndex=7",
+			"  input: Fawn [item:fawn] ×2; line-material; inputIndex=0",
 			rows.at(-1),
 			...Array<string>(2).fill(
 				"  output: Puppy with Fawn [item:puppy-fawn]; line-item-outcome; chance=0; alternative=true",
@@ -272,7 +271,6 @@ it("retains line hydration identity without replaying operation details for ever
 				kind: "line-material",
 				operationId: lineId,
 				metadata: {
-					mode: "reserve",
 					distance: "far",
 					quantity: 2,
 				},
@@ -287,7 +285,7 @@ it("retains line hydration identity without replaying operation details for ever
 	expect(text.match(/lineUid=/g)).toHaveLength(1);
 	expect(text.match(/operationId=/g)).toHaveLength(1);
 	expect(text.match(/--line-material-->/g)).toHaveLength(2);
-	expect(text).toContain("mode=reserve; distance=far; quantity=2");
+	expect(text).toContain("distance=far; quantity=2");
 });
 
 it("keeps participant evidence local to each batch query sharing the same operation", () => {
@@ -320,7 +318,6 @@ it("keeps participant evidence local to each batch query sharing the same operat
 							edgeKind: "line-material",
 							metadata: {
 								quantity: 2,
-								mode: "reserve",
 								distance: "far",
 							},
 						},
@@ -384,9 +381,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 		})),
 	});
 	const [inputs, outputs, references] = text.split("Query: ").slice(1);
-	expect(inputs).toContain(
-		"input: Fawn [item:fawn] ×2; line-material; mode=reserve; distance=far",
-	);
+	expect(inputs).toContain("input: Fawn [item:fawn] ×2; line-material; distance=far");
 	expect(inputs).not.toContain("  output:");
 	expect(outputs).toContain(
 		"output: Puppy with Fawn [item:puppy-fawn] ×1–2; line-item-outcome; chance=0; alternative=true",

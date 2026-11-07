@@ -22,22 +22,6 @@ const actorSchema = z
 	})
 	.strict();
 
-const deliverySchema = z
-	.object({
-		itemId: IdSchema,
-		itemUid: IdSchema,
-		materialUid: IdSchema,
-		generation: NonNegativeIntegerSchema,
-		phase: z.enum([
-			"outbound",
-			"returning",
-		]),
-		origin: BoardLocationSchema,
-		destination: BoardLocationSchema.nullable(),
-		targetItemId: IdSchema.optional(),
-	})
-	.strict();
-
 const environmentSchema = z
 	.object({
 		atmosphereUid: IdSchema.nullable(),
@@ -92,7 +76,6 @@ const boardSchema = z
 		spaceUid: IdSchema,
 		navigationNotice: navigationNoticeSchema.nullable(),
 		actors: z.array(actorSchema),
-		deliveries: z.array(deliverySchema),
 		environment: environmentSchema,
 	})
 	.strict();
@@ -147,23 +130,9 @@ const inputSchema = z.discriminatedUnion("type", [
 		.object({
 			type: z.literal("materials"),
 			inputIndex: NonNegativeIntegerSchema,
-			filled: NonNegativeIntegerSchema,
-			available: z.boolean(),
-			availableQuantity: NonNegativeIntegerSchema,
-			committed: z.boolean(),
-			canWithdraw: z.boolean(),
-			canAutofill: z.boolean(),
-			clock: z
-				.object({
-					kind: z.enum([
-						"expiry",
-						"cycle",
-					]),
-					remainingMs: TimeSchema,
-					durationMs: TimeSchema,
-				})
-				.strict()
-				.optional(),
+			availableQuantity: NonNegativeIntegerSchema.optional(),
+			ready: z.boolean().optional(),
+			paid: z.boolean(),
 		})
 		.strict(),
 	z
@@ -217,7 +186,7 @@ const reactionInputSchema = z.discriminatedUnion("type", [
 		.object({
 			type: z.literal("materials"),
 			inputIndex: NonNegativeIntegerSchema,
-			storedQuantity: NonNegativeIntegerSchema,
+			availableQuantity: NonNegativeIntegerSchema,
 			ready: z.boolean(),
 		})
 		.strict(),
@@ -372,12 +341,6 @@ const appearanceSchema = z
 		materialUid: IdSchema,
 	})
 	.strict();
-const flightIdentitySchema = z
-	.object({
-		itemId: IdSchema,
-		generation: NonNegativeIntegerSchema,
-	})
-	.strict();
 const hintFields = {
 	sequence: NonNegativeIntegerSchema,
 	space: IdSchema,
@@ -434,50 +397,6 @@ const hintSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			...hintFields,
-			kind: z.literal("delivery-departed"),
-			delivery: deliverySchema,
-			previousBoardLocation: BoardLocationSchema,
-			appearance: appearanceSchema,
-		})
-		.strict(),
-	z
-		.object({
-			...hintFields,
-			kind: z.literal("delivery-retargeted"),
-			flight: flightIdentitySchema,
-			delivery: deliverySchema,
-		})
-		.strict(),
-	z
-		.object({
-			...hintFields,
-			kind: z.literal("delivery-ended"),
-			flight: flightIdentitySchema,
-			result: z.discriminatedUnion("kind", [
-				z
-					.object({
-						kind: z.literal("board"),
-						itemUid: IdSchema,
-						location: BoardLocationSchema,
-					})
-					.strict(),
-				z
-					.object({
-						kind: z.literal("off-board"),
-						itemUid: IdSchema,
-					})
-					.strict(),
-				z
-					.object({
-						kind: z.literal("removed"),
-					})
-					.strict(),
-			]),
-		})
-		.strict(),
-	z
-		.object({
-			...hintFields,
 			kind: z.literal("audio"),
 			event: SfxEventEnumSchema,
 			strength: z.number().min(1).max(3),
@@ -501,7 +420,6 @@ export type GameViewSchema = typeof GameViewSchema;
 export namespace GameViewSchema {
 	export type Type = z.infer<GameViewSchema>;
 	export type Actor = z.infer<typeof actorSchema>;
-	export type Delivery = z.infer<typeof deliverySchema>;
 	export type Environment = z.infer<typeof environmentSchema>;
 	export type Board = z.infer<typeof boardSchema>;
 	export type NavigationNotice = z.infer<typeof navigationNoticeSchema>;

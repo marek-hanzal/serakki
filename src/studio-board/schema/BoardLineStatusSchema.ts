@@ -14,7 +14,6 @@ const AdmissionBlockerSchema = z.union([
 			"owner-unavailable",
 			"queue-full",
 			"owner-busy",
-			"pending-delivery",
 			"enqueue-conditions",
 			"invalid-runtime",
 		]),
@@ -59,9 +58,6 @@ export const BoardLineStatusSchema = z
 				status: JobStatusEnumSchema,
 				canContinue: z.boolean(),
 				blockers: z.array(LineRuleBlockerSchema),
-				materials: z.strictObject({
-					reserved: NonNegativeIntegerSchema,
-				}),
 			}),
 		),
 		requests: z.array(
@@ -85,6 +81,7 @@ export const BoardLineStatusSchema = z
 							inputIndex: NonNegativeIntegerSchema,
 							type: z.literal("materials"),
 							ready: z.boolean(),
+							availableQuantity: NonNegativeIntegerSchema,
 							missingQuantity: NonNegativeIntegerSchema.optional(),
 						}),
 						z.strictObject({
@@ -102,11 +99,6 @@ export const BoardLineStatusSchema = z
 				ruleBlockers: z.array(LineRuleBlockerSchema),
 				enqueue: AdmissionSchema,
 				start: AdmissionSchema,
-				autofill: z.strictObject({
-					complete: z.boolean(),
-					selectedItemCount: NonNegativeIntegerSchema,
-					missingQuantity: NonNegativeIntegerSchema,
-				}),
 			}),
 		),
 	})

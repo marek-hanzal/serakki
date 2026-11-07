@@ -5,7 +5,7 @@ import { ScheduleStateSchema } from "~/item-schedule/schema/ScheduleStateSchema"
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LocationSchema } from "~/item-location/schema/LocationSchema";
+import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
 import { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
@@ -28,7 +28,7 @@ export const RuntimeItemSchema = z
 		/**
 		 * Current concrete location owned by this live item.
 		 */
-		location: LocationSchema.describe("The current concrete location owned by this item."),
+		location: BoardLocationSchema.describe("The exact Board cell occupied by this item."),
 		schedule: ScheduleStateSchema.optional(),
 		lineSelectionLocks: z.record(IdSchema, LineSelectionLockSchema).optional(),
 		counters: z.record(IdSchema, CounterStateSchema).optional(),

@@ -108,7 +108,7 @@ describe("blocked job completion", () => {
 		);
 		expect(
 			result.blocked.items.find((item) => item.id === "runtime:blocked-tool")?.location.scope,
-		).toBe("reserved");
+		).toBe("board");
 		expect(result.blocked.items.some((item) => item.item.uid === "water")).toBe(false);
 		expect(result.blocked.items.filter((item) => item.item.uid === "ingot")).toEqual([]);
 
@@ -129,9 +129,6 @@ describe("blocked job completion", () => {
 			}),
 		]);
 		expect(result.recovered.runtime.jobs).toEqual([]);
-		expect(
-			result.recovered.runtime.items.some((item) => item.location.scope === "reserved"),
-		).toBe(false);
 		expect(result.recovered.runtime.items.some((item) => item.item.uid === "water")).toBe(
 			false,
 		);

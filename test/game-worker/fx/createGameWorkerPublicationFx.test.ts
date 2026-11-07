@@ -13,7 +13,6 @@ import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosph
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-import { ItemPhysicalContextFx } from "~/item-location/context/ItemPhysicalContextFx";
 import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 
 type View = Extract<
@@ -141,15 +140,11 @@ describe("Worker publication credit", () => {
 							const query = Option.getOrThrow(
 								yield* Effect.serviceOption(ItemQueryCandidatesFx),
 							);
-							const physical = Option.getOrThrow(
-								yield* Effect.serviceOption(ItemPhysicalContextFx),
-							);
 							const lighting = Option.getOrThrow(
 								yield* Effect.serviceOption(LightingSourcesFx),
 							);
 							for (const prepared of [
 								query,
-								physical,
 								lighting,
 							]) {
 								expect(prepared.runtime).toBe(runtime);

@@ -9,7 +9,6 @@ import { applyPlacementPlanFn } from "~/item-placement/fn/applyPlacementPlanFn";
 import { assertPlacementPlanCompleteFx } from "~/item-placement/fx/assertPlacementPlanCompleteFx";
 import { planBoardPlacementFx } from "~/item-placement/fx/planBoardPlacementFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -80,15 +79,15 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 					return yield* Effect.fail(
 						new CheatItemPositionUnavailableError({
 							location: exactLocation,
-							reason: claim.kind === "occupant" ? "occupied" : "delivery-origin",
-							message: `Space ${space} position (${x}, ${y}) is ${claim.kind === "occupant" ? "occupied" : "reserved for a delivery return"} by item ${claim.itemId}.`,
+							reason: "occupied",
+							message: `Space ${space} position (${x}, ${y}) is occupied by item ${claim.itemId}.`,
 						}),
 					);
 			}
 			const plan = yield* planBoardPlacementFx({
 				item,
 				origin: exactLocation ?? {
-					scope: LocationScopeEnumSchema.enum.Board,
+					scope: "board",
 					space,
 					position: {
 						x: Math.floor(geometry.width / 2),

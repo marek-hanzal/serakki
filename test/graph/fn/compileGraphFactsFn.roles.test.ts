@@ -85,11 +85,9 @@ it("preserves independent item roles in a compiler-valid cyclic authored world",
 	).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
-				mode: "consume",
 				quantity: 1,
 			}),
 			expect.objectContaining({
-				mode: "reserve",
 				quantity: 1,
 			}),
 		]),

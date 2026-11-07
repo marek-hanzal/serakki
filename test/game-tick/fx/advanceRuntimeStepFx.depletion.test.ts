@@ -40,6 +40,7 @@ it("does not announce a queued job erased by another job's template outcome in t
 						...production,
 						...forge.production!.lines[0],
 						input: [],
+						available: undefined,
 						outcome: {
 							type: "roll-set",
 							sets: [

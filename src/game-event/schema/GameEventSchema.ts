@@ -5,9 +5,6 @@ import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { InputLocationSchema } from "~/item-location/schema/InputLocationSchema";
-import { LocationSchema } from "~/item-location/schema/LocationSchema";
-import { ReservedLocationSchema } from "~/item-location/schema/ReservedLocationSchema";
 
 import { GameEventEnumSchema } from "./GameEventEnumSchema";
 
@@ -30,19 +27,6 @@ const currentSpaceChangedEventSchema = z
 		currentSpace: IdSchema,
 		/** Captured active definition of the viewed instance destroyed during this transition. */
 		destroyedSpaceUid: IdSchema.optional(),
-	})
-	.strict();
-
-const lineInputAutofillStartedEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"LineInputAutofillStarted",
-		]),
-		space: IdSchema.describe("The physical Space where this event occurred."),
-		ownerItemId: IdSchema,
-		itemUid: IdSchema,
-		executionUid: IdSchema,
-		scheduledQuantity: PositiveIntegerSchema,
 	})
 	.strict();
 
@@ -109,7 +93,6 @@ const jobAbortedEventSchema = z
 		executionUid: IdSchema,
 		reason: z.enum([
 			"owner-removed",
-			"material-removed",
 			"player-cancelled",
 		]),
 	})
@@ -194,11 +177,7 @@ const itemPlacedEventSchema = z
 		itemId: IdSchema,
 		itemUid: IdSchema,
 		originItemId: IdSchema,
-		previousLocation: z.union([
-			InputLocationSchema,
-			ReservedLocationSchema,
-			BoardLocationSchema,
-		]),
+		previousLocation: BoardLocationSchema,
 		location: BoardLocationSchema,
 	})
 	.strict();
@@ -223,24 +202,7 @@ const itemConsumedEventSchema = z
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
 		itemUid: IdSchema,
-		sourceLocation: z.union([
-			InputLocationSchema,
-			BoardLocationSchema,
-		]),
-	})
-	.strict();
-
-const itemInputStoredEventSchema = z
-	.object({
-		type: GameEventEnumSchema.extract([
-			"ItemInputStored",
-		]),
-		sourceItemId: IdSchema,
-		itemUid: IdSchema,
-		previousSourceLocation: BoardLocationSchema,
-		ownerItemId: IdSchema,
-		executionUid: IdSchema,
-		inputIndex: z.number().int().nonnegative(),
+		sourceLocation: BoardLocationSchema,
 	})
 	.strict();
 
@@ -252,7 +214,7 @@ const itemDisappearedEventSchema = z
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		itemId: IdSchema,
 		itemUid: IdSchema,
-		location: LocationSchema,
+		location: BoardLocationSchema,
 	})
 	.strict();
 
@@ -288,7 +250,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	itemRemovedEventSchema,
 	currentSpaceChangedEventSchema,
 	jobQueuedEventSchema,
-	lineInputAutofillStartedEventSchema,
 	jobQueueClearedEventSchema,
 	jobStartedEventSchema,
 	jobCompletedEventSchema,
@@ -300,7 +261,6 @@ export const GameEventSchema = z.discriminatedUnion("type", [
 	itemMovedEventSchema,
 	itemSwappedEventSchema,
 	itemConsumedEventSchema,
-	itemInputStoredEventSchema,
 	itemDisappearedEventSchema,
 ]);
 

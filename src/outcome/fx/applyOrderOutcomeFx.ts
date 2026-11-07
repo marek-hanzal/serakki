@@ -29,12 +29,7 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 	});
 	for (const candidate of outcome.candidates) {
 		const target = runtime.items.find(({ id }) => id === candidate.itemId);
-		if (
-			target === undefined ||
-			target.item.uid !== candidate.itemUid ||
-			target.location.scope !== "board"
-		)
-			continue;
+		if (target === undefined || target.item.uid !== candidate.itemUid) continue;
 		const accepted = yield* enqueueLineRuntimeFx({
 			executionUid,
 			ownerItemId: target.id,

@@ -448,9 +448,7 @@ export const GraphEdgeRow = ({
 						),
 					)
 					.otherwise(() => null)}
-				{annotations.input?.type !== "materials" ? null : (
-					<span>{annotations.input.mode === "consume" ? "Consume" : "Reserve"}</span>
-				)}
+				{annotations.input?.type !== "materials" ? null : <span>Consume</span>}
 				{match(annotations.input)
 					.with(
 						{

@@ -15967,7 +15967,6 @@
 				"job:started": "ijw32mlemae12vdyp0kz9lo7",
 				"job:aborted": "avaxbsa7uaxoo01y9lfnc4qx",
 				"item:spawned": "elimu23r1lj7128bampftj0s",
-				"item:input-stored": "uoimkyf8dxad8q4fvjoznz0j",
 				"item:consumed": "uoimkyf8dxad8q4fvjoznz0j",
 				"item-detail:closed": "jds2ufexkrwsd8d971fr167p",
 				"item-detail:opened": "v84lteiusbdwrd3f14lm94q8",
@@ -15976,7 +15975,6 @@
 				"item:disappeared": "w1v289htioc7lwo96p2rw2gd",
 				"job:queued": "t4ps0gbfy3c4ybc1vkr1ij31",
 				"item:swapped": "hp5epo5hznpiearnat1ufe96",
-				"line-input:autofill-started": "r8j85m4ar8fhx0ialyk6f1u4",
 				"item:interacted": "vl75fu7cnkiv0tmprga9t3cx"
 			}
 		},
@@ -17056,7 +17054,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -17068,7 +17065,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -17080,7 +17076,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -17987,7 +17982,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -17999,7 +17993,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -18011,7 +18004,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -18124,7 +18116,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -18425,7 +18416,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -18437,7 +18427,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -18449,7 +18438,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -18790,7 +18778,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -18802,7 +18789,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -18814,7 +18800,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -19517,7 +19502,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -19529,7 +19513,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -19541,7 +19524,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -19652,7 +19634,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -19664,7 +19645,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -19759,7 +19739,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -19771,7 +19750,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -19783,7 +19761,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -20521,7 +20498,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -20533,7 +20509,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -20641,7 +20616,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -20653,7 +20627,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -20727,7 +20700,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21066,6 +21038,151 @@
 							"min": 1,
 							"hint": "Wanna meat? Hunter wants a forest!"
 						}
+					},
+					{
+						"uid": "43f7dded-43ea-4732-956b-92c384a8c152",
+						"title": "Hunt For Steak requirements",
+						"root": {
+							"type": "group",
+							"uid": "12445d22-e413-43dd-94fc-5dfa556ae670",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "wqoijk2kx2c313gw99g507iw"
+										},
+										"distance": "near-close"
+									},
+									"min": 1,
+									"hint": "Hunter without a forest is no hunter"
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "1755f771-b998-42df-b29b-b27a3dc45992",
+						"title": "Hunt For Raw Meat requirements",
+						"root": {
+							"type": "group",
+							"uid": "fd5d0aa8-349c-4abe-9565-eec76ff1e096",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "wqoijk2kx2c313gw99g507iw"
+										},
+										"distance": "near-close"
+									},
+									"min": 1,
+									"hint": "Wanna meat? Hunter wants a forest!"
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "9ea6ae1b-ef39-4f0e-a132-b3d822ef30a1",
+						"title": "Hunt Fawn requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "6076d3c2-ae9a-4ff8-9ba0-93eb2fef6e53",
+						"title": "Hunt Wild Boar requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "a5424efa-b0d1-4692-9323-70f8e3b02c41",
+						"title": "Hunt Shorn Wild Boar requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "907520c3-6fba-4c05-a14b-2d9239bad472",
+						"title": "Hunt Wolf requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "be89ccfd-9ed6-4b66-8d74-ccbf2b58f831",
+						"title": "Hunt Bear requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
 					}
 				],
 				"trigger": "open",
@@ -21082,23 +21199,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "j3uy7jal3539u6u1zqup1mcz"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21117,7 +21221,7 @@
 									}
 								]
 							},
-							"available": "eebe9071-5bef-566b-bcf2-ee0050f20fc7",
+							"available": "43f7dded-43ea-4732-956b-92c384a8c152",
 							"artwork": "ygces9f1ynk9qr5yrs3fl8q7",
 							"runtimeMs": {
 								"base": 180000
@@ -21134,23 +21238,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "j3uy7jal3539u6u1zqup1mcz"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21169,7 +21260,7 @@
 									}
 								]
 							},
-							"available": "071f3927-5ac3-5e34-94f5-8a73ca6b2d5f",
+							"available": "1755f771-b998-42df-b29b-b27a3dc45992",
 							"artwork": "e3credp19j7on2s4n2y7d4f8",
 							"runtimeMs": {
 								"base": 150000
@@ -21190,19 +21281,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -21214,7 +21292,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21237,7 +21314,8 @@
 							"runtimeMs": {
 								"base": 30000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "9ea6ae1b-ef39-4f0e-a132-b3d822ef30a1"
 						},
 						{
 							"uid": "l2k0fxmls3sbzkhiimek26yw",
@@ -21253,19 +21331,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -21277,7 +21342,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21300,7 +21364,8 @@
 							"runtimeMs": {
 								"base": 45000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "6076d3c2-ae9a-4ff8-9ba0-93eb2fef6e53"
 						},
 						{
 							"uid": "vbubmqxtje7il30bqu1wc51r",
@@ -21316,19 +21381,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -21340,7 +21392,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21363,7 +21414,8 @@
 							"runtimeMs": {
 								"base": 40000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "a5424efa-b0d1-4692-9323-70f8e3b02c41"
 						},
 						{
 							"uid": "i11qdmv8wvfyqroutmtn8pw3",
@@ -21379,19 +21431,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -21403,7 +21442,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -21426,7 +21464,8 @@
 							"runtimeMs": {
 								"base": 60000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "907520c3-6fba-4c05-a14b-2d9239bad472"
 						},
 						{
 							"uid": "cv16l5t3iukteel9v6j6jbxe",
@@ -21442,19 +21481,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "j9ni85pox4gjt7uu3ud04kkj"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								},
 								{
@@ -21466,7 +21492,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -21489,7 +21514,8 @@
 							"runtimeMs": {
 								"base": 90000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "be89ccfd-9ed6-4b66-8d74-ccbf2b58f831"
 						}
 					]
 				}
@@ -21734,7 +21760,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -22508,7 +22533,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 6
 								},
 								{
@@ -22520,7 +22544,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -23638,7 +23661,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -23650,7 +23672,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -23745,7 +23766,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -23819,7 +23839,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -24434,7 +24453,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -24446,7 +24464,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -24458,7 +24475,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -25097,7 +25113,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -25109,7 +25124,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -25277,7 +25291,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -25316,7 +25329,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -25355,7 +25367,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -25439,7 +25450,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -25524,7 +25534,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -26937,7 +26946,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 6
 								},
 								{
@@ -26949,7 +26957,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -26961,7 +26968,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27190,7 +27196,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -27202,7 +27207,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -27214,7 +27218,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27594,7 +27597,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -27606,7 +27608,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -27618,7 +27619,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -27743,7 +27743,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -27755,7 +27754,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -27767,7 +27765,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -28246,7 +28243,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -28258,7 +28254,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -28307,7 +28302,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -28346,7 +28340,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -28742,7 +28735,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -28754,7 +28746,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -28876,7 +28867,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -28888,7 +28878,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -29224,7 +29213,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -30198,7 +30186,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -30210,7 +30197,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -30222,7 +30208,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -30234,7 +30219,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -30961,7 +30945,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -30973,7 +30956,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -30985,7 +30967,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31087,7 +31068,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31127,7 +31107,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31209,7 +31188,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -31351,7 +31329,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -31363,7 +31340,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -31375,7 +31351,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31423,7 +31398,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -31932,7 +31906,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -31944,7 +31917,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -31956,7 +31928,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -32270,7 +32241,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -32344,7 +32314,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -33776,7 +33745,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -33788,7 +33756,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -33800,7 +33767,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -33913,7 +33879,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -34956,7 +34921,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -35030,7 +34994,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -35264,7 +35227,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -35312,7 +35274,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -35351,7 +35312,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -37062,7 +37022,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 6
 								}
 							],
@@ -37322,7 +37281,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -37334,7 +37292,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -37482,7 +37439,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -37494,7 +37450,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -37839,7 +37794,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -37851,7 +37805,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -37863,7 +37816,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -38102,7 +38054,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -38114,7 +38065,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -38162,7 +38112,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -38409,7 +38358,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -38421,7 +38369,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -38991,7 +38938,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -39003,7 +38949,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -39015,7 +38960,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -40064,7 +40008,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -40357,7 +40300,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -40431,7 +40373,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -40501,7 +40442,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -40513,7 +40453,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -40551,7 +40490,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -40563,7 +40501,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -40575,7 +40512,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -40631,7 +40567,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -41135,7 +41070,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -41743,7 +41677,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -42485,7 +42418,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -42902,7 +42834,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -42914,7 +42845,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43035,7 +42965,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43109,7 +43038,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43195,7 +43123,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -43207,7 +43134,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -43219,7 +43145,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -43846,7 +43771,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -43858,7 +43782,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -43907,7 +43830,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -43946,7 +43868,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -44253,7 +44174,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -44265,7 +44185,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -44277,7 +44196,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -44607,7 +44525,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -44619,7 +44536,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -45186,7 +45102,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45198,7 +45113,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -45210,7 +45124,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -45312,7 +45225,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -45324,7 +45236,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -45373,7 +45284,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -45412,7 +45322,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -45511,7 +45420,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -45523,7 +45431,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -45535,7 +45442,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -46052,7 +45958,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48636,6 +48541,238 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "75b15210-1055-4ae9-ada0-6f98752e2cdf",
+						"title": "Well Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "9f9bd5b1-7285-40cc-b765-d027aa34e839",
+						"title": "Sawmill Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "180b958d-945d-4ab6-a769-70629e5ef741",
+						"title": "Stoneworks Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "bdc7c907-0923-4925-a5c5-ac8342109f06",
+						"title": "Carpenter Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "f2561fcd-79b1-49ae-9a4b-a12fc49dbeb4",
+						"title": "Charcoal Kiln Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "a71efb73-7353-43c1-86a6-d92658c968fe",
+						"title": "Waste Incinerator Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "47d4a5cf-c0d3-408f-af40-732cf6702de7",
+						"title": "School - Tier 1 Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "386ba85b-c3b0-4813-b6d3-a949eae3f3eb",
+						"title": "Townhall II Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "690e7ac6-8ced-4578-b85f-8e08cf412c84",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "group",
+									"uid": "903140d5-1d3a-442f-941b-352018c1b481",
+									"title": "",
+									"operator": "and",
+									"children": [
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a House first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Well first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "vzszf54dp2dsk1epd2qnte03"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Sawmill first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "dv790bcpr47j0c98uu8k89tf"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build Stoneworks first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "yc0am9mudbeggwjs6dzusk3j"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Carpenter workshop first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "cf5wj8sin5bzx02srb49u1sg"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Charcoal Kiln first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "tacmmsi662wvdnoz6i21n1wp"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Waste Incinerator first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "dob6o4r9l8xrn7u5iamgfpyg"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build School - Tier 1 first."
+										}
+									]
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"trigger": "open",
@@ -48652,23 +48789,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48692,7 +48816,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "2153da56-d0fa-5d4e-806b-e1e590fb50cf"
+							"visible": "2153da56-d0fa-5d4e-806b-e1e590fb50cf",
+							"available": "75b15210-1055-4ae9-ada0-6f98752e2cdf"
 						},
 						{
 							"uid": "s21ektx9ks9ps8yziynozevl",
@@ -48704,23 +48829,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48744,7 +48856,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "9255ebaa-9703-522a-b369-5b2ebe498d97"
+							"visible": "9255ebaa-9703-522a-b369-5b2ebe498d97",
+							"available": "9f9bd5b1-7285-40cc-b765-d027aa34e839"
 						},
 						{
 							"uid": "ae200749d7cn9yqvp8e8q3dj",
@@ -48756,23 +48869,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48796,7 +48896,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "7aa41575-c219-5d62-a2fe-98be6945ddcf"
+							"visible": "7aa41575-c219-5d62-a2fe-98be6945ddcf",
+							"available": "180b958d-945d-4ab6-a769-70629e5ef741"
 						},
 						{
 							"uid": "exgl6k2fufge6rm8zhhzewrl",
@@ -48808,23 +48909,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48848,7 +48936,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "bf828603-0d6a-5250-9058-15acb33e167b"
+							"visible": "bf828603-0d6a-5250-9058-15acb33e167b",
+							"available": "bdc7c907-0923-4925-a5c5-ac8342109f06"
 						},
 						{
 							"uid": "ztq4jjcnu2p8vigbukxwv0zs",
@@ -48860,23 +48949,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48900,7 +48976,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "ae50bad7-9318-58a9-b714-c294e48e7c62"
+							"visible": "ae50bad7-9318-58a9-b714-c294e48e7c62",
+							"available": "f2561fcd-79b1-49ae-9a4b-a12fc49dbeb4"
 						},
 						{
 							"uid": "irgx8z55povf50ssfv0m4mv9",
@@ -48912,23 +48989,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -48952,7 +49016,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "55766a9f-5595-5d15-a29f-d03cc72dabc3"
+							"visible": "55766a9f-5595-5d15-a29f-d03cc72dabc3",
+							"available": "a71efb73-7353-43c1-86a6-d92658c968fe"
 						},
 						{
 							"uid": "fn1jdvbd3bry9fig31k3w8td",
@@ -48964,23 +49029,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -49004,7 +49056,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "3bf2ccee-c4cf-5dca-8d71-423b6bf5cad7"
+							"visible": "3bf2ccee-c4cf-5dca-8d71-423b6bf5cad7",
+							"available": "47d4a5cf-c0d3-408f-af40-732cf6702de7"
 						},
 						{
 							"uid": "n2zb8q444o2yvhawanosgbk0",
@@ -49020,7 +49073,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -49032,18 +49084,6 @@
 									},
 									"counterUid": "uses",
 									"cost": 3
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
 								}
 							],
 							"outcome": {
@@ -49061,7 +49101,7 @@
 									}
 								]
 							},
-							"available": "d5d3b366-0ffe-5d7c-856e-e2c6615a5fbd",
+							"available": "386ba85b-c3b0-4813-b6d3-a949eae3f3eb",
 							"artwork": "dtuzdkf4lo7h6azmdgpv059f",
 							"runtimeMs": {
 								"base": 45000
@@ -49248,7 +49288,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -49260,7 +49299,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -49309,7 +49347,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -49321,7 +49358,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -49906,7 +49942,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -49980,7 +50015,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -50066,7 +50100,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -50881,7 +50914,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -50919,7 +50951,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -51507,7 +51538,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -51598,7 +51628,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -51672,7 +51701,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -52957,6 +52985,321 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "f4010a35-ad03-479e-b78a-76fc3231db2c",
+						"title": "Gardener Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "fe7dcf15-4c16-459d-93a1-7ae6df0f6972",
+						"title": "Grain Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "aac8397c-d37b-4d8f-82d6-fb210b773a64",
+						"title": "Grass Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "5f24a278-0aa8-4d55-b3e4-5f99885a3557",
+						"title": "Corn Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "3ed5baea-6b8f-453d-86dd-d406003ffb46",
+						"title": "Vegetable Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "0e046329-7d3c-4d07-b62c-6e5600a5500c",
+						"title": "Fruit Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "df77f7f4-0263-459a-abe5-a05fa7ccb5ba",
+						"title": "Farmers Market Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "b34049b4-b3bd-48c8-9815-18a73f866a91",
+						"title": "Herbalist Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "464e124b-2a3d-40e8-b732-78721429a2fc",
+						"title": "Flower Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "a657fdde-89ff-489f-8627-c668141a1319",
+						"title": "Pumpkin Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "b87273f4-3e63-49eb-971d-c6978b2ee1e6",
+						"title": "Flax Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "0fc11c9c-af1a-4e84-99aa-675eb3706fc2",
+						"title": "Cotton Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "9f7d9916-74f4-426e-acb3-03274086b934",
+						"title": "Rapeseed Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "781ffb1d-f0bd-44b9-80cb-f6a1a37416f9",
+						"title": "Sunflower Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "4e42de80-4e38-400e-8701-1b6ac179bdcf",
+						"title": "Grape Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "4b8d34fd-4d33-4bf0-bade-718340c2f0a9",
+						"title": "Hop Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "809b48ea-5cad-4624-afd3-52852102d745",
+						"title": "Sugar Beet Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "c80d3729-72a2-4aa8-b4e7-819c12e83117",
+						"title": "Sugar Cane Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "f79f00a5-2ae7-4e17-8095-a7f27840431b",
+						"title": "Coffee Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "021fc965-2fe7-4058-acb3-4d97684d9162",
+						"title": "Cacao Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "07351fd5-e092-4155-ac7d-83e11ccda92d",
+						"title": "Dye Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
 					}
 				],
 				"trigger": "open",
@@ -52973,23 +53316,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53001,7 +53331,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53025,7 +53354,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "874be698-0c83-531c-82fa-95e9f37fca0d"
+							"visible": "874be698-0c83-531c-82fa-95e9f37fca0d",
+							"available": "f4010a35-ad03-479e-b78a-76fc3231db2c"
 						},
 						{
 							"uid": "d6m8q0echg67880izryhzuo4",
@@ -53037,23 +53367,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53065,7 +53382,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53089,7 +53405,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "3e961e32-7a3a-5724-aba4-e1eb3c23eddd"
+							"visible": "3e961e32-7a3a-5724-aba4-e1eb3c23eddd",
+							"available": "fe7dcf15-4c16-459d-93a1-7ae6df0f6972"
 						},
 						{
 							"uid": "aj2gq5ffti97afeyscdwweq4",
@@ -53101,23 +53418,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53129,7 +53433,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53153,7 +53456,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "fed83455-3da9-5aa8-a5f4-922bfa08f399"
+							"visible": "fed83455-3da9-5aa8-a5f4-922bfa08f399",
+							"available": "aac8397c-d37b-4d8f-82d6-fb210b773a64"
 						},
 						{
 							"uid": "gaqtqehpz6ohxpcus4eljplz",
@@ -53165,23 +53469,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53193,7 +53484,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53217,7 +53507,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "b5d939d5-b42b-59fe-8e00-039299f17c4f"
+							"visible": "b5d939d5-b42b-59fe-8e00-039299f17c4f",
+							"available": "5f24a278-0aa8-4d55-b3e4-5f99885a3557"
 						},
 						{
 							"uid": "pq11x42dx57qjocdp2joqbcn",
@@ -53229,23 +53520,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53257,7 +53535,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53281,7 +53558,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "e0543255-daec-5400-953d-d4f9bb871aef"
+							"visible": "e0543255-daec-5400-953d-d4f9bb871aef",
+							"available": "3ed5baea-6b8f-453d-86dd-d406003ffb46"
 						},
 						{
 							"uid": "kbo1hxpmw8x2deg1wh25rfof",
@@ -53293,23 +53571,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53321,7 +53586,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53345,7 +53609,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "fa0b00b3-4b9a-5dc0-ab34-1289bb78997c"
+							"visible": "fa0b00b3-4b9a-5dc0-ab34-1289bb78997c",
+							"available": "0e046329-7d3c-4d07-b62c-6e5600a5500c"
 						},
 						{
 							"uid": "jjac9vs1w9v32g1st5bj7imz",
@@ -53357,23 +53622,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53385,7 +53637,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53409,7 +53660,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "b2335e43-b9f6-562c-a38a-7e14358a427e"
+							"visible": "b2335e43-b9f6-562c-a38a-7e14358a427e",
+							"available": "df77f7f4-0263-459a-abe5-a05fa7ccb5ba"
 						},
 						{
 							"uid": "wzrngaoqaquibznagcl6oz4c",
@@ -53421,23 +53673,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53449,7 +53688,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53473,7 +53711,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "c45237cf-320e-5feb-949e-9702b95ca5cb"
+							"visible": "c45237cf-320e-5feb-949e-9702b95ca5cb",
+							"available": "b34049b4-b3bd-48c8-9815-18a73f866a91"
 						},
 						{
 							"uid": "gu602ogdqf76xx6o501ypig0",
@@ -53485,23 +53724,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53513,7 +53739,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53537,7 +53762,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "5bfa0c33-606b-5ad0-baf7-94e85fa8e268"
+							"visible": "5bfa0c33-606b-5ad0-baf7-94e85fa8e268",
+							"available": "464e124b-2a3d-40e8-b732-78721429a2fc"
 						},
 						{
 							"uid": "bsptb8r5zeiskn0fe4jfrkqd",
@@ -53549,23 +53775,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53577,7 +53790,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53601,7 +53813,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "6babb28a-b1d8-549c-8e91-323f7460fc0e"
+							"visible": "6babb28a-b1d8-549c-8e91-323f7460fc0e",
+							"available": "a657fdde-89ff-489f-8627-c668141a1319"
 						},
 						{
 							"uid": "wxepmk9qpb7wui08q5v25nk7",
@@ -53613,23 +53826,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53641,7 +53841,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53665,7 +53864,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "ff5c328b-db4b-5799-9a63-1f4196397312"
+							"visible": "ff5c328b-db4b-5799-9a63-1f4196397312",
+							"available": "b87273f4-3e63-49eb-971d-c6978b2ee1e6"
 						},
 						{
 							"uid": "dzcdcxdqoj23jptq6fa0r6z7",
@@ -53677,23 +53877,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53705,7 +53892,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53729,7 +53915,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "87bf25e2-dea1-5935-9df5-ce5a1aa4431d"
+							"visible": "87bf25e2-dea1-5935-9df5-ce5a1aa4431d",
+							"available": "0fc11c9c-af1a-4e84-99aa-675eb3706fc2"
 						},
 						{
 							"uid": "dqekqvo57a2sxs5dtox3gmj5",
@@ -53741,23 +53928,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53769,7 +53943,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53793,7 +53966,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "1a89ab50-7374-5f72-8fcf-cc6b1a97bf6a"
+							"visible": "1a89ab50-7374-5f72-8fcf-cc6b1a97bf6a",
+							"available": "9f7d9916-74f4-426e-acb3-03274086b934"
 						},
 						{
 							"uid": "oe00rf5d4s26p08c4sb0wxr6",
@@ -53805,23 +53979,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53833,7 +53994,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53857,7 +54017,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "24d4d754-6cd2-5ad8-a967-b23f77256bc9"
+							"visible": "24d4d754-6cd2-5ad8-a967-b23f77256bc9",
+							"available": "781ffb1d-f0bd-44b9-80cb-f6a1a37416f9"
 						},
 						{
 							"uid": "u1fd5uhs7mnain3fv40r6v5q",
@@ -53869,23 +54030,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53897,7 +54045,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53921,7 +54068,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "7f1c8dce-f337-5b7d-8ddb-aa7d7f3ca05a"
+							"visible": "7f1c8dce-f337-5b7d-8ddb-aa7d7f3ca05a",
+							"available": "4e42de80-4e38-400e-8701-1b6ac179bdcf"
 						},
 						{
 							"uid": "n8zewsvkuik0e9hr1pnhtdkp",
@@ -53933,23 +54081,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -53961,7 +54096,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -53985,7 +54119,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "941b817e-8ae8-5bd3-bb11-52fa48eab61f"
+							"visible": "941b817e-8ae8-5bd3-bb11-52fa48eab61f",
+							"available": "4b8d34fd-4d33-4bf0-bade-718340c2f0a9"
 						},
 						{
 							"uid": "zxytydurg4t8akvbaqhqjnl5",
@@ -53997,23 +54132,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -54025,7 +54147,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54049,7 +54170,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "6d2f9b95-fcff-5148-b4f3-eeb0e9b8635a"
+							"visible": "6d2f9b95-fcff-5148-b4f3-eeb0e9b8635a",
+							"available": "809b48ea-5cad-4624-afd3-52852102d745"
 						},
 						{
 							"uid": "ul55b7p8c6eiqs9i9obwp0sx",
@@ -54061,23 +54183,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -54089,7 +54198,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54113,7 +54221,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "ab490635-1b29-59e4-933e-5a733b37fc04"
+							"visible": "ab490635-1b29-59e4-933e-5a733b37fc04",
+							"available": "c80d3729-72a2-4aa8-b4e7-819c12e83117"
 						},
 						{
 							"uid": "igsxfwmcy74dcjxqe9a56eu8",
@@ -54125,23 +54234,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -54153,7 +54249,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54177,7 +54272,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "ac50193c-98a8-5516-bbbd-44517aedf329"
+							"visible": "ac50193c-98a8-5516-bbbd-44517aedf329",
+							"available": "f79f00a5-2ae7-4e17-8095-a7f27840431b"
 						},
 						{
 							"uid": "b64ekdegv79zhn010utf9ds9",
@@ -54189,23 +54285,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -54217,7 +54300,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54241,7 +54323,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "b02aa7e6-2687-56e6-bd57-3259975e52c7"
+							"visible": "b02aa7e6-2687-56e6-bd57-3259975e52c7",
+							"available": "021fc965-2fe7-4058-acb3-4d97684d9162"
 						},
 						{
 							"uid": "dov4iav6w4kcwubaacrv0s7x",
@@ -54253,23 +54336,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -54281,7 +54351,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54305,7 +54374,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "d9516c50-741f-5c42-9274-19835342c430"
+							"visible": "d9516c50-741f-5c42-9274-19835342c430",
+							"available": "07351fd5-e092-4155-ac7d-83e11ccda92d"
 						}
 					]
 				}
@@ -54638,7 +54708,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54678,7 +54747,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54718,7 +54786,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54758,7 +54825,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54798,7 +54864,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54838,7 +54903,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54878,7 +54942,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54918,7 +54981,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54958,7 +55020,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -54998,7 +55059,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55038,7 +55098,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55078,7 +55137,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55118,7 +55176,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55158,7 +55215,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55198,7 +55254,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55238,7 +55293,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55278,7 +55332,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55318,7 +55371,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55358,7 +55410,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -55398,7 +55449,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -56420,7 +56470,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -56494,7 +56543,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57028,7 +57076,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57076,7 +57123,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -57088,7 +57134,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57126,7 +57171,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -57138,7 +57182,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57202,7 +57245,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57288,7 +57330,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -57336,7 +57377,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58014,7 +58054,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -58026,7 +58065,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58798,7 +58836,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -58859,7 +58896,23 @@
 					"scale": 1,
 					"materialUid": "f88e60cb-f00f-44f4-b2e5-083fa57acaef"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "dea72fda-7adf-4931-bb74-c684a2c4b321",
+						"title": "Book - Tier 1 requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					}
+				],
 				"trigger": "open",
 				"production": {
 					"maxQueueSize": 4,
@@ -58878,19 +58931,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -58912,7 +58952,8 @@
 							"runtimeMs": {
 								"base": 30000
 							},
-							"ui": "default"
+							"ui": "default",
+							"available": "dea72fda-7adf-4931-bb74-c684a2c4b321"
 						}
 					]
 				}
@@ -61030,7 +61071,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -61145,6 +61185,40 @@
 							"min": 0,
 							"not": true
 						}
+					},
+					{
+						"uid": "009ab646-7825-4271-8045-dcb9aaf13eb1",
+						"title": "Milk requirements",
+						"root": {
+							"type": "group",
+							"uid": "c42c9932-43d3-45a4-b152-1c106f0013d1",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "g820g0sxzhyuon040x3j5qje"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "eyekjhm9lxz8oqjm2qa0a0x0"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"trigger": "open",
@@ -61166,7 +61240,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -61178,7 +61251,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -61226,7 +61298,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -61238,7 +61309,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -61281,32 +61351,7 @@
 						{
 							"uid": "27f19fd3-cf52-52b8-b214-0daf5806b25a",
 							"title": "Milk",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "g820g0sxzhyuon040x3j5qje"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "eyekjhm9lxz8oqjm2qa0a0x0"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -61319,7 +61364,8 @@
 									}
 								]
 							},
-							"weight": 1
+							"weight": 1,
+							"available": "009ab646-7825-4271-8045-dcb9aaf13eb1"
 						}
 					]
 				}
@@ -62181,7 +62227,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -62319,7 +62364,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -62393,7 +62437,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -63317,7 +63360,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -63329,7 +63371,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -64925,7 +64966,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -65551,7 +65591,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -66137,7 +66176,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -66807,7 +66845,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -66881,7 +66918,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -67628,7 +67664,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -67702,7 +67737,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68095,6 +68129,96 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "3e839f4b-f3dc-4e70-b220-1d1f2793d1c8",
+						"title": "Chicken Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "64777c60-32d6-48c2-a86b-34a121738a25",
+						"title": "Pig Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "77562a04-7cf8-4f69-aa4a-a914147584d1",
+						"title": "Goose Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "e5a35984-b248-4d0d-bb80-e7da57b5d82f",
+						"title": "Sheep Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "acd60478-a3db-4c1d-9909-435871501f61",
+						"title": "Cow Farm Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "07630fda-2f7d-47e9-8269-751861264814",
+						"title": "Apiary Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
 					}
 				],
 				"trigger": "open",
@@ -68111,23 +68235,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68139,7 +68250,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68163,7 +68273,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "355645b4-3a07-5589-89d5-45b7af02a034"
+							"visible": "355645b4-3a07-5589-89d5-45b7af02a034",
+							"available": "3e839f4b-f3dc-4e70-b220-1d1f2793d1c8"
 						},
 						{
 							"uid": "ie2nyuatfwbazeb7llbqb42w",
@@ -68175,23 +68286,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68203,7 +68301,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68227,7 +68324,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "f33d8267-376c-5fba-ae5d-b8f146e60ff2"
+							"visible": "f33d8267-376c-5fba-ae5d-b8f146e60ff2",
+							"available": "64777c60-32d6-48c2-a86b-34a121738a25"
 						},
 						{
 							"uid": "vafc8ierlip8p5ab7ssmajth",
@@ -68239,23 +68337,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68267,7 +68352,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68291,7 +68375,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "88bf61a1-301e-55de-9d1f-eb2e52fd76ee"
+							"visible": "88bf61a1-301e-55de-9d1f-eb2e52fd76ee",
+							"available": "77562a04-7cf8-4f69-aa4a-a914147584d1"
 						},
 						{
 							"uid": "zljuphfwd8ojvl7fcmhktbjq",
@@ -68303,23 +68388,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68331,7 +68403,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68355,7 +68426,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "78cb4657-2dcf-56b8-a26c-e8699630a04a"
+							"visible": "78cb4657-2dcf-56b8-a26c-e8699630a04a",
+							"available": "e5a35984-b248-4d0d-bb80-e7da57b5d82f"
 						},
 						{
 							"uid": "tirt8p0wbxaoquzdpi7knr20",
@@ -68367,23 +68439,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68395,7 +68454,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68419,7 +68477,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "079709ef-be6d-503a-8344-8ae4e34b795b"
+							"visible": "079709ef-be6d-503a-8344-8ae4e34b795b",
+							"available": "acd60478-a3db-4c1d-9909-435871501f61"
 						},
 						{
 							"uid": "igab9cavhh5bwdtd2j0oqusi",
@@ -68431,23 +68490,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -68459,7 +68505,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -68483,7 +68528,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "a35f2a04-0c49-5d03-bf55-0e185b90312b"
+							"visible": "a35f2a04-0c49-5d03-bf55-0e185b90312b",
+							"available": "07630fda-2f7d-47e9-8269-751861264814"
 						}
 					]
 				}
@@ -68764,7 +68810,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69235,7 +69280,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -69247,7 +69291,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -69259,7 +69302,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -69315,6 +69357,34 @@
 							"counterUid": "uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "227c9754-9ebb-493a-bcbe-79a6cd5344c6",
+						"title": "Well requirements",
+						"root": {
+							"type": "group",
+							"uid": "54a569ce-c214-4582-81c4-f3dc594dbdc3",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -69335,20 +69405,7 @@
 							"uid": "ed6ho664wr48ru93rk0cqekc",
 							"title": "Well",
 							"description": "Find a new well",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -69367,7 +69424,7 @@
 									}
 								]
 							},
-							"available": "511e5528-6140-5670-94b2-14e56b349cf1",
+							"available": "227c9754-9ebb-493a-bcbe-79a6cd5344c6",
 							"artwork": "hki2ifgb69fb84zyd2ct3ied",
 							"runtimeMs": {
 								"base": 30000
@@ -69531,7 +69588,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69698,7 +69754,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69772,7 +69827,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -69889,7 +69943,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -69901,7 +69954,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -69913,7 +69965,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -70065,7 +70116,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -70077,7 +70127,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -70089,7 +70138,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -70622,7 +70670,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -70634,7 +70681,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -71326,7 +71372,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -71934,7 +71979,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -71946,7 +71990,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -71958,7 +72001,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -73188,7 +73230,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -73227,7 +73268,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -74556,7 +74596,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -74568,7 +74607,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -74580,7 +74618,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -74842,7 +74879,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74854,7 +74890,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -74866,7 +74901,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -75023,7 +75057,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -75035,7 +75068,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 6
 								},
 								{
@@ -75047,7 +75079,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 6
 								},
 								{
@@ -75059,7 +75090,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -75071,7 +75101,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -75773,7 +75802,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -75785,7 +75813,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -75797,7 +75824,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -75963,7 +75989,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -75975,7 +76000,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76033,7 +76057,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -76045,7 +76068,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76207,7 +76229,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -76219,7 +76240,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -76336,7 +76356,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -76348,7 +76367,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -76360,7 +76378,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -77154,7 +77171,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -77166,7 +77182,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -78190,7 +78205,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -78229,7 +78243,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -78241,7 +78254,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -78281,7 +78293,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -78320,7 +78331,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -78562,7 +78572,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -78574,7 +78583,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -78586,7 +78594,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79229,6 +79236,172 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "5e73934d-8135-4709-9fbb-e18513034115",
+						"title": "House - Tier 2 Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "dd9cbef5-e8ab-4360-8a4e-e0153ea38e76",
+						"title": "School - Tier 2 Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "64bc0f91-87c2-4b74-915e-bc2e18891331",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "pn9804e3in9odnt9vkpt3lnd"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "e1ace371-6f68-4048-840f-37686e7acac7",
+						"title": "Composting Workshop Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "cb7ef21f-422e-48f1-9944-bbfb86075a11",
+						"title": "Growers Guild Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "9c6af519-96e8-4324-bdcf-db58a9168a22",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "yqu4itfme4lohxp6bxbito07"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "e8dde586-1cdf-456e-87a0-f3030821c667",
+						"title": "Animal Feed Workshop Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "83544e72-2888-4b73-81e5-c9d7ca173ce2",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "l4vlgxmnvh7pmze314zoju6r"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "0f4c914e-e0eb-4a9b-9329-5937db6fc13b",
+						"title": "Herders Guild Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "37cd818a-6efc-4cb1-ac33-1420cd9e7d4d",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bfmcl2hvc9wou6td0lnv6c4e"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"trigger": "open",
@@ -79245,23 +79418,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -79273,7 +79433,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79297,7 +79456,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "82571f27-07e7-52db-aba3-a2359b9f75bb"
+							"visible": "82571f27-07e7-52db-aba3-a2359b9f75bb",
+							"available": "5e73934d-8135-4709-9fbb-e18513034115"
 						},
 						{
 							"uid": "k7znlylvu9nd55b1yqlpljma",
@@ -79309,23 +79469,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -79337,7 +79484,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79356,7 +79502,7 @@
 									}
 								]
 							},
-							"available": "e0144eb2-c268-5f8c-8cbf-e4166512991a",
+							"available": "dd9cbef5-e8ab-4360-8a4e-e0153ea38e76",
 							"artwork": "sj22vclculpow2m4a5d58b8t",
 							"runtimeMs": {
 								"base": 30000
@@ -79374,23 +79520,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -79402,7 +79535,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79426,7 +79558,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "b1e5b65f-b32a-5ced-bceb-f2240b7648b6"
+							"visible": "b1e5b65f-b32a-5ced-bceb-f2240b7648b6",
+							"available": "e1ace371-6f68-4048-840f-37686e7acac7"
 						},
 						{
 							"uid": "ks2fn05lq1kyy4xp3a92vq1e",
@@ -79438,23 +79571,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -79466,7 +79586,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79485,7 +79604,7 @@
 									}
 								]
 							},
-							"available": "fa2d23bf-9000-555b-b7d5-c519a4750382",
+							"available": "cb7ef21f-422e-48f1-9944-bbfb86075a11",
 							"artwork": "g12ykuh5vwadvkoy3cs9r6zd",
 							"runtimeMs": {
 								"base": 30000
@@ -79503,23 +79622,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -79531,7 +79637,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79550,7 +79655,7 @@
 									}
 								]
 							},
-							"available": "42883afc-0d70-5e56-9dbe-fc8dcb4a25a0",
+							"available": "e8dde586-1cdf-456e-87a0-f3030821c667",
 							"artwork": "qgam58n66dfu2yc9s2cdtoug",
 							"runtimeMs": {
 								"base": 30000
@@ -79568,23 +79673,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "ttkblp0xsb1irrbgg5oevm2y"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -79596,7 +79688,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -79615,7 +79706,7 @@
 									}
 								]
 							},
-							"available": "5df3f6f2-6119-5168-ae5a-4c6f11bca5a0",
+							"available": "0f4c914e-e0eb-4a9b-9329-5937db6fc13b",
 							"artwork": "sfiecse95ohoctxsonulfpfa",
 							"runtimeMs": {
 								"base": 30000
@@ -79981,7 +80072,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -79993,7 +80083,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -80005,7 +80094,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -80118,7 +80206,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -80130,7 +80217,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -80640,7 +80726,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -80652,7 +80737,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -81789,6 +81873,34 @@
 							"counterUid": "uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "696b3fb9-99e1-4a1d-8ca7-36b7c5650802",
+						"title": "Search Stone Deposit requirements",
+						"root": {
+							"type": "group",
+							"uid": "49dafefd-87b5-4fbf-966c-07a91abcf9c0",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -81809,20 +81921,7 @@
 							"uid": "pvjhrdn252tdhtmt9go4t4py",
 							"title": "Search Stone Deposit",
 							"description": "Describe what this producer line consumes and produces.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -81841,7 +81940,7 @@
 									}
 								]
 							},
-							"available": "1d6c5b0d-e024-5c66-beca-0b2dfb1fbb70",
+							"available": "696b3fb9-99e1-4a1d-8ca7-36b7c5650802",
 							"runtimeMs": {
 								"base": 5000
 							},
@@ -82071,7 +82170,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								},
 								{
@@ -82083,7 +82181,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -82095,7 +82192,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -82234,7 +82330,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -82246,7 +82341,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 5
 								},
 								{
@@ -82258,7 +82352,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -82593,6 +82686,62 @@
 							"counterUid": "uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "715fd437-ae1e-434d-8e01-23de3104a964",
+						"title": "Search new Clay Deposit requirements",
+						"root": {
+							"type": "group",
+							"uid": "1397fde1-da9f-4de4-959c-5357ce7e5d12",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "bc175c52-bd65-4098-8f64-c20ca5f38ffa",
+						"title": "Search new Sand Deposit requirements",
+						"root": {
+							"type": "group",
+							"uid": "1156fc40-c2d7-4ec7-b01d-764ea70bbbac",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -82612,20 +82761,7 @@
 							"uid": "r1usgxbin3u7e2c1x83s8u0z",
 							"title": "Search new Clay Deposit",
 							"description": "Find a new source of Clay.",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -82644,7 +82780,7 @@
 									}
 								]
 							},
-							"available": "1e0c1d7f-ad3d-55a0-a87e-e5b922749497",
+							"available": "715fd437-ae1e-434d-8e01-23de3104a964",
 							"runtimeMs": {
 								"base": 30000
 							},
@@ -82654,20 +82790,7 @@
 							"uid": "x63jlthgofaeh8viglxxdxm3",
 							"title": "Search new Sand Deposit",
 							"description": "Sandman. Returns!",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -82686,7 +82809,7 @@
 									}
 								]
 							},
-							"available": "1e0c1d7f-ad3d-55a0-a87e-e5b922749497",
+							"available": "bc175c52-bd65-4098-8f64-c20ca5f38ffa",
 							"runtimeMs": {
 								"base": 30000
 							},
@@ -82831,7 +82954,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -82843,7 +82965,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -82855,7 +82976,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83082,7 +83202,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -83094,7 +83213,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -83106,7 +83224,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83477,7 +83594,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83516,7 +83632,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83797,7 +83912,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83835,7 +83949,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -83992,7 +84105,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -84004,7 +84116,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -84016,7 +84127,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -84818,6 +84928,62 @@
 							"counterUid": "uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "f5c88627-e57a-4996-8dce-39864d061040",
+						"title": "Copper Mine requirements",
+						"root": {
+							"type": "group",
+							"uid": "6e92de64-1ba5-4e5e-8884-82307115cb39",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "36cb0e5a-bdce-4b69-b8e3-95eee72bb662",
+						"title": "Iron Mine requirements",
+						"root": {
+							"type": "group",
+							"uid": "83728f02-88ca-4145-9824-10aaad40ba1e",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -84837,20 +85003,7 @@
 							"uid": "sd2gw6mcnqf05d2wkiusjam3",
 							"title": "Copper Mine",
 							"description": "Search for new copper mine",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -84869,7 +85022,7 @@
 									}
 								]
 							},
-							"available": "6cfa4d9b-e74c-5fe5-8979-c2460080cc2f",
+							"available": "f5c88627-e57a-4996-8dce-39864d061040",
 							"runtimeMs": {
 								"base": 30000
 							},
@@ -84879,20 +85032,7 @@
 							"uid": "zgjerbc4pbeqf694pd7gh1e4",
 							"title": "Iron Mine",
 							"description": "New iron mine",
-							"input": [
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
@@ -84911,7 +85051,7 @@
 									}
 								]
 							},
-							"available": "6cfa4d9b-e74c-5fe5-8979-c2460080cc2f",
+							"available": "36cb0e5a-bdce-4b69-b8e3-95eee72bb662",
 							"runtimeMs": {
 								"base": 30000
 							},
@@ -86967,7 +87107,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -86979,7 +87118,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -86991,7 +87129,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -87128,7 +87265,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -87140,7 +87276,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -87152,7 +87287,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -88163,7 +88297,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -88175,7 +88308,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -88947,6 +89079,187 @@
 								}
 							]
 						}
+					},
+					{
+						"uid": "cd942c45-ca2a-465e-b894-10f41a0f1cf7",
+						"title": "Lumber Camp Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "e8ae7b60-4162-4f19-b94f-2ac4a245f280",
+						"title": "Forester Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "4fedd8c1-8350-40a3-84c9-4fdc14d6d730",
+						"title": "Stonemason Camp Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "1900c2f7-a522-4bf4-8afa-167395b1017d",
+						"title": "Townhall I Blueprint requirements",
+						"root": {
+							"type": "group",
+							"uid": "227966e5-eae5-463e-a3a0-9e71acc97292",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "group",
+									"uid": "efc0d673-4397-4952-b805-9b497b90e6a4",
+									"title": "",
+									"operator": "and",
+									"children": [
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "vrjsj1cqzlky11b0wvd6ye0l"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Lumber Camp first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "clmb5usqob6j1z5udyd487m5"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Stonemason Camp first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "r37rbdbf8ntc3tt56yv1549n"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a House first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "oohijxpd9l43544ki7h6koaf"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build an Explorer first."
+										},
+										{
+											"type": "range",
+											"query": {
+												"selector": {
+													"type": "item",
+													"itemUid": "b3s2zbbcu7fggst61pzd762l"
+												},
+												"distance": "far"
+											},
+											"min": 1,
+											"hint": "Build a Hunter first."
+										}
+									]
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
+					},
+					{
+						"uid": "a92027b2-5561-4792-8cc4-275c3690bf11",
+						"title": "House - Tier 1 Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "73f8b094-b84d-4af5-90f3-02f8a0cecd67",
+						"title": "Explorer Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
+					},
+					{
+						"uid": "5a4c9f96-501c-4175-87eb-921b9c7112ee",
+						"title": "Hunter Blueprint requirements",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
+								},
+								"distance": "far"
+							},
+							"min": 1
+						}
 					}
 				],
 				"trigger": "open",
@@ -88967,19 +89280,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89003,7 +89303,8 @@
 								"base": 8000
 							},
 							"ui": "default",
-							"visible": "a62e6fa3-bc89-5b2f-a9a5-efaf2921e0dc"
+							"visible": "a62e6fa3-bc89-5b2f-a9a5-efaf2921e0dc",
+							"available": "cd942c45-ca2a-465e-b894-10f41a0f1cf7"
 						},
 						{
 							"uid": "w1vn35b9weopnkm760xm0jfk",
@@ -89019,19 +89320,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89055,7 +89343,8 @@
 								"base": 20000
 							},
 							"ui": "default",
-							"visible": "b9033a0c-08f8-5c4f-9d73-ee3f3c196e34"
+							"visible": "b9033a0c-08f8-5c4f-9d73-ee3f3c196e34",
+							"available": "e8ae7b60-4162-4f19-b94f-2ac4a245f280"
 						},
 						{
 							"uid": "mruexbb5dys1i1cy2gen40a3",
@@ -89071,19 +89360,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89107,7 +89383,8 @@
 								"base": 10000
 							},
 							"ui": "default",
-							"visible": "bfa15c3b-5ff7-5de4-b2fd-156338977b03"
+							"visible": "bfa15c3b-5ff7-5de4-b2fd-156338977b03",
+							"available": "4fedd8c1-8350-40a3-84c9-4fdc14d6d730"
 						},
 						{
 							"uid": "xcvf45zcex2s2bq19g6z9w0t",
@@ -89123,7 +89400,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -89135,18 +89411,6 @@
 									},
 									"counterUid": "uses",
 									"cost": 2
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
 								}
 							],
 							"outcome": {
@@ -89164,7 +89428,7 @@
 									}
 								]
 							},
-							"available": "dbcf3450-d445-5c19-9bcd-4b4b769dd0d8",
+							"available": "1900c2f7-a522-4bf4-8afa-167395b1017d",
 							"artwork": "c7uw765u5c2hqnjvv3zmwkgn",
 							"runtimeMs": {
 								"base": 30000
@@ -89186,19 +89450,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89222,7 +89473,8 @@
 								"base": 28000
 							},
 							"ui": "default",
-							"visible": "262e0533-f4dc-55fa-8892-de8d1abc27a5"
+							"visible": "262e0533-f4dc-55fa-8892-de8d1abc27a5",
+							"available": "a92027b2-5561-4792-8cc4-275c3690bf11"
 						},
 						{
 							"uid": "y3bf1tfhe0p7ozame3eaetr9",
@@ -89238,7 +89490,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -89250,7 +89501,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								}
 							],
@@ -89289,19 +89539,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89325,7 +89562,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "06dbb05e-91f3-5337-822e-f5c1a4e3b9fb"
+							"visible": "06dbb05e-91f3-5337-822e-f5c1a4e3b9fb",
+							"available": "73f8b094-b84d-4af5-90f3-02f8a0cecd67"
 						},
 						{
 							"uid": "spuggk00h8hxu948si6p5rqj",
@@ -89341,19 +89579,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
-											"itemUid": "h4jtpd5yoilq7pi0h7xm89yg"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
 									"quantity": 1
 								}
 							],
@@ -89377,7 +89602,8 @@
 								"base": 30000
 							},
 							"ui": "default",
-							"visible": "72d44412-3ac6-5067-a336-1c521ab3e7ae"
+							"visible": "72d44412-3ac6-5067-a336-1c521ab3e7ae",
+							"available": "5a4c9f96-501c-4175-87eb-921b9c7112ee"
 						}
 					]
 				}
@@ -90382,7 +90608,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -90394,7 +90619,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -90657,7 +90881,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -90669,7 +90892,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -90762,6 +90984,34 @@
 							"counterUid": "uses",
 							"max": 0
 						}
+					},
+					{
+						"uid": "5b8e4c30-0b0f-49eb-aadd-3f667192a0ef",
+						"title": "Well requirements",
+						"root": {
+							"type": "group",
+							"uid": "197c7d9a-91fd-4bc5-a6b1-0ec8bcbb6cd4",
+							"title": "All requirements",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"min": 1
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
+						}
 					}
 				],
 				"counters": [
@@ -90788,23 +91038,10 @@
 									"query": {
 										"selector": {
 											"type": "item",
-											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
-										},
-										"distance": "far"
-									},
-									"mode": "reserve",
-									"quantity": 1
-								},
-								{
-									"type": "materials",
-									"query": {
-										"selector": {
-											"type": "item",
 											"itemUid": "b1z61l4bbwdtc75nt189hzze"
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 3
 								},
 								{
@@ -90816,7 +91053,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -90828,7 +91064,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -90850,7 +91085,7 @@
 									}
 								]
 							},
-							"available": "333577dd-8310-5339-bb52-c4e747182daa",
+							"available": "5b8e4c30-0b0f-49eb-aadd-3f667192a0ef",
 							"artwork": "hki2ifgb69fb84zyd2ct3ied",
 							"runtimeMs": {
 								"base": 30000
@@ -92147,7 +92382,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92159,7 +92393,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92233,7 +92466,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92290,7 +92522,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92329,7 +92560,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -92368,7 +92598,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92407,7 +92636,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -92446,7 +92674,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -92458,7 +92685,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92497,7 +92723,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92536,7 +92761,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92575,7 +92799,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92876,7 +93099,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -92950,7 +93172,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93654,7 +93875,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								}
 							],
@@ -93692,7 +93912,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -93731,7 +93950,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -94014,7 +94232,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -94088,7 +94305,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -94329,7 +94545,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 4
 								}
 							],
@@ -94870,7 +95085,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -94882,7 +95096,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 2
 								},
 								{
@@ -94894,7 +95107,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95375,7 +95587,6 @@
 										},
 										"distance": "far"
 									},
-									"mode": "consume",
 									"quantity": 1
 								},
 								{
@@ -95836,7 +96047,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],
@@ -95875,7 +96085,6 @@
 										},
 										"distance": "near-close"
 									},
-									"mode": "consume",
 									"quantity": 1
 								}
 							],

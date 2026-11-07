@@ -1,7 +1,6 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { LocateEvent } from "~/game-scene/constant/LocateEvent";
 import type { LocateRequestSchema } from "~/game-scene/schema/LocateRequestSchema";
 import type { LocatedItemSchema } from "~/game-scene/schema/LocatedItemSchema";
@@ -193,7 +192,6 @@ describe("main reconciliation / snapshot ownership", () => {
 		for (const settlement of [
 			"landing",
 			"departure",
-			"delivery",
 		] as const) {
 			const a = createItem("runtime:a", boardLocation);
 			const b = createItem("runtime:b", {
@@ -225,34 +223,7 @@ describe("main reconciliation / snapshot ownership", () => {
 				b,
 				c,
 			].map((item) => createRuntimeItem(item));
-			const currentItems =
-				settlement === "delivery"
-					? [
-							createRuntimeItem(a, {
-								scope: "delivery",
-								phase: "outbound",
-								generation: 0,
-								remainingDurationMs: 100,
-								origin: a.location,
-								target: {
-									kind: "line-input",
-									ownerItemId: b.id,
-									inputIndex: 0,
-									executionUid: readItemLineUseUidFn({
-										type: "production",
-										uid: "line:input",
-									}),
-								},
-							}),
-							createRuntimeItem(b),
-							createRuntimeItem(c),
-						]
-					: items;
-			if (settlement === "delivery")
-				projectionState.main = [
-					b,
-					c,
-				];
+			const currentItems = items;
 			const interacted = (source: typeof a, target: typeof a) => ({
 				type: GameEventEnumSchema.enum.ItemInteracted,
 				space: readSpaceInstanceIdFn({
@@ -270,11 +241,9 @@ describe("main reconciliation / snapshot ownership", () => {
 				harness.reconciler.reconcileFx(
 					transition(
 						2,
-						settlement === "delivery"
-							? []
-							: [
-									interacted(a, b),
-								],
+						[
+							interacted(a, b),
+						],
 						{
 							previousItems: items,
 							items: currentItems,
@@ -623,213 +592,6 @@ describe("main reconciliation / snapshot ownership", () => {
 		];
 		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
 		expect(outputActor?.interactive).toBe(false);
-	});
-	it("retargets delivery generations and keeps the same returned actor safe from obsolete landings", () => {
-		const source = createItem("runtime:quick-return", boardLocation);
-		const owner = createItem("runtime:owner", {
-			...boardLocation,
-			position: {
-				x: 1,
-				y: 0,
-			},
-		});
-		const sourceActor = createActor(source);
-		const ownerActor = createActor(owner);
-		const harness = createReconcilerHarness({
-			actor: sourceActor,
-		});
-		ownerActor.container.position.set(120, 60, 0);
-		vi.spyOn(harness.surface, "readBoardPoseFx").mockImplementation((location) =>
-			Effect.succeed({
-				layer: harness.layer,
-				size: 80,
-				x: 40 + location.position.x * 80,
-				y: 60 + location.position.y * 80,
-			}),
-		);
-		Effect.runSync(harness.store.setActorFx(ownerActor));
-		const outbound = createRuntimeItem(source, {
-			scope: "delivery",
-			generation: 0,
-			remainingDurationMs: 100,
-			phase: "outbound",
-			origin: boardLocation,
-			target: {
-				kind: "line-input",
-				ownerItemId: owner.id,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:input",
-				}),
-				inputIndex: 0,
-			},
-		});
-		projectionState.main = [
-			owner,
-		];
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(2, [], {
-					previousItems: [
-						createRuntimeItem(source),
-						createRuntimeItem(owner),
-					],
-					items: [
-						outbound,
-						createRuntimeItem(owner),
-					],
-				}),
-			),
-		);
-		expect(harness.travels).toHaveLength(1);
-		sourceActor.container.position.set(210, 170, 0);
-		const returning = createRuntimeItem(source, {
-			scope: "delivery",
-			generation: 1,
-			remainingDurationMs: 100,
-			phase: "returning",
-			origin: boardLocation,
-			returnFrom: owner.location,
-		});
-		projectionState.main = [];
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(3, [], {
-					previousItems: [
-						outbound,
-						createRuntimeItem(owner),
-					],
-					items: [
-						returning,
-					],
-				}),
-			),
-		);
-		expect(harness.travels).toHaveLength(2);
-		expect(harness.travels[1]?.actor).toBe(sourceActor);
-		expect(harness.travels[1]?.target).toMatchObject({
-			x: 40,
-			y: 60,
-		});
-		expect(harness.travels[0]?.target).toMatchObject({
-			x: 120,
-			y: 60,
-		});
-		expect(sourceActor.container.position).toMatchObject({
-			x: 210,
-			y: 170,
-		});
-		const departures = harness.disappears.length;
-		harness.travels[0]?.onCompleteFn?.();
-		expect(harness.disappears).toHaveLength(departures);
-		expect(sourceActor.closed).toBe(false);
-
-		projectionState.main = [
-			source,
-		];
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(4, [], {
-					previousItems: [
-						returning,
-					],
-					items: [
-						createRuntimeItem(source),
-					],
-				}),
-			),
-		);
-		expect(harness.actors.get(source.id)).toBe(sourceActor);
-		expect(sourceActor.closed).toBe(false);
-		expect(harness.store.exitingActors.has(sourceActor)).toBe(false);
-		expect(harness.travels).toHaveLength(3);
-		expect(sourceActor.container.position).toMatchObject({
-			x: 210,
-			y: 170,
-		});
-		harness.travels[0]?.onCompleteFn?.();
-		harness.travels[1]?.onCompleteFn?.();
-		expect(harness.disappears).toHaveLength(departures);
-		expect(harness.actors.get(source.id)).toBe(sourceActor);
-		harness.travels[2]?.onCompleteFn?.();
-		expect(sourceActor.container.parent).toBe(harness.layer);
-	});
-	it("keeps a consumed delivery's removed target visible until arrival and retires both exact actors", () => {
-		const source = createItem("runtime:consumed-delivery", boardLocation);
-		const owner = createItem("runtime:removed-owner", {
-			...boardLocation,
-			position: {
-				x: 1,
-				y: 0,
-			},
-		});
-		const sourceActor = createActor(source);
-		const ownerActor = createActor(owner);
-		const harness = createReconcilerHarness({
-			actor: sourceActor,
-		});
-		Effect.runSync(harness.store.setActorFx(ownerActor));
-		const outbound = createRuntimeItem(source, {
-			scope: "delivery",
-			phase: "outbound",
-			generation: 0,
-			remainingDurationMs: 100,
-			origin: boardLocation,
-			target: {
-				kind: "line-input",
-				ownerItemId: owner.id,
-				inputIndex: 0,
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:input",
-				}),
-			},
-		});
-		projectionState.main = [
-			owner,
-		];
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(2, [], {
-					previousItems: [
-						createRuntimeItem(source),
-						createRuntimeItem(owner),
-					],
-					items: [
-						outbound,
-						createRuntimeItem(owner),
-					],
-				}),
-			),
-		);
-		projectionState.main = [];
-		Effect.runSync(
-			harness.reconciler.reconcileFx(
-				transition(3, [], {
-					previousItems: [
-						outbound,
-						createRuntimeItem(owner),
-					],
-					items: [],
-				}),
-			),
-		);
-		expect(harness.travels).toHaveLength(1);
-		expect(harness.disappears).toHaveLength(0);
-		expect(harness.actors.get(owner.id)).toBe(ownerActor);
-		expect(harness.canonicalItems.size).toBe(0);
-		harness.travels[0]?.onCompleteFn?.();
-		expect(harness.disappears.map(({ actor }) => actor)).toEqual([
-			ownerActor,
-			sourceActor,
-		]);
-		for (const departure of harness.disappears) departure.onCompleteFn?.();
-		expect(ownerActor.closed).toBe(true);
-		expect(sourceActor.closed).toBe(true);
-		expect(harness.actors.size).toBe(0);
-		expect(harness.store.exitingActors.size).toBe(0);
-		harness.travels[0]?.onCompleteFn?.();
-		expect(harness.disappears).toHaveLength(2);
 	});
 
 	it("crossfades an expired owner in place while its other output flies from the captured pose", () => {

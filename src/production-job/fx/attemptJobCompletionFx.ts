@@ -57,7 +57,6 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 			SpaceNotFoundError: blockedFx,
 			InteractionUnavailableError: blockedFx,
 			InputRunPlanInvalidError: blockedFx,
-			ItemStatefulError: blockedFx,
 			JobOwnerBusyError: blockedFx,
 			DropDestinationUnavailableError: blockedFx,
 		}),

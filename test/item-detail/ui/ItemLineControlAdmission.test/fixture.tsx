@@ -61,12 +61,9 @@ export const mainLine: GameViewSchema.DetailLine = {
 		{
 			type: "materials",
 			inputIndex: 0,
-			filled: 1,
-			available: true,
 			availableQuantity: 1,
-			committed: false,
-			canWithdraw: true,
-			canAutofill: true,
+			ready: true,
+			paid: false,
 		},
 		{
 			type: "counter",
@@ -98,7 +95,6 @@ export const board = (boardEpoch: number): GameViewSchema.Board => ({
 	space: "space",
 	spaceUid: "initial",
 	actors: [],
-	deliveries: [],
 	environment: {
 		atmosphereUid: null,
 		assignmentRevision: 0,

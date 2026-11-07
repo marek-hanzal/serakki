@@ -1,6 +1,6 @@
 import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollectionFn";
 import { Markdown } from "~/ui/ui/Markdown";
-import { Flame, Gauge, LockKeyhole } from "lucide-react";
+import { Flame, Gauge } from "lucide-react";
 import { match } from "ts-pattern";
 import { useContext, useState } from "react";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
@@ -69,22 +69,11 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 		]);
 	const addOptions: ActionMenuOption[] = [
 		{
-			id: "materials-consume",
-			label: "Materials — Consume",
+			id: "materials",
+			label: "Materials",
 			description: "Consume matching Item instances as ingredients.",
 			icon: <Flame className="size-5" />,
 			onSelectFn: () => addInputFn(DraftDefaults.inputs.materials),
-		},
-		{
-			id: "materials-reserve",
-			label: "Materials — Reserve",
-			description: "Require matching Item instances as ingredients without consuming them.",
-			icon: <LockKeyhole className="size-5" />,
-			onSelectFn: () =>
-				addInputFn({
-					...DraftDefaults.inputs.materials,
-					mode: "reserve",
-				}),
 		},
 		{
 			id: "counter",
@@ -112,7 +101,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before the Line starts.**\n\nProduction delivers materials before starting a Job. Consume permanently removes them and their owned state at start; they no longer age or count in Conditions. Reserve keeps the same live materials during work and returns them afterward. Queueing checks Counter affordability without paying or reserving a balance. A started Job pays once, and cancellation does not refund it.\n\nA Reaction takes matching materials directly from the Board. Consume spends them immediately; Reserve checks their presence and leaves them in place. Counter costs and Outcomes belong to the same attempt: a blocked result spends nothing. A missing input leaves the Reaction waiting; it tries again on a later tick while its Condition remains true.\n\nLeave the list empty if the Line needs nothing. Item and Space Interval/Lifetime select ready inputs directly from the physical Board and pay them with Outcomes. Missing inputs skip an Interval pulse or consume the one Lifetime event. Reserve checks presence without holding material."
+							"**Every input must be ready before the Line starts.**\n\nMaterials are selected directly from the Board. Production waits without claiming partial supply, then pays Counter costs and permanently consumes the complete material cohort atomically at Job start. Consumed items and their Inventories are gone; cancellation and blocked output do not refund or charge again.\n\nReactions, Apply/Receive and Item or Space timers pay inputs atomically with Outcomes. A blocked attempt spends nothing. Reactions can wait; a missing input skips an Interval pulse or consumes the one Lifetime event.\n\nFor a reusable tool, use an ordinary query Rule in the Line’s Available Condition instead of a material input. Conditions do not claim tools: one matching tool may serve several Lines, including while busy. Production pauses while its live Available Condition fails and resumes with any matching replacement.\n\nLeave the list empty if the Line needs nothing."
 						}
 					</Markdown>
 				}
@@ -152,12 +141,10 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 								type: "materials",
 							},
 							(material) =>
-								`Material input ${index + 1} · ${material.mode === "consume" ? "Consume" : "Reserve"} — ${readSelectorLabelFn(
-									{
-										selector: material.query.selector,
-										items: project.config.itemById,
-									},
-								)}`,
+								`Material input ${index + 1} — ${readSelectorLabelFn({
+									selector: material.query.selector,
+									items: project.config.itemById,
+								})}`,
 						)
 						.with(
 							{
@@ -213,12 +200,10 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 							(material) => (
 								<StudioCollectionOption
 									label={label}
-									icon={material.mode === "consume" ? Flame : LockKeyhole}
+									icon={Flame}
 									details={
 										<span className="text-xs text-subtle">
 											×{material.quantity}
-											{" · "}
-											{material.mode === "consume" ? "Consume" : "Reserve"}
 										</span>
 									}
 								>

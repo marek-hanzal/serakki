@@ -27,7 +27,6 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 						input: [
 							{
 								type: "materials",
-								mode: "consume",
 								query: {
 									distance: "far",
 									selector: {

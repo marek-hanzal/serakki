@@ -1,5 +1,3 @@
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
-
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import {
@@ -8,55 +6,16 @@ import {
 	applyReceiveInventoryItemsFx,
 } from "~test/space/support/inventoryTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
-import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
-import { LineSchema } from "~/production-line/schema/LineSchema";
-
-const materialLineFn = (uid: string, itemUid: string) =>
-	LineSchema.parse({
-		uid,
-		title: uid,
-		description: uid,
-		input: [
-			{
-				type: "materials",
-				mode: "consume",
-				query: {
-					distance: "far",
-					selector: {
-						type: "item",
-						itemUid,
-					},
-				},
-				quantity: 1,
-			},
-		],
-	});
 
 export const returningInventoryConfigFn = (expires = false) => {
 	const config = inventoryTestConfigFn();
-
-	config.items.token!.production = {
-		maxQueueSize: config.items.token!.production?.maxQueueSize ?? 1,
-		lines: [
-			{
-				...materialLineFn("work", "upgrade"),
-				uid: "work",
-				runtimeMs: {
-					base: 1000,
-				},
-				ui: "default",
-			},
-		],
-	};
-
 	config.items.upgrade!.production = {
-		maxQueueSize: config.items.upgrade!.production?.maxQueueSize ?? 1,
+		maxQueueSize: 1,
 		lines: [
 			{
-				...materialLineFn("hold", "token"),
 				uid: "hold",
+				title: "Hold",
+				input: [],
 				runtimeMs: {
 					base: 1000,
 				},
@@ -64,39 +23,16 @@ export const returningInventoryConfigFn = (expires = false) => {
 			},
 		],
 	};
-	if (expires) {
+	if (expires)
 		config.items.warehouse!.lifetime = {
+			type: "sequence",
 			durationMs: 100,
-			lines: [
+			outcome: [
 				{
-					...LineSchema.parse({
-						uid: "remove",
-						title: "Remove",
-						input: [],
-						outcome: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					}),
-					weight: 1,
+					type: "remove",
 				},
 			],
 		};
-	}
 	return config;
 };
 
@@ -118,46 +54,40 @@ export const returningInventoryStateFn = () => {
 			x: 2,
 		},
 	]);
-	const material = state.items.find(({ id }) => id === "material")!;
-	material.interactionSequence = 4;
-	material.inventories = {
-		room: readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "material",
-		}),
-	};
-	state.spaceUidByInstance = {
-		...state.spaceUidByInstance,
-		[readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "material",
-		})]: "room",
-		[readSpaceInstanceIdFn({
-			spaceUid: "room",
-			ownerItemId: "buffered-child",
-		})]: "room",
+	const room = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "material",
+	});
+	const nested = readSpaceInstanceIdFn({
+		spaceUid: "room",
+		ownerItemId: "child",
+	});
+	state.items[2]!.interactionSequence = 4;
+	state.items[2]!.inventories = {
+		room,
 	};
 	state.defaultProductionByOwnerItemId = {
 		material: "hold",
 	};
+	state.spaceUidByInstance = {
+		...state.spaceUidByInstance,
+		[room]: "room",
+		[nested]: "room",
+	};
 	state.items.push(
 		{
-			id: "buffered-child",
+			id: "child",
 			itemUid: "token",
-			location: {
-				scope: "input",
-				ownerItemId: "material",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "hold",
-				}),
-				inputIndex: 0,
-			},
 			inventories: {
-				room: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "buffered-child",
-				}),
+				room: nested,
+			},
+			location: {
+				scope: "board",
+				space: room,
+				position: {
+					x: 1,
+					y: 0,
+				},
 			},
 		},
 		{
@@ -165,10 +95,7 @@ export const returningInventoryStateFn = () => {
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "material",
-				}),
+				space: room,
 				position: {
 					x: 0,
 					y: 0,
@@ -180,10 +107,7 @@ export const returningInventoryStateFn = () => {
 			itemUid: "token",
 			location: {
 				scope: "board",
-				space: readSpaceInstanceIdFn({
-					spaceUid: "room",
-					ownerItemId: "buffered-child",
-				}),
+				space: nested,
 				position: {
 					x: 0,
 					y: 0,
@@ -195,28 +119,6 @@ export const returningInventoryStateFn = () => {
 };
 
 export const prepareReturningInventoryMaterialFx = Effect.gen(function* () {
-	yield* enqueueLineFx({
-		ownerItemId: "producer",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "work",
-		}),
-	});
-	yield* autofillLineInputFx({
-		ownerItemId: "producer",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "work",
-		}),
-		inputIndex: 0,
-	});
 	yield* applyReceiveInventoryItemsFx("producer", "first");
-	yield* clearItemJobQueueFx({
-		ownerItemId: "producer",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "work",
-		}),
-	});
 	return yield* readRuntimeFx();
 });

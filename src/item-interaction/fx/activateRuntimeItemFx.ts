@@ -64,10 +64,6 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 				error.itemId === ownerItemId
 					? Effect.succeed("stale" as const)
 					: Effect.fail(error),
-			ItemNotOnBoardError: (error) =>
-				error.itemId === ownerItemId
-					? Effect.succeed("stale" as const)
-					: Effect.fail(error),
 		}),
 	);
 });

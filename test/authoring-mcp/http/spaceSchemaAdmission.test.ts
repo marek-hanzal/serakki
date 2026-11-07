@@ -108,7 +108,6 @@ it("rejects invalid Space creation before publication", async () => {
 					input: [
 						{
 							type: "materials",
-							mode: "consume",
 							query: {
 								selector: {
 									type: "item",
@@ -157,7 +156,6 @@ it("rejects invalid Space creation before publication", async () => {
 					input: [
 						{
 							type: "materials",
-							mode: "consume",
 							query: {
 								selector: {
 									type: "item",
@@ -209,7 +207,6 @@ it("rejects invalid Space creation before publication", async () => {
 						input: [
 							{
 								type: "materials",
-								mode: "consume",
 								query: {
 									selector: {
 										type: "item",

@@ -19,7 +19,7 @@ The densest islands have local maps:
 | Island | Domains | Map |
 | --- | --- | --- |
 | Runtime and session | Runtime, events, Tick, persistence, playable and installed Game | [`src/game-runtime/README.md`](../../../src/game-runtime/README.md) |
-| Production | Line definitions, shared evaluation, timed Production, delivery, immediate reactions and Outcomes | [`src/production-line/README.md`](../../../src/production-line/README.md) |
+| Production | Line definitions, shared evaluation, atomic Board input payment, timed Production, immediate reactions and Outcomes | [`src/production-line/README.md`](../../../src/production-line/README.md) |
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](../../../src/game-scene/README.md) |
 | Player entry | Tutorial, practice sessions, authored letter and entry preference | [`src/game-onboarding/README.md`](../../../src/game-onboarding/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](../../../src/game-config/README.md) |
@@ -47,7 +47,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `simulation-time` | Immutable fixed simulation quantum | [`src/simulation-time/constant/SimulationStepMs.ts`](../../../src/simulation-time/constant/SimulationStepMs.ts) |
 | `game-time` | Shared game-minute clock, fixed-step advancement and formatting | [`GameTimeSchema`](../../../src/game-time/schema/GameTimeSchema.ts), [`advanceGameTimeFn`](../../../src/game-time/fn/advanceGameTimeFn.ts) |
 | `game-tick` | One-step automatic pacing, explicit manual budgets and lifecycle advancement | [`src/game-tick/fx/advanceRuntimeStepFx.ts`](../../../src/game-tick/fx/advanceRuntimeStepFx.ts) |
-| `item-schedule` | Lifetime across storage, saved Interval phase and atomic pulse attempts without Jobs | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](../../../src/item-schedule/fx/advanceItemSchedulesFx.ts) |
+| `item-schedule` | Lifetime on living Board identities, saved Interval phase and atomic pulse attempts without Jobs | [`src/item-schedule/fx/advanceItemSchedulesFx.ts`](../../../src/item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`src/game-persistence/schema/StateSchema.ts`](../../../src/game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save execution scope and fail-stop lifecycle | [`src/game-session/fx/createGameSessionFx.ts`](../../../src/game-session/fx/createGameSessionFx.ts) |
 | `game-worker` | Effect-free process protocol, bounded projections, request and host-I/O settlement | [`src/game-worker/README.md`](../../../src/game-worker/README.md) |
@@ -63,7 +63,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `rule` / `condition` / `influence` | Item-owned boolean facts, fixed Board patterns, Condition trees with ordered AND/OR groups and value-local Condition-gated changes; explicit local evaluation | [`RuleSchema`](../../../src/rule/schema/RuleSchema.ts), [`PatternRuleSchema`](../../../src/rule/schema/PatternRuleSchema.ts), [`ConditionSchema`](../../../src/condition/schema/ConditionSchema.ts), [`InfluenceSchema`](../../../src/influence/schema/InfluenceSchema.ts), [`ModValueSchema`](../../../src/influence/schema/ModValueSchema.ts), [`resolveModValueFx`](../../../src/influence/fx/resolveModValueFx.ts), [CONFIG.md](../engine/config.md#reusable-logic) |
 | `counter` | Item-local fixed bounds, value-only state, Self comparisons and Self or query mutations; exact payments use those same definition bounds | [`CounterSchema`](../../../src/counter/schema/CounterSchema.ts), [`CounterStateSchema`](../../../src/counter/schema/CounterStateSchema.ts), [`applyCounterChangeFx`](../../../src/counter/fx/applyCounterChangeFx.ts), [`checkCounterStatesFn`](../../../src/counter/fn/checkCounterStatesFn.ts), [CONFIG.md](../engine/config.md#item-counters) |
 | `reaction` | Item/Space-local Condition-triggered weighted Lines or direct Outcomes, exact-instance waiting windows and shared bounded Tick waves | [`ReactionSchema`](../../../src/reaction/schema/ReactionSchema.ts), [`settleReactionsFx`](../../../src/reaction/fx/settleReactionsFx.ts), [GAME.MD](../engine/game.md#reactions) |
-| `item-location` | Runtime locations, ownership-derived physical origins, grid claims, distances and location rejection | [`src/item-location/fx/readItemPhysicalContextFx.ts`](../../../src/item-location/fx/readItemPhysicalContextFx.ts) |
+| `item-location` | Canonical Board location values, grid occupancy and distances | [`BoardLocationSchema`](../../../src/item-location/schema/BoardLocationSchema.ts) |
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](../../../src/item-resolution/fx/resolveItemFx.ts) |
 | `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](../../../src/item-query/fx/queryFx.ts) |
 | `item-placement` | Single-item Board spawn and exact-identity return | [`src/item-placement/fx/planBoardPlacementFx.ts`](../../../src/item-placement/fx/planBoardPlacementFx.ts) |
@@ -79,10 +79,9 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
 | `item-move` | Pure adjacent routing and expected movement refusal; selector resolution and application belong to `outcome` | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
 | `outcome` | Typed Item/Move/Lock/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
-| `production-input` | Material planning, buffers, autofill and withdrawal | [`src/production-input/fn/resolveInputRunFn.ts`](../../../src/production-input/fn/resolveInputRunFn.ts) |
+| `production-input` | Complete disjoint Board material planning and Counter-first payment | [`resolveLineInputsFx`](../../../src/production-input/fx/resolveLineInputsFx.ts) |
 | `production-line` | Atemporal Line definitions and shared Condition/input evaluation | [`src/production-line/README.md`](../../../src/production-line/README.md) |
-| `production-job` | Queue, reservation, start, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |
-| `production-delivery` | Outbound allocation, travel, reconciliation and settlement | [`src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts`](../../../src/production-delivery/fx/advanceDeliveriesRuntimeFx.ts) |
+| `production-job` | Intent queue, atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/enqueueLineFx.ts`](../../../src/production-job/fx/enqueueLineFx.ts) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../src/production-authoring/ui/LineFields.tsx) |
 
 ## Gameplay presentation

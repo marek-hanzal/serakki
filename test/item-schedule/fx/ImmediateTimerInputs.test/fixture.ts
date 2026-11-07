@@ -8,7 +8,6 @@ import { createClockConfig } from "../clockSchedule.test/fixture";
 export const costs: InputSchema.Type[] = [
 	{
 		type: "materials",
-		mode: "consume",
 		query: {
 			selector: {
 				type: "item",
@@ -20,7 +19,6 @@ export const costs: InputSchema.Type[] = [
 	},
 	{
 		type: "materials",
-		mode: "reserve",
 		query: {
 			selector: {
 				type: "item",

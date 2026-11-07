@@ -3,22 +3,6 @@ export const readGameDiagnosticTransitionSignatureFn = (
 	transition: CommittedTransitionSchema.Type,
 ) =>
 	JSON.stringify({
-		deliveries: transition.runtime.items.flatMap((item) =>
-			item.location.scope === "delivery"
-				? [
-						{
-							itemId: item.id,
-							generation: item.location.generation,
-							phase: item.location.phase,
-							origin: item.location.origin,
-							endpoint:
-								item.location.phase === "outbound"
-									? item.location.target
-									: item.location.returnFrom,
-						},
-					]
-				: [],
-		),
 		jobs: transition.runtime.jobs.map(({ id, executionUid, ownerItemId }) => ({
 			id,
 			executionUid,

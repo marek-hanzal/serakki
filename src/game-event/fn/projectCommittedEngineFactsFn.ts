@@ -145,40 +145,6 @@ export const projectCommittedEngineFactsFn = ({
 			)
 			.with(
 				{
-					type: "autofill:admitted",
-				},
-				(fact) => {
-					const quantity = fact.deliveries.filter(({ id, revision }) => {
-						const item = finalItemsById.get(id);
-						return isMatching(
-							{
-								revision,
-								location: {
-									scope: "delivery",
-									phase: "outbound",
-									target: {
-										kind: "line-input",
-										ownerItemId: fact.ownerItemId,
-										executionUid: fact.executionUid,
-									},
-								},
-							},
-							item,
-						);
-					}).length;
-					if (quantity > 0)
-						candidates.push({
-							type: GameEventEnumSchema.enum.LineInputAutofillStarted,
-							space: fact.space,
-							ownerItemId: fact.ownerItemId,
-							itemUid: fact.itemUid,
-							executionUid: fact.executionUid,
-							scheduledQuantity: quantity,
-						});
-				},
-			)
-			.with(
-				{
 					type: "job:admitted",
 				},
 				(fact) => {

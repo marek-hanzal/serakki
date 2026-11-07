@@ -82,7 +82,7 @@ it("reuses valid immutable Items but checks each changed Item before admitting a
 	}
 });
 
-it("reuses Inventory validity for same-Space movement and Delivery progress while geometry still applies", () => {
+it("reuses Inventory validity for same-Space movement while geometry still applies", () => {
 	const check = vi.spyOn(inventoryChecks, "checkInventoriesFn");
 	try {
 		Effect.runSync(
@@ -113,64 +113,6 @@ it("reuses Inventory validity for same-Space movement and Delivery progress whil
 					})).issues,
 				).toEqual([]);
 				expect(check).not.toHaveBeenCalled();
-				const deliveryLocation = {
-					scope: "delivery",
-					phase: "returning",
-					generation: 0,
-					remainingDurationMs: 100,
-					origin: location,
-					returnFrom: {
-						scope: "board",
-						space,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				} satisfies RuntimeItemSchema.Type["location"];
-				const delivery = replaceFirstFn(moved, {
-					location: deliveryLocation,
-				});
-				expect(
-					(yield* validation.checkFx({
-						runtime: delivery,
-						previousRuntime: moved,
-					})).issues,
-				).toEqual([]);
-				expect(check).toHaveBeenCalledTimes(1);
-				check.mockClear();
-				const advanced = replaceFirstFn(delivery, {
-					location: {
-						...deliveryLocation,
-						remainingDurationMs: 50,
-						origin: {
-							...location,
-							position: {
-								x: 1,
-								y: 1,
-							},
-						},
-						returnFrom: {
-							...deliveryLocation.returnFrom,
-							position: {
-								x: 2,
-								y: 1,
-							},
-						},
-					},
-				});
-				expect(
-					(yield* validation.checkFx({
-						runtime: advanced,
-						previousRuntime: delivery,
-					})).issues,
-				).toEqual([]);
-				expect(check).not.toHaveBeenCalled();
-				expect(
-					(yield* checkRuntimeFx({
-						runtime: advanced,
-					})).issues,
-				).toEqual([]);
 				const collision = replaceFirstFn(initial, {
 					location: initial.items[1].location,
 				});
@@ -195,7 +137,7 @@ it("reuses Inventory validity for same-Space movement and Delivery progress whil
 	}
 });
 
-it("rechecks Inventory self-containment when a Delivery home lease changes Space", () => {
+it("rechecks Inventory self-containment when a Board owner changes Space", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const validation = yield* createRuntimeValidationFx();
@@ -211,23 +153,12 @@ it("rechecks Inventory self-containment when a Delivery home lease changes Space
 					y: 0,
 				},
 			} as const;
-			const delivery = {
-				scope: "delivery",
-				phase: "returning",
-				generation: 0,
-				remainingDurationMs: 100,
-				origin,
-				returnFrom: {
-					...origin,
-					space: owned,
-				},
-			} as const;
 			const initial = {
 				...replaceFirstFn(createRuntimeFn(), {
 					inventories: {
 						remote: owned,
 					},
-					location: delivery,
+					location: origin,
 				}),
 				spaceUidByInstance: {
 					[space]: "start",
@@ -241,11 +172,8 @@ it("rechecks Inventory self-containment when a Delivery home lease changes Space
 			).toEqual([]);
 			const candidate = replaceFirstFn(initial, {
 				location: {
-					...delivery,
-					origin: {
-						...origin,
-						space: owned,
-					},
+					...origin,
+					space: owned,
 				},
 			});
 			const full = yield* checkRuntimeFx({
@@ -258,7 +186,6 @@ it("rechecks Inventory self-containment when a Delivery home lease changes Space
 					"items",
 					0,
 					"location",
-					"origin",
 					"space",
 				],
 				reason: "self-contained",
@@ -476,14 +403,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 				replaceFirstFn(initial, {
 					location: second.location,
 				}),
-				replaceFirstFn(initial, {
-					location: {
-						scope: "input",
-						ownerItemId: first.id,
-						executionUid: "missing",
-						inputIndex: 0,
-					},
-				}),
 				{
 					...initial,
 					spaceUidByInstance: {
@@ -532,30 +451,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						remote: "missing",
 					},
 				}),
-				replaceFirstFn(initial, {
-					location: {
-						scope: "delivery",
-						phase: "returning",
-						generation: 0,
-						remainingDurationMs: 100,
-						origin: {
-							scope: "board",
-							space,
-							position: {
-								x: 0,
-								y: 0,
-							},
-						},
-						returnFrom: {
-							scope: "board",
-							space: "missing",
-							position: {
-								x: 0,
-								y: 0,
-							},
-						},
-					},
-				}),
 			];
 			for (const candidate of candidates) {
 				const full = yield* checkRuntimeFx({
@@ -585,73 +480,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 					runtime: reordered,
 				}),
 			);
-		}).pipe(Effect.provideService(GameConfigFx, loaded)),
-	);
-});
-
-it("rechecks both reference Spaces of a returning Delivery independently", () => {
-	Effect.runSync(
-		Effect.gen(function* () {
-			const validation = yield* createRuntimeValidationFx();
-			const location = {
-				scope: "delivery",
-				phase: "returning",
-				generation: 0,
-				remainingDurationMs: 100,
-				origin: {
-					scope: "board",
-					space,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-				returnFrom: {
-					scope: "board",
-					space,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				},
-			} satisfies RuntimeItemSchema.Type["location"];
-			const initial = replaceFirstFn(createRuntimeFn(), {
-				location,
-			});
-			expect(
-				(yield* validation.checkFx({
-					runtime: initial,
-				})).issues,
-			).toEqual([]);
-			for (const reference of [
-				"origin",
-				"returnFrom",
-			] as const) {
-				const candidate = replaceFirstFn(initial, {
-					location: {
-						...location,
-						[reference]: {
-							...location[reference],
-							space: "missing",
-						},
-					},
-				});
-				const full = yield* checkRuntimeFx({
-					runtime: candidate,
-				});
-				expect(full.issues).toContainEqual(
-					expect.objectContaining({
-						type: "space:inventory",
-						space: "missing",
-					}),
-				);
-				expect(
-					yield* validation.checkFx({
-						runtime: candidate,
-						previousRuntime: initial,
-					}),
-				).toEqual(full);
-			}
 		}).pipe(Effect.provideService(GameConfigFx, loaded)),
 	);
 });
@@ -693,15 +521,6 @@ it("rechecks changed Job and queue ownership with an identical Item array", () =
 					],
 				},
 			];
-			const full = yield* checkRuntimeFx({
-				runtime: candidates[0],
-			});
-			expect(full.issues).toContainEqual({
-				type: "item:ownership-cycle",
-				itemIds: [
-					"runtime:tool",
-				],
-			});
 			for (const candidate of candidates) {
 				expect(candidate.items).toBe(initial.items);
 				const result = yield* checkRuntimeFx({

@@ -5,7 +5,6 @@ import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
 import type { ReactionStateSchema } from "~/reaction/schema/ReactionStateSchema";
@@ -49,13 +48,6 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 	const uses = readItemLineUsesFn({
 		item,
 	}).filter((line) => line.type === "reaction");
-	const context =
-		owner === undefined
-			? undefined
-			: yield* readItemPhysicalContextFx({
-					item: owner,
-					runtime,
-				});
 	const reactions: readItemReactionsFx.Reaction[] = [];
 	for (const reaction of item.reactions ?? []) {
 		const condition = item.conditions.find(({ uid }) => uid === reaction.conditionUid);
@@ -66,13 +58,13 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 				reason: "missing-condition",
 			});
 		const observation =
-			context === undefined || owner === undefined
+			owner === undefined
 				? undefined
 				: yield* evaluateConditionFx({
 						conditionUid: reaction.conditionUid,
 						definitions: item,
 						subjectItemId: owner.id,
-						origin: context.origin,
+						origin: owner.location,
 					}).pipe(
 						Effect.provideService(RuntimeFx, {
 							read: Effect.succeed(runtime),
@@ -88,7 +80,7 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 						: (item.conditions.find(({ uid }) => uid === line.available)?.title ??
 							line.available),
 				requirements:
-					context === undefined || owner === undefined
+					owner === undefined
 						? undefined
 						: yield* evaluateLineFx({
 								definitions: item,
@@ -96,9 +88,8 @@ export const readItemReactionsFx = Effect.fnUntraced(function* ({
 								available: line.available,
 								ownerItemId: owner.id,
 								executionUid: line.uid,
-								origin: context.origin,
+								origin: owner.location,
 								runtime,
-								materialSource: "world",
 							}),
 			});
 		}

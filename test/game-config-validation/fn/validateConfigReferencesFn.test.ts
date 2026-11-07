@@ -39,7 +39,6 @@ const compileItems = (
 
 const materialInput = (itemUid: string) => ({
 	type: "materials" as const,
-	mode: "consume" as const,
 	quantity: 1,
 	query: {
 		distance: "close" as const,
@@ -150,7 +149,6 @@ describe("completed config reference validation", () => {
 							},
 						},
 						quantity: 1,
-						mode: "consume" as const,
 					},
 				],
 				outcome: createOutput([

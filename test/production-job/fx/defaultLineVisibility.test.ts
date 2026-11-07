@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { removeRuntimeItemFx } from "~/game-runtime/fx/removeRuntimeItemFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
@@ -156,14 +156,15 @@ describe("Default line visibility", () => {
 				});
 				yield* modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
-						const removed = yield* removeRuntimeItemFx({
+						const removed = yield* forceRemoveRuntimeItemFx({
 							item: blocker,
+							origin: blocker.location,
 							runtime,
 						});
 						return [
 							undefined,
 							removed.runtime,
-							removed.events,
+							removed.facts,
 						] as const;
 					}),
 				);

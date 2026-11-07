@@ -35,7 +35,6 @@ describe("createFormSchema", () => {
 							itemUid: material.uid,
 						},
 					},
-					mode: "consume",
 					quantity: 1,
 				},
 			],

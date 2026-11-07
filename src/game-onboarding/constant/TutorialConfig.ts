@@ -390,7 +390,6 @@ const items = {
 								},
 								distance: "far",
 							},
-							mode: "consume",
 							quantity: 1,
 						},
 						{
@@ -402,7 +401,6 @@ const items = {
 								},
 								distance: "far",
 							},
-							mode: "consume",
 							quantity: 1,
 						},
 					],

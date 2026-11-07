@@ -6,7 +6,7 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
@@ -14,14 +14,14 @@ import { selectImmediateLineFx } from "~/production-line/fx/selectImmediateLineF
 import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import { applyImmediateLineInputsFx } from "~/production-input/fx/applyImmediateLineInputsFx";
+import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
 import { withOutcomeCascadeFx } from "~/outcome/fx/withOutcomeCascadeFx";
 import { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 interface PreparedBranch {
 	readonly branch: "dragged" | "target";
-	readonly subject: BoardRuntimeItemSchema.Type;
+	readonly subject: RuntimeItemSchema.Type;
 	readonly outcome?: resolveOutcomeTableFx.Result;
 }
 
@@ -36,8 +36,8 @@ const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
 }: {
 	readonly rule: InteractionSchema.Type;
 	readonly conditionUid: string;
-	readonly owner: BoardRuntimeItemSchema.Type;
-	readonly subject: BoardRuntimeItemSchema.Type;
+	readonly owner: RuntimeItemSchema.Type;
+	readonly subject: RuntimeItemSchema.Type;
 	readonly branch?: PreparedBranch["branch"];
 	readonly conditionRuntime: RuntimeSchema.Type;
 	readonly contextRuntime: RuntimeSchema.Type;
@@ -65,6 +65,7 @@ const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
 
 /** Both branches observe one pre-Apply/Receive world. Ordered claims deliberately do no backtracking. */
 export const applyInteractionRuntimeFx = Effect.fnUntraced(
+	// Selection, disjoint claims, payment and ordered Outcomes share one atomic attempt.
 	function* ({
 		rule,
 		runtime,
@@ -75,8 +76,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 		readonly rule: InteractionSchema.Type;
 		readonly ruleIndex: number;
 		readonly runtime: RuntimeSchema.Type;
-		readonly source: BoardRuntimeItemSchema.Type;
-		readonly target: BoardRuntimeItemSchema.Type;
+		readonly source: RuntimeItemSchema.Type;
+		readonly target: RuntimeItemSchema.Type;
 		readonly visitedInteractions?: ReadonlySet<string>;
 	}) {
 		if (rule.on === "apply")
@@ -96,7 +97,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				contextRuntime: runtime,
 			});
 		const prepared: PreparedBranch[] = [];
-		const payments: Parameters<typeof applyImmediateLineInputsFx>[0]["lines"][number][] = [];
+		const payments: Parameters<typeof applyLineInputsFx>[0]["lines"][number][] = [];
 		// The rule owner claims inputs and applies Outcomes before its counterparty.
 		const order =
 			rule.on === "apply"
@@ -229,7 +230,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 		const paid =
 			payments.length === 0
 				? undefined
-				: yield* applyImmediateLineInputsFx({
+				: yield* applyLineInputsFx({
 						lines: payments,
 						runtime: selectionRuntime,
 					});
@@ -266,7 +267,7 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				runtimeItemIndex?.findSlotFn(draft.items, subject.id) ??
 				draft.items.findIndex(({ id }) => id === subject.id);
 			const live = draft.items[liveIndex];
-			if (live?.location.scope !== "board" || live.item.uid !== subject.item.uid)
+			if (live === undefined || live.item.uid !== subject.item.uid)
 				return yield* new InteractionUnavailableError({
 					interactionUid: rule.uid,
 					branch,
@@ -274,7 +275,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 				});
 			if (outcome === undefined) continue;
 			const applied = yield* applyOutcomeTableFx({
-				ownershipRuntime: runtime,
 				outcome,
 				runtime: draft,
 				visitedInteractions,

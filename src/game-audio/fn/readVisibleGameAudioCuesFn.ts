@@ -51,19 +51,10 @@ export const readVisibleGameAudioCuesFn = (
 			)
 			.with(
 				{
-					type: GameEventEnumSchema.enum.ItemInputStored,
-				},
-				(event) => event.previousSourceLocation.space,
-			)
-			.with(
-				{
 					type: GameEventEnumSchema.enum.ItemConsumed,
 				},
 				{
 					type: GameEventEnumSchema.enum.ItemInteracted,
-				},
-				{
-					type: GameEventEnumSchema.enum.LineInputAutofillStarted,
 				},
 				{
 					type: GameEventEnumSchema.enum.JobQueued,

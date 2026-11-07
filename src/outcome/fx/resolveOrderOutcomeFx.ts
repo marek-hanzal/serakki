@@ -93,7 +93,6 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 							},
 							distance,
 						},
-						candidates: "board",
 					}).pipe(
 						Effect.provideService(RuntimeFx, {
 							read: Effect.succeed(runtime),
@@ -129,14 +128,7 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 				itemId: item.id,
 				itemUid: item.item.uid,
 				subject: item,
-				origin: match(item.location)
-					.with(
-						{
-							scope: "board",
-						},
-						(location) => location,
-					)
-					.otherwise(() => origin),
+				origin: item.location,
 			})),
 	} satisfies ResolvedOutcome.Order;
 });

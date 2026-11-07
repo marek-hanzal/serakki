@@ -42,7 +42,6 @@ export const searchProjectFn = () => {
 							{
 								type: "materials",
 								query: queryFn("B"),
-								mode: "reserve",
 								quantity: 1,
 							},
 						],

@@ -3,7 +3,6 @@ import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
 import { createGameWorkerTransportFixtureFx } from "~test/game-worker/support/createGameWorkerTransportFixtureFx";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
@@ -38,14 +37,12 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("rejects a cyclic selected save without discarding the live Game or replacing Current", async () => {
+it("rejects an Inventory cycle in a selected save without discarding the live Game or replacing Current", async () => {
 	const config = createJobTestConfig();
-	const input = config.items.forge.production!.lines[0].input[1];
-	if (input.type !== "materials") throw new Error("Expected material fixture.");
-	input.query.selector = {
-		type: "item",
-		itemUid: "forge",
-	};
+	const inventory = readSpaceInstanceIdFn({
+		spaceUid: "initial",
+		ownerItemId: "runtime:cycle",
+	});
 	const malformed = encodeSerakkiSaveFn({
 		version: "1.0",
 		state: StateSchema.parse({
@@ -59,6 +56,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				spaceUid: "initial",
 			}),
 			spaceUidByInstance: {
+				[inventory]: "initial",
 				[readSpaceInstanceIdFn({
 					spaceUid: "initial",
 				})]: "initial",
@@ -69,14 +67,16 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 				{
 					id: "runtime:cycle",
 					itemUid: "forge",
+					inventories: {
+						initial: inventory,
+					},
 					location: {
-						scope: "input",
-						ownerItemId: "runtime:cycle",
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:forge:run",
-						}),
-						inputIndex: 1,
+						scope: "board",
+						space: inventory,
+						position: {
+							x: 0,
+							y: 0,
+						},
 					},
 				},
 			],

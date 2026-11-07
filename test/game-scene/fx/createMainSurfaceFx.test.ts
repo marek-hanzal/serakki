@@ -135,7 +135,6 @@ const transition = (
 	space,
 	spaceUid: spaceUidByInstance[space] ?? "home",
 	actors: [],
-	deliveries: [],
 	environment: {
 		atmosphereUid: null,
 		assignmentRevision: 0,

@@ -2,12 +2,12 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
-import { readLineInputAutofillSourcesFn } from "~/production-input/fn/readLineInputAutofillSourcesFn";
-import { readLineInputAutofillStockFn } from "~/production-input/fn/readLineInputAutofillStockFn";
+import { readMaterialSourcesFn } from "~/production-input/fn/readMaterialSourcesFn";
+import { readMaterialStockFn } from "~/production-input/fn/readMaterialStockFn";
 import { resolveInputMaterialFn } from "~/production-input/fn/resolveInputMaterialFn";
 import { allocateMaterialSourcesFn } from "~/production-input/fn/allocateMaterialSourcesFn";
 
-/** Immediate consumers allocate one disjoint world cohort, without buffers or transport. */
+/** Every consumer allocates one disjoint Board cohort without retaining partial claims. */
 export const resolveQueryMaterialInputsFn = ({
 	inputs,
 	ownerItemId,
@@ -26,10 +26,10 @@ export const resolveQueryMaterialInputsFn = ({
 			plan.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
 		),
 	);
-	let stock: readLineInputAutofillStockFn.Stock | undefined;
+	let stock: readMaterialStockFn.Stock | undefined;
 	const slots = inputs.flatMap((input, index) => {
 		if (input.type !== "materials") return [];
-		stock ??= readLineInputAutofillStockFn({
+		stock ??= readMaterialStockFn({
 			owner: {
 				id: ownerItemId,
 				location: origin,
@@ -37,7 +37,7 @@ export const resolveQueryMaterialInputsFn = ({
 			runtime,
 		});
 		const candidates = [
-			...readLineInputAutofillSourcesFn({
+			...readMaterialSourcesFn({
 				stock,
 				query: input.query,
 			}),
@@ -75,7 +75,7 @@ export const resolveQueryMaterialInputsFn = ({
 				.map(({ sourceItemId }) => sourceItemId);
 			const resolution = resolveInputMaterialFn({
 				input,
-				storedQuantity: selected.length,
+				availableQuantity: selected.length,
 			});
 			return [
 				index,
@@ -84,7 +84,6 @@ export const resolveQueryMaterialInputsFn = ({
 					plan: resolution.ready
 						? {
 								type: "materials",
-								mode: input.mode,
 								item: selected.map((itemId) => ({
 									itemId,
 								})),

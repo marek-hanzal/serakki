@@ -69,7 +69,7 @@ export const ProductionLineDetail = ({
 							content={
 								<Markdown>
 									{
-										"Every requirement must be ready before the Line starts.\n\nProduction delivers materials, permanently consumes them and their owned state at Job start, and returns reserved tools after work. Spent items no longer age or count in Conditions; reserved tools remain live. Counter costs are paid once at Job start; queueing does not pay, and cancelling started work does not refund it.\n\nA Reaction selects materials directly from the Board. Consume spends them immediately; Reserve checks presence without moving them. Its Counter payments and Outcomes form one atomic attempt, so a blocked result spends nothing. Missing inputs leave the Reaction waiting for a later tick while its Condition remains true."
+										"Every input must be ready before the Line starts.\n\nProduction waits without claiming partial supply, then pays Counter costs and permanently consumes the complete disjoint Board material cohort atomically at Job start. Spent identities and their Inventories are gone. Cancelling started work does not refund them, and blocked output never charges again.\n\nReusable tools use ordinary Available Conditions. They stay on the Board and may serve several Lines. Live Available still controls ongoing work: losing a matching tool pauses Production; any matching replacement can resume it.\n\nImmediate consumers pay Board materials and Counter costs with Outcomes. A blocked attempt spends nothing. Missing inputs leave a Reaction waiting for a later tick while its Condition remains true."
 									}
 								</Markdown>
 							}

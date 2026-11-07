@@ -38,7 +38,6 @@ export const queueConfig = GameConfigSchema.parse({
 									},
 								},
 								quantity: 2,
-								mode: "consume",
 							},
 						],
 						runtimeMs: {
@@ -71,7 +70,6 @@ export const queueConfig = GameConfigSchema.parse({
 									},
 								},
 								quantity: 1,
-								mode: "consume",
 							},
 						],
 						runtimeMs: {
@@ -121,16 +119,7 @@ export const boardFn = (x: number): RuntimeItemSchema.Type["location"] => ({
 	},
 });
 
-export const bufferFn = (id = "buffer:older") =>
-	itemFn(id, "tool", {
-		scope: "input",
-		ownerItemId: "owner:a",
-		executionUid: readItemLineUseUidFn({
-			type: "production",
-			uid: "line:older",
-		}),
-		inputIndex: 0,
-	});
+export const materialFn = (id = "stock:older", x = 1) => itemFn(id, "tool", boardFn(x));
 
 // Explicit snapshots exercise immutable Tick drafts; start/projection operations pin their reads
 // to the supplied Runtime instead of the otherwise empty Runtime service provided by useGameFx.

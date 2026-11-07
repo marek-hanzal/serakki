@@ -252,22 +252,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 				: {
 						inputType: input.type,
 					}),
-			...match({
-				kind: edge.kind,
-				input,
-			})
-				.with(
-					{
-						kind: "line-material",
-						input: {
-							type: "materials",
-						},
-					},
-					({ input }) => ({
-						mode: input.mode,
-					}),
-				)
-				.otherwise(() => ({})),
 			...(distance === undefined
 				? {}
 				: {

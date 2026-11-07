@@ -28,9 +28,9 @@ Ordinary Item creation can still use the captured placement anchor. A configured
 
 ## Destruction and return capacity
 
-Remove and Replace return unused buffered inputs and reserved tools through ordinary placement. If those returns cannot fit, the action blocks. Already consumed material and Counter payments are not refunded. Destruction does not finish recipes or fire expiry results.
+Remove and Replace discard the owner’s work and recursively destroy its Inventories. No unused materials or tools are held for return. Already consumed materials and Counter payments are not refunded. Destruction does not finish recipes or fire expiry results.
 
-Ingredients in delivery or input storage and reserved tools keep their own Lifetime. Removing a reserved tool aborts its producer’s work. Consume ingredients are already gone at successful start, so they cannot expire or invalidate the running Job later.
+Every surviving ingredient and tool keeps its own Board location and Lifetime. Consumed ingredients are gone at successful start, so they cannot expire or invalidate a running Job later. A tool’s disappearance can make live Available fail and pause work; any matching replacement can resume it.
 
 **Reset Space** discards that room’s contents and work without refunds. A Space-owned reset stops the old execution and skips its remaining Outcomes. An Item-owned reset keeps the room address, so later ordinary drops can use the rebuilt Board.
 

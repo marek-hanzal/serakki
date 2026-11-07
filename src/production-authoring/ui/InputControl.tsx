@@ -23,7 +23,7 @@ export const InputControl = ({
 					description={
 						<Markdown>
 							{
-								"The matching material or tool required by this input.\n\nProduction delivers the selected items before work starts. **Consume** spends them; **Reserve** keeps them for the Job and returns them afterward.\n\nA Reaction selects available matching items directly from the Board. Consume spends them inside its immediate attempt; Reserve checks their presence and leaves them in place. Missing materials leave the Reaction waiting for a later tick while its Condition remains true."
+								"The matching Board items permanently consumed by this input. Every input needs its complete quantity, and one identity cannot fill two inputs.\n\nProduction consumes the whole cohort atomically at Job start. Immediate consumers pay inputs with their Outcomes; a blocked attempt spends nothing.\n\nReusable tools belong in an ordinary query Rule on Available. They stay on the Board and can be shared. A running Production pauses when Available fails and resumes when any matching tool satisfies it again."
 							}
 						</Markdown>
 					}

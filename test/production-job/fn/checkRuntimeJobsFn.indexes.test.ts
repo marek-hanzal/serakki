@@ -133,24 +133,10 @@ describe("job checker snapshot indexes", () => {
 					reason: "remaining-exceeds-duration",
 				}),
 			),
-			...owner.item.production!.lines[0].input.flatMap((input, inputIndex) =>
-				input.type === "materials" && input.mode === "reserve"
-					? [
-							{
-								type: RuntimeCheckIssueEnumSchema.enum.JobMaterialQuantity,
-								jobId: job.id,
-								ownerItemId: owner.id,
-								inputIndex,
-								quantity: 0,
-								required: input.quantity,
-							},
-						]
-					: [],
-			),
 		]);
 	});
 
-	it("bounds collection reads for many valid paid jobs, queued requests and reserved roots", () => {
+	it("bounds collection reads for many valid paid Jobs and queued requests", () => {
 		let visits = 0;
 		const countedFn = <Value>(values: Value[]) =>
 			new Proxy(values, {
@@ -192,20 +178,9 @@ describe("job checker snapshot indexes", () => {
 			id: `job:${item.id}`,
 			ownerItemId: item.id,
 		}));
-		const materials: RuntimeItemSchema.Type[] = jobs.map((active) => ({
-			...owner,
-			id: `tool:${active.id}`,
-			item: config.items.tool,
-			location: {
-				scope: "reserved" as const,
-				jobId: active.id,
-				inputIndex: 1,
-			},
-		}));
 		const runtime = runtimeFn({
 			items: countedFn([
 				...owners,
-				...materials,
 			]),
 			jobs: countedFn(jobs),
 			jobQueue: countedFn(
@@ -221,6 +196,6 @@ describe("job checker snapshot indexes", () => {
 				runtime,
 			}),
 		).toEqual([]);
-		expect(visits).toBeLessThanOrEqual(8 * (owners.length + materials.length));
+		expect(visits).toBeLessThanOrEqual(8 * owners.length);
 	});
 });

@@ -7,13 +7,8 @@ export const prepareLightingSourcesFn = (runtime: RuntimeSchema.Type, space?: Id
 	const bySpace = new Map<IdSchema.Type, PointLight[]>();
 	for (const item of runtime.items) {
 		const source = item.item.lighting?.source;
-		if (
-			item.location.scope !== "board" ||
-			(space !== undefined && item.location.space !== space) ||
-			source === undefined ||
-			source.intensity === 0
-		)
-			continue;
+		if (space !== undefined && item.location.space !== space) continue;
+		if (source === undefined || source.intensity === 0) continue;
 		const light: PointLight = {
 			id: item.id,
 			ownerId: item.id,

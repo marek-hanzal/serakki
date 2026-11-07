@@ -6,7 +6,7 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { readBoardRuntimeItemByIdFx } from "~/game-runtime/fx/readBoardRuntimeItemByIdFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 interface PlaceOutputForTestProps {
 	readonly originItemId: IdSchema.Type;
@@ -22,7 +22,7 @@ export const placeOutputForTestFx = Effect.fn("placeOutputForTestFx")(function* 
 }: PlaceOutputForTestProps) {
 	return yield* modifyRuntimeFx((runtime) => {
 		return Effect.gen(function* () {
-			const origin = yield* readBoardRuntimeItemByIdFx({
+			const origin = yield* readRuntimeItemByIdFx({
 				itemId: originItemId,
 				runtime,
 			});

@@ -9,7 +9,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
-it("commits a production template reset without resurrecting captured reserved material", () => {
+it("commits a production template reset and discards the paid Job and all Board stock", () => {
 	const config = createJobTestConfig();
 	config.spaces = [
 		...config.spaces,
@@ -55,9 +55,7 @@ it("commits a production template reset without resurrecting captured reserved m
 					uid: "line:forge:run",
 				}),
 			});
-			expect(
-				(yield* readRuntimeFx()).items.some((item) => item.location.scope === "reserved"),
-			).toBe(true);
+			expect((yield* readRuntimeFx()).jobs).toHaveLength(1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 5000,
 			});

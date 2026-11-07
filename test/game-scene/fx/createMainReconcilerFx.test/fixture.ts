@@ -665,29 +665,6 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 		space: boardLocation.space,
 		spaceUid: "home",
 		actors: projectionState.main.map(actorValue),
-		deliveries: committed.runtime.items.flatMap((item) => {
-			const location = item.location;
-			if (location.scope !== "delivery") return [];
-			const destination =
-				location.phase === "returning"
-					? location.origin
-					: (projectionState.main.find(
-							(target) => target.id === location.target.ownerItemId,
-						)?.location ?? null);
-			return [
-				{
-					itemId: item.id,
-					itemUid: item.item.uid,
-					materialUid: item.item.artwork.materialUid,
-					generation: location.generation,
-					phase: location.phase,
-					origin: location.origin,
-					destination,
-					targetItemId:
-						location.phase === "outbound" ? location.target.ownerItemId : undefined,
-				},
-			];
-		}),
 		environment: {
 			atmosphereUid: null,
 			assignmentRevision: 0,

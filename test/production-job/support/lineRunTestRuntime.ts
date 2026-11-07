@@ -1,7 +1,6 @@
 import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -330,13 +329,12 @@ export const lineRunRuntime = ({
 			id: `runtime:water:${index}`,
 			item: lineRunTestConfig.items.water,
 			location: {
-				scope: "input",
-				ownerItemId: "runtime:workshop",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:workshop:build",
-				}),
-				inputIndex: 0,
+				scope: "board",
+				space,
+				position: {
+					x: index + 2,
+					y: 1,
+				},
 			},
 			revision: `revision:water:${index}`,
 		});

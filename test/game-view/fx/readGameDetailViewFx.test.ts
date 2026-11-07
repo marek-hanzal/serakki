@@ -47,8 +47,8 @@ it("keeps accepted Stop and Clear projected when a later Influence rejects new w
 		inputs: [
 			{
 				type: "materials",
-				committed: true,
-				filled: 1,
+				paid: true,
+				ready: true,
 			},
 			{
 				type: "counter",
@@ -164,10 +164,8 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 		{
 			type: "materials",
 			inputIndex: 0,
-			filled: 1,
-			committed: true,
-			canWithdraw: false,
-			canAutofill: false,
+			paid: true,
+			ready: true,
 		},
 		{
 			type: "counter",

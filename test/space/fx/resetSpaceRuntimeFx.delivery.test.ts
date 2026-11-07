@@ -1,5 +1,4 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -8,12 +7,11 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
-import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
-it("returns locally admitted deliveries after their transported owner is erased in another space", () => {
+it("preserves independent local Board materials after a transported producer is erased in another Space", () => {
 	const config = GameConfigSchema.parse({
 		...inputRuntimeTestConfig,
 		spaces: [
@@ -132,14 +130,6 @@ it("returns locally admitted deliveries after their transported owner is erased 
 						},
 					},
 				});
-			yield* autofillLineInputFx({
-				ownerItemId: "owner",
-				executionUid: readItemLineUseUidFn({
-					type: "production",
-					uid: "line:workshop:build",
-				}),
-				inputIndex: 0,
-			});
 			const admitted = yield* readRuntimeFx();
 			const owner = admitted.items.find(({ id }) => id === "owner")!;
 			const portal = admitted.items.find(({ id }) => id === "portal")!;
@@ -174,7 +164,7 @@ it("returns locally admitted deliveries after their transported owner is erased 
 			}),
 		),
 	);
-	const admitted = result.admitted.items.filter((item) => item.location.scope === "delivery");
+	const admitted = result.admitted.items.filter((item) => item.item.uid === "water");
 	expect(admitted).toHaveLength(3);
 	expect(result.transported.items.find(({ id }) => id === "owner")).toMatchObject({
 		location: {
@@ -185,37 +175,8 @@ it("returns locally admitted deliveries after their transported owner is erased 
 		},
 	});
 	for (const material of admitted) {
-		expect(result.transported.items.find(({ id }) => id === material.id)).toMatchObject({
-			location: {
-				scope: "delivery",
-				phase: "outbound",
-				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-				},
-				target: {
-					ownerItemId: "owner",
-				},
-			},
-		});
-		expect(result.after.items.find(({ id }) => id === material.id)).toMatchObject({
-			item: material.item,
-			location: {
-				scope: "delivery",
-				phase: "returning",
-				origin: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-				},
-				returnFrom: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "room-7",
-					}),
-				},
-			},
-		});
+		expect(result.transported.items.find(({ id }) => id === material.id)).toBe(material);
+		expect(result.after.items.find(({ id }) => id === material.id)).toBe(material);
 	}
 	expect(result.after.items.some(({ id }) => id === "owner")).toBe(false);
 	for (const id of [

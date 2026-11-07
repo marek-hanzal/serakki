@@ -806,7 +806,7 @@ describe("item section form session", () => {
 		);
 		await clickFn('[data-action="open line inputs"]');
 		await clickFn('[data-ui-title="Inputs"] [data-action="create collection entry"]');
-		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]');
+		await clickFn('[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]');
 		expect(
 			readInteractionLinesFn(session?.form.state.values.interactions?.[0].dragged)[0]?.input,
 		).toHaveLength(1);
@@ -894,7 +894,7 @@ describe("item section form session", () => {
 		)!;
 		await act(async () => add.click());
 		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
 		)!;
 		expect(option).not.toBeNull();
 		expect(container.querySelector("fieldset")?.contains(option)).toBe(true);
@@ -955,7 +955,6 @@ describe("item section form session", () => {
 		expect(readTimerLinesFn(session!.form.state.values, "interval")?.[0]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
-				mode: "consume",
 			}),
 		]);
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
@@ -1151,7 +1150,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			.click(),
 	);
 	const retiredChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+		'[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
 	)!;
 	const duplicate = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionDuplicate"]',
@@ -1199,7 +1198,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			.click(),
 	);
 	const tempChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
 	)!;
 	const removeTemp = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="2"] [data-ui="StudioCollectionRemove"]',
@@ -1241,7 +1240,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 			.click(),
 	);
 	const movingChoice = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials-consume"]',
+		'[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
 	)!;
 	const moveParent = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Lines"] [data-ui="StudioCollectionPanelOption"][data-ui-present="true"][data-ui-index="1"] [data-ui="StudioCollectionMoveUp"]',

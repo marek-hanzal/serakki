@@ -116,21 +116,17 @@ authored Material or Engine state.
   A same-slot replacement without
   that birth relationship also crossfades. A replacement or output admitted with a departure
   survives later publications without cutting its flight or crossfade. A newly claimed former
-  slot still retires obsolete departure feedback. Newly
-  admitted outbound deliveries pull their existing Board actor toward
-  the live input owner, using the last displayed actors and current projected delivery identities. A changed canonical
-  delivery generation replaces that same actor's flight from its visible pose, including a return
-  after the input owner disappears. Landing before canonical settlement keeps the exact actor
-  available for that retarget; returning to the Board transfers its existing physical actor back
-  into the live map. Missing visuals use the final snapshot.
+  slot still retires obsolete departure feedback.
+  Material consumption retires the existing Board actor through ordinary departure feedback;
+  there is no delivery identity, flight generation or storage destination to reconstruct.
 - Move keeps the same actor during empty-cell travel. When Move interacts with an occupied cell, its
   actor travels to the target before the target's ordinary Apply/Receive replacement or departure begins.
   A surviving actor then travels to its canonical relocation cell. Each source retains its active
   contact and at most the newest queued contact. Faster commits replace older queued destinations
   and immediately release their stale targets; completed contacts are removed rather than archived.
-  `move-contact` hints precede newly observed delivery departures. An outgoing actor
+  `move-contact` hints precede ordinary departure feedback. An outgoing actor
   waits only for earlier incoming contacts, so a later contact cannot form a visual dependency cycle.
-  Both Move and delivery contacts retain their exact visible target until arrival when needed;
+  Move contacts retain their exact visible target until arrival when needed;
   canonical retargeting or coalescing releases the obsolete dependency instead of waiting for it.
   Reuse of a departing actor's former Board slot retires its obsolete choreography. Visual receipts
   and retained actors therefore follow current Board identities and bounded pending contacts,
@@ -138,7 +134,7 @@ authored Material or Engine state.
   reconstructed gameplay store or a delay in Engine work.
 - Settled drops release only their exact retained source's deferred pose from the applied Board,
   without replaying a publication or rebasing active presentation. This preserves the other swap actor,
-  automatic contacts, deliveries and lifecycle feedback already admitted by that publication.
+  automatic contacts and lifecycle feedback already admitted by that publication.
 - Resize and other same-Board rebases invalidate old contact receipts before
   cancelling their requests, destroy released actors and preserve the living actor instances.
   A new Board arrival also replaces those living actors. Late completion callbacks cannot claim
@@ -174,7 +170,7 @@ authored Material or Engine state.
   backing stays above the closing live canvas, so restoring host styles cannot reveal it during cleanup.
 - The shared [Game Shell notice](../game-shell/ui/SpaceTransitionNotice.tsx) explains committed destruction of the viewed room and surviving current-instance rebuilds. It names the actual final destination, clears on later navigation and expires without blocking gameplay. Replay and offscreen work produce no notice, and no notification history is persisted. Board transitions, admission and Item Detail retirement retain their existing owners.
 - A presentation reset immediately rebases cosmetic choreography. Missing or overflowed hints
-  never change essential actor/delivery state and are never replayed.
+  never change essential actor state and are never replayed.
 - Interaction is blocked until the Board has settled. Pointer drag, camera gestures and exact
   pending-drop generations keep their local owners during ordinary Item feedback. A travel
   request blocks grabbing its actor even while artwork loads. Dragged items keep their visible
@@ -185,7 +181,7 @@ authored Material or Engine state.
   A matching Swap preview lifts its target while picking still uses the ground pose. Release
   keeps the lifted target at its original cell through canonical publication. A matching Swap receipt
   starts its arc into the vacated cell, while a cancelled or rejected drop settles the lift.
-  A newer Move, Delivery or consumption can take over from the visible pose and retire that
+  A newer Move or consumption can take over from the visible pose and retire that
   target's pending Swap feedback before its receipt arrives.
   Release at a destination sends active `interaction.execute` with the final target, without
   waiting for preview. Release without a destination, cancellation and teardown send
@@ -494,7 +490,7 @@ including ancestor 2D CSS rotation and scale; the canvas is borderless and scrol
 
 A short left click follows the observed Item's required `trigger`, independently of its `ui`. Board activation, drag admission and cheat removal identify that Item by runtime ID, definition UID and cell within the observed `boardEpoch`. Counter and job changes do not retire the player's intent; a replaced, transformed or moved Item does. The Worker validates that reference at canonical admission and uses its current internal revision. Drop targets likewise identify the observed occupant and cell; a held gesture keeps its existing Worker source ownership. No canonical Item revision crosses the ordinary Board or Detail stream.
 
-Open shows the authored interface; Default Production uses canonical enqueue and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for material/Autofill; it never becomes a second click attempt or fallback. `TileItemActivationAtom` retains an admitted mutable request through UI unmount, while its interruptible continuation retires any delayed Open. A live continuation also verifies the same observed identity, definition, cell and captured `boardEpoch`. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
+Open shows the authored interface; Default Production uses canonical enqueue and opens that same interface on a missing Default or expected rejection. Shift/middle click follow the trigger; Ctrl fills only Default Production. An Open trigger grants no modifier production shortcut. References bypass activation and always open UI. Accepted queue work may wait for Board material; it never becomes a second click attempt or fallback. `TileItemActivationAtom` retains an admitted mutable request through UI unmount, while its interruptible continuation retires any delayed Open. A live continuation also verifies the same observed identity, definition, cell and captured `boardEpoch`. Stale results retire; unexpected failures retain fail-stop semantics. Per-owner pending admission and Game lifetime remain unchanged. Right drag remains camera pan.
 
 [`readGameBoardViewFx`](../game-view/fx/readGameBoardViewFx.ts) owns semantic activity, progress, badges and primary-action availability in the Worker. UI receives compact values and hydrates only static presentation/media. Shared config identity (`contentKey`) pins the same immutable definitions on both sides; no live rule, job index, admission snapshot or canonical Runtime is reconstructed in the renderer.
 

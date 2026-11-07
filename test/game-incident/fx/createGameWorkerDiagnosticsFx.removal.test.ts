@@ -44,7 +44,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 					type: "production",
 					uid: "line:work",
 				}),
-				reason: "material-removed",
+				reason: "player-cancelled",
 			}),
 		),
 	];
@@ -132,7 +132,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 				type: "production",
 				uid: "line:work",
 			}),
-			reason: "material-removed",
+			reason: "player-cancelled",
 		},
 	});
 	const entry = readGameDiagnosticHistoryEntryFn({
@@ -155,7 +155,7 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 		"itemUid",
 		"jobId",
 		"executionUid",
-		"material-removed",
+		"player-cancelled",
 	])
 		expect(text).toContain(detail);
 	Effect.runSync(Scope.close(scope, Exit.void));

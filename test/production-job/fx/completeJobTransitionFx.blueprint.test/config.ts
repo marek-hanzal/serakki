@@ -26,12 +26,10 @@ const blueprintItem = ({
 	id,
 	lineUid,
 	outcome,
-	reserveTool = false,
 }: {
 	id: string;
 	lineUid: string;
 	outcome?: z.input<typeof OutcomePlanSchema>;
-	reserveTool?: boolean;
 }) =>
 	ItemSchema.parse({
 		...timeConditions,
@@ -53,23 +51,7 @@ const blueprintItem = ({
 					uid: lineUid,
 					title: lineUid,
 					description: lineUid,
-					input: reserveTool
-						? [
-								{
-									type: "materials" as const,
-
-									query: {
-										distance: "far" as const,
-										selector: {
-											type: "item" as const,
-											itemUid: "item:tool",
-										},
-									},
-									mode: "reserve" as const,
-									quantity: 1,
-								},
-							]
-						: [],
+					input: [],
 					outcome,
 					runtimeMs: {
 						base: 200,
@@ -130,7 +112,6 @@ const blueprintOutput = (
 export const blueprintConfig = GameConfigSchema.parse({
 	materials: [
 		"blueprint:outcome",
-		"blueprint:reserve",
 		"item:target-unlimited",
 		"item:byproduct",
 		"item:tool",
@@ -178,20 +159,6 @@ export const blueprintConfig = GameConfigSchema.parse({
 					},
 				},
 			]),
-		}),
-		"blueprint:reserve": blueprintItem({
-			id: "blueprint:reserve",
-			lineUid: "line:blueprint:reserve",
-			outcome: blueprintOutput("item:target-unlimited", [
-				{
-					itemId: "item:byproduct",
-					quantity: {
-						min: 1,
-						max: 1,
-					},
-				},
-			]),
-			reserveTool: true,
 		}),
 		"item:target-unlimited": simpleItem({
 			id: "item:target-unlimited",

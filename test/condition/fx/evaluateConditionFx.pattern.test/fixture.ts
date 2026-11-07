@@ -5,7 +5,6 @@ import {
 	runtimeFn,
 	water,
 	ownerDefinition,
-	inputFn,
 } from "~test/item-query/fx/queryFx.snapshot.test/fixture";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
@@ -104,7 +103,6 @@ const initial = runtimeFn([
 	itemFn("ignored", boardAtFn(3, 1), signal),
 	itemFn("remote", boardAtFn(1, 2, away), signal),
 	itemFn("holder", boardAtFn(1, 2), ownerDefinition),
-	itemFn("held", inputFn("holder"), signal),
 ]);
 export const world = {
 	...initial,

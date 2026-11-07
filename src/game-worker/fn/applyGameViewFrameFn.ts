@@ -127,7 +127,6 @@ export const applyGameViewFrameFn = ({
 									board: {
 										...board,
 										actors,
-										deliveries: patch.deliveries ?? board.deliveries,
 										environment: patch.environment ?? board.environment,
 										navigationNotice:
 											patch.navigationNotice === undefined

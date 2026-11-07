@@ -288,7 +288,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			spaceUid: "home",
 			navigationNotice: null,
 			actors: [],
-			deliveries: [],
 			environment: {
 				atmosphereUid: "atmosphere:default",
 				assignmentRevision: 0,

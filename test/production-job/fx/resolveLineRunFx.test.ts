@@ -54,9 +54,7 @@ describe("resolveLineRunFx", () => {
 			hint: "Remove the blocker.",
 			ruleSetUid: "ruleset:ready",
 		});
-		expect(
-			blockedRuntime.items.filter(({ location }) => location.scope === "input"),
-		).toHaveLength(3);
+		expect(blockedRuntime.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
 		const durationFx = (durationMs: number, influenceUids: readonly string[]) =>
 			resolveProductionDurationFx({
 				definitions: lineRunTestConfig.items.workshop,

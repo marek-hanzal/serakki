@@ -5,8 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -130,53 +128,5 @@ describe("replayRuntimeStepsFx", () => {
 			}),
 		);
 		expect(result.transition.events.some((event) => event.type === "job:started")).toBe(false);
-	});
-
-	it("publishes Autofill only while its delivery remains outbound at replay publication", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const runtime = yield* prepareQueueFx(
-					[
-						requestFn("request:older", "line:older"),
-					],
-					[
-						itemFn("source:tool", "tool", boardFn(4)),
-					],
-				);
-				const outbound = yield* replayRuntimeStepsFx({
-					elapsedMs: 200,
-					runtime,
-				});
-				const settled = yield* replayRuntimeStepsFx({
-					elapsedMs: 600,
-					runtime,
-				});
-				return {
-					outboundEvents: projectCommittedEngineFactsFn({
-						previousRuntime: runtime,
-						runtime: outbound.runtime,
-						facts: outbound.facts,
-					}),
-					settledEvents: projectCommittedEngineFactsFn({
-						previousRuntime: runtime,
-						runtime: settled.runtime,
-						facts: settled.facts,
-					}),
-				};
-			}).pipe(
-				useGameFx({
-					config: queueConfig,
-				}),
-			),
-		);
-		expect(result.outboundEvents).toContainEqual(
-			expect.objectContaining({
-				type: "line-input:autofill-started",
-				scheduledQuantity: 1,
-			}),
-		);
-		expect(
-			result.settledEvents.some((event) => event.type === "line-input:autofill-started"),
-		).toBe(false);
 	});
 });

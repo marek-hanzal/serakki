@@ -37,7 +37,7 @@ const ReactionItemReference = ({ itemUid }: { readonly itemUid: string }) => {
 	);
 };
 
-/** Passive world-input facts: Reaction material never enters Production buffers or delivery controls. */
+/** Passive requirements read the same canonical Board allocation as execution. */
 const ReactionInputs = ({
 	candidate,
 	itemUid,
@@ -69,11 +69,7 @@ const ReactionInputs = ({
 							});
 							return (
 								<>
-									<span>
-										{translate(
-											input.mode === "consume" ? "Consume" : "Reserve",
-										)}{" "}
-									</span>
+									<span>{translate("Consume")} </span>
 									<strong>{input.quantity}</strong>
 									{" · "}
 									{match(input.query.selector)
@@ -110,7 +106,7 @@ const ReactionInputs = ({
 												<span>
 													{" "}
 													· {translate("Selected")}:{" "}
-													{resolution.storedQuantity}
+													{resolution.availableQuantity}
 												</span>
 											),
 										)

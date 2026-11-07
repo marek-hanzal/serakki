@@ -1,12 +1,10 @@
 import type { LineSelectionLockConflictError } from "~/outcome/error/LineSelectionLockConflictError";
 
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { match } from "ts-pattern";
 import type { DropTargetReferenceError } from "~/outcome/error/DropTargetReferenceError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
-import type { InputContextError } from "~/production-input/error/InputContextError";
 import type { InteractionUnavailableError } from "~/item-apply-receive/error/InteractionUnavailableError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
@@ -17,15 +15,8 @@ import { Effect, Option, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
-import { ItemJobScopedError } from "~/game-runtime/error/ItemJobScopedError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
-import { ItemStatefulError } from "~/game-runtime/error/ItemStatefulError";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
-import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
-import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
-import { JobQueueFullError } from "~/production-job/error/JobQueueFullError";
 import type { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -40,7 +31,6 @@ import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
-import type { BoardRuntimeItemSchema } from "~/game-runtime/schema/BoardRuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
@@ -62,20 +52,12 @@ type MoveOutcomeError =
 	| CounterEvaluationError
 	| ItemLineUseNotFoundError
 	| ConditionEvaluationError
-	| ItemJobScopedError
 	| ItemNotFoundError
-	| ItemNotOnBoardError
-	| ItemNotOnGridError
-	| ItemStatefulError
 	| JobOwnerBusyError
 	| PlacementUnavailableError
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
-	| InputContextError
 	| InputRunPlanInvalidError
-	| JobNotFoundError
-	| JobNotReadyError
-	| JobQueueFullError
 	| SpaceNotFoundError
 	| ItemOutcomeInteractionUnavailableError;
 
@@ -83,7 +65,6 @@ import { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import { readMovePathFn } from "~/item-move/fn/readMovePathFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 
 /** One invocation uses its authored destination and plans once, then admits one step or one captured interaction. */
@@ -120,13 +101,7 @@ export const applyMoveOutcomeFx: (props: {
 			itemUid: owner.item.uid,
 			reason: "held",
 		});
-	const source = Option.getOrUndefined(narrowBoardRuntimeItemFn(owner));
-	if (source === undefined)
-		return yield* new MoveBlockedError({
-			itemId: owner.id,
-			itemUid: owner.item.uid,
-			reason: "not-on-board",
-		});
+	const source = owner;
 	const admitFx = yield* OutcomeCascadeFx;
 	if (admitFx === undefined)
 		return yield* withOutcomeCascadeFx(
@@ -152,25 +127,18 @@ export const applyMoveOutcomeFx: (props: {
 	});
 	const shared = Option.getOrUndefined(yield* Effect.serviceOption(ItemQueryCandidatesFx));
 	// A standalone Move needs only its Space's direct roots.
-	// Held material is neither a route obstacle nor a contact target.
 	let population: Readonly<RuntimeSchema.Type["items"]>;
-	// biome-ignore lint/plugin/review-if-heavy-block: Reuse requires the exact runtime snapshot. Indexed and scan fallbacks must still supply the same Space roots.
 	if (shared?.runtime === draft) {
 		population = yield* shared.readFx(source.location.space);
 	} else if (runtimeItemIndex === undefined) {
-		population = draft.items.filter(
-			(item) => readPhysicalRootOriginFn(item.location)?.space === source.location.space,
-		);
+		population = draft.items.filter((item) => item.location.space === source.location.space);
 	} else {
 		const ordinals =
 			runtimeItemIndex.readPopulationFn(draft.items).bySpace.get(source.location.space) ?? [];
 		population = ordinals.map((index) => draft.items[index]);
 	}
 	const local = population.filter(
-		(item): item is BoardRuntimeItemSchema.Type =>
-			item.location.scope === "board" &&
-			item.location.space === source.location.space &&
-			item.id !== source.id,
+		(item) => item.location.space === source.location.space && item.id !== source.id,
 	);
 	const claims = readGridLocationClaimsFn({
 		runtime: draft,
@@ -256,6 +224,7 @@ export const applyMoveOutcomeFx: (props: {
 				reason,
 			}),
 		);
+	// biome-ignore lint/plugin/review-if-heavy-block: Sequential movement guards establish identity, hold, cascade, route and contact admission with distinct precedence.
 	if (
 		step === undefined ||
 		!isSpaceCellFn({

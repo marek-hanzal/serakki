@@ -64,7 +64,7 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 			runtime,
 		});
 		let canEnqueue = false;
-		if (queue.available && item.location.scope === "board") {
+		if (queue.available) {
 			const resolution = yield* resolveLineStartFx({
 				snapshot,
 				queueIndex,

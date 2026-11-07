@@ -1,14 +1,11 @@
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
-import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
-import { ItemNotOnGridError } from "~/item-location/error/ItemNotOnGridError";
 import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
 import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
 import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 interface ApplyReceiveItemsProps {
@@ -58,26 +55,10 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 				entityId: runtimeTarget.id,
 				expectedRevision: targetRevision,
 			});
-			const source = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeSource));
-			if (source === undefined)
-				return yield* Effect.fail(
-					new ItemNotOnGridError({
-						itemId: runtimeSource.id,
-						location: runtimeSource.location,
-					}),
-				);
-			const target = Option.getOrUndefined(narrowBoardRuntimeItemFn(runtimeTarget));
-			if (target === undefined)
-				return yield* Effect.fail(
-					new ItemNotOnBoardError({
-						itemId: runtimeTarget.id,
-						location: runtimeTarget.location,
-					}),
-				);
 			return yield* applyReceiveItemsRuntimeFx({
 				runtime,
-				source,
-				target,
+				source: runtimeSource,
+				target: runtimeTarget,
 			});
 		}),
 	);

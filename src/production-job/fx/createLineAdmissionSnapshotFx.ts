@@ -1,12 +1,9 @@
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import { ItemLineUseNotFoundError } from "~/item-definition/error/ItemLineUseNotFoundError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { indexLineInputDeliveryClaimsFn } from "~/production-delivery/fn/indexLineInputDeliveryClaimsFn";
-import type { readLineInputDeliveryClaimsFn } from "~/production-delivery/fn/readLineInputDeliveryClaimsFn";
 import { resolveBoardItemLineFx } from "~/production-job/fx/resolveBoardItemLineFx";
 import type { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 export namespace createLineAdmissionSnapshotFx {
@@ -20,13 +17,8 @@ export namespace createLineAdmissionSnapshotFx {
 			props: readBoardItemLineFx.Props,
 		) => Effect.Effect<
 			resolveBoardItemLineFx.Result,
-			ItemNotFoundError | ItemNotOnBoardError | ItemLineUseNotFoundError
+			ItemNotFoundError | ItemLineUseNotFoundError
 		>;
-		readonly readClaimsFx: (
-			props: readBoardItemLineFx.Props & {
-				readonly inputIndex?: number;
-			},
-		) => Effect.Effect<readonly readLineInputDeliveryClaimsFn.Claim[]>;
 	}
 }
 
@@ -38,7 +30,6 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 	let linesByOwner:
 		| Map<IdSchema.Type, Map<IdSchema.Type, resolveBoardItemLineFx.Result>>
 		| undefined;
-	let claimsByOwner: indexLineInputDeliveryClaimsFn.Output | undefined;
 	const assertRuntimeFx = (candidate: RuntimeSchema.Type) =>
 		candidate === runtime
 			? Effect.void
@@ -95,21 +86,6 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 			}
 			byLine.set(executionUid, resolved);
 			return resolved;
-		}),
-		readClaimsFx: Effect.fnUntraced(function* ({
-			ownerItemId,
-			executionUid,
-			inputIndex,
-			runtime: candidate,
-		}: readBoardItemLineFx.Props & {
-			readonly inputIndex?: number;
-		}) {
-			yield* assertRuntimeFx(candidate);
-			claimsByOwner ??= indexLineInputDeliveryClaimsFn(runtime);
-			const claims = claimsByOwner.get(ownerItemId)?.get(executionUid) ?? [];
-			return inputIndex === undefined
-				? claims
-				: claims.filter((claim) => claim.inputIndex === inputIndex);
 		}),
 	};
 	return snapshot;

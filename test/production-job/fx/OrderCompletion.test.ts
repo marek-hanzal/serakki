@@ -12,6 +12,7 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 // A normal refused Order at earned completion must retain work, never fail-stop the Game.
 it("keeps a zero-duration Production ready when nobody accepts Order, then retries once through the ordinary queue phase", () => {
 	const config = configFn();
+	for (const line of config.items.forge.production!.lines) line.available = undefined;
 	const source = config.items.water;
 	const { title, outcome } = requireReactionLinesFn(source.reactions?.[0])[0];
 	source.reactions = undefined;
