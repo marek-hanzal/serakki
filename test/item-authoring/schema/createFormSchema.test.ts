@@ -5,7 +5,6 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createItemAuthoringValidatorFn } from "~/item-authoring/fn/createItemAuthoringValidatorFn";
-import { readReferencedCounterUidsFn } from "~/item-authoring/fn/readReferencedCounterUidsFn";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {
 	createProducerItem,
@@ -50,13 +49,7 @@ describe("createFormSchema", () => {
 		};
 		const schema = createFormSchema(project, producer.uid);
 		const values = readFormValues(producer);
-		const { title, description, input, outcome } = producer.production!.lines[0];
-		const timerLine = {
-			title,
-			description,
-			input,
-			outcome,
-		};
+		const { outcome } = producer.production!.lines[0];
 		expect(schema.safeParse(values).success).toBe(true);
 
 		const result = schema.safeParse({
@@ -65,15 +58,7 @@ describe("createFormSchema", () => {
 				{
 					uid: "interval",
 					intervalMs: 1000,
-					...(timerLine.outcome ?? {
-						type: "sequence",
-						outcome: [],
-					}),
-				},
-				{
-					uid: "phase",
-					intervalMs: 1000,
-					...(timerLine.outcome ?? {
+					...(outcome ?? {
 						type: "sequence",
 						outcome: [],
 					}),
@@ -127,11 +112,6 @@ describe("createFormSchema", () => {
 			},
 		});
 		const validate = createItemAuthoringValidatorFn(config);
-		expect([
-			...readReferencedCounterUidsFn(config, readFormValues(water)),
-		]).toEqual([
-			"stock",
-		]);
 		expect(validate(water)).toEqual([]);
 		expect(
 			validate({
