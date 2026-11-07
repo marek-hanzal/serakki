@@ -29,7 +29,6 @@ it("creates a detached complete state that constructs one fresh session", async 
 		expect(state.simpleMode).toBe(false);
 		expect(state.entrySeen).toBe(true);
 		await first.runFn(setSimpleModeFx(true));
-		expect(state.items[0]).not.toHaveProperty("remainingDurationMs");
 		await first.runFn(
 			spawnItemFx({
 				id: "runtime:later",

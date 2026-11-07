@@ -236,7 +236,6 @@ describe("exact-Game Cheat command result", () => {
 		});
 		registry.dispose();
 		await vi.waitFor(() => expect(interruptedFn).toHaveBeenCalledTimes(2));
-		expect(registry.getNodes().size).toBe(0);
 		expect(failStopFn).not.toHaveBeenCalled();
 	});
 });

@@ -64,8 +64,7 @@ const makeRegistry = () => {
 	return registry;
 };
 
-const makeGame = (game: PlayableGame, _suffix: string) => game;
-const createTestGame = async (_options: unknown) =>
+const createTestGame = async () =>
 	createGameEngineFixture(prepareGameConfigFn(createJobTestConfig())).game;
 
 const makePendingCommand = () => {
@@ -130,14 +129,11 @@ const renderProvider = ({
 
 describe("CheatItemSpawnProvider lifecycle", () => {
 	it("settles an accepted spawn after the Provider and its registry unmount", async () => {
-		const session = await createTestGame({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
+		const session = await createTestGame();
 		sessions.push(session);
 		const pending = makePendingCommand();
 		commandState.byItemUid.set("item:test", pending.commandFx);
-		const game = makeGame(session, "a");
+		const game = session;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -168,20 +164,14 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 	});
 
 	it("retires the Game A waiter and exposes a fresh result when the Provider moves to Game B", async () => {
-		const firstSession = await createTestGame({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-		const secondSession = await createTestGame({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
+		const firstSession = await createTestGame();
+		const secondSession = await createTestGame();
 		sessions.push(firstSession, secondSession);
 		const first = makePendingCommand();
 		commandState.byItemUid.set("item:a", first.commandFx);
-		const gameA = makeGame(firstSession, "c");
+		const gameA = firstSession;
 		commandState.byItemUid.set("item:b", Effect.succeed("game-b"));
-		const gameB = makeGame(secondSession, "d");
+		const gameB = secondSession;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -247,10 +237,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 	});
 
 	it("admits a second spawn while the first command reply is pending", async () => {
-		const session = await createTestGame({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
+		const session = await createTestGame();
 		sessions.push(session);
 		const bothEntered = Effect.runSync(Deferred.make<void>());
 		const releaseBoth = Effect.runSync(Deferred.make<void>());
@@ -262,7 +249,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		});
 		commandState.byItemUid.set("item:first", commandFx);
 		commandState.byItemUid.set("item:second", commandFx);
-		const game = makeGame(session, "overlap");
+		const game = session;
 		const registry = makeRegistry();
 		const container = document.createElement("div");
 		document.body.append(container);
@@ -299,10 +286,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 });
 
 it("keeps an accepted spawn and its settlement across a same-session metadata wrapper", async () => {
-	const session = await createTestGame({
-		config: prepareGameConfigFn(createJobTestConfig()),
-		tickIntervalMs: 60_000,
-	});
+	const session = await createTestGame();
 	sessions.push(session);
 	const entered = Effect.runSync(Deferred.make<void>());
 	const release = Effect.runSync(Deferred.make<void>());
@@ -314,7 +298,7 @@ it("keeps an accepted spawn and its settlement across a same-session metadata wr
 			Effect.onInterrupt(() => Effect.sync(interruptedFn)),
 		),
 	);
-	const game = makeGame(session, "metadata");
+	const game = session;
 	const registry = makeRegistry();
 	const container = document.createElement("div");
 	document.body.append(container);

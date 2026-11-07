@@ -217,7 +217,7 @@ describe("Order Outcome transaction", () => {
 		});
 	});
 
-	it("does not substitute new or replaced targets after resolution and sees earlier sibling capacity", () => {
+	it("does not substitute new or replaced targets after resolution", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {

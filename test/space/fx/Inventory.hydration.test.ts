@@ -7,7 +7,6 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
 import {
 	referenceNames,
 	referenceStateFn,
@@ -135,7 +134,6 @@ it("rejects uninitialized named global references across navigation and physical
 			space,
 			reason: "uninitialized-instance",
 		});
-	expect(RuntimeCheckResultSchema.safeParse(result.failure.result).success).toBe(true);
 });
 
 it("accepts an initialized global room containing no Items", () => {

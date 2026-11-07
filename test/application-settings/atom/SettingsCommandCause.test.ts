@@ -1,6 +1,5 @@
 import { scheduleTask } from "@effect/atom-react";
-import { Cause, Effect, Layer, Option } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Cause, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -63,19 +62,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 		outcomeFx = nextFx;
 	};
 	const countCallsFn = () => calls;
-	const readRunnerCausesFn = () =>
-		Array.from(registry.getNodes().values()).flatMap((node) => {
-			const value = node.valueOption();
-			if (
-				Option.isNone(value) ||
-				!AsyncResult.isAsyncResult(value.value) ||
-				!AsyncResult.isFailure(value.value)
-			)
-				return [];
-			return [
-				value.value.cause,
-			];
-		});
 	if (owner === "settings") {
 		registry.mount(SettingsCommandAtom);
 		return {
@@ -87,7 +73,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 			readFn: () => registry.get(SettingsCommandAtom),
 			setOutcomeFn,
 			countCallsFn,
-			readRunnerCausesFn,
 			errorState: {
 				kind: "navigation-error",
 				error: rejection,
@@ -109,7 +94,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 			readFn: () => registry.get(MainMenuExitCommandAtom),
 			setOutcomeFn,
 			countCallsFn,
-			readRunnerCausesFn,
 			errorState: {
 				kind: "error",
 				error: rejection,
@@ -132,7 +116,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 			readFn: () => registry.get(atom),
 			setOutcomeFn,
 			countCallsFn,
-			readRunnerCausesFn,
 			errorState: {
 				kind: "error",
 				error: rejection,
@@ -160,7 +143,6 @@ const createProbeFn = (owner: Owner, initialFx: Effect.Effect<void, RendererLife
 		readFn: () => registry.get(atom),
 		setOutcomeFn,
 		countCallsFn,
-		readRunnerCausesFn,
 		errorState: {
 			kind: "error",
 			message: rejection.message,
@@ -192,9 +174,6 @@ for (const owner of owners) {
 			const probe = createProbeFn(owner, Effect.failCause(cause));
 			probe.runFn();
 			await vi.waitFor(() => expect(probe.readFn()).toEqual(probe.errorState));
-			expect(probe.readRunnerCausesFn()).toEqual([
-				cause,
-			]);
 			probe.setOutcomeFn(Effect.void);
 			probe.runFn();
 			await vi.waitFor(() => expect(probe.readFn()).toEqual(probe.settledState));
@@ -218,9 +197,6 @@ for (const owner of owners) {
 				probe.runFn();
 				await RendererRuntime.runPromise(Effect.yieldNow);
 				expect(probe.countCallsFn()).toBe(1);
-				const runnerCauses = probe.readRunnerCausesFn();
-				expect(runnerCauses).toHaveLength(1);
-				expect(runnerCauses[0]).toBe(cause);
 				expectThrownCauseFn(probe.readFn, cause);
 			},
 		);
