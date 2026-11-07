@@ -22,14 +22,10 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 	const before = structuredClone(fixture.runtime);
 	const result = Effect.runSync(
 		applyLineInputsFx({
-			lines: [
-				{
-					ownerItemId: fixture.owner.id,
-					productionUid: fixture.job.productionUid,
-					input: [
-						fixture.plan,
-					],
-				},
+			ownerItemId: fixture.owner.id,
+			productionUid: fixture.job.productionUid,
+			input: [
+				fixture.plan,
 			],
 			runtime: fixture.runtime,
 		}).pipe(

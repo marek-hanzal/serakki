@@ -6,7 +6,6 @@ export const OutcomeEnumSchema = z
 		Counter: "counter",
 		Order: "order",
 		Move: "move",
-		Lock: "lock",
 		Space: "space",
 		SpaceReset: "space-reset",
 		Playlist: "playlist",
@@ -17,7 +16,7 @@ export const OutcomeEnumSchema = z
 	})
 	.meta({
 		id: "OutcomeEnumSchema",
-		description: "The kind of result emitted by a roll.",
+		description: "The type of an authored Outcome operation.",
 	});
 export type OutcomeEnumSchema = typeof OutcomeEnumSchema;
 export namespace OutcomeEnumSchema {

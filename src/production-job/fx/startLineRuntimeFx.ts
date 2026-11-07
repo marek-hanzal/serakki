@@ -103,13 +103,9 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 		],
 	} satisfies RuntimeSchema.Type;
 	const inputTransition = yield* applyLineInputsFx({
-		lines: [
-			{
-				ownerItemId,
-				productionUid,
-				input: plan.input,
-			},
-		],
+		ownerItemId,
+		productionUid,
+		input: plan.input,
 		runtime: jobRuntime,
 	});
 	return [

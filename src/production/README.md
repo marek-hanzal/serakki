@@ -41,7 +41,7 @@ Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operatio
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
-Production plans materials directly from eligible Board instances, with one disjoint allocation across overlapping selectors. Counter inputs require exact payment by one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans against pinned facts and [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) pays Counters before destructive material cleanup. Payment commits with Job start. Reusable tools use Available Conditions.
+Production plans materials directly from eligible Board instances, with one disjoint allocation across overlapping selectors. Counter inputs require exact payment by one eligible instance. [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts) plans against pinned facts and [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) pays one exact Production Line: Counters first, complete disjoint material validation next, then destructive material cleanup. Payment commits with Job start. Reusable tools use Available Conditions.
 
 [readMaterialStockFn](../production-input/fn/readMaterialStockFn.ts) prepares ordered Board stock for one explicit owner and snapshot. [readMaterialSourcesFn](../production-input/fn/readMaterialSourcesFn.ts) applies each material query. Readiness and Detail use complete disjoint coverage from those same Board facts, without buffering or incoming claims.
 
