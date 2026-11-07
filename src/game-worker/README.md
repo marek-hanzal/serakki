@@ -98,9 +98,12 @@ new commits replace the pending endpoint rather than enqueueing snapshots or eva
 every discarded view. ACK follows application to the host cache, before display listeners
 and independently of React/Pixi/rAF. Missing display frames cannot stall the engine.
 
-The publication owner compiles immutable Condition programs once for its exact Config through
+The publication owner compiles immutable Condition boolean and ordered admission programs once for its exact Config through
 [`compileConditionPlansFn`](../condition/fn/compileConditionPlansFn.ts), the same preparation used
-by the Runtime layer. Its weak Item ordinal index shares only exact-array topology. Each admitted
+by the Runtime layer. Static reference failures remain data until their original preflight position;
+live origin and Counter subject admission still run on every check. Only the same Config object and
+exact authored root may reuse a plan; another Config or unknown root compiles locally. Its weak Item
+ordinal index shares only exact-array topology. Each admitted
 projection acquires fresh lazy query candidates, physical ancestry lookups and lighting sources
 for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
 capture and frame revisions precede any preparation yield. No evaluated Condition result or

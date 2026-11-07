@@ -1,5 +1,7 @@
 import { Effect } from "effect";
 import { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
+import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
+import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -399,7 +401,23 @@ export const logicDefinitions = {
 	]),
 };
 
-export const logicConfig = prepareGameConfigFn(config);
+const prepared = prepareGameConfigFn(config);
+const owner = prepared.itemById.get(logicDefinitions.uid);
+if (owner === undefined) throw new Error("Missing fixture owner.");
+export const logicConfig = {
+	...prepared,
+	itemById: new Map([
+		...prepared.itemById,
+		[
+			owner.uid,
+			{
+				...owner,
+				...logicDefinitions,
+			},
+		],
+	]),
+};
+const conditionPlans = compileConditionPlansFn(logicConfig);
 
 export const evaluateFx = (
 	props: evaluateConditionFx.Props,
@@ -407,6 +425,7 @@ export const evaluateFx = (
 	read: Effect.Effect<RuntimeSchema.Type> = Effect.succeed(snapshot),
 ) =>
 	evaluateConditionFx(props).pipe(
+		Effect.provideService(ConditionPlansFx, conditionPlans),
 		Effect.provideService(GameConfigFx, prepared),
 		Effect.provideService(RuntimeFx, {
 			read,

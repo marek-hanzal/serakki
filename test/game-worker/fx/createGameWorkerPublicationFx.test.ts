@@ -134,7 +134,8 @@ describe("Worker publication credit", () => {
 							const plans = Option.getOrThrow(
 								yield* Effect.serviceOption(ConditionPlansFx),
 							);
-							expect(plans.size).toBeGreaterThan(0);
+							expect(plans.config).toBe(config);
+							expect(plans.byRoot.size).toBeGreaterThan(0);
 							if (projections > 0) expect(plans).toBe(conditionPlans);
 							conditionPlans = plans;
 							const query = Option.getOrThrow(

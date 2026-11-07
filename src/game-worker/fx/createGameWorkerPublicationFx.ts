@@ -49,10 +49,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
 	readonly failFn: (cause: unknown) => void;
 }) {
-	const conditionPlans = compileConditionPlansFn([
-		...config.itemById.values(),
-		...config.spaces,
-	]);
+	const conditionPlans = compileConditionPlansFn(config);
 	const itemIndex = yield* createRuntimeItemIndexFx();
 	let current = session.getTransitionSnapshotFn();
 	let boardEpoch = 0;

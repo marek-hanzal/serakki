@@ -1,6 +1,11 @@
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
+import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
+import type { GameConfig } from "~/game-config/type/GameConfig";
+import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { match, P } from "ts-pattern";
 
 export namespace compileConditionFn {
 	export interface RuleStep {
@@ -20,10 +25,46 @@ export namespace compileConditionFn {
 	}
 
 	export type Step = RuleStep | GroupStep;
+
+	export type Admission =
+		| {
+				readonly type: "origin";
+				readonly ruleSetUid?: IdSchema.Type;
+				readonly ruleIndex: number;
+		  }
+		| {
+				readonly type: "counter";
+				readonly ruleSetUid?: IdSchema.Type;
+				readonly ruleIndex: number;
+				readonly rule: CounterRuleSchema.Type;
+		  }
+		| {
+				readonly type: "item-error";
+				readonly itemUid: IdSchema.Type;
+		  }
+		| {
+				readonly type: "condition-error";
+				readonly issue: Pick<
+					ConditionEvaluationError,
+					"ruleSetUid" | "ruleIndex" | "spaceUid" | "atmosphereUid" | "pointUid" | "group"
+				> & {
+					readonly reason:
+						| "empty-ruleset"
+						| "missing-space"
+						| "missing-atmosphere"
+						| "missing-atmosphere-point"
+						| "missing-group";
+				};
+		  };
+
+	export interface Plan {
+		readonly steps: readonly Step[];
+		readonly admission: readonly Admission[];
+	}
 }
 
 /** Preorder tape. De Morgan propagates NOT without copying or reordering any primitive. */
-export const compileConditionFn = (root: ConditionSchema.Group): compileConditionFn.Step[] => {
+const compileStepsFn = (root: ConditionSchema.Node): compileConditionFn.Step[] => {
 	type Pending =
 		| {
 				readonly kind: "visit";
@@ -91,4 +132,223 @@ export const compileConditionFn = (root: ConditionSchema.Group): compileConditio
 		entry = pending.pop();
 	}
 	return steps;
+};
+
+type DefinitionFailure = Extract<
+	compileConditionFn.Admission,
+	{
+		type: "item-error" | "condition-error";
+	}
+>;
+
+const readSelectorFailureFn = (
+	selector: SelectorSchema.Type,
+	config: GameConfig,
+): DefinitionFailure | undefined =>
+	match(selector)
+		.with(
+			{
+				type: "any",
+			},
+			() => undefined,
+		)
+		.with(
+			{
+				type: "item",
+			},
+			({ itemUid }) =>
+				config.itemById.get(itemUid) === undefined
+					? ({
+							type: "item-error",
+							itemUid,
+						} satisfies DefinitionFailure)
+					: undefined,
+		)
+		.with(
+			{
+				type: "group",
+			},
+			({ group }) => {
+				for (const item of config.itemById.values())
+					if (item.groups?.includes(group)) return undefined;
+				return {
+					type: "condition-error",
+					issue: {
+						reason: "missing-group",
+						group,
+					},
+				} satisfies DefinitionFailure;
+			},
+		)
+		.exhaustive();
+
+const readRuleAdmissionFn = (
+	rule: RuleSchema.Type,
+	config: GameConfig,
+): {
+	readonly spatial: boolean;
+	readonly failure?: DefinitionFailure;
+} =>
+	match(rule)
+		.with(
+			{
+				type: P.union("counter", "time"),
+			},
+			() => ({
+				spatial: false,
+			}),
+		)
+		.with(
+			{
+				type: "range",
+			},
+			({ query }) => ({
+				spatial: true,
+				failure: readSelectorFailureFn(query.selector, config),
+			}),
+		)
+		.with(
+			{
+				type: "pattern",
+			},
+			({ cells }) => {
+				for (const { expect } of cells) {
+					const failure = match(expect)
+						.with(P.union("empty", "occupied"), () => undefined)
+						.otherwise((selector) => readSelectorFailureFn(selector, config));
+					if (failure !== undefined)
+						return {
+							spatial: true,
+							failure,
+						};
+				}
+				return {
+					spatial: true,
+				};
+			},
+		)
+		.with(
+			{
+				type: P.union("illumination", "light-color"),
+			},
+			() => ({
+				spatial: true,
+			}),
+		)
+		.with(
+			{
+				type: "in-space",
+			},
+			({ spaceUid }) => ({
+				spatial: true,
+				failure: config.spaces.some(({ uid }) => uid === spaceUid)
+					? undefined
+					: ({
+							type: "condition-error",
+							issue: {
+								reason: "missing-space",
+								spaceUid,
+							},
+						} satisfies DefinitionFailure),
+			}),
+		)
+		.with(
+			{
+				type: "atmosphere-point",
+			},
+			({ space, atmosphereUid, pointUid }) => {
+				const spatial = space.type === "origin";
+				const spaceUid = space.type === "space" ? space.spaceUid : undefined;
+				const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
+				let reason:
+					| "missing-space"
+					| "missing-atmosphere"
+					| "missing-atmosphere-point"
+					| undefined;
+				if (spaceUid !== undefined && !config.spaces.some(({ uid }) => uid === spaceUid))
+					reason = "missing-space";
+				else if (atmosphere === undefined) reason = "missing-atmosphere";
+				else if (!atmosphere.lighting.frames.some(({ uid }) => uid === pointUid))
+					reason = "missing-atmosphere-point";
+				return {
+					spatial,
+					failure:
+						reason === undefined
+							? undefined
+							: ({
+									type: "condition-error",
+									issue: {
+										reason,
+										spaceUid,
+										atmosphereUid,
+										pointUid,
+									},
+								} satisfies DefinitionFailure),
+				};
+			},
+		)
+		.exhaustive();
+
+/** Static failures stay ordered data: earlier live context admission must still win. */
+export const compileConditionFn = ({
+	root,
+	config,
+}: {
+	readonly root: ConditionSchema.Node;
+	readonly config: GameConfig;
+}): compileConditionFn.Plan => {
+	const steps = compileStepsFn(root);
+	const admission: compileConditionFn.Admission[] = [];
+	let originPrepared = false;
+	for (const [index, step] of steps.entries()) {
+		if (step.type === "group") {
+			if (step.end === index + 1) {
+				admission.push({
+					type: "condition-error",
+					issue: {
+						reason: "empty-ruleset",
+						ruleSetUid: step.uid,
+					},
+				});
+				break;
+			}
+			continue;
+		}
+		const { rule, ruleSetUid, ruleIndex } = step;
+		const { spatial, failure } = readRuleAdmissionFn(rule, config);
+		if (failure !== undefined) {
+			admission.push(
+				failure.type === "item-error"
+					? failure
+					: {
+							type: "condition-error",
+							issue: {
+								ruleSetUid,
+								ruleIndex,
+								...failure.issue,
+							},
+						},
+			);
+			break;
+		}
+		if (spatial && !originPrepared) {
+			admission.push({
+				type: "origin",
+				ruleSetUid,
+				ruleIndex,
+			});
+			originPrepared = true;
+		}
+		if (rule.type === "counter")
+			admission.push({
+				type: "counter",
+				ruleSetUid,
+				ruleIndex,
+				rule,
+			});
+	}
+	return {
+		steps,
+		admission,
+	};
 };

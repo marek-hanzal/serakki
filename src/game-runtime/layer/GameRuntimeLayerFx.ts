@@ -41,12 +41,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 				]),
 			),
 	);
-	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () =>
-		compileConditionPlansFn([
-			...config.itemById.values(),
-			...config.spaces,
-		]),
-	);
+	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () => compileConditionPlansFn(config));
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
 		(initialRuntime === undefined
