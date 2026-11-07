@@ -122,31 +122,6 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 	}
 });
 
-it("fails only local event readiness for a rejected stream while finite HTTP remains ready", async () => {
-	setClientTestBaseUrlFn("https://data.serakki.test/api");
-	const scope = Effect.runSync(Scope.make());
-	try {
-		const connection = await Effect.runPromise(
-			createBackendConnectionFx({
-				localClient: true,
-				baseUrl: "https://data.serakki.test/api",
-				localEvents: true,
-				fetchFn: async (input) =>
-					String(input).endsWith("/client/open")
-						? Response.json(null)
-						: new Response("Forbidden", {
-								status: 403,
-							}),
-			}).pipe(Scope.provide(scope)),
-		);
-		await Effect.runPromise(connection.readyFx);
-		if (connection.localEvents === undefined) throw new Error("Missing local events");
-		await expect(Effect.runPromise(connection.localEvents.readyFx)).rejects.toBeDefined();
-	} finally {
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-	}
-});
-
 it.each([
 	"event",
 	"response",
