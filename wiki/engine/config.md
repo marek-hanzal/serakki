@@ -8,8 +8,9 @@ A world combines **Items**, **Spaces**, and the rules that connect them.
 | --- | --- |
 | [**Project**](../studio/project.md) | Set the name, introduction, starting rooms, time, and translations. |
 | [**Items**](../studio/authoring.md) | Define objects, creatures, tools, and their controls. |
-| [**Spaces**](../studio/authoring.md#draw-a-playable-shape) | Shape Boards, place starting Items, and give the room automatic behavior. |
-| [**Lines and Inputs**](../studio/inputs.md) | Define recipes, ingredients, reusable tools, and costs. |
+| [**Spaces**](../studio/authoring.md#draw-a-playable-shape) | Shape Boards, place starting Items, and select an Atmosphere. |
+| [**Production and Inputs**](../studio/inputs.md) | Define timed recipes, ingredients, and costs. |
+| [**Intervals and Reactions**](../studio/gameplay.md) | Make Items act periodically or respond to a Condition. |
 | [**Apply / Receive rules**](../studio/interactions.md) and [**Move**](../studio/movement.md) | Define manual interactions and automatic movement. |
 | [**Order**](../studio/orders.md) | Assign one Production request to a selected Item. |
 | [**Rules and Conditions**](../studio/rules.md) | Check surroundings, arrangements, values, light, time, and the current Space. |
@@ -25,7 +26,7 @@ A world combines **Items**, **Spaces**, and the rules that connect them.
 
 1. Create a place to test.
 2. Add two or three Items.
-3. Give one Item a [Line](../studio/gameplay.md) and choose its [Outcomes](../studio/outcomes.md).
+3. Give one Item an [action](../studio/gameplay.md) and choose its [Outcomes](../studio/outcomes.md).
 4. Try it on the [Board](../studio/board.md).
 5. Add more choices only after that interaction works.
 

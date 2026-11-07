@@ -41,7 +41,7 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the Co
 | **Any** | This entire Space, including the starting cell. |
 | **Spaces** | Searchable Spaces and Inventories. Offered for ordinary Item-query Rules. |
 
-Rule searches count ordinary living Board Items, including busy tools. [Material inputs](inputs.md) instead select eligible consumable Board Items; separate material inputs cannot share an identity. Counter targets do not offer Spaces. Pattern directions stay fixed when artwork rotates. Space logic has no Self Counter; it already knows its own Space.
+Rule searches count ordinary living Board Items, including busy tools. [Material inputs](inputs.md) select eligible consumable Board Items; separate material inputs cannot share an identity. Counter Rules read the action's exact Self. Pattern directions stay fixed when artwork rotates.
 
 **In Space** checks the action’s physical room against a selected Space design, independently of the player’s view. Use it to [make a workbench work only in a workshop](examples/workshop-only.md). It does not check the room’s Atmosphere.
 

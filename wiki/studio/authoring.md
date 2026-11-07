@@ -6,7 +6,7 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 
 1. Open **Items**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → Artwork**.
-3. Use **Logic** for requirements and values.
+3. Use **View counters** in **Item** for values. Open **Available**, **Condition** or **Visible** where a behavior needs a requirement.
 4. Use **Behavior** for Apply / Receive rules, Production, timers, and Reactions.
 5. **Save** before testing.
 
@@ -50,4 +50,4 @@ Items can belong to several groups. Names are case-sensitive, so **wood** and **
 
 [Try the pipe example.](examples/water-pipe.md)
 
-General Item selectors offer **Item**, **Group** and explicit **Any**. Any matches a present Item in the selected population; it does not expand reach or include empty Pattern cells. Material inputs keep each identity in at most one slot even when selectors overlap. Spawn and Replace still choose one exact output Item; Counter queries and Order keep their exact definition namespace.
+General Item selectors offer **Item**, **Group** and explicit **Any**. Any matches a present Item in the selected population; it does not expand reach or include empty Pattern cells. Production allocates distinct material identities across its Inputs, including overlapping selectors. Spawn and Replace still choose one exact output Item; Counter queries and Order keep their exact definition namespace.

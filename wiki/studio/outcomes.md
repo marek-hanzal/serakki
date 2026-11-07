@@ -43,9 +43,9 @@ An Atmosphere selection survives leaving and saving; **Reset Space** restores th
 | **Inventory** | Open the acting Item’s own room, using the chosen Space as its initial layout. | A chest or a portable home. |
 | **Reset Space** | Replace the action’s Board, or the chosen Target Space, with a Space’s starting layout. | Restart a puzzle. |
 
-## Outcomes on a Space
+## Give a place automatic behavior
 
-Space actions can **drop new Items**, change **Counters on selected Items**, **Order selected Items**, set **Time, Atmosphere, or Playlist**, travel, and reset a Space. Self changes, Move, Drop Self, and Inventory destinations need an Item and are unavailable here.
+Place a controller Item in the Space and add an Interval or Reaction to that Item. Its Outcomes can spawn wildlife, change the room's Atmosphere or Order a machine to work. [Build a rabbit burrow.](examples/living-space.md)
 
 ## Control the result
 

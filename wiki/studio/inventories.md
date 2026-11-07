@@ -23,7 +23,7 @@ Place two chests on a test Board. Open each: they use the same layout but have i
 Define the receiving interaction on **Chest**:
 
 1. Open **Behavior → Receive**, choose **Create Receive rule**, and set **Receive from → Any**.
-2. Open **View dragged lines → Create Line** and name it **Store item**. Add **Drop - Local** under **Direct outcomes**. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Target Item**.
+2. In **Dragged Item**, choose **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Set **Place → Self**, **Destination → Inventory**, Space **Chest room**, and **Inventory owner → Target Item**.
 3. Leave **Target Item** unconfigured and save.
 
 **Try it:** drag an ordinary Fruit onto Chest, then open Chest. The same Fruit has moved into its room. The storage interaction itself does not navigate there.
@@ -37,7 +37,7 @@ The first matching Apply on the dragged Item takes priority over Receive. Apply 
 - Moving the chest preserves its room. **Replace destroys the old room** and creates a fresh chest; opening that new chest initializes its own room.
 - **Destroying the chest immediately destroys its Inventory, nested rooms, contents and work**, even while the player is inside. There are no refunds. The player returns to the project’s starting global room and sees an explanation naming the lost room. Previous Space does not choose this forced return.
 - **Reset Space** rebuilds the selected exact room from the chosen design, discarding its current contents and work while preserving the room identity. A player viewing that surviving room stays there and sees a brief rebuild notice.
-- Every initialized room keeps simulating, even while another room is viewed.
+- Items in every initialized room keep simulating. Unseen rooms run more slowly; returning resumes ordinary pacing.
 
 Keep the project’s starting room safe: it is also the player’s home for forced returns. A return uses that room’s existing state. If you rebuild Village as Ruins, the player returns to those Ruins; arrival does not restore Village or its initial contents. Later explicit navigation in the same action still chooses the final destination, and the explanation follows that result. Changing a Material preserves the Item and its rooms, without a travel or rebuild message.
 

@@ -14,7 +14,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Spawning, queue admission and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `enqueue_line` takes `ownerItemId` and optionally an `productionUid` copied from `line_status.lines`; omission selects the current Default Production. Acceptance returns request and owner/execution IDs only, not input coverage. It neither advances time nor starts a Job. Use `tick` to dispatch, then `line_status` or a Runtime read for current Board input readiness. Missing supply can wait without claiming partial materials. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `enqueue_line` takes `ownerItemId` and optionally a `productionUid` copied from `line_status.lines`; omission selects the current Default Production. Acceptance returns the request ID, runtime owner ID and exact authored Production recipe UID. Input coverage is read separately. It neither advances time nor starts a Job. Use `tick` to dispatch, then `line_status` or a Runtime read for current Board input readiness. Missing supply can wait without claiming partial materials. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -32,9 +32,9 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 
 For production, use read-only `line_status({ ownerItemId })` with an exact live Board owner. It returns readable text and compact `structuredContent` matching `BoardLineStatusSchema`, without Item definitions. The same projection is the `result` of an ordered `line_status` step in `board_command`. Read `schema({ format: "json", id: "BoardLineStatusSchema" })` for the exact shape.
 
-- `defaultProductionUid` is the raw authored UID of the effective Default Production, or null. It is distinct from the encoded `productionUid` used by execution commands.
+- `defaultProductionUid` is the effective Default recipe UID, or null. Commands, requests, Jobs and status rows use that same raw authored UID as `productionUid`, qualified by the runtime owner.
 - `queue` reports `used`, `capacity` and `available`; an owner without Production has `queue: null`, even if it owns Reactions or timers. Both active Jobs and pending Production requests occupy slots.
-- `lines` evaluates Production bindings, including hidden ones: `productionUid`, `shown`, `enabled`, nullable resolved `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
+- `lines` evaluates Production recipes, including hidden ones: `productionUid`, `shown`, `enabled`, fixed `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and separate `enqueue`/`start` objects with `allowed` and typed `blockers`. A failed Available Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Available Condition produces no rule blocker.
 - `enqueue.allowed` describes admission of a new request. Missing material may wait; Conditions, Counter affordability and queue capacity can reject it. `start.allowed` describes a new start, also accounting for a busy owner and missing material. Existing-request dispatch releases that request’s own queue slot. Material input summaries expose `availableQuantity` from current Board supply, not stored or incoming stock.
 - `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Available controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job and queue slot until successful settlement; blocked output does not refund or charge again.
 - `requests` contains accepted `requestId` and `productionUid` identities only. Waiting intent has no payment, selected material plan or partial claim. Missing supply for another start never means a running Job is unpaid.
@@ -45,7 +45,7 @@ Intervals do not appear as Production requests or Jobs. Item timers run direct a
 
 ## Address one Production recipe
 
-Copy an exact `productionUid` from `line_status.lines`. Each Production has its own recipe and execution identity. Board commands take the returned execution UID. The following uses an observed `productionUid`; `settled` is the cookbook response check below.
+Copy an exact `productionUid` from `line_status.lines`. Each recipe has one authored UID. Board commands use that returned UID directly alongside its exact runtime owner. The following uses an observed `productionUid`; `settled` is the cookbook response check below.
 
 ```js
 const result = settled(await board_command({ commands: [

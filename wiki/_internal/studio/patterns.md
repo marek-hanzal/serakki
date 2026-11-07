@@ -28,21 +28,21 @@ These patterns use ordinary Item states and recipes. They are inspired by Serakk
 
 ### A lever opens a secret door
 
-Create separate Off/On lever Items. Each offers an instant Default Production binding to a Line whose Outcomes explicitly Remove the current lever and create the opposite state. Put Remove first when the old cell must be freed for the replacement; item outputs retain the captured origin.
+Create separate Off/On lever Items. Each offers a zero-duration Default Production recipe with a direct Replace Outcome selecting the other form.
 
-Give the Closed/Open Bookcase variants a short Interval whose Outcome plan is gated by the opposite lever state. The plan explicitly Removes the old Bookcase and creates the other state at that origin. A Condition belongs to the Line, while the Interval clock continues normally. The Open Bookcase can additionally offer a Direct Default Production binding with a Space outcome to enter the archive; the Closed version has no travel binding. These Item states carry the switch and doorway state without a separate quest flag.
+Give each Closed/Open Bookcase variant a Reaction whose Condition detects the opposite lever state. Its direct Replace Outcome selects the other Bookcase form. The Open Bookcase can also offer a zero-duration Default Production recipe with a Space Outcome entering the archive. The current Item form carries the switch and doorway state.
 
 ### A time lever transforms selected room objects
 
-A Past/Present/Future selector can offer three-second Production bindings whose Lines consume the chosen room objects. One 100% roll explicitly Removes the current selector and creates its next state plus the selected objects in their new age. Set Target space and Drop origin X/Y for each placed result; these are placement origins, not reservations. Use a named Available Condition and its hints for prerequisites such as a repaired clock.
+A Past/Present/Future selector can offer three-second Production recipes whose Inputs consume the chosen room objects. A direct sequence replaces the selector with its next form and drops the selected objects in their new age. Use Target → Position with a global Space and Drop origin X/Y for placed results. Use a named Available Condition and its hint for prerequisites such as a repaired clock.
 
 Production interface Simple hides the input list while retaining the Line's requirements. Keep separate recipes or Item states to preserve a lamp's switch state or whether a book's key was taken, so revisiting an age does not recreate a reward. Unlisted belongings stay untouched. This changes Item states, not the game clock; an Interval pulse does not implicitly remove the selector.
 
 ### A conditional change without a Board countdown
 
-Give the waiting Item a short Interval with a direct Outcome plan whose Available Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its Outcomes explicitly Remove the waiting Item and create the revealed supply cart.
+Give the waiting Item a Reaction whose trigger Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its direct Replace Outcome selects the revealed supply cart.
 
-There is no Interval work duration, Job or Board progress bar. A missing Condition or blocked result skips that pulse; the next pulse evaluates fresh facts. Use a separate reverse state and direct Outcome plan if the change should be reversible. The Condition observes the selected lit Item, not its artwork's glow; use an illumination Rule if actual incident light is the requirement.
+The Reaction waits while its trigger is true until its direct Outcomes succeed. Use another Item form with an opposite Reaction for a reversible change. The Condition observes the selected lit Item. Use an Illumination Rule when incident light is the requirement.
 
 ## Wandering Through Portals
 
@@ -62,8 +62,8 @@ A Gateway can offer portals to farms, mines, shops, or tents. For a variable far
 
 Hint: Inventory and Previous Space outcomes, Receive rule, Board Space, Move Outcome
 
-1. Give the container a Line with a Space outcome targeting Inventory and a Space, then add a zero-duration Default Production binding to it; this opens its own room.
-2. Put an exit Item in that Space with a `space: "previous"` Line outcome and its own Default Production binding to return the player.
+1. Give the container a zero-duration Default Production recipe with an Inventory Space Outcome; this opens its own room.
+2. Put an exit Item in that Space with a zero-duration Default Production recipe using `space: "previous"` to return the player.
 3. Give the container a Receive rule with an explicit Item/Group/Any incoming selector. Its Dragged branch directly owns Drop Self into the target-owned Inventory using the same Space.
 4. Give the exit Item a Receive rule with the intended incoming selector and a Dragged Drop Self to Previous Space. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
@@ -91,7 +91,7 @@ For dawn or a timed ending, place a Moon Item with phase-ending Interval beside 
 
 Hint: Line Inputs, Item Outcomes, Jobs, Rules, Board Capacity
 
-Build an economy as a network of producers: a mine supplies ore and a coal source fuel to a foundry, whose ingots feed a tool workshop. Lines define each stage's inputs, availability Conditions and outputs. Production bindings supply duration, Default and visibility, and their Jobs coordinate the work. Interval can independently consume ready Board ingredients and pay Counter costs atomically with Outcomes; it does not stage inputs or enqueue a material recipe. An authored dependency does not transport Items by itself, so plan where outputs land.
+Build an economy as a network of producers: a mine supplies ore and a coal source supplies fuel to a foundry, whose ingots feed a tool workshop. Each Production recipe owns its Inputs, Outcomes, fixed duration, availability and visibility. A Job starts after the complete Board supply is ready, paying Counters and consuming materials atomically. An Item Interval can Order a recipe periodically. Plan where outputs land and which material search areas reach them.
 
 ## Alternative Production Routes
 
@@ -111,13 +111,13 @@ Tiers are an optional authoring convention, not an engine rank. Ordinary work mi
 
 Hint: Item Line, Material Input, Item Outcome, Directional Apply/Receive interaction
 
-There is no dedicated Quest system. A Quest Item can offer a Production binding whose Line requires the requested goods and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
+There is no dedicated Quest system. A Quest Item can offer a Production recipe whose Inputs require the requested goods and produces rewards on completion. This makes the contract a physical Board object whose cost includes the space it occupies. Offer a discard interaction when quests are optional: in Serakki, dragging an unwanted Quest onto a burning campfire consumes it.
 
 ## Apply/Receive interaction-Based Resource Bundles
 
 Hint: Explicit Apply/Receive interaction, Target Replacement, Line Outcome, Board Capacity
 
-Apply/Receive interactions can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Production binding to a Line that splits it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
+Apply/Receive interactions can form upgrade chains or practical bundles: dragging Wood onto Wood can consume one piece and replace the other with a Wood Stack. Since Items do not stack automatically, bundles free Board cells and act as higher-value resources. Give each bundle a Production recipe that splits it again; authors choose how many tiers and which producers accept them. Splitting needs room for every component.
 
 ## Perishable Supply and Packaging
 
@@ -129,13 +129,13 @@ Perishability belongs to the authored Item state. A phase-ending Interval can ex
 
 Hint: Interval, Cooling, Refrigeration, Packaging, Item State
 
-Interval clocks keep running regardless of Conditions or proximity. Model preservation through explicit Item states: an Apply/Receive interaction can turn raw food into a chilled or packaged variant with a longer Interval period or no timer. Give each state its own intended ending Lines. This creates the new state's normal lifecycle; do not describe it as suspending and later resuming the old Item's remaining freshness. A Condition on an ending Line controls that result, not the countdown itself.
+Each food phase owns its Intervals. An Apply/Receive can replace raw food with a chilled or packaged variant whose spoilage action has a longer period. Give each phase a direct Replace Outcome selecting its spoiled form. The fresh identity starts its own clocks. An Available Condition gates each attempt while the Interval continues earning time in its room's simulation scope.
 
 ## Hands-On Crafting Chains
 
 Hint: Directional Apply/Receive interaction, Source Action, Target Replacement, Item Outcome
 
-Build a manual recipe as a sequence of Item states and Apply rules. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Interval timer can schedule a later change, or a Production binding can supply work time when cooking should require a Job.
+Build a manual recipe as a sequence of Item states and Apply rules. For a stew, the player gathers wood, lights a prepared hearth, heats a water-filled pot, chops harvested vegetables on a cutting board, and adds them with meat obtained by hunting. Each step can consume an ingredient and replace the receiving Item with its next state; reusable tools can survive. The intermediate Items make preparation, order, and required supplies visible on the Board. A Interval timer can schedule a later change, or a Production recipe can supply work time when cooking should require a Job.
 
 ## Triggered Production Bursts
 
@@ -193,7 +193,7 @@ Give a hazard an Interval plan that creates more of itself; weights or chance ro
 
 Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow, graph_traverse, graph_batch, graph_schema_json
 
-Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords/aliases. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations without a root node, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Line operations expose optional `availableConditionUid` from their owner or candidate. Production-backed operations separately expose `visibleConditionUid`, Default and fixed duration from their consumer. Reaction-backed operations expose `reactionTitle`, `reactionConditionUid` and `trigger: "condition"`; their exact use combines the Reaction UID with the candidate Line UID and retains that candidate's authored weight, without timing or Default. Follow their `reaction-condition` reference to the exact Item-local trigger. Compact summaries distinguish the recipe's `lineUid` from its `consumer` and `productionUid`; operation references remain opaque and snapshot-bound. The `line-condition` edges retain the exact gate in `conditionField`; follow `condition-ruleset` and `rule-reference` to inspect Item queries. Graph does not evaluate these gates or invent direct Line-to-Item edges. Each Interval exposes its own period and UID, without an enable flag or inline rules.
+Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Production recipes have `kind: "line"` and their authored `lineUid`, with optional availability, visibility, Default and fixed duration metadata. Direct Reactions have `kind: "reaction"`, `reactionUid`, `reactionConditionUid` and `outcomeForm`. Intervals have `kind: "interval"`, `intervalUid`, `intervalSeconds` and `outcomeForm`. Operation references remain opaque and snapshot-bound. Follow the returned `reaction-condition`, `line-condition` and Outcome availability references to the owner-local Condition. A primitive root links directly to its referenced definition; groups add `condition-ruleset` edges. Graph describes authored relationships and never evaluates requirements.
 
 Outcome sets and leaves may each bind one `available` Condition UID; omitted gates produce no Condition references. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Interval actions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the Condition and its group or Rule-reference edges for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains period, UID and direct Outcome plan, without inline rules.
 
@@ -255,6 +255,6 @@ Choose a named homeland Space as the initial global destination; point shared re
 
 Hint: Production, Order Item, Line Inputs
 
-Represent a product request as a physical Order Item. Require it alongside materials on a Line, then expose that recipe through Production—for example, a corn Order, water and seeds. The player starts the Production request; its queue can wait without claiming partial Board supply, and the accepted Job consumes the Order under ordinary material rules. An Interval instead needs all consumable materials ready on the Board at its pulse.
+Represent a product request as a physical Order Item. Include it with the recipe's material Inputs, for example a corn Order, water and seeds. The player or an Interval's Order Outcome requests that exact Production recipe. Its queue waits for complete Board supply, then start consumes the Order Item and other materials atomically with payment and Job creation.
 
 Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

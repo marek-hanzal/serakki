@@ -5,7 +5,7 @@
 | Outcome | Result | Use it for |
 | --- | --- | --- |
 | **Replace** | Remove exact Board Self, then create the selected Item in its released cell. | Foundation becomes House; a torch becomes Ash. |
-| **Remove** | Destroy exact Self using normal cancellation and material-return rules. | Consume a key or extinguish a torch. |
+| **Remove** | Destroy exact Self, its work and its owned Inventories. | Consume a key or extinguish a torch. |
 
 ## A fresh copy in the same cell
 
@@ -16,7 +16,7 @@ In **Replace**, choose the new definition with **Item**. Even choosing the same 
 - Owned Inventories and their nested contents are destroyed.
 - Replacing an Item held by the player ends that drag.
 
-Replace can cancel busy work. It needs no extra cell for the replacement itself, but returned tools and unused ingredients still need space. The new Item occupies the old cell before those returns are placed; a failed return undoes the whole attempt.
+Replace can cancel busy work. Its new copy uses the released cell. A running Job's ingredients were already consumed when that Job started.
 
 > **Only changing the picture?** Use [conditional Materials](materials.md#change-appearance-with-a-condition). They preserve the Item, its Counters, work, and rooms.
 
@@ -26,7 +26,7 @@ After **Replace** or **Remove**, later Self operations do nothing. **Replace →
 
 Ordinary Item creation can still use the captured placement anchor. A configured Apply / Receive branch that loses its required participant instead rejects the entire interaction, even when the replacement uses the same definition.
 
-## Destruction and return capacity
+## Destruction and paid work
 
 Remove and Replace discard the owner’s work and recursively destroy its Inventories. No unused materials or tools are held for return. Already consumed materials and Counter payments are not refunded. Destruction does not finish recipes or fire expiry results.
 

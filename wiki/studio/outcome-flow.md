@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **A valid no-op can spend Inputs.** It can also finish a Reaction’s activation. If the action should wait for a requirement, put that requirement on the Production’s Available, the Interval’s Available, or the Reaction’s Available instead of only gating its results.
+> **Production can pay for a valid no-op.** Its Inputs were spent when work started. A no-op also finishes a Reaction's activation. Put a waiting requirement on the action's **Available** field so it controls the whole attempt.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 
@@ -57,7 +57,7 @@ Both Apply / Receive branches commit their direct Outcomes together, including n
 
 ## Production already paid at start
 
-A refused start keeps its queued request and pays nothing; all attempted input changes are undone. Successful start permanently spends Consume ingredients, including their belongings and Inventories, and pays Counter costs. Tools stay on the Board and use ordinary live Available Conditions; no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready Job, captured duration and earned work with no automatic output timeout.
+A refused start keeps its queued request and pays nothing; all attempted input changes are undone. Successful start permanently spends material ingredients, including their belongings and Inventories, and pays Counter costs. Tools stay on the Board and use ordinary live Available Conditions; no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready Job, captured duration and earned work with no automatic output timeout.
 
 This also applies to **zero-duration Production**: it can start, pay, and remain as a ready Job at **0** when output is blocked. Cancelling started work does not refund consumed materials or Counter payments.
 

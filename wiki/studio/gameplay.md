@@ -1,6 +1,6 @@
 # Actions and timing
 
-A **Line** says what a recipe needs and what it does. Production owns its recipes; timers run Outcomes directly. Reactions and Apply / Receive participants run Outcomes directly.
+Choose how an Item acts, then author its Outcomes. **Production** adds a recipe, Inputs and work duration. **Intervals**, **Reactions** and **Apply / Receive** run Outcomes directly.
 
 ## Choose a trigger
 
@@ -11,7 +11,7 @@ A **Line** says what a recipe needs and what it does. Production owns its recipe
 | **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
 | **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
-On **Items**, open **Behavior → Interval**, create an Interval and set its period. The column Flow keeps the list, selected Interval and its action together. **On pulse** chooses **Lines** or **Outputs**. Lines can require Inputs and are selected by weight; direct Outputs support sequences, rolls and weighted sets. Every pulse is one atomic attempt.
+Gameplay belongs to Items. Place an Item such as a burrow, beacon or controller in a Space to make that place active.
 
 [Add a rabbit spawner with an Item Interval.](examples/living-space.md)
 
@@ -19,19 +19,25 @@ On **Items**, open **Behavior → Interval**, create an Interval and set its per
 
 Open **Behavior → Reactions** on an Item. Select a row or choose **Create reaction** to open the editor next to the list. Set its **Name** and trigger **Condition**. An optional **Available** Condition makes the Reaction wait while that requirement is false.
 
-Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**. Reactions have no Lines, material Inputs, or Counter costs.
+Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**.
+
+**A Reaction runs once per activation.** A Condition staying true keeps a completed Reaction settled. It must become false before that Reaction can rearm.
 
 ## Configure an Interval
 
-Create an Interval, set its period and open **Outcomes**. Choose **Direct outcomes**, **Rolls** or **Weighted sets**. Its optional **Available** Condition is checked on every pulse. A weighted set can contain an empty direct sequence for an idle alternative. Intervals have no Inputs or Lines.
+Open **Behavior → Interval → Create interval** and enter its **Period (mm:ss)**. The new Interval starts with an empty direct sequence. Open **View outcomes → Create outcome** to add its action.
+
+For **Rolls** or **Weighted sets**, click **Clear** beside **View outcomes** and choose the plan type. Each weighted set has its own weight and optional Available Condition. An empty direct set is an idle alternative.
+
+The Interval's **Available** Condition gates each pulse. A failed requirement spends that pulse; the clock continues to its next period. Several Intervals on one Item each have their own period and run in list order when due.
 
 ## Configure Production
 
-Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, fixed work duration, **Available** and **Visible**. Starting a Job captures that duration. Available controls admission and continued pause/resume; Conditions do not change its speed. Visible controls display. Leaving either Condition unset permits it.
+Open **Behavior → Production → Enable → View Production Lines → Create Production action**. Choose **Outcomes** for an instant action with an empty direct sequence, or **Line** to start a timed recipe with Inputs. Both create a Production recipe.
 
-Set the shared **Queue capacity** on the Production page. **View Production Lines** opens the list in a separate pane. Select a row to open its recipe and work settings. Create, duplicate, remove and reorder Production Lines from the list.
+Each recipe has a fixed **Duration**, **Available** and **Visible**. Start captures its duration. Available controls admission and continued pause/resume. Visible controls display. Leave a Condition unset to permit it.
 
-> **A Reaction runs once per activation.** A Condition staying true does not make it repeat. It must become false before the Reaction can rearm. Use Interval for repeated attempts.
+Set the shared **Queue capacity** on the Production page. Select a row in **View Production Lines** to open its recipe and work settings. Create, duplicate, remove and reorder recipes from the list.
 
 A blocked action follows its trigger's timing. Ready Production retains earned work; an Interval tries again at the next period. To stop an Item's intervals, use Replace to enter another Item phase. For example, a dry seed has no interval; watering replaces it with a growing seed, whose growth interval replaces it with a plant. [Compare rollback and retry policies.](outcome-flow.md#what-happens-after-a-block)
 

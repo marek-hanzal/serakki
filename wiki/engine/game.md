@@ -26,7 +26,7 @@ Come back and things pick up speed again. Returning does not make up for time sp
 1. Read its hint: a requirement may be missing.
 2. Check ingredients and their distance from the acting Item.
 3. Leave room for the results.
-4. Leave space for tools or unused ingredients that the action must return.
+4. Keep any required reusable tools within reach while work runs.
 
 > **Experiment with direction and placement.** Moving the same objects into a different arrangement can change what they do.
 

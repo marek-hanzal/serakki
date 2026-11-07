@@ -6,6 +6,7 @@ Choose a result you want, then follow its short setup.
 | --- | --- |
 | [A lever opens a door](examples/lever-door.md) | Production, a Condition, a Reaction, and Replace. |
 | [Water fills a pipe](examples/water-pipe.md) | Groups, directional Patterns, Reactions, and Replace. |
+| [A wolf chooses its prey](examples/hunting-wolf.md) | Weighted Outcomes choose a visible hunting form; Move and Apply catch prey; a Reaction returns the wolf. |
 | [A hammer builds a house](examples/hammer-house.md) | A directional Apply / Receive sends an Order to Foundation's Production. |
 | [A Space comes alive](examples/living-space.md) | An Item Interval spawns wildlife. |
 | [A workbench needs a workshop](examples/workshop-only.md) | In Space controls where a crafting Production is available. |

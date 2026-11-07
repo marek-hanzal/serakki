@@ -1,12 +1,12 @@
 # Movement and placement
 
-**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination directly on the Outcome; the Line owns its Inputs, while its consumer owns timing and availability.
+**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination on the Outcome and choose how often the Item should attempt it.
 
 ## Make a creature wander
 
-1. Open **Behavior → Interval**, enable it, and set the time between attempts.
-2. Choose **View lines → Create Line**. Under **Direct outcomes**, add **Move**.
-3. Keep **Destination → Wander**, leave Inputs empty, and save. Use **Available** on the Line or Outcome to add a movement requirement.
+1. Open **Behavior → Interval → Create interval** and set **Period (mm:ss)** to **1**.
+2. Choose **View outcomes → Create outcome → Move**.
+3. Keep **Destination → Wander** and save. Use **Available** on the Interval or Outcome to add a movement requirement.
 
 Each invocation chooses one legal neighboring cell, including diagonals only when both side cells are free. Disabled cells, holes and occupants block the route. An occupied neighbor can be chosen when it has a matching ordinary [Apply / Receive](interactions.md). Movement preserves exact identity and state.
 
@@ -24,7 +24,7 @@ The calling Production or Interval, the Outcome set and the Move Outcome may eac
 
 No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
 
-A blocked attempt rolls back earlier sibling movement, world changes together. Nested contacts belong to the same atomic attempt. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier movement and world changes in that attempt. Nested contacts belong to the same atomic attempt. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

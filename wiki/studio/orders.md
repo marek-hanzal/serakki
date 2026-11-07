@@ -1,6 +1,6 @@
 # Order
 
-**Order queues one exact Production action on one Item.** Use it for a dispatch ticket, a controller operating a machine, or a Space assigning work automatically.
+**Order queues one exact Production recipe on one Item.** Use it for a dispatch ticket or a controller operating a machine.
 
 ## Choose the action
 
@@ -18,9 +18,9 @@ Each Production Line has its own recipe and UID, even when two Lines share a tit
 
 Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a Production named **Make plank** with its own inputs and results.
 
-1. On **Ticket**, create an **Interval** with a period of one second.
-2. Open **Outcomes → Direct outcomes**. Add **Order**: **Selected Item → Machine**, Search area **Any**, Production **Make plank**.
-3. Add **Remove** after Order, so an accepted request consumes this exact Ticket.
+1. On **Ticket**, choose **Behavior → Interval → Create interval** and set **Period (mm:ss) → 1**.
+2. Open **View outcomes → Create outcome → Order**. Set **Target → Selected Item → Machine**, **Search area → Any**, and **Production Line → Make plank**.
+3. Use **Create outcome → Remove** after Order, so an accepted request consumes this exact Ticket.
 4. Save Ticket and place a Ticket and Machine on Workshop’s Board.
 
 Each successful pulse spends one ticket and queues one request. If every machine refuses, that pulse leaves the ticket intact. If inputs for Make plank are missing, its accepted request can wait for ordinary complete Board supply.
@@ -31,7 +31,7 @@ Order tries captured candidates nearest first by horizontal plus vertical distan
 
 Busy Items can accept when their **Queue capacity** has room; active work counts toward that capacity. **Visible** is only presentation: an enabled hidden Production can receive an Order. Use the Production’s **Available** to control permission.
 
-Removed, stored, or changed-definition candidates are skipped. Newly spawned Items are not added midway through that attempt; a later attempt searches again.
+Removed or changed-definition candidates are skipped. Newly spawned Items are not added midway through that attempt; a later attempt searches again.
 
 If an earlier Remove or Replace retired Self, **Order → Self** does nothing. A query still requires one of its captured candidates to accept; it does not switch to the replacement.
 

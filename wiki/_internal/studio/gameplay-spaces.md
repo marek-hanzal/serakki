@@ -60,7 +60,7 @@ const leaveBag = {
 };
 const enterBagProduction = {
   ...enterBag,
-  runtimeMs: { base: 0 }, ui: 'simple'
+  runtimeMs: 0, ui: 'simple'
 };
 const leaveBagProduction = {
   ...enterBagProduction,
@@ -68,6 +68,6 @@ const leaveBagProduction = {
 };
 ```
 
-Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each interaction owns direct Outcomes. Each Production owns its Line. Set each owner’s `production.defaultLineUid` to its portal Line UID. Retain existing peer definitions and bindings when replacing arrays.
+Put `bagTransport` in the bag’s `interactions` array and `enterBagProduction` in `production.lines` with the intended queue capacity. Put `windowTransport` and `leaveBagProduction` in those fields on the Inventory window Item. Each interaction owns direct Outcomes. Each Production row carries its recipe directly. Set each owner’s `production.defaultLineUid` to its portal Line UID. Retain existing peer definitions and bindings when replacing arrays.
 
 **Pitfall:** receiver-owned transport moves the incoming Item; a Space outcome moves the player. The room is lazy and keyed by exact owner instance plus Space UID. Later use preserves its contents and identities. Destroying the bag recursively destroys the room and its contents. Use the same Space UID for Inventory navigation and transport on one exact owner. All existing global and Inventory instances keep simulating while unseen. `previous` is the last committed navigation, not a return stack; a route through several rooms needs an intentional return design.

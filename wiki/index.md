@@ -24,8 +24,9 @@ Serakki is a game of Items, places, and surprising interactions. Studio lets you
 
 - **A lever opens a door.** [Connect a player action to a Reaction.](studio/examples/lever-door.md)
 - **Water fills a pipe.** [Pass a signal through neighboring Items.](studio/examples/water-pipe.md)
-- **A hammer builds a house.** [Make an Apply / Receive spend nearby materials.](studio/examples/hammer-house.md)
-- **A Space comes alive.** [Spawn wildlife and let a beacon change the atmosphere.](studio/examples/living-space.md)
+- **A hammer builds a house.** [Order a construction recipe through Apply / Receive.](studio/examples/hammer-house.md)
+- **A Space comes alive.** [Give a rabbit burrow a periodic spawner.](studio/examples/living-space.md)
+- **A wolf chooses its prey.** [Enter a visible hunting form and return when its prey disappears.](studio/examples/hunting-wolf.md)
 - **A workbench needs a workshop.** [Make an action depend on its Space.](studio/examples/workshop-only.md)
 
 > **Start small.** Build one interaction, try it on the Board, then add the next rule.

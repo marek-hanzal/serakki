@@ -1,14 +1,14 @@
 # Inputs and crafting
 
-**Inputs describe what a Line spends before it can run.** Use materials for ingredients and Counter costs for energy or wear. Reusable tools belong in **Available** Conditions.
+**Production Inputs describe what a recipe spends when work starts.** Use materials for ingredients and Counter costs for energy or wear. Reusable tools belong in **Available** Conditions.
 
 ## Choose the requirement
 
-Open **View inputs → Create input** on the recipe under its trigger in **Behavior**.
+Open **Behavior → Production**, select the recipe, then choose **View inputs → Create input**.
 
 | Input | What happens | Example |
 | --- | --- | --- |
-| **Materials** | Permanently spend matching Board Item copies when Production starts, or in the immediate attempt. | Two Wood and one Stone become a house. |
+| **Materials** | Permanently spend matching Board Item copies when Production starts. | Two Wood and one Stone become a house. |
 | **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
 
 For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Quantity** and **Search area**. Quantity is the exact positive number of matching Items needed for one run.
@@ -32,7 +32,7 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 | Trigger | How materials are used |
 | --- | --- |
 | **Production** | Waits for complete Board supply, then pays Counter costs and consumes all ingredients atomically at start. |
-| **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change. |
+| **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change, or use Order to request a Production recipe. |
 | **Item Intervals** | Runs direct Outcomes. Available gates a pulse; Move and Apply / Receive express physical consumption. |
 
 Reactions run direct Outcomes without Inputs. Use the Reaction’s **Available** Condition for a requirement and a **Counter** Outcome for a value change.
