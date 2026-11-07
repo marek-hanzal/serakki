@@ -10,7 +10,7 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 
-/** Only the optional capability creates manual work; unused local definitions remain independent. */
+/** Projects Production-owned recipes and their shared queue capacity. */
 export const ProductionDetail = ({
 	item,
 	selectedUid,

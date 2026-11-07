@@ -94,8 +94,9 @@ export const LineFields = ({
 							description={
 								<Markdown>
 									Apply direct outcomes, check chance rolls, or choose weighted
-									sets. Inputs and all selected Outcomes settle in the same
-									attempt.
+									sets. Production pays inputs atomically at Job start. All
+									selected Outcomes settle atomically at completion. Blocked
+									output retains the paid Job without charging inputs again.
 								</Markdown>
 							}
 						/>

@@ -69,6 +69,7 @@ export const Form = ({
 	conditionUid,
 	counterUid,
 	reactionUid,
+	intervalUid,
 	productionUid,
 	resourceUid,
 	sectionId = "identity",
@@ -109,6 +110,7 @@ export const Form = ({
 			conditionUid={conditionUid}
 			counterUid={counterUid}
 			reactionUid={reactionUid}
+			intervalUid={intervalUid}
 			productionUid={productionUid}
 			resourceUid={resourceUid}
 			sectionId={sectionId}

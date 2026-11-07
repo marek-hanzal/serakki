@@ -352,7 +352,7 @@ export const ProductionLineOption = ({
 	label,
 	items,
 	ownerItem,
-	selfItemUid = null,
+	selfItemUid = ownerItem.uid,
 }: {
 	readonly line: ProductionDraft.Line;
 	readonly selfItemUid?: string | null;
