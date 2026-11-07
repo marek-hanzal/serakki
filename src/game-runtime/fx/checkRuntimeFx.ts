@@ -62,6 +62,15 @@ const readCheckScopeFx = (
 			previous.currentSpace === runtime.currentSpace &&
 			previous.previousSpace === runtime.previousSpace;
 		const items: RuntimeItemSchema.Type[] = [];
+		// A successful baseline already proves every immutable Item in this exact array.
+		if (previous.items === runtime.items)
+			return {
+				items,
+				sameIds,
+				sameDefinitions,
+				sameLocations,
+				sameInventories,
+			};
 		for (const [index, item] of runtime.items.entries()) {
 			if (!baseline.validatedItems.has(item)) items.push(item);
 			const before = previous.items[index];
