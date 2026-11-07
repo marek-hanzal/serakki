@@ -124,7 +124,7 @@ it("excludes its own identity even when Any reach and the selector include its d
 	);
 });
 
-it("keeps far material selection on the producer Board even when remote stock exists", () => {
+it("selects the closest Board material including diagonals without admitting remote stock", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
@@ -141,6 +141,38 @@ it("keeps far material selection on the producer Board even when remote stock ex
 			expect((yield* resolveFx)[0].resolution).toMatchObject({
 				ready: false,
 				availableQuantity: 0,
+			});
+			for (const [id, position] of [
+				[
+					"axis:far",
+					{
+						x: 2,
+						y: 0,
+					},
+				],
+				[
+					"diagonal:close",
+					{
+						x: 1,
+						y: 1,
+					},
+				],
+			] as const)
+				yield* spawnItemFx({
+					id,
+					itemUid: "water",
+					location: {
+						...workshopLocation,
+						position,
+					},
+				});
+			expect((yield* resolveFx)[0].plan).toMatchObject({
+				type: "materials",
+				item: [
+					{
+						itemId: "diagonal:close",
+					},
+				],
 			});
 		}).pipe(
 			useGameFx({

@@ -36,10 +36,14 @@ export const resolveQueryMaterialInputsFn = ({
 			}),
 		].sort(
 			(a, b) =>
-				Math.abs(a.location.position.x - origin.position.x) +
-					Math.abs(a.location.position.y - origin.position.y) -
-					Math.abs(b.location.position.x - origin.position.x) -
-					Math.abs(b.location.position.y - origin.position.y) ||
+				Math.max(
+					Math.abs(a.location.position.x - origin.position.x),
+					Math.abs(a.location.position.y - origin.position.y),
+				) -
+					Math.max(
+						Math.abs(b.location.position.x - origin.position.x),
+						Math.abs(b.location.position.y - origin.position.y),
+					) ||
 				a.location.position.y - b.location.position.y ||
 				a.location.position.x - b.location.position.x ||
 				a.id.localeCompare(b.id),
