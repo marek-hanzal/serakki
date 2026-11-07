@@ -170,9 +170,7 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 									).map((line) => ({
 										...line,
 										uid: line.uid,
-										runtimeMs: {
-											base: 0,
-										},
+										runtimeMs: 0,
 										ui: "default",
 									})),
 								},

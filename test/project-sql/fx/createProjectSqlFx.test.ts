@@ -191,20 +191,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							}),
 							uid: "energy",
 							available: "condition:daytime",
-							runtimeMs: {
-								base: 100,
-								influences: [
-									{
-										uid: "wind",
-										title: "Wind duration",
-										conditionUid: "condition:daytime",
-										modifier: {
-											type: "multiplier",
-											multiplier: 0.5,
-										},
-									},
-								],
-							},
+							runtimeMs: 100,
 						},
 						{
 							...lineFn("shared:production:second", {
@@ -232,9 +219,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							}),
 							uid: "second",
 							available: "condition:daytime",
-							runtimeMs: {
-								base: 200,
-							},
+							runtimeMs: 200,
 						},
 					],
 				},
@@ -491,10 +476,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				format: "jsonl",
 				params: [],
 				query: `SELECT r.owner_item_uid,c.owner_item_uid AS counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
-			(SELECT count(*) FROM influences WHERE owner_item_uid='A' AND consumer_uid='energy' AND uid='wind') AS inline_occurrences,
 			(SELECT minimum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_minimum,
 			(SELECT maximum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_maximum,
-			(SELECT source_json FROM influences WHERE owner_item_uid='A' AND consumer_type='production' AND consumer_uid='energy' AND uid='wind' AND value_field='runtimeMs') AS duration_source,
 			(SELECT count(*) FROM counter_rules d LEFT JOIN graph_edges de
 			 ON de.kind='rule-counter' AND de.source_json=json_insert(d.source_json,'$[#]','counterUid')
 			 WHERE d.condition_uid='detached-charge' AND de.id IS NULL) AS detached_rules
@@ -512,20 +495,9 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			minimum: null,
 			maximum: 5,
 			minimum_inclusive: 0,
-			inline_occurrences: 1,
 			owner_minimum: 0,
 			owner_maximum: 10,
 			detached_rules: 1,
-			duration_source: JSON.stringify([
-				"items",
-				"A",
-				"production",
-				"lines",
-				0,
-				"runtimeMs",
-				"influences",
-				0,
-			]),
 		});
 		const reactions = await Effect.runPromise(
 			owner.handleFx({

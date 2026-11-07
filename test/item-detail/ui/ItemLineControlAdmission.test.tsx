@@ -216,10 +216,9 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 	}
 });
 
-it("keeps accepted Stop and Clear available from explicit controls even when new duration is unavailable", async () => {
+it("keeps accepted Stop and Clear available from explicit controls when the queue is not ready", async () => {
 	const running = {
 		...mainLine,
-		runtimeMs: null,
 		queueReady: false,
 		playReady: false,
 		controls: {

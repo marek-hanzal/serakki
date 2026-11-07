@@ -105,9 +105,7 @@ export const createCascadeConfig = (branches = 1, renewTarget = true) => {
 								]),
 							}),
 							uid: "wander",
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],

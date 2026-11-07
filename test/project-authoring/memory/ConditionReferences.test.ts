@@ -1,7 +1,6 @@
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { Effect } from "effect";
@@ -54,20 +53,7 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								],
 							},
 							uid: "production:water",
-							runtimeMs: {
-								base: 0,
-								influences: [
-									{
-										uid: "water-speed",
-										title: "Water speed",
-										conditionUid: "has-water",
-										modifier: {
-											type: "multiplier",
-											multiplier: 0.5,
-										},
-									},
-								],
-							},
+							runtimeMs: 0,
 							ui: "default",
 							visible: "has-water",
 							available: "has-water",
@@ -361,8 +347,8 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 	const created = await Effect.runPromise(repository.createProjectFx(creation));
 	const saved = serializeGameConfigFn(created.config);
 	expect(saved.items.water.conditions).toEqual(config.items.water.conditions);
-	expect(saved.items.water.production?.lines[0].runtimeMs.influences).toEqual(
-		config.items.water.production?.lines[0].runtimeMs.influences,
+	expect(saved.items.water.production?.lines[0].runtimeMs).toEqual(
+		config.items.water.production?.lines[0].runtimeMs,
 	);
 
 	for (const patch of [
@@ -516,31 +502,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 			},
 			path: [
 				"visible",
-			],
-		},
-		{
-			productionPatch: {
-				runtimeMs: {
-					base: config.items.water.production!.lines[0].runtimeMs.base,
-					influences: [
-						...config.items.water.production!.lines[0].runtimeMs.influences!,
-						{
-							uid: "missing-condition",
-							title: "Missing Condition",
-							conditionUid: "missing-condition",
-							modifier: {
-								type: "multiplier",
-								multiplier: 1,
-							},
-						} satisfies InfluenceSchema.Type,
-					],
-				},
-			},
-			path: [
-				"runtimeMs",
-				"influences",
-				1,
-				"conditionUid",
 			],
 		},
 	]) {

@@ -6,12 +6,7 @@ import { describe, expect, it } from "vitest";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
-import {
-	lineRunInfluences,
-	lineRunRuntime,
-	lineRunTestConfig,
-} from "~test/production-job/support/lineRunTestRuntime";
+import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/lineRunTestRuntime";
 
 const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 	return resolveLineRunFx({
@@ -25,7 +20,7 @@ const resolveFx = (runtime: ReturnType<typeof lineRunRuntime>) => {
 };
 
 describe("resolveLineRunFx", () => {
-	it("stacks active duration changes and rounds the total to the nearest millisecond while preserving rule vetoes", () => {
+	it("reads fixed duration without weakening rule vetoes", () => {
 		const runtime = lineRunRuntime({
 			permit: true,
 			water: 3,
@@ -40,13 +35,13 @@ describe("resolveLineRunFx", () => {
 		expect(allowed).toMatchObject({
 			available: true,
 			ready: true,
-			runtimeMs: 267,
+			runtimeMs: 1000,
 		});
-		expect(allowed.plan?.runtimeMs).toBe(267);
+		expect(allowed.plan?.runtimeMs).toBe(1000);
 		expect(blocked).toMatchObject({
 			available: false,
 			ready: false,
-			runtimeMs: 267,
+			runtimeMs: 1000,
 		});
 		expect(blocked.plan).toBeUndefined();
 		expect(blocked.availability).toMatchObject({
@@ -55,31 +50,6 @@ describe("resolveLineRunFx", () => {
 			ruleSetUid: "ruleset:ready",
 		});
 		expect(blockedRuntime.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
-		const durationFx = (durationMs: number, influenceUids: readonly string[]) =>
-			resolveProductionDurationFx({
-				definitions: lineRunTestConfig.items.workshop,
-				value: {
-					base: durationMs,
-					influences: lineRunInfluences.filter(({ uid }) => influenceUids.includes(uid)),
-				},
-				runtime,
-			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig)));
-		// Valid instant work stays instant even when a separate product of factors would overflow.
-		expect(
-			Effect.runSync(
-				durationFx(0, [
-					"influence:extreme-a",
-					"influence:extreme-b",
-				]),
-			),
-		).toBe(0);
-		expect(
-			Effect.runSync(
-				durationFx(1000, [
-					"influence:subtract",
-				]),
-			),
-		).toBe(0);
 	});
 
 	it("forces nested rule queries to use the explicit snapshot", () => {
@@ -101,7 +71,7 @@ describe("resolveLineRunFx", () => {
 		expect(result).toMatchObject({
 			available: false,
 			ready: false,
-			runtimeMs: 1101,
+			runtimeMs: 1000,
 		});
 		expect(result.plan).toBeUndefined();
 	});

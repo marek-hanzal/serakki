@@ -159,9 +159,7 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
-								runtimeMs: {
-									base: 1000,
-								},
+								runtimeMs: 1000,
 							},
 							{
 								uid: "production:alternate",
@@ -177,9 +175,7 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
-								runtimeMs: {
-									base: 1000,
-								},
+								runtimeMs: 1000,
 							},
 						],
 					},

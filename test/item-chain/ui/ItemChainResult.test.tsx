@@ -1,4 +1,3 @@
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 // @vitest-environment jsdom
 import type { ReactNode } from "react";
@@ -119,14 +118,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 		title: "Recipe",
 		input: [],
 	});
-	const influenceId = readGraphInfluenceIdFn({
-		consumer: {
-			type: "production",
-			uid: "production:recipe",
-		},
-		ownerItemUid: "A",
-		uid: "warmth",
-	});
 	const outcome = OutcomeSchema.parse({
 		subject: "item" as const,
 		type: "item",
@@ -245,28 +236,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 						],
 					}) satisfies GraphNode,
 			),
-			{
-				id: influenceId,
-				kind: "influence",
-				title: "Warmth",
-				ownerItemUid: "A",
-				localUid: "warmth",
-				influenceConsumer: {
-					type: "production",
-					uid: "production:recipe",
-				},
-				missing: false,
-				source: [
-					"items",
-					"A",
-					"production",
-					"lines",
-					0,
-					"runtimeMs",
-					"influences",
-					0,
-				],
-			},
 		],
 		// The backend's canonical order need not be traversal order.
 		edges: [
@@ -316,17 +285,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					default: false,
 					ui: "default",
 					visible: "condition:daytime",
-					influences: [
-						{
-							uid: "warmth",
-							title: "Warmth",
-							conditionUid: "condition:daytime",
-							modifier: {
-								type: "multiplier",
-								multiplier: 0.5,
-							},
-						},
-					],
 				},
 			},
 			{
@@ -390,13 +348,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 	expect(sets[1].textContent).toContain("50% chance");
 	expect(sources[1].textContent).toContain("Apply");
 	expect(sources[1].querySelector('[data-operation-id="interaction"]')).not.toBeNull();
-	expect(
-		[
-			...container.querySelectorAll("[data-node-id]"),
-		]
-			.find((node) => node.getAttribute("data-node-id") === influenceId)
-			?.getAttribute("data-node-title"),
-	).toBe("Warmth");
 });
 
 it("keeps use, set and Order conditions in their exact Item or Space namespace and shows world inputs", () => {

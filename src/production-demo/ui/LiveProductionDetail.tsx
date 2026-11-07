@@ -49,7 +49,6 @@ const ProductionLines = ({
 					ownerItemUid={detail.itemUid}
 					allowDefaultSelection={detail.ui === "production"}
 					disabledLineUids={detail.disabledLineUids}
-					lineRuntimeMs={detail.lineRuntimeMs}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}
 					queueReadyLineUids={detail.queueReadyLineUids}

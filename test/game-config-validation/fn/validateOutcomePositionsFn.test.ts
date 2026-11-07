@@ -74,9 +74,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 						outcome,
 					}),
 					uid: "line:test",
-					runtimeMs: {
-						base: 0,
-					},
+					runtimeMs: 0,
 					ui: "default",
 				},
 			],
@@ -222,9 +220,7 @@ it("rejects a missing named destination instead of applying the project dimensio
 						uid: "line:test:production",
 					}),
 					uid: "line:test",
-					runtimeMs: {
-						base: 0,
-					},
+					runtimeMs: 0,
 					ui: "default",
 				},
 			],

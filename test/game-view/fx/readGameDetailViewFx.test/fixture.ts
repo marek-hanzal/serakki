@@ -38,26 +38,20 @@ export const producer = ItemSchema.parse({
 			{
 				...materialLineFn("material:hidden-default"),
 				uid: "hidden-default",
-				runtimeMs: {
-					base: 1000,
-				},
+				runtimeMs: 1000,
 				ui: "simple",
 				visible: "condition:nighttime",
 			},
 			{
 				...materialLineFn("material:first-use"),
 				uid: "first-use",
-				runtimeMs: {
-					base: 2000,
-				},
+				runtimeMs: 2000,
 				ui: "default",
 			},
 			{
 				...materialLineFn("material:second-use"),
 				uid: "second-use",
-				runtimeMs: {
-					base: 3000,
-				},
+				runtimeMs: 3000,
 				ui: "simple",
 			},
 		],
@@ -116,47 +110,15 @@ export const runtime = RuntimeSchema.parse({
 	],
 });
 
-export const createInfluencedDetailFixtureFn = () => {
-	const influenced = ItemSchema.parse({
-		...producer,
-		production: {
-			...producer.production,
-			lines: producer.production?.lines.map((line) => ({
-				...line,
-				runtimeMs: {
-					...line.runtimeMs,
-					influences: [
-						{
-							uid: "overflow",
-							title: "Flag duration",
-							conditionUid: "condition:fixture:fixture:0:disable",
-							modifier: {
-								type: "multiplier",
-								multiplier: Number.MAX_VALUE,
-							},
-						},
-					],
-				},
-			})),
-		},
-	});
+export const createPaidDetailFixtureFn = () => {
 	const executionUid = readItemLineUseUidFn({
 		type: "production",
 		uid: "first-use",
 	});
 	const accepted = RuntimeSchema.parse({
 		...runtime,
-		items: runtime.items.map((item) =>
-			item.id === owner.id
-				? {
-						...item,
-						item: influenced,
-					}
-				: item,
-		),
 		jobs: runtime.jobs.map((job) => ({
 			...job,
-			durationMs: 5000,
 			executionUid,
 		})),
 		jobQueue: [
@@ -168,20 +130,7 @@ export const createInfluencedDetailFixtureFn = () => {
 		],
 	});
 	return {
-		config: prepareGameConfigFn({
-			...configFields,
-			items: {
-				...Object.fromEntries(itemById),
-				producer: influenced,
-			},
-		}),
+		config,
 		accepted,
-		overflowed: {
-			...accepted,
-			items: [
-				...accepted.items,
-				runtimeItemFn("flag", "blocker", undefined, 2),
-			],
-		},
 	};
 };

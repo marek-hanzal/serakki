@@ -57,7 +57,6 @@ export const FormSession = ({
 	conditionUid,
 	counterUid,
 	reactionUid,
-	influenceUid,
 	productionUid,
 	resourceUid,
 	sectionId,
@@ -87,7 +86,6 @@ export const FormSession = ({
 		conditionUid,
 		counterUid,
 		reactionUid,
-		influenceUid,
 		productionUid,
 		defaultTitle,
 		create,
@@ -126,7 +124,6 @@ export const FormSession = ({
 			conditionUid,
 			counterUid,
 			reactionUid,
-			influenceUid,
 			productionUid,
 		}),
 		[
@@ -146,7 +143,6 @@ export const FormSession = ({
 			conditionUid,
 			counterUid,
 			reactionUid,
-			influenceUid,
 			productionUid,
 		],
 	);

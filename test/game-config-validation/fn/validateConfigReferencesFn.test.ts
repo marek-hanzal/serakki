@@ -394,9 +394,7 @@ describe("completed config reference validation", () => {
 							uid: "line:test:production",
 						}),
 						uid: "line:test",
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					},
 				],
@@ -462,7 +460,7 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("preserves authored Line and binding indices while validating Condition and Influence references", async () => {
+	it("preserves authored Line and binding indices while validating Condition references", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [
@@ -480,9 +478,7 @@ describe("completed config reference validation", () => {
 							uid: "line:first:production",
 						}),
 						uid: "line:first",
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					},
 					{
@@ -490,29 +486,7 @@ describe("completed config reference validation", () => {
 							uid: "line:second:production",
 						}),
 						uid: "line:second",
-						runtimeMs: {
-							base: 0,
-							influences: [
-								{
-									uid: "influence:first",
-									title: "First",
-									conditionUid: "condition:daytime",
-									modifier: {
-										type: "adjustment",
-										adjust: 1,
-									},
-								},
-								{
-									uid: "influence:second",
-									title: "Second",
-									conditionUid: "condition:second-missing",
-									modifier: {
-										type: "multiplier",
-										multiplier: 1,
-									},
-								},
-							],
-						},
+						runtimeMs: 0,
 						ui: "default",
 						visible: "condition:missing",
 					},
@@ -579,25 +553,6 @@ describe("completed config reference validation", () => {
 					"visible",
 				],
 				referenceId: "condition:missing",
-			}),
-		);
-		expect(result.diagnostics).toContainEqual(
-			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-				referenceId: "condition:second-missing",
-				source: "/game/project.json",
-				path: [
-					"items",
-					producer.uid,
-					"production",
-					"lines",
-					1,
-					"runtimeMs",
-					"influences",
-					1,
-					"conditionUid",
-				],
 			}),
 		);
 		for (const [field, referenceId] of [

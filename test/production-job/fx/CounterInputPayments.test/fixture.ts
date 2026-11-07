@@ -140,9 +140,7 @@ export const createCounterPaymentConfigFn = () => {
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 100,
-						},
+						runtimeMs: 100,
 						ui: "default",
 					})),
 				},

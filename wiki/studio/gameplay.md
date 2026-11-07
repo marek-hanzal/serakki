@@ -38,7 +38,7 @@ Open **Behavior → Reactions** on an Item or **Reactions** on a Space. Select a
 
 Each timer or Reaction candidate has its own optional **Available** Condition and **Weight**. Leave Available unset to require only ready Inputs. Apply / Receive may also put an Available Condition on the whole interaction, evaluated for its owning Item.
 
-Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, work duration, **Available** and **Visible**. Available controls admission and continued work. Visible controls display. Leaving either Condition unset permits it.
+Create timed **Production Lines** in **Behavior → Production**. Each Line has a recipe, fixed work duration, **Available** and **Visible**. Starting a Job captures that duration. Available controls admission and continued pause/resume; Conditions do not change its speed. Visible controls display. Leaving either Condition unset permits it.
 
 Set the shared **Queue capacity** on the Production page. **View Production Lines** opens the list in a separate pane. Select a row to open its recipe and work settings. Create, duplicate, remove and reorder Production Lines from the list.
 

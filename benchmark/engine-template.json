@@ -899,9 +899,7 @@
 								}
 							]
 						},
-						"runtimeMs": {
-							"base": 0
-						},
+						"runtimeMs": 0,
 						"ui": "default"
 					}
 				],
@@ -1010,20 +1008,7 @@
 								}
 							]
 						},
-						"runtimeMs": {
-							"base": 300,
-							"influences": [
-								{
-									"uid": "duration",
-									"title": "Duration",
-									"conditionUid": "phase",
-									"modifier": {
-										"type": "adjustment",
-										"adjust": 100
-									}
-								}
-							]
-						},
+						"runtimeMs": 300,
 						"ui": "default"
 					}
 				],

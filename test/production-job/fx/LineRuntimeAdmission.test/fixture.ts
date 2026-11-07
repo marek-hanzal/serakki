@@ -11,8 +11,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 /** Compile the real start boundary before proving blocked work preserves accepted material. */
 export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAdmissionConfigFx")(
-	function* (mode: "disable" | "unsafe-duration" | "nonfinite-duration" = "disable") {
-		const modifiesDuration = mode !== "disable";
+	function* () {
 		const owner = ItemSchema.parse({
 			...timeConditions,
 			...createSimpleItem("owner"),
@@ -38,26 +37,8 @@ export const createLineRuntimeAdmissionConfigFx = Effect.fn("createLineRuntimeAd
 							},
 						],
 						uid: "line:bounded",
-						available: modifiesDuration ? undefined : "condition:unblocked",
-						runtimeMs: {
-							base: 1000,
-							influences: modifiesDuration
-								? [
-										{
-											uid: "influence:bounded",
-											title: "Conditional duration",
-											conditionUid: "condition:blocked",
-											modifier: {
-												type: "multiplier",
-												multiplier:
-													mode === "nonfinite-duration"
-														? Number.MAX_VALUE
-														: Number.MAX_SAFE_INTEGER,
-											},
-										},
-									]
-								: undefined,
-						},
+						available: "condition:unblocked",
+						runtimeMs: 1000,
 						ui: "default",
 					},
 				],

@@ -55,9 +55,7 @@ export const createConfigFn = (
 						{
 							...base.items.owner.production!.lines[0]!,
 							uid: base.items.owner.production!.lines[0]!.uid,
-							runtimeMs: {
-								base: 100,
-							},
+							runtimeMs: 100,
 							ui: "default",
 						},
 					],

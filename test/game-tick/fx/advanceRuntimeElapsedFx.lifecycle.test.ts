@@ -32,9 +32,7 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					...production,
 					lines: production.lines.map((line) => ({
 						...line,
-						runtimeMs: {
-							base: 100,
-						},
+						runtimeMs: 100,
 					})),
 				},
 			},

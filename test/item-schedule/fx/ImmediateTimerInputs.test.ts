@@ -205,9 +205,7 @@ it("uses the exact Board timer origin for Materials and its own identity for Sel
 						],
 					}),
 					uid: "store",
-					runtimeMs: {
-						base: 1000,
-					},
+					runtimeMs: 1000,
 					ui: "default",
 				},
 			],

@@ -80,9 +80,7 @@ export const fixtureFn = () => {
 					},
 				}),
 				uid: "produce",
-				runtimeMs: {
-					base: 0,
-				},
+				runtimeMs: 0,
 				ui: "default",
 			},
 		],

@@ -129,7 +129,6 @@ export const Detail = ({
 								conditionUid: search.conditionUid,
 								counterUid: search.counterUid,
 								reactionUid: search.reactionUid,
-								influenceUid: search.influenceUid,
 								productionUid: search.productionUid,
 								interaction: search.interaction,
 							}}

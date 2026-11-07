@@ -6,7 +6,7 @@ import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailab
 export namespace assertLineEnqueueConditionsFx {
 	export type Props = Pick<
 		LineRun.Resolution,
-		"ownerItemId" | "executionUid" | "runtimeMs" | "available" | "input"
+		"ownerItemId" | "executionUid" | "available" | "input"
 	>;
 }
 
@@ -14,7 +14,6 @@ export namespace assertLineEnqueueConditionsFx {
 export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	executionUid,
-	runtimeMs,
 	available,
 	input,
 }: assertLineEnqueueConditionsFx.Props) {
@@ -22,11 +21,6 @@ export const assertLineEnqueueConditionsFx = Effect.fnUntraced(function* ({
 		ownerItemId,
 		executionUid,
 	};
-	if (runtimeMs === undefined)
-		return yield* new LineRunUnavailableError({
-			...identity,
-			reason: "invalid-runtime",
-		});
 	if (!available)
 		return yield* new LineRunUnavailableError({
 			...identity,

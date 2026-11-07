@@ -56,9 +56,7 @@ describe("Inventory settlement", () => {
 						},
 					}),
 					uid: "work",
-					runtimeMs: {
-						base: 1000,
-					},
+					runtimeMs: 1000,
 					ui: "default",
 				},
 			],

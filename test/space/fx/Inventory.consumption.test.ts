@@ -38,9 +38,7 @@ it("Board consumption destroys the container and interior work while an independ
 				uid: "consume-container",
 				title: "Consume",
 				ui: "default",
-				runtimeMs: {
-					base: 100,
-				},
+				runtimeMs: 100,
 				input: [
 					{
 						type: "materials",

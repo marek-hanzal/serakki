@@ -33,9 +33,7 @@ it.each([
 						uid: "work",
 					}),
 					uid: "work",
-					runtimeMs: {
-						base: 300,
-					},
+					runtimeMs: 300,
 					ui: "default",
 				},
 			],

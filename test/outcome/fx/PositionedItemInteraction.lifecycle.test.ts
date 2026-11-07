@@ -58,9 +58,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 						{
 							...send,
 							uid: "send",
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],
@@ -76,9 +74,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 						{
 							...work,
 							uid: "work",
-							runtimeMs: {
-								base: 1000,
-							},
+							runtimeMs: 1000,
 							ui: "default",
 						},
 					],
@@ -94,9 +90,7 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 						{
 							...independent,
 							uid: "independent",
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],

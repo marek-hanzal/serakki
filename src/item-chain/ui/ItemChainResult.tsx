@@ -1,4 +1,3 @@
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
@@ -272,25 +271,6 @@ const OperationSummary = ({
 								</div>
 							))}
 						</dl>
-						{(execution?.influences?.length ?? 0) === 0 ? null : (
-							<div className="flex flex-wrap gap-2 text-xs">
-								<span className="text-muted">Influences</span>
-								{execution?.influences?.map((influence) => (
-									<Node
-										key={influence.uid}
-										id={readGraphInfluenceIdFn({
-											ownerItemUid: operation.owner.slice("item:".length),
-											consumer: {
-												type: "production",
-												uid: execution.sourceUid,
-											},
-											uid: influence.uid,
-										})}
-										result={result}
-									/>
-								))}
-							</div>
-						)}
 						{data.input.length === 0 ? null : (
 							<ProductionLineInputs
 								input={data.input}

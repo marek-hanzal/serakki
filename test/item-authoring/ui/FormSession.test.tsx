@@ -1110,9 +1110,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 					available: "condition:daytime",
 					title: "Original",
 					input: [],
-					runtimeMs: {
-						base: 1_000,
-					},
+					runtimeMs: 1_000,
 				},
 			],
 		},
@@ -1562,6 +1560,13 @@ it("keeps duplicated identities and unsaved local references together through Sa
 	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
 	if (recipeTitle === null) throw new Error("Missing Production Line editor.");
 	await changeInput(recipeTitle, "Copied recipe");
+	const durationInput = container.querySelector<HTMLInputElement>(
+		'[data-ui="ProductionFields"] [data-ui="StudioDurationControlInput"]',
+	)!;
+	expect(durationInput.value).toBe("00:01");
+	await changeInput(durationInput, "2.5");
+	expect(session?.form.state.values.production?.lines[0].runtimeMs).toBe(1000);
+	expect(session?.form.state.values.production?.lines[1].runtimeMs).toBe(2500);
 	expect(session?.form.state.values.production?.lines[0].title).toBe("Original");
 	const setDefault = container.querySelector<HTMLButtonElement>(
 		'button[data-action="choose default"]',
@@ -1587,9 +1592,7 @@ it("keeps duplicated identities and unsaved local references together through Sa
 		uid: productionUid,
 		available: conditionUid,
 		title: "Copied recipe",
-		runtimeMs: {
-			base: 1_000,
-		},
+		runtimeMs: 2500,
 	});
 	expect(saved.production.defaultLineUid).toBe(productionUid);
 	expect(saved.counters).toEqual([

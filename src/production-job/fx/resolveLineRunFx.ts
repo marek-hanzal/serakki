@@ -7,7 +7,6 @@ import type { createLineAdmissionSnapshotFx } from "~/production-job/fx/createLi
 import type { LineRun } from "~/production-job/type/LineRun";
 import { readBoardItemLineFx } from "~/production-job/fx/readBoardItemLineFx";
 import { evaluateLineFx } from "~/production-line/fx/evaluateLineFx";
-import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 
 export namespace resolveLineRunFx {
 	export interface Props {
@@ -61,17 +60,9 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		origin: owner.location,
 		runtime,
 	});
-	const runtimeMs = yield* resolveProductionDurationFx({
-		definitions: owner.item,
-		value: line.runtimeMs,
-		contextRuntime: runtime,
-		runtime: conditionRuntime ?? runtime,
-		origin: conditionOrigin ?? owner.location,
-		subject: evaluationSubject,
-		subjectItemId: owner.id,
-	});
+	const runtimeMs = line.runtimeMs;
 	const plan =
-		compiled.plan === undefined || runtimeMs === undefined
+		compiled.plan === undefined
 			? undefined
 			: {
 					ownerItemId,

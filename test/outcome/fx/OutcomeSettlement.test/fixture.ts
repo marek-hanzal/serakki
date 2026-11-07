@@ -190,9 +190,7 @@ export const configFn = (
 							description: "Run",
 							input: [],
 							outcome,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],

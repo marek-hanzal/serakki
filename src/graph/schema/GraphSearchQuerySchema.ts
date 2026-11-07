@@ -27,7 +27,6 @@ export const GraphSearchQuerySchema = GraphDiscoveryBoundsSchema.pick({
 					"material",
 					"ruleset",
 					"condition",
-					"influence",
 					"counter",
 				]),
 			)

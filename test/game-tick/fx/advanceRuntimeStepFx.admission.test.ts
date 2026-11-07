@@ -34,9 +34,7 @@ it("admits a complete Board cohort at the boundary, settles instant work once, a
 							...forge.production,
 							lines: forge.production!.lines.map((line) => ({
 								...line,
-								runtimeMs: {
-									base: durationMs,
-								},
+								runtimeMs: durationMs,
 							})),
 						},
 						...(withInterval

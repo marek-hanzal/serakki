@@ -48,8 +48,7 @@ export const KnowledgeCatalog = [
 	{
 		topic: "authoring-logic",
 		parent: "authoring",
-		description:
-			"Counters, Conditions, Influences, Reactions, selectors and atomic consumer bindings.",
+		description: "Counters, Conditions, Reactions, selectors and atomic consumer bindings.",
 		text: knowledgeAuthoringLogic,
 	},
 	{
@@ -123,7 +122,7 @@ export const KnowledgeCatalog = [
 		topic: "gameplay-rules",
 		parent: "gameplay",
 		description:
-			"Queries, local gates, Production duration Influences and named Condition recipes.",
+			"Queries, local gates, fixed Production durations and named Condition recipes.",
 		text: knowledgeGameplayRules,
 	},
 	{

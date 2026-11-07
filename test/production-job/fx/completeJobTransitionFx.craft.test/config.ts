@@ -141,9 +141,7 @@ const craftItem = ({
 						})),
 					}),
 					title: `line:${id}`,
-					runtimeMs: {
-						base: 200,
-					},
+					runtimeMs: 200,
 					ui: "default",
 				},
 			],

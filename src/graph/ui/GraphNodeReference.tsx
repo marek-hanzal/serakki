@@ -81,32 +81,6 @@ export const GraphNodeReference = ({
 		: undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
-	if (
-		node?.kind === "influence" &&
-		node.ownerItemUid !== undefined &&
-		node.influenceConsumer !== undefined
-	) {
-		const consumer = node.influenceConsumer;
-		return (
-			<ButtonLink
-				data-action={`open influence ${node.localUid}`}
-				from={studioEntry}
-				className={className}
-				to="./items/$itemUid/detail/$sectionId"
-				params={{
-					projectId: project.projectId,
-					itemUid: node.ownerItemUid,
-					sectionId: "production",
-				}}
-				search={{
-					influenceUid: node.localUid,
-					productionUid: consumer.uid,
-				}}
-			>
-				{node.title}
-			</ButtonLink>
-		);
-	}
 
 	const logic = match(node)
 		.with(

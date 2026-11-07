@@ -32,9 +32,7 @@ describe("validateItemLineUidsFn", () => {
 							uid: "embedded-line:1",
 						}),
 						uid: "line:plank",
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					},
 					{
@@ -42,9 +40,7 @@ describe("validateItemLineUidsFn", () => {
 							uid: "embedded-line:2",
 						}),
 						uid: "line:plank",
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					},
 				],
@@ -92,9 +88,7 @@ describe("validateItemLineUidsFn", () => {
 							uid: "embedded-line:3",
 						}),
 						uid: "line:plank",
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					},
 				],

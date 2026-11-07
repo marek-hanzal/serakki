@@ -4176,7 +4176,8 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
-					"$ref": "urn:serakki:schema:project#/$defs/DurationModValueSchema"
+					"description": "Fixed work time in whole milliseconds, captured when a Job starts.",
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"ui": {
 					"default": "default",
@@ -4200,86 +4201,6 @@
 			],
 			"additionalProperties": false,
 			"description": "One timed action in a Production capability."
-		},
-		"DurationModValueSchema": {
-			"type": "object",
-			"properties": {
-				"base": {
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"influences": {
-					"description": "Ordered Item-local conditional changes to this value.",
-					"type": "array",
-					"items": {
-						"type": "object",
-						"properties": {
-							"uid": {
-								"description": "Immutable Influence UID, unique within its owning value.",
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"title": {
-								"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-							},
-							"conditionUid": {
-								"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-							},
-							"modifier": {
-								"oneOf": [
-									{
-										"type": "object",
-										"properties": {
-											"type": {
-												"type": "string",
-												"const": "multiplier"
-											},
-											"multiplier": {
-												"type": "number",
-												"exclusiveMinimum": 0
-											}
-										},
-										"required": [
-											"type",
-											"multiplier"
-										],
-										"additionalProperties": false
-									},
-									{
-										"type": "object",
-										"properties": {
-											"type": {
-												"type": "string",
-												"const": "adjustment"
-											},
-											"adjust": {
-												"type": "integer",
-												"minimum": -9007199254740991,
-												"maximum": 9007199254740991
-											}
-										},
-										"required": [
-											"type",
-											"adjust"
-										],
-										"additionalProperties": false
-									}
-								]
-							}
-						},
-						"required": [
-							"uid",
-							"title",
-							"conditionUid",
-							"modifier"
-						],
-						"additionalProperties": false
-					}
-				}
-			},
-			"required": [
-				"base"
-			],
-			"additionalProperties": false,
-			"description": "Work time in milliseconds and its conditional changes when a Job starts."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

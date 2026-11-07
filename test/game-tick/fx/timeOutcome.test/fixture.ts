@@ -164,9 +164,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 									{
 										...clockLine,
 										uid: "set-time",
-										runtimeMs: {
-											base: 100,
-										},
+										runtimeMs: 100,
 										ui: "default",
 									},
 								],
@@ -258,9 +256,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 							uid: "work",
 							title: "Work",
 							input: [],
-							runtimeMs: {
-								base: 10000,
-							},
+							runtimeMs: 10000,
 							ui: "default",
 						},
 					],

@@ -40,9 +40,7 @@ export const queueConfig = GameConfigSchema.parse({
 								quantity: 2,
 							},
 						],
-						runtimeMs: {
-							base: 1_000,
-						},
+						runtimeMs: 1_000,
 						ui: "default",
 					},
 					{
@@ -50,9 +48,7 @@ export const queueConfig = GameConfigSchema.parse({
 						title: "Later",
 						description: "Run without materials.",
 						input: [],
-						runtimeMs: {
-							base: 1_000,
-						},
+						runtimeMs: 1_000,
 						ui: "default",
 					},
 					{
@@ -72,9 +68,7 @@ export const queueConfig = GameConfigSchema.parse({
 								quantity: 1,
 							},
 						],
-						runtimeMs: {
-							base: 1_000,
-						},
+						runtimeMs: 1_000,
 						ui: "default",
 					},
 				],

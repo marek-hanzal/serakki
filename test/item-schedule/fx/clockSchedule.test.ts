@@ -31,9 +31,7 @@ describe("Clock schedule boundaries", () => {
 						}),
 						uid: "b",
 						available: "condition:clock:permit",
-						runtimeMs: {
-							base: 600,
-						},
+						runtimeMs: 600,
 						ui: "default",
 					},
 				],

@@ -26,7 +26,6 @@ const Probe = () => {
 		isNew: false,
 		sectionId: sectionId === "production" ? "production" : "identity",
 		productionUid: search.productionUid,
-		influenceUid: search.influenceUid,
 	});
 	return null;
 };
@@ -48,9 +47,7 @@ const useItemFn = () => {
 };
 it("preserves an own-publication Saved return and rejects held history return after replacement", async () => {
 	fixture = await createFixtureFn({
-		initialPath:
-			pathFn().replace("/identity", "/production") +
-			"?productionUid=second&influenceUid=shared",
+		initialPath: pathFn().replace("/identity", "/production") + "?productionUid=second",
 		formViewFn: () => <Probe />,
 	});
 	const f = fixture;
@@ -73,15 +70,11 @@ it("preserves an own-publication Saved return and rejects held history return af
 	);
 	expect(f.router.state.location.search).toMatchObject({
 		productionUid: "second",
-		influenceUid: "shared",
 	});
-	await f.navigateFn(
-		pathFn().replace("/identity", "/production") + "?productionUid=second&influenceUid=shared",
-	);
+	await f.navigateFn(pathFn().replace("/identity", "/production") + "?productionUid=second");
 	await act(async () => current.discardFn());
 	expect(f.router.state.location.search).toMatchObject({
 		productionUid: "second",
-		influenceUid: "shared",
 	});
 	await f.navigateFn(pathFn());
 	const gate = Promise.withResolvers<boolean>();

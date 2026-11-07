@@ -120,9 +120,7 @@ export const createJobTestConfig = (maxQueueSize = 2, runtimeMs = 1_000) =>
 								},
 							],
 							available: "condition:tool",
-							runtimeMs: {
-								base: runtimeMs,
-							},
+							runtimeMs,
 							ui: "default",
 						},
 					],

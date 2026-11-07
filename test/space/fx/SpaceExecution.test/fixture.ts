@@ -116,9 +116,7 @@ export const configFn = (room: Partial<SpaceSchema.Type> = {}, bankInitial = 2) 
 						{
 							...transform,
 							uid: "item:work",
-							runtimeMs: {
-								base: 100,
-							},
+							runtimeMs: 100,
 							ui: "default",
 						},
 					],

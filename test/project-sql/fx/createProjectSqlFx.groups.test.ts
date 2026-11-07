@@ -39,9 +39,7 @@ it("retains authored group selectors separately from expanded definition members
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					})),
 				},

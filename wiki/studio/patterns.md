@@ -18,7 +18,6 @@ Choose a result you want, then follow its short setup.
 - **A torch burns out:** [Lifetime](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
 - **A creature changes appearance at night:** [conditional Materials](materials.md#change-appearance-with-a-condition) switch its picture without losing health or work.
 - **A tool wears out:** [Counter costs](counters.md#change-a-value-or-charge-for-an-action) charge one durability point per use.
-- **A tired worker slows down:** [Fatigue and Influences](influences.md#make-fatigue-slow-work) change future work duration.
 - **A chest stores real Items:** [Inventory transport](inventories.md#put-a-fruit-into-it) moves the dragged Item into the receiver’s room.
 - **A crystal glows in the dark:** [Emissive](materials.md#make-eyes-glow) keeps its surface visible; Item Lighting illuminates its surroundings.
 - **A floating island has a changing sky:** the [Atmosphere Background](backgrounds.md) blends cloud and star Materials with parallax.

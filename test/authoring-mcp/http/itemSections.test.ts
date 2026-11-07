@@ -249,15 +249,6 @@ it("admits forward local references and removes bindings plus definitions in one
 	const production = original?.production?.lines[0];
 	const pulse = readTimerLinesFn(original ?? {}, "interval")?.[0];
 	if (production === undefined || pulse === undefined) throw new Error("Missing fixture Lines.");
-	const speed = {
-		uid: "speed",
-		title: "Speed",
-		conditionUid: "ready",
-		modifier: {
-			type: "multiplier",
-			multiplier: 0.5,
-		},
-	};
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const response = await callFn([
 		{
@@ -266,12 +257,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			value: {
 				...production,
 				available: "ready",
-				runtimeMs: {
-					...production.runtimeMs,
-					influences: [
-						speed,
-					],
-				},
+				runtimeMs: 2500,
 			},
 		},
 		{
@@ -343,12 +329,7 @@ it("admits forward local references and removes bindings plus definitions in one
 				{
 					...production,
 					available: "ready",
-					runtimeMs: {
-						...production.runtimeMs,
-						influences: [
-							speed,
-						],
-					},
+					runtimeMs: 2500,
 				},
 			],
 		},
@@ -393,12 +374,7 @@ it("admits forward local references and removes bindings plus definitions in one
 		value: {
 			...production,
 			available: "ready",
-			runtimeMs: {
-				...production.runtimeMs,
-				influences: [
-					speed,
-				],
-			},
+			runtimeMs: 2500,
 		},
 	});
 	const removal = await callFn(
@@ -528,15 +504,6 @@ it("changes Interval timing without losing its Outputs and rejects Line edits on
 it("rejects invalid final references, capability violations, bounds, identity and ordering without partial publication", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
-	const durationInfluence = {
-		uid: "bounds",
-		title: "Bounds",
-		conditionUid: "condition:daytime",
-		modifier: {
-			type: "adjustment",
-			adjust: 250,
-		},
-	};
 	const production = before.config.itemById.get("forge")?.production?.lines[0];
 	if (production === undefined) throw new Error("Missing Production.");
 	const invalidBatches = [
@@ -671,15 +638,7 @@ it("rejects invalid final references, capability violations, bounds, identity an
 				section: "production.lines",
 				value: {
 					...production,
-					runtimeMs: {
-						...production.runtimeMs,
-						influences: [
-							{
-								...durationInfluence,
-								conditionUid: "missing-condition",
-							},
-						],
-					},
+					runtimeMs: -1,
 				},
 			},
 		],

@@ -188,9 +188,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 						],
 					}),
 					uid: "receive-fuel-use",
-					runtimeMs: {
-						base: 100,
-					},
+					runtimeMs: 100,
 				}),
 			],
 		};

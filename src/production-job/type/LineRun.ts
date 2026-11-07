@@ -17,7 +17,7 @@ export namespace LineRun {
 		readonly executionUid: IdSchema.Type;
 		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
-		readonly runtimeMs: TimeSchema.Type | undefined;
+		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Resolution[];
 		readonly ready: boolean;
 		readonly plan?: Plan;

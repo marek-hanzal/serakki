@@ -6,7 +6,6 @@ import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetai
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
-import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useGameViewSelector } from "~/game-presentation/ui/useGameViewSelector";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -46,7 +45,6 @@ export namespace useItemDetailSceneController {
 		>[];
 		readonly canMake: boolean;
 		readonly disabledLineUids: readonly string[];
-		readonly lineRuntimeMs: Readonly<Record<string, TimeSchema.Type | undefined>>;
 		readonly lineBlockingHints: Readonly<Record<string, GameViewSchema.RuleHint | undefined>>;
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly queueReadyLineUids: readonly string[];
@@ -190,12 +188,6 @@ export const useItemDetailSceneController = ({
 			disabledLineUids: projection.lines
 				.filter((line) => !line.enabled)
 				.map((line) => line.executionUid),
-			lineRuntimeMs: Object.fromEntries(
-				projection.lines.map((line) => [
-					line.executionUid,
-					line.runtimeMs ?? undefined,
-				]),
-			),
 			lineBlockingHints: Object.fromEntries(
 				projection.lines.map((line) => [
 					line.executionUid,

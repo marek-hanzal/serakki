@@ -15,7 +15,6 @@ const AdmissionBlockerSchema = z.union([
 			"queue-full",
 			"owner-busy",
 			"enqueue-conditions",
-			"invalid-runtime",
 		]),
 	}),
 	z.strictObject({
@@ -73,7 +72,7 @@ export const BoardLineStatusSchema = z
 				title: z.string(),
 				shown: z.boolean(),
 				enabled: z.boolean(),
-				runtimeMs: TimeSchema.nullable(),
+				runtimeMs: TimeSchema,
 				inputsReady: z.boolean(),
 				inputs: z.array(
 					z.discriminatedUnion("type", [

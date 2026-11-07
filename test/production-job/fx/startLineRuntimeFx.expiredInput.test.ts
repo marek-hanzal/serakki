@@ -25,9 +25,7 @@ it("consumes Board material whose Lifetime already fired without replaying expir
 						{
 							...base.items.forge.production!.lines[0],
 							available: undefined,
-							runtimeMs: {
-								base: 200,
-							},
+							runtimeMs: 200,
 							input: [
 								{
 									type: "materials",

@@ -69,9 +69,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 						].map((uid) => ({
 							...lineFn("recipe"),
 							uid,
-							runtimeMs: {
-								base: 100,
-							},
+							runtimeMs: 100,
 						})),
 					},
 				}),

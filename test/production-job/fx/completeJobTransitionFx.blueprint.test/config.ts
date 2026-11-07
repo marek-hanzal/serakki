@@ -53,9 +53,7 @@ const blueprintItem = ({
 					description: lineUid,
 					input: [],
 					outcome,
-					runtimeMs: {
-						base: 200,
-					},
+					runtimeMs: 200,
 					ui: "default",
 				},
 			],

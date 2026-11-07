@@ -34,9 +34,7 @@ const config = GameConfigSchema.parse({
 				lines: [
 					{
 						...multiSpaceTestConfig.items.worker.production?.lines[0],
-						runtimeMs: {
-							base: 100_000,
-						},
+						runtimeMs: 100_000,
 					},
 				],
 			},

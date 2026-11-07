@@ -61,9 +61,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 									}),
 									uid: "use:digest",
 									available: "condition:nighttime",
-									runtimeMs: {
-										base: 0,
-									},
+									runtimeMs: 0,
 								},
 							],
 						},

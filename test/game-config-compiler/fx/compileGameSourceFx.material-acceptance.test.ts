@@ -51,9 +51,7 @@ it("compiles recipes accepting distinct instances of the same or reciprocal defi
 								input: materialsFn(acceptedUid),
 							}),
 							uid: `line:${id}`,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],

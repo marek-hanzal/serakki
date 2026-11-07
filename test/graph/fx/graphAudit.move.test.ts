@@ -56,9 +56,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},
@@ -76,9 +74,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},
@@ -111,9 +107,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},
@@ -126,9 +120,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},
@@ -160,9 +152,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},

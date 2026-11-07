@@ -32,16 +32,6 @@ const readEnqueueRejectionBlockersFn = (
 		)
 		.with(
 			{
-				reason: "invalid-runtime",
-			},
-			() => [
-				{
-					type: "invalid-runtime",
-				},
-			],
-		)
-		.with(
-			{
 				reason: "input-unavailable",
 				inputIndex: P.number,
 			},
@@ -221,7 +211,7 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				title: line.title,
 				shown: visibility.active,
 				enabled: start.run.available,
-				runtimeMs: start.run.runtimeMs ?? null,
+				runtimeMs: start.run.runtimeMs,
 				inputsReady: inputs.every((input) => input.ready),
 				inputs,
 				ruleBlockers,

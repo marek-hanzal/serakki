@@ -45,9 +45,7 @@ const production = (uid: string) => ({
 					quantity: 1,
 				},
 			],
-			runtimeMs: {
-				base: 1_000,
-			},
+			runtimeMs: 1_000,
 			ui: "default" as const,
 		},
 	],

@@ -106,9 +106,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 								blocker === "rule"
 									? "condition:fixture:fixture:0:enable"
 									: "condition:daytime",
-							runtimeMs: {
-								base: 1_000,
-							},
+							runtimeMs: 1_000,
 							ui: "default",
 						},
 						{
@@ -116,9 +114,7 @@ export const createBlockedQueueFixture = (blocker: Blocker) => {
 							title: "Ready",
 							description: "Ready work",
 							input: [],
-							runtimeMs: {
-								base: 1_000,
-							},
+							runtimeMs: 1_000,
 							ui: "default",
 						},
 					],

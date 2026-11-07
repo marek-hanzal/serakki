@@ -13,18 +13,14 @@ export const createProductionFn = (
 	...createLineFn("", "", uid),
 	...(start === "outcomes"
 		? {
-				runtimeMs: {
-					base: 0,
-				},
+				runtimeMs: 0,
 				outcome: {
 					type: "sequence",
 					outcome: [],
 				},
 			}
 		: {
-				runtimeMs: {
-					base: 30_000,
-				},
+				runtimeMs: 30_000,
 			}),
 	ui: "default",
 });

@@ -9,8 +9,6 @@ import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
 import { readItemLineSubjectsFn } from "~/item-definition/fn/readItemLineSubjectsFn";
@@ -139,7 +137,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "influence" | "counter">,
+		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "counter">,
 		key: string,
 		source: Source,
 	): string => {
@@ -445,17 +443,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				...source.slice(executionRoot.length),
 			];
 
-		// Embedded changes retain identity when either the consumer or its Influence list moves.
-		if (kind === "influence-condition")
-			localSource = [
-				from,
-				"conditionUid",
-			];
-		if (kind === "line-influence")
-			localSource = [
-				to,
-			];
-
 		edges.push({
 			id: JSON.stringify([
 				operationId ?? "config",
@@ -487,40 +474,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			operationId,
 			annotations,
 		});
-	};
-
-	const influenceNodeFn = (
-		ownerItemUid: string,
-		consumer: NonNullable<GraphNode["influenceConsumer"]>,
-		influence: InfluenceSchema.Type,
-		source: Source,
-	): string => {
-		const id = readGraphInfluenceIdFn({
-			ownerItemUid,
-			consumer,
-			uid: influence.uid,
-		});
-		nodes.set(id, {
-			id,
-			kind: "influence",
-			title: influence.title,
-			ownerItemUid,
-			localUid: influence.uid,
-			influenceConsumer: consumer,
-			missing: false,
-			source,
-		});
-		const conditionSource = [
-			...source,
-			"conditionUid",
-		];
-		edgeFn(
-			id,
-			logicNodeFn("condition", ownerItemUid, influence.conditionUid, conditionSource),
-			"influence-condition",
-			conditionSource,
-		);
-		return id;
 	};
 
 	const destinationNodeFn = (destination: SpaceDestinationSchema.Type) => {
@@ -1453,33 +1406,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					},
 				);
 			}
-
-		for (const [influenceIndex, influence] of (execution.influences ?? []).entries()) {
-			const influenceSource = [
-				...source,
-				"runtimeMs",
-				"influences",
-				influenceIndex,
-			];
-			edgeFn(
-				owner,
-				influenceNodeFn(
-					definition.uid,
-					{
-						type: "production",
-						uid: execution.sourceUid,
-					},
-					influence,
-					influenceSource,
-				),
-				"line-influence",
-				influenceSource,
-				id,
-				{
-					influenceIndex,
-				},
-			);
-		}
 		outcomeFn(
 			owner,
 			id,
@@ -1508,14 +1434,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						definition: item,
 					},
 					line,
-					execution:
-						execution.type === "production"
-							? {
-									...execution,
-									runtimeMs: execution.runtimeMs.base,
-									influences: execution.runtimeMs.influences,
-								}
-							: execution,
+					execution,
 					source,
 					owner,
 				});

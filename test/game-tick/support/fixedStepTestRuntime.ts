@@ -92,9 +92,7 @@ export const createFixedStepTestConfig = () => {
 									},
 								],
 							},
-							runtimeMs: {
-								base: 200,
-							},
+							runtimeMs: 200,
 							ui: "default",
 						},
 					],
@@ -118,9 +116,7 @@ export const createFixedStepTestConfig = () => {
 							description: "Wait for the permit.",
 							input: [],
 							available: "condition:fixture:fixedStepTestRuntime:0:enable",
-							runtimeMs: {
-								base: 400,
-							},
+							runtimeMs: 400,
 							ui: "default",
 						},
 					],

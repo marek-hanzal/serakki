@@ -76,9 +76,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 					},
 				}),
 				uid: "burn-use",
-				runtimeMs: {
-					base: 100,
-				},
+				runtimeMs: 100,
 			}),
 		],
 	};

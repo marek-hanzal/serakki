@@ -255,7 +255,7 @@ describe("Previous Space", () => {
 
 	it("resolves the return at job completion, after navigation changed since the job started", () => {
 		const config = configFn(previous);
-		config.items.owner!.production!.lines[0]!.runtimeMs.base = 300;
+		config.items.owner!.production!.lines[0]!.runtimeMs = 300;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

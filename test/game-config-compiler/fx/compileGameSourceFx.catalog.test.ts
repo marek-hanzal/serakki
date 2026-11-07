@@ -71,20 +71,7 @@ describe("compiled Item catalog admission", () => {
 						title: "Assist",
 						input: [],
 						available: "water-ready",
-						runtimeMs: {
-							base: 1000,
-							influences: [
-								{
-									uid: "water-assistance",
-									title: "Water assistance",
-									conditionUid: "water-ready",
-									modifier: {
-										type: "adjustment",
-										adjust: -500,
-									},
-								},
-							],
-						},
+						runtimeMs: 1000,
 						ui: "default",
 						visible: "water-ready",
 					},
@@ -100,8 +87,8 @@ describe("compiled Item catalog admission", () => {
 		const compilation = await Effect.runPromise(compileGameSourceFx(source));
 		const config = await Effect.runPromise(assertGameConfigValidFx(compilation));
 		expect(config.items.owner.conditions).toEqual(owner.conditions);
-		expect(config.items.owner.production?.lines[0].runtimeMs.influences).toEqual(
-			owner.production.lines[0].runtimeMs.influences,
+		expect(config.items.owner.production?.lines[0].runtimeMs).toEqual(
+			owner.production.lines[0].runtimeMs,
 		);
 		expect(compilation.provenance).toMatchObject({
 			items: {

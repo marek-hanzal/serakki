@@ -1,4 +1,3 @@
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 
 import { Effect } from "effect";
@@ -105,20 +104,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 							}),
 							uid: "production:produce",
 							available: "global",
-							runtimeMs: {
-								base: 30000,
-								influences: [
-									{
-										uid: "wind",
-										title: "Wind",
-										conditionUid: "global",
-										modifier: {
-											type: "adjustment",
-											adjust: 500,
-										},
-									},
-								],
-							},
+							runtimeMs: 30000,
 							visible: "local",
 						},
 					],
@@ -236,77 +222,11 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 			"]" +
 			"",
 	);
-	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"Influence 1: Wind [" +
-			JSON.stringify(
-				readGraphInfluenceIdFn({
-					consumer: {
-						type: "production",
-						uid: "production:produce",
-					},
-					ownerItemUid: "owner",
-					uid: "wind",
-				}),
-			) +
-			"]" +
-			"",
-	);
-	const bound = await Effect.runPromise(
-		published.discoveryFx({
-			kind: "operations",
-			participant: readGraphInfluenceIdFn({
-				consumer: {
-					type: "production",
-					uid: "production:produce",
-				},
-				ownerItemUid: "owner",
-				uid: "wind",
-			}),
-			role: "reference",
-		}),
-	);
-	expect(bound.operations).toMatchObject([
-		{
-			kind: "line",
-			lineUid: "production:produce",
-			runtimeSeconds: 30,
-		},
-	]);
-	expect(bound.matches).toMatchObject([
-		{
-			nodeId: readGraphInfluenceIdFn({
-				consumer: {
-					type: "production",
-					uid: "production:produce",
-				},
-				ownerItemUid: "owner",
-				uid: "wind",
-			}),
-			role: "reference",
-			edgeKind: "line-influence",
-			metadata: {
-				influenceIndex: 0,
-			},
-		},
-	]);
-	const influenceFlow = await Effect.runPromise(
-		published.discoveryFx({
-			kind: "flow",
-			from: readGraphInfluenceIdFn({
-				consumer: {
-					type: "production",
-					uid: "production:produce",
-				},
-				ownerItemUid: "owner",
-				uid: "wind",
-			}),
-			to: "item:result",
-		}),
-	);
-	expect(influenceFlow).toMatchObject({
-		status: "no",
-		flows: [],
-	});
+	expect(
+		flow.flows?.[0]?.steps[0]?.evidence.facts.some(
+			(fact) => fact.includes("runtimeSeconds=30") && fact.includes("Consumer=production"),
+		),
+	).toBe(true);
 	const outcomeReferences = await Effect.runPromise(
 		published.discoveryFx({
 			kind: "operations",

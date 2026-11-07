@@ -17,189 +17,167 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 
-it.each([
-	"disable",
-	"unsafe-duration",
-	"nonfinite-duration",
-] as const)(
-	"preserves accepted work and reloadable saves while %s blocks new starts",
-	async (mode) => {
-		const config = await Effect.runPromise(createLineRuntimeAdmissionConfigFx(mode));
-		const expectedReason = mode === "disable" ? "disabled" : "invalid-runtime";
-		await Effect.runPromise(
-			Effect.gen(function* () {
-				const started = yield* startFx();
-				const ownerItemId = started.items[0]!.id;
-				yield* spawnItemFx({
-					id: "runtime:water",
-					itemUid: "water",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 2,
-							y: 0,
-						},
+it("preserves accepted work and reloadable saves while Available blocks new starts", async () => {
+	const config = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
+	const expectedReason = "disabled";
+	await Effect.runPromise(
+		Effect.gen(function* () {
+			const started = yield* startFx();
+			const ownerItemId = started.items[0]!.id;
+			yield* spawnItemFx({
+				id: "runtime:water",
+				itemUid: "water",
+				location: {
+					scope: "board",
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
+					position: {
+						x: 2,
+						y: 0,
 					},
-				});
-				const request = yield* enqueueLineFx({
-					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:bounded",
-					}),
-				});
-				yield* spawnItemFx({
-					id: "runtime:modifier",
-					itemUid: "modifier",
-					location: {
-						scope: "board",
-						space: readSpaceInstanceIdFn({
-							spaceUid: "initial",
-						}),
-						position: {
-							x: 1,
-							y: 0,
-						},
-					},
-				});
-				const transitions = yield* CommittedTransitionsFx;
-				const before = yield* transitions.read;
-				const beforeBytes = encodeSerakkiSaveFn({
-					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: before.runtime,
-					}),
-				});
-				const run = yield* resolveLineRunFx({
-					ownerItemId,
-					executionUid: readItemLineUseUidFn({
-						type: "production",
-						uid: "line:bounded",
-					}),
-					runtime: before.runtime,
-				});
-				expect(run.runtimeMs).toBe(mode === "disable" ? 1000 : undefined);
-				expect(run.ready).toBe(false);
-				expect(run.plan).toBeUndefined();
-				const attempted = yield* attemptQueuedLineStartFx({
-					requestId: request.id,
-					runtime: before.runtime,
-				});
-				expect(attempted).toMatchObject({
-					type: "blocked",
-					error: {
-						_tag: "LineRunUnavailableError",
-						reason: expectedReason,
-					},
-				});
-				expect(attempted.runtime).toBe(before.runtime);
-				const admission = yield* Effect.result(
-					enqueueLineFx({
-						ownerItemId,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:bounded",
-						}),
-					}),
-				);
-				expect(Result.isFailure(admission)).toBe(true);
-				if (Result.isFailure(admission))
-					expect(admission.failure).toMatchObject({
-						_tag: "LineRunUnavailableError",
-						reason: expectedReason,
-					});
-				const direct = yield* Effect.result(
-					startLineRuntimeFx({
-						ownerItemId,
-						executionUid: readItemLineUseUidFn({
-							type: "production",
-							uid: "line:bounded",
-						}),
-						runtime: before.runtime,
-					}),
-				);
-				expect(Result.isFailure(direct)).toBe(true);
-				if (Result.isFailure(direct))
-					expect(direct.failure).toMatchObject({
-						_tag: "LineRunUnavailableError",
-						reason: expectedReason,
-					});
-				expect(yield* transitions.read).toBe(before);
-				const blockedBytes = encodeSerakkiSaveFn({
-					version: "1.0",
-					state: fromRuntimeFn({
-						runtime: yield* readRuntimeFx(),
-					}),
-				});
-				expect(blockedBytes).toEqual(beforeBytes);
-				yield* decodeSerakkiSaveFx(blockedBytes);
-
-				// The first Tick still sees the blocker; the waiting request cannot start in that step.
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const waiting = yield* readRuntimeFx();
-				expect(waiting.jobs).toEqual([]);
-				expect(waiting.jobQueue).toEqual([
-					request,
-				]);
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const admitted = yield* readRuntimeFx();
-				expect(admitted.jobQueue).toEqual([]);
-				// Expiry retries the request in the same boundary without retroactive Job time.
-				expect(admitted.jobs).toMatchObject([
-					{
-						durationMs: 1000,
-						remainingMs: 1000,
-					},
-				]);
-				expect(
-					admitted.items.find((item) => item.id === "runtime:water")?.location.scope,
-				).toBeUndefined();
-				if (mode !== "disable")
-					yield* spawnItemFx({
-						id: "runtime:later-modifier",
-						itemUid: "modifier",
-						location: {
-							scope: "board",
-							space: readSpaceInstanceIdFn({
-								spaceUid: "initial",
-							}),
-							position: {
-								x: 1,
-								y: 0,
-							},
-						},
-					});
-				yield* advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				});
-				const recovered = yield* readRuntimeFx();
-				expect(recovered.jobQueue).toEqual([]);
-				expect(recovered.jobs).toMatchObject([
-					{
-						durationMs: 1000,
-						remainingMs: 900,
-					},
-				]);
-				yield* decodeSerakkiSaveFx(
-					encodeSerakkiSaveFn({
-						version: "1.0",
-						state: fromRuntimeFn({
-							runtime: recovered,
-						}),
-					}),
-				);
-			}).pipe(
-				useGameFx({
-					config,
+				},
+			});
+			const request = yield* enqueueLineFx({
+				ownerItemId,
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "line:bounded",
 				}),
-			),
-		);
-	},
-);
+			});
+			yield* spawnItemFx({
+				id: "runtime:modifier",
+				itemUid: "modifier",
+				location: {
+					scope: "board",
+					space: readSpaceInstanceIdFn({
+						spaceUid: "initial",
+					}),
+					position: {
+						x: 1,
+						y: 0,
+					},
+				},
+			});
+			const transitions = yield* CommittedTransitionsFx;
+			const before = yield* transitions.read;
+			const beforeBytes = encodeSerakkiSaveFn({
+				version: "1.0",
+				state: fromRuntimeFn({
+					runtime: before.runtime,
+				}),
+			});
+			const run = yield* resolveLineRunFx({
+				ownerItemId,
+				executionUid: readItemLineUseUidFn({
+					type: "production",
+					uid: "line:bounded",
+				}),
+				runtime: before.runtime,
+			});
+			expect(run.runtimeMs).toBe(1000);
+			expect(run.ready).toBe(false);
+			expect(run.plan).toBeUndefined();
+			const attempted = yield* attemptQueuedLineStartFx({
+				requestId: request.id,
+				runtime: before.runtime,
+			});
+			expect(attempted).toMatchObject({
+				type: "blocked",
+				error: {
+					_tag: "LineRunUnavailableError",
+					reason: expectedReason,
+				},
+			});
+			expect(attempted.runtime).toBe(before.runtime);
+			const admission = yield* Effect.result(
+				enqueueLineFx({
+					ownerItemId,
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:bounded",
+					}),
+				}),
+			);
+			expect(Result.isFailure(admission)).toBe(true);
+			if (Result.isFailure(admission))
+				expect(admission.failure).toMatchObject({
+					_tag: "LineRunUnavailableError",
+					reason: expectedReason,
+				});
+			const direct = yield* Effect.result(
+				startLineRuntimeFx({
+					ownerItemId,
+					executionUid: readItemLineUseUidFn({
+						type: "production",
+						uid: "line:bounded",
+					}),
+					runtime: before.runtime,
+				}),
+			);
+			expect(Result.isFailure(direct)).toBe(true);
+			if (Result.isFailure(direct))
+				expect(direct.failure).toMatchObject({
+					_tag: "LineRunUnavailableError",
+					reason: expectedReason,
+				});
+			expect(yield* transitions.read).toBe(before);
+			const blockedBytes = encodeSerakkiSaveFn({
+				version: "1.0",
+				state: fromRuntimeFn({
+					runtime: yield* readRuntimeFx(),
+				}),
+			});
+			expect(blockedBytes).toEqual(beforeBytes);
+			yield* decodeSerakkiSaveFx(blockedBytes);
+
+			// The first Tick still sees the blocker; the waiting request cannot start in that step.
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const waiting = yield* readRuntimeFx();
+			expect(waiting.jobs).toEqual([]);
+			expect(waiting.jobQueue).toEqual([
+				request,
+			]);
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const admitted = yield* readRuntimeFx();
+			expect(admitted.jobQueue).toEqual([]);
+			// Expiry retries the request in the same boundary without retroactive Job time.
+			expect(admitted.jobs).toMatchObject([
+				{
+					durationMs: 1000,
+					remainingMs: 1000,
+				},
+			]);
+			expect(
+				admitted.items.find((item) => item.id === "runtime:water")?.location.scope,
+			).toBeUndefined();
+			yield* advanceRuntimeElapsedFx({
+				elapsedMs: 100,
+			});
+			const recovered = yield* readRuntimeFx();
+			expect(recovered.jobQueue).toEqual([]);
+			expect(recovered.jobs).toMatchObject([
+				{
+					durationMs: 1000,
+					remainingMs: 900,
+				},
+			]);
+			yield* decodeSerakkiSaveFx(
+				encodeSerakkiSaveFn({
+					version: "1.0",
+					state: fromRuntimeFn({
+						runtime: recovered,
+					}),
+				}),
+			);
+		}).pipe(
+			useGameFx({
+				config,
+			}),
+		),
+	);
+});

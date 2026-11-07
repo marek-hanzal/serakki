@@ -10,7 +10,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 
 interface ItemLineWorkControlsProps extends useItemLineWorkController.Props {
-	readonly runtimeMs: number | undefined;
+	readonly runtimeMs: number;
 	readonly canActivate: boolean;
 	readonly playReady: boolean;
 	readonly queued: number;
@@ -83,10 +83,9 @@ export const ItemLineWorkControls = ({
 	const controller = useItemLineWorkController(props);
 	const active = props.jobId !== undefined;
 	const startsImmediately = playReady && queued === 0 && !active;
-	const durationLabel =
-		runtimeMs === undefined
-			? "—"
-			: translate(formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"));
+	const durationLabel = translate(
+		formatDurationFn(runtimeMs, runtimeMs === 0 ? "duration" : "countdown"),
+	);
 	const timeWidthCh = Math.max(6, durationLabel.length);
 	return (
 		<div

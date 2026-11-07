@@ -35,9 +35,7 @@ export const createStaticCounterConfigFn = () => {
 							uid: "charge",
 							title: "Charge",
 							input: [],
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 							outcome: {
 								type: "sequence",

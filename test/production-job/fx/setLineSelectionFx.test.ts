@@ -96,17 +96,13 @@ const config = GameConfigSchema.parse({
 					{
 						...line("line:first", "First"),
 						uid: "line:first",
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 					},
 					{
 						...line("line:second", "Second"),
 						uid: "line:second",
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 					},
 				],

@@ -12,7 +12,6 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { readItemLineUsesFn } from "~/item-definition/fn/readItemLineUsesFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resolveProductionDurationFx } from "~/production/fx/resolveProductionDurationFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
@@ -139,7 +138,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	if (owner === undefined)
 		return {
 			line,
-			runtimeMs: line.runtimeMs.base,
+			runtimeMs: line.runtimeMs,
 			visible: true,
 			enabled: false,
 			blockingHint: undefined,
@@ -166,14 +165,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 		runtime,
 	});
-	const runtimeMs = yield* resolveProductionDurationFx({
-		definitions: owner.item,
-		value: line.runtimeMs,
-		runtime,
-		origin,
-		subject: owner,
-		subjectItemId: owner.id,
-	});
+	const runtimeMs = line.runtimeMs;
 	const enabled = availability.active;
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
@@ -200,7 +192,6 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 						ownerItemId: owner.id,
 						executionUid: line.uid,
 						available: enabled,
-						runtimeMs,
 						input,
 					}),
 				),
@@ -230,7 +221,7 @@ interface DetailLineState {
 			type: "production";
 		}
 	>;
-	readonly runtimeMs: number | undefined;
+	readonly runtimeMs: number;
 	readonly visible: boolean;
 	readonly enabled: boolean;
 	readonly blockingHint?: GameViewSchema.RuleHint;
@@ -282,7 +273,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 			lineUid: line.lineUid,
 			enabled: state.visible && state.enabled,
 			blockingHint: state.blockingHint,
-			runtimeMs: state.runtimeMs ?? null,
+			runtimeMs: state.runtimeMs,
 			selectedDefault: line.uid === defaultExecutionUid,
 			materialVisualAvailable: state.materialVisualAvailable,
 			queueReady: state.queueReady,

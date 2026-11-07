@@ -107,13 +107,7 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 			({ conditionUid }) => conditionUid === boundConditionUid,
 		) ||
 		(item.reactions ?? []).some(({ conditionUid }) => conditionUid === boundConditionUid) ||
-		(item.production?.lines ?? []).some(
-			({ visible, runtimeMs }) =>
-				visible === boundConditionUid ||
-				runtimeMs.influences?.some(
-					({ conditionUid }) => conditionUid === boundConditionUid,
-				),
-		)
+		(item.production?.lines ?? []).some(({ visible }) => visible === boundConditionUid)
 	)
 		subjects.set(item.uid, item);
 	return [

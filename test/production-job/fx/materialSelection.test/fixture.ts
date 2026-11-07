@@ -44,9 +44,7 @@ export const createConfigFn = (quantity: number, maxQueueSize = 3) => {
 							],
 							uid: "work",
 							available: undefined,
-							runtimeMs: {
-								base: 2000,
-							},
+							runtimeMs: 2000,
 							ui: "default",
 						},
 						{
@@ -65,9 +63,7 @@ export const createConfigFn = (quantity: number, maxQueueSize = 3) => {
 									},
 								},
 							],
-							runtimeMs: {
-								base: 2000,
-							},
+							runtimeMs: 2000,
 						},
 					],
 				},

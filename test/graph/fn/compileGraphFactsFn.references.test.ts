@@ -1,5 +1,3 @@
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -146,7 +144,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 			[
 				"rule-reference",
 				"condition-ruleset",
-				"influence-condition",
 			].includes(edge.kind) &&
 			edge.source[0] === "items" &&
 			edge.source[1] === "A",
@@ -381,9 +378,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 				...config.items.A!.production!.lines[0],
 				uid: "A-production",
 				available: "available",
-				runtimeMs: {
-					base: 0,
-				},
+				runtimeMs: 0,
 				ui: "default",
 				visible: "visible",
 			},
@@ -658,9 +653,7 @@ it("retains unresolved authoring references and self output without importing ru
 							].map((line) => ({
 								...line,
 								uid: line.uid,
-								runtimeMs: {
-									base: 0,
-								},
+								runtimeMs: 0,
 								ui: "default",
 							})),
 						},
@@ -792,26 +785,6 @@ it("retains unresolved authoring references and self output without importing ru
 it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
 	const a = 'A:line:["L"]';
 	const l = "L:outcome:[0]";
-	const influences: InfluenceSchema.Type[] = [
-		{
-			uid: "wind",
-			title: "Wind",
-			conditionUid: "condition:daytime",
-			modifier: {
-				type: "multiplier",
-				multiplier: 0.5,
-			},
-		},
-		{
-			uid: "rain",
-			title: "Rain",
-			conditionUid: "condition:daytime",
-			modifier: {
-				type: "adjustment",
-				adjust: 500,
-			},
-		},
-	];
 	const config = configFn(
 		{
 			[a]: itemFn(a),
@@ -894,10 +867,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					outcome: outputFn("B"),
 				}),
 				uid: boundUid,
-				runtimeMs: {
-					base: 1000,
-					influences,
-				},
+				runtimeMs: 1000,
 				ui: "default",
 			},
 			{
@@ -905,18 +875,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					outcome: outputFn("B"),
 				}),
 				uid: "P2",
-				runtimeMs: {
-					base: 2000,
-					influences: [
-						{
-							...influences[0],
-							modifier: {
-								type: "multiplier",
-								multiplier: 2,
-							},
-						},
-					],
-				},
+				runtimeMs: 2000,
 				ui: "default",
 			},
 		],
@@ -930,12 +889,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	]);
 
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
-	expect(
-		before.nodes.filter(
-			(node) =>
-				node.ownerItemUid === a && node.kind === "influence" && node.localUid === "wind",
-		),
-	).toHaveLength(2);
 	const reordered = configFn(
 		{
 			...config.items,
@@ -959,20 +912,7 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 					...config.items[a]!.production!,
 					lines: [
 						...config.items[a]!.production!.lines,
-					]
-						.reverse()
-						.map((production) => ({
-							...production,
-							runtimeMs: {
-								...production.runtimeMs,
-								influences:
-									production.runtimeMs.influences === undefined
-										? undefined
-										: [
-												...production.runtimeMs.influences,
-											].reverse(),
-							},
-						})),
+					].reverse(),
 				},
 			},
 		},
@@ -1085,29 +1025,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 	expect(
 		after.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id),
 	).toEqual(before.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id));
-	expect(
-		after.nodes.find(
-			({ id }) =>
-				id ===
-				readGraphInfluenceIdFn({
-					consumer: {
-						type: "production",
-						uid: boundUid,
-					},
-					ownerItemUid: a,
-					uid: "wind",
-				}),
-		)?.source,
-	).toEqual([
-		"items",
-		a,
-		"production",
-		"lines",
-		1,
-		"runtimeMs",
-		"influences",
-		1,
-	]);
 	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
 		before.operations.length,
 	);
@@ -1162,69 +1079,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		0,
 		"itemUid",
 	]);
-	const influence = before.edges.find(
-		(edge) =>
-			edge.kind === "line-influence" &&
-			edge.operationId === boundOperationId &&
-			edge.annotations.influenceIndex === 1,
-	);
-	expect(influence).toMatchObject({
-		from: `item:${a}`,
-		to: readGraphInfluenceIdFn({
-			consumer: {
-				type: "production",
-				uid: boundUid,
-			},
-			ownerItemUid: a,
-			uid: "rain",
-		}),
-		source: [
-			"items",
-			a,
-			"production",
-			"lines",
-			0,
-			"runtimeMs",
-			"influences",
-			1,
-		],
-	});
-	expect(
-		after.edges.find(
-			(edge) =>
-				edge.kind === "line-influence" &&
-				edge.to === influence?.to &&
-				edge.operationId === influence?.operationId,
-		),
-	).toMatchObject({
-		source: [
-			"items",
-			a,
-			"production",
-			"lines",
-			1,
-			"runtimeMs",
-			"influences",
-			0,
-		],
-	});
-	expect(
-		compileGraphOperationIndexFn(before).participants.filter(
-			(entry) => entry.edgeId === influence?.id,
-		),
-	).toMatchObject([
-		{
-			nodeId: readGraphInfluenceIdFn({
-				consumer: {
-					type: "production",
-					uid: boundUid,
-				},
-				ownerItemUid: a,
-				uid: "rain",
-			}),
-			role: "reference",
-		},
-	]);
 });
 
 it("changing one selector retargets only its occurrence and leaves the earlier snapshot intact", () => {
@@ -1246,9 +1100,7 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: {
-						base: 0,
-					},
+					runtimeMs: 0,
 					ui: "default",
 				})),
 			},

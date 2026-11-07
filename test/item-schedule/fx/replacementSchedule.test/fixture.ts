@@ -222,9 +222,7 @@ export const createConfigFn = (
 								}),
 							}),
 							uid: "move",
-							runtimeMs: {
-								base: 100,
-							},
+							runtimeMs: 100,
 							ui: "default",
 						},
 					],

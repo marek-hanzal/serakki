@@ -45,9 +45,7 @@ it.each([
 				lines: [
 					{
 						...line,
-						runtimeMs: {
-							base: 100,
-						},
+						runtimeMs: 100,
 						ui: "default",
 					},
 				],

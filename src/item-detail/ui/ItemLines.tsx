@@ -49,7 +49,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 			type: "production";
 		}
 	>;
-	readonly runtimeMs: number | undefined;
+	readonly runtimeMs: number;
 	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
@@ -257,7 +257,6 @@ export const ItemLines = ({
 	lines,
 	allowDefaultSelection,
 	disabledLineUids,
-	lineRuntimeMs,
 	lineBlockingHints,
 	materialVisualAvailableLineUids,
 	queueReadyLineUids,
@@ -270,7 +269,6 @@ export const ItemLines = ({
 	readonly lines: useItemDetailSceneController.Detail["lines"];
 	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
-	readonly lineRuntimeMs: Readonly<Record<string, number | undefined>>;
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
 	readonly queueReadyLineUids: readonly string[];
@@ -291,7 +289,7 @@ export const ItemLines = ({
 						key={`line:${line.uid}`}
 						line={line}
 						ownerItemUid={ownerItemUid}
-						runtimeMs={lineRuntimeMs[line.uid]}
+						runtimeMs={line.runtimeMs}
 						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}
 						materialVisualAvailable={materialVisualAvailableLineUids.includes(line.uid)}

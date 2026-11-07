@@ -11,11 +11,11 @@ import {
 	config,
 	owner,
 	runtime,
-	createInfluencedDetailFixtureFn,
+	createPaidDetailFixtureFn,
 } from "./readGameDetailViewFx.test/fixture";
 
-it("keeps accepted Stop and Clear projected when a later Influence rejects new work duration", () => {
-	const fixture = createInfluencedDetailFixtureFn();
+it("projects fixed duration and accepted Stop and Clear independently of new input readiness", () => {
+	const fixture = createPaidDetailFixtureFn();
 	const projectFn = (runtime: typeof fixture.accepted) =>
 		Effect.runSync(
 			readGameDetailViewFx({
@@ -28,10 +28,10 @@ it("keeps accepted Stop and Clear projected when a later Influence rejects new w
 			}).pipe(Effect.provideService(GameConfigFx, fixture.config)),
 		);
 	expect(projectFn(fixture.accepted).lines[0]?.runtimeMs).toBe(2000);
-	const detail = projectFn(fixture.overflowed);
+	const detail = projectFn(fixture.accepted);
 	expect(detail.lines[0]).toMatchObject({
-		runtimeMs: null,
-		queueReady: false,
+		runtimeMs: 2000,
+		queueReady: true,
 		playReady: false,
 		controls: {
 			canCancel: true,
@@ -40,7 +40,7 @@ it("keeps accepted Stop and Clear projected when a later Influence rejects new w
 		},
 		work: {
 			jobId: "accepted-job",
-			durationMs: 5000,
+			durationMs: 2000,
 			remainingMs: 1200,
 			queuedCount: 1,
 		},

@@ -141,8 +141,6 @@ it("keeps named Item references small when another bundle registers the same sch
 		"InteractionSchema",
 		"ConditionGroupSchema",
 		"ConditionSchema",
-		"InfluenceSchema",
-		"DurationModValueSchema",
 		"CounterSchema",
 		"ProductionSchema",
 		"ProductionLineSchema",

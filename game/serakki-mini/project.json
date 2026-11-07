@@ -52722,9 +52722,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -53415,9 +53413,7 @@
 							},
 							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
 							"artwork": "hjdb3e1r0rsripz10q6y8c24",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						},
 						{
@@ -53442,9 +53438,7 @@
 							},
 							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
 							"artwork": "wlrgwcchulbs1pjekrxyg4ww",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						},
 						{
@@ -53469,9 +53463,7 @@
 							},
 							"available": "99504656-0918-5a7d-b6ce-16d722c68740",
 							"artwork": "gajb9e08yyk7njw0n1luk4c0",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -54391,9 +54383,7 @@
 								]
 							},
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -55962,9 +55952,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -56076,9 +56064,7 @@
 								]
 							},
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -56599,9 +56585,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "simple"
 						}
 					]
@@ -57259,9 +57243,7 @@
 								]
 							},
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -57640,9 +57622,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -58581,9 +58561,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -58665,9 +58643,7 @@
 								]
 							},
 							"artwork": "chomc021ag0iyg6q7l3kuag5",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						},
 						{
@@ -58703,9 +58679,7 @@
 								]
 							},
 							"artwork": "wvnef23gz4hle2st2osh7cts",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						},
 						{
@@ -58741,9 +58715,7 @@
 								]
 							},
 							"artwork": "gwglbzpzzswa3yvkbqw5fkuo",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -58827,9 +58799,7 @@
 								]
 							},
 							"artwork": "gy31li90dplabl5g5lmfzwmc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -60614,9 +60584,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -61747,9 +61715,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -62518,9 +62484,7 @@
 								]
 							},
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -62590,9 +62554,7 @@
 								]
 							},
 							"artwork": "gy31li90dplabl5g5lmfzwmc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -62970,9 +62932,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -64586,9 +64546,7 @@
 							},
 							"available": "734ca05c-2469-5f5f-be6d-3b78b4bd770e",
 							"artwork": "lj7knamqqwab4z345sz9dbjl",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -64652,9 +64610,7 @@
 								]
 							},
 							"artwork": "ptmlszumvi6k7fsgfosvnb07",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -64843,9 +64799,7 @@
 								]
 							},
 							"artwork": "g581xbcvpj43gwti12gelt6n",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "ebf4db56-e825-5678-8ad6-8fa6af02b544"
 						},
@@ -64893,9 +64847,7 @@
 								]
 							},
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "9ca75cd1-289b-5037-b3dd-6e27e35e94b2"
 						}
@@ -65284,9 +65236,7 @@
 								]
 							},
 							"artwork": "a6p5c0wnfflze3aobaqib7zg",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -67952,9 +67902,7 @@
 								]
 							},
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -68137,9 +68085,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -68193,9 +68139,7 @@
 								]
 							},
 							"artwork": "y3aew2l2wokj1ihz6nh2hohn",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						}
 					]
@@ -69209,9 +69153,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -69375,9 +69317,7 @@
 								]
 							},
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -69447,9 +69387,7 @@
 								]
 							},
 							"artwork": "nkgjr0h227p3kkwxprk6odzx",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -70342,9 +70280,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -70469,9 +70405,7 @@
 								]
 							},
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -72947,9 +72881,7 @@
 								]
 							},
 							"artwork": "z5r0dii13tqm1r2jssc8avlc",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "3267ce49-bbe9-5cd4-ac68-5a5670a615a3",
 							"available": "8d47e290-18f1-435d-a515-804ffcd9a4f8"
@@ -72975,9 +72907,7 @@
 								]
 							},
 							"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "9b0484f2-c37f-5c8a-95ce-d6fe97595f9a",
 							"available": "d46becc8-22f6-4fbe-923e-dbd11c6de883"
@@ -73003,9 +72933,7 @@
 								]
 							},
 							"artwork": "ybn6o91nfymlezjin6b797qm",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "553e5ecc-15ba-5446-8dd5-d87098c7dd4b",
 							"available": "9c178365-11a4-4e3f-a130-30c92f4d5ef3"
@@ -73043,9 +72971,7 @@
 								]
 							},
 							"artwork": "m3ykyimbh3jvodugon1cqec2",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "d5f014b4-b4a6-5382-97ab-fd726960ee8a",
 							"available": "27854374-2182-4cdb-b66d-8855ae0808da"
@@ -73071,9 +72997,7 @@
 								]
 							},
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "fc97bdc6-d201-574e-bda9-17dc40e3093a",
 							"available": "9c4770f8-373a-45b3-817c-d9ecc2b2facb"
@@ -73111,9 +73035,7 @@
 								]
 							},
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "473fdfee-c625-5c7a-9ffc-5d15f16ed354"
 						},
@@ -73138,9 +73060,7 @@
 								]
 							},
 							"artwork": "ybn6o91nfymlezjin6b797qm",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "f0122754-5cc5-5535-a138-30ca6a619786",
 							"available": "9f01cf26-4da4-44d7-afa6-1de429e626fa"
@@ -73166,9 +73086,7 @@
 								]
 							},
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "93332c4e-af4e-5a38-bd17-31c1216a6756",
 							"available": "0c0676d6-aab0-43ce-a4ca-33f88e7341b0"
@@ -73296,9 +73214,7 @@
 								]
 							},
 							"artwork": "i8fxf80chlz9hv82jshiwdpo",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "d2fee078-e90f-56d4-9e8e-db0816b6b956",
 							"available": "d0a78e81-a52e-48c0-9bd9-aaa63e1a939a"
@@ -73728,9 +73644,7 @@
 								]
 							},
 							"artwork": "u1ctpwcx8pkxpd7ddxek62vd",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -76348,9 +76262,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -77923,9 +77835,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 5000
-							},
+							"runtimeMs": 5000,
 							"ui": "simple"
 						}
 					]
@@ -78761,9 +78671,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -78860,9 +78768,7 @@
 								]
 							},
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -79259,9 +79165,7 @@
 								]
 							},
 							"artwork": "rb46zbk8exjw2r5jr2kcq2a2",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -79407,9 +79311,7 @@
 								]
 							},
 							"artwork": "nl91nri8x85hn1nxz7z2mgwe",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -79478,9 +79380,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -79805,9 +79705,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -80486,9 +80384,7 @@
 								]
 							},
 							"artwork": "cjtnxx7h4pzwyqur7f4xffua",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -80990,9 +80886,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -81074,9 +80968,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -81172,9 +81064,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -81478,9 +81368,7 @@
 								]
 							},
 							"artwork": "s48x7mq51n171wko41s9y89z",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -81920,9 +81808,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -83217,9 +83103,7 @@
 								]
 							},
 							"artwork": "tgbgsc1ln5fqqlheefugx4mx",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -83343,9 +83227,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -83531,9 +83413,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -86173,9 +86053,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -86372,20 +86250,7 @@
 								]
 							},
 							"artwork": "u2kdrn807bocioei9pxtd7ip",
-							"runtimeMs": {
-								"base": 8000,
-								"influences": [
-									{
-										"uid": "68c9b221-9ab4-4cc5-8ac2-8377edfff71d",
-										"title": "Lamplight",
-										"conditionUid": "bc236bd8-6dd3-4ae5-9773-ccea250717b0",
-										"modifier": {
-											"type": "multiplier",
-											"multiplier": 0.8
-										}
-									}
-								]
-							},
+							"runtimeMs": 8000,
 							"ui": "default",
 							"available": "e4f56e2d-8ff2-436a-9545-2f72933a6447"
 						}
@@ -88363,9 +88228,7 @@
 								]
 							},
 							"artwork": "q46dnmtcmkegnqp78gmk8yep",
-							"runtimeMs": {
-								"base": 2000
-							},
+							"runtimeMs": 2000,
 							"ui": "default",
 							"available": "41d88a2b-ac76-435d-8610-279a410d806d"
 						},
@@ -88402,9 +88265,7 @@
 								]
 							},
 							"artwork": "a0xoxra049nx01pkp33m09z0",
-							"runtimeMs": {
-								"base": 1200
-							},
+							"runtimeMs": 1200,
 							"ui": "default",
 							"available": "ba0cc576-c574-4c10-abf4-6669db3187ab"
 						}
@@ -88671,9 +88532,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -88743,9 +88602,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -88827,9 +88684,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -89474,9 +89329,7 @@
 								]
 							},
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -89618,9 +89471,7 @@
 								]
 							},
 							"artwork": "a6p5c0wnfflze3aobaqib7zg",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -90059,9 +89910,7 @@
 								]
 							},
 							"artwork": "yaucs6ujz5h4vtwwseyaj0ws",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -91941,9 +91790,7 @@
 								]
 							},
 							"artwork": "g581xbcvpj43gwti12gelt6n",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "8d9a393a-38e8-5f2b-af95-aab831ff1873"
 						},
@@ -91991,9 +91838,7 @@
 								]
 							},
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "3d9e5c8a-3c6a-57cf-a18e-9fecad8d243e"
 						},
@@ -92041,9 +91886,7 @@
 								]
 							},
 							"artwork": "f3990ydyquj0z69od5x5ixdf",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "9115c951-aa33-58c8-ac33-70e42fb7bb9d"
 						}
@@ -93466,9 +93309,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -93900,9 +93741,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -94015,9 +93854,7 @@
 								]
 							},
 							"artwork": "wn2asdc6p6up2u5bimfpmzxj",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -94232,9 +94069,7 @@
 								]
 							},
 							"artwork": "r4sbj8d61qshrqn4szjwheyh",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -94357,9 +94192,7 @@
 								]
 							},
 							"artwork": "nhqrtgqxjoxzcuvml516vf1g",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -94991,9 +94824,7 @@
 								]
 							},
 							"artwork": "g581xbcvpj43gwti12gelt6n",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "b291dddc-fe5e-5498-a637-de342fa28ec2"
 						},
@@ -95041,9 +94872,7 @@
 								]
 							},
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "3d9af392-7773-59e4-b381-d12a4c192219"
 						}
@@ -95555,9 +95384,7 @@
 								]
 							},
 							"artwork": "g581xbcvpj43gwti12gelt6n",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "7a1b3079-0fd9-5953-8dcd-59f20ede819f"
 						},
@@ -95605,9 +95432,7 @@
 								]
 							},
 							"artwork": "hcrrrq8dh7gmtfcya6z35j00",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "5d883ae2-3989-5667-97ca-a0b7e41e6ad8"
 						},
@@ -95655,9 +95480,7 @@
 								]
 							},
 							"artwork": "f3990ydyquj0z69od5x5ixdf",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default",
 							"visible": "441d13e0-9c35-524f-9aff-07e3bea07a67"
 						}
@@ -95824,9 +95647,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 2000
-							},
+							"runtimeMs": 2000,
 							"ui": "default",
 							"available": "0d3e9bd0-e256-40cb-9d88-b0fd6900aade"
 						},
@@ -95856,9 +95677,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 5000
-							},
+							"runtimeMs": 5000,
 							"ui": "default"
 						}
 					]
@@ -96083,9 +95902,7 @@
 								]
 							},
 							"artwork": "v2shz2stxgfukdivuuem7mro",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -100740,9 +100557,7 @@
 								]
 							},
 							"artwork": "uhol8dxn7c987ce3lkgcgnyk",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -101600,9 +101415,7 @@
 								]
 							},
 							"artwork": "wzum61m8yenicqlp3bzyt6y8",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -103097,9 +102910,7 @@
 								]
 							},
 							"artwork": "u4fm8xrnytboasl16z9bfomd",
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -103240,9 +103051,7 @@
 								]
 							},
 							"artwork": "wzum61m8yenicqlp3bzyt6y8",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -103675,9 +103484,7 @@
 								]
 							},
 							"artwork": "q46dnmtcmkegnqp78gmk8yep",
-							"runtimeMs": {
-								"base": 2000
-							},
+							"runtimeMs": 2000,
 							"ui": "default",
 							"available": "ed27b777-7342-46dd-9ecf-da37c9a19705"
 						},
@@ -103714,9 +103521,7 @@
 								]
 							},
 							"artwork": "a0xoxra049nx01pkp33m09z0",
-							"runtimeMs": {
-								"base": 1200
-							},
+							"runtimeMs": 1200,
 							"ui": "default",
 							"available": "243e5e15-a114-427a-8548-b815d3705713"
 						}
@@ -105342,9 +105147,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -106347,9 +106150,7 @@
 								]
 							},
 							"artwork": "cx5lypa71so27xu8k9xgi6l8",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -106493,9 +106294,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -107577,9 +107376,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -107932,9 +107729,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -108058,9 +107853,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -108339,9 +108132,7 @@
 								]
 							},
 							"artwork": "y3gen3ofz47rhw6k0948gubc",
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -108792,9 +108583,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -109401,9 +109190,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 1000
-							},
+							"runtimeMs": 1000,
 							"ui": "default"
 						}
 					]
@@ -109471,9 +109258,7 @@
 								]
 							},
 							"artwork": "t3aefr3v5e117rkvlpoxg5r8",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						},
 						{
@@ -109509,9 +109294,7 @@
 								]
 							},
 							"artwork": "xcqkrrl1eda6ctbp296pvmkw",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						},
 						{
@@ -109547,9 +109330,7 @@
 								]
 							},
 							"artwork": "tteve43jeib1mryo5o9v6tlu",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						},
 						{
@@ -109585,9 +109366,7 @@
 								]
 							},
 							"artwork": "jmn0ghslzserkxuia136z51t",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						},
 						{
@@ -109623,9 +109402,7 @@
 								]
 							},
 							"artwork": "g77kxiijkwcfw6f3fskdyf91",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						},
 						{
@@ -109661,9 +109438,7 @@
 								]
 							},
 							"artwork": "uzsyycrnvbx94cs5n14fvnud",
-							"runtimeMs": {
-								"base": 3000
-							},
+							"runtimeMs": 3000,
 							"ui": "default"
 						}
 					]
@@ -111082,9 +110857,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -111947,9 +111720,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -112052,9 +111823,7 @@
 								]
 							},
 							"available": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
-							"runtimeMs": {
-								"base": 2000
-							},
+							"runtimeMs": 2000,
 							"ui": "default"
 						},
 						{
@@ -112090,9 +111859,7 @@
 								]
 							},
 							"available": "4494fbdd-a44f-460b-a9ca-2a5058f53fc1",
-							"runtimeMs": {
-								"base": 8000
-							},
+							"runtimeMs": 8000,
 							"ui": "default"
 						}
 					]
@@ -112173,9 +111940,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "default"
 						}
 					]
@@ -112213,9 +111978,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "simple"
 						}
 					]
@@ -112253,9 +112016,7 @@
 									}
 								]
 							},
-							"runtimeMs": {
-								"base": 0
-							},
+							"runtimeMs": 0,
 							"ui": "simple"
 						}
 					]

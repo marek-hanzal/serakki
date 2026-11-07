@@ -42,9 +42,7 @@ it("preserves template-qualified Inventory recipes and distinct owner provenance
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					})),
 				},

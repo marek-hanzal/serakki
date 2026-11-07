@@ -85,9 +85,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 					uid: "own-production",
 					title: "",
 					input: [],
-					runtimeMs: {
-						base: 100,
-					},
+					runtimeMs: 100,
 					ui: "default",
 				},
 			],

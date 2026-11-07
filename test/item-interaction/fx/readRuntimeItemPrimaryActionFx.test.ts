@@ -89,9 +89,7 @@ const config = GameConfigSchema.parse({
 						title: "Produce",
 						description: "Produce one resource.",
 						input: [],
-						runtimeMs: {
-							base: 1_000,
-						},
+						runtimeMs: 1_000,
 						ui: "default",
 					},
 				],

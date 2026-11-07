@@ -16,9 +16,7 @@ export const returningInventoryConfigFn = (expires = false) => {
 				uid: "hold",
 				title: "Hold",
 				input: [],
-				runtimeMs: {
-					base: 1000,
-				},
+				runtimeMs: 1000,
 				ui: "default",
 			},
 		],

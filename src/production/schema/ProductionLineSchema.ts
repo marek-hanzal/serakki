@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { createModValueSchemaFn } from "~/influence/schema/ModValueSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { LineSchema } from "~/production-line/schema/LineSchema";
@@ -10,10 +9,9 @@ export const ProductionLineSchema = LineSchema.extend({
 		"Optional Item-local Condition required to admit or continue work on this Production Line. Omission permits availability.",
 	),
 	artwork: IdSchema.optional().describe("Optional Artwork shown for this Production Line."),
-	runtimeMs: createModValueSchemaFn(TimeSchema, z.number().int()).meta({
-		id: "DurationModValueSchema",
-		description: "Work time in milliseconds and its conditional changes when a Job starts.",
-	}),
+	runtimeMs: TimeSchema.describe(
+		"Fixed work time in whole milliseconds, captured when a Job starts.",
+	),
 	ui: z
 		.enum([
 			"default",

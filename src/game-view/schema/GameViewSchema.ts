@@ -153,7 +153,7 @@ const lineSchema = z
 		lineUid: IdSchema,
 		enabled: z.boolean(),
 		blockingHint: ruleHintSchema.optional(),
-		runtimeMs: TimeSchema.nullable(),
+		runtimeMs: TimeSchema,
 		selectedDefault: z.boolean(),
 		materialVisualAvailable: z.boolean(),
 		queueReady: z.boolean(),

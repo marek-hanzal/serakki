@@ -93,17 +93,13 @@ export const configFn = (material = false) => {
 						{
 							...forge.production?.lines[0],
 							...recipe,
-							runtimeMs: {
-								base: 100,
-							},
+							runtimeMs: 100,
 							uid: "recipe:fast",
 						},
 						{
 							...forge.production?.lines[0],
 							...recipe,
-							runtimeMs: {
-								base: 500,
-							},
+							runtimeMs: 500,
 							uid: "recipe:slow",
 						},
 					],

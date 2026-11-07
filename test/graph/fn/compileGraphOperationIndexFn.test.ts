@@ -37,9 +37,7 @@ it("indexes owner-only operations, exact targets, real outputs and guard referen
 						].map((line) => ({
 							...line,
 							uid: line.uid,
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						})),
 					},
@@ -236,9 +234,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 									}),
 									uid: "use:disabled",
 									available: "condition:nighttime",
-									runtimeMs: {
-										base: 0,
-									},
+									runtimeMs: 0,
 								},
 							],
 						},

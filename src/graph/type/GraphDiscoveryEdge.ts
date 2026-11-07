@@ -20,7 +20,6 @@ export interface GraphDiscoveryEdge {
 		| "pointUid"
 		| "conditionField"
 		| "outcomeConditionField"
-		| "influenceIndex"
 	> & {
 		readonly selectorType?: "item" | "group" | "any";
 		readonly group?: string;

@@ -285,9 +285,7 @@ export const adversarialConfigFn = () => {
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					})),
 				},
@@ -474,9 +472,7 @@ export const adversarialConfigFn = () => {
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					})),
 				},
@@ -497,9 +493,7 @@ export const adversarialConfigFn = () => {
 					].map((line) => ({
 						...line,
 						uid: line.uid,
-						runtimeMs: {
-							base: 0,
-						},
+						runtimeMs: 0,
 						ui: "default",
 					})),
 				},

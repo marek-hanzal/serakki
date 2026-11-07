@@ -37,9 +37,7 @@ const configFn = () => {
 							uid: "make",
 							title: "Make",
 							input: [],
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 							ui: "default",
 						},
 					],

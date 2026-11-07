@@ -1,6 +1,5 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
-import { readGraphInfluenceIdFn } from "~/graph/fn/readGraphInfluenceIdFn";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
@@ -99,37 +98,6 @@ const GraphOperationDetails = ({
 										owner={operation.owner}
 										nodes={nodes}
 									/>
-
-									{(production.influences?.length ?? 0) === 0 ? null : (
-										<DetailFact
-											label="Influences"
-											value={
-												<span className="flex flex-wrap gap-2">
-													{production.influences?.map((influence) => {
-														const id = readGraphInfluenceIdFn({
-															ownerItemUid: operation.owner.slice(
-																"item:".length,
-															),
-															consumer: {
-																type: "production",
-																uid: production.sourceUid,
-															},
-															uid: influence.uid,
-														});
-														return (
-															<GraphNodeReference
-																key={id}
-																id={id}
-																node={nodes.find(
-																	(node) => node.id === id,
-																)}
-															/>
-														);
-													})}
-												</span>
-											}
-										/>
-									)}
 								</>
 							),
 						)
@@ -399,9 +367,6 @@ export const GraphEdgeRow = ({
 					{annotations.outcomeConditionField === undefined
 						? null
 						: ` · ${annotations.outcomeConditionField}`}
-					{annotations.influenceIndex === undefined
-						? null
-						: ` · ${annotations.influenceIndex + 1}`}
 				</span>
 			</div>
 			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">

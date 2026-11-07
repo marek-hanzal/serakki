@@ -4,7 +4,6 @@ import { Markdown } from "~/ui/ui/Markdown";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { StudioForm } from "~/authoring-form/ui/StudioForm";
 import { ConditionControl } from "~/condition/ui/ConditionControl";
-import { InfluenceCollectionControl } from "~/influence/ui/InfluenceCollectionControl";
 import { LineFields } from "~/production-authoring/ui/LineFields";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
@@ -16,9 +15,7 @@ const defaultProduction: ProductionDraft.Production = {
 	title: "",
 	description: "",
 	input: [],
-	runtimeMs: {
-		base: 0,
-	},
+	runtimeMs: 0,
 	ui: "default",
 	available: undefined,
 	visible: undefined,
@@ -84,22 +81,12 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				</div>
 				<div className="grid grid-cols-2 items-start gap-4">
 					<div className="grid min-w-0 gap-2">
-						<group.AppField name="runtimeMs.base">
+						<group.AppField name="runtimeMs">
 							{(field) => (
 								<field.DurationField
 									label="Duration (mm:ss)"
 									step={100}
-									description="Active multipliers scale the base time before fixed time adjustments. The resulting time is captured when the job starts."
-								/>
-							)}
-						</group.AppField>
-						<group.AppField name="runtimeMs.influences">
-							{(field) => (
-								<InfluenceCollectionControl
-									ownerUid={line.uid}
-									target="duration"
-									value={field.state.value}
-									onChangeFn={field.handleChange}
+									description="Fixed work time captured when the job starts. Available independently controls pause and resume."
 								/>
 							)}
 						</group.AppField>

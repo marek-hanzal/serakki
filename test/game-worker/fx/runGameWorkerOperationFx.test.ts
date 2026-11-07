@@ -63,9 +63,7 @@ const config = GameConfigSchema.parse({
 						input: [],
 						available: undefined,
 						uid: "line:forge:run",
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 					},
 					{
@@ -75,9 +73,7 @@ const config = GameConfigSchema.parse({
 						},
 						uid: "production:second",
 						available: undefined,
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 					},
 					{
@@ -87,9 +83,7 @@ const config = GameConfigSchema.parse({
 						},
 						uid: "production:hidden",
 						available: undefined,
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 						visible: "condition:nighttime",
 					},
@@ -98,9 +92,7 @@ const config = GameConfigSchema.parse({
 						input: [],
 						uid: "production:disabled",
 						available: "condition:nighttime",
-						runtimeMs: {
-							base: 1000,
-						},
+						runtimeMs: 1000,
 						ui: "default",
 					},
 				],

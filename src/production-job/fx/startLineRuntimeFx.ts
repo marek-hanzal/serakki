@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
@@ -23,20 +22,7 @@ const assertLineStartReadyFx = Effect.fnUntraced(function* ({
 			new LineRunUnavailableError({
 				ownerItemId: resolution.ownerItemId,
 				executionUid: resolution.executionUid,
-				reason: match(resolution.run)
-					.with(
-						{
-							runtimeMs: undefined,
-						},
-						() => "invalid-runtime" as const,
-					)
-					.with(
-						{
-							available: false,
-						},
-						() => "disabled" as const,
-					)
-					.otherwise(() => undefined),
+				reason: resolution.run.available ? undefined : "disabled",
 			}),
 		);
 	}

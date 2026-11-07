@@ -70,9 +70,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 						{
 							...orderLine,
 							uid: "order",
-							runtimeMs: {
-								base: 0,
-							},
+							runtimeMs: 0,
 						},
 					],
 				},
@@ -106,9 +104,7 @@ it("guards exact Order Production ownership across Item, Receive Self and Space 
 					].map((runtimeMs) => ({
 						...recipe,
 						uid: runtimeMs === 100 ? "fast" : "slow",
-						runtimeMs: {
-							base: runtimeMs,
-						},
+						runtimeMs,
 					})),
 				},
 			},

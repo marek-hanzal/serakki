@@ -1,31 +1,10 @@
 import type { ItemLineUse } from "~/item-definition/type/ItemLineUse";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Authored use metadata with scalar base duration and separate Influence references. */
-export type GraphLineUse =
-	| GraphLineUse.Production
-	| (Exclude<
-			ItemLineUse,
-			{
-				type: "production";
-			}
-	  > & {
-			readonly influences?: never;
-	  })
-	| GraphLineUse.Space;
+/** Authored use metadata with scalar production duration. */
+export type GraphLineUse = ItemLineUse | GraphLineUse.Space;
 
 export namespace GraphLineUse {
-	type ProductionUse = Extract<
-		ItemLineUse,
-		{
-			type: "production";
-		}
-	>;
-	export type Production = Omit<ProductionUse, "runtimeMs"> & {
-		readonly runtimeMs: ProductionUse["runtimeMs"]["base"];
-		readonly influences?: ProductionUse["runtimeMs"]["influences"];
-	};
-
 	export type Space = {
 		readonly ownerKind: "space";
 		readonly uid: IdSchema.Type;
@@ -38,7 +17,6 @@ export namespace GraphLineUse {
 		readonly ui?: never;
 		readonly artwork?: never;
 		readonly visible?: never;
-		readonly influences?: never;
 		readonly terminationCause?: never;
 	} & (
 		| {

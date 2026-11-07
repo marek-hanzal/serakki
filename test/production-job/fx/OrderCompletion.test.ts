@@ -26,9 +26,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				title,
 				input: [],
 				outcome,
-				runtimeMs: {
-					base: 0,
-				},
+				runtimeMs: 0,
 				ui: "default",
 			},
 		],

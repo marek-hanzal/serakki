@@ -6,7 +6,6 @@ import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
 import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
-import { InfluenceSummary } from "~/influence/ui/InfluenceSummary";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
 import { Fact } from "~/ui/ui/Fact";
@@ -49,7 +48,7 @@ export const ProductionBindingDetail = ({
 				<FactList>
 					<Fact
 						label="Duration"
-						value={formatDurationFn(production.runtimeMs.base)}
+						value={formatDurationFn(production.runtimeMs)}
 					/>
 					<Fact
 						label="Interface"
@@ -74,14 +73,6 @@ export const ProductionBindingDetail = ({
 						}
 					/>
 				</FactList>
-				{production.runtimeMs.influences?.map((influence) => (
-					<InfluenceSummary
-						key={influence.uid}
-						item={item}
-						target="duration"
-						influence={influence}
-					/>
-				))}
 			</StudioRootCard>
 			<ProductionLineDetail
 				item={item}

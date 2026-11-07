@@ -94,9 +94,7 @@ it("keeps every group member and repeated occurrence without multiplying operati
 				].map((line) => ({
 					...line,
 					uid: line.uid,
-					runtimeMs: {
-						base: 0,
-					},
+					runtimeMs: 0,
 					ui: "default",
 				})),
 			},

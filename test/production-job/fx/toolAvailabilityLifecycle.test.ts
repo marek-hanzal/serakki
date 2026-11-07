@@ -54,9 +54,7 @@ const config = GameConfigSchema.parse({
 						uid: "work",
 						title: "Work",
 						available: "tool",
-						runtimeMs: {
-							base: 2000,
-						},
+						runtimeMs: 2000,
 						input: [
 							{
 								type: "counter",
@@ -157,6 +155,10 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			});
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(2);
+			expect(started.jobs.map(({ durationMs }) => durationMs)).toEqual([
+				2000,
+				2000,
+			]);
 			expect(started.jobs.map(({ remainingMs }) => remainingMs)).toEqual([
 				2000,
 				2000,
@@ -182,6 +184,7 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 					),
 				),
 			});
+			expect(hydrated.jobs).toEqual(started.jobs);
 			yield* modifyRuntimeFx(() =>
 				Effect.succeed([
 					undefined,

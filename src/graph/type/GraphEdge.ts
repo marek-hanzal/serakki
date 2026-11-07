@@ -20,7 +20,6 @@ export interface GraphEdge {
 		readonly selector?: SelectorSchema.Type;
 		readonly conditionField?: "available" | "visible";
 		readonly outcomeConditionField?: "available";
-		readonly influenceIndex?: number;
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;
 		readonly condition?: Extract<

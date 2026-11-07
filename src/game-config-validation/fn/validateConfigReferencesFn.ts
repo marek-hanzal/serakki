@@ -959,33 +959,6 @@ const validateItemLineUsesFn = ({
 				referenceId: production[field],
 			});
 		}
-		for (const [influenceIndex, influence] of (
-			production.runtimeMs.influences ?? []
-		).entries()) {
-			const influencePath = [
-				"items",
-				itemUid,
-				"production",
-				"lines",
-				index,
-				"runtimeMs",
-				"influences",
-				influenceIndex,
-			];
-			if (!item.conditions.some(({ uid }) => uid === influence.conditionUid))
-				diagnostics.push({
-					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-					severity: DiagnosticSeverityEnumSchema.enum.Error,
-					path: [
-						...influencePath,
-						"conditionUid",
-					],
-					source,
-					message: `Influence ${influence.title} references missing Item-local Condition ${influence.conditionUid}.`,
-					reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-					referenceId: influence.conditionUid,
-				});
-		}
 	}
 
 	return diagnostics;

@@ -59,5 +59,3 @@ For a Counter cost or Outcome, **Selected Items** lets you choose the exact Item
 Counter Rules always read **Self**. In Apply / Receive, Self is the Item running that branch. A shared Condition can use Counter UIDs that exist on every possible participant.
 
 **Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use a positive Counter change to heal or repair the existing Item and preserve its state.
-
-Next: [make fatigue slow work with an Influence](influences.md#make-fatigue-slow-work).

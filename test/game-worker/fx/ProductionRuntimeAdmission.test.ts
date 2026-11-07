@@ -5,8 +5,8 @@ import { readItemLineUseUidFn } from "~/item-definition/fn/readItemLineUseUidFn"
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
 
-it("keeps an unrepresentable Production duration recoverable and opens Detail until admission recovers", async () => {
-	const source = await Effect.runPromise(createLineRuntimeAdmissionConfigFx("unsafe-duration"));
+it("keeps live Available rejection recoverable and opens Detail until admission recovers", async () => {
+	const source = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
 	const owner = source.items.owner;
 	if (owner?.production === undefined) throw new Error("Missing Production owner.");
 	const config = GameConfigSchema.parse({
@@ -74,10 +74,16 @@ it("keeps an unrepresentable Production duration recoverable and opens Detail un
 						},
 					},
 				}),
-			).rejects.toMatchObject({
-				code: "admission-rejected",
-				domainTag: "LineRunUnavailableError",
-			});
+			).rejects.toMatchObject(
+				origin.kind === "tool"
+					? {
+							code: "admission-rejected",
+							domainTag: "LineRunUnavailableError",
+						}
+					: {
+							code: "control-unavailable",
+						},
+			);
 		}
 		for (const intent of [
 			"primary",

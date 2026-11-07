@@ -41,7 +41,6 @@ export const compileGraphAuditFn = (
 					"line-condition",
 					"interaction-condition",
 					"reaction-condition",
-					"line-influence",
 					"outcome-set-condition",
 					"outcome-condition",
 					"lock-unlock-condition",

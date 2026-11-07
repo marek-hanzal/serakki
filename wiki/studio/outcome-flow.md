@@ -16,7 +16,7 @@ All selected results resolve before the first change. A targeted Drop into a glo
 
 | Stays fixed for this attempt | Reads the changes made so far |
 | --- | --- |
-| Outcome Conditions, Order recipient requirements and duration Influence Conditions, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
+| Outcome Conditions, Order recipient requirements, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, queue capacity, and whether captured Items still exist |
 | Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route; application of prepared pool Locks |
 
 The [first-use remote Drop](movement.md#first-use-of-a-remote-space) is the target-selection exception: it uses the real room after initialization, including earlier results there. Existing-room and local targets stay fixed.

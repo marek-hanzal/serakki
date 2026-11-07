@@ -1,4 +1,3 @@
-import type { InfluenceSchema } from "~/influence/schema/InfluenceSchema";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -32,72 +31,6 @@ const factFn = (itemUid: string): RuleSchema.Type => ({
 		},
 	},
 });
-export const lineRunInfluences = [
-	{
-		uid: "influence:adjust",
-		title: "Fixed time",
-		conditionUid: "condition:daytime",
-		modifier: {
-			type: "adjustment",
-			adjust: 101,
-		},
-	},
-	{
-		uid: "influence:half",
-		title: "Half time",
-		conditionUid: "condition:permit",
-		modifier: {
-			type: "multiplier",
-			multiplier: 0.5,
-		},
-	},
-	{
-		uid: "influence:third",
-		title: "Further reduction",
-		conditionUid: "condition:permit",
-		modifier: {
-			type: "multiplier",
-			multiplier: 0.3328,
-		},
-	},
-	{
-		uid: "influence:inactive",
-		title: "Inactive change",
-		conditionUid: "condition:nighttime",
-		modifier: {
-			type: "multiplier",
-			multiplier: Number.MAX_VALUE,
-		},
-	},
-	{
-		uid: "influence:extreme-a",
-		title: "Extreme A",
-		conditionUid: "condition:daytime",
-		modifier: {
-			type: "multiplier",
-			multiplier: Number.MAX_VALUE,
-		},
-	},
-	{
-		uid: "influence:extreme-b",
-		title: "Extreme B",
-		conditionUid: "condition:daytime",
-		modifier: {
-			type: "multiplier",
-			multiplier: Number.MAX_VALUE,
-		},
-	},
-	{
-		uid: "influence:subtract",
-		title: "Shorten time",
-		conditionUid: "condition:daytime",
-		modifier: {
-			type: "adjustment",
-			adjust: -2000,
-		},
-	},
-] satisfies InfluenceSchema.Type[];
-
 const localLogic = {
 	conditions: [
 		...timeConditions.conditions,
@@ -222,10 +155,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 							},
 						],
 						available: "condition:ready",
-						runtimeMs: {
-							base: 1000,
-							influences: lineRunInfluences.slice(0, 4),
-						},
+						runtimeMs: 1000,
 						ui: "default",
 						visible: "condition:ready",
 					},
