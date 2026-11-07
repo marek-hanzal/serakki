@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-/** Exact LogTape JSON-lines record emitted by Serakki's process diagnostic sink. */
+/** Exact JSON-lines envelope emitted by Serakki's process diagnostic writer. */
 export const GameDiagnosticLogRecordSchema = z
 	.object({
 		"@timestamp": z.iso.datetime(),

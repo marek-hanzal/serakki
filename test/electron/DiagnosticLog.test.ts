@@ -90,7 +90,7 @@ describe("Diagnostic log", () => {
 								"game",
 								"session",
 							],
-							level: "info",
+							level: record.event === "session-failed" ? "warning" : "info",
 							sessionId: "session:custom",
 							...record,
 						}),
@@ -209,7 +209,7 @@ describe("Diagnostic log", () => {
 		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
 		try {
 			// Exercise the real 5 MiB writer limit, independently of privacy and session readers.
-			const payload = "x".repeat(700_000);
+			const payload = "č".repeat(350_000);
 			const writeFn = () => {
 				Effect.runSync(
 					diagnostics.writeFx({
@@ -273,6 +273,18 @@ describe("Diagnostic log", () => {
 			]);
 			for (const filename of readdirSync(directory))
 				expect(statSync(join(directory, filename)).size).toBeLessThan(5.1 * 1_024 * 1_024);
+			for (let index = 0; index < 35; index += 1) writeFn();
+			expect(
+				readdirSync(directory)
+					.filter((name) => name.startsWith("support.jsonl"))
+					.sort(),
+			).toEqual([
+				"support.jsonl",
+				"support.jsonl.1",
+				"support.jsonl.2",
+				"support.jsonl.3",
+				"support.jsonl.4",
+			]);
 		} finally {
 			await Effect.runPromise(diagnostics.closeFx);
 		}

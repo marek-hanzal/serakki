@@ -1,8 +1,16 @@
-import { getRotatingFileSink } from "@logtape/file";
 import { app, shell } from "electron";
 import { Effect } from "effect";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+	appendFileSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	renameSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import { isMatching } from "ts-pattern";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import {
 	DiagnosticLogFiles,
@@ -14,7 +22,7 @@ import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/create
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
-/** Native owns OS paths and rotating file I/O; both hosts use the same record writer. */
+/** Native owns synchronous file writes and rotation; diagnostic encoding stays in its domain. */
 export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function* (
 	directoryPath: string,
 	pathRoots: readonly redactDiagnosticPathsFn.Root[] = [],
@@ -29,16 +37,60 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 		() =>
 			`Serakki v${SerakkiAppVersion} · ${app.isPackaged ? "packaged" : "development"} · ${process.platform} ${process.arch}`,
 	);
+	const files = yield* Effect.try(
+		() =>
+			new Map<string, string>(
+				[
+					DiagnosticLogFiles.application,
+					DiagnosticLogFiles.localApplication,
+					DiagnosticLogFiles.studioMcp,
+					DiagnosticLogFiles.session,
+				].map((name) => {
+					const path = join(directoryPath, name);
+					writeFileSync(path, "", {
+						flag: "a",
+					});
+					return [
+						name,
+						path,
+					] as const;
+				}),
+			),
+	);
 	const writer = yield* createDiagnosticLogWriterFx({
 		runtimeIdentity,
 		pathRoots,
-		createSinkFn: (name, formatter) =>
-			getRotatingFileSink(join(directoryPath, name), {
-				bufferSize: 0,
-				formatter,
-				maxFiles: DiagnosticLogMaxArchives,
-				maxSize: DiagnosticLogMaxBytes,
-			}),
+		writeFileFn: (name, contents) => {
+			const path = files.get(name);
+			if (path === undefined) throw new Error("Unknown diagnostic log file.");
+			const bytes = Buffer.from(contents);
+			const size =
+				statSync(path, {
+					throwIfNoEntry: false,
+				})?.size ?? 0;
+			if (size > 0 && size + bytes.length > DiagnosticLogMaxBytes) {
+				for (let index = DiagnosticLogMaxArchives - 1; index > 0; index -= 1) {
+					try {
+						renameSync(`${path}.${index}`, `${path}.${index + 1}`);
+					} catch (cause) {
+						if (
+							!isMatching(
+								{
+									code: "ENOENT",
+								},
+								cause,
+							)
+						)
+							throw cause;
+					}
+				}
+				renameSync(path, `${path}.1`);
+			}
+			// Each append owns and closes its descriptor; flushing keeps snapshots immediately durable.
+			appendFileSync(path, bytes, {
+				flush: true,
+			});
+		},
 		writeLastGameFn: (contents) => writeFileSync(lastGamePath, contents),
 	});
 	return {

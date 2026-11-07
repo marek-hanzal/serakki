@@ -1,15 +1,5 @@
 import { match } from "ts-pattern";
-import {
-	configureSync,
-	disposeSync,
-	getLogger,
-	jsonLinesFormatter,
-	type LogRecord,
-	type Logger,
-	type Sink,
-	type TextFormatter,
-} from "@logtape/logtape";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
@@ -78,63 +68,42 @@ const sanitizeDiagnosticRecordFn = (
 });
 
 const formatApplicationLogRecordFn = (
-	record: LogRecord,
+	record: ApplicationLogRecordSchema.Type,
+	timestamp: number,
 	runtimeIdentity: string,
 	includeDetails: boolean,
 	pathRoots: readonly redactDiagnosticPathsFn.Root[],
 ): string => {
-	const message =
-		typeof record.rawMessage === "string" ? record.rawMessage : record.message.join("");
-	const body = typeof record.properties.body === "string" ? record.properties.body.trim() : "";
+	const body = record.body.trim();
 	const detail = includeDetails || body === "" ? body : "Details omitted from support log.";
 	return redactDiagnosticPathsFn(
-		`# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`,
+		`# ${new Date(timestamp).toISOString()} [${record.level.toUpperCase()}] - ${record.message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`,
 		pathRoots,
 	);
 };
 
-const emitDiagnosticRecordFx = Effect.fn("emitDiagnosticRecordFx")(
-	(logger: Logger, record: DiagnosticRecordSchema.Type) =>
-		Effect.try(() => {
-			const properties = {
-				event: record.event,
-				...(record.sessionId === undefined
-					? {}
-					: {
-							sessionId: record.sessionId,
-						}),
-				...record.data,
-			};
-			const [category, ...subcategory] = record.category;
-			const eventLogger = logger.getChild([
-				category,
-				...subcategory,
-			]);
-			match(record.level)
-				.with("debug", () => eventLogger.debug(record.event, properties))
-				.with("info", () => eventLogger.info(record.event, properties))
-				.with("warning", () => eventLogger.warn(record.event, properties))
-				.with("error", () => eventLogger.error(record.event, properties))
-				.with("fatal", () => eventLogger.fatal(record.event, properties))
-				.exhaustive();
-		}),
-);
-
-const emitApplicationRecordFx = Effect.fn("emitApplicationRecordFx")(
-	(logger: Logger, record: ApplicationLogRecordSchema.Type) =>
-		Effect.try(() => {
-			const properties = {
-				body: record.body,
-			};
-			match(record.level)
-				.with("debug", () => logger.debug(record.message, properties))
-				.with("info", () => logger.info(record.message, properties))
-				.with("warning", () => logger.warn(record.message, properties))
-				.with("error", () => logger.error(record.message, properties))
-				.with("fatal", () => logger.fatal(record.message, properties))
-				.exhaustive();
-		}),
-);
+const formatDiagnosticLogRecordFn = (record: DiagnosticRecordSchema.Type, timestamp: number) =>
+	JSON.stringify({
+		"@timestamp": new Date(timestamp).toISOString(),
+		level: record.level.toUpperCase(),
+		message: record.event,
+		logger: [
+			"serakki",
+			...record.category,
+		].join("."),
+		properties: {
+			event: record.event,
+			...(record.sessionId === undefined
+				? {}
+				: {
+						sessionId: record.sessionId,
+					}),
+			...record.data,
+		},
+	}).replace(
+		/\p{Cc}/gu,
+		(character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`,
+	) + "\n";
 
 const readLastGameFn = (
 	record: DiagnosticRecordSchema.Type,
@@ -150,116 +119,91 @@ const readLastGameFn = (
 	return parsed.success ? parsed.data : undefined;
 };
 
-/** One canonical record, redaction and file-format owner for native and cloud diagnostic sinks. */
+/** Owns diagnostic encoding and redaction; the native host supplies synchronous bounded file writes. */
 export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterFx")(function* ({
 	runtimeIdentity,
-	createSinkFn,
+	writeFileFn,
 	writeLastGameFn,
 	pathRoots = [],
 }: createDiagnosticLogWriterFx.Props) {
-	return yield* Effect.sync(() => {
-		configureSync({
-			reset: true,
-			sinks: {
-				application: createSinkFn(DiagnosticLogFiles.application, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, false, pathRoots),
-				),
-				localApplication: createSinkFn(DiagnosticLogFiles.localApplication, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
-				),
-				studioMcp: createSinkFn(DiagnosticLogFiles.studioMcp, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
-				),
-				diagnostics: createSinkFn(DiagnosticLogFiles.session, (record) =>
-					jsonLinesFormatter(record),
-				),
-			},
-			loggers: [
-				{
-					category: "serakkiStudioMcp",
-					lowestLevel: "debug",
-					parentSinks: "override",
-					sinks: [
-						"studioMcp",
-					],
-				},
-				{
-					category: "serakkiApplication",
-					lowestLevel: "debug",
-					parentSinks: "override",
-					sinks: [
-						"application",
-						"localApplication",
-					],
-				},
-				{
-					category: "serakki",
-					lowestLevel: "debug",
-					parentSinks: "override",
-					sinks: [
-						"diagnostics",
-					],
-				},
-				{
-					category: "logtape",
-					lowestLevel: null,
-					parentSinks: "override",
-					sinks: [],
-				},
-			],
-		});
-		const logger = getLogger("serakki");
-		const applicationLogger = getLogger("serakkiApplication");
-		let closed = false;
-		return {
-			writeFx: (record) =>
-				Effect.gen(function* () {
-					if (closed) return;
-					const sanitized = yield* Effect.try(() => {
-						const sanitized = sanitizeDiagnosticRecordFn(record, pathRoots);
-						const lastGame = readLastGameFn(sanitized);
-						if (lastGame !== undefined)
-							writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
-						return sanitized;
-					});
-					yield* emitDiagnosticRecordFx(logger, sanitized);
-				}),
-			writeStudioMcpFx: (record) =>
-				Effect.try(() => {
-					if (closed) return;
-					const logger = getLogger("serakkiStudioMcp");
-					const properties = {
-						body: record.body.slice(0, 64 * 1024),
-					};
-					if (
-						record.level === "warning" ||
-						record.level === "error" ||
-						record.level === "fatal"
-					)
-						logger.warn(record.message, properties);
-					else logger.info(record.message, properties);
-				}),
-			writeApplicationFx: (record) =>
-				Effect.suspend(() =>
-					closed ? Effect.void : emitApplicationRecordFx(applicationLogger, record),
-				),
-			closeFx: Effect.try(() => {
+	const clock = yield* Clock.Clock;
+	let closed = false;
+	return {
+		writeFx: (record) =>
+			Effect.try(() => {
 				if (closed) return;
-				closed = true;
-				disposeSync();
+				const sanitized = sanitizeDiagnosticRecordFn(record, pathRoots);
+				const lastGame = readLastGameFn(sanitized);
+				if (lastGame !== undefined)
+					writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
+				writeFileFn(
+					DiagnosticLogFiles.session,
+					formatDiagnosticLogRecordFn(sanitized, clock.currentTimeMillisUnsafe()),
+				);
 			}),
-		} satisfies Pick<
-			DiagnosticLog,
-			"writeFx" | "writeApplicationFx" | "writeStudioMcpFx" | "closeFx"
-		>;
-	});
+		writeStudioMcpFx: (record) =>
+			Effect.try(() => {
+				if (closed) return;
+				const level = match(record.level)
+					.with("debug", "info", () => "info" as const)
+					.otherwise(() => "warning" as const);
+				writeFileFn(
+					DiagnosticLogFiles.studioMcp,
+					formatApplicationLogRecordFn(
+						{
+							...record,
+							level,
+							body: record.body.slice(0, 64 * 1024),
+						},
+						clock.currentTimeMillisUnsafe(),
+						runtimeIdentity,
+						true,
+						pathRoots,
+					),
+				);
+			}),
+		writeApplicationFx: (record) =>
+			Effect.try(() => {
+				if (closed) return;
+				const timestamp = clock.currentTimeMillisUnsafe();
+				const failures: unknown[] = [];
+				// A support-file failure must not suppress the full local failure evidence.
+				for (const name of [
+					DiagnosticLogFiles.application,
+					DiagnosticLogFiles.localApplication,
+				]) {
+					try {
+						writeFileFn(
+							name,
+							formatApplicationLogRecordFn(
+								record,
+								timestamp,
+								runtimeIdentity,
+								name === DiagnosticLogFiles.localApplication,
+								pathRoots,
+							),
+						);
+					} catch (cause) {
+						failures.push(cause);
+					}
+				}
+				if (failures.length > 0)
+					throw new AggregateError(failures, "Could not write application diagnostics.");
+			}),
+		closeFx: Effect.sync(() => {
+			closed = true;
+		}),
+	} satisfies Pick<
+		DiagnosticLog,
+		"writeFx" | "writeApplicationFx" | "writeStudioMcpFx" | "closeFx"
+	>;
 });
 
 export namespace createDiagnosticLogWriterFx {
 	export interface Props {
 		readonly runtimeIdentity: string;
 		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
-		readonly createSinkFn: (name: string, formatter: TextFormatter) => Sink;
+		readonly writeFileFn: (name: string, contents: string) => void;
 		readonly writeLastGameFn: (contents: string) => void;
 	}
 }

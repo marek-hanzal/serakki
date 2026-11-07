@@ -1,6 +1,6 @@
 import { GameDiagnosticLogRecordSchema } from "~/game-incident/schema/GameDiagnosticLogRecordSchema";
 import { type GameDiagnosticLogLineResult } from "~/game-incident/type/GameDiagnosticLogLineResult";
-/** Parses exactly the current LogTape JSON-lines contract without compatibility guesses. */
+/** Parses exactly the current diagnostic JSON-lines contract without compatibility guesses. */
 export const parseGameDiagnosticLogLineFn = ({
 	file,
 	line,

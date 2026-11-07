@@ -24,8 +24,6 @@
 		"@jsquash/png": "3.1.1",
 		"@jsquash/resize": "2.1.1",
 		"@jsquash/webp": "file:vendor/jsquash-webp/webp-1.5.0-libwebp-1.6.0.tgz",
-		"@logtape/file": "2.4.2",
-		"@logtape/logtape": "2.4.2",
 		"@modelcontextprotocol/server": "2.3.1",
 		"@noble/hashes": "2.2.0",
 		"@resvg/resvg-wasm": "2.6.2",
