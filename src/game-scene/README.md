@@ -267,10 +267,9 @@ Caster geometry is compared once per update. The source-table revision still pub
 and shadow capacity also own cached competing-light fill. Local tiles do not depend on the Sun/Moon pose;
 the atmospheric tile still tracks every receiver's bodies and caster geometry, independently of lamp revisions. Only passive XY translations with unchanged
 caster membership, order and shape may retain local coverage: both old and new padded projected
-silhouettes must be outside that lamp's existing float32-radius/one-texel culling margin. Source geometry/order, policy
-changes, combined source/caster changes, other geometry changes and changed fill at an unmoved receiver retain conservative whole-local-field invalidation. Photometric changes with identical fill reuse local coverage.
+silhouettes must be outside that lamp's existing float32-radius/one-texel culling margin. A change to exactly one lamp with unchanged casters, source count and owner order may retain other local tiles when every contributing caster keeps the same fill. The comparison uses the same padded projected footprint and filter margin as drawing; changed fill outside a tile cannot affect its pixels. Changed lamp geometry still redraws its own tile. Policy changes, multiple changed lamps, source membership/order changes and combined source/caster changes retain conservative invalidation. Photometric changes with identical fill reuse local coverage.
 Comparison samples advance only after successful submission, so a rejected update cannot acknowledge
-stale coverage. All caches retire with this light-field owner.
+stale coverage. A rejected submission invalidates all coverage keys because the atlas may already contain partial writes; the next update rebuilds it even when returning to the last successful source frame. All caches retire with this light-field owner.
 
 [ArtworkMaterial](../artwork-material/type/ArtworkMaterial.ts) carries exact resolved media for the
 selected Material. [createArtworkMaterialShaderFx](../tile-rendering/fx/createArtworkMaterialShaderFx.ts)

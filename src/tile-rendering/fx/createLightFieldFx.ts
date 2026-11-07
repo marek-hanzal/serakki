@@ -434,6 +434,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 	let previousGround: Float32Array | undefined;
 	let sourceVersion = 0;
 	let previousCoverageSourceVersion = 0;
+	let previousCoverageSources: readonly unknown[] = [];
 	let previousSources: readonly unknown[] = [];
 	let sourceGeometryVersion = 0;
 	let previousSourceGeometry: readonly unknown[] = [];
@@ -487,6 +488,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			previousKeys = [];
 			previousSources = [];
 			previousSourceGeometry = [];
+			previousCoverageSources = [];
 			previousFillSources = [];
 		}).pipe(
 			Effect.ensuring(Effect.sync(() => atlas.dispose())),
@@ -730,6 +732,21 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			if (sourceVersion !== previousCoverageSourceVersion && castersChanged)
 				passiveMotion = false;
 			if (fillsChanged) fillVersion++;
+			// Compare against the last successful coverage, not the already-published source table.
+			// The seven source-key fields above retain exact order and physical owner identity.
+			let changedSourceIndex: number | undefined;
+			const singleSourceChange =
+				!castersChanged &&
+				sourceVersion !== previousCoverageSourceVersion &&
+				sourceKey.length === previousCoverageSources.length &&
+				sourceKey.every((value, index) => {
+					if (value === previousCoverageSources[index]) return true;
+					if (index % 7 === 0) return false;
+					const sourceIndex = Math.floor(index / 7);
+					changedSourceIndex ??= sourceIndex;
+					return changedSourceIndex === sourceIndex;
+				}) &&
+				changedSourceIndex !== undefined;
 			const bodies = samples.flatMap(({ illumination }) => [
 				illumination.bodies.length,
 				...illumination.bodies.flatMap(({ angle, strength }) => [
@@ -766,6 +783,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 					previousKeys = [];
 					previousSamples = samples;
 					previousCoverageSourceVersion = sourceVersion;
+					previousCoverageSources = sourceKey;
 					previousCellSize = cellSize;
 					return;
 				}
@@ -817,8 +835,8 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 							},
 						}));
 					const previous = previousKeys[tile];
-					// Keep whole-field source geometry/policy invalidation. Only passive XY motion can
-					// retain a local tile whose old AND new silhouettes were outside its disk.
+					// Passive XY motion may retain a tile only when both old and new padded
+					// silhouettes are outside its disk. Other caster changes keep the fallback.
 					const retainLocal =
 						source !== undefined &&
 						previous !== undefined &&
@@ -831,17 +849,55 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 								resolution,
 							}),
 						);
-					const localFillVersion = retainLocal ? previous[3] : fillVersion;
+					const retainSourceChange =
+						source !== undefined &&
+						previous !== undefined &&
+						singleSourceChange &&
+						tile - 1 !== changedSourceIndex &&
+						(sourceGeometryVersion !== previous[0] || !retainLocal) &&
+						samples.every(({ caster, geometry, fills }, index) => {
+							if (
+								caster.alpha <= 0 ||
+								caster.ownerId === source.ownerId ||
+								(fills.get(source.ownerId) ?? 0) ===
+									(previousSamples[index]?.fills.get(source.ownerId) ?? 0)
+							)
+								return true;
+							const pose = readShadowPoseFn({
+								x: caster.x,
+								y: caster.y,
+								offset: caster.offset,
+								source,
+							});
+							return isOutsideSourceFn(
+								pose.x * cellSize + geometry.across + geometry.depth,
+								pose.y * cellSize - geometry.across + geometry.depth,
+								geometry,
+								source,
+								frame,
+								resolution,
+							);
+						});
+					const retainInputs = retainLocal || retainSourceChange;
+					const localFillVersion = retainInputs ? previous[3] : fillVersion;
 					const key: CoverageKey = [
 						source === undefined ? 0 : sourceGeometryVersion,
 						tilePolicy.ownerId,
-						retainLocal ? previous[2] : casterVersion,
+						retainInputs ? previous[2] : casterVersion,
 						source === undefined ? 0 : localFillVersion,
 						...tilePolicy.key,
 						...frame.lighting.policyKey,
 					];
 					nextKeys.push(key);
-					if (previous !== undefined && equalValuesFn(previous, key)) continue;
+					// Retained tiles acknowledge the shared geometry revision only on success below.
+					if (
+						previous !== undefined &&
+						previous.length === key.length &&
+						key.every((value, index) =>
+							index === 0 && retainSourceChange ? true : value === previous[index],
+						)
+					)
+						continue;
 					try {
 						let used = 0;
 						for (const sampled of samples) {
@@ -935,6 +991,12 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 						image.value = emptyMask;
 					}
 				}
+			} catch (error) {
+				// A failed submission may already have changed atlas pixels, even if the next
+				// update returns to the last successful frame instead of retrying this one.
+				previousKeys = [];
+				emptyAtlas = false;
+				throw error;
 			} finally {
 				renderer.setRenderTarget(previousTarget);
 				renderer.autoClear = autoClear;
@@ -943,6 +1005,7 @@ export const createLightFieldFx = Effect.fn("createLightFieldFx")(function* ({
 			// A rejected submission must not acknowledge new poses while keeping old tile pixels.
 			previousSamples = samples;
 			previousCoverageSourceVersion = sourceVersion;
+			previousCoverageSources = sourceKey;
 			previousCellSize = cellSize;
 		}),
 		closeFx: closeExitFx.pipe(

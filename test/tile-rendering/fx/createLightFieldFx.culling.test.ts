@@ -264,10 +264,42 @@ it("retains complete filtered shadow footprints across local culling and passive
 		]);
 		rejectNext = true;
 		expect(() => moveFn(4.1, 4)).toThrow("Rejected shadow submission");
-		// A rejected frame cannot acknowledge the new pose and reuse stale local coverage.
+		// A rejected submission may have changed atlas pixels; rebuild all tiles on retry.
 		expect(moveFn(4.1, 4)).toEqual([
 			1,
 			1,
+			0,
+		]);
+		const editedLightFrame = {
+			...movingFrame,
+			sources: movingFrame.sources.map((source, index) =>
+				index === 1
+					? {
+							...source,
+							x: source.x + 0.1,
+						}
+					: source,
+			),
+		};
+		submissions.length = 0;
+		rejectNext = true;
+		expect(() => Effect.runSync(owner.updateFx(editedLightFrame))).toThrow(
+			"Rejected shadow submission",
+		);
+		submissions.length = 0;
+		Effect.runSync(owner.updateFx(editedLightFrame));
+		// Rejection forces a full rebuild before selective reuse may resume.
+		expect(submissions).toEqual([
+			1,
+			1,
+			0,
+		]);
+		submissions.length = 0;
+		Effect.runSync(owner.updateFx(editedLightFrame));
+		expect(submissions).toEqual([]);
+		Effect.runSync(owner.updateFx(movingFrame));
+		expect(submissions).toEqual([
+			0,
 		]);
 		submissions.length = 0;
 		Effect.runSync(
