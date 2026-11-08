@@ -78,7 +78,7 @@ export const InputsControl = ({ onChangeFn, value }: InputsControlProps) => {
 				description={
 					<Markdown>
 						{
-							"**Every input must be ready before the Line starts.**\n\nMaterials are selected directly from the Board. A successful start pays Counter costs and permanently consumes the complete material cohort atomically at Job start. Consumed items and their Inventories are gone; cancellation and blocked output do not refund or charge again.\n\nFor a reusable tool, use an ordinary query Rule instead of a material input. Available requires the tool only at start; Run while requires it at start and throughout work. Conditions do not claim tools: one matching tool may serve several Lines, including while busy. Production pauses while Run while fails and resumes with any matching replacement.\n\nLeave the list empty if the Line needs nothing."
+							"**Every input must be ready before the Line starts.**\n\nMaterials are selected directly from the Board. A successful start pays Counter costs and permanently consumes the complete material cohort atomically at Job start. Consuming an Item also aborts its paid work without refund or result. Consumed items and their Inventories are gone; cancellation and blocked output do not refund or charge again.\n\nFor a reusable tool, use an ordinary query Rule instead of a material input. Available requires the tool only at start; Run while requires it at start and throughout work. Conditions do not claim tools: one matching tool may serve several Lines, including while busy. Production pauses while Run while fails and resumes with any matching replacement.\n\nLeave the list empty if the Line needs nothing."
 						}
 					</Markdown>
 				}

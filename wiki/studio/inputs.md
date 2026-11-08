@@ -37,11 +37,11 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 
 Reactions run direct Outcomes without Inputs. Use the Reaction’s **Available** Condition for a requirement and a **Counter** Outcome for a value change.
 
-**Close** includes diagonals. Material searches use available Board Items; a busy producer is not an ordinary spare ingredient. A Rule finding an Item is not proof that the same Item can be consumed now.
+**Close** includes diagonals. Material searches include Board Items with running or paused Jobs. Consuming one aborts its work without refund or result.
 
 Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Apply / Receive or Swap rules](interactions.md#what-a-player-drop-chooses); Production selects ingredients from their actual Board cells.
 
-Consumption destroys each selected identity and its Inventories at successful start. It cannot spoil or count toward later Conditions during work. Before start, every ingredient remains alive on the Board with ordinary timers and query visibility. Tools use ordinary Conditions: busy tools count and separate Rules may share one witness. Material selection separately excludes its exact consumer and busy producers.
+Consumption destroys each selected identity and its Inventories at successful start. It cannot spoil or count toward later Conditions during work. Before start, every ingredient remains alive on the Board with ordinary timers and query visibility. Tools use ordinary Conditions: busy tools count and separate Rules may share one witness. Material selection separately excludes its exact consumer.
 
 > **Cancellation is not a refund.** Started Production has already spent ingredients and Counter costs. Cancelling does not consume them again or restore them. A blocked output retries the same paid Job without charging again.
 

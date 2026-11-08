@@ -30,12 +30,8 @@ export const resolveQueryMaterialInputsFn = ({
 	);
 	if (materials.length === 0) return new Map();
 
-	const busyOwnerItemIds = new Set(runtime.jobs.map((job) => job.ownerItemId));
 	const stock = runtime.items.filter(
-		(item) =>
-			item.id !== ownerItemId &&
-			item.location.space === origin.space &&
-			!busyOwnerItemIds.has(item.id),
+		(item) => item.id !== ownerItemId && item.location.space === origin.space,
 	);
 	const requests = materials.map(({ input, inputIndex }) => ({
 		inputIndex,

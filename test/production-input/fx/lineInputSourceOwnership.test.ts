@@ -9,10 +9,14 @@ import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
+import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const baseItem = (id: string) =>
 	({
@@ -38,7 +42,6 @@ const fuelRuntimeItemId = "runtime:fuel";
 const workerRunLineUid = "line:worker:run";
 const workerFuelLineUid = "line:worker:fuel";
 const upgradeLineUid = "line:upgrade:construct";
-const workerRunRequestId = "job:worker:run";
 
 const config = GameConfigSchema.parse({
 	materials: [
@@ -79,6 +82,15 @@ const config = GameConfigSchema.parse({
 		[workerItemId]: {
 			...timeConditions,
 			...baseItem(workerItemId),
+			counters: [
+				{
+					uid: "energy",
+					title: "Energy",
+					min: 0,
+					max: 2,
+					initial: 2,
+				},
+			],
 
 			production: {
 				lines: [
@@ -93,8 +105,28 @@ const config = GameConfigSchema.parse({
 					{
 						uid: workerFuelLineUid,
 						title: "Fuel",
-						description: "Wait for fuel.",
+						description: "Spend fuel and energy before producing new fuel.",
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "item",
+									subject: "item",
+									itemUid: fuelItemId,
+									placement: "drop",
+									quantity: {
+										min: 2,
+										max: 2,
+									},
+								},
+							],
+						},
 						input: [
+							{
+								type: "counter",
+								counterUid: "energy",
+								cost: 1,
+							},
 							{
 								type: "materials",
 								query: {
@@ -122,7 +154,7 @@ const config = GameConfigSchema.parse({
 					{
 						uid: upgradeLineUid,
 						title: "Construct",
-						description: "Consume one idle worker.",
+						description: "Consume one worker and its work.",
 						input: [
 							{
 								type: "materials",
@@ -162,6 +194,15 @@ const config = GameConfigSchema.parse({
 const item = (id: string, itemUid: string, x: number) => ({
 	id,
 	itemUid,
+	...(itemUid === workerItemId
+		? {
+				counters: {
+					energy: {
+						value: 2,
+					},
+				},
+			}
+		: {}),
 	location: {
 		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
@@ -209,47 +250,145 @@ const state = ({
 	}) satisfies StateSchema.Type;
 
 describe("line input source ownership", () => {
-	it("keeps an active owner out of material admission", () => {
-		const activeState = state({
-			jobs: [
-				{
-					id: workerRunRequestId,
-					ownerItemId: workerOwnerItemId,
-					productionUid: workerRunLineUid,
-					durationMs: 1_000,
-					remainingMs: 900,
-				},
-			],
-		});
-		const result = Effect.runSync(
+	it("consumes a paid producer atomically and never refunds or completes its aborted work after hydration", () => {
+		Effect.runSync(
 			Effect.gen(function* () {
 				yield* setLineSelectionFx({
 					ownerItemId: workerOwnerItemId,
 					selection: "default",
 					productionUid: null,
 				});
+				const sourceJob = yield* startProductionLineFx({
+					ownerItemId: workerOwnerItemId,
+					productionUid: workerFuelLineUid,
+				});
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
 				const before = yield* readRuntimeFx();
+				expect(before.items.some(({ id }) => id === fuelRuntimeItemId)).toBe(false);
+				expect(
+					before.items.find(({ id }) => id === workerOwnerItemId)?.counters?.energy.value,
+				).toBe(1);
 				const run = yield* resolveLineRunFx({
 					runtime: before,
 					ownerItemId: upgradeOwnerItemId,
 					productionUid: upgradeLineUid,
 				});
-				return {
-					after: yield* readRuntimeFx(),
-					run,
-					before,
-				};
+				expect(run.ready).toBe(true);
+				expect(run.plan?.input).toEqual([
+					{
+						type: "materials",
+						item: [
+							{
+								itemId: workerOwnerItemId,
+							},
+						],
+					},
+				]);
+				expect(yield* readRuntimeFx()).toBe(before);
+
+				const rejected = yield* modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						const candidate = yield* startLineRuntimeFx({
+							runtime,
+							ownerItemId: upgradeOwnerItemId,
+							productionUid: upgradeLineUid,
+						});
+						expect(
+							candidate.runtime.items.some(({ id }) => id === workerOwnerItemId),
+						).toBe(false);
+						expect(candidate.runtime.jobs.some(({ id }) => id === sourceJob.id)).toBe(
+							false,
+						);
+						return yield* Effect.fail("rejected-consumption");
+					}),
+				).pipe(Effect.result);
+				expect(Result.isFailure(rejected)).toBe(true);
+				expect(yield* readRuntimeFx()).toBe(before);
+
+				const consumed = yield* modifyRuntimeFx((runtime) =>
+					startLineRuntimeFx({
+						runtime,
+						ownerItemId: upgradeOwnerItemId,
+						productionUid: upgradeLineUid,
+					}).pipe(
+						Effect.map(
+							(started) =>
+								[
+									started,
+									started.runtime,
+									started.facts,
+								] as const,
+						),
+					),
+				);
+				expect(consumed.runtime.jobs).toEqual([
+					consumed.job,
+				]);
+				expect(
+					consumed.runtime.defaultProductionByOwnerItemId?.[workerOwnerItemId],
+				).toBeUndefined();
+				expect(consumed.facts).toContainEqual({
+					type: "job:aborted",
+					space: before.currentSpace,
+					jobId: sourceJob.id,
+					ownerItemId: workerOwnerItemId,
+					itemUid: workerItemId,
+					productionUid: workerFuelLineUid,
+					reason: "owner-removed",
+				});
+				expect(consumed.facts).toContainEqual(
+					expect.objectContaining({
+						type: "item:removed",
+						snapshot: expect.objectContaining({
+							counters: {
+								energy: {
+									value: 1,
+								},
+							},
+						}),
+					}),
+				);
+				const hydrated = yield* fromStateFx({
+					state: StateSchema.parse(
+						JSON.parse(
+							JSON.stringify(
+								fromRuntimeFn({
+									runtime: consumed.runtime,
+								}),
+							),
+						),
+					),
+				});
+				yield* modifyRuntimeFx(() =>
+					Effect.succeed([
+						undefined,
+						hydrated,
+					] as const),
+				);
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 1000,
+				});
+				const later = yield* readRuntimeFx();
+				expect(later.jobs).toEqual([]);
+				expect(later.items.map(({ id }) => id)).toEqual([
+					upgradeOwnerItemId,
+				]);
+				expect(
+					(yield* checkRuntimeFx({
+						runtime: later,
+					})).issues,
+				).toEqual([]);
 			}).pipe(
 				useGameFx({
 					config,
-					state: activeState,
+					state: state({
+						withFuel: true,
+					}),
 				}),
 			),
 		);
-
-		expect(result.run.ready).toBe(false);
-		expect(result.run.plan).toBeUndefined();
-		expect(result.after).toEqual(result.before);
 	});
 
 	it("rejects a new start after the source was consumed by an earlier atomic start", () => {

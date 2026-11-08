@@ -4,7 +4,7 @@ import type { InputRun } from "~/production-input/type/InputRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { applyCounterInputPlanFx } from "~/production-input/fx/applyCounterInputPlanFx";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 
 /** Exact payments precede permanent Material removal in the caller's atomic draft. */
@@ -65,12 +65,13 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 					inputIndex,
 					itemId,
 				});
-			const removed = yield* removeRuntimeItemIdentityFx({
+			const removed = yield* forceRemoveRuntimeItemFx({
 				item,
+				origin: item.location,
 				runtime: draft,
 			});
 			draft = removed.runtime;
-			facts.push(...removed.events, {
+			facts.push(...removed.facts, {
 				type: "item:consumed",
 				space: item.location.space,
 				sourceItemId: item.id,

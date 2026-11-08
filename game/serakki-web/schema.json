@@ -3612,7 +3612,7 @@
 				"distance"
 			],
 			"additionalProperties": false,
-			"description": "An Item selector and spatial reach within the origin Board. Conditions inspect canonical Board occupants. Production material selection excludes its owner and active producers."
+			"description": "An Item selector and spatial reach within the origin Board. Conditions inspect canonical Board occupants. Production material selection excludes its exact owner; consuming another Item aborts its paid work without refund or output."
 		},
 		"input.CounterSchema": {
 			"type": "object",

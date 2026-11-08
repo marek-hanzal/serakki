@@ -66,9 +66,10 @@ Both gates use captured Condition facts for nested Order; paid work subsequently
 live Run while. Immediate zero-duration completion does not recheck gates after payment. Repeated Self
 costs share an integer-hundredths budget above the authored minimum. Material reach is
 Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-first matching uses
-alternating paths across overlapping selectors. Busy producers, Self and other Spaces
-cannot supply material. A provisional Job precedes payment, every Counter pays before
-material destruction, and nested Inventories lose contents, work, Defaults and Atmospheres
+alternating paths across overlapping selectors. Self and other Spaces cannot supply
+material. Consuming another Item aborts its paid Job without refund or output. A provisional
+Job precedes payment, every Counter pays before material destruction, and nested Inventories
+lose contents, work, Defaults and Atmospheres
 without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
 input buffer, reservation or payment journal enters State.
 

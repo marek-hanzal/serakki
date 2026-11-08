@@ -17,7 +17,7 @@ fn clear_defaults(state: &mut CheckpointState, ids: &HashSet<String>) {
     }
 }
 
-/// Direct material removal rejects busy roots; interior destruction discards paid work.
+/// Identity cleanup requires an idle root; destructive callers abort its work first.
 pub fn remove_item(
     state: &mut CheckpointState,
     item_id: &str,

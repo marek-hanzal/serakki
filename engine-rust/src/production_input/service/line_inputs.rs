@@ -13,7 +13,6 @@ use crate::item_query::Selector;
 use crate::production::{Input, ProductionLine};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
-use crate::space::remove_item;
 
 pub struct InputPlan {
     pub owner_item_id: String,
@@ -60,11 +59,6 @@ pub fn resolve_inputs(
     line: &ProductionLine,
     config: &GameConfig,
 ) -> Result<Vec<InputResolution>, EngineError> {
-    let busy: HashSet<_> = state
-        .jobs
-        .iter()
-        .map(|job| job.owner_item_id.as_str())
-        .collect();
     let mut material_slots = Vec::new();
     for input in &line.input {
         let Input::Materials { query, quantity } = input else {
@@ -79,7 +73,6 @@ pub fn resolve_inputs(
         let mut candidates = Vec::new();
         for candidate in &state.items {
             if candidate.id == owner.id
-                || busy.contains(candidate.id.as_str())
                 || !query.distance.matches(&owner.location, &candidate.location)
             {
                 continue;
@@ -294,9 +287,7 @@ pub fn apply_inputs(
                         "Earlier destruction retired a selected material.",
                     )
                 })?;
-            draft
-                .facts
-                .extend(remove_item(&mut draft.state, id, config)?);
+            crate::force_remove::remove(draft, id, None, config)?;
             draft.facts.push(EngineFact::Event(GameEvent::ItemConsumed {
                 space: item.location.space.clone(),
                 source_item_id: item.id,

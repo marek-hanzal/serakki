@@ -69,7 +69,9 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
         .expect("Actual paid State must retain its producer");
     assert_ne!(payer.revision, paid_payer.revision);
     payer.revision.clone_from(&paid_payer.revision);
-    expected.jobs.retain(|job| job.id != "interior-job");
+    expected
+        .jobs
+        .retain(|job| job.id != "interior-job" && job.id != "material-job");
     expected.jobs.push(job.clone());
     for space in [ROOM, NESTED] {
         expected.space_uid_by_instance.remove(space);
@@ -155,6 +157,18 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
         })
         .collect();
     assert_eq!(removed, REMOVED);
+    let aborted: Vec<_> = events
+        .iter()
+        .filter_map(|event| {
+            if let GameEvent::JobAborted { job, reason } = event {
+                assert_eq!(reason, "owner-removed");
+                Some((job.job_id.as_str(), job.owner_item_id.as_str()))
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(aborted, [("material-job", "material:a")]);
     assert!(
         matches!(events.last(), Some(GameEvent::CurrentSpaceChanged {
         previous_space, current_space, destroyed_space_uid,
@@ -252,7 +266,7 @@ fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected
     assert!(runtime.events().is_empty());
 }
 
-// A busy or remote matching Item must not conceal a missing disjoint cohort;
+// A remote matching Item must not conceal a missing disjoint cohort;
 // refusing admission must never pay a partial Counter budget or create another Job.
 #[test]
 fn unavailable_starts_preserve_payment_materials_and_work() {

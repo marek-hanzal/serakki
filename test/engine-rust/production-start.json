@@ -421,9 +421,9 @@
         "itemUid": "a",
         "location": {
           "scope": "board",
-          "space": "[\"global\",\"home\"]",
+          "space": "[\"global\",\"old\"]",
           "position": {
-            "x": 5,
+            "x": 0,
             "y": 0
           }
         }
@@ -498,6 +498,13 @@
       }
     ],
     "jobs": [
+      {
+        "id": "material-job",
+        "ownerItemId": "material:a",
+        "productionUid": "a-idle",
+        "durationMs": 1000,
+        "remainingMs": 700
+      },
       {
         "id": "interior-job",
         "ownerItemId": "interior-owner",
