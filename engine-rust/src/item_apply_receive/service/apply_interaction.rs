@@ -23,10 +23,10 @@ pub struct InteractionApply<'a> {
     pub selected: &'a SelectedInteraction,
 }
 
-struct PreparedBranch {
+struct PreparedBranch<'snapshot> {
     branch: InteractionBranch,
     subject: RuntimeItem,
-    table: PreparedTable,
+    table: PreparedTable<'snapshot>,
 }
 
 /// Both participant plans resolve before mutation. A rejected selected interaction exposes
@@ -94,7 +94,8 @@ pub fn apply(
             ],
         ),
     };
-    let interaction_snapshot = draft.state.clone();
+    // Preparation only borrows this context; application mutates a separate candidate.
+    let interaction_snapshot = &draft.state;
     if let Some(condition_uid) = rule.available.as_deref() {
         let condition = crate::condition::explain_condition_context(
             config,
@@ -102,7 +103,7 @@ pub fn apply(
             &owner.item_uid,
             owner,
             condition_uid,
-            &interaction_snapshot,
+            interaction_snapshot,
             &owner.location,
         )?;
         if !condition.active {
@@ -146,7 +147,7 @@ pub fn apply(
                 &owner.item_uid,
                 subject,
                 condition_uid,
-                &interaction_snapshot,
+                interaction_snapshot,
                 &subject.location,
             )?;
             if !condition.active {
@@ -161,7 +162,7 @@ pub fn apply(
             subject,
             origin: &subject.location,
             placement_origin: &target.location,
-            context_runtime: &interaction_snapshot,
+            context_runtime: interaction_snapshot,
             interaction_target_id: Some(&target.id),
         };
         prepared.push(PreparedBranch {
@@ -206,7 +207,7 @@ pub fn apply(
         {
             return Ok(reject(InteractionFailure::SubjectChanged {
                 branch: branch.branch,
-                item_id: branch.subject.id,
+                item_id: branch.subject.id.clone(),
             }));
         }
         match execute_table(

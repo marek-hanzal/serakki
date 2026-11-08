@@ -104,8 +104,8 @@ pub fn remove(
         {
             return Ok(OutcomeStatus::Blocked(OutcomeBlock::new(
                 OutcomeBlockReason::PlacementUnavailable {
-                    item_uid: replacement.item_uid,
-                    space: owner.location.space,
+                    item_uid: replacement.item_uid.clone(),
+                    space: owner.location.space.clone(),
                     placement: Placement::Drop,
                     quantity: 1,
                     remaining_quantity: 1,
@@ -118,7 +118,7 @@ pub fn remove(
             .push(EngineFact::Event(GameEvent::ItemSpawned {
                 item_id: replacement.id.clone(),
                 item_uid: replacement.item_uid.clone(),
-                origin_item_id: owner.id,
+                origin_item_id: owner.id.clone(),
                 location: replacement.location.clone(),
             }));
         candidate.state.items.push(replacement);

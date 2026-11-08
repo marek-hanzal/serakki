@@ -114,8 +114,8 @@ pub enum ResolvedOutcome {
 }
 
 #[derive(Clone)]
-pub struct PreparedTable {
-    pub condition_snapshot: CheckpointState,
+pub struct PreparedTable<'snapshot> {
+    pub condition_snapshot: &'snapshot CheckpointState,
     pub origin: BoardLocation,
     pub placement_origin: BoardLocation,
     pub origin_item_id: String,

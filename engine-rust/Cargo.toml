@@ -61,7 +61,7 @@ name = "bootstrap"
 path = "../test/engine-rust/bootstrap.rs"
 
 [dependencies]
-serde = { version = "1.0.228", features = ["derive"] }
+serde = { version = "1.0.228", features = ["derive", "rc"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip", "unbounded_depth"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

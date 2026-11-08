@@ -32,7 +32,7 @@ pub fn start(
     {
         return Err(EngineError::domain(
             DomainError::ActionLineUnavailable {
-                owner_item_id: owner.id,
+                owner_item_id: owner.id.clone(),
                 reason: ActionLineFailure::Hidden {
                     production_uid: line.uid.clone(),
                     condition_uid: condition_uid.clone(),

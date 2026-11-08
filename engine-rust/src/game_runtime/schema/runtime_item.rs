@@ -1,4 +1,6 @@
 use std::collections::BTreeMap;
+use std::ops::{Deref, DerefMut};
+use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -9,10 +11,15 @@ use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
 use crate::schedule_state::ScheduleState;
 
-/// Canonical live Item fields with a portable codec; the session revision is never saved.
+/// Snapshot clones pin one Item; the first write detaches its fields from older snapshots.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct RuntimeItem(Rc<RuntimeItemFields>);
+
+/// Canonical live fields with a portable codec; the session revision is never saved.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RuntimeItem {
+pub struct RuntimeItemFields {
     pub id: String,
     pub item_uid: String,
     pub location: BoardLocation,
@@ -30,6 +37,20 @@ pub struct RuntimeItem {
     pub revision: String,
     #[serde(flatten)]
     unported: Map<String, Value>,
+}
+
+impl Deref for RuntimeItem {
+    type Target = RuntimeItemFields;
+
+    fn deref(&self) -> &Self::Target {
+        self.0.as_ref()
+    }
+}
+
+impl DerefMut for RuntimeItem {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        Rc::make_mut(&mut self.0)
+    }
 }
 
 impl RuntimeItem {

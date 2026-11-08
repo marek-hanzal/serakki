@@ -379,7 +379,7 @@ pub fn apply_self(
         return Err(destination_unavailable(
             Some(&owner.id),
             DropDestinationFailure::SelfInventory {
-                item_uid: owner.item_uid,
+                item_uid: owner.item_uid.clone(),
                 placement: drop.placement.clone(),
             },
             "self-inventory",
@@ -437,9 +437,9 @@ pub fn apply_self(
     draft.facts.extend(initialization);
     draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
         item_id: owner.id.clone(),
-        item_uid: owner.item_uid,
-        origin_item_id: owner.id,
-        previous_location: owner.location,
+        item_uid: owner.item_uid.clone(),
+        origin_item_id: owner.id.clone(),
+        previous_location: owner.location.clone(),
         location,
     }));
     Ok(OutcomeStatus::Applied)

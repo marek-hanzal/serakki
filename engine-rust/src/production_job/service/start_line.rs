@@ -166,10 +166,10 @@ pub fn start_line_in(
         draft.facts.insert(
             first_payment_fact,
             EngineFact::JobAdmitted(JobEvent {
-                space: owner.location.space,
+                space: owner.location.space.clone(),
                 job_id: job.id.clone(),
-                owner_item_id: owner.id,
-                item_uid: owner.item_uid,
+                owner_item_id: owner.id.clone(),
+                item_uid: owner.item_uid.clone(),
                 production_uid: production_uid.to_owned(),
             }),
         );

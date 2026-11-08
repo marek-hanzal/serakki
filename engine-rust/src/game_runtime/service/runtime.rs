@@ -44,7 +44,7 @@ impl Runtime {
     }
 
     /// Reads stay pinned to `before`; rejected candidates discard both writes and entropy.
-    /// Whole-checkpoint cloning is an initial correctness baseline, not a performance result.
+    /// Checkpoint clones share immutable Items; each first write detaches its addressed Item.
     pub fn transact<T>(
         &mut self,
         config: &GameConfig,

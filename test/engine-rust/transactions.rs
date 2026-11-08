@@ -139,6 +139,8 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
         .expect("Starting paid ready work must commit before its first Tick");
     assert_eq!((job.duration_ms, job.remaining_ms), (0, 0));
     let paid = runtime.checkpoint().clone();
+    let paid_json =
+        serde_json::to_value(&paid).expect("Paid predecessor must serialize before Tick");
     assert_eq!(paid.sequence, initial.sequence + 1);
     assert!(
         paid.state
@@ -181,6 +183,10 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
         if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
             if result.issues == [RuntimeCheckIssue::CurrentPlaylistMissing { playlist_uid: "missing".into() }])));
     assert_eq!(runtime.checkpoint(), &paid);
+    assert_eq!(
+        serde_json::to_value(runtime.checkpoint()).unwrap(),
+        paid_json
+    );
     assert_eq!(runtime.events(), paid_events);
     assert_eq!(
         identity.issue().expect("Issued identities stay consumed"),

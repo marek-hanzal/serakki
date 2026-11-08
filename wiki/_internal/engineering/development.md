@@ -97,6 +97,11 @@ checkpoint, separately recording core apply and full snapshot JSON costs. See th
 [experiment contract](../../../engine-rust/README.md#paired-performance-experiment)
 for initialization, validation and timing limits. Stop other CPU work before measuring.
 
+`argc rust-profile <run-directory> <scenario>` samples the release WASM from an existing
+frozen paired run without rebuilding it. Raw V8 CPU profiles, result JSON and pre/post
+artifact hashes stay under `.out/engine-rust/profile/`. Separate engine, serialization,
+JS validation and setup stacks; use a fresh unprofiled paired run for latency comparisons.
+
 To load the Rust shadow beside the authoritative TS engine in the application's actual Worker:
 
 ```bash

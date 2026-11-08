@@ -328,13 +328,13 @@ fn resolve_group(
 }
 /// Capture the complete selected table before applying a single sibling. Condition facts,
 /// author namespace, exact Self and placement anchor have separate ownership.
-pub fn prepare_table(
-    snapshot: &CheckpointState,
+pub fn prepare_table<'snapshot>(
+    snapshot: &'snapshot CheckpointState,
     context: &TableContext<'_>,
     plan: &Value,
     config: &GameConfig,
     random: &mut SeededRandom,
-) -> Result<PreparedTable, EngineError> {
+) -> Result<PreparedTable<'snapshot>, EngineError> {
     let mut outcomes = Vec::new();
     if let Some(selected) = select_group(plan, snapshot, context, config, random)? {
         match text(selected, "type")? {
@@ -371,7 +371,7 @@ pub fn prepare_table(
         }
     }
     Ok(PreparedTable {
-        condition_snapshot: snapshot.clone(),
+        condition_snapshot: snapshot,
         origin: context.origin.clone(),
         placement_origin: context.placement_origin.clone(),
         origin_item_id: context.subject.id.clone(),
@@ -449,7 +449,7 @@ fn apply_counter(
 /// Ordered application shares one causal allowance across sibling tables and nested work.
 pub fn execute_table(
     draft: &mut RuntimeDraft,
-    table: &PreparedTable,
+    table: &PreparedTable<'_>,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
     random: &mut SeededRandom,
@@ -478,7 +478,23 @@ pub fn execute_table(
             };
             continue;
         }
-        let before = draft.state.clone();
+        // These domain operations already return their precise Applied/Noop status. Only
+        // the remaining direct writes need a predecessor for state/fact change detection.
+        let before = match outcome {
+            ResolvedOutcome::Counter { .. }
+            | ResolvedOutcome::Item(_)
+            | ResolvedOutcome::SelfDrop(_)
+            | ResolvedOutcome::Move(_)
+            | ResolvedOutcome::Order(_)
+            | ResolvedOutcome::Remove { .. }
+            | ResolvedOutcome::Replace { .. } => None,
+            ResolvedOutcome::Time(_)
+            | ResolvedOutcome::Playlist { .. }
+            | ResolvedOutcome::Atmosphere { .. }
+            | ResolvedOutcome::Space { .. }
+            | ResolvedOutcome::Inventory { .. }
+            | ResolvedOutcome::SpaceReset { .. } => Some(draft.state.clone()),
+        };
         let facts_before = draft.facts.len();
         let applied: Result<OutcomeStatus, EngineError> = (|| {
             match outcome {
@@ -536,7 +552,7 @@ pub fn execute_table(
                     return crate::order_outcome::apply(
                         draft,
                         order,
-                        &table.condition_snapshot,
+                        table.condition_snapshot,
                         config,
                         identity,
                     );
@@ -545,7 +561,7 @@ pub fn execute_table(
                     return crate::move_outcome::apply(
                         draft,
                         movement,
-                        &table.condition_snapshot,
+                        table.condition_snapshot,
                         config,
                         identity,
                         random,
@@ -623,6 +639,7 @@ pub fn execute_table(
                     draft.facts.extend(facts);
                 }
             }
+            let before = before.expect("Only direct writes reach inferred Outcome status");
             Ok(
                 if draft.state != before || draft.facts.len() != facts_before {
                     OutcomeStatus::Applied

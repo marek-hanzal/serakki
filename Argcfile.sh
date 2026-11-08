@@ -492,6 +492,28 @@ rust-benchmark() {
 	fi
 }
 
+# @cmd Sample the release WASM in one frozen paired-benchmark scenario
+# @arg run! <PATH> Completed paired-benchmark directory
+# @arg scenario! Scenario from that run
+rust-profile() {
+	local run_dir
+	run_dir=$(cd "$argc_run" && pwd) || return $?
+	local output=".out/engine-rust/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario"
+	mkdir -p "$output" || return $?
+	local input="$run_dir/$argc_scenario.input.json"
+	local runner="$run_dir/build/benchmark-kernel.mjs"
+	local wasm="$run_dir/wasm/serakki_engine_experiment"
+	shasum -a 256 "$input" "$runner" "$wasm.js" "${wasm}_bg.wasm" "$run_dir/wasm/package.json" >"$output/before.sha256" || return $?
+	git rev-parse HEAD >"$output/head.txt" || return $?
+	git status --short >"$output/dirty.txt" || return $?
+	printf '%s\n' "$run_dir" >"$output/source-run.txt" || return $?
+	printf 'Release WASM CPU profile: %s\n' "$output" >&2
+	NODE_ENV=production node --cpu-prof --cpu-prof-interval=1000 --cpu-prof-dir="$output" --cpu-prof-name=profile.cpuprofile \
+		"$runner" rust "$input" "$output/result.json" "$wasm.js" || return $?
+	shasum -a 256 "$input" "$runner" "$wasm.js" "${wasm}_bg.wasm" "$run_dir/wasm/package.json" >"$output/after.sha256" || return $?
+	cmp "$output/before.sha256" "$output/after.sha256"
+}
+
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project! <PATH> Portable project directory
 game-schema() {

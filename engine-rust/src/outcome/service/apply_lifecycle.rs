@@ -25,9 +25,9 @@ pub fn remove_self(
     let status = crate::force_remove::remove(draft, owner_id, None, config)?;
     if matches!(status, OutcomeStatus::Applied) {
         draft.facts.push(EngineFact::LifecycleSettled {
-            item_id: owner.id,
-            item_uid: owner.item_uid,
-            location: owner.location,
+            item_id: owner.id.clone(),
+            item_uid: owner.item_uid.clone(),
+            location: owner.location.clone(),
             visible: true,
             replacement_item_ids: Vec::new(),
         });
@@ -61,9 +61,9 @@ pub fn replace_self(
     let status = crate::force_remove::remove(draft, owner_id, Some(replacement), config)?;
     if matches!(status, OutcomeStatus::Applied) {
         draft.facts.push(EngineFact::LifecycleSettled {
-            item_id: owner.id,
-            item_uid: owner.item_uid,
-            location: owner.location,
+            item_id: owner.id.clone(),
+            item_uid: owner.item_uid.clone(),
+            location: owner.location.clone(),
             visible: true,
             replacement_item_ids: vec![replacement_id],
         });

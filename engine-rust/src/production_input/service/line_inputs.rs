@@ -152,9 +152,9 @@ pub fn apply_inputs(
             crate::force_remove::remove(draft, id, None, config)?;
             draft.facts.push(EngineFact::Event(GameEvent::ItemConsumed {
                 space: item.location.space.clone(),
-                source_item_id: item.id,
-                item_uid: item.item_uid,
-                source_location: item.location,
+                source_item_id: item.id.clone(),
+                item_uid: item.item_uid.clone(),
+                source_location: item.location.clone(),
             }));
         }
     }

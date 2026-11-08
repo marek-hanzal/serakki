@@ -161,9 +161,9 @@ pub fn apply(
         draft.facts.push(moved);
         draft.facts.push(EngineFact::Event(GameEvent::ItemPlaced {
             item_id: source.id.clone(),
-            item_uid: source.item_uid,
-            origin_item_id: source.id,
-            previous_location: source.location,
+            item_uid: source.item_uid.clone(),
+            origin_item_id: source.id.clone(),
+            previous_location: source.location.clone(),
             location,
         }));
         return Ok(OutcomeStatus::Applied);
@@ -208,14 +208,14 @@ pub fn apply(
             draft.facts.insert(
                 fact_start + 1,
                 EngineFact::Event(GameEvent::ItemInteracted {
-                    space: source.location.space,
-                    source_item_id: source.id,
-                    source_item_uid: source.item_uid,
-                    target_item_id: target.id,
-                    target_item_uid: target.item_uid,
+                    space: source.location.space.clone(),
+                    source_item_id: source.id.clone(),
+                    source_item_uid: source.item_uid.clone(),
+                    target_item_id: target.id.clone(),
+                    target_item_uid: target.item_uid.clone(),
                     interaction_uid: selected.rule.uid,
                     on: selected.rule.on.as_str().to_owned(),
-                    target_location: Some(target.location),
+                    target_location: Some(target.location.clone()),
                     via: Some("move".into()),
                 }),
             );

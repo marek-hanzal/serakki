@@ -174,7 +174,7 @@ fn apply_plan(
                     item_id: item.id.clone(),
                     item_uid: item.item_uid.clone(),
                     origin_item_id: item.id.clone(),
-                    previous_location: source.location,
+                    previous_location: source.location.clone(),
                     location: item.location.clone(),
                 }));
             DropResult::Move { actor }
@@ -198,12 +198,12 @@ fn apply_plan(
             candidate
                 .facts
                 .push(EngineFact::Event(GameEvent::ItemSwapped {
-                    source_item_id: source.id,
-                    source_item_uid: source.item_uid,
-                    target_item_id: target.id,
-                    target_item_uid: target.item_uid,
-                    source_location: source.location,
-                    target_location: target.location,
+                    source_item_id: source.id.clone(),
+                    source_item_uid: source.item_uid.clone(),
+                    target_item_id: target.id.clone(),
+                    target_item_uid: target.item_uid.clone(),
+                    source_location: source.location.clone(),
+                    target_location: target.location.clone(),
                 }));
             result
         }
@@ -256,7 +256,7 @@ fn apply_plan(
                         source: interacted(&source, &candidate.state),
                         target: InteractedTarget {
                             actor: interacted(&target, &candidate.state),
-                            item_uid: target.item_uid,
+                            item_uid: target.item_uid.clone(),
                         },
                     }
                 }

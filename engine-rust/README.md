@@ -60,7 +60,10 @@ generic backend framework. New independent policies belong to peer semantic doma
 ## Transactions and paid starts
 
 Runtime clones one private state/gameplay-random candidate and buffers its facts. Reads
-receive the immutable predecessor separately. A rejected parent discards all payments,
+receive the immutable predecessor separately. Checkpoint collection structure is copied,
+while each RuntimeItem pins immutable fields through single-threaded Rc ownership. Its
+first write uses Rc::make_mut to detach only that Item; no interior mutable payload is shared.
+A rejected parent discards all payments,
 destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
 publication coalesces navigation and filters transient work/removal facts against the
@@ -117,7 +120,8 @@ Random. Minted identities remain outside rollback.
 
 Table preparation keeps the author definition, exact captured Self, physical origin and
 placement anchor separate. Conditions and Order populations read pinned ancestor facts;
-payment and movement read the live candidate. Interactions prepare both configured
+the prepared table borrows that snapshot for its execution scope. Payment and movement
+read the live candidate. Interactions prepare both configured
 participant branches before applying either, then publish their state, facts, cursor and
 gameplay draws together. A rejected inner attempt discards its private candidate. Nested Move calls share one 128-entry causal allowance. Orders only admit paid work and cannot recursively complete it. New work joins a later eligible Tick cohort, even when its duration is zero.
 
@@ -160,8 +164,8 @@ Ordinal advancement follows JS Number behavior inside the unpublished candidate,
 saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner removed
 by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
 
-Whole-world cloning and per-call Condition preparation are correctness baselines, not
-performance results. Ported fields have Rust contracts; opaque fields gain no additional
+Checkpoint clones still copy collection structure and non-Item values; Item payloads are
+shared until a write detaches them. Ported fields have Rust contracts; opaque fields gain no additional
 gameplay validation merely by crossing the checkpoint codec.
 
 ## Continuous comparison
@@ -345,6 +349,12 @@ timer but still allocate and influence later samples; these are core parts of a 
 loop, not an isolated Tick algorithm measurement. Processes also acquire the common TS
 hydration, so total process times include setup/validation and do not compare backend memory.
 Worker/client transport, read-only projections, rendering and host saves are excluded.
+
+`argc rust-profile <run-directory> <scenario>` samples the frozen release WASM and input
+from a completed paired run with V8's CPU profiler. It retains pre/post artifact hashes,
+the raw profile and result under `.out/engine-rust/profile/`. The profile includes setup,
+warmup, simulation and snapshot processing; interpret named self/inclusive stacks and
+unattributed samples separately. Profiled times do not replace an unprofiled paired run.
 
 Commands live in [Argcfile.sh](../Argcfile.sh); see
 [development](../wiki/_internal/engineering/development.md#experimental-rust-engine).
