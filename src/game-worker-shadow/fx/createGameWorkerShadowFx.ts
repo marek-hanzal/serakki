@@ -2,6 +2,7 @@ import { Cause, Effect, Result } from "effect";
 import { isMatching, match, P } from "ts-pattern";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
@@ -283,18 +284,18 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 					} as const)
 				: undefined);
 		if (operation === undefined) {
-			stopFn("unlabelled-mutation", undefined, "The store attempt has no exact replay intent.");
+			stopFn(
+				"unlabelled-mutation",
+				undefined,
+				"The store attempt has no exact replay intent.",
+			);
 			return;
 		}
 		try {
-			const observed = RustRecordedAppliedSchema.parse(
-				JSON.parse(
-					kernel.apply_recorded_json(
-						JSON.stringify(operation),
-						JSON.stringify(identities),
-					),
-				),
+			const reply: unknown = JSON.parse(
+				kernel.apply_recorded_json(JSON.stringify(operation), JSON.stringify(identities)),
 			);
+			const observed = RustRecordedAppliedSchema.parse(reply);
 			if (
 				observed.identityReplay.status !== "matched" ||
 				observed.identityReplay.provided !== identities.length ||
@@ -324,6 +325,10 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				stopFn("mismatch", operation.op, mismatch);
 				return;
 			}
+			if (!equalProjectValueFn(reply, observed)) {
+				stopFn("mismatch", operation.op, "Reply admission changed raw values.");
+				return;
+			}
 			attempts += 1;
 			throughSequence = next.sequence;
 			if (attempts === 1 || attempts % 64 === 0)
@@ -335,7 +340,9 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			stopFn(
 				"kernel-failed",
 				operation.op,
-				cause instanceof Error ? cause.message.slice(0, 512) : "Rust replay failed.",
+				match(cause)
+					.with(P.instanceOf(Error), (error) => error.message.slice(0, 512))
+					.otherwise(() => "Rust replay failed."),
 			);
 		}
 	};
@@ -426,9 +433,8 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 					return;
 				}
 				kernel = module.createSessionFn(sessionJson, JSON.stringify(identities));
-				const observed = RustRecordedAppliedSchema.parse(
-					JSON.parse(kernel.bootstrap_json()),
-				);
+				const reply: unknown = JSON.parse(kernel.bootstrap_json());
+				const observed = RustRecordedAppliedSchema.parse(reply);
 				if (
 					observed.identityReplay.status !== "matched" ||
 					observed.identityReplay.consumed !== identities.length ||
@@ -453,6 +459,10 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 					);
 					return;
 				}
+				if (!equalProjectValueFn(reply, observed)) {
+					stopFn("bootstrap-failed", undefined, "Reply admission changed raw values.");
+					return;
+				}
 				phase = "running";
 				reportSafeFn({
 					kind: "ready",
@@ -462,7 +472,9 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				stopFn(
 					"bootstrap-failed",
 					undefined,
-					cause instanceof Error ? cause.message.slice(0, 512) : "Rust bootstrap failed.",
+					match(cause)
+						.with(P.instanceOf(Error), (error) => error.message.slice(0, 512))
+						.otherwise(() => "Rust bootstrap failed."),
 				);
 			}
 		},
@@ -479,16 +491,17 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				);
 			} catch (rustError) {
 				const primary = Cause.findError(cause);
-				const expectedTag = Result.isSuccess(primary)
-					? match(primary.success)
-							.with(
-								{
-									_tag: P.string,
-								},
-								({ _tag }) => _tag,
-							)
-							.otherwise(() => null)
-					: null;
+				const expectedTag = match(primary)
+					.with(
+						{
+							_tag: "Success",
+							success: {
+								_tag: P.select(P.string),
+							},
+						},
+						(tag) => tag,
+					)
+					.otherwise(() => null);
 				const actualTag = match(rustError)
 					.with(
 						{
