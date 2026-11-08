@@ -1,6 +1,6 @@
 import type { AtmosphereSamplePosition } from "~/atmosphere/type/AtmosphereSamplePosition";
 
-/** A fixed soft front crosses normalized Board X from left to right within 0..1 progress. */
+/** An Atmosphere selection command crosses normalized Board X with a fixed left-to-right soft front. */
 export const readAtmosphereSweepFn = (
 	progress: number,
 	position: AtmosphereSamplePosition,

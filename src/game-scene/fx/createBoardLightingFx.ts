@@ -10,7 +10,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { AtmosphereEnvironment } from "~/atmosphere/type/AtmosphereEnvironment";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
-import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimelineFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import type { BoardLighting } from "~/game-scene/service/BoardLighting";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
@@ -75,10 +74,6 @@ const usesMaterialSurfaceFn = (
 					.otherwise(() => false),
 		)
 		.otherwise(() => false);
-
-const isSpatialEnvironmentFn = (environment: AtmosphereEnvironment, time: number) =>
-	environment.transition !== undefined ||
-	readAtmosphereTimelineFn(environment.lighting, time).spatial;
 
 const readCelestialLightFn = (
 	lighting: AtmosphereLighting,
@@ -347,7 +342,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 								x,
 							}),
 						);
-					return !isSpatialEnvironmentFn(sampledProfile, sampledTime);
+					return sampledProfile.transition === undefined;
 				})
 				.with(
 					{
@@ -413,8 +408,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						);
 					};
 					return (
-						!isSpatialEnvironmentFn(handoff.from, handoff.fromTime) &&
-						!isSpatialEnvironmentFn(handoff.to, handoff.toTime)
+						handoff.from.transition === undefined && handoff.to.transition === undefined
 					);
 				});
 			const center = sampleFn(0.5, 0.5);
@@ -464,7 +458,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					: [
 							profile.transition.progress,
 						]),
-				...(isSpatialEnvironmentFn(profile, visible)
+				...(profile.transition !== undefined
 					? [
 							visible,
 						]

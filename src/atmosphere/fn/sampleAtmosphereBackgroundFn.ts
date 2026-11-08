@@ -40,7 +40,7 @@ const sampleDefinitionFn = (
 	];
 };
 
-/** A uniform distant backdrop samples the existing front at its center, never a clamped gameplay cell. */
+/** Daily blends cover the full window; an Atmosphere command samples its spatial front at center. */
 export const sampleAtmosphereBackgroundFn = (
 	environment: AtmosphereEnvironment,
 	time: number,

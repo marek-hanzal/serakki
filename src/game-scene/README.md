@@ -232,16 +232,17 @@ across it. Floor stencil clips the fake contact AO to real receiving pixels with
 [createBoardLightingFx](fx/createBoardLightingFx.ts) projects the existing stylized lighting model.
 [readBoardAtmosphereFn](fn/readBoardAtmosphereFn.ts) hydrates the Worker-selected immutable
 Atmosphere; [sampleAtmosphereEnvironmentFn](../atmosphere/fn/sampleAtmosphereEnvironmentFn.ts)
-keeps its independent Board/Item ambient, exposure, saturation, accepted clock and spatial fronts.
+keeps its independent Board/Item ambient, exposure, saturation and accepted clock. Daily blends share
+one linear progress across the whole scene and Background; Atmosphere commands retain spatial fronts.
 A 66×33 half-float texture contains the two 33×33 energy and grading planes. Camera motion
 changes neither authored illumination nor competing-light fill. Current and retained ready faces
 contribute their physical source and caster positions; loading faces and drag ghosts do not.
 Hover, drop feedback and assistance dimming do not attenuate physical source energy. Assistance
 removes shadow membership discretely until the Item is fully restored.
 
-Each visible lighting revision shares one immutable sample when the phase is spatially uniform;
-moving Sun/Moon bodies do not rebuild an unchanged energy/grading/fog field. Directional phases,
-captured handoffs and Space fronts keep exact positional sampling. A render-local point cache shares
+Each visible daily lighting revision shares one immutable sample across the Board;
+moving Sun/Moon bodies do not rebuild an unchanged energy/grading/fog field. Captured handoffs
+and Atmosphere command fronts keep exact positional sampling. A render-local point cache shares
 face/caster reads and clears before the next preparation, so paused Item motion cannot retain old poses.
 
 [createLightSourceIndexFx](../tile-rendering/fx/createLightSourceIndexFx.ts) shares one camera-independent

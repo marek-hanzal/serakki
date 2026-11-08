@@ -162,7 +162,7 @@ fn blend(from: BoardSample, to: BoardSample, progress: f64) -> BoardSample {
     }
 }
 
-fn sample(lighting: Option<&Lighting>, time: f64, x: f64) -> Result<BoardSample, EngineError> {
+fn sample(lighting: Option<&Lighting>, time: f64) -> Result<BoardSample, EngineError> {
     match segment(lighting, time) {
         TimelineSegment::Empty => Ok(BoardSample::default()),
         TimelineSegment::Settled(phase) => frame(phase),
@@ -170,19 +170,15 @@ fn sample(lighting: Option<&Lighting>, time: f64, x: f64) -> Result<BoardSample,
             if elapsed == 0.0 {
                 return frame(from);
             }
-            let progress = sweep(elapsed, x);
-            if progress == 0.0 {
-                return frame(from);
-            }
-            if progress == 1.0 {
+            if elapsed >= 1.0 {
                 return frame(to);
             }
-            Ok(blend(frame(from)?, frame(to)?, progress))
+            Ok(blend(frame(from)?, frame(to)?, elapsed))
         }
     }
 }
 
-/// Context selects the effective environment; the supplied pinned clock samples both fronts.
+/// The pinned clock samples uniform daily blends; commands retain their spatial front.
 pub fn sample_board(
     config: &GameConfig,
     context: &CheckpointState,
@@ -191,7 +187,7 @@ pub fn sample_board(
     normalized_x: f64,
 ) -> Result<LightRadiance, EngineError> {
     let current = read_lighting(config, effective_uid(config, context, space))?;
-    let sample = sample(current.as_ref(), time, normalized_x)?;
+    let sample = sample(current.as_ref(), time)?;
     let transition = context
         .atmosphere_by_space
         .as_ref()
@@ -202,7 +198,7 @@ pub fn sample_board(
     };
     let from = read_lighting(config, Some(&transition.from_atmosphere_uid))?;
     Ok(blend(
-        self::sample(from.as_ref(), time, normalized_x)?,
+        self::sample(from.as_ref(), time)?,
         sample,
         sweep(transition.elapsed / transition.duration, normalized_x),
     )

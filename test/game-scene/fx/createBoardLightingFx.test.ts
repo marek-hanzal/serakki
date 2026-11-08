@@ -235,15 +235,9 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	Effect.runSync(owner.setStaticTimeFx(691));
 	prepareFn();
 	expect(field.updateFn.mock.lastCall?.[0].lighting.ground).toBe(uniformGround);
-	expect(previousSampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(bodySweep, 690, {
-			x: 0.1,
-		}),
-	);
+	expect(previousSampleFn(0.1, 0.9)).toEqual(readAtmosphereLightingFn(bodySweep, 690));
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(bodySweep, 691, {
-			x: 0.1,
-		}),
+		readAtmosphereLightingFn(bodySweep, 691),
 	);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9).bodies).not.toEqual(
 		previousSampleFn(0.1, 0.9).bodies,
@@ -419,7 +413,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(field.captureFn).toHaveBeenCalledOnce();
 	immediate.updateFn(immediate.to);
 	immediate.completeFn?.();
-	Effect.runSync(owner.setStaticTimeFx(359.9));
+	Effect.runSync(owner.setStaticTimeFx(360));
 	boardWidth = 3584;
 	prepareFn();
 	expect(field.fogFn.mock.lastCall?.[0]).toMatchObject({
@@ -434,9 +428,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	expect(mistField[mistOffset + 33 * 4]).toBeCloseTo((0xd9 / 255) ** 2.2 * 0.28 * 0.65);
 	expect(mistField[mistOffset + 33 * 4 + 2]).toBeCloseTo((0xec / 255) ** 2.2 * 0.28 * 0.65);
 	expect(field.updateFn.mock.lastCall?.[0].lighting.sampleFn(0.1, 0.9)).toEqual(
-		readAtmosphereLightingFn(settings, 359.9, {
-			x: 0.1,
-		}),
+		readAtmosphereLightingFn(settings, 360),
 	);
 	boardWidth = 1536;
 	// A different Space can change its profile without a Tick; the old tween loses admission.

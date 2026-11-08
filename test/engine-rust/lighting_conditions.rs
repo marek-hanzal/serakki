@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use serakki_engine_experiment::atmosphere_observation::matches_phase;
+use serakki_engine_experiment::atmosphere_observation::{matches_phase, sample_board};
 use serakki_engine_experiment::condition::evaluate_condition_context;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
@@ -221,6 +221,20 @@ fn phase_conditions_observe_the_target_through_daily_blends_and_handoffs() {
     assert!(!matches_phase(&config, &facts, &daily, HOME, "cycle", Some("noon")).unwrap());
     assert!(!matches_phase(&config, &facts, &daily, HOME, "blue", None).unwrap());
     assert!(!matches_phase(&config, &facts, &context, HOME, "cycle", Some("night")).unwrap());
+
+    // Daily light must change from the window opening through its end at every Board position.
+    let mut uniform = daily.clone();
+    uniform.atmosphere_by_space =
+        Some(serde_json::from_value(json!({(HOME): {"atmosphereUid":"cycle"}})).unwrap());
+    for time in [690.0, 695.0, 705.0, 715.0, 720.0] {
+        let expected = 0.25 + (0.6 - 0.25) * (time - 690.0) / 30.0;
+        let center = sample_board(&config, &uniform, HOME, time, 0.5).unwrap();
+        for x in [0.0, 0.5, 1.0] {
+            let sample = sample_board(&config, &uniform, HOME, time, x).unwrap();
+            assert_eq!(sample, center);
+            assert!((sample.blue - expected).abs() < 1e-14);
+        }
+    }
 
     // The actual TS/WASM counterexample has scaled opening -2.5. Rounding it away from
     // zero moves the front enough to reject a paid start that TS admits at midnight.

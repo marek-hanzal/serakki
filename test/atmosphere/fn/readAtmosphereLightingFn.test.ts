@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { blendAtmosphereLightingFn } from "~/atmosphere/fn/blendAtmosphereLightingFn";
 import { readAtmosphereLightingFn } from "~/atmosphere/fn/readAtmosphereLightingFn";
 import { readAtmosphereSweepFn } from "~/atmosphere/fn/readAtmosphereSweepFn";
+import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { sampleAtmosphereBackgroundFn } from "~/atmosphere/fn/sampleAtmosphereBackgroundFn";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
@@ -61,7 +62,7 @@ const noon = {
 	},
 } satisfies AtmosphereLightingFrameSchema.Type;
 
-it("lands on the authored appearance at noon across the Board, with the same blend for background and lighting", () => {
+it("blends the whole Board and background throughout the complete incoming daily window", () => {
 	const lighting = AtmosphereLightingSchema.parse({
 		shadowCapacity: 1,
 		phases: [
@@ -85,18 +86,56 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 			},
 		],
 	});
-	const early = {
-		x: 0,
-	};
-	const late = {
-		...early,
-		x: 1,
-	};
 	const old = readAtmosphereLightingFn(lighting, 0);
-	expect(readAtmosphereLightingFn(lighting, 690, early)).toEqual(old);
-	expect(readAtmosphereLightingFn(lighting, 690, late)).toEqual(old);
-	expect(readAtmosphereLightingFn(lighting, 700, early).board.intensity).toBeGreaterThan(0.2);
-	expect(readAtmosphereLightingFn(lighting, 700, late)).toEqual(old);
+	const targetBackground = lighting.phases[1]!.frame.background;
+	expect(readAtmosphereLightingFn(lighting, 690)).toEqual(old);
+	for (const time of [
+		690,
+		695,
+		700,
+		705,
+		710,
+		715,
+		719.9999,
+		720,
+	]) {
+		const progress = (time - 690) / 30;
+		const sample = readAtmosphereLightingFn(lighting, time);
+		expect(sample.board.intensity).toBeCloseTo(0.2 + 0.6 * progress);
+		expect(sample.items.intensity).toBeCloseTo(0.1 + 0.1 * progress);
+		expect(sample.bloom).toBeCloseTo(0.3 * progress);
+		expect(sample.maxBrightness).toBeCloseTo(0.9 - 0.4 * progress);
+		for (const x of [
+			0,
+			0.5,
+			1,
+		])
+			expect(
+				sampleAtmosphereEnvironmentFn(
+					{
+						lighting,
+					},
+					time,
+					{
+						x,
+					},
+				),
+			).toEqual(sample);
+		expect(
+			sampleAtmosphereBackgroundFn(
+				{
+					lighting,
+				},
+				time,
+			)
+				.filter(({ background }) => background === targetBackground)
+				.reduce((sum, { weight }) => sum + weight, 0),
+		).toBeCloseTo(progress);
+		if (time > 690 && time < 720) {
+			expect(sample.board.intensity).toBeGreaterThan(0.2);
+			expect(sample.board.intensity).toBeLessThan(0.8);
+		}
+	}
 	const center = readAtmosphereLightingFn(lighting, 705);
 	expect(center.board.intensity).toBeCloseTo(0.5);
 	expect(center.items.intensity).toBeCloseTo(0.15);
@@ -128,8 +167,6 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 		intensity: 0.2,
 	});
 	expect(settled.boardOcclusionColor).toBe(0xffffff);
-	expect(readAtmosphereLightingFn(lighting, 720, early)).toEqual(settled);
-	expect(readAtmosphereLightingFn(lighting, 720, late)).toEqual(settled);
 	expect(readAtmosphereLightingFn(lighting, 1439.9999)).toEqual(settled);
 	expect(
 		sampleAtmosphereBackgroundFn(
@@ -173,7 +210,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 	});
 	expect(readAtmosphereLightingFn(lighting, 1410).board.intensity).toBe(0.8);
 	expect(readAtmosphereLightingFn(lighting, 1430).board.intensity).toBeCloseTo(0.5);
-	expect(readAtmosphereLightingFn(lighting, 0).board.intensity).toBeCloseTo(0.2);
+	expect(readAtmosphereLightingFn(lighting, 0).board.intensity).toBeCloseTo(0.35);
 	expect(readAtmosphereLightingFn(lighting, 10).board.intensity).toBe(0.2);
 
 	const [first, second] = lighting.phases;
@@ -224,7 +261,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 	).toBe(0.2);
 });
 
-it("keeps a left-to-right front and blends the surface ceiling with contact tint", () => {
+it("keeps a left-to-right Atmosphere command front and blends the surface ceiling with contact tint", () => {
 	const center = {
 		x: 0.5,
 	};

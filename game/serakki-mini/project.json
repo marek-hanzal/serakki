@@ -1,6 +1,6 @@
 {
 	"serakki": "0.6.1-dev.1",
-	"revision": 1794162418837,
+	"revision": 1794165619413,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -177,7 +177,7 @@
 						},
 						{
 							"blend": {
-								"duration": 45
+								"duration": 30
 							},
 							"frame": {
 								"background": {

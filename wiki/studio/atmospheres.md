@@ -34,7 +34,7 @@ Choose a [phase](../glossary.md#atmosphere-phase) on the **Timeline**, open **Ed
 
 A single phase is marked **All day**. Create a second phase to reveal **Phase start** and **Transition → Transition duration**.
 
-Every nonzero transition travels from left to right with a fixed soft edge. A blend must fit between its phase and the preceding phase, including across midnight. **Create phase** starts at the next free minute outside an existing blend. Edit **Phase start** to place it on the clock.
+Daily transitions blend the whole scene uniformly throughout the complete window. Lighting, fog, shadows, Bloom, Board AO and Background share the same linear progress: halfway through the window, each appearance has half its weight. A blend must fit between its phase and the preceding phase, including across midnight. **Create phase** starts at the next free minute outside an existing blend. Edit **Phase start** to place it on the clock.
 
 An **[Atmosphere](../glossary.md#atmosphere)** [Rule](../glossary.md#rule) can check the Atmosphere alone or an optional named daily phase on its origin [Space](../glossary.md#space) or a selected global Space. A phase lasts from its start time until the next phase, through visual daily blends and across midnight. Changing Atmospheres makes the target active for the Rule immediately, even while the visual transition continues. Remove explicit phase references before deleting a phase; Atmosphere-only Rules do not protect individual phases.
 

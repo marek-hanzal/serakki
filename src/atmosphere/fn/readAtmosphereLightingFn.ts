@@ -3,7 +3,6 @@ import { readAtmosphereTimelineFn } from "~/atmosphere/fn/readAtmosphereTimeline
 import type { AtmosphereLightingFrameSchema } from "~/atmosphere/schema/AtmosphereLightingFrameSchema";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import type { AtmosphereLighting } from "~/atmosphere/type/AtmosphereLighting";
-import type { AtmosphereSamplePosition } from "~/atmosphere/type/AtmosphereSamplePosition";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 
 const readFrameFn = (
@@ -38,13 +37,12 @@ const readFrameFn = (
 	shadowCapacity,
 });
 
-/** Shared engine/render sample. Spatial coordinates stay normalized to the whole Board through camera movement. */
+/** Shared spatially uniform daily lighting for engine facts and scene presentation. */
 export const readAtmosphereLightingFn = (
 	lighting: AtmosphereLightingSchema.Type | undefined,
 	gameTime: GameTimeSchema.Type,
-	position?: AtmosphereSamplePosition,
 ): AtmosphereLighting => {
-	const { from, to, progress } = readAtmosphereTimelineFn(lighting, gameTime, position);
+	const { from, to, progress } = readAtmosphereTimelineFn(lighting, gameTime);
 	const shadowCapacity = lighting?.shadowCapacity ?? 1;
 	if (to === undefined || progress === 0) return readFrameFn(from, shadowCapacity);
 	if (progress === 1) return readFrameFn(to, shadowCapacity);

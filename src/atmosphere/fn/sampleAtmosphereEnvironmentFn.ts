@@ -13,11 +13,11 @@ export const sampleAtmosphereEnvironmentFn = (
 		x: 0.5,
 	},
 ) => {
-	const current = readAtmosphereLightingFn(environment.lighting, time, position);
+	const current = readAtmosphereLightingFn(environment.lighting, time);
 	const transition = environment.transition;
 	if (transition === undefined) return current;
 	return blendAtmosphereLightingFn(
-		readAtmosphereLightingFn(transition.from, time, position),
+		readAtmosphereLightingFn(transition.from, time),
 		current,
 		readAtmosphereSweepFn(transition.progress, position),
 	);
