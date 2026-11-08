@@ -237,7 +237,7 @@ fn phase_conditions_observe_the_target_through_daily_blends_and_handoffs() {
     }
 
     // The actual TS/WASM counterexample has scaled opening -2.5. Rounding it away from
-    // zero moves the front enough to reject a paid start that TS admits at midnight.
+    // zero changes the daily blend enough to reject a paid start that TS admits at midnight.
     let mut source = source();
     source["state"]["time"] = json!(0);
     source["state"]["items"]
@@ -260,7 +260,7 @@ fn phase_conditions_observe_the_target_through_daily_blends_and_handoffs() {
     previous["frame"]["board"] = json!({ "color": "#FFFFFF", "intensity": 1 });
     cycle["lighting"]["phases"] = json!([edge, previous]);
     source["config"]["items"]["observer"]["conditions"].as_array_mut().expect("Observer Conditions exist")
-        .push(json!({ "uid": "fractional-opening", "title": "Fractional opening", "root": { "type": "illumination", "min": 0.1 } }));
+        .push(json!({ "uid": "fractional-opening", "title": "Fractional opening", "root": { "type": "illumination", "min": 0.3 } }));
     let (config, facts) = fixture(source.clone());
     assert!(evaluate(&config, &facts, &facts, "fractional-opening"));
 

@@ -509,6 +509,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	);
 	// A raw five-decimal duration makes the signed opening exactly -2.5 clock units.
 	// JS rounds toward +infinity; rounding away from zero incorrectly refuses this start.
+	// The 0.3 gate separates the correct 3/7 white residual from the wrong 1/7.
 	const fractional = OutcomeFixtureSchema.parse(lightingInput);
 	const fractionalCycle = fractional.config.atmospheres.find(({ uid }) => uid === "cycle");
 	assert.ok(fractionalCycle);
@@ -552,14 +553,14 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		},
 	};
 	const fractionalSample = yield* sampleFixtureFx(fractional);
-	assert.ok(fractionalSample.illuminance > 0.1);
+	assert.ok(fractionalSample.illuminance > 0.3);
 	addGateFn(
 		fractional,
 		"observer",
 		"fractional-opening",
 		{
 			type: "illumination",
-			min: 0.1,
+			min: 0.3,
 		},
 		[
 			mark,
