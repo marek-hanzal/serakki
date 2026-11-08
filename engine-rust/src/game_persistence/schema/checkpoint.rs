@@ -32,7 +32,7 @@ pub struct CheckpointState {
     pub atmosphere_by_space: Option<AtmosphereStateBySpace>,
 }
 
-/// Portable State excludes the live movement lease. RuntimeItem's own codec keeps it for
+/// Portable State excludes the live Item hold. RuntimeItem's own codec keeps it for
 /// exact terminal snapshots; projecting here leaves the canonical Item untouched.
 fn serialize_items<S: Serializer>(items: &[RuntimeItem], serializer: S) -> Result<S::Ok, S::Error> {
     let mut sequence = serializer.serialize_seq(Some(items.len()))?;

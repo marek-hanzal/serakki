@@ -3,7 +3,7 @@ use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 use crate::counter::CounterState;
 use crate::engine_error::{EngineError, ErrorKind};
@@ -18,7 +18,7 @@ pub struct RuntimeItem(Rc<RuntimeItemFields>);
 
 /// Canonical live fields with a portable codec; the session revision is never saved.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RuntimeItemFields {
     pub id: String,
     pub item_uid: String,
@@ -35,8 +35,6 @@ pub struct RuntimeItemFields {
     pub item_hold_id: Option<String>,
     #[serde(skip)]
     pub revision: String,
-    #[serde(flatten)]
-    unported: Map<String, Value>,
 }
 
 impl Deref for RuntimeItem {

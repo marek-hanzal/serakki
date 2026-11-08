@@ -174,9 +174,10 @@ saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner
 by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
 
 Checkpoint clones still copy vector structure and other owned values; Item/Job payloads
-and Space bindings are shared until a write detaches them. Ported fields have Rust contracts;
-opaque fields gain no additional
-gameplay validation merely by crossing the checkpoint codec.
+and Space bindings are shared until a write detaches them. `RuntimeItem` admits only its
+exact current fields and rejects unknown properties. Session revisions and Item holds are
+transient metadata excluded from portable State; terminal snapshots explicitly carry the
+revision and any live Item hold.
 
 ## Continuous comparison
 
