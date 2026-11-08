@@ -5,7 +5,6 @@ import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
-import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 
 export const IdentitySection = () => {
 	const { form, counterUid } = useFormSession();
@@ -58,15 +57,6 @@ export const IdentitySection = () => {
 						)}
 					</form.AppField>
 				</div>
-				<form.AppField name="music">
-					{(field) => (
-						<StudioMusicSelection
-							resourceUid={field.state.value}
-							onChangeFn={field.handleChange}
-							error={readStudioFieldErrorFn(field.state.meta.errors)}
-						/>
-					)}
-				</form.AppField>
 				<form.AppField name="keywords">
 					{(field) => (
 						<field.TextAreaField

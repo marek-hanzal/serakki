@@ -19,18 +19,11 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 	identity: {
 		title: "Item",
 		content: (
-			<>
-				<Markdown>
-					{
-						"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nApply and Receive work independently of Production and Intervals."
-					}
-				</Markdown>
-				<Markdown>
-					{
-						"Choose music to set the mood while the player explores this item's detail. Use **Play** to listen before choosing.\n\nThe music fades in gently and keeps playing while the detail is open. Each repeat starts somewhere different in the track, so it doesn't always sound the same.\n\nWhen the player closes the detail, the previous music picks up where it left off. Opening another item switches to that item's music, or returns to the regular playlist if none is set.\n\nLeave **Music** empty to keep the regular playlist playing.\n"
-					}
-				</Markdown>
-			</>
+			<Markdown>
+				{
+					"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nApply and Receive work independently of Production and Intervals."
+				}
+			</Markdown>
 		),
 	},
 	groups: {

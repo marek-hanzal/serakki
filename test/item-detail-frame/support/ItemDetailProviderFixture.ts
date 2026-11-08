@@ -71,7 +71,6 @@ export const renderProvider = async (
 	const providerGame = fixture.game;
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
-	const requestDetailMusicFn = vi.fn();
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -83,7 +82,6 @@ export const renderProvider = async (
 				{
 					value: {
 						playSfxEventFn,
-						requestDetailMusicFn,
 					},
 				},
 				createElement(
@@ -111,7 +109,6 @@ export const renderProvider = async (
 			return control;
 		},
 		playSfxEventFn,
-		requestDetailMusicFn,
 		createGameFn,
 		game: providerGame,
 		render,

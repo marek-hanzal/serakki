@@ -34,6 +34,7 @@ export const createBuildFixtureFn = () => {
 					title: "Night",
 					tracks: [
 						"night-theme",
+						"detail",
 					],
 				},
 			},
@@ -42,7 +43,6 @@ export const createBuildFixtureFn = () => {
 			water: {
 				...timeConditions,
 				...studioTestConfig.items.water,
-				music: "detail",
 				reactions: [
 					reaction,
 				],

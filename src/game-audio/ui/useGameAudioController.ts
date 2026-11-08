@@ -203,26 +203,11 @@ const useGameAudioAtoms = (game: GameEngine, directory: GameDirectoryDescriptor 
 				concurrent: true,
 			},
 		).pipe(Atom.setIdleTTL(0));
-		const requestDetailMusicAtom = RendererCommandRuntime.fn(
-			(resourceUid: string | undefined, get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) => audio.requestDetailMusicFx(resourceUid)),
-					Effect.catchCause((cause) =>
-						Cause.hasInterruptsOnly(cause)
-							? Effect.void
-							: logGameAudioFailureFx(
-									"Serakki detail music failed; gameplay continues.",
-									cause,
-								),
-					),
-				),
-		).pipe(Atom.setIdleTTL(0));
 		return {
 			audioAtom,
 			playBatchAtom,
 			playSfxEventAtom,
 			prepareAtom,
-			requestDetailMusicAtom,
 			unlockAtom,
 		};
 	}, [
@@ -236,7 +221,7 @@ export namespace useGameAudioController {
 	}
 }
 
-/** Binds exact-session cues and detail music; native installed Games borrow document playback. */
+/** Binds exact-session cues and playlist selection; native installed Games borrow document playback. */
 export const useGameAudioController = (): useGameAudioController.Output => {
 	const currentGame = useGameEngine();
 	const installed = useContext(PackageGameEngineContext);
@@ -254,7 +239,6 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const unlockFn = useAtomSet(audioAtoms.unlockAtom);
 	const playBatchFn = useAtomSet(audioAtoms.playBatchAtom);
 	const playSfxEventAtomFn = useAtomSet(audioAtoms.playSfxEventAtom);
-	const requestDetailMusicAtomFn = useAtomSet(audioAtoms.requestDetailMusicAtom);
 
 	useLayoutEffect(() => {
 		activeAudioAtomsRef.current = audioAtoms;
@@ -343,25 +327,12 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 			playSfxEventAtomFn,
 		],
 	);
-	const requestDetailMusicFn = useCallback(
-		(resourceUid: string | undefined) => {
-			if (!game.presentation.isRetiredFn() && activeAudioAtomsRef.current === audioAtoms)
-				requestDetailMusicAtomFn(resourceUid);
-		},
-		[
-			audioAtoms,
-			game,
-			requestDetailMusicAtomFn,
-		],
-	);
 	const control = useMemo(
 		() => ({
 			playSfxEventFn,
-			requestDetailMusicFn,
 		}),
 		[
 			playSfxEventFn,
-			requestDetailMusicFn,
 		],
 	);
 

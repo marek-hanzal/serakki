@@ -173,7 +173,6 @@ export const renderBoardFn = async ({
 			<GameAudioContext.Provider
 				value={{
 					playSfxEventFn: () => undefined,
-					requestDetailMusicFn: () => undefined,
 				}}
 			>
 				<GameMenuProvider>

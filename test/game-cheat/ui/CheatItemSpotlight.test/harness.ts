@@ -257,7 +257,6 @@ export const renderSpotlight = async ({
 						{
 							value: {
 								playSfxEventFn: () => undefined,
-								requestDetailMusicFn: () => undefined,
 							},
 						},
 						createElement(

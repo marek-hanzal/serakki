@@ -16,7 +16,7 @@ Open **Audio → Playlists**, create a named pool such as **Danger**, choose its
 
 Use a Reaction to switch when a threat appears, or a portal’s Line to change the mood when travelling. The selection stays active until another Outcome changes it and survives save/load. An empty selected pool is silent.
 
-An Item’s **Item → Music** selection supplies temporary music while its detail is open. Closing it returns to the background selection; this is useful for a landmark, character, or special chest.
+Opening or closing Item Detail keeps the current background music playing.
 
 ## Assign sound effects
 

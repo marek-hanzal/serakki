@@ -43326,7 +43326,6 @@
 				"description": "The first proper civic upgrade. More blueprints, more organization, and the beginning of paperwork as infrastructure.",
 				"ui": "production",
 				"progress": "default",
-				"music": "do3ht3r9ylfqeyv8dpvqyxsd",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e10a4aa2-0cf1-4fd0-9a4d-42ed3054e37e"
@@ -52797,7 +52796,6 @@
 				"description": "Source of the raw copper",
 				"ui": "production",
 				"progress": "default",
-				"music": "tmx2vzxypupe94xva967y0bo",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "4d4b7123-b1f7-4abe-9fb3-c2c217ee37b4"
@@ -79764,7 +79762,6 @@
 				"description": "Home, for a generous definition of home. Sketch your first blueprints here, build the basics, and try to turn a campsite into something that looks intentional.",
 				"ui": "production",
 				"progress": "default",
-				"music": "do3ht3r9ylfqeyv8dpvqyxsd",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "15a8de6f-66e6-4d2c-b10b-06a0a2bcc314"
@@ -82989,7 +82986,6 @@
 				"title": "Tavern",
 				"ui": "detail",
 				"progress": "default",
-				"music": "apkai01c677b0y8mq57avdaw",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "3ed7f2c4-686c-4847-a8bc-84da06250545"
@@ -83729,7 +83725,6 @@
 				"description": "We need raw ore, dudes",
 				"ui": "production",
 				"progress": "default",
-				"music": "tmx2vzxypupe94xva967y0bo",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "af4718f5-ee0c-45eb-851e-a074c783fcc8"

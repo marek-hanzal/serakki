@@ -28,6 +28,21 @@ it("rejects Item resource admission in both memory write paths without mutating 
 	);
 	const resources = repository.readResourcesFn();
 	const water = requireConfigItem(project.config, "water");
+	const invalidArtworkItem: typeof water = {
+		...water,
+		production: {
+			lines: [
+				{
+					uid: "icon-line",
+					title: "Icon",
+					input: [],
+					runtimeMs: 0,
+					ui: "default",
+					artwork: "hero",
+				},
+			],
+		},
+	};
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({
@@ -50,13 +65,10 @@ it("rejects Item resource admission in both memory write paths without mutating 
 			repository.upsertItemFx({
 				projectId: project.projectId,
 				expectedRevision: project.revision,
-				item: {
-					...water,
-					music: "item-water",
-				},
+				item: invalidArtworkItem,
 			}),
 		),
-	).rejects.toThrow("resource item-water must be music, but its type is artwork");
+	).rejects.toThrow("resource hero must be artwork, but its type is image");
 	await expect(
 		Effect.runPromise(
 			repository.replaceConfigFx({
@@ -65,15 +77,12 @@ it("rejects Item resource admission in both memory write paths without mutating 
 				config: {
 					...serializeGameConfigFn(project.config),
 					items: {
-						water: {
-							...water,
-							music: "item-water",
-						},
+						water: invalidArtworkItem,
 					},
 				},
 			}),
 		),
-	).rejects.toThrow("resource item-water must be music, but its type is artwork");
+	).rejects.toThrow("resource hero must be artwork, but its type is image");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	expect(repository.readResourcesFn()).toEqual(resources);
 	const repaired = await Effect.runPromise(

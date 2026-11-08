@@ -141,14 +141,12 @@ const createAudioHarness = ({
 	const unlock = vi.fn();
 	const play = vi.fn();
 	const setSound = vi.fn();
-	const requestDetailMusic = vi.fn();
 	const setPlaylist = vi.fn();
 	const close = vi.fn();
 	const audio = {
 		prepareFx: prepareFx ?? Effect.sync(() => prepare()),
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
-		requestDetailMusicFx: (resourceUid) => Effect.sync(() => requestDetailMusic(resourceUid)),
 		setPlaylistFx: (playlistUid) => Effect.sync(() => setPlaylist(playlistUid)),
 		releaseSessionFx: Effect.void,
 		setSoundFx: setSoundFx ?? ((sound) => Effect.sync(() => setSound(sound))),
@@ -160,7 +158,6 @@ const createAudioHarness = ({
 		play,
 		prepare,
 		setSound,
-		requestDetailMusic,
 		setPlaylist,
 		audio,
 		unlock,
@@ -378,7 +375,7 @@ describe("GameAudio", () => {
 		expect(harness.play).toHaveBeenCalledTimes(3);
 	});
 
-	it("rejects a retained detail-music control after unmount", async () => {
+	it("rejects a retained SFX control after unmount", async () => {
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
 		let control: GameAudioControl | undefined;
@@ -390,12 +387,19 @@ describe("GameAudio", () => {
 			}),
 		});
 		if (control === undefined) throw new Error("Missing Game audio control.");
-		control.requestDetailMusicFn("b");
-		await vi.waitFor(() => expect(harness.requestDetailMusic).toHaveBeenLastCalledWith("b"));
+		control.playSfxEventFn("item-detail:opened");
+		await vi.waitFor(() =>
+			expect(harness.play).toHaveBeenLastCalledWith([
+				{
+					event: "item-detail:opened",
+					strength: 1,
+				},
+			]),
+		);
 		await act(async () => root.unmount());
 		roots.splice(roots.indexOf(root), 1);
-		control.requestDetailMusicFn("stale");
-		expect(harness.requestDetailMusic).toHaveBeenCalledOnce();
+		control.playSfxEventFn("item-detail:closed");
+		expect(harness.play).toHaveBeenCalledOnce();
 	});
 
 	it("replaces the exact Game resource, closes the old audio, and routes later batches only to the new audio", async () => {

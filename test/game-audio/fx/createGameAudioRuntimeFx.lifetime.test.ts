@@ -41,8 +41,6 @@ const setupFx = Effect.gen(function* () {
 				resources: [
 					"global-a",
 					"global-b",
-					"detail-b",
-					"detail-c",
 					"forest-theme",
 					"cave-theme",
 				].map((uid) => ({
@@ -146,91 +144,21 @@ it.effect(
 		),
 );
 
-it.effect(
-	"retires pending metadata on replacement and joins its cleanup before closing AudioContext",
-	() =>
-		Effect.scoped(
-			Effect.gen(function* () {
-				const { harness, audio } = yield* setupFx;
-				yield* audio.requestDetailMusicFx("detail-b");
-				const b = harness.audios[2]!;
-				b.readyState = 0;
-				const removeB = vi.spyOn(b, "removeEventListener");
-				yield* Effect.yieldNow;
-				yield* audio.requestDetailMusicFx("detail-c");
-				const c = harness.audios[3]!;
-				c.readyState = 0;
-				const removeC = vi.spyOn(c, "removeEventListener");
-				yield* Effect.yieldNow;
-				expect(removeB).toHaveBeenCalledWith("loadedmetadata", expect.any(Function));
-				b.readyState = 1;
-				b.dispatchEvent(new Event("loadedmetadata"));
-				expect(b.play).not.toHaveBeenCalled();
-				yield* audio.closeFx;
-				const metadataCleanup = removeC.mock.calls.findIndex(
-					([type]) => type === "loadedmetadata",
-				);
-				expect(metadataCleanup).toBeGreaterThanOrEqual(0);
-				expect(removeC.mock.invocationCallOrder[metadataCleanup]).toBeLessThan(
-					harness.close.mock.invocationCallOrder[0]!,
-				);
-				c.readyState = 1;
-				c.dispatchEvent(new Event("loadedmetadata"));
-				yield* TestClock.adjust(2_000);
-				expect(c.play).not.toHaveBeenCalled();
-			}),
-		),
-);
-
-it.effect("an interrupted detail fade cannot clear a slot reused by a newer request", () =>
-	Effect.scoped(
-		Effect.gen(function* () {
-			const { harness, audio } = yield* setupFx;
-			const global = harness.audios[0]!;
-			yield* audio.requestDetailMusicFx("detail-b");
-			yield* Effect.yieldNow;
-			const b = harness.audios[2]!;
-			yield* TestClock.adjust(1_000);
-			yield* audio.requestDetailMusicFx("detail-c");
-			yield* Effect.yieldNow;
-			yield* TestClock.adjust(500);
-			yield* audio.requestDetailMusicFx("detail-b");
-			yield* Effect.yieldNow;
-			yield* TestClock.adjust(1_999);
-			expect(b.src).toBe("serakki://resource/detail-b");
-			expect(b.paused).toBe(false);
-			expect(global.paused).toBe(false);
-			yield* TestClock.adjust(1);
-			expect(b.src).toBe("serakki://resource/detail-b");
-			expect(b.paused).toBe(false);
-			expect(global.paused).toBe(true);
-			yield* audio.setPlaylistFx("forest");
-			expect(harness.audios.some(({ src }) => src.endsWith("forest-theme"))).toBe(false);
-			yield* audio.requestDetailMusicFx(undefined);
-			yield* Effect.yieldNow;
-			expect(b.paused).toBe(false);
-			expect(harness.audios.some(({ src }) => src.endsWith("forest-theme"))).toBe(true);
-			yield* TestClock.adjust(2_000);
-			expect(b.src).toBe("");
-		}),
-	),
-);
-
 it.effect("closes without waiting for native play and ignores its late settlement", () =>
 	Effect.scoped(
 		Effect.gen(function* () {
 			const { harness, audio } = yield* setupFx;
-			yield* audio.requestDetailMusicFx("detail-b");
-			const b = harness.audios[2]!;
+			const incoming = harness.audios[1]!;
 			let resolvePlayFn: () => void = () => undefined;
-			b.play.mockImplementationOnce(
+			incoming.play.mockImplementationOnce(
 				() =>
 					new Promise<void>((resolveFn) => {
 						resolvePlayFn = resolveFn;
 					}),
 			);
+			yield* audio.setPlaylistFx("forest");
 			yield* Effect.yieldNow;
-			expect(b.play).toHaveBeenCalledOnce();
+			expect(incoming.play).toHaveBeenCalledOnce();
 			yield* audio.closeFx;
 			expect(harness.close).toHaveBeenCalledOnce();
 			const ramps = harness.gains.map(
@@ -242,7 +170,7 @@ it.effect("closes without waiting for native play and ignores its late settlemen
 			expect(
 				harness.gains.map(({ gain }) => gain.linearRampToValueAtTime.mock.calls.length),
 			).toEqual(ramps);
-			expect(b.src).toBe("");
+			expect(incoming.src).toBe("");
 		}),
 	),
 );

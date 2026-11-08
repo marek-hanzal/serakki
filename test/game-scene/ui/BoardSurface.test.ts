@@ -62,7 +62,6 @@ const boardState = vi.hoisted(
 vi.mock("~/game-audio/ui/useGameAudioControl", () => {
 	const control = {
 		playSfxEventFn: vi.fn(),
-		requestDetailMusicFn: vi.fn(),
 	};
 	return {
 		useGameAudioControl: () => control,

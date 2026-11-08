@@ -13,7 +13,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
-import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -284,12 +283,6 @@ export const useItemDetailController = ({
 		controller.getSnapshotFn,
 		controller.getSnapshotFn,
 	);
-	useItemDetailMusic({
-		game,
-		readStateFn: controller.getSnapshotFn,
-		subscribeFn: controller.subscribeFn,
-		isCurrentFn,
-	});
 
 	const openSelectionFx = useCallback(
 		(selection: GameWorkerProtocolSchema.DetailSelection, origin: HTMLElement | null) =>

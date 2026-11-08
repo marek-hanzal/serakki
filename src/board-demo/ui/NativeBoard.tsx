@@ -8,7 +8,6 @@ import { useNativeBoardController } from "~/board-demo/ui/useNativeBoardControll
 
 // Website demos allow gameplay controls without requesting audio playback.
 const silentAudio: GameAudioControl = {
-	requestDetailMusicFn: () => undefined,
 	playSfxEventFn: () => undefined,
 };
 

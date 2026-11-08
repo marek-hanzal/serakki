@@ -16,7 +16,6 @@ export const ItemPatchSchema = z
 		ui: editableFields.ui.optional(),
 		trigger: editableFields.trigger.optional(),
 		progress: editableFields.progress.optional(),
-		music: editableFields.music.nullable(),
 		artwork: editableFields.artwork.optional(),
 		lighting: editableFields.lighting.nullable(),
 		conditions: editableFields.conditions.removeDefault().optional(),

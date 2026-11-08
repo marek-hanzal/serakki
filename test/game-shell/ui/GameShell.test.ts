@@ -90,7 +90,6 @@ const renderShell = async () => {
 				{
 					value: {
 						playSfxEventFn: vi.fn(),
-						requestDetailMusicFn: vi.fn(),
 					},
 				},
 				createElement(

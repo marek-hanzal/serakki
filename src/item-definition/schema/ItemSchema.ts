@@ -74,9 +74,6 @@ export const ItemSchema = z
 		progress: ItemProgressEnumSchema.describe(
 			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
 		),
-		music: IdSchema.optional().describe(
-			"Music resource requested while this item detail is open; omission keeps the global playlist.",
-		),
 		/**
 		 * Visual artwork definition used to render this item.
 		 */

@@ -271,7 +271,7 @@ export const StudioAudioResourceManager = ({
 									music ? (
 										<Markdown>
 											{
-												"Build the track library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.\n- Songs outside the playlist stay in the project library and do not play automatically.\n- **Unused** shows songs that are not assigned to the global playlist, a named playlist or an item detail.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
+												"Build the track library for your game. Import songs, find them quickly, and preview how they sound before using them in the game.\n\n- **Playlist** is the game's default background music. Songs added to it are shuffled and keep playing during gameplay.\n- Songs outside the playlist stay in the project library and do not play automatically.\n- **Unused** shows songs that are not assigned to the global playlist or a named playlist.\n- Song names come from the imported filenames.\n- **Play** previews one song at a time.\n- **Volume** changes only the preview volume on this page.\n"
 											}
 										</Markdown>
 									) : (

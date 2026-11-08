@@ -44,32 +44,11 @@ export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourc
 				}),
 			);
 		const withoutMusicReference =
-			resource.type === "music"
+			resource.type === "music" && project.config.music !== undefined
 				? prepareGameConfigFn(
 						GameConfigSchema.parse({
 							...serializeGameConfigFn(project.config),
-							items: Object.fromEntries(
-								Array.from(project.config.itemById.entries()).map(([uid, item]) => {
-									if (item.music !== resourceUid)
-										return [
-											uid,
-											item,
-										];
-									const { music: _music, ...withoutMusic } = item;
-									return [
-										uid,
-										withoutMusic,
-									];
-								}),
-							),
-							...(project.config.music === undefined
-								? {}
-								: {
-										music: removeMusicResourceFn(
-											project.config.music,
-											resourceUid,
-										),
-									}),
+							music: removeMusicResourceFn(project.config.music, resourceUid),
 						}),
 					)
 				: project.config;

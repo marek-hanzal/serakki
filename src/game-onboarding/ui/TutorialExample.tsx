@@ -22,7 +22,6 @@ import { PreviewStyle } from "~/ui/constant/PreviewStyle";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 const silentAudio: GameAudioControl = {
-	requestDetailMusicFn: () => undefined,
 	playSfxEventFn: () => undefined,
 };
 interface PracticeBoardProps extends usePracticeBoardController.Props {}

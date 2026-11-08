@@ -49,7 +49,6 @@ vi.mock("~/game-audio/fx/createGameAudioRuntimeFx", () => ({
 						observed.playing = yield* HostAudio;
 						yield* Effect.never;
 					}).pipe(Effect.onInterrupt(() => Effect.sync(() => observed.interrupted++))),
-				requestDetailMusicFx: () => Effect.void,
 				setPlaylistFx: () => Effect.void,
 				setSoundFx: () => Effect.void,
 				closeFx: Effect.sync(() => {

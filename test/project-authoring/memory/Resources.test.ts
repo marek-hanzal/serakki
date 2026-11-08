@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 
 const creation = {
 	version: {
@@ -248,13 +247,6 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 						"item:placed": "sfx",
 					},
 				},
-				items: {
-					...creation.config.items,
-					water: {
-						...creation.config.items.water!,
-						music: "music",
-					},
-				},
 			},
 		}),
 	);
@@ -288,7 +280,6 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			tracks: [],
 		},
 	});
-	expect(requireConfigItem(silentMusic.config, "water").music).toBeUndefined();
 	const silent = await Effect.runPromise(
 		repository.deleteResourceFx({
 			projectId: project.projectId,

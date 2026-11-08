@@ -167,8 +167,6 @@ export const createPackageAudioFx = Effect.fn("createPackageAudioFx")(function* 
 							prepareFx: admittedFx(audio.prepareFx),
 							unlockFx: admittedFx(audio.unlockFx),
 							playFx: (cues) => admittedFx(audio.playFx(cues)),
-							requestDetailMusicFx: (uid) =>
-								admittedFx(audio.requestDetailMusicFx(uid)),
 							setPlaylistFx: (uid) => admittedFx(audio.setPlaylistFx(uid)),
 							setSoundFx: (sound) => admittedFx(audio.setSoundFx(sound)),
 							releaseSessionFx: admittedFx(audio.releaseSessionFx),

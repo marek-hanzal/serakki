@@ -85,7 +85,6 @@ vi.mock("~/studio-board/ui/StudioBoardToolbar", () => ({
 vi.mock("~/game-shell/ui/PlayableGameResources", () => {
 	const control = {
 		playSfxEventFn: () => undefined,
-		requestDetailMusicFn: () => undefined,
 	};
 	return {
 		PlayableGameResources: ({ children }: PropsWithChildren) => (

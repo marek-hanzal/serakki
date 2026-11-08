@@ -213,7 +213,6 @@ export const setup = async ({
 					<GameAudioContext.Provider
 						value={{
 							playSfxEventFn: () => {},
-							requestDetailMusicFn: () => {},
 						}}
 					>
 						<GameEngineContext.Provider value={game}>

@@ -1,7 +1,6 @@
 import { CounterDefinitionDetail } from "~/counter/ui/CounterDefinitionDetail";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Gauge } from "lucide-react";
-import { StudioMusicSelection } from "~/music-authoring/ui/StudioMusicSelection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 import { CopyButton } from "~/ui/ui/CopyButton";
@@ -92,23 +91,18 @@ export const IdentityDetail = ({
 									</div>
 								}
 							/>
+							<DetailFact
+								label="Appearance"
+								value={
+									<span className="inline-flex flex-wrap items-baseline gap-x-1">
+										<MaterialDetailReference
+											materialUid={item.artwork.materialUid}
+										/>
+										<span>· ×{Number(item.artwork.scale.toFixed(2))}</span>
+									</span>
+								}
+							/>
 						</FactList>
-						<StudioMusicSelection
-							resourceUid={item.music}
-							summaryAside={
-								<DetailFact
-									label="Appearance"
-									value={
-										<span className="inline-flex flex-wrap items-baseline gap-x-1">
-											<MaterialDetailReference
-												materialUid={item.artwork.materialUid}
-											/>
-											<span>· ×{Number(item.artwork.scale.toFixed(2))}</span>
-										</span>
-									}
-								/>
-							}
-						/>
 						{counters.length === 0 ? null : (
 							<section
 								className="grid gap-4"

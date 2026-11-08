@@ -241,7 +241,6 @@ it("retains every authored resource identity and field path without inventing op
 			water: {
 				...timeConditions,
 				...studioTestConfig.items.water,
-				music: "detail-track",
 				artwork: {
 					...studioTestConfig.items.water.artwork,
 					materialUid: "surface:base",
@@ -362,16 +361,6 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"detail-track",
-				"music",
-				"item",
-				[
-					"items",
-					"water",
-					"music",
-				],
-			],
-			[
 				"base",
 				"artwork",
 				"project",
@@ -406,7 +395,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(19);
+	expect(references).toHaveLength(18);
 	for (const channel of [
 		"normal",
 		"roughness",

@@ -6,7 +6,6 @@ import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema"
 import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
 let closeFn: (() => Promise<void>) | undefined;
 afterEach(async () => {
@@ -25,14 +24,7 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 				minor: 0,
 			},
 			config: studioTestPayload.config,
-			resources: [
-				...studioTestPayload.resources,
-				{
-					uid: "music:assigned",
-					type: "music",
-					bytes: createTestOggOpusBytesFn(),
-				},
-			],
+			resources: studioTestPayload.resources,
 		}),
 	);
 	await Effect.runPromise(
@@ -41,7 +33,6 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 			expectedRevision: initial.revision,
 			item: {
 				...initial.config.itemById.get("water")!,
-				music: "music:assigned",
 				interval: [
 					{
 						uid: "phase",
@@ -66,7 +57,6 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 				itemUid: "water",
 				token: "accepted-snapshot",
 				patch: {
-					music: null,
 					interval: null,
 					title: "Renamed",
 				},
@@ -83,16 +73,11 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 	);
 	const saved = await Effect.runPromise(repository.readProjectFx(initial.projectId));
 	if (saved === null) throw new Error("Expected edited project.");
-	const {
-		music: _music,
-		interval: _interval,
-		...expected
-	} = project.config.itemById.get("water")!;
+	const { interval: _interval, ...expected } = project.config.itemById.get("water")!;
 	expect(saved.config.itemById.get("water")).toEqual({
 		...expected,
 		title: "Renamed",
 	});
-	expect(Object.hasOwn(saved.config.itemById.get("water")!, "music")).toBe(false);
 	expect(Object.hasOwn(saved.config.itemById.get("water")!, "interval")).toBe(false);
 	expect(notifyProjectChangedFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 	await expect(

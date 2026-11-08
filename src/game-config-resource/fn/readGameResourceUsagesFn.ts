@@ -24,7 +24,7 @@ export namespace readGameResourceUsagesFn {
 		  }
 		| {
 				readonly resourceUid: string;
-				readonly resourceType: "artwork" | "image" | "music";
+				readonly resourceType: "artwork" | "image";
 				readonly owner: "item";
 				readonly ownerId: string;
 				readonly ownerUid: string;
@@ -283,22 +283,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				"Item description",
 				itemUid,
 			);
-		if (item.music !== undefined) {
-			usages.push({
-				resourceUid: item.music,
-				resourceType: "music",
-				owner: "item",
-				ownerId: itemUid,
-				ownerUid: item.uid,
-				ownerLabel: item.title,
-				roleLabel: "Item detail music",
-				path: [
-					"items",
-					itemUid,
-					"music",
-				],
-			});
-		}
 		(item.production?.lines ?? []).forEach((production, index) => {
 			if (production.artwork === undefined) return;
 			usages.push({

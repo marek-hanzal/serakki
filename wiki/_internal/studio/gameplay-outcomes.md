@@ -26,7 +26,7 @@ An Interval pulse does not imply removal. If an Item should disappear at that po
 
 Hint: Playlist Outcome, Music
 
-`PlaylistOutcomeSchema` authors `{ type: 'playlist', playlistUid? }`. `playlistUid` selects an exact named entry from `music.playlists`; omit it to return to the global `music.playlist`. The outcome changes one global, save-backed playlist selection when it settles. Audio smoothly crossfades to a random song from the new pool and continues ordinary shuffled playback. It is not a temporary Item-detail request. Selecting the current pool does not restart it. Referenced playlists must exist and cannot be deleted until their outcome references are removed.
+`PlaylistOutcomeSchema` authors `{ type: 'playlist', playlistUid? }`. `playlistUid` selects an exact named entry from `music.playlists`; omit it to return to the global `music.playlist`. The outcome changes one global, save-backed playlist selection when it settles. Audio smoothly crossfades to a random song from the new pool and continues ordinary shuffled playback. Selecting the current pool does not restart it. Referenced playlists must exist and cannot be deleted until their outcome references are removed.
 
 ## Compound recipes
 
