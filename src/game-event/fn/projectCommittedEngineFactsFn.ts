@@ -40,139 +40,91 @@ const readPreviousIdsFn = (
 	return previousIds;
 };
 
-const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
-	facts.flatMap((fact): EngineFact[] => {
-		if (fact.type !== "outcome:applied")
-			return [
-				fact,
-			];
-		return fact.effects.flatMap((effect): EngineFact[] => {
-			switch (effect.type) {
-				case "move":
-				case "remove":
-				case "replace":
-				case "counter":
-				case "order":
-					return expandOutcomeFactsFn(effect.facts);
-				case "item": {
-					const applied: EngineFact = {
-						...fact,
-						effects: [
-							effect,
-						],
-					};
-					return effect.facts === undefined
-						? [
-								applied,
-							]
-						: [
-								applied,
-								...expandOutcomeFactsFn(effect.facts),
-							];
-				}
-				case "space-reset":
-					return [
-						{
-							...fact,
-							effects: [
-								effect,
-							],
-						},
-					];
-				default:
-					throw new NonExhaustiveError(effect satisfies never);
-			}
-		});
-	});
-
-const projectSpaceResetEventsFn = (
-	effect: EngineFact.AppliedOutcome.SpaceReset,
-): GameEventSchema.Type[] => [
-	...(effect.evacuation === undefined
-		? []
-		: [
-				effect.evacuation,
-			]),
-	...effect.removed.map(
-		(snapshot): GameEventSchema.Type => ({
-			type: GameEventEnumSchema.enum.ItemRemoved,
-			snapshot,
-		}),
-	),
-	{
-		type: GameEventEnumSchema.enum.SpaceReset,
-		space: effect.space,
-		spaceUid: effect.spaceUid,
-	},
-];
-
-/** Receipt expansion precedes membership coalescing; no Runtime endpoint participates here. */
+/** Ordered receipt expansion writes candidates once before endpoint membership coalescing. */
 const readEventCandidatesFn = (facts: readonly EngineFact[]): Candidate[] => {
 	const candidates: Candidate[] = [];
-	for (const fact of expandOutcomeFactsFn(facts)) {
-		switch (fact.type) {
-			case "outcome:applied":
-				for (const effect of fact.effects) {
-					switch (effect.type) {
-						case "move":
-						case "remove":
-						case "replace":
-						case "counter":
-						case "order":
-							continue;
-						case "space-reset":
-							candidates.push(...projectSpaceResetEventsFn(effect));
-							continue;
-						case "item":
-							for (const spawned of effect.placement.spawn) {
-								candidates.push({
-									type: GameEventEnumSchema.enum.ItemSpawned,
-									itemId: spawned.id,
-									itemUid: spawned.item.uid,
-									originItemId: fact.originItemId,
-									location: spawned.location,
-								});
-							}
-							break;
-						default:
-							throw new NonExhaustiveError(effect satisfies never);
+	const appendSpaceResetFn = (effect: EngineFact.AppliedOutcome.SpaceReset) => {
+		if (effect.evacuation !== undefined) candidates.push(effect.evacuation);
+		for (const snapshot of effect.removed)
+			candidates.push({
+				type: GameEventEnumSchema.enum.ItemRemoved,
+				snapshot,
+			});
+		candidates.push({
+			type: GameEventEnumSchema.enum.SpaceReset,
+			space: effect.space,
+			spaceUid: effect.spaceUid,
+		});
+	};
+	const appendFactsFn = (facts: readonly EngineFact[]) => {
+		for (const fact of facts) {
+			switch (fact.type) {
+				case "outcome:applied":
+					for (const effect of fact.effects) {
+						switch (effect.type) {
+							case "move":
+							case "remove":
+							case "replace":
+							case "counter":
+							case "order":
+								appendFactsFn(effect.facts);
+								continue;
+							case "space-reset":
+								appendSpaceResetFn(effect);
+								continue;
+							case "item":
+								for (const spawned of effect.placement.spawn) {
+									candidates.push({
+										type: GameEventEnumSchema.enum.ItemSpawned,
+										itemId: spawned.id,
+										itemUid: spawned.item.uid,
+										originItemId: fact.originItemId,
+										location: spawned.location,
+									});
+								}
+								if (effect.facts !== undefined) appendFactsFn(effect.facts);
+								break;
+							default:
+								throw new NonExhaustiveError(effect satisfies never);
+						}
 					}
-				}
-				break;
-			case "space:rebuilt":
-				candidates.push(...projectSpaceResetEventsFn(fact.effect));
-				break;
-			case "job:admitted":
-				candidates.push({
-					type: GameEventEnumSchema.enum.JobStarted,
-					space: fact.space,
-					jobId: fact.jobId,
-					ownerItemId: fact.ownerItemId,
-					itemUid: fact.itemUid,
-					productionUid: fact.productionUid,
-				});
-				break;
-			case "lifecycle:settled":
-			case GameEventEnumSchema.enum.CounterChanged:
-			case GameEventEnumSchema.enum.SpaceReset:
-			case GameEventEnumSchema.enum.CurrentSpaceChanged:
-			case GameEventEnumSchema.enum.JobStarted:
-			case GameEventEnumSchema.enum.JobCompleted:
-			case GameEventEnumSchema.enum.JobAborted:
-			case GameEventEnumSchema.enum.ItemInteracted:
-			case GameEventEnumSchema.enum.ItemSpawned:
-			case GameEventEnumSchema.enum.ItemPlaced:
-			case GameEventEnumSchema.enum.ItemMoved:
-			case GameEventEnumSchema.enum.ItemSwapped:
-			case GameEventEnumSchema.enum.ItemConsumed:
-			case GameEventEnumSchema.enum.ItemDisappeared:
-			case GameEventEnumSchema.enum.ItemRemoved:
-				candidates.push(fact);
-				break;
-			default:
-				throw new NonExhaustiveError(fact satisfies never);
+					break;
+				case "space:rebuilt":
+					appendSpaceResetFn(fact.effect);
+					break;
+				case "job:admitted":
+					candidates.push({
+						type: GameEventEnumSchema.enum.JobStarted,
+						space: fact.space,
+						jobId: fact.jobId,
+						ownerItemId: fact.ownerItemId,
+						itemUid: fact.itemUid,
+						productionUid: fact.productionUid,
+					});
+					break;
+				case "lifecycle:settled":
+				case GameEventEnumSchema.enum.CounterChanged:
+				case GameEventEnumSchema.enum.SpaceReset:
+				case GameEventEnumSchema.enum.CurrentSpaceChanged:
+				case GameEventEnumSchema.enum.JobStarted:
+				case GameEventEnumSchema.enum.JobCompleted:
+				case GameEventEnumSchema.enum.JobAborted:
+				case GameEventEnumSchema.enum.ItemInteracted:
+				case GameEventEnumSchema.enum.ItemSpawned:
+				case GameEventEnumSchema.enum.ItemPlaced:
+				case GameEventEnumSchema.enum.ItemMoved:
+				case GameEventEnumSchema.enum.ItemSwapped:
+				case GameEventEnumSchema.enum.ItemConsumed:
+				case GameEventEnumSchema.enum.ItemDisappeared:
+				case GameEventEnumSchema.enum.ItemRemoved:
+					candidates.push(fact);
+					break;
+				default:
+					throw new NonExhaustiveError(fact satisfies never);
+			}
 		}
-	}
+	};
+	appendFactsFn(facts);
 
 	return candidates;
 };
@@ -206,14 +158,7 @@ export const projectCommittedEngineFactsFn = ({
 	const candidates = readEventCandidatesFn(facts);
 
 	const previousIds = readPreviousIdsFn(previousRuntime.items, candidates);
-	const liveOrSettledJobIds = new Set(runtime.jobs.map((job) => job.id));
-	for (const candidate of candidates) {
-		if (
-			candidate.type === GameEventEnumSchema.enum.JobCompleted ||
-			candidate.type === GameEventEnumSchema.enum.JobAborted
-		)
-			liveOrSettledJobIds.add(candidate.jobId);
-	}
+	let liveOrSettledJobIds: Set<IdSchema.Type> | undefined;
 	const capturedIds = new Set<string>();
 	const committed: Candidate[] = [];
 	for (let index = candidates.length - 1; index >= 0; index -= 1) {
@@ -246,9 +191,19 @@ export const projectCommittedEngineFactsFn = ({
 					continue;
 				break;
 			}
-			case GameEventEnumSchema.enum.JobStarted:
+			case GameEventEnumSchema.enum.JobStarted: {
+				if (liveOrSettledJobIds === undefined) {
+					liveOrSettledJobIds = new Set(runtime.jobs.map((job) => job.id));
+					for (const event of candidates)
+						if (
+							event.type === GameEventEnumSchema.enum.JobCompleted ||
+							event.type === GameEventEnumSchema.enum.JobAborted
+						)
+							liveOrSettledJobIds.add(event.jobId);
+				}
 				if (!liveOrSettledJobIds.has(candidate.jobId)) continue;
 				break;
+			}
 			case GameEventEnumSchema.enum.ItemRemoved:
 				if (
 					!previousIds.has(candidate.snapshot.id) ||

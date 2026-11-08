@@ -441,6 +441,52 @@ it("reports an unknown outcome when a committed command loses its reply", async 
 	await client.closeFn("discard");
 });
 
+it("rejects a valid reply for another operation before settling the pending command", async () => {
+	const { client, worker } = await fixtureFn({
+		holdMutationReplies: () => true,
+	});
+	const command = client.requestFn({
+		op: "cheat.setSpeedUp",
+		payload: {
+			enabled: true,
+		},
+	});
+	const failed = expect(command).rejects.toMatchObject({
+		code: "outcome-unknown",
+	});
+	const reply = await vi.waitFor(() => {
+		const reply = worker.toHost.find(
+			(message) =>
+				message.kind === "reply" &&
+				message.outcome.kind === "ok" &&
+				message.outcome.result.op === "cheat.setSpeedUp",
+		);
+		if (reply?.kind !== "reply") throw new Error("Expected the held command reply.");
+		return reply;
+	});
+	worker.dispatchEvent(
+		new MessageEvent("message", {
+			data: {
+				...reply,
+				outcome: {
+					kind: "ok",
+					result: {
+						op: "game.acknowledgeEntry",
+						value: {
+							changed: true,
+						},
+					},
+				},
+			} satisfies GameWorkerProtocolSchema.Type,
+		}),
+	);
+	await failed;
+	expect(client.getFatalErrorFn()).toMatchObject({
+		code: "invalid-message",
+	});
+	expect(worker.terminated).toBe(true);
+});
+
 it("freezes the actual Worker when acquiring a new projection fails", async () => {
 	let reject = false;
 	const { client, worker } = await fixtureFn({

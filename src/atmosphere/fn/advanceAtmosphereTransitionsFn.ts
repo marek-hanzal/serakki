@@ -6,30 +6,29 @@ export const advanceAtmosphereTransitionsFn = (
 	minutes: number,
 	spaces?: ReadonlySet<string>,
 ) => {
-	if (states === undefined || !Object.values(states).some((s) => s.transition !== undefined))
-		return states;
-	return Object.fromEntries(
-		Object.entries(states).map(([space, state]) => {
-			if (state.transition === undefined || (spaces !== undefined && !spaces.has(space)))
-				return [
-					space,
-					state,
-				];
-			const elapsed = Math.round((state.transition.elapsed + minutes) * 10000) / 10000;
-			return [
-				space,
-				elapsed >= state.transition.duration
-					? {
-							atmosphereUid: state.atmosphereUid,
-						}
-					: {
-							...state,
-							transition: {
-								...state.transition,
-								elapsed,
-							},
+	if (states === undefined) return states;
+	let advanced: AtmosphereStateBySpaceSchema.Type | undefined;
+	for (const space of spaces ?? Object.keys(states)) {
+		if (!Object.prototype.propertyIsEnumerable.call(states, space)) continue;
+		const state = states[space];
+		const transition = state.transition;
+		if (transition === undefined) continue;
+		const elapsed = Math.round((transition.elapsed + minutes) * 10000) / 10000;
+		advanced ??= {
+			...states,
+		};
+		advanced[space] =
+			elapsed >= transition.duration
+				? {
+						atmosphereUid: state.atmosphereUid,
+					}
+				: {
+						...state,
+						transition: {
+							...transition,
+							elapsed,
 						},
-			];
-		}),
-	);
+					};
+	}
+	return advanced ?? states;
 };

@@ -1,8 +1,11 @@
 import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect, Option } from "effect";
+import { NonExhaustiveError } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { settleJobRuntimeFx } from "~/production-job/fx/settleJobRuntimeFx";
+import type { EngineFact } from "~/game-event/type/EngineFact";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
+import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
@@ -44,13 +47,11 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	const ownerSlot =
 		runtimeItemIndex?.findSlotFn(runtime.items, job.ownerItemId) ??
 		runtime.items.findIndex((item) => item.id === job.ownerItemId);
-	const runtimeOwner = runtime.items[ownerSlot];
-	if (runtimeOwner === undefined)
-		return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
-	yield* assertItemAvailableFx(runtimeOwner);
-	const completionOwner = runtimeOwner;
+	const owner = runtime.items[ownerSlot];
+	if (owner === undefined) return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
+	yield* assertItemAvailableFx(owner);
 	const line = readProductionLineFn({
-		item: completionOwner.item,
+		item: owner.item,
 		productionUid: job.productionUid,
 	});
 	if (line === undefined)
@@ -61,22 +62,46 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 		...runtime,
 		jobs: runtime.jobs.filter((candidate) => candidate.id !== job.id),
 	} satisfies RuntimeSchema.Type;
-	const completion = yield* makeJobSettlementRandomFx({
+	return yield* makeJobSettlementRandomFx({
 		job,
 		lineUid: line.uid,
-		program: settleJobRuntimeFx({
-			contextRuntime: runtime,
-			lineOutcome: line.outcome,
-			owner: completionOwner,
-			runtime: completionRuntime,
+		program: Effect.gen(function* () {
+			const outcome = yield* resolveOutcomeTableFx({
+				definitions: owner.item,
+				ownerItemId: owner.id,
+				subject: owner,
+				origin: owner.location,
+				contextRuntime: runtime,
+				outcome: line.outcome,
+			});
+			const applied = yield* applyOutcomeTableFx({
+				outcome,
+				runtime: completionRuntime,
+			});
+			switch (applied.type) {
+				case "block":
+					return yield* Effect.fail(applied.error);
+				case "success":
+					return {
+						runtime: applied.runtime,
+						facts:
+							applied.effects.length === 0
+								? []
+								: [
+										{
+											type: "outcome:applied",
+											originItemId: owner.id,
+											effects: applied.effects,
+										} satisfies EngineFact,
+									],
+					};
+				default:
+					throw new NonExhaustiveError(applied satisfies never);
+			}
 		}).pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),
 		),
 	});
-	return {
-		facts: completion.facts,
-		runtime: completion.runtime,
-	};
 });

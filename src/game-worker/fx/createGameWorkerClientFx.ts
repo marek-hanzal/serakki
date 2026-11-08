@@ -30,7 +30,6 @@ export namespace createGameWorkerClientFx {
 
 interface PendingRequest {
 	readonly op: GameWorkerProtocolSchema.Operation["op"];
-	readonly control: boolean;
 	readonly resolveFn: (reply: {
 		result: GameWorkerProtocolSchema.Result;
 		sequence: number;
@@ -280,21 +279,10 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				code: "cancelled",
 				message: "Request was cancelled before dispatch.",
 			} satisfies GameWorkerErrorSchema.Type);
-		const isControl = isControlFn(operation.op);
-		if (closing && !isControl)
+		if (closing && !isControlFn(operation.op))
 			return Promise.reject({
 				code: "closing",
 				message: "The engine session is closing.",
-			} satisfies GameWorkerErrorSchema.Type);
-		if (
-			!isControl &&
-			[
-				...pending.values(),
-			].filter((request) => !request.control).length >= limits.maxPendingRequests
-		)
-			return Promise.reject({
-				code: "too-many-requests",
-				message: "The engine request limit is reached.",
 			} satisfies GameWorkerErrorSchema.Type);
 		const requestId = ++nextRequestId;
 		return new Promise((resolveFn, rejectFn) => {
@@ -310,7 +298,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			const detachFn = () => signal?.removeEventListener("abort", onAbortFn);
 			pending.set(requestId, {
 				op: operation.op,
-				control: isControl,
 				resolveFn,
 				rejectFn,
 				detachFn,
@@ -392,19 +379,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 				admitted = true;
 			}
 			const reply = await rawRequestFn(operation, signal);
-			if (reply.result.op !== operation.op) {
-				const error: GameWorkerErrorSchema.Type = {
-					code: "invalid-message",
-					message: "Reply operation does not match its request.",
-				};
-				loseTransportFn(error);
-				throw {
-					code: "outcome-unknown",
-					message: error.message,
-				} satisfies GameWorkerErrorSchema.Type;
-			}
 			if (needsObservationFn(operation.op)) await waitForSequenceFn(reply.sequence);
-			// biome-ignore lint/nursery/noUnsafeTypeAssertion: The strict result union was validated on receipt and its op matched this exact pending generic request above.
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: Receipt admission validated the strict result union and matched its op to this exact pending request before resolving the Promise.
 			return reply.result.value as GameWorkerProtocolSchema.Value<Operation["op"]>;
 		} catch (cause) {
 			if (operation.op === "interaction.execute" && completedInteractionId !== null) {

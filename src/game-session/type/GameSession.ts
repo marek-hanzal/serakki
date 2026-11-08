@@ -12,7 +12,6 @@ import type { TickFx } from "~/game-tick/service/TickFx";
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type * as Atom from "effect/reactivity/Atom";
 
 export namespace GameSession {
 	export type Services =
@@ -28,7 +27,6 @@ export namespace GameSession {
 
 /**
  * Internal engine owner of one loaded game's Effect services and resources.
- * The transition Atom projects session truth without owning its execution lifetime.
  */
 export interface GameSession {
 	/** Saves and releases the session; a failed final save leaves it frozen and retryable. */
@@ -36,8 +34,6 @@ export interface GameSession {
 	/** Destructive disposal for hard reset or an unpublished bootstrap. */
 	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown, never>;
 	readonly flushSaveFx: Effect.Effect<void, unknown, never>;
-	/** Read-only renderer projection of the authoritative committed transition source. */
-	readonly committedTransitionAtom: Atom.Atom<CommittedTransitionSchema.Type>;
 	readonly getSnapshotFn: () => RuntimeSchema.Type;
 	/** Latest exact runtime plus the ordered facts and bounded outgoing snapshot for that commit. */
 	readonly getTransitionSnapshotFn: () => CommittedTransitionSchema.Type;

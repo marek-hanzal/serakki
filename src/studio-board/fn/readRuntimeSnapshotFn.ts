@@ -1,4 +1,4 @@
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { readRuntimeStateFieldsFn } from "~/game-persistence/fn/readRuntimeStateFieldsFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -15,10 +15,9 @@ export const readRuntimeSnapshotFn = (
 ): RuntimeSnapshotSchema.Type | undefined => {
 	if (itemId === undefined)
 		return {
-			...fromRuntimeFn({
-				runtime,
-			}),
+			...readRuntimeStateFieldsFn(runtime),
 			items: runtime.items.map(readItemFn),
+			jobs: runtime.jobs,
 		};
 	const item = runtime.items.find((entry) => entry.id === itemId);
 	if (item === undefined) return undefined;

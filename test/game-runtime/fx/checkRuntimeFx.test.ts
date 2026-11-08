@@ -149,6 +149,55 @@ it("checks each cell and refreshes geometry when the same instance switches defi
 				},
 			]);
 			expect((yield* checkFx(runtime)).issues).toEqual([]);
+			const collision = {
+				...rebound,
+				items: [
+					...rebound.items,
+					{
+						...rebound.items[1],
+						id: "outside:second",
+					},
+					{
+						...rebound.items[0],
+						id: "inside:second",
+					},
+					{
+						...rebound.items[0],
+						id: "inside:third",
+					},
+				],
+			};
+			const before = structuredClone(collision);
+			expect((yield* checkFx(collision)).issues).toEqual([
+				{
+					type: "location:occupied",
+					itemIds: [
+						"inside",
+						"inside:second",
+						"inside:third",
+					],
+					location: runtime.items[0].location,
+				},
+				{
+					type: "location:occupied",
+					itemIds: [
+						"outside",
+						"outside:second",
+					],
+					location: runtime.items[1].location,
+				},
+				{
+					type: "location:unavailable",
+					itemId: "outside",
+					location: runtime.items[1].location,
+				},
+				{
+					type: "location:unavailable",
+					itemId: "outside:second",
+					location: runtime.items[1].location,
+				},
+			]);
+			expect(collision).toEqual(before);
 		}),
 	);
 });

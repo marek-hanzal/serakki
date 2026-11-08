@@ -13,7 +13,6 @@ import {
 	Scope,
 	Semaphore,
 } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 
 import type { GameSession } from "~/game-session/type/GameSession";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
@@ -24,7 +23,6 @@ import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx"
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { GameSessionLayerFx } from "~/game-session/layer/GameSessionLayerFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -254,11 +252,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						).pipe(Scope.provide(sessionScope)),
 					);
 					const committedTransitions = yield* runManagedFx(CommittedTransitionsFx);
-					const committedTransitionSubscriptionAtom = Atom.subscriptionRef(
-						committedTransitions.ref,
-					);
-					const committedTransitionAtom: Atom.Atom<CommittedTransitionSchema.Type> =
-						Atom.readable((get) => get(committedTransitionSubscriptionAtom));
 					const runCommandFn = yield* runManagedFx(
 						FiberSet.makeRuntime<GameSession.Services>().pipe(
 							Scope.provide(commandScope),
@@ -493,7 +486,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						disposeFx: disposeWithSaveModeFx("flush"),
 						disposeWithoutSaveFx: disposeWithSaveModeFx("discard"),
 						flushSaveFx,
-						committedTransitionAtom,
 						failStopFn,
 						getFatalErrorFn: fatalSignal.getSnapshotFn,
 						awaitFatalQuiescenceFx: Effect.suspend(() =>

@@ -143,27 +143,22 @@ const checkRuntimeItemIdsFn = (runtime: RuntimeSchema.Type) => {
 const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig) => {
 	const occupancyIssues: LocationOccupiedIssueSchema.Type[] = [];
 	const geometryIssues: LocationUnavailableIssueSchema.Type[] = [];
-	const itemsByLocation = new Map<string, RuntimeItemSchema.Type[]>();
-	for (const item of runtime.items) {
-		const key = readGridLocationKeyFn(item.location);
-		const occupants = itemsByLocation.get(key);
-		if (occupants === undefined)
-			itemsByLocation.set(key, [
-				item,
-			]);
-		else occupants.push(item);
-	}
-	for (const items of itemsByLocation.values()) {
-		const first = items[0];
-		if (items.length <= 1 || first === undefined) continue;
-		occupancyIssues.push({
-			itemIds: items.map((item) => item.id),
-			location: first.location,
-			type: RuntimeCheckIssueEnumSchema.enum.LocationOccupied,
-		});
-	}
+	const firstByLocation = new Map<string, RuntimeItemSchema.Type>();
+	const collisionsByLocation = new Map<string, IdSchema.Type[]>();
 	const geometryBySpace = new Map<IdSchema.Type, SpaceGeometry | undefined>();
 	for (const item of runtime.items) {
+		const key = readGridLocationKeyFn(item.location);
+		const first = firstByLocation.get(key);
+		if (first === undefined) firstByLocation.set(key, item);
+		else {
+			const occupants = collisionsByLocation.get(key);
+			if (occupants === undefined)
+				collisionsByLocation.set(key, [
+					first.id,
+					item.id,
+				]);
+			else occupants.push(item.id);
+		}
 		const location = item.location;
 		// One immutable validation pass shares definition lookup, never cell checks.
 		if (!geometryBySpace.has(location.space))
@@ -191,6 +186,17 @@ const checkRuntimeLocationsFn = (runtime: RuntimeSchema.Type, config: GameConfig
 			location,
 		});
 	}
+	// Collision groups follow their first occupant, not their first repeated occurrence.
+	if (collisionsByLocation.size > 0)
+		for (const [key, first] of firstByLocation) {
+			const itemIds = collisionsByLocation.get(key);
+			if (itemIds === undefined) continue;
+			occupancyIssues.push({
+				itemIds,
+				location: first.location,
+				type: RuntimeCheckIssueEnumSchema.enum.LocationOccupied,
+			});
+		}
 
 	return [
 		...occupancyIssues,

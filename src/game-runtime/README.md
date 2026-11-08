@@ -206,6 +206,8 @@ The explicit Remove Outcome uses the same identity and recursive Inventory clean
 
 ### Installed save slots
 
+Save and complete-world diagnostics share [`readRuntimeStateFieldsFn`](../game-persistence/fn/readRuntimeStateFieldsFn.ts) for nonpopulation fields. Each projects Items once under its own contract: saves omit revisions and holds, while diagnostics retain them without first constructing discarded save Items.
+
 The existing Runtime Save mutex serializes autosave, manual snapshots and final flush. Installed-game storage keeps `current.serasave`, `manual.serasave`, `5-min.serasave`, `30-min.serasave`, and `4-hour.serasave` in the exact package directory. Desktop replaces a slot by renaming a temporary file; cloud writes the same opaque bytes directly to its account-scoped S3 object. Native modification time or S3 Last-Modified owns checkpoint age. Cloud first settles Current, then reads one fresh package inventory and batches writes to the exact due checkpoint paths; clearing batches all five removals. Manual saves and restore bypass checkpoint discovery. Its document-owned filesystem reuses one-hour operation grants while every inventory remains fresh; file sizes may change between writes. A failed native replacement leaves that slot's previous bytes and time intact. A save pass is not an aggregate transaction across slots: already-published slots may advance if a later checkpoint fails, and remaining due slots are retryable.
 
 Autosave coalesces Runtime changes into bounded time windows, so continuous Tick progress cannot postpone saving indefinitely. Each save reads the latest committed Runtime under the same mutex; event-only transitions never request a save.

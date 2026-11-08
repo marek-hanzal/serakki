@@ -317,9 +317,8 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 			)
 			.sort((a, b) => Number(b.enabled) - Number(a.enabled));
 		const lines = readDetailLinesFn({
-			states: states.filter(
-				(state) => displayed.includes(state) || state.line.uid === actionLine?.uid,
-			),
+			// The sole Action recipe retains its hidden Detail value; Production uses display order.
+			states: actionLine === undefined ? displayed : states,
 			live,
 			item,
 			activeJob,
@@ -364,11 +363,9 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							remainingMs: activeJob.remainingMs,
 							durationMs: activeJob.durationMs,
 						},
-			actionLine: lines.find((line) => line.productionUid === actionLine?.uid) ?? null,
+			actionLine: actionLine === undefined ? null : (lines[0] ?? null),
 			canMake,
-			lines: displayed.flatMap((state) =>
-				lines.filter((line) => line.productionUid === state.line.uid),
-			),
+			lines: actionLine !== undefined && displayed.length === 0 ? [] : lines,
 		} satisfies GameViewSchema.Detail;
 	}).pipe(
 		Effect.provideService(RuntimeFx, {
