@@ -11,8 +11,8 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
-import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
+import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
@@ -86,6 +86,13 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 	const runReleaseFn = yield* FiberSet.runtime(releases)();
 	let interaction: Interaction | null = null;
 	let retiredThrough = -1;
+	// Static Apply membership belongs to this Config; live candidate values never enter this slot.
+	let assistanceTargets:
+		| {
+				readonly definition: ItemSchema.Type;
+				readonly itemUids: ReadonlySet<string>;
+		  }
+		| undefined;
 
 	const releaseFx = (value: Interaction) =>
 		Effect.suspend(() => {
@@ -274,28 +281,12 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 					}).pipe(Effect.ensuring(cancelFx(interactionId))),
 			)
 			.exhaustive();
-	const readAssistanceFn = (
-		enabled: boolean,
+	const readAssistanceCandidateIdsFn = (
 		runtime: RuntimeSchema.Type,
 		source: RuntimeSchema.Type["items"][number],
+		targets: ReadonlySet<string>,
 	) => {
 		const candidateItemIds: string[] = [];
-		if (!enabled)
-			return {
-				enabled: false,
-				candidateItemIds,
-			};
-		const targets = new Set<string>();
-		for (const rule of source.item.interactions ?? []) {
-			if (rule.on === "receive") continue;
-			for (const item of selectItemsFn({
-				items: [
-					...config.itemById.values(),
-				],
-				selector: rule.selector,
-			}))
-				targets.add(item.uid);
-		}
 		for (const item of runtime.items) {
 			if (
 				item.id === source.id ||
@@ -313,10 +304,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			);
 			if (targets.has(item.item.uid) || receivesTransport) candidateItemIds.push(item.id);
 		}
-		return {
-			enabled: true,
-			candidateItemIds,
-		};
+		return candidateItemIds;
 	};
 	// Capture the lease with the publication snapshot, before any projection can yield.
 	const captureViewFn = (): createGameWorkerInteractionFx.ViewSnapshot | null =>
@@ -355,16 +343,47 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 							}),
 							Effect.provideService(GameConfigFx, config),
 						);
+			const enabled = readSimpleModeFn();
+			let candidateItemIds: string[];
+			if (enabled) {
+				let targets = assistanceTargets;
+				if (targets?.definition !== source.item) {
+					const itemUids = new Set<string>();
+					for (const item of config.itemById.values()) {
+						if (
+							source.item.interactions?.some(
+								(rule) =>
+									rule.on === "apply" &&
+									matchesItemSelectorFn({
+										item,
+										selector: rule.selector,
+									}),
+							)
+						)
+							itemUids.add(item.uid);
+					}
+					targets = {
+						definition: source.item,
+						itemUids,
+					};
+					assistanceTargets = targets;
+				}
+				candidateItemIds = readAssistanceCandidateIdsFn(runtime, source, targets.itemUids);
+			} else candidateItemIds = [];
 			return {
 				interactionId: value.id,
 				state: "active",
 				sourceItemId: value.source.itemId,
 				targetRevision: value.targetRevision,
 				preview,
-				assistance: readAssistanceFn(readSimpleModeFn(), runtime, source),
+				assistance: {
+					enabled,
+					candidateItemIds,
+				},
 			} satisfies GameViewSchema.Interaction;
 		});
 	const closeFx = Effect.sync(() => {
+		assistanceTargets = undefined;
 		if (interaction !== null) cancelFn(interaction.id);
 	}).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
 	return {

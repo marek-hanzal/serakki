@@ -611,14 +611,6 @@ const boardReadSchema = z.discriminatedUnion("kind", [
 		.object({
 			kind: z.literal("ready"),
 			board: GameViewSchema.shape.board.unwrap(),
-			claims: z.array(
-				z
-					.object({
-						itemId: IdSchema,
-						location: BoardLocationSchema,
-					})
-					.strict(),
-			),
 		})
 		.strict(),
 	z

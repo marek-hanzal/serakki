@@ -104,12 +104,6 @@ export const readGameWorkerQueryFx = Effect.fn("readGameWorkerQueryFx")(function
 									space,
 									boardEpoch,
 								}),
-								claims: runtime.items
-									.filter((item) => item.location.space === space)
-									.map((item) => ({
-										itemId: item.id,
-										location: item.location,
-									})),
 							},
 						},
 					};

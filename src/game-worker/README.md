@@ -114,7 +114,7 @@ capture and frame revisions precede any preparation yield. Target-only publicati
 one completed Board/Detail projection only for the identical committed transition, view selection,
 Detail subject, Board epoch and navigation notice. Every accepted transition or selection clears
 that receipt; a read overtaken by another transition cannot retain it. Interaction, session values,
-hints and frame receipts remain fresh. Candidate preparation and standalone Condition results
+hints and frame receipts remain fresh. Runtime candidate preparation and standalone Condition results
 never survive a publication; nested reads of another Runtime retain their existing mismatch fallback.
 Credit, coalescing, cadence and the value-only protocol are unchanged.
 
@@ -159,6 +159,10 @@ its source. The host explicitly cancels the interaction when its input flow reti
 monotonic target revision coalesced to the publication cadence. Projection identifies the
 source, preview and selector-based candidate Item IDs in the source Space; the host chooses
 how to present them. Preview grants no mutation authority. Simple mode reads the current host preference; changing it dirties the projection without replacing the interaction or its Item hold. Neither assistance nor active cheat permission is saved. Session `cheats.enabled` projects the host input; engine command admission reads that same input through `CheatModeFx`.
+
+The interaction owner lazily retains only the last exact immutable source definition's
+catalogue-derived Apply UID set under its factory Config. Close clears that single slot.
+Live eligibility, Receive rules and ordered candidate IDs are reread from every supplied Runtime.
 
 `interaction.execute` has three closed variants: `active` uses an interaction ID and its
 owned hold; `semantic` directly names source/target identities, definitions and cells;

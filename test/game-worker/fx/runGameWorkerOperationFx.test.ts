@@ -395,7 +395,6 @@ describe("runGameWorkerOperationFx", () => {
 							boardEpoch: context.boardEpoch,
 							space,
 						},
-						claims: expect.any(Array),
 					},
 				},
 			});

@@ -9,6 +9,7 @@ import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
+import { relocateBoardItemFx } from "~/item-placement/fx/relocateBoardItemFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startFx } from "~/game-start/fx/startFx";
 
@@ -169,6 +170,14 @@ describe("Worker item interaction ownership", () => {
 						...base.items.forge,
 						interactions: [
 							{
+								uid: "apply:water",
+								on: "apply",
+								selector: {
+									type: "item",
+									itemUid: "water",
+								},
+							},
+							{
 								uid: "receive:water",
 								on: "receive",
 								selector: {
@@ -183,11 +192,11 @@ describe("Worker item interaction ownership", () => {
 						uid: "unmatched",
 						interactions: [
 							{
-								uid: "receive:tool",
+								uid: "receive:forge",
 								on: "receive",
 								selector: {
 									type: "item",
-									itemUid: "tool",
+									itemUid: "forge",
 								},
 							},
 						],
@@ -196,6 +205,13 @@ describe("Worker item interaction ownership", () => {
 			}),
 		);
 		try {
+			const readViewFn = () =>
+				Effect.runPromise(
+					fixture.interaction.readViewFx(
+						fixture.session.getSnapshotFn(),
+						fixture.interaction.captureViewFn(),
+					),
+				);
 			for (const [index, itemUid] of [
 				"tool",
 				"forge",
@@ -256,12 +272,7 @@ describe("Worker item interaction ownership", () => {
 					},
 				},
 			});
-			const view = await Effect.runPromise(
-				fixture.interaction.readViewFx(
-					fixture.session.getSnapshotFn(),
-					fixture.interaction.captureViewFn(),
-				),
-			);
+			const view = await readViewFn();
 			expect(GameViewSchema.shape.interaction.parse(structuredClone(view))).toMatchObject({
 				state: "active",
 				preview: {
@@ -275,7 +286,65 @@ describe("Worker item interaction ownership", () => {
 					],
 				},
 			});
+			await fixture.session.runFn(
+				modifyRuntimeFx((runtime) =>
+					relocateBoardItemFx({
+						runtime,
+						itemId: "tool",
+						originItemId: "tool",
+						origin: {
+							...locationFn(1),
+							space: readSpaceInstanceIdFn({
+								spaceUid: "remote",
+							}),
+						},
+					}).pipe(
+						Effect.map(
+							(moved) =>
+								[
+									undefined,
+									moved.runtime,
+									moved.events,
+								] as const,
+						),
+					),
+				),
+			);
+			expect(await readViewFn()).toMatchObject({
+				state: "active",
+				assistance: {
+					enabled: true,
+					candidateItemIds: [
+						"forge",
+					],
+				},
+			});
 			await Effect.runPromise(fixture.interaction.cancelFx(1));
+			expect(
+				await Effect.runPromise(
+					fixture.interaction.startFx(
+						{
+							interactionId: 2,
+							itemId: target.id,
+							itemUid: target.item.uid,
+							location: target.location,
+						},
+						() => true,
+					),
+				),
+			).toBe(true);
+			expect(await readViewFn()).toMatchObject({
+				state: "active",
+				sourceItemId: "forge",
+				assistance: {
+					enabled: true,
+					candidateItemIds: [
+						"source",
+						"unmatched",
+					],
+				},
+			});
+			await Effect.runPromise(fixture.interaction.cancelFx(2));
 			expect(
 				await Effect.runPromise(
 					fixture.interaction.executeFx(
@@ -301,14 +370,7 @@ describe("Worker item interaction ownership", () => {
 			expect(
 				fixture.session.getSnapshotFn().items.find(({ id }) => id === "source")?.itemHoldId,
 			).toBeUndefined();
-			expect(
-				await Effect.runPromise(
-					fixture.interaction.readViewFx(
-						fixture.session.getSnapshotFn(),
-						fixture.interaction.captureViewFn(),
-					),
-				),
-			).toBeNull();
+			expect(await readViewFn()).toBeNull();
 		} finally {
 			await fixture.disposeFn();
 		}
