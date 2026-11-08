@@ -14,12 +14,15 @@ const HOME: &str = r#"["global","home"]"#;
 const REMOTE: &str = r#"["global","remote"]"#;
 
 fn source() -> Value {
-    serde_json::from_str(include_str!("intervals.json")).unwrap()
+    serde_json::from_str(include_str!("intervals.json"))
+        .expect("Synthetic Interval fixture must be valid JSON")
 }
 
 fn fixture(source: &Value) -> (GameConfig, RuntimeDraft) {
-    let config = GameConfig::from_value(source["config"].clone()).unwrap();
-    let mut state: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    let config = GameConfig::from_value(source["config"].clone())
+        .expect("Synthetic Interval Config must decode");
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
+        .expect("Synthetic Interval State must decode");
     for item in &mut state.items {
         item.revision = format!("revision:{}", item.id);
     }
@@ -33,7 +36,11 @@ fn fixture(source: &Value) -> (GameConfig, RuntimeDraft) {
 }
 
 fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
-    state.items.iter().find(|item| item.id == id).unwrap()
+    state
+        .items
+        .iter()
+        .find(|item| item.id == id)
+        .expect("Expected Interval owner must remain alive")
 }
 
 fn steps(
@@ -45,7 +52,8 @@ fn steps(
     let spaces = HashSet::from([HOME.to_owned()]);
     for _ in 0..count {
         let step_start = draft.state.clone();
-        advance(draft, &step_start, &spaces, config, identity).unwrap();
+        advance(draft, &step_start, &spaces, config, identity)
+            .expect("Synthetic Interval step must settle successfully");
     }
 }
 

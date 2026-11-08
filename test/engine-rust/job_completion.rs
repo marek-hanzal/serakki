@@ -1,4 +1,4 @@
-use serakki_engine_experiment::engine_error::ErrorCode;
+use serakki_engine_experiment::engine_error::ErrorKind;
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
@@ -10,12 +10,15 @@ use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serde_json::{Value, json};
 
 fn source() -> Value {
-    serde_json::from_str(include_str!("job-completion.json")).unwrap()
+    serde_json::from_str(include_str!("job-completion.json"))
+        .expect("Synthetic completion fixture is JSON")
 }
 
 fn fixture(source: Value) -> (GameConfig, Checkpoint) {
-    let config = GameConfig::from_value(source["config"].clone()).unwrap();
-    let mut state: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    let config =
+        GameConfig::from_value(source["config"].clone()).expect("Synthetic Config is admitted");
+    let mut state: CheckpointState =
+        serde_json::from_value(source["state"].clone()).expect("Synthetic State is admitted");
     for item in &mut state.items {
         item.revision = format!("revision:{}", item.id);
     }
@@ -27,10 +30,10 @@ fn charge(state: &CheckpointState) -> i64 {
         .items
         .iter()
         .find(|item| item.id == "owner")
-        .unwrap()
+        .expect("Synthetic producer remains live")
         .counters
         .as_ref()
-        .unwrap()["charge"]
+        .expect("Synthetic producer owns charge")["charge"]
         .value
         .hundredths()
 }
@@ -58,11 +61,15 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
     let changes: Vec<_> = runtime
         .events()
         .iter()
-        .filter_map(|event| match event {
-            GameEvent::CounterChanged {
+        .filter_map(|event| {
+            if let GameEvent::CounterChanged {
                 previous, state, ..
-            } => Some((previous.value.hundredths(), state.value.hundredths())),
-            _ => None,
+            } = event
+            {
+                Some((previous.value.hundredths(), state.value.hundredths()))
+            } else {
+                None
+            }
         })
         .collect();
     assert_eq!(changes, [(500, 400), (400, 500), (500, 700), (700, 800)]);
@@ -122,12 +129,12 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
         paid_events.as_slice(),
         [GameEvent::JobStarted(_), GameEvent::CounterChanged { .. }]
     ));
-    assert_eq!(
+    assert!(matches!(
         runtime
             .transact(|_, draft, _| attempt_completion(draft, &job.id, &config, &mut identity))
             .unwrap(),
-        CompletionStatus::Blocked
-    );
+        CompletionStatus::PaidReady { .. }
+    ));
     assert_eq!(runtime.checkpoint(), &paid);
     assert_eq!(runtime.events(), paid_events);
 
@@ -223,8 +230,15 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
 #[test]
 fn unsupported_output_rejects_the_parent_instead_of_retaining_blocked_work() {
     let mut source = source();
+    source["config"]["items"]["forge"]["conditions"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "uid":"spatial-output","title":"Spatial output",
+            "root":{"type":"range","min":1,"query":{"selector":{"type":"any"},"distance":"any"}}
+        }));
     source["config"]["items"]["forge"]["production"]["lines"][1]["outcome"] = json!({
-        "type": "sequence", "outcome": [{ "type": "order", "target": { "type": "self" }, "productionUid": "none" }]
+        "type": "sequence", "outcome": [{ "type": "counter", "counterUid":"charge", "delta":1,"available":"spatial-output" }]
     });
     let (config, initial) = fixture(source);
     let mut runtime = Runtime::new(initial.clone(), "errors").unwrap();
@@ -232,9 +246,55 @@ fn unsupported_output_rejects_the_parent_instead_of_retaining_blocked_work() {
     let error = runtime
         .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
         .unwrap_err();
-    assert_eq!(error.code, ErrorCode::UnsupportedOperation);
+    assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
+}
+
+// TS dies on corrupt canonical paid work. A native recoverable error would allow a caller
+// to keep running and misclassify a broken lifecycle as ordinary unavailable output.
+#[test]
+#[should_panic(expected = "A canonical paid Job must retain its exact live owner")]
+fn a_paid_job_without_its_exact_owner_is_a_hard_invariant_failure() {
+    let (config, initial) = fixture(source());
+    let mut draft = RuntimeDraft {
+        state: initial.state,
+        facts: Vec::new(),
+    };
+    draft.state.jobs = serde_json::from_value(json!([{
+        "id":"corrupt","ownerItemId":"retired","productionUid":"instant",
+        "durationMs":0,"remainingMs":0
+    }]))
+    .unwrap();
+    attempt_completion(
+        &mut draft,
+        "corrupt",
+        &config,
+        &mut RuntimeIdentity::new("corrupt"),
+    )
+    .unwrap();
+}
+
+#[test]
+#[should_panic(expected = "A canonical paid Job must retain its authored Production recipe")]
+fn a_paid_job_without_its_authored_recipe_is_a_hard_invariant_failure() {
+    let (config, initial) = fixture(source());
+    let mut draft = RuntimeDraft {
+        state: initial.state,
+        facts: Vec::new(),
+    };
+    draft.state.jobs = serde_json::from_value(json!([{
+        "id":"corrupt","ownerItemId":"owner","productionUid":"missing",
+        "durationMs":0,"remainingMs":0
+    }]))
+    .unwrap();
+    attempt_completion(
+        &mut draft,
+        "corrupt",
+        &config,
+        &mut RuntimeIdentity::new("corrupt"),
+    )
+    .unwrap();
 }
 
 // TS applyItemOutcomeFx.capacity accepts safe quantities above u32::MAX. Rust must not

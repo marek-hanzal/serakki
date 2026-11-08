@@ -1,0 +1,2 @@
+# Synthetic test assertions intentionally fail immediately on invalid setup or results.
+allow-unwrap-in-tests = true

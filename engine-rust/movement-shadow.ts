@@ -1,0 +1,371 @@
+import assert from "node:assert/strict";
+import { Effect } from "effect";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import {
+	OutcomeFixtureSchema,
+	addOutcomeLineFn,
+	advanceFn,
+	runOutcomeTracesFx,
+	startFn,
+	type OutcomeTrace,
+} from "./outcomes-shadow";
+
+const home = '["global","home"]';
+const remote = '["global","remote"]';
+const fresh = '["global","fresh"]';
+const carrierRoom = '["inventory","carrier","room"]';
+const nestedRoom = '["inventory","inner","room"]';
+
+const moveFn = (itemUid: string): OutcomeSchema.Type => ({
+	type: "move",
+	target: {
+		type: "item",
+		itemUid,
+	},
+});
+
+const positionedDrop: OutcomeSchema.Type = {
+	type: "item",
+	subject: "item",
+	itemUid: "parcel",
+	placement: "drop",
+	quantity: {
+		min: 2,
+		max: 2,
+	},
+	target: {
+		type: "position",
+		spaceUid: "fresh",
+		x: 1,
+		y: 0,
+	},
+};
+
+/** Deterministic routes retain exact identities, causal contacts and complete blocked candidates. */
+export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (input: unknown) {
+	const fixture = OutcomeFixtureSchema.parse(input);
+	const movement = structuredClone(fixture);
+	const movingOwner = movement.state.items.find((item) => item.id === "mover");
+	assert.ok(movingOwner?.counters?.gate);
+	movingOwner.counters.gate.value = 1;
+	addOutcomeLineFn(movement, "mover", "walk-contact", [
+		moveFn("contact"),
+	]);
+	addOutcomeLineFn(movement, "mover", "walk-carrier", [
+		moveFn("carrier"),
+	]);
+
+	const late = structuredClone(fixture);
+	late.state.jobs = [];
+	addOutcomeLineFn(late, "mover", "late-placement", [
+		moveFn("contact"),
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "parcel",
+			placement: "drop",
+			quantity: {
+				min: 15,
+				max: 15,
+			},
+		},
+	]);
+	addOutcomeLineFn(late, "carrier", "leave-home", [
+		{
+			type: "item",
+			subject: "self",
+			placement: "drop",
+			destination: {
+				type: "space",
+				spaceUid: "remote",
+			},
+		},
+	]);
+
+	const destinations = structuredClone(fixture);
+	const source = destinations.config.items.mover;
+	assert.ok(source?.interactions);
+	source.interactions.push({
+		uid: "transfer-to-carrier",
+		on: "apply",
+		selector: {
+			type: "item",
+			itemUid: "carrier",
+		},
+		dragged: {
+			type: "sequence",
+			outcome: [
+				{
+					type: "item",
+					subject: "self",
+					placement: "drop",
+					destination: {
+						type: "inventory",
+						owner: "interaction-target",
+						spaceUid: "room",
+					},
+				},
+			],
+		},
+	});
+	addOutcomeLineFn(destinations, "mover", "visit-carrier", [
+		moveFn("carrier"),
+	]);
+	addOutcomeLineFn(destinations, "mover", "go-previous", [
+		{
+			type: "item",
+			subject: "self",
+			placement: "drop",
+			destination: "previous",
+		},
+	]);
+	addOutcomeLineFn(destinations, "mover", "go-global", [
+		{
+			type: "item",
+			subject: "self",
+			placement: "drop",
+			destination: {
+				type: "space",
+				spaceUid: "remote",
+			},
+		},
+	]);
+	addOutcomeLineFn(destinations, "mover", "open-inventory", [
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "parcel",
+			placement: "drop",
+			quantity: {
+				min: 1,
+				max: 1,
+			},
+			destination: {
+				type: "inventory",
+				owner: "self",
+				spaceUid: "room",
+			},
+		},
+	]);
+	addOutcomeLineFn(destinations, "mover", "positioned-drop", [
+		positionedDrop,
+	]);
+
+	const contactRetry = structuredClone(fixture);
+	const parcel = contactRetry.config.items.parcel;
+	assert.ok(parcel?.interactions?.[0]);
+	parcel.conditions.push({
+		uid: "open-time",
+		title: "Open time",
+		root: {
+			type: "time",
+			min: 900,
+			max: 1000,
+			not: false,
+		},
+	});
+	parcel.interactions[0].available = "open-time";
+	addOutcomeLineFn(contactRetry, "mover", "retry-positioned", [
+		positionedDrop,
+	]);
+
+	const retired = structuredClone(fixture);
+	addOutcomeLineFn(retired, "mover", "replace-then-move", [
+		{
+			type: "replace",
+			itemUid: "parcel",
+		},
+		moveFn("contact"),
+	]);
+
+	const traces: OutcomeTrace[] = [
+		{
+			name: "move-live-targets-and-reentry",
+			fixture: movement,
+			operations: [
+				startFn("mover", "walk-contact"),
+				startFn("mover", "walk-carrier"),
+				startFn("mover", "walk-contact"),
+				startFn("mover", "walk-contact"),
+			],
+			assertFinal: (state) => {
+				const mover = state.items.find((item) => item.id === "mover");
+				assert.ok(mover);
+				assert.deepEqual(mover.location, {
+					scope: "board",
+					space: home,
+					position: {
+						x: 3,
+						y: 0,
+					},
+				});
+				assert.equal(mover.counters?.hits?.value, 2);
+				assert.equal(mover.interactionSequence, 1);
+				assert.equal(
+					state.items.find((item) => item.id === "goal")?.counters?.touches?.value,
+					0,
+				);
+				assert.equal(
+					state.items.find((item) => item.id === "remote-goal")?.location.space,
+					remote,
+				);
+				assert.deepEqual(state.jobs, movement.state.jobs);
+			},
+		},
+		{
+			name: "move-late-block-paid-retry",
+			fixture: late,
+			operations: [
+				startFn("mover", "late-placement"),
+				startFn("mover", "late-placement"),
+				startFn("carrier", "leave-home"),
+				advanceFn(1),
+			],
+			assertFinal: (state) => {
+				assert.equal(state.jobs.length, 0);
+				assert.equal(state.time, 720.0375);
+				assert.deepEqual(state.items.find((item) => item.id === "mover")?.location, {
+					scope: "board",
+					space: home,
+					position: {
+						x: 1,
+						y: 0,
+					},
+				});
+				assert.equal(
+					state.items.find((item) => item.id === "carrier")?.location.space,
+					remote,
+				);
+				assert.equal(
+					state.items.filter(
+						(item) => item.itemUid === "parcel" && item.location.space === home,
+					).length,
+					15,
+				);
+				assert.equal(
+					state.items.find((item) => item.id === "mover")?.counters?.hits?.value,
+					0,
+				);
+			},
+		},
+		{
+			name: "self-drop-destinations-and-positioned-contact",
+			fixture: destinations,
+			operations: [
+				startFn("mover", "visit-carrier"),
+				startFn("mover", "visit-carrier"),
+				startFn("mover", "visit-carrier"),
+				startFn("mover", "go-previous"),
+				startFn("mover", "go-global"),
+				startFn("mover", "open-inventory"),
+				startFn("mover", "positioned-drop"),
+			],
+			assertFinal: (state) => {
+				const mover = state.items.find((item) => item.id === "mover");
+				assert.ok(mover?.inventories?.room);
+				assert.deepEqual(mover.location, {
+					scope: "board",
+					space: remote,
+					position: {
+						x: 2,
+						y: 0,
+					},
+				});
+				assert.equal(mover.interactionSequence, 1);
+				assert.equal(state.spaceUidByInstance[carrierRoom], "wide");
+				assert.equal(state.spaceUidByInstance[mover.inventories.room], "room");
+				assert.ok(
+					state.items.some(
+						(item) =>
+							item.itemUid === "parcel" &&
+							item.location.space === mover.inventories?.room &&
+							item.location.position.x === 1 &&
+							item.location.position.y === 1,
+					),
+				);
+				const placed = state.items.filter(
+					(item) => item.itemUid === "parcel" && item.location.space === fresh,
+				);
+				assert.deepEqual(
+					placed.map((item) => item.counters?.uses?.value),
+					[
+						1,
+						0,
+					],
+				);
+				assert.deepEqual(
+					placed.map((item) => item.interactionSequence),
+					[
+						1,
+						undefined,
+					],
+				);
+				assert.deepEqual(state.jobs, destinations.state.jobs);
+				assert.equal(state.currentSpace, home);
+				assert.equal(state.previousSpace, nestedRoom);
+			},
+		},
+		{
+			name: "positioned-contact-block-and-retry",
+			fixture: contactRetry,
+			operations: [
+				startFn("mover", "retry-positioned"),
+				startFn("mover", "retry-positioned"),
+				{
+					op: "cheat.setEnabled",
+					payload: {
+						enabled: true,
+					},
+				},
+				{
+					op: "cheat.setWorldTime",
+					payload: {
+						time: 900,
+					},
+				},
+				advanceFn(1),
+			],
+			assertFinal: (state) => {
+				assert.equal(state.time, 900.0375);
+				assert.equal(state.jobs.length, 1);
+				assert.equal(state.jobs[0]?.id, "carrier-job");
+				assert.equal(state.jobs[0]?.remainingMs, 300);
+				assert.equal(state.items.filter((item) => item.location.space === fresh).length, 3);
+				const placed = state.items.filter(
+					(item) => item.itemUid === "parcel" && item.location.space === fresh,
+				);
+				assert.deepEqual(
+					placed.map((item) => item.counters?.uses?.value),
+					[
+						1,
+						0,
+					],
+				);
+				assert.equal(state.items.find((item) => item.id === "mover")?.location.space, home);
+			},
+		},
+		{
+			name: "move-keeps-retired-exact-self",
+			fixture: retired,
+			operations: [
+				startFn("mover", "replace-then-move"),
+			],
+			assertFinal: (state) => {
+				assert.ok(!state.items.some((item) => item.id === "mover"));
+				const successor = state.items.find((item) => item.itemUid === "parcel");
+				assert.ok(successor);
+				assert.deepEqual(successor.location, {
+					scope: "board",
+					space: home,
+					position: {
+						x: 0,
+						y: 1,
+					},
+				});
+				assert.equal(successor.counters?.uses?.value, 0);
+				assert.equal(successor.interactionSequence, undefined);
+			},
+		},
+	];
+	return yield* runOutcomeTracesFx(traces);
+});

@@ -13,7 +13,7 @@ use crate::item_query::Query;
 pub enum Input {
     Materials {
         query: Query,
-        quantity: usize,
+        quantity: u64,
     },
     Counter {
         counter_uid: String,

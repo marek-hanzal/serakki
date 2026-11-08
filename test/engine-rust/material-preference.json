@@ -1,0 +1,178 @@
+{
+  "config": {
+    "meta": {
+      "id": "material-preference",
+      "title": "Material preference",
+      "defaultSpaceSize": {
+        "width": 4,
+        "height": 3
+      }
+    },
+    "resources": {
+      "hero": "image:fixture"
+    },
+    "cursors": {},
+    "materials": [
+      {
+        "uid": "material:fixture",
+        "title": "Fixture",
+        "artworkUid": "artwork:fixture"
+      }
+    ],
+    "atmospheres": [
+      {
+        "uid": "atmosphere:fixture",
+        "title": "Fixture",
+        "lighting": {
+          "shadowCapacity": 1,
+          "frames": []
+        }
+      }
+    ],
+    "spaces": [
+      {
+        "uid": "metric",
+        "title": "Metric",
+        "width": 4,
+        "height": 3,
+        "mask": [],
+        "board": [],
+        "atmosphereUid": "atmosphere:fixture"
+      },
+      {
+        "uid": "room",
+        "title": "Room",
+        "width": 1,
+        "height": 1,
+        "mask": [],
+        "board": [],
+        "atmosphereUid": "atmosphere:fixture"
+      }
+    ],
+    "start": {
+      "time": 720,
+      "currentSpaceUid": "metric",
+      "initialSpaceUids": [
+        "metric"
+      ]
+    },
+    "items": {
+      "forge": {
+        "uid": "forge",
+        "title": "Forge",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [],
+        "production": {
+          "defaultLineUid": "pick",
+          "lines": [
+            {
+              "uid": "pick",
+              "title": "Pick",
+              "input": [
+                {
+                  "type": "materials",
+                  "quantity": 1,
+                  "query": {
+                    "distance": "any",
+                    "selector": {
+                      "type": "any"
+                    }
+                  }
+                }
+              ],
+              "runtimeMs": 100,
+              "ui": "default"
+            }
+          ]
+        }
+      },
+      "stock": {
+        "uid": "stock",
+        "title": "Stock",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": []
+      }
+    }
+  },
+  "state": {
+    "time": 720,
+    "simpleMode": false,
+    "entrySeen": false,
+    "cheats": {
+      "enabled": false,
+      "everEnabled": false,
+      "speedUpGameplay": false
+    },
+    "currentSpace": "[\"global\",\"metric\"]",
+    "spaceUidByInstance": {
+      "[\"global\",\"metric\"]": "metric",
+      "[\"inventory\",\"a\",\"room\"]": "room"
+    },
+    "items": [
+      {
+        "id": "owner",
+        "itemUid": "forge",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"metric\"]",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "a",
+        "itemUid": "stock",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"metric\"]",
+          "position": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "inventories": {
+          "room": "[\"inventory\",\"a\",\"room\"]"
+        }
+      },
+      {
+        "id": "b",
+        "itemUid": "stock",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"metric\"]",
+          "position": {
+            "x": 3,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "inside-a",
+        "itemUid": "stock",
+        "location": {
+          "scope": "board",
+          "space": "[\"inventory\",\"a\",\"room\"]",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        }
+      }
+    ],
+    "jobs": []
+  }
+}

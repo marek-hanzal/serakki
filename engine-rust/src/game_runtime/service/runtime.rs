@@ -1,4 +1,4 @@
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_event::{EngineFact, GameEvent, project_committed_facts};
 use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_random::SeededRandom;
@@ -21,7 +21,7 @@ impl Runtime {
     pub fn new(checkpoint: Checkpoint, seed: &str) -> Result<Self, EngineError> {
         if checkpoint.sequence > MAX_SEQUENCE {
             return Err(EngineError::new(
-                ErrorCode::InvalidRuntime,
+                ErrorKind::InvalidRuntime,
                 "Commit sequence exceeds the client number range.",
             ));
         }
@@ -94,7 +94,7 @@ impl Runtime {
         let changed = draft.state != *before || !events.is_empty();
         if changed && self.checkpoint.sequence == MAX_SEQUENCE {
             return Err(EngineError::new(
-                ErrorCode::InvalidRuntime,
+                ErrorKind::InvalidRuntime,
                 "Commit sequence exhausted.",
             ));
         }

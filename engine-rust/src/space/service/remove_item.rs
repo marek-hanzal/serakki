@@ -1,3 +1,5 @@
+use crate::input_plan_failure::InputPlanFailure;
+use crate::outcome_result::OutcomeBlockReason;
 use std::collections::HashSet;
 
 use crate::engine_error::EngineError;
@@ -22,8 +24,16 @@ pub fn remove_item(
     config: &GameConfig,
 ) -> Result<Vec<EngineFact>, EngineError> {
     if state.jobs.iter().any(|job| job.owner_item_id == item_id) {
-        return Err(EngineError::domain(
-            "JobOwnerBusyError",
+        return Err(EngineError::blocked(
+            OutcomeBlockReason::JobOwnerBusy {
+                owner_item_id: item_id.to_owned(),
+                job_ids: state
+                    .jobs
+                    .iter()
+                    .filter(|job| job.owner_item_id == item_id)
+                    .map(|job| job.id.clone())
+                    .collect(),
+            },
             "Material owns active work.",
         ));
     }
@@ -32,8 +42,14 @@ pub fn remove_item(
         .iter()
         .position(|item| item.id == item_id)
         .ok_or_else(|| {
-            EngineError::domain(
-                "InputRunPlanInvalidError",
+            EngineError::blocked(
+                OutcomeBlockReason::InputRunPlanInvalid {
+                    owner_item_id: None,
+                    production_uid: None,
+                    input_index: None,
+                    item_id: item_id.to_owned(),
+                    reason: InputPlanFailure::MaterialMissing,
+                },
                 "Selected material no longer exists.",
             )
         })?;

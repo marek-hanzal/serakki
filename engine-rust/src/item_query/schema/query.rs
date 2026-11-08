@@ -2,7 +2,7 @@ use serde::Deserialize;
 
 use crate::item_location::Distance;
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "kebab-case",

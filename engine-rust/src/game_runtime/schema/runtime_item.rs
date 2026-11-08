@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::counter::CounterState;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
 use crate::reaction_state::ReactionState;
@@ -27,6 +27,10 @@ pub struct RuntimeItem {
     pub reactions: Option<BTreeMap<String, ReactionState>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub reaction_sequence: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub interaction_sequence: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub movement_hold_id: Option<String>,
     #[serde(skip)]
     pub revision: String,
     #[serde(flatten)]
@@ -37,7 +41,7 @@ impl RuntimeItem {
     pub fn terminal_snapshot(&self, config: &GameConfig) -> Result<Value, EngineError> {
         let definition = config.items.get(&self.item_uid).ok_or_else(|| {
             EngineError::new(
-                ErrorCode::InvalidRuntime,
+                ErrorKind::InvalidRuntime,
                 "Removed Item definition is missing.",
             )
         })?;

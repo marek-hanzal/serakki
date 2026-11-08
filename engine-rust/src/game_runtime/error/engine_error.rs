@@ -1,6 +1,12 @@
 use serde::Serialize;
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+use crate::atmosphere_failure::AtmosphereFailure;
+use crate::condition_failure::ConditionFailure;
+use crate::line_run_failure::LineRunFailure;
+use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure};
+
+/// Wire vocabulary belongs only to serialization. Runtime decisions use ErrorKind.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum ErrorCode {
     InvalidMessage,
@@ -12,34 +18,208 @@ pub enum ErrorCode {
     ControlUnavailable,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ErrorKind {
+    InvalidMessage,
+    InvalidRuntime,
+    CheatsDisabled,
+    UnsupportedOperation,
+    Domain(Box<DomainError>),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum DomainError {
+    ItemNotFound {
+        item_id: Option<String>,
+        item_uid: Option<String>,
+    },
+    ProductionLineNotFound {
+        item_id: String,
+        production_uid: String,
+    },
+    CounterMissing {
+        item_id: String,
+        counter_uid: String,
+    },
+    ConditionEvaluation {
+        definitions_uid: String,
+        subject_item_id: String,
+        condition_uid: String,
+        reason: ConditionFailure,
+    },
+    ReactionStateMissing {
+        item_id: String,
+        item_uid: String,
+        reaction_uid: String,
+    },
+    OutcomeContextMissing {
+        item_id: String,
+        reason: OutcomeContextFailure,
+    },
+    OrderReference {
+        item_uid: String,
+        production_uid: String,
+    },
+    AtmosphereTransition {
+        space: String,
+        atmosphere_uid: String,
+        reason: AtmosphereFailure,
+    },
+    JobNotFound {
+        job_id: String,
+    },
+    JobNotReady {
+        job_id: String,
+        remaining_ms: u64,
+    },
+    LineRunUnavailable {
+        owner_item_id: String,
+        production_uid: String,
+        reason: LineRunFailure,
+    },
+    Blocked(OutcomeBlockReason),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EngineError {
-    pub code: ErrorCode,
+    pub kind: ErrorKind,
     pub message: String,
-    #[serde(rename = "domainTag", skip_serializing_if = "Option::is_none")]
-    pub domain_tag: Option<String>,
 }
 
 impl EngineError {
-    pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
+    pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
         Self {
-            code,
+            kind,
             message: message.into(),
-            domain_tag: None,
         }
     }
 
-    pub fn domain(tag: &str, message: impl Into<String>) -> Self {
-        Self {
-            code: match tag {
-                "ItemNotFoundError" => ErrorCode::OwnerUnavailable,
-                "ProductionLineNotFoundError" => ErrorCode::ControlUnavailable,
-                "CounterEvaluationError" | "InputRunPlanInvalidError" => ErrorCode::InvalidRuntime,
-                _ => ErrorCode::AdmissionRejected,
-            },
-            message: message.into(),
-            domain_tag: Some(tag.to_owned()),
+    pub fn domain(error: DomainError, message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Domain(Box::new(error)), message)
+    }
+
+    pub fn blocked(reason: OutcomeBlockReason, message: impl Into<String>) -> Self {
+        Self::domain(DomainError::Blocked(reason), message)
+    }
+
+    pub fn into_outcome_block(self) -> Result<OutcomeBlock, Self> {
+        match self.kind {
+            ErrorKind::Domain(domain) => {
+                if let DomainError::Blocked(reason) = *domain {
+                    Ok(OutcomeBlock {
+                        reason,
+                        message: self.message,
+                    })
+                } else {
+                    Err(Self {
+                        kind: ErrorKind::Domain(domain),
+                        message: self.message,
+                    })
+                }
+            }
+            ErrorKind::InvalidMessage
+            | ErrorKind::InvalidRuntime
+            | ErrorKind::CheatsDisabled
+            | ErrorKind::UnsupportedOperation => Err(self),
         }
+    }
+
+    pub fn code(&self) -> ErrorCode {
+        match &self.kind {
+            ErrorKind::InvalidMessage => ErrorCode::InvalidMessage,
+            ErrorKind::InvalidRuntime => ErrorCode::InvalidRuntime,
+            ErrorKind::CheatsDisabled => ErrorCode::CheatsDisabled,
+            ErrorKind::UnsupportedOperation => ErrorCode::UnsupportedOperation,
+            ErrorKind::Domain(domain) => match domain.as_ref() {
+                DomainError::ItemNotFound { .. } => ErrorCode::OwnerUnavailable,
+                DomainError::ProductionLineNotFound { .. } => ErrorCode::ControlUnavailable,
+                DomainError::CounterMissing { .. }
+                | DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid { .. }) => {
+                    ErrorCode::InvalidRuntime
+                }
+                DomainError::ConditionEvaluation { .. }
+                | DomainError::ReactionStateMissing { .. }
+                | DomainError::OutcomeContextMissing { .. }
+                | DomainError::OrderReference { .. }
+                | DomainError::AtmosphereTransition { .. }
+                | DomainError::JobNotFound { .. }
+                | DomainError::JobNotReady { .. }
+                | DomainError::LineRunUnavailable { .. }
+                | DomainError::Blocked(
+                    OutcomeBlockReason::OrderUnavailable { .. }
+                    | OutcomeBlockReason::MoveBlocked { .. }
+                    | OutcomeBlockReason::PlacementUnavailable { .. }
+                    | OutcomeBlockReason::SpaceNotFound { .. }
+                    | OutcomeBlockReason::InteractionUnavailable { .. }
+                    | OutcomeBlockReason::JobOwnerBusy { .. }
+                    | OutcomeBlockReason::DropDestinationUnavailable { .. }
+                    | OutcomeBlockReason::ItemOutcomeInteractionUnavailable { .. },
+                ) => ErrorCode::AdmissionRejected,
+            },
+        }
+    }
+
+    fn domain_tag(&self) -> Option<&'static str> {
+        match &self.kind {
+            ErrorKind::InvalidMessage
+            | ErrorKind::InvalidRuntime
+            | ErrorKind::CheatsDisabled
+            | ErrorKind::UnsupportedOperation => None,
+            ErrorKind::Domain(domain) => Some(match domain.as_ref() {
+                DomainError::ItemNotFound { .. } => "ItemNotFoundError",
+                DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
+                DomainError::CounterMissing { .. } => "CounterEvaluationError",
+                DomainError::ConditionEvaluation { .. } => "ConditionEvaluationError",
+                DomainError::ReactionStateMissing { .. } => "ReactionEvaluationError",
+                DomainError::OutcomeContextMissing { .. } => "OutcomeContextError",
+                DomainError::OrderReference { .. } => "OrderReferenceError",
+                DomainError::AtmosphereTransition { .. } => "AtmosphereTransitionError",
+                DomainError::JobNotFound { .. } => "JobNotFoundError",
+                DomainError::JobNotReady { .. } => "JobNotReadyError",
+                DomainError::LineRunUnavailable { .. } => "LineRunUnavailableError",
+                DomainError::Blocked(reason) => match reason {
+                    OutcomeBlockReason::OrderUnavailable { .. } => "OrderUnavailableError",
+                    OutcomeBlockReason::MoveBlocked { .. } => "MoveBlockedError",
+                    OutcomeBlockReason::PlacementUnavailable { .. } => "PlacementUnavailableError",
+                    OutcomeBlockReason::SpaceNotFound { .. } => "SpaceNotFoundError",
+                    OutcomeBlockReason::InteractionUnavailable { .. } => {
+                        "InteractionUnavailableError"
+                    }
+                    OutcomeBlockReason::InputRunPlanInvalid { .. } => "InputRunPlanInvalidError",
+                    OutcomeBlockReason::JobOwnerBusy { .. } => "JobOwnerBusyError",
+                    OutcomeBlockReason::DropDestinationUnavailable { .. } => {
+                        "DropDestinationUnavailableError"
+                    }
+                    OutcomeBlockReason::ItemOutcomeInteractionUnavailable { .. } => {
+                        "ItemOutcomeInteractionUnavailableError"
+                    }
+                },
+            }),
+        }
+    }
+}
+
+impl From<OutcomeBlock> for EngineError {
+    fn from(block: OutcomeBlock) -> Self {
+        Self::blocked(block.reason, block.message)
+    }
+}
+
+impl Serialize for EngineError {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct WireError<'a> {
+            code: ErrorCode,
+            message: &'a str,
+            #[serde(rename = "domainTag", skip_serializing_if = "Option::is_none")]
+            domain_tag: Option<&'static str>,
+        }
+        WireError {
+            code: self.code(),
+            message: &self.message,
+            domain_tag: self.domain_tag(),
+        }
+        .serialize(serializer)
     }
 }
 

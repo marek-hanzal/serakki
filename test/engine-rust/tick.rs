@@ -1,4 +1,4 @@
-use serakki_engine_experiment::engine_error::ErrorCode;
+use serakki_engine_experiment::engine_error::ErrorKind;
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::Checkpoint;
@@ -12,12 +12,16 @@ const REMOTE: &str = r#"["global","remote"]"#;
 const UNICODE: &str = r#"["global","🧪"]"#;
 
 fn config_source() -> Value {
-    let fixture: Value = serde_json::from_str(include_str!("production-start.json")).unwrap();
+    let fixture: Value = serde_json::from_str(include_str!("production-start.json"))
+        .expect("Synthetic Tick fixture is JSON");
     let mut config = fixture["config"].clone();
     let mut space = config["spaces"][1].clone();
     space["uid"] = json!("🧪");
     space["title"] = json!("Unicode room");
-    config["spaces"].as_array_mut().unwrap().push(space);
+    config["spaces"]
+        .as_array_mut()
+        .expect("Synthetic Config owns Spaces")
+        .push(space);
     config
 }
 
@@ -44,7 +48,7 @@ fn checkpoint(items: Vec<Value>, jobs: Vec<Value>, cursor: u64) -> Checkpoint {
             "items": items, "jobs": jobs
         }
     }))
-    .unwrap();
+    .expect("Synthetic Tick checkpoint is admitted");
     restore_revisions(&mut checkpoint);
     checkpoint
 }
@@ -63,7 +67,7 @@ fn advance(
 ) {
     runtime
         .transact_settled(|_, draft, _| replay(draft, elapsed_ms, config, identity))
-        .unwrap();
+        .expect("Synthetic Tick budget has no unexpected error");
 }
 
 // TS spaceCadence/gameTime cannot establish Rust's UTF-16 hashing, saved cursor or replay grouping.
@@ -165,9 +169,12 @@ fn completions_keep_the_post_clock_available_snapshot_and_stable_order() {
     let completed: Vec<_> = runtime
         .events()
         .iter()
-        .filter_map(|event| match event {
-            GameEvent::JobCompleted(job) => Some(job.job_id.as_str()),
-            _ => None,
+        .filter_map(|event| {
+            if let GameEvent::JobCompleted(job) = event {
+                Some(job.job_id.as_str())
+            } else {
+                None
+            }
         })
         .collect();
     assert_eq!(completed, ["job:a", "job:b"]);
@@ -202,32 +209,36 @@ fn native_ordering_rejects_unbound_and_czech_reference_locales_atomically() {
         let error = runtime
             .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
             .unwrap_err();
-        assert_eq!(error.code, ErrorCode::UnsupportedOperation);
+        assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
         assert_eq!(runtime.checkpoint(), &initial);
         assert!(runtime.events().is_empty());
     }
 }
 
-// A later selected Atmosphere transition must reject prior Job completion, clock and cursor.
+// A later selected unported Condition must reject prior Job completion, clock and cursor.
 #[test]
 fn a_later_unported_phase_rejects_the_whole_replay_budget() {
     let mut source = config_source();
     source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
+    let mut remote = source["items"]["tool"].clone();
+    remote["uid"] = json!("remote-tool");
+    remote["conditions"] = json!([{
+        "uid":"spatial-work","title":"Spatial work",
+        "root":{"type":"range","min":1,"query":{"selector":{"type":"any"},"distance":"any"}}
+    }]);
+    remote["production"]["lines"][0]["available"] = json!("spatial-work");
+    source["items"]["remote-tool"] = remote;
     let config = GameConfig::from_value(source).unwrap();
-    let mut initial = checkpoint(
+    let initial = checkpoint(
         vec![
             item("home", "tool", HOME, 0),
-            item("remote", "tool", REMOTE, 0),
+            item("remote", "remote-tool", REMOTE, 0),
         ],
-        vec![job("job:home", "home", "tool-idle", 100)],
+        vec![
+            job("job:home", "home", "tool-idle", 100),
+            job("job:remote", "remote", "tool-idle", 100),
+        ],
         17,
-    );
-    initial.state.atmosphere_by_space = Some(
-        serde_json::from_value(json!({ (REMOTE): {
-        "atmosphereUid": "atmosphere:fixture", "transition": { "duration": 1, "elapsed": 0.5,
-            "fromAtmosphereUid": "atmosphere:fixture" }
-    } }))
-        .unwrap(),
     );
     let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
     let mut identity = RuntimeIdentity::new("tick").with_ordering_locale("en-US");
@@ -235,15 +246,17 @@ fn a_later_unported_phase_rejects_the_whole_replay_budget() {
         .transact_settled(|_, draft, _| {
             let result = replay(draft, 200, &config, &mut identity);
             assert!(result.is_err());
-            assert_eq!(f64::from(draft.state.time), 0.0);
+            assert_eq!(f64::from(draft.state.time), 0.0375);
             assert_eq!(draft.state.space_simulation_cursor, Some(18));
-            assert!(draft.state.jobs.is_empty());
+            assert_eq!(draft.state.jobs.len(), 1);
+            assert_eq!(draft.state.jobs[0].id, "job:remote");
+            assert_eq!(draft.state.jobs[0].remaining_ms, 100);
             assert!(draft.facts.iter().any(|fact| matches!(fact,
             EngineFact::Event(GameEvent::JobCompleted(job)) if job.job_id == "job:home")));
             result
         })
         .unwrap_err();
-    assert_eq!(error.code, ErrorCode::UnsupportedOperation);
+    assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }

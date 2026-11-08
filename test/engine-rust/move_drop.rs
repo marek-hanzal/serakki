@@ -1,0 +1,518 @@
+use serakki_engine_experiment::board_geometry::BoardGeometry;
+use serakki_engine_experiment::counter::CounterNumber;
+use serakki_engine_experiment::drop_outcome::{ItemDropApply, apply_item};
+use serakki_engine_experiment::game_config::GameConfig;
+use serakki_engine_experiment::game_event::GameEvent;
+use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine_experiment::game_random::SeededRandom;
+use serakki_engine_experiment::game_runtime::Runtime;
+use serakki_engine_experiment::item_location::Position;
+use serakki_engine_experiment::item_query::Selector;
+use serakki_engine_experiment::move_outcome::apply as apply_move;
+use serakki_engine_experiment::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
+use serakki_engine_experiment::outcome_attempt::{AttemptStatus, attempt};
+use serakki_engine_experiment::outcome_execution::OutcomeExecution;
+use serakki_engine_experiment::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
+use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
+use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serde_json::{Value, json};
+
+const HOME: &str = r#"["global","home"]"#;
+const REMOTE: &str = r#"["global","remote"]"#;
+const FRESH: &str = r#"["global","fresh"]"#;
+const ROOM: &str = r#"["inventory","carrier","room"]"#;
+
+fn fixture() -> (Value, Checkpoint) {
+    let source: Value = serde_json::from_str(include_str!("move-drop.json"))
+        .expect("Synthetic Move/Drop fixture must be valid JSON");
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
+        .expect("Synthetic Move/Drop State must decode");
+    for item in &mut state.items {
+        item.revision = format!("revision:{}", item.id);
+    }
+    (
+        source["config"].clone(),
+        Checkpoint {
+            sequence: 12,
+            state,
+        },
+    )
+}
+
+fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
+    state
+        .items
+        .iter()
+        .find(|item| item.id == id)
+        .expect("Expected Move/Drop owner must remain alive")
+}
+
+fn set_counter(checkpoint: &mut Checkpoint, id: &str, uid: &str, value: i64) {
+    checkpoint
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == id)
+        .expect("Synthetic Move/Drop Counter owner must exist")
+        .counters
+        .as_mut()
+        .expect("Synthetic Move/Drop owner must have Counters")
+        .get_mut(uid)
+        .expect("Synthetic Move/Drop Counter must exist")
+        .value = CounterNumber::from_hundredths(value)
+        .expect("Synthetic Move/Drop Counter value must fit the technical bound");
+}
+
+fn value(item: &RuntimeItem, uid: &str) -> i64 {
+    item.counters
+        .as_ref()
+        .expect("Synthetic Move/Drop owner must have Counters")[uid]
+        .value
+        .hundredths()
+}
+
+fn run(
+    runtime: &mut Runtime,
+    owner_id: &str,
+    outcomes: Vec<Value>,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> AttemptStatus {
+    runtime
+        .transact(|_, draft, _| {
+            let subject = owner(&draft.state, owner_id).clone();
+            attempt(
+                draft,
+                &subject,
+                &json!({ "type": "sequence", "outcome": outcomes }),
+                None,
+                "move-drop-proof",
+                config,
+                identity,
+            )
+        })
+        .expect("Synthetic Move/Drop attempt must complete without a hard failure")
+}
+
+fn move_to(item_uid: &str) -> Value {
+    json!({ "type": "move", "target": { "type": "item", "itemUid": item_uid } })
+}
+
+fn drop_parcel(quantity: u64) -> Value {
+    json!({ "type": "item", "subject": "item", "itemUid": "parcel", "placement": "random",
+        "quantity": { "min": quantity, "max": quantity } })
+}
+
+// Existing TS route proofs do not execute Rust's BFS or its diagonal corner admission.
+#[test]
+fn routing_uses_reachable_endpoints_row_ties_and_free_orthogonal_corners() {
+    let position = |x, y| Position { x, y };
+    let geometry = BoardGeometry {
+        width: 7,
+        height: 9,
+        mask: [
+            (1, 3),
+            (2, 3),
+            (3, 3),
+            (1, 4),
+            (3, 4),
+            (1, 5),
+            (2, 5),
+            (3, 5),
+        ]
+        .map(|(x, y)| position(x, y))
+        .to_vec(),
+    };
+    let targets = vec![
+        MoveTarget {
+            item_id: "lower".into(),
+            position: position(6, 6),
+        },
+        MoveTarget {
+            item_id: "sealed".into(),
+            position: position(2, 4),
+        },
+        MoveTarget {
+            item_id: "upper".into(),
+            position: position(6, 2),
+        },
+    ];
+    let claims: Vec<_> = targets
+        .iter()
+        .map(|target| target.position.clone())
+        .collect();
+    let MovePlan::Target {
+        step,
+        target_item_id,
+        distance,
+        ..
+    } = read_move_path(
+        &geometry,
+        &position(0, 4),
+        &claims,
+        MoveGoal::Nearest { targets: &targets },
+    )
+    else {
+        panic!("Expected reachable upper target");
+    };
+    assert_eq!((target_item_id.as_str(), distance), ("upper", 8));
+    assert_eq!(step.position, position(0, 3));
+    assert_eq!(step.contact_item_id, None);
+    let geometry = BoardGeometry {
+        width: 2,
+        height: 2,
+        mask: vec![position(0, 1)],
+    };
+    let targets = [MoveTarget {
+        item_id: "target".into(),
+        position: position(1, 1),
+    }];
+    assert!(matches!(
+        read_move_path(
+            &geometry,
+            &position(0, 0),
+            &[position(1, 1), position(1, 0)],
+            MoveGoal::Nearest { targets: &targets }
+        ),
+        MovePlan::Blocked { .. }
+    ));
+    let MovePlan::Target { step, distance, .. } = read_move_path(
+        &geometry,
+        &position(0, 0),
+        &[position(1, 1)],
+        MoveGoal::Nearest { targets: &targets },
+    ) else {
+        panic!("Expected open orthogonal route");
+    };
+    assert_eq!(step.position, position(1, 0));
+    assert_eq!(distance, 2);
+}
+
+// Protect the independent Rust transaction and contact wiring, not merely selector matching.
+#[test]
+fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_contact() {
+    let (source, initial) = fixture();
+    let config = GameConfig::from_value(source).unwrap();
+    let mut identity = RuntimeIdentity::new("move").with_ordering_locale("en-US");
+    let mut runtime = Runtime::new(initial, "move-seed").unwrap();
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "mover",
+            vec![move_to("contact")],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    assert_eq!(
+        owner(&runtime.checkpoint().state, "mover")
+            .location
+            .position,
+        Position { x: 1, y: 0 }
+    );
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "mover",
+            vec![move_to("carrier")],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    assert_eq!(
+        owner(&runtime.checkpoint().state, "mover")
+            .location
+            .position,
+        Position { x: 2, y: 1 }
+    );
+    assert_eq!(
+        owner(&runtime.checkpoint().state, "remote-goal")
+            .location
+            .space,
+        REMOTE
+    );
+    let before = runtime.checkpoint().clone();
+    let events = runtime.events().to_vec();
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "mover",
+            vec![move_to("contact"), drop_parcel(4_294_967_296)],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Blocked(_)
+    ));
+    assert_eq!(runtime.checkpoint(), &before);
+    assert_eq!(runtime.events(), events);
+    assert_eq!(identity.issue().unwrap(), "move:4");
+
+    let mut held = before.clone();
+    held.state
+        .items
+        .iter_mut()
+        .find(|item| item.id == "mover")
+        .unwrap()
+        .movement_hold_id = Some("drag".into());
+    let held_before = held.clone();
+    let mut held = Runtime::new(held, "move-seed").unwrap();
+    let mut random = SeededRandom::new("held");
+    let untouched = random.clone();
+    let movement = ResolvedMove {
+        owner_item_id: "mover".into(),
+        owner_item_uid: "mover".into(),
+        target: Some(Selector::Any),
+    };
+    assert!(
+        held.transact(|pinned, draft, _| apply_move(
+            draft,
+            &movement,
+            pinned,
+            &config,
+            &mut identity,
+            &mut random,
+            &OutcomeExecution::new()
+        ))
+        .is_err()
+    );
+    assert_eq!(random, untouched);
+    assert_eq!(held.checkpoint(), &held_before);
+
+    let mut adjacent = before;
+    adjacent
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == "mover")
+        .unwrap()
+        .location
+        .position = Position { x: 3, y: 1 };
+    let mut refused = Runtime::new(adjacent.clone(), "move-seed").unwrap();
+    assert!(matches!(
+        run(
+            &mut refused,
+            "mover",
+            vec![move_to("contact")],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Blocked(_)
+    ));
+    assert_eq!(refused.checkpoint(), &adjacent);
+    set_counter(&mut adjacent, "mover", "gate", 100);
+    let mut accepted = Runtime::new(adjacent, "move-seed").unwrap();
+    assert!(matches!(
+        run(
+            &mut accepted,
+            "mover",
+            vec![move_to("contact")],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    let mover = owner(&accepted.checkpoint().state, "mover");
+    assert_eq!(mover.location.position, Position { x: 3, y: 1 });
+    assert_eq!(
+        (mover.interaction_sequence, value(mover, "hits")),
+        (Some(1), 200)
+    );
+    assert_eq!(
+        value(owner(&accepted.checkpoint().state, "goal"), "touches"),
+        0
+    );
+    assert_eq!(accepted.events().iter().filter(|event| matches!(event, GameEvent::ItemInteracted { via: Some(via), .. } if via == "move")).count(), 1);
+}
+
+// Portable placement must preserve ownership/work and reject the complete initialized/contact tail.
+#[test]
+fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_contacts_or_entropy() {
+    let (source, initial) = fixture();
+    let config = GameConfig::from_value(source.clone()).unwrap();
+    let mut identity = RuntimeIdentity::new("placement").with_ordering_locale("en-US");
+    let original = owner(&initial.state, "carrier").clone();
+    let jobs = initial.state.jobs.clone();
+    let mut runtime = Runtime::new(initial, "placement-seed").unwrap();
+    let self_remote = json!({ "type": "item", "subject": "self", "placement": "drop", "destination": { "type": "space", "spaceUid": "remote" } });
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "carrier",
+            vec![self_remote],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    let moved = owner(&runtime.checkpoint().state, "carrier");
+    let mut expected = original;
+    expected.location.space = REMOTE.into();
+    expected.location.position = Position { x: 2, y: 0 };
+    assert_ne!(moved.revision, expected.revision);
+    expected.revision.clone_from(&moved.revision);
+    assert_eq!(moved, &expected);
+    assert_eq!(runtime.checkpoint().state.jobs, jobs);
+    assert_eq!(runtime.checkpoint().state.current_space, HOME);
+    let before = runtime.checkpoint().clone();
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "carrier",
+            vec![
+                json!({ "type": "item", "subject": "self", "placement": "drop", "destination": "previous" })
+            ],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Blocked(_)
+    ));
+    assert_eq!(runtime.checkpoint(), &before);
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "carrier",
+            vec![
+                json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 1, "max": 1 }, "placement": "drop", "destination": { "type": "inventory", "owner": "self", "spaceUid": "room" } })
+            ],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    let parcel = runtime
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == "parcel")
+        .unwrap();
+    assert_eq!(parcel.location.space, ROOM);
+    assert_eq!(parcel.location.position, Position { x: 2, y: 0 });
+
+    let positioned = json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 2, "max": 2 }, "placement": "drop", "target": { "type": "position", "spaceUid": "fresh", "x": 1, "y": 0 } });
+    assert!(matches!(
+        run(
+            &mut runtime,
+            "mover",
+            vec![positioned.clone()],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    let parcels: Vec<_> = runtime
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .filter(|item| item.item_uid == "parcel" && item.location.space == FRESH)
+        .collect();
+    assert_eq!(parcels.len(), 2);
+    assert_eq!(
+        (value(parcels[0], "uses"), value(parcels[1], "uses")),
+        (100, 0)
+    );
+    assert_eq!(parcels[0].interaction_sequence, Some(1));
+    assert_eq!(parcels[1].interaction_sequence, None);
+    assert!(matches!(runtime.events()[0], GameEvent::ItemSpawned { .. }));
+    assert!(matches!(runtime.events()[1], GameEvent::ItemSpawned { .. }));
+    assert_eq!(runtime.events().iter().filter(|event| matches!(event, GameEvent::ItemInteracted { via: Some(via), .. } if via == "placement")).count(), 1);
+
+    let (_, initial) = fixture();
+    let mut random_runtime = Runtime::new(initial.clone(), "placement-seed").unwrap();
+    let mut random = SeededRandom::new("occupied:5");
+    let mut random_identity = RuntimeIdentity::new("random");
+    random_runtime
+        .transact(|pinned, draft, _| {
+            let drop = ResolvedItemDrop {
+                item_uid: "parcel".into(),
+                quantity: 1,
+                placement: Placement::Random,
+                destination: Some(
+                    serakki_engine_experiment::prepared_outcome::DropDestination::Space {
+                        space_uid: "fresh".into(),
+                    },
+                ),
+                target: None,
+            };
+            apply_item(
+                draft,
+                ItemDropApply {
+                    outcome: &drop,
+                    origin: &owner(pinned, "mover").location,
+                    origin_item_id: "mover",
+                    condition_snapshot: pinned,
+                },
+                &config,
+                &mut random_identity,
+                &mut random,
+                &OutcomeExecution::new(),
+            )
+        })
+        .unwrap();
+    // This seed chooses the occupied center, then the row-first nearest free cell, not a uniform free cell.
+    let parcel = random_runtime
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == "parcel")
+        .unwrap();
+    assert_eq!(parcel.location.position, Position { x: 0, y: 0 });
+    assert_eq!(value(parcel, "uses"), 0);
+
+    let mut capacity = Runtime::new(initial.clone(), "placement-seed").unwrap();
+    let mut random = SeededRandom::new("capacity");
+    let untouched = random.clone();
+    let mut capacity_identity = RuntimeIdentity::new("capacity");
+    assert!(
+        capacity
+            .transact(|pinned, draft, _| {
+                let drop = ResolvedItemDrop {
+                    item_uid: "parcel".into(),
+                    quantity: 4_294_967_296,
+                    placement: Placement::Random,
+                    destination: None,
+                    target: None,
+                };
+                apply_item(
+                    draft,
+                    ItemDropApply {
+                        outcome: &drop,
+                        origin: &owner(pinned, "mover").location,
+                        origin_item_id: "mover",
+                        condition_snapshot: pinned,
+                    },
+                    &config,
+                    &mut capacity_identity,
+                    &mut random,
+                    &OutcomeExecution::new(),
+                )
+            })
+            .is_err()
+    );
+    assert_eq!(capacity.checkpoint(), &initial);
+    assert_eq!(random, untouched);
+    assert_eq!(capacity_identity.issue().unwrap(), "capacity:1");
+
+    let mut rejecting_source = source;
+    rejecting_source["items"]["parcel"]["counters"][0]["initial"] = json!(0);
+    let rejecting_config = GameConfig::from_value(rejecting_source).unwrap();
+    let mut rejected = Runtime::new(initial.clone(), "placement-seed").unwrap();
+    let mut rejected_identity = RuntimeIdentity::new("rejected");
+    assert!(matches!(
+        run(
+            &mut rejected,
+            "mover",
+            vec![positioned],
+            &rejecting_config,
+            &mut rejected_identity
+        ),
+        AttemptStatus::Blocked(_)
+    ));
+    assert_eq!(rejected.checkpoint(), &initial);
+    assert!(rejected.events().is_empty());
+    assert_eq!(rejected_identity.issue().unwrap(), "rejected:7");
+}

@@ -1,6 +1,7 @@
 use serakki_engine_experiment::condition::evaluate_condition;
+use serakki_engine_experiment::condition_failure::ConditionFailure;
 use serakki_engine_experiment::counter::CounterNumber;
-use serakki_engine_experiment::engine_error::ErrorCode;
+use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::CheckpointState;
 use serakki_engine_experiment::game_time::GameTime;
@@ -25,7 +26,7 @@ fn config(conditions: Value) -> GameConfig {
             }
         }
     }))
-    .unwrap()
+    .expect("Synthetic Condition Config must decode")
 }
 
 fn state() -> CheckpointState {
@@ -46,7 +47,7 @@ fn state() -> CheckpointState {
         }],
         "jobs": []
     }))
-    .unwrap()
+    .expect("Synthetic Condition State must decode")
 }
 
 // TS evaluateConditionFx.test.ts proves these facts only in the TS interpreter. A separate
@@ -119,10 +120,12 @@ fn later_counter_admission_rejects_before_boolean_short_circuiting() {
     state.items[0].counters = None;
     let before = state.clone();
     let error = evaluate_condition(&config, &state, &state.items[0], "available").unwrap_err();
-    assert_eq!(
-        error.domain_tag.as_deref(),
-        Some("ConditionEvaluationError")
-    );
+    let ErrorKind::Domain(domain) = &error.kind else {
+        panic!("Expected a typed Condition error");
+    };
+    assert!(matches!(domain.as_ref(), DomainError::ConditionEvaluation {
+        reason: ConditionFailure::MissingCounter { counter_uid }, ..
+    } if counter_uid == "charge"));
     assert!(error.message.contains("missing-counter charge"));
     assert_eq!(state, before);
 }
@@ -150,7 +153,7 @@ fn unported_spatial_admission_cannot_hide_in_a_passing_alternative() {
     for condition_uid in ["presence", "light"] {
         let error =
             evaluate_condition(&config, &state, &state.items[0], condition_uid).unwrap_err();
-        assert_eq!(error.code, ErrorCode::UnsupportedOperation);
+        assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
         assert!(error.message.contains("Board geometry admission"));
     }
 }

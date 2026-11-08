@@ -14,9 +14,12 @@ use serakki_engine_experiment::runtime_item::RuntimeItem;
 use serde_json::Value;
 
 fn fixture(space: &str) -> (GameConfig, Checkpoint) {
-    let source: Value = serde_json::from_str(include_str!("reactions.json")).unwrap();
-    let config = GameConfig::from_value(source["config"].clone()).unwrap();
-    let mut state: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    let source: Value = serde_json::from_str(include_str!("reactions.json"))
+        .expect("Synthetic Reaction fixture must be valid JSON");
+    let config = GameConfig::from_value(source["config"].clone())
+        .expect("Synthetic Reaction Config must decode");
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
+        .expect("Synthetic Reaction State must decode");
     state.current_space = format!(r#"["global","{space}"]"#);
     state
         .items
@@ -39,11 +42,18 @@ fn restore_revisions(checkpoint: &mut Checkpoint) {
 }
 
 fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
-    state.items.iter().find(|item| item.id == id).unwrap()
+    state
+        .items
+        .iter()
+        .find(|item| item.id == id)
+        .expect("Expected Reaction owner must remain alive")
 }
 
 fn value(state: &CheckpointState, id: &str, counter: &str) -> i64 {
-    owner(state, id).counters.as_ref().unwrap()[counter]
+    owner(state, id)
+        .counters
+        .as_ref()
+        .expect("Synthetic Reaction owner must have Counters")[counter]
         .value
         .hundredths()
 }
@@ -54,13 +64,14 @@ fn set_counter(checkpoint: &mut Checkpoint, id: &str, counter: &str, value: i64)
         .items
         .iter_mut()
         .find(|item| item.id == id)
-        .unwrap()
+        .expect("Synthetic Reaction Counter owner must exist")
         .counters
         .as_mut()
-        .unwrap()
+        .expect("Synthetic Reaction owner must have Counters")
         .get_mut(counter)
-        .unwrap()
-        .value = CounterNumber::from_hundredths(value).unwrap();
+        .expect("Synthetic Reaction Counter must exist")
+        .value = CounterNumber::from_hundredths(value)
+        .expect("Synthetic Reaction Counter value must fit the technical bound");
 }
 
 fn settle_runtime(
@@ -71,7 +82,7 @@ fn settle_runtime(
     let spaces = HashSet::from([runtime.checkpoint().state.current_space.clone()]);
     runtime
         .transact(|_, draft, _| settle(draft, &spaces, config, identity))
-        .unwrap()
+        .expect("Synthetic Reaction settlement must succeed")
 }
 
 // The TS wave proof cannot establish Rust's frozen trigger, live attempt gate or authored ordering.

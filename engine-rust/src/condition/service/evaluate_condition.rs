@@ -1,11 +1,14 @@
+use crate::outcome_result::OutcomeBlockReason;
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::condition_failure::ConditionFailure;
 use crate::counter::CounterNumber;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::{GameConfig, ItemDefinition};
 use crate::game_persistence::CheckpointState;
 use crate::game_time::GameTime;
+use crate::item_location::BoardLocation;
 use crate::item_query::Selector;
 use crate::runtime_item::RuntimeItem;
 
@@ -43,11 +46,29 @@ fn inclusive() -> bool {
     true
 }
 
-fn condition_error(owner: &RuntimeItem, condition_uid: &str, reason: &str) -> EngineError {
+fn condition_error(
+    definitions_uid: &str,
+    owner: &RuntimeItem,
+    condition_uid: &str,
+    reason: ConditionFailure,
+) -> EngineError {
+    let diagnostic = match &reason {
+        ConditionFailure::MissingCondition => "missing-condition".to_owned(),
+        ConditionFailure::EmptyRuleset => "empty-ruleset".to_owned(),
+        ConditionFailure::MissingCounter { counter_uid } => {
+            format!("missing-counter {counter_uid}")
+        }
+        ConditionFailure::MissingGroup { group } => format!("missing-group {group}"),
+    };
     EngineError::domain(
-        "ConditionEvaluationError",
+        DomainError::ConditionEvaluation {
+            definitions_uid: definitions_uid.to_owned(),
+            subject_item_id: owner.id.clone(),
+            condition_uid: condition_uid.to_owned(),
+            reason,
+        },
         format!(
-            "Item {} Condition {condition_uid}: {reason}.",
+            "Item {} Condition {condition_uid}: {diagnostic}.",
             owner.item_uid
         ),
     )
@@ -55,7 +76,7 @@ fn condition_error(owner: &RuntimeItem, condition_uid: &str, reason: &str) -> En
 
 fn invalid_condition(error: impl std::fmt::Display) -> EngineError {
     EngineError::new(
-        ErrorCode::InvalidRuntime,
+        ErrorKind::InvalidRuntime,
         format!("TS-admitted Condition data is invalid: {error}."),
     )
 }
@@ -65,6 +86,7 @@ fn admit_selector(
     config: &GameConfig,
     owner: &RuntimeItem,
     condition_uid: &str,
+    definitions_uid: &str,
 ) -> Result<(), EngineError> {
     let selector: Selector = serde_json::from_value(selector.clone()).map_err(invalid_condition)?;
     match selector {
@@ -74,7 +96,10 @@ fn admit_selector(
                 Ok(())
             } else {
                 Err(EngineError::domain(
-                    "ItemNotFoundError",
+                    DomainError::ItemNotFound {
+                        item_id: None,
+                        item_uid: Some(item_uid.clone()),
+                    },
                     format!("Condition selects missing Item {item_uid}."),
                 ))
             }
@@ -88,9 +113,10 @@ fn admit_selector(
                 Ok(())
             } else {
                 Err(condition_error(
+                    definitions_uid,
                     owner,
                     condition_uid,
-                    &format!("missing-group {group}"),
+                    ConditionFailure::MissingGroup { group },
                 ))
             }
         }
@@ -104,10 +130,17 @@ fn admit_spatial_rule(
     state: &CheckpointState,
     owner: &RuntimeItem,
     condition_uid: &str,
+    definitions_uid: &str,
 ) -> Result<(), EngineError> {
     // Definition checks precede the first origin admission, even in an unused alternative.
     match rule_type {
-        "range" => admit_selector(&node["query"]["selector"], config, owner, condition_uid)?,
+        "range" => admit_selector(
+            &node["query"]["selector"],
+            config,
+            owner,
+            condition_uid,
+            definitions_uid,
+        )?,
         "pattern" => {
             let cells = node["cells"]
                 .as_array()
@@ -115,14 +148,14 @@ fn admit_spatial_rule(
             for cell in cells {
                 let expect = &cell["expect"];
                 if expect.as_str() != Some("empty") && expect.as_str() != Some("occupied") {
-                    admit_selector(expect, config, owner, condition_uid)?;
+                    admit_selector(expect, config, owner, condition_uid, definitions_uid)?;
                 }
             }
         }
         // These Rules' reference admission and evaluation are still outside this partial evaluator.
         "in-space" | "atmosphere-point" => {
             return Err(EngineError::new(
-                ErrorCode::UnsupportedOperation,
+                ErrorKind::UnsupportedOperation,
                 format!(
                     "Condition Rule {rule_type} reference admission and evaluation are not ported."
                 ),
@@ -134,8 +167,11 @@ fn admit_spatial_rule(
         .space_uid_by_instance
         .contains_key(&owner.location.space)
     {
-        return Err(EngineError::domain(
-            "SpaceNotFoundError",
+        return Err(EngineError::blocked(
+            OutcomeBlockReason::SpaceNotFound {
+                space: Some(owner.location.space.clone()),
+                space_uid: None,
+            },
             format!(
                 "Condition origin Space {} is missing.",
                 owner.location.space
@@ -145,7 +181,7 @@ fn admit_spatial_rule(
     // Placement has active Board geometry, but this evaluator has not ported spatial admission
     // and observation. A live instance mapping alone cannot establish those Rule facts.
     Err(EngineError::new(
-        ErrorCode::UnsupportedOperation,
+        ErrorKind::UnsupportedOperation,
         format!("Condition Rule {rule_type} requires active Board geometry admission."),
     ))
 }
@@ -158,9 +194,34 @@ pub fn evaluate_condition(
     owner: &RuntimeItem,
     condition_uid: &str,
 ) -> Result<bool, EngineError> {
-    let definition = config.items.get(&owner.item_uid).ok_or_else(|| {
+    evaluate_condition_context(
+        config,
+        state,
+        &owner.item_uid,
+        owner,
+        condition_uid,
+        state,
+        &owner.location,
+    )
+}
+
+/// Definitions select the authored Condition namespace; captured Self supplies Counter values.
+/// Fact time stays pinned independently of the pre-effect origin/geometry context.
+pub fn evaluate_condition_context(
+    config: &GameConfig,
+    facts: &CheckpointState,
+    definition_uid: &str,
+    subject: &RuntimeItem,
+    condition_uid: &str,
+    context_runtime: &CheckpointState,
+    origin: &BoardLocation,
+) -> Result<bool, EngineError> {
+    let definition = config.items.get(definition_uid).ok_or_else(|| {
         EngineError::domain(
-            "ItemNotFoundError",
+            DomainError::ItemNotFound {
+                item_id: None,
+                item_uid: Some(definition_uid.to_owned()),
+            },
             "Condition owner definition is missing.",
         )
     })?;
@@ -171,16 +232,35 @@ pub fn evaluate_condition(
                 .iter()
                 .find(|condition| condition["uid"].as_str() == Some(condition_uid))
         })
-        .ok_or_else(|| condition_error(owner, condition_uid, "missing-condition"))?;
+        .ok_or_else(|| {
+            condition_error(
+                definition_uid,
+                subject,
+                condition_uid,
+                ConditionFailure::MissingCondition,
+            )
+        })?;
+    let subject_definition = config.items.get(&subject.item_uid).ok_or_else(|| {
+        EngineError::domain(
+            DomainError::ItemNotFound {
+                item_id: Some(subject.id.clone()),
+                item_uid: Some(subject.item_uid.clone()),
+            },
+            "Condition Self definition is missing.",
+        )
+    })?;
+    let mut context_subject = subject.clone();
+    context_subject.location = origin.clone();
     let steps = admit_condition(
         &condition["root"],
         config,
-        state,
-        owner,
-        definition,
+        context_runtime,
+        &context_subject,
+        subject_definition,
         condition_uid,
+        definition_uid,
     )?;
-    evaluate_steps(&steps, state, owner)
+    evaluate_steps(&steps, facts, subject)
 }
 
 fn admit_condition(
@@ -190,6 +270,7 @@ fn admit_condition(
     owner: &RuntimeItem,
     definition: &ItemDefinition,
     condition_uid: &str,
+    definitions_uid: &str,
 ) -> Result<Vec<Step>, EngineError> {
     enum Pending<'a> {
         Visit(&'a Value, bool),
@@ -226,7 +307,12 @@ fn admit_condition(
                     .as_array()
                     .ok_or_else(|| invalid_condition("Group children are missing"))?;
                 if children.is_empty() {
-                    return Err(condition_error(owner, condition_uid, "empty-ruleset"));
+                    return Err(condition_error(
+                        definitions_uid,
+                        owner,
+                        condition_uid,
+                        ConditionFailure::EmptyRuleset,
+                    ));
                 }
                 let and = match node["operator"].as_str() {
                     Some("and") => true,
@@ -263,9 +349,12 @@ fn admit_condition(
                         .is_none_or(|counters| !counters.contains_key(&rule.counter_uid))
                 {
                     return Err(condition_error(
+                        definitions_uid,
                         owner,
                         condition_uid,
-                        &format!("missing-counter {}", rule.counter_uid),
+                        ConditionFailure::MissingCounter {
+                            counter_uid: rule.counter_uid,
+                        },
                     ));
                 }
                 steps.push(Step::Counter { rule, inverted });
@@ -276,11 +365,19 @@ fn admit_condition(
             }
             "range" | "pattern" | "in-space" | "illumination" | "light-color"
             | "atmosphere-point" => {
-                admit_spatial_rule(node, rule_type, config, state, owner, condition_uid)?;
+                admit_spatial_rule(
+                    node,
+                    rule_type,
+                    config,
+                    state,
+                    owner,
+                    condition_uid,
+                    definitions_uid,
+                )?;
             }
             _ => {
                 return Err(EngineError::new(
-                    ErrorCode::UnsupportedOperation,
+                    ErrorKind::UnsupportedOperation,
                     format!("Condition Rule {rule_type} is not ported."),
                 ));
             }

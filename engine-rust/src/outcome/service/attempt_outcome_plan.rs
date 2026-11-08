@@ -1,3 +1,4 @@
+use crate::outcome_result::OutcomeBlock;
 use serde_json::Value;
 
 use crate::condition::evaluate_condition;
@@ -5,15 +6,17 @@ use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
-use crate::outcome::{OutcomeStatus, apply_outcome_plan};
+use crate::outcome::apply_outcome_plan;
+use crate::outcome_result::{OutcomeNoop, OutcomeStatus};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AttemptStatus {
-    Applied { changed: bool },
-    Unavailable,
-    Blocked,
+    Applied,
+    Noop(OutcomeNoop),
+    Unavailable { condition_uid: String },
+    Blocked(OutcomeBlock),
 }
 
 /// One direct action observes a pinned predecessor. A blocked tail discards every sibling
@@ -30,14 +33,16 @@ pub fn attempt(
     if let Some(uid) = available
         && !evaluate_condition(config, &draft.state, owner, uid)?
     {
-        return Ok(AttemptStatus::Unavailable);
+        return Ok(AttemptStatus::Unavailable {
+            condition_uid: uid.to_owned(),
+        });
     }
     let mut candidate = RuntimeDraft {
         state: draft.state.clone(),
         facts: Vec::new(),
     };
     let mut random = SeededRandom::new(seed);
-    match apply_outcome_plan(
+    let accepted = match apply_outcome_plan(
         &mut candidate,
         &draft.state,
         owner,
@@ -46,11 +51,11 @@ pub fn attempt(
         identity,
         &mut random,
     )? {
-        OutcomeStatus::Blocked => Ok(AttemptStatus::Blocked),
-        OutcomeStatus::Applied { changed } => {
-            draft.state = candidate.state;
-            draft.facts.extend(candidate.facts);
-            Ok(AttemptStatus::Applied { changed })
-        }
-    }
+        OutcomeStatus::Blocked(cause) => return Ok(AttemptStatus::Blocked(cause)),
+        OutcomeStatus::Applied => AttemptStatus::Applied,
+        OutcomeStatus::Noop(reason) => AttemptStatus::Noop(reason),
+    };
+    draft.state = candidate.state;
+    draft.facts.extend(candidate.facts);
+    Ok(accepted)
 }

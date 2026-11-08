@@ -1,0 +1,278 @@
+{
+  "config": {
+    "meta": {
+      "id": "order-outcomes",
+      "title": "Captured Order outcomes",
+      "defaultSpaceSize": {
+        "width": 5,
+        "height": 3
+      }
+    },
+    "resources": {
+      "hero": "image:fixture"
+    },
+    "cursors": {},
+    "materials": [
+      {
+        "uid": "material:fixture",
+        "title": "Fixture",
+        "artworkUid": "artwork:fixture"
+      }
+    ],
+    "atmospheres": [
+      {
+        "uid": "atmosphere:fixture",
+        "title": "Fixture",
+        "lighting": {
+          "shadowCapacity": 1,
+          "frames": []
+        }
+      }
+    ],
+    "spaces": [
+      {
+        "uid": "home",
+        "title": "Home",
+        "width": 5,
+        "height": 3,
+        "mask": [],
+        "board": [],
+        "atmosphereUid": "atmosphere:fixture"
+      }
+    ],
+    "start": {
+      "time": 720,
+      "currentSpaceUid": "home",
+      "initialSpaceUids": [
+        "home"
+      ]
+    },
+    "items": {
+      "controller": {
+        "uid": "controller",
+        "title": "controller",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [],
+        "counters": [
+          {
+            "uid": "charge",
+            "title": "Charge",
+            "initial": 3,
+            "min": 0,
+            "max": 10
+          }
+        ],
+        "production": {
+          "lines": []
+        }
+      },
+      "machine": {
+        "uid": "machine",
+        "title": "machine",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [
+          {
+            "uid": "ready",
+            "title": "Ready",
+            "root": {
+              "type": "group",
+              "uid": "ready:all",
+              "title": "Ready",
+              "operator": "and",
+              "children": [
+                {
+                  "type": "counter",
+                  "counterUid": "charge",
+                  "min": 2,
+                  "max": 2
+                },
+                {
+                  "type": "time",
+                  "min": 720,
+                  "max": 720
+                }
+              ]
+            }
+          }
+        ],
+        "counters": [
+          {
+            "uid": "charge",
+            "title": "Charge",
+            "initial": 2,
+            "min": 0,
+            "max": 10
+          },
+          {
+            "uid": "marks",
+            "title": "Marks",
+            "initial": 0,
+            "min": 0,
+            "max": 10
+          }
+        ],
+        "production": {
+          "lines": [
+            {
+              "uid": "spend",
+              "title": "Spend",
+              "ui": "default",
+              "runtimeMs": 0,
+              "available": "ready",
+              "input": [
+                {
+                  "type": "counter",
+                  "counterUid": "charge",
+                  "cost": 1
+                }
+              ],
+              "outcome": {
+                "type": "sequence",
+                "outcome": [
+                  {
+                    "type": "counter",
+                    "counterUid": "marks",
+                    "delta": 1
+                  }
+                ]
+              }
+            },
+            {
+              "uid": "idle",
+              "title": "Idle",
+              "ui": "default",
+              "runtimeMs": 1000,
+              "input": []
+            }
+          ]
+        }
+      },
+      "stock": {
+        "uid": "stock",
+        "title": "stock",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": []
+      }
+    }
+  },
+  "state": {
+    "time": 720,
+    "simpleMode": false,
+    "entrySeen": false,
+    "cheats": {
+      "enabled": false,
+      "everEnabled": false,
+      "speedUpGameplay": false
+    },
+    "currentSpace": "[\"global\",\"home\"]",
+    "spaceUidByInstance": {
+      "[\"global\",\"home\"]": "home"
+    },
+    "items": [
+      {
+        "id": "controller",
+        "itemUid": "controller",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "counters": {
+          "charge": {
+            "value": 3
+          }
+        }
+      },
+      {
+        "id": "a",
+        "itemUid": "machine",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 2,
+            "y": 2
+          }
+        },
+        "counters": {
+          "charge": {
+            "value": 2
+          },
+          "marks": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "b",
+        "itemUid": "machine",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 3,
+            "y": 0
+          }
+        },
+        "counters": {
+          "charge": {
+            "value": 2
+          },
+          "marks": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "c",
+        "itemUid": "machine",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 1,
+            "y": 0
+          }
+        },
+        "counters": {
+          "charge": {
+            "value": 2
+          },
+          "marks": {
+            "value": 0
+          }
+        }
+      }
+    ],
+    "jobs": [
+      {
+        "id": "c-job",
+        "ownerItemId": "c",
+        "productionUid": "idle",
+        "durationMs": 1000,
+        "remainingMs": 300
+      }
+    ]
+  }
+}

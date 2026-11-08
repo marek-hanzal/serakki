@@ -20,6 +20,10 @@ impl SeededRandom {
         value ^ (value >> 31)
     }
 
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "Shifting by 11 retains at most 53 bits, all exactly representable in the f64 significand."
+    )]
     pub fn next_f64(&mut self) -> f64 {
         (self.next_u64() >> 11) as f64 / 9_007_199_254_740_992.0
     }

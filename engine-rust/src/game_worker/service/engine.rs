@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::GameEvent;
 use crate::game_persistence::Checkpoint;
@@ -107,7 +107,7 @@ impl Engine {
             .any(|item| item.revision.is_empty())
         {
             return Err(EngineError::new(
-                ErrorCode::InvalidRuntime,
+                ErrorKind::InvalidRuntime,
                 "Live Items need their exact initial revisions.",
             ));
         }
@@ -124,14 +124,14 @@ impl Engine {
         for item in &mut bootstrap.checkpoint.state.items {
             item.revision = bootstrap.revisions.remove(&item.id).ok_or_else(|| {
                 EngineError::new(
-                    ErrorCode::InvalidRuntime,
+                    ErrorKind::InvalidRuntime,
                     "Initial Item revision is missing.",
                 )
             })?;
         }
         if !bootstrap.revisions.is_empty() {
             return Err(EngineError::new(
-                ErrorCode::InvalidRuntime,
+                ErrorKind::InvalidRuntime,
                 "Initial revisions name absent Items.",
             ));
         }
@@ -152,7 +152,7 @@ impl Engine {
         let outcome = match self.run(operation_json) {
             Ok(result) => Outcome::Ok { result },
             Err(error) => {
-                if error.code == ErrorCode::UnsupportedOperation {
+                if error.kind == ErrorKind::UnsupportedOperation {
                     self.coverage_lost = true;
                 }
                 Outcome::Error { error }
@@ -172,7 +172,7 @@ impl Engine {
     fn run(&mut self, operation_json: &str) -> Result<Value, EngineError> {
         if self.coverage_lost {
             return Err(EngineError::new(
-                ErrorCode::UnsupportedOperation,
+                ErrorKind::UnsupportedOperation,
                 "Continuous parity ended at an unsupported operation; open a new checkpoint explicitly.",
             ));
         }
@@ -219,7 +219,7 @@ impl Engine {
                 self.runtime.transact(|before, draft, _| {
                     if !before.cheats.enabled {
                         return Err(EngineError::new(
-                            ErrorCode::CheatsDisabled,
+                            ErrorKind::CheatsDisabled,
                             "World time assignment requires Cheat mode.",
                         ));
                     }
@@ -231,13 +231,13 @@ impl Engine {
                 let payload: ProductionRequest = decode(request.payload)?;
                 if payload.origin != json!({ "kind": "tool" }) {
                     return Err(EngineError::new(
-                        ErrorCode::UnsupportedOperation,
+                        ErrorKind::UnsupportedOperation,
                         "Only tool-origin Production core dispatch is ported.",
                     ));
                 }
                 let Selection::Production { production_uid } = decode(payload.selection)? else {
                     return Err(EngineError::new(
-                        ErrorCode::UnsupportedOperation,
+                        ErrorKind::UnsupportedOperation,
                         "Default Production selection is not ported.",
                     ));
                 };
@@ -258,7 +258,7 @@ impl Engine {
                 let payload: SimulationAdvance = decode(request.payload)?;
                 if !(1..=6000).contains(&payload.steps) {
                     return Err(EngineError::new(
-                        ErrorCode::InvalidMessage,
+                        ErrorKind::InvalidMessage,
                         "Explicit simulation advancement requires 1 to 6000 fixed steps.",
                     ));
                 }
@@ -272,7 +272,7 @@ impl Engine {
             }
             _ => {
                 return Err(EngineError::new(
-                    ErrorCode::UnsupportedOperation,
+                    ErrorKind::UnsupportedOperation,
                     format!("Rust does not implement {}.", request.op),
                 ));
             }
@@ -306,7 +306,7 @@ fn decode_captured_json<T: DeserializeOwned>(source: &str) -> Result<T, EngineEr
                 depth += 1;
                 if depth >= 128 {
                     return Err(EngineError::new(
-                        ErrorCode::UnsupportedOperation,
+                        ErrorKind::UnsupportedOperation,
                         "The experimental JSON adapter supports at most 127 nested containers; deeper admitted content is not yet ported.",
                     ));
                 }
@@ -316,16 +316,16 @@ fn decode_captured_json<T: DeserializeOwned>(source: &str) -> Result<T, EngineEr
         }
     }
     serde_json::from_str(source)
-        .map_err(|error| EngineError::new(ErrorCode::InvalidMessage, error.to_string()))
+        .map_err(|error| EngineError::new(ErrorKind::InvalidMessage, error.to_string()))
 }
 
 fn decode<T: DeserializeOwned>(payload: Value) -> Result<T, EngineError> {
     if !payload.is_object() {
         return Err(EngineError::new(
-            ErrorCode::InvalidMessage,
+            ErrorKind::InvalidMessage,
             "Operations and their payloads must be JSON objects.",
         ));
     }
     serde_json::from_value(payload)
-        .map_err(|error| EngineError::new(ErrorCode::InvalidMessage, error.to_string()))
+        .map_err(|error| EngineError::new(ErrorKind::InvalidMessage, error.to_string()))
 }

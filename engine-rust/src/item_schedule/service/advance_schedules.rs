@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
@@ -22,7 +22,7 @@ struct Interval<'a> {
 }
 
 fn invalid_schedule(message: impl Into<String>) -> EngineError {
-    EngineError::new(ErrorCode::InvalidRuntime, message)
+    EngineError::new(ErrorKind::InvalidRuntime, message)
 }
 
 fn read_intervals(source: &Value) -> Result<Vec<Interval<'_>>, EngineError> {
@@ -101,7 +101,13 @@ pub fn advance(
             continue;
         }
         let definition = config.items.get(&item.item_uid).ok_or_else(|| {
-            EngineError::domain("ItemNotFoundError", "Interval owner definition is missing.")
+            EngineError::domain(
+                DomainError::ItemNotFound {
+                    item_id: Some(item.id.clone()),
+                    item_uid: Some(item.item_uid.clone()),
+                },
+                "Interval owner definition is missing.",
+            )
         })?;
         let timers = read_intervals(&definition.source)?;
         if timers.is_empty() {

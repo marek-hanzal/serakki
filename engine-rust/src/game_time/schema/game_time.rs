@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 
 /// Integer ten-thousandths retain the portable JS world's four-decimal-minute contract.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,12 +17,17 @@ impl GameTime {
 impl TryFrom<f64> for GameTime {
     type Error = EngineError;
 
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "Admission proves finite integral ten-thousandths in 0..14_400_000 before conversion to u32."
+    )]
     fn try_from(minutes: f64) -> Result<Self, Self::Error> {
         let units = (minutes * 10_000.0).round();
         if !minutes.is_finite() || !(0.0..1440.0).contains(&minutes) || units / 10_000.0 != minutes
         {
             return Err(EngineError::new(
-                ErrorCode::InvalidMessage,
+                ErrorKind::InvalidMessage,
                 "World time must be in [0, 1440) with at most four decimal places.",
             ));
         }

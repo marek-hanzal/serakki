@@ -1,10 +1,12 @@
 use serakki_engine_experiment::counter::CounterNumber;
-use serakki_engine_experiment::engine_error::{EngineError, ErrorCode};
+use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::job::Job;
+use serakki_engine_experiment::line_run_failure::LineRunFailure;
+use serakki_engine_experiment::outcome_result::OutcomeBlockReason;
 use serakki_engine_experiment::production_job::start_line;
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serde_json::Value;
@@ -21,9 +23,12 @@ const REMOVED: [&str; 5] = [
 ];
 
 fn fixture() -> (GameConfig, Checkpoint) {
-    let source: Value = serde_json::from_str(include_str!("production-start.json")).unwrap();
-    let config = GameConfig::from_value(source["config"].clone()).unwrap();
-    let mut state: CheckpointState = serde_json::from_value(source["state"].clone()).unwrap();
+    let source: Value = serde_json::from_str(include_str!("production-start.json"))
+        .expect("Synthetic paid-start fixture must be valid JSON");
+    let config = GameConfig::from_value(source["config"].clone())
+        .expect("Synthetic paid-start Config must decode");
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
+        .expect("Synthetic paid-start State must decode");
     for item in &mut state.items {
         item.revision = format!("revision:{}", item.id);
     }
@@ -48,31 +53,36 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
         .items
         .iter_mut()
         .find(|item| item.id == "producer")
-        .unwrap();
+        .expect("Expected paid State must retain its producer");
     payer
         .counters
         .as_mut()
-        .unwrap()
+        .expect("Synthetic producer must have Counters")
         .get_mut("charge")
-        .unwrap()
-        .value = CounterNumber::from_hundredths(520).unwrap();
+        .expect("Synthetic producer must have its charge Counter")
+        .value = CounterNumber::from_hundredths(520)
+        .expect("Expected paid charge fits the technical Counter bound");
     let paid_payer = after
         .items
         .iter()
         .find(|item| item.id == "producer")
-        .unwrap();
+        .expect("Actual paid State must retain its producer");
     assert_ne!(payer.revision, paid_payer.revision);
     payer.revision.clone_from(&paid_payer.revision);
     expected.jobs.retain(|job| job.id != "interior-job");
     expected.jobs.push(job.clone());
     for space in [ROOM, NESTED] {
         expected.space_uid_by_instance.remove(space);
-        expected.atmosphere_by_space.as_mut().unwrap().remove(space);
+        expected
+            .atmosphere_by_space
+            .as_mut()
+            .expect("Synthetic paid-start State must have Atmosphere bindings")
+            .remove(space);
     }
     expected
         .default_production_by_owner_item_id
         .as_mut()
-        .unwrap()
+        .expect("Synthetic paid-start State must have Default selections")
         .retain(|id, _| !REMOVED.contains(&id.as_str()));
     expected.current_space = HOME.into();
     assert_eq!(after, &expected);
@@ -84,21 +94,23 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
             && event.production_uid == "paid" && event.space == HOME));
     let payments: Vec<_> = events
         .iter()
-        .filter_map(|event| match event {
-            GameEvent::CounterChanged {
+        .filter_map(|event| {
+            if let GameEvent::CounterChanged {
                 item_id,
                 counter_uid,
                 previous,
                 state,
                 ..
-            } => {
+            } = event
+            {
                 assert_eq!(
                     (item_id.as_str(), counter_uid.as_str()),
                     ("producer", "charge")
                 );
                 Some((previous.value.hundredths(), state.value.hundredths()))
+            } else {
+                None
             }
-            _ => None,
         })
         .collect();
     assert_eq!(payments, [(540, 530), (530, 520)]);
@@ -112,29 +124,34 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
     ));
     let consumed: Vec<_> = events
         .iter()
-        .filter_map(|event| match event {
-            GameEvent::ItemConsumed {
+        .filter_map(|event| {
+            if let GameEvent::ItemConsumed {
                 source_item_id,
                 space,
                 ..
-            } => {
+            } = event
+            {
                 assert_eq!(space, HOME);
                 Some(source_item_id.as_str())
+            } else {
+                None
             }
-            _ => None,
         })
         .collect();
     assert_eq!(consumed, ["material:b", "material:c", "material:a"]);
     let removed: Vec<_> = events
         .iter()
-        .filter_map(|event| match event {
-            GameEvent::ItemRemoved { snapshot } => {
-                let id = snapshot["id"].as_str().unwrap();
+        .filter_map(|event| {
+            if let GameEvent::ItemRemoved { snapshot } = event {
+                let id = snapshot["id"]
+                    .as_str()
+                    .expect("Removed synthetic Item snapshot must retain its exact ID");
                 assert_eq!(snapshot["revision"], format!("revision:{id}"));
                 assert!(snapshot["item"]["uid"].is_string());
                 Some(id)
+            } else {
+                None
             }
-            _ => None,
         })
         .collect();
     assert_eq!(removed, REMOVED);
@@ -186,7 +203,7 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     let before = runtime.checkpoint().clone();
     let receipt = runtime.events().to_vec();
     let mut rejected_job = None;
-    let rejection = EngineError::domain("TestRejectedPaidStart", "Rejected parent tail");
+    let rejection = EngineError::new(ErrorKind::UnsupportedOperation, "Rejected parent tail");
     let failed: Result<(), EngineError> = runtime.transact(|pinned, draft, _| {
         let job = start_line(draft, "producer", "paid", &config, &mut identity)?;
         assert_paid_state(pinned, &draft.state, &job);
@@ -197,11 +214,12 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
         let consumed: Vec<_> = draft
             .facts
             .iter()
-            .filter_map(|fact| match fact {
-                EngineFact::Event(GameEvent::ItemConsumed { source_item_id, .. }) => {
+            .filter_map(|fact| {
+                if let EngineFact::Event(GameEvent::ItemConsumed { source_item_id, .. }) = fact {
                     Some(source_item_id.as_str())
+                } else {
+                    None
                 }
-                _ => None,
             })
             .collect();
         assert_eq!(consumed, ["material:b", "material:c", "material:a"]);
@@ -222,20 +240,14 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_start_events(runtime.events(), &retry);
 }
 
-fn assert_refused(
-    config: &GameConfig,
-    initial: Checkpoint,
-    line: &str,
-    code: ErrorCode,
-    domain: Option<&str>,
-) {
-    let mut runtime = Runtime::new(initial.clone(), "production-seed").unwrap();
+fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected: DomainError) {
+    let mut runtime = Runtime::new(initial.clone(), "production-seed")
+        .expect("Synthetic refused-start Runtime must initialize");
     let mut identity = RuntimeIdentity::new("production");
     let error = runtime
         .transact(|_, draft, _| start_line(draft, "producer", line, config, &mut identity))
-        .unwrap_err();
-    assert_eq!(error.code, code);
-    assert_eq!(error.domain_tag.as_deref(), domain);
+        .expect_err("Synthetic unavailable start must be refused");
+    assert_eq!(error.kind, ErrorKind::Domain(Box::new(expected)));
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }
@@ -249,8 +261,11 @@ fn unavailable_starts_preserve_payment_materials_and_work() {
         &config,
         initial.clone(),
         "poor",
-        ErrorCode::AdmissionRejected,
-        Some("LineRunUnavailableError"),
+        DomainError::LineRunUnavailable {
+            owner_item_id: "producer".into(),
+            production_uid: "poor".into(),
+            reason: LineRunFailure::InputUnavailable { input_index: 0 },
+        },
     );
     let mut busy = initial.clone();
     busy.state.jobs.push(Job {
@@ -264,8 +279,10 @@ fn unavailable_starts_preserve_payment_materials_and_work() {
         &config,
         busy,
         "paid",
-        ErrorCode::AdmissionRejected,
-        Some("JobOwnerBusyError"),
+        DomainError::Blocked(OutcomeBlockReason::JobOwnerBusy {
+            owner_item_id: "producer".into(),
+            job_ids: vec!["owner-job".into()],
+        }),
     );
     let mut short = initial;
     short.state.items.retain(|item| item.id != "material:b");
@@ -279,7 +296,10 @@ fn unavailable_starts_preserve_payment_materials_and_work() {
         &config,
         short,
         "paid",
-        ErrorCode::AdmissionRejected,
-        Some("LineRunUnavailableError"),
+        DomainError::LineRunUnavailable {
+            owner_item_id: "producer".into(),
+            production_uid: "paid".into(),
+            reason: LineRunFailure::InputUnavailable { input_index: 4 },
+        },
     );
 }

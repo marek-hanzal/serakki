@@ -4,13 +4,14 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::counter::CounterDefinition;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 use crate::production::Production;
 
 /// One immutable TS-admitted Config. Unported authored values remain in the exact source.
 pub struct GameConfig {
     pub items: BTreeMap<String, ItemDefinition>,
     pub spaces: BTreeMap<String, Value>,
+    pub atmospheres: BTreeMap<String, Value>,
     pub home_instance: String,
 }
 
@@ -32,6 +33,8 @@ struct ConfigSource {
     start: Start,
     items: BTreeMap<String, Value>,
     spaces: Vec<Value>,
+    #[serde(default)]
+    atmospheres: Vec<Value>,
 }
 
 #[derive(Deserialize)]
@@ -46,14 +49,14 @@ struct ItemFields {
 impl GameConfig {
     pub fn from_value(source: Value) -> Result<Self, EngineError> {
         let source: ConfigSource = serde_json::from_value(source)
-            .map_err(|error| EngineError::new(ErrorCode::InvalidRuntime, error.to_string()))?;
+            .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
         let items = source
             .items
             .into_iter()
             .map(|(uid, source)| {
                 let fields: ItemFields =
                     serde_json::from_value(source.clone()).map_err(|error| {
-                        EngineError::new(ErrorCode::InvalidRuntime, error.to_string())
+                        EngineError::new(ErrorKind::InvalidRuntime, error.to_string())
                     })?;
                 Ok((
                     uid,
@@ -74,7 +77,7 @@ impl GameConfig {
                     .as_str()
                     .ok_or_else(|| {
                         EngineError::new(
-                            ErrorCode::InvalidRuntime,
+                            ErrorKind::InvalidRuntime,
                             "Space definition UID is missing.",
                         )
                     })?
@@ -85,6 +88,22 @@ impl GameConfig {
         Ok(Self {
             items,
             spaces,
+            atmospheres: source
+                .atmospheres
+                .into_iter()
+                .map(|value| {
+                    let uid = value["uid"]
+                        .as_str()
+                        .ok_or_else(|| {
+                            EngineError::new(
+                                ErrorKind::InvalidRuntime,
+                                "Atmosphere UID is missing.",
+                            )
+                        })?
+                        .to_owned();
+                    Ok((uid, value))
+                })
+                .collect::<Result<_, EngineError>>()?,
             home_instance: serde_json::to_string(&["global", &source.start.current_space_uid])
                 .expect("String arrays serialize"),
         })

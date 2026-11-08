@@ -91,12 +91,18 @@ const [
 	{ runProductionShadowFx },
 	{ runCompletionShadowFx },
 	{ runAutonomyShadowFx },
+	{ runSpaceShadowFx },
+	{ runMovementShadowFx },
+	{ runRemainingShadowFx },
 ] = await Promise.all([
 	import("effect"),
 	import("./shadow.ts"),
 	import("./production-shadow.ts"),
 	import("./completion-shadow.ts"),
 	import("./autonomy-shadow.ts"),
+	import("./space-shadow.ts"),
+	import("./movement-shadow.ts"),
+	import("./remaining-shadow.ts"),
 ]);
 const completionFixture: unknown = JSON.parse(
 	await readFile(resolve(root, "test/engine-rust/completion-tick.json"), "utf8"),
@@ -116,6 +122,23 @@ const autonomyFixture: unknown = JSON.parse(
 	await readFile(resolve(root, "test/engine-rust/autonomy-tick.json"), "utf8"),
 );
 const autonomy = await Effect.runPromise(runAutonomyShadowFx(autonomyFixture));
+const outcomeInputs = await Promise.all(
+	[
+		"space-atmosphere",
+		"move-drop",
+		"order-outcomes",
+		"lifecycle-interaction",
+		"material-preference",
+	].map(
+		async (name): Promise<unknown> =>
+			JSON.parse(await readFile(resolve(root, `test/engine-rust/${name}.json`), "utf8")),
+	),
+);
+const spaces = await Effect.runPromise(runSpaceShadowFx(outcomeInputs[0]));
+const movement = await Effect.runPromise(runMovementShadowFx(outcomeInputs[1]));
+const remaining = await Effect.runPromise(
+	runRemainingShadowFx(outcomeInputs[2], outcomeInputs[3], outcomeInputs[4]),
+);
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
 const output = resolve(root, ".out/engine-rust/shadow");
@@ -139,11 +162,16 @@ const report = JSON.stringify(
 			"positive-duration-production-start",
 			"job-completion-and-fixed-step-replay",
 			"item-intervals-and-reaction-waves",
+			"atmosphere-and-space-lifetime",
+			"remaining-outcomes-and-nested-interactions",
 		],
 		operations: rows,
 		production,
 		completion,
 		autonomy,
+		spaces,
+		movement,
+		remaining,
 	},
 	null,
 	2,
@@ -151,5 +179,12 @@ const report = JSON.stringify(
 await writeFile(resolve(output, "result.json"), report);
 await writeFile(resolve(output, `result-${locale}.json`), report);
 console.log(
-	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.map((trace) => trace.operations).join(" + ")} completion/Tick and ${autonomy.traces.map((trace) => trace.operations).join(" + ")} autonomous operations matched. Worker lifecycle and performance are not covered.`,
+	`TS ↔ Rust/WASM: ${rows.length} controls, ${production.operations.length} paid starts, ${completion.traces.reduce((sum, trace) => sum + trace.operations, 0)} completion/Tick, ${autonomy.traces.reduce((sum, trace) => sum + trace.operations, 0)} autonomous and ${[
+		...spaces.traces,
+		...movement.traces,
+		...remaining.traces,
+	].reduce(
+		(sum, trace) => sum + trace.operations,
+		0,
+	)} remaining-Outcome operations matched. Worker lifecycle and performance are not covered.`,
 );

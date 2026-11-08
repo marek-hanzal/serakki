@@ -1,4 +1,4 @@
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 
 /// The shadow host supplies a unique session namespace, independently of gameplay seeds.
 /// Allocation is external to drafts: rejected attempts must never recycle issued identities.
@@ -30,7 +30,7 @@ impl RuntimeIdentity {
 
     pub fn issue(&mut self) -> Result<String, EngineError> {
         self.next = self.next.checked_add(1).ok_or_else(|| {
-            EngineError::new(ErrorCode::InvalidRuntime, "Identity source exhausted.")
+            EngineError::new(ErrorKind::InvalidRuntime, "Identity source exhausted.")
         })?;
         Ok(format!("{}:{}", self.namespace, self.next))
     }

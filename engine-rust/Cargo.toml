@@ -36,6 +36,22 @@ path = "../test/engine-rust/intervals.rs"
 name = "reactions"
 path = "../test/engine-rust/reactions.rs"
 
+[[test]]
+name = "lifecycle_interaction"
+path = "../test/engine-rust/lifecycle_interaction.rs"
+
+[[test]]
+name = "space_atmosphere"
+path = "../test/engine-rust/space_atmosphere.rs"
+
+[[test]]
+name = "move_drop"
+path = "../test/engine-rust/move_drop.rs"
+
+[[test]]
+name = "order_outcomes"
+path = "../test/engine-rust/order_outcomes.rs"
+
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip"] }
@@ -50,3 +66,15 @@ panic = "abort"
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[lints.clippy]
+let_underscore_must_use = "deny"
+unused_result_ok = "deny"
+unwrap_used = "deny"
+wildcard_enum_match_arm = "deny"
+allow_attributes_without_reason = "deny"
+cast_possible_truncation = "deny"
+cast_sign_loss = "deny"
+cast_precision_loss = "deny"
+fn_params_excessive_bools = "deny"
+struct_excessive_bools = "deny"

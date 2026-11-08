@@ -4,7 +4,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::condition::evaluate_condition;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
@@ -49,7 +49,7 @@ struct Observation {
 
 fn invalid_reaction(error: impl std::fmt::Display) -> EngineError {
     EngineError::new(
-        ErrorCode::InvalidRuntime,
+        ErrorKind::InvalidRuntime,
         format!("TS-admitted Reaction data is invalid: {error}."),
     )
 }
@@ -59,7 +59,13 @@ fn definitions<'a>(
     owner: &RuntimeItem,
 ) -> Result<&'a [Value], EngineError> {
     let definition = config.items.get(&owner.item_uid).ok_or_else(|| {
-        EngineError::domain("ItemNotFoundError", "Reaction owner definition is missing.")
+        EngineError::domain(
+            DomainError::ItemNotFound {
+                item_id: Some(owner.id.clone()),
+                item_uid: Some(owner.item_uid.clone()),
+            },
+            "Reaction owner definition is missing.",
+        )
     })?;
     match definition.source.get("reactions") {
         None => Ok(&[]),
@@ -111,7 +117,11 @@ fn observe(
                 .and_then(|states| states.get(&header.uid))
                 .ok_or_else(|| {
                     EngineError::domain(
-                        "ReactionEvaluationError",
+                        DomainError::ReactionStateMissing {
+                            item_id: owner.id.clone(),
+                            item_uid: owner.item_uid.clone(),
+                            reaction_uid: header.uid.clone(),
+                        },
                         format!(
                             "Item {} Reaction {} has missing-state.",
                             owner.id, header.uid
@@ -265,36 +275,37 @@ pub fn settle(
             let reaction = definitions(config, &owner)?.iter().find(|reaction| {
                 reaction["uid"].as_str() == Some(activation.reaction_uid.as_str())
             });
-            let status = match reaction {
-                None => AttemptStatus::Unavailable,
-                Some(reaction) => {
-                    let header: ReactionHeader =
-                        serde_json::from_value(reaction.clone()).map_err(invalid_reaction)?;
-                    let seed = serde_json::to_string(&(
-                        "reaction-outcome",
-                        &owner.id,
-                        &owner.item_uid,
-                        &activation.reaction_uid,
-                        activation.sequence,
-                    ))
-                    .expect("Reaction activation identity serializes");
-                    attempt(
-                        draft,
-                        &owner,
-                        reaction,
-                        header.available.as_deref(),
-                        &seed,
-                        config,
-                        identity,
-                    )?
-                }
+            let Some(reaction) = reaction else {
+                continue;
             };
+            let header: ReactionHeader =
+                serde_json::from_value(reaction.clone()).map_err(invalid_reaction)?;
+            let seed = serde_json::to_string(&(
+                "reaction-outcome",
+                &owner.id,
+                &owner.item_uid,
+                &activation.reaction_uid,
+                activation.sequence,
+            ))
+            .expect("Reaction activation identity serializes");
+            let status = attempt(
+                draft,
+                &owner,
+                reaction,
+                header.available.as_deref(),
+                &seed,
+                config,
+                identity,
+            )?;
             match status {
-                AttemptStatus::Applied { changed: applied } => {
-                    changed |= applied;
+                AttemptStatus::Applied => {
+                    changed = true;
                     mark_activation(&mut draft.state, &activation, ReactionStatus::Fired);
                 }
-                AttemptStatus::Unavailable | AttemptStatus::Blocked => (),
+                AttemptStatus::Noop(_) => {
+                    mark_activation(&mut draft.state, &activation, ReactionStatus::Fired)
+                }
+                AttemptStatus::Unavailable { .. } | AttemptStatus::Blocked(_) => (),
             }
         }
         if !changed {

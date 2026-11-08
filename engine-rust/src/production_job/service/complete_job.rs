@@ -1,15 +1,19 @@
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
-use crate::outcome::{OutcomeStatus, apply_outcome_plan};
+use crate::outcome::{execute_table, prepare_table};
+use crate::outcome_execution::OutcomeExecution;
+use crate::outcome_result::OutcomeBlock;
+use crate::outcome_result::OutcomeStatus;
+use crate::prepared_outcome::TableContext;
 use crate::runtime_identity::RuntimeIdentity;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CompletionStatus {
     Completed,
-    Blocked,
+    PaidReady { cause: OutcomeBlock },
 }
 
 /// Complete already-paid work against one pinned snapshot. Only a successful output candidate
@@ -20,17 +24,36 @@ pub fn attempt_completion(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<CompletionStatus, EngineError> {
+    attempt_completion_in(draft, job_id, config, identity, &OutcomeExecution::new())
+}
+
+/// Nested immediate work inherits the outer causal allowance without inheriting its RNG.
+pub fn attempt_completion_in(
+    draft: &mut RuntimeDraft,
+    job_id: &str,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+    execution: &OutcomeExecution,
+) -> Result<CompletionStatus, EngineError> {
     let job = draft
         .state
         .jobs
         .iter()
         .find(|job| job.id == job_id)
         .ok_or_else(|| {
-            EngineError::domain("JobNotFoundError", format!("Job {job_id} is missing."))
+            EngineError::domain(
+                DomainError::JobNotFound {
+                    job_id: job_id.to_owned(),
+                },
+                format!("Job {job_id} is missing."),
+            )
         })?;
     if job.remaining_ms != 0 {
         return Err(EngineError::domain(
-            "JobNotReadyError",
+            DomainError::JobNotReady {
+                job_id: job_id.to_owned(),
+                remaining_ms: job.remaining_ms,
+            },
             format!("Job {job_id} still has work."),
         ));
     }
@@ -39,9 +62,7 @@ pub fn attempt_completion(
         .items
         .iter()
         .find(|item| item.id == job.owner_item_id)
-        .ok_or_else(|| {
-            EngineError::new(ErrorCode::InvalidRuntime, "Completion owner is missing.")
-        })?;
+        .expect("A canonical paid Job must retain its exact live owner");
     let line = config
         .items
         .get(&owner.item_uid)
@@ -51,9 +72,7 @@ pub fn attempt_completion(
                 .iter()
                 .find(|line| line["uid"].as_str() == Some(job.production_uid.as_str()))
         })
-        .ok_or_else(|| {
-            EngineError::new(ErrorCode::InvalidRuntime, "Completion recipe is missing.")
-        })?;
+        .expect("A canonical paid Job must retain its authored Production recipe");
     let mut candidate = RuntimeDraft {
         state: draft.state.clone(),
         facts: Vec::new(),
@@ -69,19 +88,35 @@ pub fn attempt_completion(
         job.id, job.owner_item_id, job.production_uid
     ));
     if let Some(plan) = line.get("outcome") {
-        match apply_outcome_plan(
-            &mut candidate,
-            &draft.state,
-            owner,
-            plan,
-            config,
-            identity,
-            &mut random,
-        )? {
-            OutcomeStatus::Applied { .. } => {}
-            OutcomeStatus::Blocked => return Ok(CompletionStatus::Blocked),
+        let context = TableContext {
+            definition_uid: &owner.item_uid,
+            subject: owner,
+            origin: &owner.location,
+            placement_origin: &owner.location,
+            context_runtime: &draft.state,
+            interaction_target_id: None,
+        };
+        let output =
+            prepare_table(&draft.state, &context, plan, config, &mut random).and_then(|table| {
+                execute_table(
+                    &mut candidate,
+                    &table,
+                    config,
+                    identity,
+                    &mut random,
+                    execution,
+                )
+            });
+        match output {
+            Ok(OutcomeStatus::Applied | OutcomeStatus::Noop(_)) => (),
+            Ok(OutcomeStatus::Blocked(cause)) => return Ok(CompletionStatus::PaidReady { cause }),
+            Err(error) => match error.into_outcome_block() {
+                Ok(cause) => return Ok(CompletionStatus::PaidReady { cause }),
+                Err(error) => return Err(error),
+            },
         }
     }
+
     candidate.facts.insert(
         0,
         EngineFact::Event(GameEvent::JobCompleted(JobEvent {

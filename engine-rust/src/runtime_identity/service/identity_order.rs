@@ -37,13 +37,13 @@ pub fn admit_order(sorted_ids: &[&str], _identity: &RuntimeIdentity) -> Result<(
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        use crate::engine_error::ErrorCode;
+        use crate::engine_error::ErrorKind;
         if sorted_ids.len() < 2 {
             return Ok(());
         }
         if !matches!(_identity.ordering_locale(), Some("en" | "en-US")) {
             return Err(EngineError::new(
-                ErrorCode::UnsupportedOperation,
+                ErrorKind::UnsupportedOperation,
                 "Native identity ordering needs a declared supported English reference locale.",
             ));
         }
@@ -63,7 +63,7 @@ pub fn admit_order(sorted_ids: &[&str], _identity: &RuntimeIdentity) -> Result<(
         });
         if unsupported_alphabet || unsupported_comparison {
             return Err(EngineError::new(
-                ErrorCode::UnsupportedOperation,
+                ErrorKind::UnsupportedOperation,
                 "Runtime identity locale collation is not ported for this cohort.",
             ));
         }

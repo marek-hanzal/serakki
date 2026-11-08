@@ -1,4 +1,4 @@
-use serakki_engine_experiment::engine_error::{EngineError, ErrorCode};
+use serakki_engine_experiment::engine_error::{EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::Checkpoint;
 use serakki_engine_experiment::game_random::SeededRandom;
@@ -25,7 +25,7 @@ fn checkpoint() -> Checkpoint {
             "jobs": [{ "id": "opaque-job", "ownerItemId": "opaque-item", "productionUid": "line", "durationMs": 123, "remainingMs": 123 }]
         }
     }))
-    .unwrap()
+    .expect("Synthetic transaction checkpoint must decode")
 }
 
 #[test]
@@ -39,7 +39,7 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
         assert!(!before.simple_mode);
         assert!(!before.cheats.ever_enabled);
         let _ = random.next_u64();
-        Err(EngineError::new(ErrorCode::InvalidRuntime, "Rejected tail"))
+        Err(EngineError::new(ErrorKind::InvalidRuntime, "Rejected tail"))
     });
     assert!(failed.is_err());
     assert_eq!(runtime.checkpoint(), &initial);
@@ -80,12 +80,12 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
     let unsupported = engine.apply(r#"{"op":"production.cancelJob","payload":{"origin":{"kind":"tool"},"ownerItemId":"item:opaque","jobId":"job:opaque"}}"#);
     assert!(matches!(
         unsupported.outcome,
-        Outcome::Error { error } if error.code == ErrorCode::UnsupportedOperation
+        Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
     ));
     let later = engine.apply(r#"{"op":"game.setSimpleMode","payload":{"enabled":true}}"#);
     assert!(matches!(
         later.outcome,
-        Outcome::Error { error } if error.code == ErrorCode::UnsupportedOperation
+        Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
     ));
     assert_eq!(engine.checkpoint(), &initial);
 }

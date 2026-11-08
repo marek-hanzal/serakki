@@ -7,8 +7,10 @@ resource catalog or presentation authority.
 The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
 destruction, paid Job creation, immediate zero-duration completion and ordered committed
-events. Jobs, Item Intervals and Reactions share empty output, Self Counter, Time and fresh
-Item Drop at the captured origin through sequences, Chance rolls and weighted alternatives.
+events. Jobs, Item Intervals and Reactions share every authored Outcome variant through
+sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
+Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
+Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local
 AND/OR/NOT trees over Self Counter and world-time Rules. Bootstrap requires one normalized,
 TS-validated State, the same immutable Config, exact live Item revisions and an independent
@@ -33,11 +35,15 @@ generic backend framework. New independent policies belong to peer semantic doma
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
 | production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
 | production_job | [start_line](src/production_job/service/start_line.rs), [attempt_completion](src/production_job/service/complete_job.rs), [Job](src/production_job/schema/job.rs) | Paid start, captured work, inner atomic completion and ready blocked retry |
-| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [apply_drop](src/outcome/service/apply_drop.rs) | Pinned table resolution, atomic direct attempts, ordered effects and fresh local Drop placement |
+| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [Order](src/outcome/service/order_outcome.rs), [Drop](src/outcome/service/apply_drop.rs), [lifecycle](src/outcome/service/apply_lifecycle.rs), [execution](src/outcome/service/execution.rs) | Pinned tables, ordered domain dispatch, paid Orders, explicit destinations, identity retirement and bounded causal execution |
+| item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
+| item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
+| item_apply_receive | [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | First structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
+| atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
 | reaction | [settle](src/reaction/service/settle_reactions.rs), [ReactionState](src/reaction/schema/reaction_state.rs) | Pinned observation waves, waiting activations, acknowledgement and bounded phase quarantine |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
-| space | [remove_item](src/space/service/remove_item.rs) | Destructive Inventory lifetime, interior work/default cleanup and evacuation |
+| space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
 | runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback, exact WASM host collation and native comparison admission |
 | game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes and saved switches |
@@ -54,7 +60,7 @@ final state, then advances the sequence once. Event-free unchanged work publishe
 
 Production resolves Available and every input before busy-owner admission. Repeated Self
 costs share an integer-hundredths budget above the authored minimum. Material reach is
-Chebyshev; ordering is Manhattan, y, x and ID. One stable narrow-first matching uses
+Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-first matching uses
 alternating paths across overlapping selectors. Busy producers, Self and other Spaces
 cannot supply material. A provisional Job precedes payment, every Counter pays before
 material destruction, and nested Inventories lose contents, work, Defaults and Atmospheres
@@ -67,6 +73,32 @@ block discards all candidate outputs and retains paid ready work; errors reject 
 parent transaction. Neither path charges inputs again. Completion randomness derives from
 the Job identity, owner and recipe, independent of retry count, Tick grouping and gameplay
 Random. Minted identities remain outside rollback.
+
+Table preparation keeps the author definition, exact captured Self, physical origin and
+placement anchor separate. Conditions and Order populations read pinned ancestor facts;
+payment and movement read the live candidate. Interactions prepare both configured
+participant branches before applying either, then publish their state, facts, cursor and
+gameplay draws together. A rejected inner attempt discards its private candidate. All nested
+Orders, Move calls and positioned contacts share one 128-entry causal allowance; causal
+interaction visits follow their branch, while independent siblings can contact again.
+Paid admission returns before immediate completion so its owner/input temporaries do not
+remain on the native stack throughout bounded nested Orders.
+
+Rust uses closed error and operation-result enums. Ordinary unavailable/blocked outcomes
+retain typed causes, distinct from invalid data, unported coverage and hard canonical Job
+invariant failures. Expected refusal is caught by typed variants, never by wire tag text.
+Concrete failure reasons belong to their Condition, Atmosphere, Production, input, Move or
+interaction domain; the runtime error channel only integrates them and projects wire tags.
+The portable checkpoint excludes transient movement holds; terminal RuntimeItem removal
+snapshots retain them exactly.
+
+Space initialization is lazy and identity-owned. Reset retains the addressed instance and
+creating Inventory binding, destroys interior work silently and evacuates a destroyed view.
+Explicit Remove/Replace instead abort root work and retire exact Self; replacement creates a
+fresh identity at the released cell. Atmosphere progress runs after Intervals and before
+Reactions for the selected physical instances. Duration retains authored precision; each
+100 ms visit earns 0.0375 game minutes rounded to four decimals. Same-target selection does
+not restart the front; retargeting starts from the previous target.
 
 Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
 Each step earns 0.0375 game minutes, freezes all selected Job continuation decisions, credits
@@ -116,6 +148,16 @@ acknowledgements and revision. The resulting autonomous State also passes TS hyd
 Three small ordered-Time traces use `chair`/`desk` identities for Jobs, Intervals and Reactions
 so English and Czech host collation must each reach their own exact TS result. Reports retain
 the resolved host locale and a separate per-locale artifact.
+[outcomes-shadow.ts](outcomes-shadow.ts) owns the continuous comparison boundary shared by
+[space-shadow.ts](space-shadow.ts), [movement-shadow.ts](movement-shadow.ts) and
+[remaining-shadow.ts](remaining-shadow.ts). Their traces combine Atmosphere cadence and
+retargeting, navigation/reset, Move/Drop contacts, exact identity retirement, live Order
+payments under captured gates and populations, shared nested allowance and late rollback.
+A two-dimensional material world distinguishes current TS Chebyshev preference from the
+previous Rust Manhattan implementation; destructive Inventory cleanup must follow the
+same selected stock.
+A valid material demand above WASM32 address space opens normally and refuses Production
+atomically; allocation is bounded by real candidates rather than the requested quantity.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
@@ -150,6 +192,14 @@ under [test/engine-rust](../test/engine-rust):
   phase and ordinal stability across restore, reordering and replay grouping.
 - reactions.rs: frozen wave stimuli, live action admission, deterministic waiting retry,
   rearming, full entry cohorts and phase-only cascade quarantine.
+- space_atmosphere.rs: fractional transition timing, lazy authored initialization, retained
+  Inventory binding and destructive reset with nested evacuation.
+- move_drop.rs: pure route geometry, transactional contacts, exact Self relocation,
+  destination capacity, initialized placement and first-newborn interaction.
+- lifecycle_interaction.rs: same-cell replacement, transient/persistent codec separation,
+  two-branch author/Self contexts, acknowledgement rollback and mandatory subject retirement.
+- order_outcomes.rs: captured population and gates with live payments, bounded immediate
+  recursion with a fresh paid retry, and two-dimensional material selection/cleanup.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
 current-format content used by native tests and actual WASM comparison. No fixture depends
@@ -157,9 +207,9 @@ on official projects. [job-completion.json](../test/engine-rust/job-completion.j
 masked blocked-output world; [completion-tick.json](../test/engine-rust/completion-tick.json)
 owns the independent clock/continuation traces. [autonomy-tick.json](../test/engine-rust/autonomy-tick.json)
 owns the mixed-phase WASM world; intervals.json and reactions.json own the native lifecycle
-proofs. Spatial/lighting Conditions, active Atmosphere transitions, other Outcome operations and Drop destinations,
-views, host saves, cancellation and session close remain explicitly unported. Tick refuses
-selected unported Atmosphere progress atomically. WASM calls the same JS host's
+proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
+current-format worlds shared with actual WASM comparison. Spatial/lighting Conditions,
+views, host saves, cancellation and session close remain explicitly unported. WASM calls the same JS host's
 `String.prototype.localeCompare` for Jobs, Interval owners and Reaction owners, including
 locale-specific contractions. The native correctness model requires an explicitly declared
 English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`

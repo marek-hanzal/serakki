@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use crate::condition::evaluate_condition;
-use crate::engine_error::{EngineError, ErrorCode};
+use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
@@ -12,10 +12,6 @@ use crate::runtime_identity::RuntimeIdentity;
 
 const STEP_MS: u64 = 100;
 const BACKGROUND_SLOTS: u64 = 50;
-
-fn unsupported(message: impl Into<String>) -> EngineError {
-    EngineError::new(ErrorCode::UnsupportedOperation, message)
-}
 
 fn simulation_spaces(state: &CheckpointState, cursor: u64) -> HashSet<String> {
     let mut spaces = HashSet::from([state.current_space.clone()]);
@@ -33,19 +29,6 @@ fn simulation_spaces(state: &CheckpointState, cursor: u64) -> HashSet<String> {
     spaces
 }
 
-fn admit_atmosphere(state: &CheckpointState, spaces: &HashSet<String>) -> Result<(), EngineError> {
-    if let Some(atmospheres) = &state.atmosphere_by_space {
-        for (space, state) in atmospheres {
-            if spaces.contains(space) && state.get("transition").is_some() {
-                return Err(unsupported(
-                    "Tick Atmosphere transition progress is not ported.",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
 fn sorted_jobs(
     state: &CheckpointState,
     spaces: &HashSet<String>,
@@ -57,9 +40,7 @@ fn sorted_jobs(
             .items
             .iter()
             .find(|item| item.id == job.owner_item_id)
-            .ok_or_else(|| {
-                EngineError::domain("ItemNotFoundError", "Tick Job owner is missing.")
-            })?;
+            .expect("A canonical paid Job must retain its exact live owner");
         if spaces.contains(&owner.location.space) {
             jobs.push(job.clone());
         }
@@ -94,9 +75,7 @@ fn runnable_jobs(
                     .iter()
                     .find(|line| line.uid == job.production_uid)
             })
-            .ok_or_else(|| {
-                EngineError::domain("ProductionLineNotFoundError", "Tick Job recipe is missing.")
-            })?;
+            .expect("A canonical paid Job must retain its authored Production recipe");
         let available = match &line.available {
             Some(uid) => evaluate_condition(config, state, owner, uid)?,
             None => true,
@@ -118,7 +97,7 @@ pub fn replay(
 ) -> Result<(), EngineError> {
     if !elapsed_ms.is_multiple_of(STEP_MS) {
         return Err(EngineError::new(
-            ErrorCode::InvalidMessage,
+            ErrorKind::InvalidMessage,
             "Tick budget must contain whole 100 ms steps.",
         ));
     }
@@ -126,7 +105,6 @@ pub fn replay(
         let step_start = draft.state.clone();
         let cursor = draft.state.space_simulation_cursor.unwrap_or(0) % BACKGROUND_SLOTS;
         let spaces = simulation_spaces(&draft.state, cursor);
-        admit_atmosphere(&draft.state, &spaces)?;
         let previous_space = draft.state.current_space.clone();
         draft.state.time = draft.state.time.advance_step();
         let jobs = sorted_jobs(&draft.state, &spaces, identity)?;
@@ -151,7 +129,7 @@ pub fn replay(
             }
         }
         crate::item_schedule::advance(draft, &step_start, &spaces, config, identity)?;
-        admit_atmosphere(&draft.state, &spaces)?;
+        crate::atmosphere::advance(&mut draft.state, &spaces)?;
         crate::reaction::settle(draft, &spaces, config, identity)?;
         if draft.state.current_space != previous_space
             && draft
