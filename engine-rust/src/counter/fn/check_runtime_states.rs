@@ -10,18 +10,7 @@ pub fn check(item: &RuntimeItem, catalog: &BTreeSet<String>) -> Vec<RuntimeCheck
     for (uid, counter) in item.counters.iter().flat_map(|states| states.iter()) {
         let reason = if !catalog.contains(uid) {
             Some(CounterStateIssueReason::Unexpected)
-        } else if (counter.min.is_none() && counter.max.is_none())
-            || counter
-                .min
-                .zip(counter.max)
-                .is_some_and(|(min, max)| min.hundredths() > max.hundredths())
-            || counter
-                .min
-                .is_some_and(|min| counter.value.hundredths() < min.hundredths())
-            || counter
-                .max
-                .is_some_and(|max| counter.value.hundredths() > max.hundredths())
-        {
+        } else if !counter.is_valid() {
             Some(CounterStateIssueReason::Invalid)
         } else {
             None

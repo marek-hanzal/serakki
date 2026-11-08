@@ -1585,7 +1585,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	}
 	// Raw saved endpoints cross independent WASM admission without TS normalization first.
 	// Invalid cases supply the same empty identity tape as TS shape rejection, so identity
-	// exhaustion cannot masquerade as validation of explicit null.
+	// exhaustion cannot masquerade as validation of null or intrinsically invalid bounds.
 	const counterBoundAdmission = [];
 	for (const [name, counter, accepted] of [
 		[
@@ -1631,6 +1631,40 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 			false,
 		],
+		[
+			"missing-bounds",
+			{
+				value: 4,
+			},
+			false,
+		],
+		[
+			"inverted-bounds",
+			{
+				value: 4,
+				min: 10,
+				max: 0,
+			},
+			false,
+		],
+		[
+			"outside-bounds",
+			{
+				value: -1,
+				min: 0,
+				max: 5,
+			},
+			false,
+		],
+		[
+			"normalized-intrinsics",
+			{
+				value: 4.001,
+				min: 4.004,
+				max: 4.003,
+			},
+			true,
+		],
 	] as const) {
 		const state = {
 			...fixture.state,
@@ -1645,7 +1679,8 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 					: item,
 			),
 		};
-		assert.equal(StateSchema.safeParse(state).success, accepted, `${name}: TS saved bounds`);
+		const admitted = StateSchema.safeParse(state);
+		assert.equal(admitted.success, accepted, `${name}: TS saved bounds`);
 		const source = JSON.stringify({
 			config: fixture.config,
 			initial: {
@@ -1660,6 +1695,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 		});
 		if (accepted) {
+			assert.ok(admitted.success);
 			const rust = WasmEngine.from_session_json(
 				source,
 				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
@@ -1668,7 +1704,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				const receipt = readRecordedFn(rust.bootstrap_json());
 				assert.deepEqual(
 					receipt.state.items.find(({ id }) => id === "owner")?.counters?.charge,
-					counter,
+					admitted.data.items.find(({ id }) => id === "owner")?.counters?.charge,
 				);
 			} finally {
 				rust.free();

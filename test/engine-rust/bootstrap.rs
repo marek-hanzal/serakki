@@ -385,6 +385,41 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
         assert_eq!(f64::from(state.time), 17.1235);
     }
 
+    // Intrinsic receipt failures precede revision draws; catalogue references remain a
+    // later Runtime check. An empty tape distinguishes this from post-hydration rejection.
+    for counter in [
+        json!({ "value": 5 }),
+        json!({ "value": 5, "min": 6, "max": 4 }),
+        json!({ "value": 11, "min": 0, "max": 10 }),
+    ] {
+        let mut invalid = saved_state();
+        invalid["items"][0]["counters"]["fuel"] = counter.clone();
+        identity.begin_replay(Vec::new());
+        let error = from_state(invalid, &signed, &mut identity)
+            .expect_err("Invalid Counter receipts must reject before hydration");
+        assert!(matches!(error.kind, ErrorKind::InvalidRuntime), "{counter}");
+        let receipt = identity.finish_replay();
+        assert_eq!(receipt.status, IdentityReplayStatus::Matched, "{counter}");
+        assert_eq!(receipt.consumed, 0, "{counter}");
+    }
+
+    // Raw inverted bounds and a value below them become the same valid hundredth.
+    let mut normalized = saved_state();
+    normalized["items"][0]["counters"]["fuel"] =
+        json!({ "value": 4.999, "min": 5.004, "max": 5.001 });
+    identity.begin_replay(vec!["normalized-owner".into(), "normalized-child".into()]);
+    let restored = from_state(normalized.clone(), &signed, &mut identity)
+        .expect("Counter receipt validation must follow number normalization");
+    let receipt = identity.finish_replay();
+    assert_eq!(receipt.status, IdentityReplayStatus::Matched);
+    assert_eq!(receipt.consumed, 2);
+    normalized["entrySeen"] = json!(false);
+    normalized["items"][0]["counters"]["fuel"] = json!({ "value": 5.0, "min": 5.0, "max": 5.0 });
+    assert_eq!(
+        serde_json::to_value(&restored).expect("Normalized receipt serializes"),
+        normalized
+    );
+
     // Omission is an open endpoint; explicit null must not erase a saved gameplay limit.
     for endpoint in ["min", "max"] {
         let mut omitted = saved_state();
