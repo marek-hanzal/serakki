@@ -1,201 +1,122 @@
-# Engine benchmark — dense-world Rust optimization
+# Engine benchmark — Rust admission and immutable data
 
-Measured 2026-11-08 on Apple M3 Max, 16 CPUs, 48 GiB, macOS 27.0.0 arm64,
-Node v26.13.0, en-US, on AC power.
+Measured 2026-11-08 on Apple M3 Max, 16 CPUs, 48 GiB, Darwin 27.0.0 arm64, Node v26.13.0, en-US, AC power.
 
-In the qualified clean pairs, release Rust/WASM core latency is **0.80× TS in dense-64** and **0.77× TS in dense-192**.
+The new Rust changes lower mean core latency by **22.2% in dense-64**, **20.8% in dense-192** and **25.1% in small-world** versus the newly timed common Rust baseline. Rust after is **0.63× / 0.60× / 0.47×** the frozen TS core latency respectively. The daily-Atmosphere change and subsequent TS A/B performance changes are outside this matrix; later standalone parity evidence does not make this a comparison against latest TS performance.
 
-The comparison is frozen at `aa860b29a37465dd81c32a054b0717f9e9786e5b`.
-Concurrent Counter/Transfer changes are outside this snapshot. Earlier reports and
-the ordinary-world matrix remain in Git history; their timings are not pooled here.
+The common before package is `790ec204b4fac8f8d470a1187ad3061c56e09904`: final Counter/Transfer plus the saved-Counter intrinsic admission fix. The after source is `815f144ff5168690ef10435a42ea2d0b02ff5427` plus the exact eight-file Atmosphere COW delta committed as `1c50e73b78dc8a820a024cde68c012cc5a9b5b4e`. It is built in a detached 815 worktree, excluding the concurrent daily-Atmosphere semantic change and later TS refactoring. Both sides use identical prepared inputs and the frozen TS kernel.
 
-## Core timings
+## Source changes
 
-Milliseconds per 100 ms simulation step. Each scenario/backend has **1,400 actual
-samples** from two fresh processes, in opposite TS→Rust and Rust→TS pair orders.
-Each process first runs 350 warmup steps, then 700 measured steps in 14 blocks.
-Percentiles use nearest rank over the raw pooled samples. Rust/TS is a latency ratio.
+Engine owns immutable Config and its private Runtime. Its first admission is complete; only a successfully admitted immediate predecessor under that same Config permits reusing Item-local Counter/Schedule proofs. Identical Rc Item payloads remain alive on both sides of the comparison. Global ID/Board/Inventory proofs additionally require actual ordered input and registry/navigation equality. Jobs, Atmosphere and scalar references are checked. Provenance adopts after all checks/sequence admission and rolls back with Runtime. Standalone Runtime and direct validation always retain the full fallback.
 
-| Scenario | TS mean | Rust mean | Rust/TS | TS P95 | Rust P95 | TS P99 | Rust P99 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 27.236 | 21.921 | 0.80× | 61.824 | 42.259 | 97.493 | 71.388 |
-| dense-192 | 142.591 | 109.464 | 0.77× | 333.446 | 227.683 | 502.871 | 327.747 |
+Rust-specific changes borrow Job owner/ID keys and authored schedule descriptors, allocate duplicate/collision collections only for actual duplicates, and reuse an available candidate population index. ISAAC state shares Rc storage until its first gameplay draw without changing the seed algorithm or draw order. Sparse Atmosphere maps remain shared across checkpoints until actual retarget/progress/cleanup; absent or settled work does not detach them. No interior mutable predecessor payload or address-history cache is introduced.
 
-| Scenario | TS max | Rust max | TS >100 ms | Rust >100 ms |
-| --- | ---: | ---: | ---: | ---: |
-| dense-64 | 157.107 | 108.192 | 0.86% | 0.07% |
-| dense-192 | 1034.279 | 654.252 | 60.50% | 40.64% |
+The Counter intrinsic fix rejects missing/inverted/out-of-range saved bounds after numeric normalization and before hydration identities. Unexpected catalogue identities still belong to later Runtime validation. This fix is already common to both measured Rust packages.
 
-In dense-192, TS exceeds the 100 ms core step budget in **60.50%** of samples (847/1400); Rust in **40.64%** (569/1400).
+## Core and complete snapshot timing
 
-Between these workloads (11,200 and 33,600 Items), mean core latency grows by **5.24× for TS** and **4.99× for Rust**. Selected-Space and executed-work cohorts also differ; this is an observed workload comparison, not isolated scaling by Item count.
+Milliseconds per 100 ms simulation step. Each scenario/backend has 1400 raw measured samples from two fresh processes. Percentiles are nearest rank; lower latency ratios are better.
 
-## Complete snapshot timings
-
-The adapter timer includes the same core operation plus complete State projection,
-JSON serialization and JSON.parse. Subsequent schema reads/comparisons are outside
-the timer, but their allocations can affect later GC/cache behavior.
-
-| Scenario | TS mean | Rust mean | Rust/TS | TS P95 | Rust P95 | TS P99 | Rust P99 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 44.796 | 32.974 | 0.74× | 79.980 | 53.575 | 115.187 | 82.639 |
-| dense-192 | 196.466 | 144.315 | 0.73× | 387.718 | 263.889 | 558.172 | 361.932 |
-
-## Variation and previous Rust reference
-
-| Scenario | Timer | TS repeat 1 | TS repeat 2 | Rust repeat 1 | Rust repeat 2 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| dense-64 | Core | 27.866 | 26.606 | 22.770 | 21.072 |
-| dense-64 | Snapshot | 45.836 | 43.756 | 34.040 | 31.908 |
-| dense-192 | Core | 141.013 | 144.169 | 109.627 | 109.300 |
-| dense-192 | Snapshot | 195.182 | 197.750 | 144.698 | 143.933 |
-
-Two processes balance order, but do not establish a narrow confidence interval.
-Periodic steps are correlated. These are empirical samples from these worlds and host.
-
-The previous Rust package is frozen at `c64d0b4c207beb1c68c45aa9a9606c040b852976`.
-Its qualified original timing processes are a **temporally unpaired reference**,
-not members of the new TS/Rust pairs. The prepared inputs are byte-identical and
-both packages use the same frozen final TS kernel. Only qualified reference rows
-contribute below; the table states their actual sample count.
-
-| Scenario | Qualified before N | Before mean | Before P95 | Before P99 | Before/new Rust, unpaired |
+| Scenario | TS core mean | Rust before | Rust after | After/TS | Reduction vs before |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 1400 | 41.906 | 113.254 | 179.996 | 1.91× |
-| dense-192 | 1400 | 449.781 | 987.297 | 1369.626 | 4.11× |
+| dense-64 | 27.396 | 22.152 | 17.240 | 0.629× | 22.2% |
+| dense-192 | 149.814 | 113.818 | 90.118 | 0.602× | 20.8% |
+| small-world | 6.421 | 4.022 | 3.014 | 0.469× | 25.1% |
 
-## Diagnosis and transferred TS principles
+| Scenario | Engine | Core P95 | Core P99 | Core max | Core >100 ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| dense-64 | TS | 61.799 | 98.385 | 141.824 | 13/1400 (0.93%) |
+| dense-64 | Rust before | 41.853 | 68.856 | 99.604 | 0/1400 (0.00%) |
+| dense-64 | Rust after | 37.471 | 65.779 | 96.176 | 0/1400 (0.00%) |
+| dense-192 | TS | 345.822 | 514.856 | 843.627 | 896/1400 (64.00%) |
+| dense-192 | Rust before | 254.681 | 409.155 | 846.786 | 595/1400 (42.50%) |
+| dense-192 | Rust after | 219.458 | 371.924 | 700.843 | 369/1400 (26.36%) |
+| small-world | TS | 10.915 | 14.757 | 20.084 | 0/1400 (0.00%) |
+| small-world | Rust before | 6.123 | 7.720 | 9.617 | 0/1400 (0.00%) |
+| small-world | Rust after | 5.306 | 6.744 | 8.710 | 0/1400 (0.00%) |
 
-The baseline profile showed repeated world-sized Item lookup/collection, cloning
-and fact projection. Current TS source and optimization history supplied concrete
-owners for the existing solutions: shared owner ordinals (`d67ff4d98`), indexed
-queries, singleton Counter pulses (`e82bb60e9`), committed event endpoints
-(`33b224324`) and snapshot preparation (`658b1ae13`). The Rust change ports those
-bounded principles rather than Effect's execution machinery.
+In dense-192, the after mean is 90.118 ms, but **369/1400 steps (26.36%) still exceed 100 ms** and P95 is 219.458 ms. This extreme workload does not consistently meet the step budget.
 
-- A lazy immutable `Rc<ItemPopulation>` stores first-ID slots and ordered Space
-  ordinals. It contains no gameplay payload or Condition result. Runtime shares it
-  into drafts and frozen Job decisions; live lookups resolve current candidate
-  Items. Structural mutation invalidates it at the owning mutation boundary.
-- Tick skips the live ready-Job scan while captured remaining time exceeds one
-  fixed step. Interval processing reuses verified invocation-local slots. Deterministic
-  unconditional singleton Counter pulses avoid an unused full-world candidate/RNG
-  path through the same atomic Counter owner.
-- Committed facts reuse lazy endpoint membership and placement tuples; owned facts
-  move into publication. Applied events and replacement geometry are borrowed
-  instead of cloned at read-only boundaries.
+The complete snapshot adapter includes the core operation, State projection/JSON serialization and JSON.parse. Zod reader validation and event/work accounting occur after the adapter timer; their allocations can affect subsequent samples.
 
-Release WASM was sampled before and after, using the same prepared worlds, 1 ms V8
-sampling and 1,050 steps including warmup. Weighted sampled seconds below use a
-`Runtime::transact_settled` ancestor: this owner remains visible after the compiler
-inlines `Engine.apply`. It excludes request decoding and the output/event-copy tail.
+| Scenario | TS snapshot mean | Rust before | Rust after | After/TS | TS P95 | After P95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 47.109 | 34.504 | 29.968 | 0.636× | 81.985 | 51.038 |
+| dense-192 | 210.070 | 152.821 | 129.721 | 0.618× | 405.218 | 261.093 |
+| small-world | 9.625 | 6.185 | 5.191 | 0.539× | 14.578 | 7.585 |
 
-| Sampled transaction owner | dense-64 before | dense-64 after | dense-192 before | dense-192 after |
+| Scenario | Engine | Core repeat 1 | Core repeat 2 | Snapshot repeat 1 | Snapshot repeat 2 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| dense-64 | TS | 27.185 | 27.607 | 46.663 | 47.556 |
+| dense-64 | Rust before | 21.749 | 22.554 | 33.953 | 35.054 |
+| dense-64 | Rust after | 16.939 | 17.541 | 29.484 | 30.453 |
+| dense-192 | TS | 151.114 | 148.515 | 210.896 | 209.243 |
+| dense-192 | Rust before | 109.132 | 118.505 | 147.781 | 157.861 |
+| dense-192 | Rust after | 89.244 | 90.991 | 128.348 | 131.093 |
+| small-world | TS | 6.409 | 6.433 | 9.619 | 9.632 |
+| small-world | Rust before | 4.022 | 4.022 | 6.188 | 6.181 |
+| small-world | Rust after | 3.007 | 3.020 | 5.191 | 5.191 |
+
+Two processes balance order but do not establish a narrow confidence interval. Periodic steps are correlated. The dense-192 before repeats 109.132/118.505 ms show material variation; no significance claim for small differences follows.
+
+## Profiling evidence
+
+All six release-WASM profiles use the same input, work, final State and fourteen cohorts per scenario. Values below are weighted sampled seconds under `Runtime::transact_settled`, over 1050 steps including 350 warmup; request decode and output-copy tails are outside this ancestor. Inclusive owners overlap and cannot be added. Profiles diagnose code, not unprofiled latency or a causal speedup for an individual change.
+
+| Profile stage | dense-64 transaction | dense-64 validation | dense-192 transaction | dense-192 validation |
 | --- | ---: | ---: | ---: | ---: |
-| Transaction total | 44.82 | 24.88 | 451.13 | 133.97 |
-| Move, inclusive | 11.35 | 2.92 | 124.51 | 11.78 |
-| Committed fact projection, inclusive | 5.79 | 1.33 | 77.43 | 5.02 |
-| Settled validation, inclusive | 7.34 | 8.89 | 31.86 | 35.08 |
-| Named Checkpoint clone/drop union | 4.30 | 3.89 | 31.77 | 25.21 |
+| Common before 790 | 22.977053 | 8.024337 | 146.894407 | 38.984150 |
+| Intermediate 815 | 19.405039 | 3.133160 | 132.023833 | 17.613303 |
+| Final 815+COW | 18.501030 | 3.055662 | 110.603373 | 14.243895 |
 
-Inclusive categories overlap and must not be added. Samples are not invocation
-counts or unprofiled latency. The validation bucket did **not** improve; it remains
-a follow-up target, alongside remaining immutable authored preparation. TS already
-reuses successful Item-local validation proofs (`edf6db6b2`) and Job validation
-owners (`7d2a09b8e`); these are audited future ports, not speedups claimed here.
-The JS profile includes Effect scheduler/generator stacks and is whole-process
-attribution, not an exactly matching core denominator.
+The remaining named clone/drop loops and string hashing remain visible. Atmosphere COW removes map copies by construction but does not remove Item-vector handle copying. Direct `Rc<Vec<RuntimeItem>>` was reviewed as a possible later step; it has not been implemented or credited here.
 
-## Atomicity, workload and parity
+## Atomicity and parity
 
-The native candidate/savepoint boundary and complete settled validation remain.
-Successful drafts adopt derived topology only after all admission/sequence checks;
-failure and recorded rollback retain matching predecessor metadata. COW detaches
-addressed Item payloads before writes. No mutable predecessor payload is shared.
+Strict Clippy and 53 native scenarios passed on live 13881+COW and isolated 815+COW. Each also passed 581 standalone WASM operations and 11 raw restore cases with full 3545 input rebinding. After the TS A refactor landed as `ecd1783e9861a21c878fbfc25c2a18f03b7b6c53`, a new 581+11 shadow run passed again (source hash `603966d4df6a25623839d63ca58822e983e31c71699d2638c600fb444737e968`); all native inputs remained identical to the selected native proof. Retained snapshots are independently serialized before later writes; rejected paid candidates and late admission failures retain State, facts, sequence and gameplay entropy while issued identities remain consumed.
+
+All three scenarios passed exact coupled State/sequence/ordered-event comparison after every step: **3150 compared steps**, including warmup. Every timing process also matches world/final-State hashes, work totals and all 14 work/population/batch/cadence cohorts. Raw JSON equals its schema reader result. The common before package has its standalone native/WASM proofs and this end-state/work check; the per-step coupled preflight is the final Rust package against TS.
 
 | Scenario | Spaces | Items | Active owners | Current Items | Background hubs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dense-64 | 64 | 11,200 | 5,696 | 175 | 63 |
-| dense-192 | 192 | 33,600 | 17,088 | 175 | 191 |
+| dense-64 | 64 | 11200 | 5696 | 175 | 63 |
+| dense-192 | 192 | 33600 | 17088 | 175 | 191 |
+| small-world | 64 | 2152 | 784 | 203 | 3 |
 
-The authored [template](engine-template.json) and
-[scenario generator](../src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts) at the
-measured commit define the workload. TS paid setup produces one checkpoint; both
-kernels resume its exact State and revisions once with a common fresh identity
-namespace and reset gameplay seed. Neither is refreshed from the other between steps.
-Both seven-rotation cycles renew Moves, interactions, completed Jobs and Counter
-hits while population remains stable.
+The authored [template](engine-template.json) and [generator](../src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts) at the measured source define the synthetic workloads. TS paid setup creates one checkpoint. Both engines independently resume exact State/revisions with the shared fresh identity namespace and reset gameplay seed; neither is refreshed from the other between steps. These bounded scenarios do not establish parity for all possible inputs. Full authored Config admission is still TS-owned; a lone UTF-16 surrogate remains a known transport mismatch.
 
-Both scenarios passed full coupled comparison of State, commit sequence and ordered
-events after every step: **2,100 compared steps**, including warmup. Raw JSON also
-equals its schema reader result. That proof is reused unchanged for the clean pairs.
-Every timing process additionally matches world/final-State hashes, work totals and
-all 14 work/population/batch/cadence blocks. The old Rust reference has this latter
-end-state/work proof, not another coupled per-step preflight.
+## Measurement method and source binding
 
-At the frozen optimization source, `argc rust-format` and `argc rust-check` passed
-strict Clippy and **51 native scenarios**. `argc rust-shadow` passed **575 WASM
-operations**, including late atomic rollback and retained predecessor checks.
-These proofs cover their recorded source and scenarios, not all possible inputs or
-the later Counter/Transfer rewrite.
+The completed matrix uses two opposite complete triplets per scenario: TS/before/after and after/before/TS. Each fresh plain production Node process runs 350 warmup and 700 measured 100 ms steps. Nearest-rank percentiles and strict >100 ms counts are pooled from raw accepted samples, never from averages of percentile summaries. Both before and after are newly timed members of this matrix, not historical unpaired references.
 
-## Measurement selection and boundary
+All 6 triplets were accepted from 6 attempts; rejected attempts: 0. No historical timing rows are pooled.
 
-The original matrix completed two exact parity processes and twelve timing
-processes. Recorded unrelated tests/typechecks overlapped several TS/final Rust
-timings, so **none of those original TS/final Rust latency rows are selected**.
-Raw results remain intact. The new experiment runs four complete opposite-order
-pairs from the exact frozen kernel/input/package, without rebuilding or rerunning
-parity against changing live source.
+Every triplet requires two quiet observations at least 15 seconds apart. A 15 second ps observer rejects all three rows upon observed foreign listed code >=50% CPU, independently of latency. All attempts remain recorded. This is observed qualification, not machine exclusivity; activity between observations and other host interference remain possible.
 
-The CPU window was explicitly coordinated with the active validation owners.
-Each pair requires two quiet observations at least 15 seconds apart. During the
-pair, a 15-second `ps` observer rejects both rows if it sees a foreign listed code
-process at ≥50% CPU; rejection is independent of latency. All attempts are retained.
-This is observed qualification, not machine exclusivity or a scheduler trace;
-activity between samples and other host interference remain possible.
+The timer distinguishes core from complete State projection/JSON serialization/JSON.parse. Snapshot processing and schema readers outside the core timer still allocate and can affect following steps. This is headless release WASM in Node; Worker/browser/Electron execution, rendering, startup, native-Rust speed and memory capacity are not measured. Canonical TS Worker authority and client API are unchanged.
 
-The clean run accepted **4 pairs (8 timing processes)** from **4 pair attempts**. Rejected attempts: **0**. Only accepted pairs contribute to the primary TS/new Rust timings.
+The original prepared 448 entry map omits shared dependencies resolving outside the isolated root. Independent supplementary binding verifies 396 embedded sources and rebinds 343 loaded dependency inputs, yielding 791 entries. The standalone TS bundle and all three prepared inputs match the common before bytes; the final frozen WASM is exactly the isolated shadow artifact. Do not present 448 entries alone as a complete dependency-source closure.
 
-Frozen source, prepared inputs, Node binary, package, bundle, source map, raw results
-and receipts are hash-bound before/after. The final source map embeds 395 sources
-matching the compiled inputs. The minified TS kernel body is byte-identical to the
-baseline apart from source-map framing. Timed children are plain production Node,
-without profiler, TSX loader, coverage or NODE_OPTIONS.
+## Evidence
 
-TS core wraps `advanceRuntimeElapsedFx` with the production MessageChannel
-scheduler. Rust core wraps ordinary `Engine.apply`, including decoding, candidate
-validation and event projection before full snapshot serialization. No gameplay
-shortcut, record-replay backup or validation bypass supplies these timings.
+- Common before prepared: `.out/engine-rust/benchmark/2026-11-08T19-11-07.037Z/`.
+- Intermediate profile cut: `.out/engine-rust/benchmark/2026-11-08T19-30-39.488Z/`.
+- Final prepared: `.out/engine-rust/final-source-815/.out/engine-rust/benchmark/2026-11-08T19-57-17.265Z/`.
+- Source/isolation/commit/gate evidence: `.out/engine-rust/validation-work/`. The first isolated-native receipt is explicitly retired due shared-Cargo freshness uncertainty; native-2 recompiles in a fresh independent target and is selected.
+- Supplementary compiled-input closure: `.out/rust-review/prepared-cow-1957-binding.json` and `prepared-cow-1957-compiled-inputs.json`.
+- Before profiles: `.out/engine-rust/profile/2026-11-08T19-12-34Z-dense-64-rust/` and `2026-11-08T19-14-29Z-dense-192-rust/`.
+- Intermediate profiles: `.out/engine-rust/profile/2026-11-08T19-32-53Z-dense-64-rust/` and `2026-11-08T19-33-49Z-dense-192-rust/`.
+- Final profiles: `.out/engine-rust/profile/2026-11-08T20-04-05Z-dense-64-rust/` and `2026-11-08T20-05-48Z-dense-192-rust/`; `transaction-summary.json` owns the sampled table.
+- Completed profile audit: `.out/rust-review/validation-cow-profile-review.json`.
+- Current raw matrix: `.out/engine-rust/validation-matched/2026-11-08T20-10-37.206Z/` (completed 2026-11-08T20:55:36.177Z).
+- Pooled raw/source-reference hash: `340bf24b9b07bde78050c7b9bc972dd3efe4e05da9513ac22359775bd0afbbfd`.
+- Independent raw-data review: `.out/rust-review/validation-matched-data-independent.json`.
+- Source, execution and method reviews: `.out/rust-review/validation-*.json`, `atmosphere-cow-*.json`; final report review: `.out/rust-review/validation-matched-data-report-review.json`.
+- Final source/build input hash: `e7710a47d2dd0b92195a7f799c60c2d2713cf1bc1325c151baba6f8e25bc6ead`; final WASM: `b79ccdd69024672f36e7ca0dbb9a50c1ccab1262de0b5c68aadd304f55bb947b`.
 
-This is release WASM in Node inside a complete snapshot-processing loop. Browser/
-Electron Worker execution, rendering, startup, memory capacity, native-Rust speed,
-client queries and saves are not measured. TS retains canonical Worker authority;
-client API/integration has not been switched. Full authored Config validation
-remains TS-owned. A lone UTF-16 surrogate is still a known transport parity gap:
-TS accepts it, while Rust String cannot represent it.
+`argc rust-benchmark --prepare-only dense-64 dense-192 small-world` freezes inputs/artifacts from an explicitly prepared source. `argc rust-profile <prepared-directory> dense-192` samples that immutable package. The qualified triplet launcher and pooling helper are retained under `.out/engine-rust/launch-validation-matched.ts`, `validation-matched-timings.mjs` and `pool-validation-matched.py`, hash-bound in the raw matrix. The single tracked report keeps its history in Git.
 
-## Evidence and reproduction
+## Finished-WASM post-processing experiment
 
-- Optimization source: `aa860b29a37465dd81c32a054b0717f9e9786e5b`.
-- Frozen source/build input hash: `0f48ed6998e50c597f1184781ae53e7a7e5eb718a523e8f9e101dcec6fc9a87e`.
-- Final WASM hash: `02647dceeb9490ffc53eaeca08344db433c89dbcc68e4ea6d9481eb9c296190d`.
-- Prepared baseline: `.out/engine-rust/benchmark/2026-11-08T15-52-07.403Z/`.
-- Prepared final: `.out/engine-rust/benchmark/2026-11-08T16-42-55.625Z/`.
-- Original completed matrix and reused exact parity:
-  `.out/engine-rust/dense-matched/2026-11-08T16-51-17.645Z/`.
-- Clean paired raw results, quiet/ambient records, receipts, bindings and pooled analysis:
-  `.out/engine-rust/dense-clean-pairs/2026-11-08T17-48-42.560Z/`.
-- Pooled source-reference hash: `58e61e2375a43e01c401a354e73dd3ba15e596cf89a76b53680dcad24ad8d388`.
-- Before profiles: `.out/engine-rust/profile/2026-11-08T15-52-26Z-dense-64-rust/`
-  and `2026-11-08T15-54-13Z-dense-192-rust/`.
-- Final profiles: `.out/engine-rust/profile/2026-11-08T16-43-58Z-dense-64-rust/`
-  and `2026-11-08T16-46-48Z-dense-192-rust/`; `transaction-summary.json` owns the table.
-- TS profiles: `.out/engine-rust/profile/2026-11-08T16-08-39Z-dense-64-ts/`
-  and `2026-11-08T16-10-06Z-dense-192-ts/`.
-- Source, profile, method and data reviews: `.out/rust-review/dense-*.json`.
-
-From the measured commit, `argc rust-benchmark` builds and measures the ordinary
-matrix; `argc rust-profile <prepared-run-directory> dense-64` or `dense-192` samples
-its frozen artifact. The diagnostic clean-pair launcher, pooling helper and their
-hashes are retained under `.out/engine-rust/`; only this report is tracked.
+A separate Binaryen 133 artifact/parity/timing experiment is prepared and has not run yet. Fixed primary O3 selected before results; O4/Os/Oz are only artifact-size controls unless separately measured. No runtime claim or production integration yet.
