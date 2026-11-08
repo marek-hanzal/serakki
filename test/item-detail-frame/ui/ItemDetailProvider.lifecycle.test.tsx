@@ -6,7 +6,10 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
-import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
+import {
+	createDetailProjectionFn,
+	createGameWorkerClientFixture,
+} from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
@@ -257,4 +260,172 @@ it("keeps a newer pending Detail watch through the previous target's exit comple
 	});
 	expect(readControl().state.phase).toBe("closed");
 	expect(closeSecondFn).toHaveBeenCalledOnce();
+});
+
+it("retires a pending old Board watch without cancelling a new Board watch before projection", async () => {
+	const { client, publishViewFn } = createGameWorkerClientFixture();
+	const board: GameViewSchema.Board = {
+		boardEpoch: 1,
+		navigationNotice: null,
+		space: "space",
+		spaceUid: "space",
+		actors: [],
+		environment: {
+			atmosphereUid: null,
+		},
+	};
+	publishViewFn({
+		...client.getViewFn().view,
+		board,
+	});
+	const first = Promise.withResolvers<GameViewSchema.Detail>();
+	const second = Promise.withResolvers<GameViewSchema.Detail>();
+	const third = Promise.withResolvers<GameViewSchema.Detail>();
+	const closeFirstFn = vi.fn(),
+		closeSecondFn = vi.fn(),
+		closeThirdFn = vi.fn();
+	const watches = [
+		{
+			watchId: 1,
+			ready: first.promise,
+			closeFn: closeFirstFn,
+		},
+		{
+			watchId: 2,
+			ready: second.promise,
+			closeFn: closeSecondFn,
+		},
+		{
+			watchId: 3,
+			ready: third.promise,
+			closeFn: closeThirdFn,
+		},
+	];
+	let call = 0;
+	let projectViewFn: () => void = () => undefined;
+	const { readControl, playSfxEventFn } = await renderProvider({
+		...client,
+		subscribeViewFn: (listenerFn) => {
+			projectViewFn = listenerFn;
+			return () => {
+				projectViewFn = () => undefined;
+			};
+		},
+		observeDetailFn: () => {
+			const watch = watches[call++];
+			if (watch === undefined) throw new Error("Unexpected Detail watch.");
+			return watch;
+		},
+	});
+	let firstOpen: Promise<boolean> | undefined;
+	await act(async () => {
+		firstOpen = openItemDetail(readControl(), {
+			itemId: "old-board-item",
+		});
+	});
+	expect(readControl().state.phase).toBe("closed");
+	await act(async () => {
+		const oldDetail = createDetailProjectionFn("water", "old-board-item");
+		publishViewFn(
+			{
+				...client.getViewFn().view,
+				board: {
+					...board,
+					boardEpoch: 2,
+				},
+				detail: oldDetail,
+			},
+			"reset",
+		);
+		projectViewFn();
+		first.resolve(oldDetail);
+		expect(await firstOpen).toBe(false);
+	});
+	expect(readControl().state.phase).toBe("closed");
+	expect(closeFirstFn).toHaveBeenCalledOnce();
+	expect(playSfxEventFn).not.toHaveBeenCalled();
+	expect(client.failStopFn).not.toHaveBeenCalled();
+
+	await act(async () => {
+		// Worker cache/readiness can precede the projector's view notification.
+		publishViewFn({
+			...client.getViewFn().view,
+			board: {
+				...board,
+				boardEpoch: 3,
+			},
+		});
+		const opening = openItemDetail(readControl(), {
+			itemId: "new-board-item",
+		});
+		const detail = {
+			...createDetailProjectionFn("water", "new-board-item"),
+			watchId: 2,
+		};
+		publishViewFn({
+			...client.getViewFn().view,
+			detail,
+		});
+		second.resolve(detail);
+		expect(await opening).toBe(true);
+		projectViewFn();
+	});
+	expect(readControl().state).toMatchObject({
+		phase: "entering",
+		target: {
+			itemId: "new-board-item",
+			watchId: 2,
+		},
+	});
+	expect(closeSecondFn).not.toHaveBeenCalled();
+	expect(playSfxEventFn).toHaveBeenCalledOnce();
+	expect(client.failStopFn).not.toHaveBeenCalled();
+
+	let pendingOnNewBoard: Promise<boolean> | undefined;
+	await act(async () => {
+		// A visible old target still exits, while the new Board's pending watch remains admitted.
+		publishViewFn({
+			...client.getViewFn().view,
+			board: {
+				...board,
+				boardEpoch: 4,
+			},
+		});
+		pendingOnNewBoard = openItemDetail(readControl(), {
+			itemId: "latest-board-item",
+		});
+		projectViewFn();
+	});
+	expect(readControl().state).toMatchObject({
+		phase: "exiting",
+		target: {
+			itemId: "new-board-item",
+			watchId: 2,
+		},
+		exitDelayMs: 360,
+		restoreFocus: false,
+	});
+	expect(closeSecondFn).toHaveBeenCalledOnce();
+	expect(closeThirdFn).not.toHaveBeenCalled();
+	await act(async () => {
+		const detail = {
+			...createDetailProjectionFn("water", "latest-board-item"),
+			watchId: 3,
+		};
+		publishViewFn({
+			...client.getViewFn().view,
+			detail,
+		});
+		third.resolve(detail);
+		expect(await pendingOnNewBoard).toBe(true);
+	});
+	expect(readControl().state).toMatchObject({
+		phase: "entering",
+		target: {
+			itemId: "latest-board-item",
+			watchId: 3,
+		},
+	});
+	expect(closeThirdFn).not.toHaveBeenCalled();
+	expect(client.failStopFn).not.toHaveBeenCalled();
 });

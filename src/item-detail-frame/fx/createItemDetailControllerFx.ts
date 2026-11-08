@@ -1,5 +1,5 @@
 import { Deferred, Effect } from "effect";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
@@ -171,7 +171,16 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 		(generation: number) =>
 			Effect.sync(() => {
 				const current = state;
-				if (current.phase !== "entering" || current.generation !== generation) return;
+				if (
+					!isMatching(
+						{
+							phase: "entering",
+							generation,
+						},
+						current,
+					)
+				)
+					return;
 				publishFn({
 					phase: "open",
 					target: current.target,
@@ -183,7 +192,16 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 	const completeExitFx = Effect.fn("ItemDetailController.completeExitFx")((generation: number) =>
 		Effect.gen(function* () {
 			const current = state;
-			if (current.phase !== "exiting" || current.generation !== generation) return;
+			if (
+				!isMatching(
+					{
+						phase: "exiting",
+						generation,
+					},
+					current,
+				)
+			)
+				return;
 			publishFn(closedState);
 			yield* resolveExitCompletionFx(generation);
 		}),
@@ -196,7 +214,15 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 			return () => listeners.delete(listenerFn);
 		},
 		// References opened from inside Detail restore focus to the original scene actor.
-		readOriginFn: (origin) => (state.phase === "closed" ? origin : state.target.origin),
+		readOriginFn: (origin) =>
+			match(state)
+				.with(
+					{
+						phase: "closed",
+					},
+					() => origin,
+				)
+				.otherwise((current) => current.target.origin),
 		openTargetFx,
 		closeFx,
 		completeEnterFx,

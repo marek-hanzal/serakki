@@ -19,6 +19,13 @@ import { isMatching, match, P } from "ts-pattern";
 // Keep the closing Detail above the Board handoff before fading its overlay.
 const boardChangeDetailExitDelayMs = 360;
 
+interface DetailCloseRequest extends ItemDetailControl.CloseProps {
+	readonly boardChange?: {
+		readonly watchId: number;
+		readonly boardEpoch: number;
+	};
+}
+
 export namespace useItemDetailController {
 	export interface Props {
 		readonly game: GameEngine;
@@ -45,11 +52,13 @@ export const useItemDetailController = ({
 		const state: {
 			controller: typeof controller;
 			watch: GameWorkerClient.DetailWatch | undefined;
+			watchBoardEpoch: number | undefined;
 			requestGeneration: number;
 			active: boolean;
 		} = {
 			controller,
 			watch: undefined,
+			watchBoardEpoch: undefined,
 			requestGeneration: 0,
 			active: false,
 		};
@@ -134,11 +143,27 @@ export const useItemDetailController = ({
 		],
 	);
 	const closeFx = useCallback(
-		(props?: ItemDetailControl.CloseProps) =>
+		(props?: DetailCloseRequest) =>
 			Effect.suspend(() => {
 				if (!owner.active) return Effect.void;
-				owner.requestGeneration += 1;
-				const phase = controller.getSnapshotFn().phase;
+				const current = controller.getSnapshotFn();
+				const boardChange = props?.boardChange;
+				if (
+					boardChange !== undefined &&
+					!isMatching(
+						{
+							target: {
+								watchId: boardChange.watchId,
+							},
+						},
+						current,
+					)
+				)
+					return Effect.void;
+				// Closing the old presentation must not cancel an intent already admitted on the new Board.
+				if (boardChange === undefined || owner.watchBoardEpoch !== boardChange.boardEpoch)
+					owner.requestGeneration += 1;
+				const phase = current.phase;
 				if (phase !== "closed" && phase !== "exiting") {
 					playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDetailClosed);
 				}
@@ -152,12 +177,9 @@ export const useItemDetailController = ({
 	);
 	const closeAtom = useMemo(
 		() =>
-			RendererCommandRuntime.fn(
-				(props: ItemDetailControl.CloseProps | undefined) => closeFx(props),
-				{
-					concurrent: true,
-				},
-			).pipe(Atom.setIdleTTL(0)),
+			RendererCommandRuntime.fn((props: DetailCloseRequest | undefined) => closeFx(props), {
+				concurrent: true,
+			}).pipe(Atom.setIdleTTL(0)),
 		[
 			closeFx,
 		],
@@ -197,12 +219,28 @@ export const useItemDetailController = ({
 				observedBoardEpoch !== undefined &&
 				board.boardEpoch !== observedBoardEpoch;
 			if (board !== null) observedBoardEpoch = board.boardEpoch;
+			if (boardChanged && owner.watchBoardEpoch !== board.boardEpoch) {
+				// Retire the old pending watch before the closed presentation can short-circuit.
+				owner.requestGeneration += 1;
+				const watch = owner.watch;
+				owner.watch = undefined;
+				watch?.closeFn();
+			}
 			const current = controller.getSnapshotFn();
 			if (current.phase === "closed") return;
 			if (boardChanged) {
+				if (
+					owner.watch?.watchId === current.target.watchId &&
+					owner.watchBoardEpoch === board.boardEpoch
+				)
+					return;
 				closeFn({
 					restoreFocus: false,
 					exitDelayMs: boardChangeDetailExitDelayMs,
+					boardChange: {
+						watchId: current.target.watchId,
+						boardEpoch: board.boardEpoch,
+					},
 				});
 				return;
 			}
@@ -289,10 +327,12 @@ export const useItemDetailController = ({
 			Effect.gen(function* () {
 				if (!canOpenFn()) return false;
 				const generation = ++owner.requestGeneration;
+				const boardEpoch = game.getViewFn().view.board?.boardEpoch;
 				const retainedOrigin = controller.readOriginFn(origin);
 				const previous = owner.watch;
 				const watch = game.observeDetailFn(selection);
 				owner.watch = watch;
+				owner.watchBoardEpoch = boardEpoch;
 				previous?.closeFn();
 				const initial = yield* Effect.promise(() => watch.ready).pipe(
 					Effect.catchCause((cause) =>
@@ -300,6 +340,7 @@ export const useItemDetailController = ({
 							if (
 								!Cause.hasInterruptsOnly(cause) &&
 								canOpenFn() &&
+								boardEpoch === game.getViewFn().view.board?.boardEpoch &&
 								generation === owner.requestGeneration &&
 								owner.watch === watch
 							)
@@ -309,10 +350,12 @@ export const useItemDetailController = ({
 					),
 				);
 				// Read the applied cache after readiness: a successor may have arrived before this continuation.
-				const detail = game.getViewFn().view.detail;
+				const view = game.getViewFn().view;
+				const detail = view.detail;
 				if (
 					// biome-ignore lint/plugin/review-long-condition: The first detail can publish only to the same request generation and watch, while the overlay can still open.
 					!canOpenFn() ||
+					boardEpoch !== view.board?.boardEpoch ||
 					generation !== owner.requestGeneration ||
 					owner.watch !== watch ||
 					initial === undefined ||

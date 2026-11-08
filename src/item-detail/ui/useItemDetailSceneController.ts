@@ -1,6 +1,7 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { useCallback } from "react";
+import { isMatching } from "ts-pattern";
 
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
@@ -77,7 +78,12 @@ export const useItemDetailSceneController = ({
 	const projection = retained.value;
 	if (
 		projection === undefined ||
-		projection.target.kind === "unavailable" ||
+		isMatching(
+			{
+				kind: "unavailable",
+			},
+			projection.target,
+		) ||
 		projection.materialUid === null
 	)
 		return {

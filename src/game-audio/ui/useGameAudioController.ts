@@ -2,6 +2,7 @@ import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { match } from "ts-pattern";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
@@ -289,14 +290,19 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 				frame.presentation === "reset"
 					? []
 					: frame.view.hints.flatMap((hint) =>
-							hint.kind === "audio"
-								? [
+							match(hint)
+								.with(
+									{
+										kind: "audio",
+									},
+									({ event, strength }) => [
 										{
-											event: hint.event,
-											strength: hint.strength,
+											event,
+											strength,
 										},
-									]
-								: [],
+									],
+								)
+								.otherwise(() => []),
 						);
 			const observationRevision = game.getBoardObservationRevisionFn();
 			if (

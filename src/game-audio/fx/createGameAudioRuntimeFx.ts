@@ -1,5 +1,6 @@
 import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
 import { Effect, Exit, FiberMap, Random, Scope } from "effect";
+import { isMatching, P } from "ts-pattern";
 
 import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
@@ -302,7 +303,14 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					},
 					(error: unknown) => {
 						if (disposed || generation !== musicGeneration) return;
-						if (error instanceof DOMException && error.name === "NotAllowedError") {
+						if (
+							isMatching(
+								P.intersection(P.instanceOf(DOMException), {
+									name: "NotAllowedError",
+								}),
+								error,
+							)
+						) {
 							unlocked = false;
 							if (pendingMusicSlot === next) pendingMusicSlot = undefined;
 							clearSlotFn(next);
