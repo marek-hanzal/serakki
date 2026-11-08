@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -137,7 +137,14 @@ export const applyGameViewFrameFn = ({
 							},
 						)
 						.exhaustive();
-					if (next.kind === "resync")
+					if (
+						isMatching(
+							{
+								kind: "resync",
+							},
+							next,
+						)
+					)
 						return {
 							kind: "resync",
 							failedPublicationId: update.publicationId,

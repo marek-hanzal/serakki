@@ -1,4 +1,4 @@
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import {
 	Clock,
 	Deferred,
@@ -427,7 +427,14 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 										CommandError | GameSessionNotRunningError,
 										never
 									> => {
-										if (claim.type === "reject")
+										if (
+											isMatching(
+												{
+													type: "reject",
+												},
+												claim,
+											)
+										)
 											return Effect.fail(claim.error);
 
 										return restoreFx(Fiber.join(claim.fiber)).pipe(

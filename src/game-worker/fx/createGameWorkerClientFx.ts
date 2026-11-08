@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
@@ -468,7 +468,14 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			previous,
 			frame,
 		});
-		if (applied.kind === "resync") {
+		if (
+			isMatching(
+				{
+					kind: "resync",
+				},
+				applied,
+			)
+		) {
 			postFn({
 				...header,
 				kind: "view-resync",
