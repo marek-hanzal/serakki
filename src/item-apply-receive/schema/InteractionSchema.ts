@@ -22,7 +22,7 @@ export const InteractionSchema = BranchesSchema.extend({
 			"The dragged Item defines Apply and runs its branch first. The target Item defines Receive and runs the receiver branch first. A matching Apply takes precedence over Receive. Rejection of the selected interaction never falls through. Both branches commit together.",
 		),
 	selector: SelectorSchema.describe(
-		"Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target.",
+		"Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target. Counterparty Counter Outcomes and Condition uses require an explicit Item selector; the defining Item retains its own Counters with every selector.",
 	),
 })
 	.strict()

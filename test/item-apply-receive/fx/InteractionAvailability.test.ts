@@ -1,5 +1,7 @@
+import { match } from "ts-pattern";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -31,22 +33,49 @@ it.each([
 						{
 							uid: "selected",
 							on,
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
+							selector: match({
+								gate,
+								on,
+							})
+								.with(
+									{
+										gate: "counterparty",
+									},
+									() => ({
+										type: "item" as const,
+										itemUid: "target",
+									}),
+								)
+								.with(
+									{
+										on: "apply",
+									},
+									() => ({
+										type: "group" as const,
+										group: "targets",
+									}),
+								)
+								.otherwise(() => ({
+									type: "any" as const,
+								})),
 							[branch]: {
 								type: "sequence",
 								available: "author",
-								outcome:
-									gate === "owner"
+								outcome: [
+									{
+										type: "counter",
+										counterUid: "charge",
+										delta: -1,
+									},
+									...(gate === "owner"
 										? []
 										: [
 												{
-													type: "time",
+													type: "time" as const,
 													time: 180,
 												},
-											],
+											]),
+								],
 							},
 						},
 						{
@@ -59,6 +88,9 @@ it.each([
 						},
 					],
 				});
+				config.items.target.groups = [
+					"targets",
+				];
 				const authorHasCharge = (gate === "owner") !== blocked;
 				for (const [item, initial] of [
 					[
@@ -98,6 +130,7 @@ it.each([
 						},
 					}),
 				);
+				GameConfigSchema.parse(config);
 				const observed = Effect.runSync(
 					Effect.gen(function* () {
 						const author = yield* spawnItemFx({
@@ -166,6 +199,11 @@ it.each([
 					expect(observed.after).toEqual(observed.before);
 				} else {
 					expect(Result.isSuccess(observed.result)).toBe(true);
+					expect(
+						observed.after.items.find(
+							({ id }) => id === (gate === "owner" ? "author" : "other"),
+						)?.counters?.charge.value,
+					).toBe(0);
 					expect(observed.after.time).toBe(
 						gate === "counterparty" ? 180 : observed.before.time,
 					);

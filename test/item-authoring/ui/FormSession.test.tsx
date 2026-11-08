@@ -639,20 +639,14 @@ describe("item section form session", () => {
 				})),
 			),
 		);
-		const sharedPicker = container.querySelector<HTMLInputElement>(
-			'[data-ui="CounterRuleFields"] input[placeholder="Choose a Counter"]',
+		expect(container.querySelector('[data-ui="CounterRuleFields"]')?.textContent).toContain(
+			"No Counters available.",
 		);
-		if (sharedPicker === null) throw new Error("Missing shared Counter picker.");
-		await act(async () => sharedPicker.focus());
-		const sharedOption = document.body.querySelector<HTMLButtonElement>(
-			'[data-action="select shared charge"]',
-		);
-		if (sharedOption === null) throw new Error("Missing shared Counter option.");
-		expect(document.body.querySelector('[data-action="select target charge"]')).toBeNull();
-		await act(async () => sharedOption.click());
-		expect(session?.form.state.values.conditions[0].root).toMatchObject({
-			counterUid: "shared-charge",
-		});
+		expect(
+			container.querySelector(
+				'[data-ui="CounterRuleFields"] [data-action="open counter selection"]',
+			),
+		).toBeNull();
 		await act(async () => {
 			// Use a UID absent from the owner to exercise the dormant reference at Save.
 			session?.form.setFieldValue("conditions[0].root", {

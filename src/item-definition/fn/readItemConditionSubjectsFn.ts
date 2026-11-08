@@ -1,3 +1,4 @@
+import { canUseInteractionCountersFn } from "./canUseInteractionCountersFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { match, P } from "ts-pattern";
@@ -55,7 +56,7 @@ export namespace readItemConditionSubjectsFn {
 		};
 }
 
-/** Self follows the Condition's consumers. A dormant Condition has no subject. */
+/** Self follows every actual consumer; Counter access additionally requires every use to permit it. A dormant Condition has no subject. */
 export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjectsFn.Definition>({
 	item,
 	items,
@@ -64,8 +65,12 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 	readonly item: Item;
 	readonly items: readonly Item[];
 	readonly conditionUid: string;
-}): readonly Item[] => {
+}): {
+	readonly subjects: readonly Item[];
+	readonly countersAllowed: boolean;
+} => {
 	const subjects = new Map<string, Item>();
+	let countersAllowed = true;
 	const addSubjectsFn = (candidates: readonly Item[]) => {
 		for (const subject of candidates) subjects.set(subject.uid, subject);
 	};
@@ -82,6 +87,10 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 	}
 	for (const { interaction, branch, outcome } of readInteractionOutcomeEntriesFn(item)) {
 		if (!readOutcomeConditionUidsFn(outcome).includes(boundConditionUid)) continue;
+		countersAllowed &&= canUseInteractionCountersFn({
+			interaction,
+			branch,
+		});
 		addSubjectsFn(
 			readInteractionSubjectsFn({
 				item,
@@ -101,7 +110,10 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 		(item.production?.lines ?? []).some(({ visible }) => visible === boundConditionUid)
 	)
 		subjects.set(item.uid, item);
-	return [
-		...subjects.values(),
-	];
+	return {
+		subjects: [
+			...subjects.values(),
+		],
+		countersAllowed,
+	};
 };

@@ -1,3 +1,4 @@
+import { readInteractionCounterIssuesFn } from "~/item-definition/fn/readInteractionCounterIssuesFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
@@ -142,6 +143,14 @@ export const ItemSchema = z
 				],
 				message: "Action requires exactly one Production recipe.",
 			});
+		for (const issue of readInteractionCounterIssuesFn(item))
+			context.addIssue({
+				code: "custom",
+				path: [
+					...issue.path,
+				],
+				message: issue.message,
+			});
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
 			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
@@ -164,6 +173,7 @@ export const ItemSchema = z
 		id: "ItemSchema",
 		"x-serakki-canonical-validation": [
 			"action-has-one-production-recipe",
+			"counterparty-counters-require-item-selector",
 		],
 		description: "An ordinary Item with Production and Intervals.",
 	});

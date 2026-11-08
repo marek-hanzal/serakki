@@ -1290,7 +1290,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 							...config.itemById.values(),
 						],
 						conditionUid: condition.uid,
-					});
+					}).subjects;
 					const counterSource = [
 						...rulePath,
 						"counterUid",

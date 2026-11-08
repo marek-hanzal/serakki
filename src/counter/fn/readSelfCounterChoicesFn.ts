@@ -10,12 +10,16 @@ export namespace readSelfCounterChoicesFn {
 	}
 }
 
-/** A shared Condition can only select UIDs present on every possible Self. */
-export const readSelfCounterChoicesFn = (
-	subjects: readonly Pick<ItemSchema.Type, "uid" | "counters">[],
-): readSelfCounterChoicesFn.Result => {
+/** Permitted shared Conditions select UIDs present on every explicitly bound Self. */
+export const readSelfCounterChoicesFn = ({
+	subjects,
+	countersAllowed,
+}: {
+	readonly subjects: readonly Pick<ItemSchema.Type, "uid" | "counters">[];
+	readonly countersAllowed: boolean;
+}): readSelfCounterChoicesFn.Result => {
 	const [first, ...others] = subjects;
-	if (first === undefined)
+	if (!countersAllowed || first === undefined)
 		return {
 			counters: [],
 		};

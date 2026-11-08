@@ -3,7 +3,7 @@ import { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn"
 import { CounterPicker } from "~/counter/ui/CounterPicker";
 import { useLineAuthoringItems } from "~/production-authoring/ui/useLineAuthoringItems";
 
-/** Counter namespaces follow every actual consumer subject, including interaction counterparts. */
+/** Counter choices require a permitted namespace, independently of matched participant count. */
 export const SelfCounterPicker = ({
 	value,
 	description,
@@ -15,15 +15,18 @@ export const SelfCounterPicker = ({
 	readonly error?: string;
 	readonly onChangeFn: (uid: string) => void;
 }) => {
-	const { selfSubjects } = useLineAuthoringItems();
-	const choices = readSelfCounterChoicesFn(selfSubjects);
+	const { selfSubjects, countersAllowed } = useLineAuthoringItems();
+	const choices = readSelfCounterChoicesFn({
+		subjects: selfSubjects,
+		countersAllowed,
+	});
 	return (
 		<CounterPicker
 			value={value}
 			itemUid={choices.itemUid}
 			commonCounters={choices.counters}
 			description={description}
-			emptyLabel="No Counters available on this action's Self."
+			emptyLabel="No Counters available. Counterparty Counters require an Item selector."
 			error={error}
 			onChangeFn={onChangeFn}
 		/>

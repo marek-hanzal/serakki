@@ -11,7 +11,7 @@ export const CounterRuleSchema = CounterBoundsSchema.safeExtend({
 	...CounterBoundsSchema.meta(),
 	id: "CounterRuleSchema",
 	description:
-		"Compare a Counter on the exact Self Item against a numeric range. Bounds are inclusive by default. Missing Counter state is an error.",
+		"Compare a Counter on the exact Self Item against a numeric range. Counterparty Condition uses require an explicit Item interaction selector; own Counters remain available with Group/Any. Bounds are inclusive by default. Missing Counter state is an error.",
 });
 export type CounterRuleSchema = typeof CounterRuleSchema;
 export namespace CounterRuleSchema {

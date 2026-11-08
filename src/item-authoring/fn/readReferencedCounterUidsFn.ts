@@ -64,7 +64,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				item,
 				items,
 				conditionUid,
-			}).some(({ uid }) => uid === draft.uid);
+			}).subjects.some(({ uid }) => uid === draft.uid);
 			if (usesCounterOnDraft) counterUids.forEach(markCounterFn);
 		}
 		for (const { outcome } of [

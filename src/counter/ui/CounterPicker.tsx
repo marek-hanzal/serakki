@@ -116,7 +116,7 @@ export const CounterPicker = ({
 										options={commonCounters.map(({ uid, title }) => ({
 											id: uid,
 											label: title || "Unnamed Counter",
-											meta: "Local Counter shared by every matching Self Item.",
+											meta: "Local Counter shared by every explicitly bound Self Item.",
 											terms: [
 												uid,
 											],

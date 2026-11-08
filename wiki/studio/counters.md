@@ -53,6 +53,6 @@ For Production, require durability only at start through **Available** and subtr
 
 Counter Rules and Outcomes use exact Self. A Production completion changes its own Counter. Apply/Receive changes the exact participant of each branch: Dragged changes the tool, Target changes the receiving Item. Both branches and a nested Order commit together; a rejected start rolls back the complete interaction.
 
-Studio offers Counters declared by that actual subject. For a Group/Any participant, only Counter UIDs shared by every possible subject are selectable. A Rule likewise reads exact Self.
+Studio offers Counters declared by that actual subject. The defining Item can use its own Counters with **Item**, **Group** or **Any** selectors: **Apply → Dragged Item**, **Receive → Target Item**. To read or change a Counter on the other participant, select a specific **Item**: **Apply → Target Item**, **Receive → Dragged Item**. This also applies to Counter Rules in that participant’s Available Conditions, including weighted sets and individual Outcomes. A Group with one member or matching Counter UIDs does not grant access. Other Conditions on the Item are unaffected.
 
 **Replace creates a fresh copy with its own Initial values**, even for the same definition. It also cancels old work and destroys owned Inventories. Use a positive Counter change to heal or repair the existing Item and preserve its state.

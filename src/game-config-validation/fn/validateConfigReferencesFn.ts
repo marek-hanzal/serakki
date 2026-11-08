@@ -1,3 +1,4 @@
+import { readInteractionCounterIssuesFn } from "~/item-definition/fn/readInteractionCounterIssuesFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -599,7 +600,20 @@ const validateItemLogicReferencesFn = ({
 	itemUid: string;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
-	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const diagnostics: GameDiagnosticsSchema.Type = readInteractionCounterIssuesFn(item).map(
+		({ path, message }) => ({
+			code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			issueCode: "invalid-line-context",
+			path: [
+				"items",
+				itemUid,
+				...path,
+			],
+			source,
+			message,
+		}),
+	);
 	for (const [conditionIndex, condition] of item.conditions.entries()) {
 		let counterSubjects: readonly ItemSchema.Type[] | undefined;
 		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
@@ -615,7 +629,7 @@ const validateItemLogicReferencesFn = ({
 					item,
 					items,
 					conditionUid: condition.uid,
-				});
+				}).subjects;
 				diagnostics.push(
 					...validateCounterOwnersFn({
 						owners: counterSubjects,

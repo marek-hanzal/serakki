@@ -1460,7 +1460,8 @@
 			],
 			"additionalProperties": false,
 			"x-serakki-canonical-validation": [
-				"action-has-one-production-recipe"
+				"action-has-one-production-recipe",
+				"counterparty-counters-require-item-selector"
 			],
 			"description": "An ordinary Item with Production and Intervals."
 		},
@@ -1962,7 +1963,7 @@
 			"x-serakki-canonical-validation": [
 				"counter-bound-ordering"
 			],
-			"description": "Compare a Counter on the exact Self Item against a numeric range. Bounds are inclusive by default. Missing Counter state is an error."
+			"description": "Compare a Counter on the exact Self Item against a numeric range. Counterparty Condition uses require an explicit Item interaction selector; own Counters remain available with Group/Any. Bounds are inclusive by default. Missing Counter state is an error."
 		},
 		"rule.RangeSchema": {
 			"type": "object",
@@ -2257,7 +2258,7 @@
 					"description": "The dragged Item defines Apply and runs its branch first. The target Item defines Receive and runs the receiver branch first. A matching Apply takes precedence over Receive. Rejection of the selected interaction never falls through. Both branches commit together."
 				},
 				"selector": {
-					"description": "Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target.",
+					"description": "Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target. Counterparty Counter Outcomes and Condition uses require an explicit Item selector; the defining Item retains its own Counters with every selector.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
 			},
@@ -2364,7 +2365,7 @@
 				"delta"
 			],
 			"additionalProperties": false,
-			"description": "Apply a signed Counter change on exact Self, including the participant of an Apply/Receive branch. The change saturates against its definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Apply a signed Counter change on exact Self, including the participant of an Apply/Receive branch. Counterparty changes require an explicit Item interaction selector; own Counters remain available with Group/Any. The change saturates against its definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
 		},
 		"OrderOutcomeSchema": {
 			"type": "object",
