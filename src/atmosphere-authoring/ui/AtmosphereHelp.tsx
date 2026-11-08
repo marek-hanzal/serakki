@@ -9,7 +9,7 @@ export const AtmosphereHelp = {
 
 **Timeline** holds the named daily appearance points. With no points, Item lights supply the lighting. One point keeps its appearance all day. Two or more points form a loop that crosses midnight. Select a point to see its appearance. Choose **Edit** or press **E** to edit the current section. **Create point** starts at the next free minute outside an existing blend. Use **Preview time** in **General** to inspect any game time.
 
-An **Atmosphere point** Rule matches a named point only while its appearance is settled on the selected Space. You can rename or retime a referenced point. Remove its Rule references before deleting it.
+An **Atmosphere** Rule checks the selected Space’s Atmosphere. Leave or clear the optional point for **Atmosphere only**, including an Atmosphere with no points. A selected daily phase lasts from its point time until the next point, through visual blends and across midnight. Transitions between Atmospheres leave either form inactive. You can rename or retime a referenced point. Remove its explicit Rule references before deleting it.
 
 **Transition duration** sets how far ahead of **Point time** the Board starts changing from the previous appearance. A point at 12:00 with a 00:30 blend starts changing at 11:30 and reaches its full appearance everywhere at 12:00. A duration of 00:00 applies the new appearance at its point. Each blend must fit after the preceding point, including across midnight. Every transition uses the same front travelling from left to right.
 

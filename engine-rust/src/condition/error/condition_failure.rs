@@ -18,7 +18,7 @@ pub enum ConditionFailure {
     MissingAtmosphere {
         space_uid: Option<String>,
         atmosphere_uid: String,
-        point_uid: String,
+        point_uid: Option<String>,
     },
     MissingAtmospherePoint {
         space_uid: Option<String>,

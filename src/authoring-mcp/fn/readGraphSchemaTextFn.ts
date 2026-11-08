@@ -17,9 +17,9 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"background-material":
 		"Atmosphere → visual Material. Each exact timeline assignment is a reference with its config source path, never gameplay material consumption or a light source.",
 	"rule-space":
-		"Group or primitive-root Condition → selected Space definition in an In Space or Atmosphere Point Rule. Retains the exact Rule occurrence and NOT.",
+		"Group or primitive-root Condition → selected Space definition in an In Space or Atmosphere Rule. Retains the exact Rule occurrence and NOT.",
 	"rule-atmosphere-point":
-		"Group or primitive-root Condition → the Atmosphere owning its selected point. Metadata retains the exact pointUid and NOT. This is an authored reference and does not evaluate the Rule.",
+		"Group or primitive-root Condition → the selected Atmosphere. An explicit point retains its exact pointUid path and metadata; omission retains the atmosphereUid path without point metadata. Both retain NOT. This is an authored reference and does not evaluate the Rule.",
 	"atmosphere-outcome":
 		"Line owner → selected Atmosphere definition. Reference participants retain operation/set/roll/leaf provenance; the exact runtime target is the captured physical-origin instance, never a produced resource or flow output.",
 	"line-material":

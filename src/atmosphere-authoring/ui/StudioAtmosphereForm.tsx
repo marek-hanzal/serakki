@@ -158,7 +158,15 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 							}
 							onChangeFn={controller.setLightingFn}
 							referencedPointUids={
-								new Set(ruleBlockers.map(({ pointUid }) => pointUid))
+								new Set(
+									ruleBlockers.flatMap(({ pointUid }) =>
+										pointUid === undefined
+											? []
+											: [
+													pointUid,
+												],
+									),
+								)
 							}
 							validationIssues={controller.validationIssues}
 						/>

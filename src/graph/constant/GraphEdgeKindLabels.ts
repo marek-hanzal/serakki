@@ -18,7 +18,7 @@ export const GraphEdgeKindLabels = {
 	"interaction-selector": "Interaction selector",
 	"rule-reference": "Rule reference",
 	"rule-space": "Rule Space definition",
-	"rule-atmosphere-point": "Rule Atmosphere point",
+	"rule-atmosphere-point": "Rule Atmosphere",
 	"space-outcome": "Space output",
 	"space-reset-outcome": "Space rebuild definition",
 	"playlist-outcome": "Music change",

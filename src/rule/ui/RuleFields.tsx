@@ -83,8 +83,8 @@ const ruleTypes = [
 	},
 	{
 		value: "atmosphere-point",
-		label: "Atmosphere point",
-		description: "Require a named Atmosphere point to be fully established in a Space.",
+		label: "Atmosphere",
+		description: "Require an Atmosphere, optionally at a named daily phase, in a Space.",
 		icon: CloudSun,
 	},
 	{
@@ -157,7 +157,6 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 				type: "origin",
 			},
 			atmosphereUid: "",
-			pointUid: "",
 		}))
 		.with("time", () => ({
 			...common,
@@ -355,24 +354,24 @@ const RulePredicateFields = ({
 									onChangeFn({
 										...rule,
 										atmosphereUid,
-										pointUid: "",
+										pointUid: undefined,
 									});
 								}}
 							/>
 							<StudioSearchCombobox
 								label="Point"
-								description="The point must be fully established across the Board. Blend windows and transitions between Atmospheres leave it inactive."
-								required
+								description="Leave empty for Atmosphere only. A selected phase lasts from its point time until the next point, including daily blends. Atmosphere transitions leave both inactive."
+								clearLabel="Use Atmosphere only"
 								disabled={atmosphere === undefined}
 								placeholder={
 									atmosphere === undefined
 										? "Choose an Atmosphere first"
-										: "Search points…"
+										: "Atmosphere only"
 								}
 								emptyLabel="No matching points"
 								displaySelectedLabel
 								optionContentLayout="inline"
-								value={rule.pointUid}
+								value={rule.pointUid ?? ""}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"pointUid",
@@ -394,7 +393,7 @@ const RulePredicateFields = ({
 								onChangeFn={(pointUid) =>
 									onChangeFn({
 										...rule,
-										pointUid,
+										pointUid: pointUid === "" ? undefined : pointUid,
 									})
 								}
 							/>

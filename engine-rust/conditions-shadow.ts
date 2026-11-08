@@ -671,7 +671,146 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			},
 		},
 	]);
+
+	const only = OutcomeFixtureSchema.parse(lightingInput);
+	only.config.atmospheres.push({
+		uid: "empty",
+		title: "Empty",
+		lighting: {
+			shadowCapacity: 1,
+			frames: [],
+		},
+	});
+	for (const [uid, atmosphereUid, pointUid, not] of [
+		[
+			"only-cycle",
+			"cycle",
+			undefined,
+			false,
+		],
+		[
+			"only-empty",
+			"empty",
+			undefined,
+			false,
+		],
+		[
+			"not-cycle",
+			"cycle",
+			undefined,
+			true,
+		],
+		[
+			"invalid-point",
+			"cycle",
+			"missing",
+			false,
+		],
+		[
+			"invalid-atmosphere",
+			"missing",
+			undefined,
+			false,
+		],
+	] as const)
+		addGateFn(
+			only,
+			"observer",
+			uid,
+			{
+				type: "atmosphere-point",
+				space: {
+					type: "origin",
+				},
+				atmosphereUid,
+				pointUid,
+				not,
+			},
+			[
+				mark,
+			],
+		);
+	addGateFn(
+		only,
+		"observer",
+		"only-global",
+		{
+			type: "atmosphere-point",
+			space: {
+				type: "space",
+				spaceUid: "cycle-room",
+			},
+			atmosphereUid: "cycle",
+		},
+		[
+			mark,
+		],
+	);
+	addGateFn(
+		only,
+		"observer",
+		"invalid-space",
+		{
+			type: "atmosphere-point",
+			space: {
+				type: "space",
+				spaceUid: "missing",
+			},
+			atmosphereUid: "cycle",
+		},
+		[
+			mark,
+		],
+	);
+	addOutcomeLineFn(only, "observer", "set-cycle", [
+		{
+			type: "atmosphere",
+			atmosphereUid: "cycle",
+			duration: 0,
+		},
+		{
+			type: "time",
+			time: 690,
+		},
+	]);
+	addOutcomeLineFn(only, "observer", "set-empty", [
+		{
+			type: "atmosphere",
+			atmosphereUid: "empty",
+			duration: 0.1,
+		},
+	]);
 	const traces: OutcomeTrace[] = [
+		{
+			name: "atmosphere-only-empty-timeline-blend-handoff-and-invalid-references",
+			fixture: only,
+			operations: [
+				startFn("observer", "set-cycle"),
+				advanceFn(1),
+				startFn("observer", "only-cycle"),
+				advanceFn(1),
+				startFn("observer", "only-empty"),
+				startFn("observer", "only-global"),
+				startFn("observer", "invalid-point"),
+				startFn("observer", "invalid-atmosphere"),
+				startFn("observer", "invalid-space"),
+				startFn("observer", "set-empty"),
+				advanceFn(1),
+				startFn("observer", "only-empty"),
+				advanceFn(4),
+				startFn("observer", "only-empty"),
+				advanceFn(1),
+				startFn("observer", "not-cycle"),
+				advanceFn(1),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
+					3,
+				);
+				assert.equal(state.spaceUidByInstance['["global","cycle-room"]'], undefined);
+			},
+		},
 		{
 			name: "fractional-atmosphere-negative-half-opening-admits-production",
 			fixture: fractional,
@@ -800,7 +939,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				),
 		},
 		{
-			name: "atmosphere-point-opening-midnight-cut-handoff-and-global-lifetime",
+			name: "atmosphere-phase-through-blends-midnight-cut-handoff-and-global-lifetime",
 			fixture: points,
 			operations: [
 				startFn("observer", "cycle"),
@@ -849,7 +988,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			assertFinal: (state) => {
 				assert.equal(
 					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					7,
+					9,
 				);
 				assert.equal(state.currentSpace, '["global","cycle-room"]');
 				assert.equal(state.atmosphereBySpace?.[home]?.transition, undefined);

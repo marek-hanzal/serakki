@@ -214,7 +214,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and the project token. Text lists timeline points, Space assignments and Atmosphere Point Rules; json returns {token,atmosphere}.",
+				"Read one Atmosphere and the project token. Text lists timeline points, Space assignments and Atmosphere Rules; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format, token, collection }) =>
@@ -265,7 +265,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							(entry) =>
 								`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}]`,
 						),
-						`Atmosphere Point Rules: ${rules.length}`,
+						`Atmosphere Rules: ${rules.length}`,
 						...rules.map(
 							({
 								ownerKind,
@@ -276,7 +276,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								ruleIndex,
 								pointUid,
 							}) =>
-								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · point ${readSingleLineValueFn(pointUid)}`,
+								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · ${pointUid === undefined ? "Atmosphere only" : `point ${readSingleLineValueFn(pointUid)}`}`,
 						),
 					].join("\n");
 					return readAuthoringTextResultFn(text, project.token);
@@ -333,7 +333,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing point UIDs when renaming or retiming them. Atmosphere Point Rules block removing referenced points. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing point UIDs when renaming or retiming them. Atmosphere Rules block removing referenced points. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
@@ -368,7 +368,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
-				"Delete an unreferenced Atmosphere using the current project token. Space assignments, Atmosphere Outcomes and Atmosphere Point Rules block deletion.",
+				"Delete an unreferenced Atmosphere using the current project token. Space assignments, Atmosphere Outcomes and Atmosphere Rules block deletion.",
 			inputSchema: yield* createCatalogInputSchemaFx(DeleteAtmosphereInputSchema),
 		},
 		async ({ token, atmosphereUid }) =>

@@ -28,7 +28,7 @@ Choose a point on the **Timeline**, open **Edit**, and set its **Point time** an
 
 Every nonzero transition travels from left to right with a fixed soft edge. A blend must fit between its point and the preceding point, including across midnight. **Create point** starts at the next free minute outside an existing blend. Edit **Point time** to place it on the clock.
 
-An **Atmosphere point** Rule can check a named point on its origin Space or a selected global Space. It matches only while that point’s appearance is fully settled. Remove any Rule references before deleting a point.
+An **Atmosphere** Rule can check the Atmosphere alone or an optional named daily phase on its origin Space or a selected global Space. A phase lasts from its point time until the next point, through visual daily blends and across midnight. Transitions between Atmospheres leave the Rule inactive. Remove explicit point references before deleting a point; Atmosphere-only Rules do not protect individual points.
 
 ## Add a background
 

@@ -134,7 +134,7 @@ export const StudioAtmosphereDelete = ({
 							const pointTitle = lighting.frames.find(
 								({ uid }) => uid === reference.pointUid,
 							)?.title;
-							const detail = `${reference.ruleSetTitle} · Rule ${reference.ruleIndex + 1}${pointTitle ? ` · ${pointTitle}` : ""}`;
+							const detail = `${reference.ruleSetTitle} · Rule ${reference.ruleIndex + 1}${reference.pointUid === undefined ? " · Atmosphere only" : ` · ${pointTitle ?? reference.pointUid}`}`;
 							const key = `${reference.ownerKind}:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? ""}:${reference.ruleIndex}`;
 							const search = {
 								ruleSetUid: reference.ruleSetUid,

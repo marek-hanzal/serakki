@@ -13,7 +13,7 @@ sequences, Chance rolls and weighted alternatives. This includes nested paid Ord
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
-Time, Range, Pattern, In Space, Illumination and Atmosphere Point.
+Time, Range, Pattern, In Space, Illumination and Atmosphere (with an optional daily point).
 The Worker independently bootstraps from the original fresh-game request or saved State,
 the same immutable Config and explicit current preferences. Restore binds definitions, preserves saved receipts and
 issues revisions in saved Item order; a fresh world starts empty and initializes its
@@ -115,7 +115,7 @@ Illumination Conditions compare relative luminance derived from the ambient and 
 incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
 JS host's stateless Math.pow and two-argument Math.hypot to retain exact authored
 thresholds; native proofs use Rust mathematical operations. Atmosphere sampling rounds
-encoded colors at each blend stage. Point Rules reject daily blend windows and active handoffs; named global observation
+encoded colors at each blend stage. Atmosphere Rules match identity without a point, including empty timelines. Explicit points follow the last reached phase through daily visual blends. Both forms reject active handoffs; named global observation
 requires an existing instance and does not initialize it. This is boolean gameplay evaluation;
 Worker explanation/hint presentation remains part of the unported bridge.
 

@@ -33,7 +33,7 @@ Space nodes describe geometry, initial placements and Atmosphere relationships. 
 
 In Space Rules create one `rule-space` edge from the exact Item-owned RuleSet to its selected Space definition. Each occurrence retains its exact `rules[ruleIndex].spaceUid` source, NOT and Rule index. Repeated references remain distinct. This is a definition reference, never an Item dependency, runtime instance, operation or evaluated eligibility.
 
-Atmosphere Point Rules contribute one `rule-atmosphere-point` edge from the owning Condition or group to the selected Atmosphere, retaining the exact `pointUid` path, UID, NOT and Rule index. Named global targets also contribute `rule-space` at `space.spaceUid`. These edges describe authored references.
+Atmosphere Rules retain the serialized `atmosphere-point` type and contribute one `rule-atmosphere-point` edge from the owning Condition or group to the selected Atmosphere. Explicit points retain their exact `pointUid` path and UID; omission retains the `atmosphereUid` path without a point annotation. Both retain NOT and Rule index. Named global targets also contribute `rule-space` at `space.spaceUid`. These edges describe authored references without evaluating daily phases, blends or runtime assignments.
 
 Time Outcomes retain their exact `time` value, set/roll/leaf position and Condition references on the complete Line operation. `outcomeType: "time"` discovers every authored occurrence, including zero-chance or disabled branches. A scalar assignment creates no clock node, entity edge, Item producer or acquisition-flow output; it counts as configured behavior.
 
@@ -69,8 +69,8 @@ Edges reference reified operation records. Full operation data preserves complet
 | `line-condition` | Production owner → the exact Condition used by its Available, Run while or Visible field. Each occurrence retains its gate field, Line operation and source identity, including repeated targets. This is an operation reference, never consumption or production. |
 | `outcome-set-condition`, `outcome-condition` | Behavior author → the optional available Condition on a direct timer or participant plan, weighted Outcome alternative or leaf. Each occurrence retains `outcomeConditionField`, operation, set identity and source path; leaves also retain roll identity and outcome index. These are reference participants, never flow sources or outputs. |
 | `rule-reference` | RuleSet owner → Item mentioned by a query, including Count 0, or selected by a Pattern cell. `spaces` has `boardLocal: false`; Board query distances and Pattern cells have `boardLocal: true`. Pattern occurrences retain their exact offsets and cell selector paths. This is not material consumption. Outcome Item queries stay under their shared RuleSets. |
-| `rule-space` | Condition or group → Space definition selected by In Space or Atmosphere Point. Retains exact Rule occurrence and NOT. |
-| `rule-atmosphere-point` | Condition or group → Atmosphere owning the selected point. Retains exact `pointUid` source, UID and NOT. |
+| `rule-space` | Condition or group → Space definition selected by In Space or Atmosphere. Retains exact Rule occurrence and NOT. |
+| `rule-atmosphere-point` | Condition or group → Selected Atmosphere. Retains explicit `pointUid` source and UID, or `atmosphereUid` source for Atmosphere only, plus NOT. |
 | `space-outcome` | Outcome owner → named global Space definition or dynamic Inventory/Previous destination recipe. |
 | `space-reset-outcome`, `space-reset-target` | Outcome owner → rebuild definition and optional explicit global target definition. Omitted target retains the exact operation origin instance. |
 | `item-space` | Item outcome owner → explicitly selected global destination definition; reference, not an additional produced Item. |

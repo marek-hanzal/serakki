@@ -105,14 +105,16 @@ export const RuleSchema = z
 					])
 					.describe("The caller's exact origin instance or a named global Space."),
 				atmosphereUid: IdSchema,
-				pointUid: IdSchema.describe("The exact point UID in the selected Atmosphere."),
+				pointUid: IdSchema.optional().describe(
+					"Optional exact point UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
+				),
 				...fields,
 			})
 			.strict()
 			.meta({
 				id: "rule.AtmospherePointSchema",
 				description:
-					"Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space.",
+					"Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted point ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space.",
 			}),
 		z
 			.object({

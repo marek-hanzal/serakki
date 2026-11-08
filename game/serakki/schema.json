@@ -2138,7 +2138,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"pointUid": {
-					"description": "The exact point UID in the selected Atmosphere.",
+					"description": "Optional exact point UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"not": {
@@ -2154,11 +2154,10 @@
 			"required": [
 				"type",
 				"space",
-				"atmosphereUid",
-				"pointUid"
+				"atmosphereUid"
 			],
 			"additionalProperties": false,
-			"description": "Matches the exact settled point of the effective Atmosphere in the selected live Space. False during daily blends, Atmosphere handoffs and for an uninitialized global Space."
+			"description": "Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted point ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space."
 		},
 		"rule.TimeSchema": {
 			"type": "object",

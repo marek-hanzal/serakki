@@ -77,7 +77,7 @@ enum Rule {
     AtmospherePoint {
         space: PointSpace,
         atmosphere_uid: String,
-        point_uid: String,
+        point_uid: Option<String>,
     },
 }
 
@@ -228,7 +228,7 @@ fn admit_selector(
 fn admit_point(
     space: &PointSpace,
     atmosphere_uid: &str,
-    point_uid: &str,
+    point_uid: Option<&str>,
     context: &Evaluation<'_>,
     provenance: Provenance<'_>,
 ) -> Result<(), EngineError> {
@@ -245,7 +245,7 @@ fn admit_point(
             ConditionFailure::MissingSpace {
                 space_uid: space_uid.to_owned(),
                 atmosphere_uid: Some(atmosphere_uid.to_owned()),
-                point_uid: Some(point_uid.to_owned()),
+                point_uid: point_uid.map(str::to_owned),
             },
         ));
     }
@@ -260,10 +260,13 @@ fn admit_point(
                 ConditionFailure::MissingAtmosphere {
                     space_uid: space_uid.map(str::to_owned),
                     atmosphere_uid: atmosphere_uid.to_owned(),
-                    point_uid: point_uid.to_owned(),
+                    point_uid: point_uid.map(str::to_owned),
                 },
             )
         })?;
+    let Some(point_uid) = point_uid else {
+        return Ok(());
+    };
     let frames = atmosphere["lighting"]["frames"]
         .as_array()
         .ok_or_else(|| invalid_condition("Atmosphere lighting frames are missing"))?;
@@ -331,7 +334,13 @@ fn admit_rule(
             atmosphere_uid,
             point_uid,
         } => {
-            admit_point(space, atmosphere_uid, point_uid, context, provenance)?;
+            admit_point(
+                space,
+                atmosphere_uid,
+                point_uid.as_deref(),
+                context,
+                provenance,
+            )?;
             matches!(space, PointSpace::Origin)
         }
     };
@@ -793,7 +802,7 @@ fn evaluate_rule(
                 context.context_runtime,
                 &space,
                 atmosphere_uid,
-                point_uid,
+                point_uid.as_deref(),
             )?
         }
     })

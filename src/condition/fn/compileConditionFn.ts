@@ -286,7 +286,10 @@ const readRuleAdmissionFn = (
 				if (spaceUid !== undefined && !config.spaces.some(({ uid }) => uid === spaceUid))
 					reason = "missing-space";
 				else if (atmosphere === undefined) reason = "missing-atmosphere";
-				else if (!atmosphere.lighting.frames.some(({ uid }) => uid === pointUid))
+				else if (
+					pointUid !== undefined &&
+					!atmosphere.lighting.frames.some(({ uid }) => uid === pointUid)
+				)
 					reason = "missing-atmosphere-point";
 				return {
 					spatial,

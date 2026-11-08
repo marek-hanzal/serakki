@@ -209,14 +209,14 @@ pub fn sample_board(
     .radiance)
 }
 
-/// A daily blend includes its opening instant; an active handoff has no settled point.
+/// Daily phases follow point times through visual blends; an active handoff has no phase.
 pub fn matches_point(
     config: &GameConfig,
     facts: &CheckpointState,
     context: &CheckpointState,
     space: &str,
     atmosphere_uid: &str,
-    point_uid: &str,
+    point_uid: Option<&str>,
 ) -> Result<bool, EngineError> {
     if !context.space_uid_by_instance.contains_key(space)
         || effective_uid(config, context, space) != Some(atmosphere_uid)
@@ -228,9 +228,14 @@ pub fn matches_point(
     {
         return Ok(false);
     }
+    let Some(point_uid) = point_uid else {
+        return Ok(true);
+    };
     let lighting = read_lighting(config, Some(atmosphere_uid))?;
     Ok(match segment(lighting.as_ref(), f64::from(facts.time)) {
-        TimelineSegment::Settled(point) => point.uid == point_uid,
-        TimelineSegment::Empty | TimelineSegment::Blending { .. } => false,
+        TimelineSegment::Settled(point) | TimelineSegment::Blending { from: point, .. } => {
+            point.uid == point_uid
+        }
+        TimelineSegment::Empty => false,
     })
 }

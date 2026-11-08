@@ -46,21 +46,40 @@ const validateAtmospherePointReferenceFn = ({
 }): GameDiagnosticsSchema.Type => {
 	const { atmosphereUid, pointUid } = rule;
 	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
-	if (atmosphere?.lighting.frames.some(({ uid }) => uid === pointUid)) return [];
-	const reference =
-		atmosphere === undefined
-			? {
-					field: "atmosphereUid",
-					kind: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
-					uid: atmosphereUid,
-					message: `Atmosphere Point Rule references missing Atmosphere ${atmosphereUid}.`,
-				}
-			: {
-					field: "pointUid",
-					kind: DiagnosticRecordEntityEnumSchema.enum.AtmospherePoint,
-					uid: pointUid,
-					message: `Atmosphere Point Rule references missing point ${pointUid} in Atmosphere ${atmosphereUid}.`,
-				};
+
+	const reference = match({
+		atmosphere,
+		pointUid,
+	})
+		.with(
+			{
+				atmosphere: undefined,
+			},
+			() => ({
+				field: "atmosphereUid",
+				kind: DiagnosticRecordEntityEnumSchema.enum.Atmosphere,
+				uid: atmosphereUid,
+				message: `Atmosphere Rule references missing Atmosphere ${atmosphereUid}.`,
+			}),
+		)
+		.with(
+			{
+				atmosphere: P.nonNullable,
+				pointUid: P.string,
+			},
+			({ atmosphere, pointUid }) =>
+				atmosphere.lighting.frames.some(({ uid }) => uid === pointUid)
+					? undefined
+					: {
+							field: "pointUid",
+							kind: DiagnosticRecordEntityEnumSchema.enum.AtmospherePoint,
+							uid: pointUid,
+							message: `Atmosphere Rule references missing point ${pointUid} in Atmosphere ${atmosphereUid}.`,
+						},
+		)
+		.otherwise(() => undefined);
+	if (reference === undefined) return [];
+
 	return [
 		{
 			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,

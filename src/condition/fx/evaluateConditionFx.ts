@@ -135,11 +135,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				environment.transition !== undefined
 			)
 				return false;
-			const { point, blend } = readAtmosphereTimelineSegmentFn(
-				environment.lighting,
-				runtime.time,
-			);
-			return blend === undefined && point?.uid === rule.pointUid;
+			if (rule.pointUid === undefined) return true;
+			const { point } = readAtmosphereTimelineSegmentFn(environment.lighting, runtime.time);
+			return point?.uid === rule.pointUid;
 		}
 		case "time": {
 			const { min, max } = rule;

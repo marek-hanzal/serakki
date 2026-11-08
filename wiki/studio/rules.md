@@ -27,7 +27,7 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the Co
 | **Pattern** | A fixed arrangement in the eight cells around the origin. |
 | **Counter Value — Self** | Check charge, health, or another Counter on the Item running this action. |
 | **In Space** | An Item’s action runs in a selected Space, including an Inventory using that design. |
-| **Atmosphere point** | A named point is fully established in the physical room or a selected global Space. |
+| **Atmosphere** | An Atmosphere is active in the physical room or a selected global Space, optionally during a named daily phase. |
 
 ## Choose the search area
 
@@ -55,4 +55,4 @@ A lamp supplies light through **Visuals → Lighting → Emit light**. Its color
 
 **Time of day range** checks the shared world clock. Set **22:00–06:00** for an overnight window. Both ends are included. Use **Illumination** to check the light reaching the action’s cell.
 
-**Atmosphere point** checks a named point in the selected Atmosphere. Choose **Physical origin** for the room where the action runs, including an Inventory, or **Named Space** to check its global instance. With multiple points, each is active from its time until the next blend starts. A single point is active all day. The Rule is false during an incoming blend, during a transition between Atmospheres, or before the selected global Space is initialized.
+**Atmosphere** checks the selected Atmosphere. Leave or clear **Point** for **Atmosphere only**, including an Atmosphere with no points. Select a point to check its daily phase: from its time until the next point, including visual daily blends and wrapping midnight. A single point is active all day. Choose **Physical origin** for the room where the action runs, including an Inventory, or **Named Space** for its global instance. Both forms are false during a transition between Atmospheres or before the selected global Space is initialized.

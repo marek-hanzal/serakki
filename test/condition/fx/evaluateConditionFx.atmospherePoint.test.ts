@@ -105,7 +105,7 @@ const outdoor = {
 	not: false,
 } satisfies PointRule;
 
-it("matches a point only in its settled interval, including fractional midnight boundaries and instant cuts", () => {
+it("matches the last reached phase through daily blends, fractional midnight boundaries and instant cuts", () => {
 	const samples = [
 		{
 			time: 1409.8999,
@@ -113,11 +113,11 @@ it("matches a point only in its settled interval, including fractional midnight 
 		},
 		{
 			time: 1409.9,
-			expected: undefined,
+			expected: "evening",
 		},
 		{
 			time: 0,
-			expected: undefined,
+			expected: "evening",
 		},
 		{
 			time: 0.1,
@@ -129,11 +129,11 @@ it("matches a point only in its settled interval, including fractional midnight 
 		},
 		{
 			time: 690,
-			expected: undefined,
+			expected: "night",
 		},
 		{
 			time: 719.9999,
-			expected: undefined,
+			expected: "night",
 		},
 		{
 			time: 720,
@@ -219,6 +219,16 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 			}).pipe(Effect.provideService(GameConfigFx, config));
 			expect((yield* observeFx(outdoor, transition, room)).active).toBe(false);
 			expect((yield* observeFx(target, transition, room)).active).toBe(false);
+			expect(
+				(yield* observeFx(
+					{
+						...target,
+						pointUid: undefined,
+					},
+					transition,
+					room,
+				)).active,
+			).toBe(false);
 			expect((yield* observeFx(global, transition)).active).toBe(true);
 			const settled = {
 				...transition,
@@ -241,4 +251,164 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 			expect((yield* observeFx(global, uninitialized)).active).toBe(false);
 		}),
 	);
+});
+
+// Atmosphere-only gates must unlock without a timeline while preserving definition/context
+// admission; otherwise seasonal Conditions either never run or accept broken references.
+it("observes Atmosphere identity without a point or timeline, preserving admission and NOT", () => {
+	const { pointUid: _point, ...only } = outdoor;
+	for (const time of [
+		0,
+		690,
+		720,
+	]) {
+		expect(
+			Effect.runSync(
+				observeFx(
+					only,
+					{
+						...snapshot,
+						time,
+					},
+					origin,
+				),
+			).active,
+		).toBe(true);
+		expect(
+			Effect.runSync(
+				observeFx(
+					{
+						...only,
+						not: true,
+					},
+					{
+						...snapshot,
+						time,
+					},
+					origin,
+				),
+			).active,
+		).toBe(false);
+	}
+	const emptyConfig = {
+		...config,
+		atmospheres: config.atmospheres.map((entry) =>
+			entry.uid === timeline.uid
+				? {
+						...entry,
+						lighting: {
+							...entry.lighting,
+							frames: [],
+						},
+					}
+				: entry,
+		),
+	};
+	const evaluateEmptyFx = (rule: PointRule) =>
+		evaluateFx(
+			{
+				definitions: {
+					uid: "observer",
+					conditions: [
+						{
+							uid: "only",
+							title: "Only",
+							root: rule,
+						},
+					],
+				},
+				conditionUid: "only",
+				origin,
+			},
+			emptyConfig,
+			Effect.succeed(snapshot),
+		);
+	expect(Effect.runSync(evaluateEmptyFx(only)).active).toBe(true);
+	for (const pointUid of [
+		"noon",
+		"",
+	]) {
+		expect(
+			Effect.runSync(
+				evaluateEmptyFx({
+					...only,
+					pointUid,
+				}).pipe(Effect.flip),
+			),
+		).toMatchObject({
+			reason: "missing-atmosphere-point",
+			pointUid,
+		});
+	}
+	expect(
+		Effect.runSync(
+			observeFx(
+				{
+					...only,
+					atmosphereUid: dark.uid,
+				},
+				snapshot,
+				origin,
+			),
+		).active,
+	).toBe(false);
+	expect(
+		Effect.runSync(
+			observeFx(
+				{
+					...only,
+					atmosphereUid: "missing",
+				},
+				snapshot,
+				origin,
+			).pipe(Effect.flip),
+		),
+	).toMatchObject({
+		reason: "missing-atmosphere",
+	});
+	expect(
+		Effect.runSync(
+			observeFx(
+				{
+					...only,
+					space: {
+						type: "space",
+						spaceUid: "missing",
+					},
+				},
+				snapshot,
+			).pipe(Effect.flip),
+		),
+	).toMatchObject({
+		reason: "missing-space",
+	});
+	const global = {
+		...only,
+		space: {
+			type: "space",
+			spaceUid: "home",
+		},
+	} satisfies PointRule;
+	const { [origin.space]: _home, ...otherRooms } = snapshot.spaceUidByInstance;
+	const uninitialized = {
+		...snapshot,
+		spaceUidByInstance: otherRooms,
+	};
+	expect(Effect.runSync(observeFx(global, uninitialized)).active).toBe(false);
+	expect(uninitialized.spaceUidByInstance).toEqual(otherRooms);
+	const handoff = {
+		...snapshot,
+		atmosphereBySpace: {
+			[origin.space]: {
+				atmosphereUid: timeline.uid,
+				transition: {
+					fromAtmosphereUid: dark.uid,
+					duration: 2,
+					elapsed: 1,
+				},
+			},
+		},
+	};
+	expect(Effect.runSync(observeFx(only, snapshot, origin, handoff)).active).toBe(false);
+	expect(Effect.runSync(observeFx(only, handoff, origin, snapshot)).active).toBe(true);
 });

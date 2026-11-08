@@ -1228,7 +1228,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						({ atmosphereUid, pointUid, space, not }) => {
 							const source = [
 								...rulePath,
-								"pointUid",
+								pointUid === undefined ? "atmosphereUid" : "pointUid",
 							];
 							edgeFn(
 								owner,

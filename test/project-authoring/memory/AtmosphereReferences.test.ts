@@ -9,9 +9,10 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 it("protects the exact point, Atmosphere and named Space referenced by Item Rules", async () => {
-	for (const ownerKind of [
-		"item",
-	] as const) {
+	for (const pointUid of [
+		undefined,
+		DefaultAtmosphereLighting.frames[0]!.uid,
+	]) {
 		const config = structuredClone(studioTestPayload.config);
 		const point = DefaultAtmosphereLighting.frames[0];
 		if (point === undefined) throw new Error("Missing default Atmosphere point");
@@ -50,7 +51,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 							spaceUid: "remote",
 						},
 						atmosphereUid: "calendar",
-						pointUid: point.uid,
+						pointUid,
 						not: false,
 					},
 				],
@@ -76,10 +77,10 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 		);
 		expect(readAtmosphereRuleReferencesFn(created.config, "calendar")).toMatchObject([
 			{
-				ownerKind,
+				ownerKind: "item",
 				conditionUid: condition.uid,
 				ruleSetUid: "group:calendar",
-				pointUid: point.uid,
+				pointUid,
 			},
 		]);
 		const saved = serializeGameConfigFn(created.config);
@@ -132,7 +133,9 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 				},
 			},
 		];
-		for (const candidate of candidates)
+		for (const candidate of candidates.filter(
+			({ field }) => pointUid !== undefined || field[0] !== "pointUid",
+		))
 			await expect(
 				Effect.runPromise(
 					repository.replaceConfigFx({
@@ -150,5 +153,25 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);
+		if (pointUid === undefined) {
+			const savedWithoutPoints = await Effect.runPromise(
+				repository.replaceConfigFx({
+					projectId: created.projectId,
+					expectedRevision: created.revision,
+					config: candidates[0]!.config,
+				}),
+			);
+			const reloaded = await Effect.runPromise(repository.readProjectFx(created.projectId));
+			expect(reloaded.config).toEqual(savedWithoutPoints.config);
+			expect(reloaded.revision).toBe(savedWithoutPoints.revision);
+			expect(
+				reloaded.config.atmospheres.find(({ uid }) => uid === "calendar")?.lighting.frames,
+			).toEqual([]);
+			expect(readAtmosphereRuleReferencesFn(reloaded.config, "calendar")).toMatchObject([
+				{
+					pointUid: undefined,
+				},
+			]);
+		}
 	}
 });
