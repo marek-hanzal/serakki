@@ -91,10 +91,6 @@ pub mod job;
 pub mod job_completion;
 #[path = "outcome/service/apply_lifecycle.rs"]
 pub mod lifecycle_outcome;
-#[path = "lighting/service/numeric.rs"]
-pub mod light_numeric;
-#[path = "lighting/type/light_radiance.rs"]
-pub mod light_radiance;
 #[path = "production_input/service/line_inputs.rs"]
 pub mod line_inputs;
 #[path = "production_job/error/line_run_failure.rs"]
@@ -135,8 +131,6 @@ pub mod space;
 pub mod space_reset;
 #[path = "production_job/service/start_action.rs"]
 pub mod start_action;
-#[path = "lighting/service/read_tile_lighting.rs"]
-pub mod tile_lighting;
 #[cfg(target_arch = "wasm32")]
 #[path = "game_worker/worker/wasm_engine.rs"]
 mod wasm_engine;

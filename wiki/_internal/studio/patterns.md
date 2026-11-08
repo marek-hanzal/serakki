@@ -42,7 +42,7 @@ Production interface Simple hides the input list while retaining the Line's requ
 
 Give the waiting Item a one-second Interval whose Available Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its direct Replace Outcome selects the revealed supply cart.
 
-Each pulse tests the Condition and tries its direct Outcomes once. A blocked pulse waits for the next period. Successful Replace retires that owner; use the opposite condition on the other form for a reversible change. The Condition observes the selected lit Item. Use an Illumination Rule when incident light is the requirement.
+Each pulse tests the Condition and tries its direct Outcomes once. A blocked pulse waits for the next period. Successful Replace retires that owner; use the opposite condition on the other form for a reversible change. The Condition observes the selected lit Item with an ordinary Item/Group query and explicit reach. Outdoor timing can use an Atmosphere, its phase or world time.
 
 ## Wandering Through Portals
 

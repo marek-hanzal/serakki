@@ -143,11 +143,11 @@ const movement = await Effect.runPromise(runMovementShadowFx(outcomeInputs[1]));
 const remaining = await Effect.runPromise(
 	runRemainingShadowFx(outcomeInputs[2], outcomeInputs[3], outcomeInputs[4]),
 );
-const lightingFixture: unknown = JSON.parse(
-	await readFile(resolve(root, "test/engine-rust/lighting-conditions.json"), "utf8"),
+const atmosphereFixture: unknown = JSON.parse(
+	await readFile(resolve(root, "test/engine-rust/atmosphere-conditions.json"), "utf8"),
 );
 const conditions = await Effect.runPromise(
-	runConditionsShadowFx(outcomeInputs[2], lightingFixture),
+	runConditionsShadowFx(outcomeInputs[2], atmosphereFixture),
 );
 const recorded = await Effect.runPromise(runRecordedShadowFx(blockedFixture, outcomeInputs[1]));
 const after = await fingerprintFn();
@@ -175,7 +175,7 @@ const report = JSON.stringify(
 			"item-intervals-and-job-cohorts",
 			"atmosphere-and-space-lifetime",
 			"remaining-outcomes-and-nested-interactions",
-			"spatial-and-lighting-condition-observations",
+			"spatial-pattern-and-atmosphere-condition-observations",
 			"independent-bootstrap-and-exact-recorded-core-results",
 			"deeply-nested-admitted-configurations",
 		],
@@ -202,5 +202,5 @@ console.log(
 	].reduce(
 		(sum, trace) => sum + trace.operations,
 		0,
-	)} remaining-Outcome, ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/lighting, ${production.deepConfigTrace.traces.reduce((sum, trace) => sum + trace.operations, 0)} deep-input and ${recorded.traces.reduce((sum, trace) => sum + trace.operations, 0)} exact recorded core operations matched. Worker lifecycle and performance are not covered.`,
+	)} remaining-Outcome, ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/atmosphere, ${production.deepConfigTrace.traces.reduce((sum, trace) => sum + trace.operations, 0)} deep-input and ${recorded.traces.reduce((sum, trace) => sum + trace.operations, 0)} exact recorded core operations matched. Worker lifecycle and performance are not covered.`,
 );

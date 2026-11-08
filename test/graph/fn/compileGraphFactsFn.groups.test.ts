@@ -72,7 +72,9 @@ it("keeps every group member and repeated occurrence without multiplying operati
 									{
 										dx: 1,
 										dy: -1,
-										expect: "occupied",
+										expect: {
+											type: "any",
+										},
 									},
 								],
 							},
@@ -237,6 +239,17 @@ it("keeps every group member and repeated occurrence without multiplying operati
 			dx: 0,
 			dy: -1,
 		},
+		...[
+			"item:A",
+			"item:B",
+			"item:C",
+			"item:D",
+		].map((to) => ({
+			to,
+			source: "items.A.conditions.0.root.children.1.cells.4.expect",
+			dx: 1,
+			dy: -1,
+		})),
 	]);
 	for (const { annotations } of patternReferences) {
 		expect(annotations).toMatchObject({

@@ -24,7 +24,7 @@ export const origin = boardFn();
 const away = readSpaceInstanceIdFn({
 	spaceUid: "away",
 });
-const litWater = ItemSchema.parse({
+const equippedWater = ItemSchema.parse({
 	...water,
 	counters: [
 		{
@@ -33,24 +33,6 @@ const litWater = ItemSchema.parse({
 			initial: 1,
 		},
 	],
-	lighting: {
-		shadow: false,
-		shadowOffset: {
-			x: 0,
-			y: 0,
-		},
-		occlusionColor: "#FFFFFF",
-		source: {
-			color: "#FFFFFF",
-			intensity: 2,
-			radius: 4,
-			saturation: 1,
-			itemTint: {
-				color: "#FFFFFF",
-				strength: 0,
-			},
-		},
-	},
 });
 const config = GameConfigSchema.parse({
 	counters: [
@@ -134,7 +116,7 @@ const config = GameConfigSchema.parse({
 		],
 	},
 	items: {
-		water: litWater,
+		water: equippedWater,
 		owner: ownerDefinition,
 	},
 });
@@ -143,7 +125,7 @@ const config = GameConfigSchema.parse({
 export const snapshot = {
 	...runtimeFn([
 		{
-			...itemFn("visible", origin, litWater),
+			...itemFn("visible", origin, equippedWater),
 			counters: {
 				charge: {
 					min: 0,
@@ -260,9 +242,8 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 				max: 1,
 			},
 			{
-				type: "illumination",
-				min: 2,
-				max: 2,
+				type: "in-space",
+				spaceUid: "home",
 			},
 			{
 				type: "time",

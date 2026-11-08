@@ -25,7 +25,7 @@ const cellRequirements = [
 		icon: Box,
 	},
 	{
-		value: "occupied",
+		value: "any",
 		label: "Anything",
 		icon: Asterisk,
 	},
@@ -71,10 +71,21 @@ export const PatternRuleFields = ({
 	const selectedCell = selectedIndex === -1 ? undefined : value.cells[selectedIndex];
 	const selectedMode = match(selectedCell?.expect)
 		.with(undefined, () => "ignore" as const)
-		.with(P.union("empty", "occupied"), (expect) => expect)
+		.with("empty", (expect) => expect)
+		.with(
+			{
+				type: "any",
+			},
+			() => "any" as const,
+		)
 		.otherwise(() => "item" as const);
 	const selectedSelector = match(selectedCell?.expect)
-		.with(P.union("empty", "occupied", undefined), () => undefined)
+		.with(
+			P.union("empty", undefined, {
+				type: "any",
+			}),
+			() => undefined,
+		)
 		.otherwise((selector) => selector);
 	const cellsError = validationIssues.find(
 		({ path }) => path.length === 1 && path[0] === "cells",
@@ -170,7 +181,12 @@ export const PatternRuleFields = ({
 								title={`${label} — ${match(cell?.expect)
 									.with(undefined, () => "Ignored")
 									.with("empty", () => "Nothing")
-									.with("occupied", () => "Anything")
+									.with(
+										{
+											type: "any",
+										},
+										() => "Anything",
+									)
 									.otherwise((selector) =>
 										readSelectorLabelFn({
 											selector,
@@ -189,9 +205,12 @@ export const PatternRuleFields = ({
 									.with("empty", () => (
 										<SquareDashed className="size-8 text-accent" />
 									))
-									.with("occupied", () => (
-										<Asterisk className="size-8 text-accent" />
-									))
+									.with(
+										{
+											type: "any",
+										},
+										() => <Asterisk className="size-8 text-accent" />,
+									)
 									.otherwise((selector) => (
 										<span className="absolute inset-[11%] [&>*]:size-full [&>*]:bg-transparent">
 											<StudioSelectorThumbnail
@@ -229,12 +248,24 @@ export const PatternRuleFields = ({
 										return;
 									}
 									setExpectationFn(
-										mode === "item"
-											? {
-													type: "item",
-													itemUid: "",
-												}
-											: mode,
+										match(mode)
+											.with(
+												"item",
+												() =>
+													({
+														type: "item",
+														itemUid: "",
+													}) as const,
+											)
+											.with(
+												"any",
+												() =>
+													({
+														type: "any",
+													}) as const,
+											)
+											.with("empty", () => "empty" as const)
+											.exhaustive(),
 									);
 								}}
 							>
@@ -246,6 +277,7 @@ export const PatternRuleFields = ({
 					{selectedSelector === undefined ? null : (
 						<SelectorControl
 							key={`${selectedPosition.dx}:${selectedPosition.dy}`}
+							allowAny={false}
 							label="Select"
 							clearLabel="Clear"
 							error={readStudioFormValidationErrorFn(

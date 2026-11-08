@@ -49,11 +49,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 											not: false,
 										},
 										{
-											type: "illumination",
-											min: 0,
-											max: 3,
-										},
-										{
 											type: "time",
 											min: 1320,
 											max: 300,
@@ -79,11 +74,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 											min: 600,
 											max: 900,
 											not: false,
-										},
-										{
-											type: "illumination",
-											min: 0,
-											max: 3,
 										},
 										{
 											type: "time",

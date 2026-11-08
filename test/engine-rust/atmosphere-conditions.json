@@ -1,8 +1,8 @@
 {
 	"config": {
 		"meta": {
-			"id": "lighting-conditions",
-			"title": "Lighting conditions",
+			"id": "atmosphere-conditions",
+			"title": "Atmosphere conditions",
 			"defaultSpaceSize": {
 				"width": 5,
 				"height": 1
@@ -207,14 +207,6 @@
 				},
 				"conditions": [
 					{
-						"uid": "light-on",
-						"title": "Light on",
-						"root": {
-							"type": "illumination",
-							"min": 0.2
-						}
-					},
-					{
 						"uid": "cycle-noon",
 						"title": "Cycle noon",
 						"root": {
@@ -235,64 +227,6 @@
 						"max": 100
 					}
 				]
-			},
-			"red": {
-				"uid": "red",
-				"title": "red",
-				"ui": "detail",
-				"trigger": "open",
-				"artwork": {
-					"scale": 1,
-					"materialUid": "material:fixture"
-				},
-				"conditions": [],
-				"lighting": {
-					"shadow": true,
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"occlusionColor": "#000000",
-					"source": {
-						"color": "#FF0000",
-						"intensity": 2.4,
-						"saturation": 0,
-						"radius": 4,
-						"itemTint": {
-							"color": "#FF0000",
-							"strength": 1
-						}
-					}
-				}
-			},
-			"blue": {
-				"uid": "blue",
-				"title": "blue",
-				"ui": "detail",
-				"trigger": "open",
-				"artwork": {
-					"scale": 1,
-					"materialUid": "material:fixture"
-				},
-				"conditions": [],
-				"lighting": {
-					"shadow": true,
-					"shadowOffset": {
-						"x": 0,
-						"y": 0
-					},
-					"occlusionColor": "#000000",
-					"source": {
-						"color": "#0000FF",
-						"intensity": 16,
-						"saturation": 2,
-						"radius": 4,
-						"itemTint": {
-							"color": "#0000FF",
-							"strength": 1
-						}
-					}
-				}
 			}
 		},
 		"counters": [
@@ -331,28 +265,6 @@
 						"value": 0,
 						"min": 0,
 						"max": 100
-					}
-				}
-			},
-			{
-				"id": "red-home",
-				"itemUid": "red",
-				"location": {
-					"space": "[\"global\",\"home\"]",
-					"position": {
-						"x": 1,
-						"y": 0
-					}
-				}
-			},
-			{
-				"id": "blue-remote",
-				"itemUid": "blue",
-				"location": {
-					"space": "[\"global\",\"remote\"]",
-					"position": {
-						"x": 2,
-						"y": 0
 					}
 				}
 			},

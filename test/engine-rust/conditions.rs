@@ -14,7 +14,7 @@ fn config(conditions: Value) -> GameConfig {
         "counters": [{"uid":"charge", "title":"Charge"}],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{
-            "uid":"home", "width":5, "height":5, "mask":[], "board":[], "atmosphereUid":"ambient"
+            "uid":"home", "width":5, "height":5, "mask":[{"x":2,"y":3}], "board":[], "atmosphereUid":"ambient"
         }, {
             "uid":"reset", "width":5, "height":5, "mask":[{"x":3,"y":2}], "board":[], "atmosphereUid":"ambient"
         }],
@@ -219,11 +219,12 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
             {"type":"range","min":1,"max":1,"query":{"selector":{"type":"any"},"distance":"self"}},
             {"type":"range","min":2,"max":2,"query":{"selector":{"type":"group","group":"tools"},"distance":"spaces"}},
             {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","group":"tools"}},{"dx":1,"dy":1,"expect":"empty"}]},
+            {"type":"pattern","not":true,"cells":[{"dx":0,"dy":1,"expect":{"type":"any"}}]},
             {"type":"in-space","spaceUid":"reset"}
         ]}
     }, {
         "uid":"edge", "title":"Edge",
-        "root":{"type":"pattern","cells":[{"dx":-1,"dy":0,"expect":"empty"},{"dx":1,"dy":0,"expect":"occupied"}]}
+        "root":{"type":"pattern","cells":[{"dx":-1,"dy":0,"expect":"empty"},{"dx":1,"dy":0,"expect":{"type":"any"}}]}
     }]));
     let mut facts = state();
     let mut interior = facts.items[1].clone();

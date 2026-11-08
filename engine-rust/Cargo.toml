@@ -49,8 +49,8 @@ name = "order_outcomes"
 path = "../test/engine-rust/order_outcomes.rs"
 
 [[test]]
-name = "lighting_conditions"
-path = "../test/engine-rust/lighting_conditions.rs"
+name = "atmosphere_conditions"
+path = "../test/engine-rust/atmosphere_conditions.rs"
 
 [[test]]
 name = "item_interaction"

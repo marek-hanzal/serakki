@@ -26,7 +26,7 @@ Keep night ambient low if lamps should stand out. Raising lamp power cannot over
 
 **Shadow capacity** is shared under **General**. The other settings belong to each Timeline phase.
 
-For mist, open a phase's **Ground fog → Enable**. Start with **Density → 0.2** and **Height (cells) → 0.6**, then choose **Ambient color**. Density **0** makes it invisible; **Disable** removes that phase's fog. Board ambient intensity lights the fog's ambient color, and Item lamps add their own colors. Fog follows the phase's visual blend and leaves gameplay [Illumination](../glossary.md#illumination) checks unchanged.
+For mist, open a phase's **Ground fog → Enable**. Start with **Density → 0.2** and **Height (cells) → 0.6**, then choose **Ambient color**. Density **0** makes it invisible; **Disable** removes that phase's fog. Board ambient intensity lights the fog's ambient color, and Item lamps add their own colors. Fog follows the phase's visual blend and leaves gameplay Conditions unchanged.
 
 ## Build a day/night cycle
 
@@ -52,4 +52,4 @@ Edit an [Item](../glossary.md#item)’s **Visuals → Lighting**. Enable **Emit 
 - **Cast shadows** controls the Item’s shadow; **Contact shadow** grounds its picture.
 - Add [Material Emissive](materials.md#make-eyes-glow) if the lamp itself should glow.
 
-For gameplay, check [Illumination](rules.md#illumination). To change a room during play, use the **[Atmosphere](../glossary.md#atmosphere)** [Outcome](../glossary.md#outcome): [try the beacon example](examples/living-space.md#let-a-beacon-bring-a-storm).
+For gameplay, check [Item/Group presence](rules.md#active-light-sources). To change a room during play, use the **[Atmosphere](../glossary.md#atmosphere)** [Outcome](../glossary.md#outcome): [try the beacon example](examples/living-space.md#let-a-beacon-bring-a-storm).

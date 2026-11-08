@@ -276,11 +276,6 @@ pub enum DomainError {
         rule_index: Option<usize>,
         reason: ConditionFailure,
     },
-    LightingLocation {
-        space: String,
-        x: u64,
-        y: u64,
-    },
     OutcomeContextMissing {
         item_id: String,
         reason: OutcomeContextFailure,
@@ -378,7 +373,6 @@ impl EngineError {
                 | DomainError::ActionLineUnavailable { .. }
                 | DomainError::CheatItemPositionUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
-                | DomainError::LightingLocation { .. }
                 | DomainError::OutcomeContextMissing { .. }
                 | DomainError::OrderReference { .. }
                 | DomainError::AtmosphereTransition { .. }
@@ -419,7 +413,6 @@ impl EngineError {
                 DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
                 DomainError::CounterMissing { .. } => "CounterEvaluationError",
                 DomainError::ConditionEvaluation { .. } => "ConditionEvaluationError",
-                DomainError::LightingLocation { .. } => "LightingLocationError",
                 DomainError::OutcomeContextMissing { .. } => "OutcomeContextError",
                 DomainError::OrderReference { .. } => "OrderReferenceError",
                 DomainError::AtmosphereTransition { .. } => "AtmosphereTransitionError",
@@ -519,9 +512,6 @@ impl EngineError {
                 data["ruleSetUid"] = json!(rule_set_uid);
                 data["ruleIndex"] = json!(rule_index);
                 data
-            }
-            DomainError::LightingLocation { space, x, y } => {
-                json!({ "space": space, "x": x, "y": y })
             }
             DomainError::OutcomeContextMissing { reason, .. } => json!({
                 "reason": match reason {

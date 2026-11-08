@@ -291,8 +291,8 @@ lights different sides of the artwork. The face keeps its flat response at zero 
 influence, and the lamp budget uses the unmodulated fill. The key follows the same spatial and
 clock handoff, storing three coefficients alongside each captured sample. Production retains
 local-light height 1.25 and lit view. Graphics settings still select advanced materials
-and directional/contact shadows. [readTileLightingFx](../lighting/fx/readTileLightingFx.ts) remains
-an independent canonical incident-light query, without presentation masks or visual fades.
+and directional/contact shadows. [readPointLightingFn](../lighting/fn/readPointLightingFn.ts)
+samples explicit visible source poses for the renderer; gameplay Rules do not observe incident light.
 
 [createTextureStoreFx](../tile-rendering/fx/createTextureStoreFx.ts) shares exact media versions across
 canvas remounts with active pins, a 64MiB decoded idle LRU and acquisition Effect Context. Color and

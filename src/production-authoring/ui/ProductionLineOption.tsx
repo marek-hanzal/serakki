@@ -42,7 +42,7 @@ const readConditionSelectorsFn = (
 					({ cells }) =>
 						cells.flatMap(({ expect }) =>
 							match(expect)
-								.with("empty", "occupied", () => [])
+								.with("empty", () => [])
 								.otherwise((selector) => [
 									selector,
 								]),

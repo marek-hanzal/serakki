@@ -75,10 +75,6 @@ enum Rule {
     InSpace {
         space_uid: String,
     },
-    Illumination {
-        min: Option<f64>,
-        max: Option<f64>,
-    },
     AtmospherePhase {
         space: PhaseSpace,
         atmosphere_uid: String,
@@ -112,7 +108,6 @@ struct PatternCell {
 #[serde(rename_all = "lowercase")]
 enum CellExpectation {
     Empty,
-    Occupied,
     #[serde(untagged)]
     Selector(Selector),
 }
@@ -333,7 +328,6 @@ fn admit_rule(
             }
             true
         }
-        Rule::Illumination { .. } => true,
         Rule::AtmospherePhase {
             space,
             atmosphere_uid,
@@ -702,7 +696,6 @@ fn matches_pattern(cells: &[PatternCell], context: &Evaluation<'_>) -> bool {
         };
         let matched = match expected {
             CellExpectation::Empty => return false,
-            CellExpectation::Occupied => true,
             CellExpectation::Selector(selector) => matches_selector(selector, item, context.config),
         };
         if matched {
@@ -718,35 +711,7 @@ fn matches_pattern(cells: &[PatternCell], context: &Evaluation<'_>) -> bool {
         .all(|expected| matches!(expected, None | Some(CellExpectation::Empty)))
 }
 
-fn read_lighting(
-    context: &Evaluation<'_>,
-    provenance: Provenance<'_>,
-) -> Result<crate::tile_lighting::TileLighting, EngineError> {
-    crate::tile_lighting::read_tile_lighting(
-        context.config,
-        context.facts,
-        context.context_runtime,
-        context.origin,
-    )
-    .map_err(|error| match &error.kind {
-        ErrorKind::Domain(domain)
-            if matches!(domain.as_ref(), DomainError::LightingLocation { .. }) =>
-        {
-            condition_error(context, provenance, ConditionFailure::InvalidOrigin)
-        }
-        ErrorKind::Domain(_)
-        | ErrorKind::InvalidMessage
-        | ErrorKind::InvalidRuntime
-        | ErrorKind::CheatsDisabled
-        | ErrorKind::UnsupportedOperation => error,
-    })
-}
-
-fn evaluate_rule(
-    rule: &Rule,
-    provenance: Provenance<'_>,
-    context: &Evaluation<'_>,
-) -> Result<bool, EngineError> {
+fn evaluate_rule(rule: &Rule, context: &Evaluation<'_>) -> Result<bool, EngineError> {
     Ok(match rule {
         Rule::HasCounter { counter_uid } => context
             .subject
@@ -802,11 +767,6 @@ fn evaluate_rule(
                 .space_uid_by_instance
                 .get(&context.origin.space)
                 == Some(space_uid)
-        }
-        Rule::Illumination { min, max } => {
-            let lighting = read_lighting(context, provenance)?;
-            min.is_none_or(|min| lighting.illuminance >= min)
-                && max.is_none_or(|max| lighting.illuminance <= max)
         }
         Rule::AtmospherePhase {
             space,
@@ -882,7 +842,7 @@ fn evaluate_steps<'a>(
                 provenance,
                 hint,
             } => (
-                evaluate_rule(rule, *provenance, context)? != *inverted,
+                evaluate_rule(rule, context)? != *inverted,
                 Witness {
                     provenance: *provenance,
                     hint: *hint,

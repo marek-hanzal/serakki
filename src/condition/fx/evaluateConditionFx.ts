@@ -3,8 +3,7 @@ import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereT
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect, Option } from "effect";
-import { match, NonExhaustiveError, P } from "ts-pattern";
-import { z } from "zod";
+import { NonExhaustiveError } from "ts-pattern";
 import { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -15,7 +14,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { ConditionResult } from "~/condition/type/ConditionResult";
@@ -66,14 +64,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 }: RuleContext & {
 	readonly rule: RuleSchema.Type;
 }) {
-	const invalidOriginFn = () =>
-		new ConditionEvaluationError({
-			definitionsUid: definitions.uid,
-			conditionUid,
-			ruleSetUid,
-			ruleIndex,
-			reason: "invalid-origin",
-		});
 	switch (rule.type) {
 		case "has-counter":
 			return Object.hasOwn(subject?.counters ?? {}, rule.counterUid);
@@ -170,34 +160,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 									: runtime.items,
 						});
 					});
-		case "illumination":
-			return yield* Effect.gen(function* () {
-				if (origin === undefined)
-					return yield* new ConditionEvaluationError({
-						definitionsUid: definitions.uid,
-						conditionUid,
-						ruleSetUid,
-						ruleIndex,
-						reason: "missing-origin",
-					});
-				const { illuminance } = yield* readTileLightingFx(origin, contextRuntime).pipe(
-					Effect.mapError((error) =>
-						match(error)
-							.with(P.instanceOf(z.ZodError), invalidOriginFn)
-							.with(
-								{
-									_tag: "LightingLocationError",
-								},
-								invalidOriginFn,
-							)
-							.otherwise((error) => error),
-					),
-				);
-				return (
-					(rule.min === undefined || illuminance >= rule.min) &&
-					(rule.max === undefined || illuminance <= rule.max)
-				);
-			});
 		case "range":
 			return yield* Effect.gen(function* () {
 				if (origin === undefined)

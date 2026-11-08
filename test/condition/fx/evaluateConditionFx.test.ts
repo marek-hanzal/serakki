@@ -2,8 +2,6 @@ import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
-import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
-import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import {
 	evaluateFx,
@@ -127,7 +125,7 @@ it("selects ordered AND/OR explanations before primitive and RuleSet negation wi
 	]);
 });
 
-it("combines every primitive against one captured Runtime and keeps inclusive overnight and exact fractional clock semantics", () => {
+it("combines query, counter, Space and time facts against one captured Runtime and keeps inclusive overnight and exact fractional clock semantics", () => {
 	const index = Effect.runSync(createRuntimeItemIndexFx());
 	index.readPopulationFn(snapshot.items);
 	const readFn = vi
@@ -164,13 +162,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 			},
 			logicConfig,
 			Effect.sync(readFn),
-		).pipe(
-			Effect.provideService(RuntimeItemIndexFx, index),
-			Effect.provideService(
-				LightingSourcesFx,
-				Effect.runSync(createLightingSourcesFx(snapshot)),
-			),
-		),
+		).pipe(Effect.provideService(RuntimeItemIndexFx, index)),
 	);
 	expect(result).toEqual({
 		active: true,

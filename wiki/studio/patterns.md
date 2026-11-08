@@ -14,7 +14,7 @@ Choose a result you want, then follow its short setup.
 
 ## More ideas from the same pieces
 
-- **A seed grows only in sunlight:** [Illumination](rules.md#illumination) gates an [Interval](../glossary.md#interval).
+- **A seed grows during daylight:** an [Atmosphere phase](rules.md#time) or world-time Rule gates an [Interval](../glossary.md#interval).
 - **A lock opens near a lantern:** an [Item exists](rules.md#choose-the-fact) [Condition](../glossary.md#condition) selects the lantern [Item](../glossary.md#item) and triggers [Replace](../glossary.md#replace).
 - **A gate opens at night:** a [Time of day range](rules.md#time) of **22:00–06:00** supplies a one-second Interval’s [Available](../glossary.md#available) Condition.
 - **A torch burns out:** [Interval](gameplay.md#choose-a-trigger) runs [Remove](../glossary.md#remove) and [Drop - Local](../glossary.md#drop) → Ash.

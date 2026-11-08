@@ -11,6 +11,7 @@ import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { StudioSearchCombobox } from "~/studio-control/ui/StudioSearchCombobox";
 
 interface SelectorControlProps {
+	readonly allowAny?: boolean;
 	readonly afterType?: ReactNode;
 	readonly clearLabel?: string;
 	readonly description?: ReactNode;
@@ -26,6 +27,7 @@ interface SelectorControlProps {
 
 /** Selects an exact definition, a named Group, or explicit Any within the consumer’s population. */
 export const SelectorControl = ({
+	allowAny = true,
 	afterType,
 	clearLabel,
 	description,
@@ -77,26 +79,28 @@ export const SelectorControl = ({
 				labelVisible={labelVisible}
 				description={description}
 				value={value.type}
-				options={[
-					{
-						value: "item",
-						label: "Item",
-						icon: Box,
-						description: "Only the Item you choose.",
-					},
-					{
-						value: "group",
-						label: "Group",
-						icon: Tags,
-						description: "Any Item in the group you choose.",
-					},
-					{
-						value: "any",
-						label: "Any",
-						icon: Asterisk,
-						description: "Any Item will do.",
-					},
-				]}
+				options={(
+					[
+						{
+							value: "item",
+							label: "Item",
+							icon: Box,
+							description: "Only the Item you choose.",
+						},
+						{
+							value: "group",
+							label: "Group",
+							icon: Tags,
+							description: "Any Item in the group you choose.",
+						},
+						{
+							value: "any",
+							label: "Any",
+							icon: Asterisk,
+							description: "Any Item will do.",
+						},
+					] as const
+				).filter(({ value }) => allowAny || value !== "any")}
 				onChangeFn={(type) => {
 					if (type === value.type) return;
 					onChangeFn(

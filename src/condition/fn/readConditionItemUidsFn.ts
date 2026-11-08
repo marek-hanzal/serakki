@@ -35,7 +35,7 @@ export const readConditionItemUidsFn = (
 					({ cells }) => {
 						for (const { expect } of cells)
 							match(expect)
-								.with("empty", "occupied", () => undefined)
+								.with("empty", () => undefined)
 								.otherwise((selector) => {
 									for (const item of selectItemsFn({
 										items,

@@ -46,14 +46,12 @@ Rule searches count ordinary living [Board](../glossary.md#board) Items, includi
 
 **In Space** checks the action’s physical room against a selected Space design, independently of the player’s view. Use it to [make a workbench work only in a workshop](examples/workshop-only.md). It does not check the room’s [Atmosphere](../glossary.md#atmosphere).
 
-## Illumination
+## Active light sources
 
-**[Illumination](../glossary.md#illumination)** checks how much ambient and local light reaches the action’s cell. Set a minimum, maximum, or both: **0** is darkness; a minimum of **0.1** can require working light.
-
-A lamp supplies light through **Visuals → Lighting → Emit light**. Its color affects illumination and the world’s appearance. To require a particular lamp or a group of lamps, use **[Item](../glossary.md#item) exists** with that Item or [Group](../glossary.md#group).
+To require a working lamp, use **[Item](../glossary.md#item) exists** with its lit Item state or a [Group](../glossary.md#group) of lit lamps, and choose the intended reach. A lamp’s **Visuals → Lighting → Emit light** controls its appearance; Rules do not compare the amount of light reaching a cell. For outdoor requirements, use Atmosphere, its daily phase or world time.
 
 ## Time
 
-**[Time of day range](../glossary.md#game-time)** checks the shared world clock. Set **22:00–06:00** for an overnight window. Both ends are included. Use **[Illumination](../glossary.md#illumination)** to check the light reaching the action’s cell.
+**[Time of day range](../glossary.md#game-time)** checks the shared world clock. Set **22:00–06:00** for an overnight window. Both ends are included. Use an Atmosphere and optional daily phase for an outdoor environment requirement.
 
 **[Atmosphere](../glossary.md#atmosphere)** checks the selected Atmosphere. Leave or clear **Phase** for **Atmosphere only**, including an Atmosphere with no [phases](../glossary.md#atmosphere-phase). Select a phase to check its daily phase: from its time until the next phase, including visual daily blends and wrapping midnight. A single phase is active all day. Choose **Physical origin** for the room where the action runs, including an [Inventory](../glossary.md#inventory), or **Named [Space](../glossary.md#space)** for its global instance. An Atmosphere change makes its target active immediately for either form, even during a visual [transition](../glossary.md#transition). The Rule is false before the selected global Space is initialized.

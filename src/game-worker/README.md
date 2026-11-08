@@ -108,13 +108,13 @@ in Runtime order and resolves current values from the exact supplied Item array.
 array prepares only the requested Space cohort, without building the full identity index;
 standalone reads without the index retain their scan. A fresh Board read projects current actor values.
 Each admitted
-projection acquires fresh lazy Board query candidates and lighting sources
+projection acquires fresh lazy Board query candidates
 for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
 capture and frame revisions precede any preparation yield. Target-only publications may reuse
 one completed Board/Detail projection only for the identical committed transition, view selection,
 Detail subject, Board epoch and navigation notice. Every accepted transition or selection clears
 that receipt; a read overtaken by another transition cannot retain it. Interaction, session values,
-hints and frame receipts remain fresh. Candidate/light preparation and standalone Condition results
+hints and frame receipts remain fresh. Candidate preparation and standalone Condition results
 never survive a publication; nested reads of another Runtime retain their existing mismatch fallback.
 Credit, coalescing, cadence and the value-only protocol are unchanged.
 

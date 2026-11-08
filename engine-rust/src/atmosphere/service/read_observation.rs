@@ -4,11 +4,7 @@ use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_time::GameTime;
-use crate::light_numeric::pow;
-use crate::light_radiance::LightRadiance;
 
-// The observation owns only incident Board light and phase identity. Renderer fields remain
-// opaque Config data; neither surface grading nor shadow appearance contributes energy.
 #[derive(Deserialize)]
 struct Lighting {
     phases: Vec<Phase>,
@@ -18,40 +14,6 @@ struct Lighting {
 struct Phase {
     uid: String,
     time: GameTime,
-    blend: Blend,
-    frame: Frame,
-}
-
-#[derive(Deserialize)]
-struct Blend {
-    duration: f64,
-}
-
-#[derive(Deserialize)]
-struct Frame {
-    board: Ambient,
-}
-
-#[derive(Deserialize)]
-struct Ambient {
-    color: String,
-    intensity: f64,
-}
-
-#[derive(Clone, Copy, Default)]
-struct BoardSample {
-    radiance: LightRadiance,
-    intensity: f64,
-}
-
-enum TimelineSegment<'a> {
-    Empty,
-    Settled(&'a Phase),
-    Blending {
-        from: &'a Phase,
-        to: &'a Phase,
-        elapsed: f64,
-    },
 }
 
 fn invalid(error: impl std::fmt::Display) -> EngineError {
@@ -87,124 +49,6 @@ fn effective_uid<'a>(
         })
 }
 
-fn segment(lighting: Option<&Lighting>, time: f64) -> TimelineSegment<'_> {
-    let Some(phases) = lighting.map(|lighting| lighting.phases.as_slice()) else {
-        return TimelineSegment::Empty;
-    };
-    match phases {
-        [] => return TimelineSegment::Empty,
-        [phase] => return TimelineSegment::Settled(phase),
-        _ => (),
-    }
-    let next = phases.iter().position(|phase| f64::from(phase.time) > time);
-    let target = &phases[next.unwrap_or(0)];
-    let phase = &phases[match next {
-        Some(index) if index > 0 => index - 1,
-        Some(_) | None => phases.len() - 1,
-    }];
-    let duration = target.blend.duration;
-    let wrap = if next.is_none() { 1440.0 } else { 0.0 };
-    let scaled = (f64::from(target.time) + wrap - duration) * 10_000.0;
-    let lower = scaled.floor();
-    // Phase times are canonical clock values; duration retains its finite authored fraction.
-    // This signed opening is not a cyclic clock. Match JS half ties toward +infinity.
-    let rounded = if scaled - lower < 0.5 {
-        lower
-    } else {
-        lower + 1.0
-    };
-    let start = rounded / 10_000.0;
-    if time < start {
-        TimelineSegment::Settled(phase)
-    } else {
-        TimelineSegment::Blending {
-            from: phase,
-            to: target,
-            elapsed: (time - start) / duration,
-        }
-    }
-}
-
-fn sweep(progress: f64, x: f64) -> f64 {
-    let coordinate = x.clamp(0.0, 1.0);
-    let value = ((progress * 1.5 - coordinate) / 0.5).clamp(0.0, 1.0);
-    value * value * (3.0 - 2.0 * value)
-}
-
-fn frame(phase: &Phase) -> Result<BoardSample, EngineError> {
-    let ambient = &phase.frame.board;
-    Ok(BoardSample {
-        radiance: LightRadiance::from_encoded(&ambient.color, ambient.intensity)?,
-        intensity: ambient.intensity,
-    })
-}
-
-fn blend(from: BoardSample, to: BoardSample, progress: f64) -> BoardSample {
-    let weight = progress.clamp(0.0, 1.0);
-    let intensity = from.intensity * (1.0 - weight) + to.intensity * weight;
-    let channel = |from: f64, to: f64| {
-        if intensity == 0.0 {
-            return 0.0;
-        }
-        let energy = from * (1.0 - weight) + to * weight;
-        // The shared TS sampler encodes/rounds the blended light once, then headless reads
-        // decode that exact color. Retain that quantization between daily and weather blends.
-        let encoded = (pow(energy / intensity, 1.0 / 2.2) * 255.0).round();
-        pow(encoded / 255.0, 2.2) * intensity
-    };
-    BoardSample {
-        radiance: LightRadiance {
-            red: channel(from.radiance.red, to.radiance.red),
-            green: channel(from.radiance.green, to.radiance.green),
-            blue: channel(from.radiance.blue, to.radiance.blue),
-        },
-        intensity,
-    }
-}
-
-fn sample(lighting: Option<&Lighting>, time: f64) -> Result<BoardSample, EngineError> {
-    match segment(lighting, time) {
-        TimelineSegment::Empty => Ok(BoardSample::default()),
-        TimelineSegment::Settled(phase) => frame(phase),
-        TimelineSegment::Blending { from, to, elapsed } => {
-            if elapsed == 0.0 {
-                return frame(from);
-            }
-            if elapsed >= 1.0 {
-                return frame(to);
-            }
-            Ok(blend(frame(from)?, frame(to)?, elapsed))
-        }
-    }
-}
-
-/// The pinned clock samples uniform daily blends; commands retain their spatial front.
-pub fn sample_board(
-    config: &GameConfig,
-    context: &CheckpointState,
-    space: &str,
-    time: f64,
-    normalized_x: f64,
-) -> Result<LightRadiance, EngineError> {
-    let current = read_lighting(config, effective_uid(config, context, space))?;
-    let sample = sample(current.as_ref(), time)?;
-    let transition = context
-        .atmosphere_by_space
-        .as_ref()
-        .and_then(|states| states.get(space))
-        .and_then(|state| state.transition.as_ref());
-    let Some(transition) = transition else {
-        return Ok(sample.radiance);
-    };
-    let from = read_lighting(config, Some(&transition.from_atmosphere_uid))?;
-    Ok(blend(
-        self::sample(from.as_ref(), time)?,
-        sample,
-        sweep(transition.elapsed / transition.duration, normalized_x),
-    )
-    .radiance)
-}
-
 /// Identity follows the context target immediately; visual blends never delay its daily phase.
 pub fn matches_phase(
     config: &GameConfig,
@@ -223,10 +67,15 @@ pub fn matches_phase(
         return Ok(true);
     };
     let lighting = read_lighting(config, Some(atmosphere_uid))?;
-    Ok(match segment(lighting.as_ref(), f64::from(facts.time)) {
-        TimelineSegment::Settled(phase) | TimelineSegment::Blending { from: phase, .. } => {
-            phase.uid == phase_uid
-        }
-        TimelineSegment::Empty => false,
-    })
+    // Visual blend openings never change gameplay phase identity. The last reached
+    // phase owns the pinned clock until the next phase, wrapping across midnight.
+    let phase = lighting.as_ref().and_then(|lighting| {
+        lighting
+            .phases
+            .iter()
+            .rev()
+            .find(|phase| f64::from(phase.time) <= f64::from(facts.time))
+            .or_else(|| lighting.phases.last())
+    });
+    Ok(phase.is_some_and(|phase| phase.uid == phase_uid))
 }

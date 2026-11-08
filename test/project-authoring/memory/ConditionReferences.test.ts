@@ -159,10 +159,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 									},
 								},
 								{
-									type: "illumination",
-									min: 1.2,
-								},
-								{
 									type: "time",
 									min: 480,
 									max: 1020,
@@ -194,10 +190,6 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 										},
 										distance: "any",
 									},
-								},
-								{
-									type: "illumination",
-									min: 1.2,
 								},
 								{
 									type: "time",
@@ -271,7 +263,9 @@ it("preserves Item-local catalogs and rejects dangling writes and Item deletion 
 								{
 									dx: 1,
 									dy: -1,
-									expect: "occupied",
+									expect: {
+										type: "any",
+									},
 								},
 							],
 						},

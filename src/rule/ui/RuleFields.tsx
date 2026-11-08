@@ -11,7 +11,6 @@ import {
 	Map as MapIcon,
 	MoveHorizontal,
 	SearchCheck,
-	Sun,
 	type LucideIcon,
 } from "lucide-react";
 import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
@@ -82,12 +81,6 @@ const ruleTypes = [
 		icon: Grid3X3,
 	},
 	{
-		value: "illumination",
-		label: "Illumination",
-		description: "Check how much light reaches the starting cell.",
-		icon: Sun,
-	},
-	{
 		value: "atmosphere-phase",
 		label: "Atmosphere",
 		description: "Require an Atmosphere, optionally at a named daily phase, in a Space.",
@@ -155,11 +148,6 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			...common,
 			type: "pattern",
 			cells: [],
-		}))
-		.with("illumination", () => ({
-			...common,
-			type: "illumination",
-			min: 0.1,
 		}))
 		.with("atmosphere-phase", () => ({
 			...common,
@@ -467,67 +455,6 @@ const RulePredicateFields = ({
 						})
 					}
 				/>
-			),
-		)
-		.with(
-			{
-				type: "illumination",
-			},
-			(rule) => (
-				<div className="grid grid-cols-2 gap-3">
-					<StudioNumberControl
-						label="Minimum illumination"
-						error={readStudioFormValidationErrorFn(validationIssues, "min")}
-						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no lower limit."
-						required={false}
-						min={0}
-						step={0.1}
-						value={rule.min ?? Number.NaN}
-						clearLabel="Clear"
-						onChangeFn={(min) => {
-							if (Number.isNaN(min)) {
-								const { min: _min, ...next } = rule;
-								onChangeFn(next);
-								return;
-							}
-							const validBound = Number.isFinite(min) && min >= 0;
-							onChangeFn({
-								...rule,
-								min,
-								max:
-									validBound && rule.max !== undefined && min > rule.max
-										? min
-										: rule.max,
-							});
-						}}
-					/>
-					<StudioNumberControl
-						label="Maximum illumination"
-						error={readStudioFormValidationErrorFn(validationIssues, "max")}
-						description="Light reaching the starting cell from ambient light and nearby sources. Leave empty for no upper limit."
-						required={false}
-						min={0}
-						step={0.1}
-						value={rule.max ?? Number.NaN}
-						clearLabel="Clear"
-						onChangeFn={(max) => {
-							if (Number.isNaN(max)) {
-								const { max: _max, ...next } = rule;
-								onChangeFn(next);
-								return;
-							}
-							const validBound = Number.isFinite(max) && max >= 0;
-							onChangeFn({
-								...rule,
-								min:
-									validBound && rule.min !== undefined && max < rule.min
-										? max
-										: rule.min,
-								max,
-							});
-						}}
-					/>
-				</div>
 			),
 		)
 		.with(

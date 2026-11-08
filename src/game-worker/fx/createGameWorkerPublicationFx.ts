@@ -10,8 +10,6 @@ import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { createRuntimeItemIndexFx } from "~/game-runtime/fx/createRuntimeItemIndexFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
-import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
-import { createLightingSourcesFx } from "~/lighting/fx/createLightingSourcesFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -251,8 +249,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			dirty = false;
 			const { board, detail, interaction } = yield* Effect.gen(function* () {
 				const queryCandidates = yield* createItemQueryCandidatesFx(snapshot.runtime);
-				const lightingSources = yield* createLightingSourcesFx(snapshot.runtime);
-				// Candidate and light preparation is fresh even when target-only dirties reuse Board/Detail.
+				// Candidate preparation is fresh even when target-only dirties reuse Board/Detail.
 				return yield* Effect.gen(function* () {
 					let board = reusableProjection?.board ?? null;
 					let detail = reusableProjection?.detail ?? null;
@@ -287,7 +284,6 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 					};
 				}).pipe(
 					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),
-					Effect.provideService(LightingSourcesFx, lightingSources),
 					Effect.provideService(RuntimeFx, {
 						read: Effect.succeed(snapshot.runtime),
 					}),

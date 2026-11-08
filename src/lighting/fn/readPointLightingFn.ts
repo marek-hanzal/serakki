@@ -19,7 +19,7 @@ export namespace readPointLightingFn {
 	}
 }
 
-/** Samples direct, unoccluded light from explicit inputs. Canonical queries supply canonical sources; presentation supplies visible poses. */
+/** Samples direct, unoccluded light from explicit inputs. The renderer supplies visible source poses. */
 export const readPointLightingFn = ({
 	x,
 	y,

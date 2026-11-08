@@ -40,13 +40,6 @@ describe("compiled Item catalog admission", () => {
 								hint: "Water is ready.",
 							},
 							{
-								type: "illumination",
-								min: 0.15,
-								max: 2.5,
-								not: false,
-								hint: "Bring a lamp closer.",
-							},
-							{
 								type: "time",
 								min: 1320,
 								max: 300,

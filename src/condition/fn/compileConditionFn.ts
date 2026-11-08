@@ -215,7 +215,7 @@ const readRuleAdmissionFn = (
 			({ cells }) => {
 				for (const { expect } of cells) {
 					const failure = match(expect)
-						.with(P.union("empty", "occupied"), () => undefined)
+						.with("empty", () => undefined)
 						.otherwise((selector) => readSelectorFailureFn(selector, config));
 					if (failure !== undefined)
 						return {
@@ -227,14 +227,6 @@ const readRuleAdmissionFn = (
 					spatial: true,
 				};
 			},
-		)
-		.with(
-			{
-				type: "illumination",
-			},
-			() => ({
-				spatial: true,
-			}),
 		)
 		.with(
 			{

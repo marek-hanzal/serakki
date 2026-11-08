@@ -84,7 +84,9 @@ export const cells: PatternRuleSchema.Type["cells"] = [
 	{
 		dx: 0,
 		dy: 1,
-		expect: "occupied",
+		expect: {
+			type: "any",
+		},
 	},
 	{
 		dx: 1,

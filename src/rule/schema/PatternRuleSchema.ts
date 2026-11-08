@@ -12,13 +12,10 @@ const cellSchema = z
 		expect: z
 			.union([
 				SelectorSchema,
-				z.enum([
-					"empty",
-					"occupied",
-				]),
+				z.literal("empty"),
 			])
 			.describe(
-				"One matching Board Item, any Board occupant, or no Board occupant. An omitted cell is ignored.",
+				"One Board occupant matching the Item/Group/Any selector, or no Board occupant. An omitted cell is ignored.",
 			),
 	})
 	.strict()

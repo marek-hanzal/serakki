@@ -30,12 +30,10 @@ export const matchesPatternFn = ({
 		const expected = remaining.get(key);
 		if (expected === undefined) continue;
 		if (expected === "empty") return false;
-		const matches =
-			expected === "occupied" ||
-			matchesItemSelectorFn({
-				item: item.item,
-				selector: expected,
-			});
+		const matches = matchesItemSelectorFn({
+			item: item.item,
+			selector: expected,
+		});
 		if (matches) remaining.delete(key);
 		// biome-ignore lint/plugin/review-if-heavy-block: The loop filters each candidate, consumes exact required positions, and can return as soon as the last requirement is matched.
 		if (remaining.size === 0) return true;

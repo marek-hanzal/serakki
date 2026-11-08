@@ -1755,9 +1755,6 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.RangeSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePhaseSchema"
 				},
 				{
@@ -1856,13 +1853,10 @@
 						},
 						{
 							"type": "string",
-							"enum": [
-								"empty",
-								"occupied"
-							]
+							"const": "empty"
 						}
 					],
-					"description": "One matching Board Item, any Board occupant, or no Board occupant. An omitted cell is ignored."
+					"description": "One Board occupant matching the Item/Group/Any selector, or no Board occupant. An omitted cell is ignored."
 				}
 			},
 			"required": [
@@ -2075,54 +2069,6 @@
 			],
 			"additionalProperties": false,
 			"description": "A rule-condition item query. Board distances use the physical origin Board. Spaces counts each matching live identity once across all Spaces and independent Inventory Boards, including held material. Ordinary movement or storage does not hide an item."
-		},
-		"rule.IlluminationSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "illumination"
-				},
-				"min": {
-					"description": "Inclusive minimum illuminance.",
-					"type": "number",
-					"minimum": 0
-				},
-				"max": {
-					"description": "Inclusive maximum illuminance.",
-					"type": "number",
-					"minimum": 0
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
-			"x-serakki-canonical-validation": [
-				"illumination-range-bound-ordering"
-			]
 		},
 		"rule.AtmospherePhaseSchema": {
 			"type": "object",

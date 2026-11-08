@@ -142,7 +142,7 @@ In Studio, open **Visuals → Materials → Glow**. [Guide](studio/materials.md#
 
 ## Ground fog
 
-A decorative layer of mist above the Board. Density sets its thickness near the floor, Height sets where it fades out, and its ambient color combines with light from Item lamps. It does not change Illumination Rules.
+A decorative layer of mist above the Board. Density sets its thickness near the floor, Height sets where it fades out, and its ambient color combines with light from Item lamps. It does not change gameplay Conditions.
 
 In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then open **Ground fog**. [Guide](studio/atmospheres.md#shape-the-light).
 
@@ -160,9 +160,9 @@ In Studio, drag an Item on the live **Board** to try this behavior. [Guide](stud
 
 ## Illumination
 
-The amount of ambient and Item light reaching a Board cell. An Illumination Rule checks whether it meets a minimum, maximum or both.
+The visual ambient and Item light reaching a Board cell. Rules can require a lit Item or Group within a chosen reach, or an Atmosphere and daily phase. They do not compare numeric incident light.
 
-In Studio, choose **Illumination** in a Condition's Rules panel. [Guide](studio/rules.md#illumination).
+Author a lamp under **Visuals → Lighting → Emit light**. [Rules guide](studio/rules.md#active-light-sources).
 
 ## Image
 

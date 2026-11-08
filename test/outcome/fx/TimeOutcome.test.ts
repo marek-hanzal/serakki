@@ -5,7 +5,9 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
-import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
+import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -122,7 +124,15 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			);
 			const before = yield* readRuntimeFx();
 			const beforeTransition = yield* (yield* CommittedTransitionsFx).read;
-			const noon = yield* readTileLightingFx(location);
+			const preparedConfig = yield* GameConfigFx;
+			const noon = sampleAtmosphereEnvironmentFn(
+				readSpaceAtmosphereFn({
+					config: preparedConfig,
+					runtime: before,
+					space: location.space,
+				}),
+				before.time,
+			);
 			const blocked = yield* settleFx([
 				timeFn(360),
 				timeFn(0),
@@ -173,13 +183,16 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				remote,
 				inventory,
 			]) {
-				const light = yield* readTileLightingFx({
-					...location,
-					space,
-				});
-				expect(light.time).toBe(0);
-				expect(light.illuminance).toBeLessThan(noon.illuminance);
-				expect(light.atmosphere.bodies).not.toEqual(noon.atmosphere.bodies);
+				const environment = sampleAtmosphereEnvironmentFn(
+					readSpaceAtmosphereFn({
+						config: preparedConfig,
+						runtime: after,
+						space,
+					}),
+					after.time,
+				);
+				expect(environment.board.intensity).toBeLessThan(noon.board.intensity);
+				expect(environment.bodies).not.toEqual(noon.bodies);
 			}
 		}).pipe(
 			useGameFx({

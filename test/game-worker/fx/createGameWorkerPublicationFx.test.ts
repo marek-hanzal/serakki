@@ -13,7 +13,6 @@ import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosph
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-import { LightingSourcesFx } from "~/lighting/context/LightingSourcesFx";
 
 type View = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -131,17 +130,9 @@ describe("Worker publication credit", () => {
 								const query = Option.getOrThrow(
 									yield* Effect.serviceOption(ItemQueryCandidatesFx),
 								);
-								const lighting = Option.getOrThrow(
-									yield* Effect.serviceOption(LightingSourcesFx),
-								);
-								for (const prepared of [
-									query,
-									lighting,
-								]) {
-									expect(prepared.runtime).toBe(runtime);
-									expect(preparations.has(prepared)).toBe(false);
-									preparations.add(prepared);
-								}
+								expect(query.runtime).toBe(runtime);
+								expect(preparations.has(query)).toBe(false);
+								preparations.add(query);
 								projections += 1;
 								return null;
 							}),

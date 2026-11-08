@@ -690,7 +690,7 @@ const validateItemLogicReferencesFn = ({
 					(rule) => {
 						for (const [cellIndex, cell] of rule.cells.entries())
 							match(cell.expect)
-								.with("empty", "occupied", () => undefined)
+								.with("empty", () => undefined)
 								.otherwise((selector) => {
 									diagnostics.push(
 										...validateSelectorReferenceFn({

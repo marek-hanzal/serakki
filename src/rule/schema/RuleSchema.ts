@@ -47,49 +47,6 @@ export const RuleSchema = z
 		}),
 		z
 			.object({
-				type: z.literal("illumination"),
-				min: z.number().nonnegative().optional().describe("Inclusive minimum illuminance."),
-				max: z.number().nonnegative().optional().describe("Inclusive maximum illuminance."),
-				...fields,
-			})
-			.strict()
-			.refine((rule) => rule.min !== undefined || rule.max !== undefined, {
-				message: "Enter a minimum or maximum illumination.",
-				path: [
-					"min",
-				],
-			})
-			.refine(
-				(rule) => rule.min === undefined || rule.max === undefined || rule.max >= rule.min,
-				{
-					message: "Maximum illumination must be at least the minimum illumination.",
-					path: [
-						"max",
-					],
-				},
-			)
-			.meta({
-				id: "rule.IlluminationSchema",
-				description:
-					"An inclusive illuminance range at the origin cell, using the Engine's total ambient and local light. Values are nonnegative relative luminance, may exceed 1, and have no implicit upper limit. At least one bound is required; omitted bounds are unbounded.",
-				anyOf: [
-					{
-						required: [
-							"min",
-						],
-					},
-					{
-						required: [
-							"max",
-						],
-					},
-				],
-				"x-serakki-canonical-validation": [
-					"illumination-range-bound-ordering",
-				],
-			}),
-		z
-			.object({
 				type: z.literal("atmosphere-phase"),
 				space: z
 					.discriminatedUnion("type", [

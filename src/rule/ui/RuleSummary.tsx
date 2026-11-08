@@ -182,7 +182,12 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 								valueFn(
 									match(expect)
 										.with("empty", () => "nothing")
-										.with("occupied", () => "anything")
+										.with(
+											{
+												type: "any",
+											},
+											() => "anything",
+										)
 										.otherwise((selector) =>
 											readSelectorLabelFn({
 												selector,
@@ -214,17 +219,6 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 				valueFn(ConditionDistancePresentation[query.distance].phrase),
 				{
 					text: " is ",
-				},
-				measureFn(rangeTextFn(min, max)),
-			],
-		)
-		.with(
-			{
-				type: "illumination",
-			},
-			({ min, max }) => [
-				{
-					text: "light at the starting cell is ",
 				},
 				measureFn(rangeTextFn(min, max)),
 			],

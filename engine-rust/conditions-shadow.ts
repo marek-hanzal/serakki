@@ -3,10 +3,6 @@ import { Effect } from "effect";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { z } from "zod";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
-import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
 import {
 	OutcomeFixtureSchema,
 	addOutcomeLineFn,
@@ -49,39 +45,9 @@ const addGateFn = (
 	return line;
 };
 
-/** The numeric boundary is derived from the actual TS owner, then authored unchanged. */
-const sampleFixtureFx = Effect.fn("sampleConditionFixtureFx")(function* (fixture: OutcomeFixture) {
-	const config = prepareGameConfigFn(fixture.config);
-	const currentPreferences = {
-		simpleMode: false,
-		cheats: false,
-	};
-	const initialRuntime = yield* fromStateFx({
-		state: fixture.state,
-	}).pipe(
-		Effect.provide(
-			GameRuntimeLayerFx({
-				config,
-				cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
-			}),
-		),
-	);
-	const observer = fixture.state.items.find((item) => item.id === "observer");
-	assert.ok(observer);
-	return yield* readTileLightingFx(observer.location).pipe(
-		Effect.provide(
-			GameRuntimeLayerFx({
-				config,
-				initialRuntime,
-				cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
-			}),
-		),
-	);
-});
-
 export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function* (
 	orderInput: unknown,
-	lightingInput: unknown,
+	atmosphereInput: unknown,
 ) {
 	const spatial = OutcomeFixtureSchema.parse(orderInput);
 	const controller = spatial.config.items.controller;
@@ -89,6 +55,12 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	const template = spatial.config.spaces[0];
 	const owner = spatial.state.items.find((item) => item.id === "controller");
 	assert.ok(controller && machine && template && owner);
+	template.mask = [
+		{
+			x: 0,
+			y: 1,
+		},
+	];
 	machine.groups = [
 		"ore",
 	];
@@ -98,6 +70,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		title: "Room",
 		width: 2,
 		height: 1,
+		mask: [],
 		board: [],
 	});
 	owner.inventories = {
@@ -199,8 +172,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 						dx: 1,
 						dy: 0,
 						expect: {
-							type: "item",
-							itemUid: "machine",
+							type: "any",
 						},
 					},
 					{
@@ -215,6 +187,32 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 					},
 				],
 			},
+			// Any still needs a physical occupant at an empty cell, edge or mask hole.
+			...[
+				{
+					dx: 1,
+					dy: 1,
+				},
+				{
+					dx: -1,
+					dy: 0,
+				},
+				{
+					dx: 0,
+					dy: 1,
+				},
+			].map((offset) => ({
+				type: "pattern" as const,
+				cells: [
+					{
+						...offset,
+						expect: {
+							type: "any" as const,
+						},
+					},
+				],
+				not: true,
+			})),
 			{
 				type: "in-space",
 				spaceUid: "home",
@@ -334,6 +332,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		title: "New room",
 		width: 3,
 		height: 1,
+		mask: [],
 		board: [
 			{
 				itemUid: "machine",
@@ -489,96 +488,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		},
 	]);
 
-	const numeric = OutcomeFixtureSchema.parse(lightingInput);
-	const source = numeric.config.items.red?.lighting?.source;
-	assert.ok(source);
-	source.color = "#141EDC";
-	const sample = yield* sampleFixtureFx(numeric);
-	addGateFn(
-		numeric,
-		"observer",
-		"exact-lux",
-		{
-			type: "illumination",
-			min: sample.illuminance,
-			max: sample.illuminance,
-		},
-		[
-			mark,
-		],
-	);
-	// A raw five-decimal duration makes the signed opening exactly -2.5 clock units.
-	// JS rounds toward +infinity; rounding away from zero incorrectly refuses this start.
-	// The 0.3 gate separates the correct 3/7 white residual from the wrong 1/7.
-	const fractional = OutcomeFixtureSchema.parse(lightingInput);
-	const fractionalCycle = fractional.config.atmospheres.find(({ uid }) => uid === "cycle");
-	assert.ok(fractionalCycle);
-	const [edge, previous] = fractionalCycle.lighting.phases;
-	assert.ok(edge && previous);
-	fractionalCycle.lighting.phases = [
-		{
-			...structuredClone(edge),
-			time: 0.0001,
-			blend: {
-				duration: 0.00035,
-			},
-			frame: {
-				...structuredClone(edge.frame),
-				board: {
-					color: "#000000",
-					intensity: 1,
-				},
-			},
-		},
-		{
-			...structuredClone(previous),
-			time: 720,
-			blend: {
-				duration: 0,
-			},
-			frame: {
-				...structuredClone(previous.frame),
-				board: {
-					color: "#FFFFFF",
-					intensity: 1,
-				},
-			},
-		},
-	];
-	fractional.state.time = 0;
-	fractional.state.items = fractional.state.items.filter(({ id }) => id === "observer");
-	fractional.state.atmosphereBySpace = {
-		[home]: {
-			atmosphereUid: "cycle",
-		},
-	};
-	const fractionalSample = yield* sampleFixtureFx(fractional);
-	assert.ok(fractionalSample.illuminance > 0.3);
-	addGateFn(
-		fractional,
-		"observer",
-		"fractional-opening",
-		{
-			type: "illumination",
-			min: 0.3,
-		},
-		[
-			mark,
-		],
-	);
-	addGateFn(
-		numeric,
-		"observer",
-		"higher-lux",
-		{
-			type: "illumination",
-			min: sample.illuminance + Number.EPSILON,
-		},
-		[
-			mark,
-		],
-	);
-	const phases = OutcomeFixtureSchema.parse(lightingInput);
+	const phases = OutcomeFixtureSchema.parse(atmosphereInput);
 	for (const [uid, atmosphereUid, phaseUid] of [
 		[
 			"noon",
@@ -680,7 +590,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		},
 	]);
 
-	const only = OutcomeFixtureSchema.parse(lightingInput);
+	const only = OutcomeFixtureSchema.parse(atmosphereInput);
 	only.config.atmospheres.push({
 		uid: "empty",
 		title: "Empty",
@@ -820,19 +730,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			},
 		},
 		{
-			name: "fractional-atmosphere-negative-half-opening-admits-production",
-			fixture: fractional,
-			operations: [
-				startFn("observer", "fractional-opening"),
-				advanceFn(1),
-			],
-			assertFinal: (state) =>
-				assert.equal(
-					state.items.find(({ id }) => id === "observer")?.counters?.marks?.value,
-					1,
-				),
-		},
-		{
 			name: "spatial-busy-self-global-inventory-and-edge-pattern",
 			fixture: spatial,
 			operations: [
@@ -930,21 +827,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				);
 				assert.equal(state.jobs.length, 0);
 			},
-		},
-		{
-			name: "non-primary-light-inclusive-luminance-boundaries",
-			fixture: numeric,
-			operations: [
-				startFn("observer", "exact-lux"),
-				advanceFn(1),
-				startFn("observer", "higher-lux"),
-				advanceFn(1),
-			],
-			assertFinal: (state) =>
-				assert.equal(
-					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					1,
-				),
 		},
 		{
 			name: "atmosphere-phase-through-blends-midnight-cut-handoff-and-global-lifetime",

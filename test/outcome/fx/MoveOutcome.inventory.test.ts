@@ -104,12 +104,6 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 			title: "Target not one tile away",
 			children: [
 				{
-					type: "illumination",
-					min: 0,
-					max: 0,
-					not: false,
-				},
-				{
 					type: "range",
 					min: 1,
 					query: {

@@ -46,6 +46,6 @@ Selecting a [Material](../glossary.md#material) reveals **Scale** and its lighti
 
 Background **Bloom** multiplies that phase's existing Material halos: **0** hides the halos, **1** keeps their authored strength, and values up to **4** boost them. Set the emission maps and halo radius on the Material. Direct Emissive and Glow remain visible when this Bloom is zero.
 
-Set [Board](../glossary.md#board) and [Item](../glossary.md#item) ambient intensity to zero at a [phase](../glossary.md#atmosphere-phase) to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not supply gameplay light for [Illumination Rules](rules.md#illumination).
+Set [Board](../glossary.md#board) and [Item](../glossary.md#item) ambient intensity to zero at a [phase](../glossary.md#atmosphere-phase) to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not change gameplay Conditions.
 
 **Check the result** by scrubbing **Preview time** in **General** and looking at the scenery around and through the Board. Look for visible repetition, abrupt changes, and scenery that competes with the playable Items.

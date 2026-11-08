@@ -133,7 +133,9 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 						{
 							dx: -1,
 							dy: 0,
-							expect: "occupied",
+							expect: {
+								type: "any",
+							},
 						},
 					],
 				})).active,
@@ -215,6 +217,15 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 			).filter(({ dx, dy }) => dx !== 0 || dy !== 0);
 			expect(
 				(yield* readPatternFx({
+					runtime: {
+						...solitary,
+						spaceUidByInstance: context.spaceUidByInstance,
+					},
+					expected: anyNeighbor,
+				})).active,
+			).toBe(false);
+			expect(
+				(yield* readPatternFx({
 					runtime: solitary,
 					expected: allEmpty,
 				})).active,
@@ -248,7 +259,9 @@ it("requires every configured cell in the pinned Board and keeps empty guards af
 						{
 							dx: -1,
 							dy: 0,
-							expect: "occupied",
+							expect: {
+								type: "any",
+							},
 						},
 					],
 				})).active,
