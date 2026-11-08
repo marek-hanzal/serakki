@@ -223,7 +223,6 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 					),
 				OrderUnavailableError: blockedFx,
 				MoveBlockedError: blockedFx,
-				ItemOutcomeInteractionUnavailableError: blockedFx,
 
 				InteractionUnavailableError: blockedFx,
 				InputRunPlanInvalidError: blockedFx,

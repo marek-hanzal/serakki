@@ -85,9 +85,6 @@ pub enum OutcomeBlockReason {
         owner_item_id: Option<String>,
         reason: DropDestinationFailure,
     },
-    ItemOutcomeInteractionUnavailable {
-        cause: Box<OutcomeBlock>,
-    },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

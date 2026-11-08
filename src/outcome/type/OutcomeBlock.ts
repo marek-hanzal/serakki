@@ -6,7 +6,6 @@ import type { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
-import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 
 /** Expected rejection of an atomic Outcome attempt; configuration failures retain their own channel. */
 export type OutcomeBlock =
@@ -17,5 +16,4 @@ export type OutcomeBlock =
 	| InputRunPlanInvalidError
 	| JobOwnerBusyError
 	| DropDestinationUnavailableError
-	| SpaceNotFoundError
-	| ItemOutcomeInteractionUnavailableError;
+	| SpaceNotFoundError;

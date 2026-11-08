@@ -12,13 +12,11 @@ import {
 	configFn,
 	dropFn,
 	untargetedDropFn,
-	applyFx,
 	spawnFx,
-	replaceRule,
 	tableFn,
-} from "./PositionedItemInteraction.test/fixture";
+} from "./PositionedItemDrop.test/fixture";
 
-it("hard-replaces a working target through ordinary cleanup while independent work finishes in the same step", () => {
+it("preserves a working target while positioned output and independent work finish in the same step", () => {
 	const base = configFn();
 	const send = ProductionLineSchema.parse({
 		runtimeMs: 100,
@@ -143,124 +141,17 @@ it("hard-replaces a working target through ordinary cleanup while independent wo
 			}),
 		),
 	);
-	expect(result.runtime.jobs).toEqual([]);
-	expect(result.runtime.items.some(({ id }) => id === "target")).toBe(false);
-	expect(result.runtime.items.find(({ item }) => item.uid === "result")).toBeDefined();
-	expect(result.runtime.items.find(({ item }) => item.uid === "output")).toBeDefined();
-	expect(result.events).toContainEqual(
-		expect.objectContaining({
-			type: "job:aborted",
+	expect(result.runtime.jobs).toMatchObject([
+		{
 			ownerItemId: "target",
-			reason: "owner-removed",
-		}),
-	);
-	expect(result.events).toContainEqual(
-		expect.objectContaining({
-			type: "item:interacted",
-			via: "placement",
-		}),
-	);
-});
-
-it.each([
-	"previous",
-	"transport",
-] as const)("rolls back placement on matched %s rejection", (mode) => {
-	const base = configFn(replaceRule, 2);
-	const config = GameConfigSchema.parse({
-		...base,
-		items: {
-			...base.items,
-			target: {
-				...timeConditions,
-				...base.items.target,
-				interactions: [
-					{
-						uid: "interaction:3d49f4c410e4366d237b9c8e",
-						on: "receive" as const,
-						selector: {
-							type: "any",
-						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-													destination:
-														mode === "previous"
-															? "previous"
-															: {
-																	type: "space",
-																	spaceUid: "room-2",
-																},
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-					},
-				],
-			},
+			productionUid: "work",
 		},
-	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnFx("target", "target", 1);
-			if (mode === "transport") {
-				yield* spawnFx(
-					"full-a",
-					"blocker",
-					0,
-					readSpaceInstanceIdFn({
-						spaceUid: "room-2",
-					}),
-				);
-				yield* spawnFx(
-					"full-b",
-					"blocker",
-					1,
-					readSpaceInstanceIdFn({
-						spaceUid: "room-2",
-					}),
-				);
-			}
-			const store = yield* CommittedTransitionsFx;
-			const before = yield* store.read;
-			const rejection = yield* applyFx([
-				{
-					...dropFn(),
-					itemUid: "output",
-				},
-			]).pipe(Effect.result);
-			expect(yield* store.read).toBe(before);
-			return rejection;
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	expect(result).toMatchObject({
-		_tag: "Failure",
-		failure: {
-			_tag: "ItemOutcomeInteractionUnavailableError",
-			cause: {
-				_tag: {
-					previous: "DropDestinationUnavailableError",
-					transport: "DropDestinationUnavailableError",
-				}[mode],
-			},
-		},
-	});
+	]);
+	expect(result.runtime.items.find(({ id }) => id === "target")?.item.uid).toBe("target");
+	expect(result.runtime.items.filter(({ item }) => item.uid === "source")).toHaveLength(2);
+	expect(result.runtime.items.find(({ item }) => item.uid === "result")).toBeUndefined();
+	expect(result.runtime.items.find(({ item }) => item.uid === "output")).toBeDefined();
+	expect(
+		result.events.filter(({ type }) => type === "job:aborted" || type === "item:interacted"),
+	).toEqual([]);
 });

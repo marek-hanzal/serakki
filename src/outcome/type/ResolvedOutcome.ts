@@ -113,7 +113,7 @@ export namespace ResolvedOutcome {
 		readonly quantity: PositiveIntegerSchema.Type;
 		readonly placement: PlacementSchema.Type;
 		readonly destination?: DropDestination;
-		/** The addressed cell resolves its current occupant during application. */
+		/** The addressed cell anchors ordinary nearest-empty placement. */
 		readonly target?: DropTargetSchema.Type;
 	}
 	export interface Space {

@@ -87,12 +87,7 @@ const itemInteractedEventSchema = z
 			"apply",
 			"receive",
 		]),
-		via: z
-			.enum([
-				"move",
-				"placement",
-			])
-			.optional(),
+		via: z.literal("move").optional(),
 		targetLocation: BoardLocationSchema.optional(),
 	})
 	.strict();

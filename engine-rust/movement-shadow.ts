@@ -249,7 +249,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			},
 		},
 		{
-			name: "self-drop-destinations-and-positioned-contact",
+			name: "self-drop-destinations-and-positioned-placement",
 			fixture: destinations,
 			operations: [
 				startFn("mover", "visit-carrier"),
@@ -289,14 +289,14 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				assert.deepEqual(
 					placed.map((item) => item.counters?.uses?.value),
 					[
-						1,
+						0,
 						0,
 					],
 				);
 				assert.deepEqual(
 					placed.map((item) => item.interactionSequence),
 					[
-						1,
+						undefined,
 						undefined,
 					],
 				);
@@ -306,7 +306,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			},
 		},
 		{
-			name: "positioned-contact-block-and-retry",
+			name: "positioned-placement-ignores-contact-gate-and-retries-capacity",
 			fixture: contactRetry,
 			operations: [
 				startFn("mover", "retry-positioned"),
@@ -327,9 +327,11 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			],
 			assertFinal: (state) => {
 				assert.equal(state.time, 900.0375);
-				assert.equal(state.jobs.length, 1);
+				assert.equal(state.jobs.length, 2);
 				assert.equal(state.jobs[0]?.id, "carrier-job");
 				assert.equal(state.jobs[0]?.remainingMs, 300);
+				assert.equal(state.jobs[1]?.ownerItemId, "mover");
+				assert.equal(state.jobs[1]?.remainingMs, 0);
 				assert.equal(state.items.filter((item) => item.location.space === fresh).length, 3);
 				const placed = state.items.filter(
 					(item) => item.itemUid === "parcel" && item.location.space === fresh,
@@ -337,7 +339,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				assert.deepEqual(
 					placed.map((item) => item.counters?.uses?.value),
 					[
-						1,
+						0,
 						0,
 					],
 				);

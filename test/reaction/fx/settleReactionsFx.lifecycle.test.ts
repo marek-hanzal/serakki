@@ -48,7 +48,10 @@ it("starts fresh Reaction randomness after same-definition Replace and preserves
 				runtime: settled.runtime,
 				facts: settled.facts,
 			});
-			expect(events.filter((event) => event.type === "item:interacted")).toHaveLength(
+			expect(events.filter((event) => event.type === "item:removed")).toHaveLength(
+				settled.attempts - 1,
+			);
+			expect(events.filter((event) => event.type === "item:spawned")).toHaveLength(
 				settled.attempts - 1,
 			);
 			const state = fromRuntimeFn({

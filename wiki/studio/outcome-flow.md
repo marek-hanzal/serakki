@@ -19,13 +19,13 @@ All selected results resolve before the first change. An unavailable set, failed
 | Outcome Conditions, Order recipient requirements, chance decisions, quantities, and query-selected identities | Free cells, actual Counter balances, active work, and whether captured Items still exist |
 | Captured Condition origins and ordinary Drop anchors | Move’s current Self cell, Board and route |
 
-A positioned Drop reads its addressed cell’s current occupant during application, after ordinary destination initialization.
+A positioned Drop uses its coordinates as the nearest-free placement anchor after ordinary destination initialization. It creates the complete quantity without invoking Apply / Receive.
 
 For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. Use a Reaction to observe the resulting state.
 
 Counter changes still accumulate in order and clip after each change. At Health **2**, with Minimum **0**, **Subtract 5 → Add 2** leaves **2**; **Add 2 → Subtract 5** leaves **0**.
 
-Nested Apply / Receive rules keep the outer attempt’s query population and facts. Their exact Self and physical context can still be the actual newly placed Item; a new Item does not suddenly join earlier query results.
+Nested Apply / Receive rules keep the outer attempt’s query population and facts. Their exact Self and physical context follow the actual interaction participants; newly created Items do not join earlier query results.
 
 ## A skipped result is different from a block
 
@@ -65,7 +65,7 @@ This also applies to **zero-duration Production**: it can start, pay, and remain
 
 Unchanged Production retries retain their random choices, as does a waiting Reaction activation. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
 
-Move and targeted Drop Apply / Receive rules share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped and spawned Items keep their placement without another Apply / Receive; other results continue.
+Move evaluations share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped; other results continue.
 
 A runaway Reaction cascade has a different policy: its entire Reaction phase rolls back and its entry activations stay faulted until observed false. Earlier simulation phases are outside that rollback.
 

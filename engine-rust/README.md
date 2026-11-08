@@ -104,7 +104,7 @@ placement anchor separate. Conditions and Order populations read pinned ancestor
 payment and movement read the live candidate. Interactions prepare both configured
 participant branches before applying either, then publish their state, facts, cursor and
 gameplay draws together. A rejected inner attempt discards its private candidate. All nested
-Orders, Move calls and positioned contacts share one 128-entry causal allowance; causal
+Orders and Move calls share one 128-entry causal allowance; causal
 interaction visits follow their branch, while independent siblings can contact again.
 Paid admission returns before immediate completion so its owner/input temporaries do not
 remain on the native stack throughout bounded nested Orders.
@@ -176,7 +176,7 @@ the resolved host locale and a separate per-locale artifact.
 [outcomes-shadow.ts](outcomes-shadow.ts) owns the continuous comparison boundary shared by
 [space-shadow.ts](space-shadow.ts), [movement-shadow.ts](movement-shadow.ts) and
 [remaining-shadow.ts](remaining-shadow.ts). Their traces combine Atmosphere cadence and
-retargeting, navigation/reset, Move/Drop contacts, exact identity retirement, live Order
+retargeting, navigation/reset, Move contacts, placement-only Drop, exact identity retirement, live Order
 payments under captured gates and populations, shared nested allowance and late rollback.
 A two-dimensional material world distinguishes current TS Chebyshev preference from the
 previous Rust Manhattan implementation; destructive Inventory cleanup must follow the
@@ -236,7 +236,7 @@ under [test/engine-rust](../test/engine-rust):
 - space_atmosphere.rs: fractional transition timing, lazy authored initialization, retained
   Inventory binding and destructive reset with nested evacuation.
 - move_drop.rs: pure route geometry, transactional contacts, exact Self relocation,
-  destination capacity, initialized placement and first-newborn interaction.
+  destination capacity, initialized complete-cohort placement and unchanged addressed targets.
 - lifecycle_interaction.rs: same-cell replacement, transient/persistent codec separation,
   two-branch author/Self contexts, acknowledgement rollback and mandatory subject retirement.
 - order_outcomes.rs: captured population and gates with live payments, bounded immediate

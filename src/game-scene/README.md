@@ -111,8 +111,8 @@ authored Material or Engine state.
   and fake AO follows the Item and fades with height. If the origin leaves the Board in that commit, an output in its
   exact former cell crossfades with the retained origin actor without changing size, including
   Interval actions. Missing or different-Space origin actors use destination
-  pops. Only surviving committed identities animate; immediate placement interactions do not recreate
-  consumed outputs. Canonical placement, interaction order and availability never wait for travel.
+  pops. Only surviving committed identities animate; outputs consumed within the same transaction
+  do not produce a birth animation. Canonical placement, interaction order and availability never wait for travel.
   A same-slot replacement without
   that birth relationship also crossfades. A replacement or output admitted with a departure
   survives later publications without cutting its flight or crossfade. A newly claimed former

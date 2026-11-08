@@ -9,15 +9,12 @@ import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { assertDropPlacementCapacityFx } from "~/item-placement/fx/assertDropPlacementCapacityFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
-import { applyPositionedItemInteractionsFx } from "./applyPositionedItemInteractionsFx";
-import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
 
 export namespace applyItemOutcomeFx {
 	export interface Props {
 		readonly drop: ResolvedOutcome.Item;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 }
 
@@ -26,7 +23,6 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	drop,
 	origin,
 	runtime,
-	visitedInteractions,
 }: applyItemOutcomeFx.Props) {
 	// Conditions retain the owner's origin; only placement uses the addressed Board.
 	const usesRandomBoardPlacement = drop.placement === PlacementSchema.enum.Random;
@@ -38,15 +34,6 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	});
 	const placementOrigin = destination.origin;
 	const destinationRuntime = destination.runtime;
-	const interactionTarget =
-		drop.target === undefined
-			? undefined
-			: destinationRuntime.items.find((item) =>
-					isSameGridLocationFn({
-						left: item.location,
-						right: placementOrigin,
-					}),
-				);
 	let draft = destinationRuntime;
 	const results: PlacementPlan[] = [];
 	let quantity = drop.quantity;
@@ -85,24 +72,9 @@ export const applyItemOutcomeFx = Effect.fnUntraced(function* ({
 	const plan = {
 		spawn: results.flatMap(({ spawn }) => spawn),
 	} satisfies PlacementPlan;
-	const interacted =
-		interactionTarget === undefined
-			? {
-					runtime: draft,
-					facts: [],
-				}
-			: yield* applyPositionedItemInteractionsFx({
-					placement: plan,
-					target: interactionTarget,
-					runtime: draft,
-					visitedInteractions,
-				});
 	return [
 		plan,
-		interacted.runtime,
-		[
-			...destination.facts,
-			...interacted.facts,
-		],
+		draft,
+		destination.facts,
 	] as const;
 });

@@ -133,20 +133,17 @@ pub fn apply(
                 .expect("Only an authored Condition can reject availability"),
         }));
     }
-    let seed = match &execution.interaction_seed {
-        Some(seed) => format!("serakki:placement-apply-receive:v1:{seed}"),
-        None => format!(
-            "serakki:apply-receive:v9:{}:{}:{}:{}:{}:{}:{}:{}",
-            source.id,
-            owner.interaction_sequence.unwrap_or(0),
-            source.item_uid,
-            target.id,
-            target.item_uid,
-            selected.index,
-            rule.uid,
-            rule.on.as_str()
-        ),
-    };
+    let seed = format!(
+        "serakki:apply-receive:v9:{}:{}:{}:{}:{}:{}:{}:{}",
+        source.id,
+        owner.interaction_sequence.unwrap_or(0),
+        source.item_uid,
+        target.id,
+        target.item_uid,
+        selected.index,
+        rule.uid,
+        rule.on.as_str()
+    );
     let mut random = SeededRandom::new(&seed);
     let mut prepared = Vec::new();
     for (branch, subject, branch_id) in branches {

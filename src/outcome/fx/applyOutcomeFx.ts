@@ -211,7 +211,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 						drop: outcome,
 						origin: origin,
 						runtime: draft,
-						visitedInteractions,
 					});
 					draft = next;
 
@@ -329,11 +328,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 					error,
 				} satisfies applyOutcomeFx.Result),
 			SpaceNotFoundError: (error) =>
-				Effect.succeed({
-					type: "block",
-					error,
-				} satisfies applyOutcomeFx.Result),
-			ItemOutcomeInteractionUnavailableError: (error) =>
 				Effect.succeed({
 					type: "block",
 					error,

@@ -350,41 +350,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			max: 100,
 		},
 	];
-	stock.conditions.push(
-		ConditionSchema.parse({
-			uid: "new-context",
-			title: "New context",
-			root: {
-				type: "group",
-				uid: "new-context:all",
-				title: "Context and facts",
-				operator: "and",
-				children: [
-					{
-						type: "in-space",
-						spaceUid: "new-room",
-					},
-					{
-						type: "range",
-						query: {
-							selector: {
-								type: "item",
-								itemUid: "stock",
-							},
-							distance: "self",
-						},
-						max: 0,
-					},
-					{
-						type: "counter",
-						counterUid: "marks",
-						min: 0,
-						max: 0,
-					},
-				],
-			},
-		}),
-	);
 	stock.interactions = [
 		{
 			uid: "newborn",
@@ -393,7 +358,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				type: "item",
 				itemUid: "machine",
 			},
-			available: "new-context",
 			dragged: {
 				type: "sequence",
 				outcome: [
@@ -750,15 +714,15 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			},
 		},
 		{
-			name: "newborn-context-origin-and-self-with-pinned-absence",
+			name: "positioned-newborn-retains-initial-state-and-initializes-board",
 			fixture: born,
 			operations: [
 				startFn("controller", "birth"),
 			],
 			assertFinal: (state) => {
 				const newborn = state.items.find((item) => item.itemUid === "stock");
-				assert.equal(newborn?.counters?.marks?.value, 1);
-				assert.equal(newborn?.interactionSequence, 1);
+				assert.equal(newborn?.counters?.marks?.value, 0);
+				assert.equal(newborn?.interactionSequence, undefined);
 				assert.equal(state.spaceUidByInstance['["global","new-room"]'], "new-room");
 			},
 		},

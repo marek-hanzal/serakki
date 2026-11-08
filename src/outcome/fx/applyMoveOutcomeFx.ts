@@ -11,7 +11,6 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Option, Random } from "effect";
 import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
 import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
-import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
@@ -52,8 +51,7 @@ type MoveOutcomeError =
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError
-	| SpaceNotFoundError
-	| ItemOutcomeInteractionUnavailableError;
+	| SpaceNotFoundError;
 
 import { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import { readMovePathFn } from "~/item-move/fn/readMovePathFn";

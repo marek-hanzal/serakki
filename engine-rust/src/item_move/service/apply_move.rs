@@ -180,16 +180,12 @@ pub fn apply(
             return Err(blocked(&source, MoveFailure::NoInteraction));
         }
     };
-    let mut child = match execution.with_visit(visit_key(&source, &target, &selected)) {
+    let child = match execution.with_visit(visit_key(&source, &target, &selected)) {
         InteractionVisit::Entered(child) => child,
         InteractionVisit::Reentry { key } => {
             return Ok(OutcomeStatus::Noop(OutcomeNoop::InteractionReentry { key }));
         }
     };
-    // A placement ancestry supplies a new draw at each nested contact, not one retained choice.
-    if execution.interaction_seed.is_some() {
-        child = child.with_interaction_seed(seed_ticket(random.next_f64()));
-    }
     let fact_start = draft.facts.len();
     match apply_interaction(
         draft,

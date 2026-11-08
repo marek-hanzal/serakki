@@ -3,7 +3,6 @@ import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
-import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
 import type { ReactionWork } from "~/reaction/type/ReactionWork";
@@ -39,7 +38,6 @@ export namespace advanceRuntimeElapsedFx {
 		| DropDestinationUnavailableError
 		| ReactionEvaluationError
 		| CounterEvaluationError
-		| ItemOutcomeInteractionUnavailableError
 		| ConditionEvaluationError
 		| SpaceNotFoundError
 		| RuntimeInvalidError

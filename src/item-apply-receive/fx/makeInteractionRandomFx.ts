@@ -1,7 +1,6 @@
 import { Effect, Random } from "effect";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
-import { InteractionRandomSeedFx } from "~/item-apply-receive/context/InteractionRandomSeedFx";
 
 /** Version of the deterministic Apply/Receive random stream. */
 const InteractionRandomVersion = 9;
@@ -19,11 +18,6 @@ export const makeInteractionRandomFx = Effect.fnUntraced(function* <Result, Erro
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;
 }) {
-	const inheritedSeedFx = yield* InteractionRandomSeedFx;
-	if (inheritedSeedFx !== undefined)
-		return yield* program.pipe(
-			Random.withSeed(`serakki:placement-apply-receive:v1:${yield* inheritedSeedFx}`),
-		);
 	const owner = rule.on === "receive" ? target : source;
 
 	return yield* program.pipe(

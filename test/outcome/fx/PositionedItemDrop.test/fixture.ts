@@ -1,7 +1,3 @@
-import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
 import { startFx } from "~/game-start/fx/startFx";
@@ -13,7 +9,6 @@ import { tableFn } from "~test/outcome/fx/OutcomeSettlement.test/fixture";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { match, P } from "ts-pattern";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import type { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
@@ -60,132 +55,38 @@ export const untargetedDropFn = (quantity = 1, spaceUid = "remote") => {
 		},
 	} satisfies ItemOutcomeSchema.Type;
 };
-export const replaceRule = {
-	rule: {
-		uid: "interaction:e209771915300fefa928c18f",
-		on: "apply" as const,
-		selector: {
-			type: "item",
-			itemUid: "target",
-		},
-		dragged: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "remove",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-		receiver: {
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
-						{
-							chance: 1,
-							outcome: [
-								{
-									type: "replace",
-									itemUid: "result",
-								},
-							],
-						},
-					],
-				},
-			],
-		},
-	},
-} satisfies createInteractionTestConfig.Binding;
-export const targetOutcomeBindingFn = (
-	outcome: OutcomeSequenceSchema.Type,
-): createInteractionTestConfig.Binding => ({
-	...replaceRule,
-	rule: {
-		...replaceRule.rule,
-		receiver: OutcomePlanSchema.parse({
-			type: "roll",
-			roll: [
-				...replaceRule.rule.receiver.sets[0].roll,
-				...readOutcomeRollsFn(outcome),
-			],
-		}),
-	},
-});
-export const draggedOutcomeBindingFn = (
-	outcome: OutcomePlanSchema.Type,
-	target: SelectorSchema.Type,
-): createInteractionTestConfig.Binding => ({
-	rule: {
-		...replaceRule.rule,
-		on: "apply",
-		selector: target,
-		dragged: OutcomePlanSchema.parse(outcome),
-	},
-});
-export const secondReplacementBinding: createInteractionTestConfig.Binding = {
-	rule: {
-		...replaceRule.rule,
-		uid: "second-replacement",
-		on: "apply",
-		selector: {
-			type: "item",
-			itemUid: "result",
-		},
-		receiver: OutcomePlanSchema.parse(
-			tableFn([
-				{
-					type: "replace",
-					itemUid: "output",
-				},
-			]),
-		),
-	},
-};
-export const configFn = (
-	binding:
-		| createInteractionTestConfig.Binding
-		| readonly [
-				createInteractionTestConfig.Binding,
-				...createInteractionTestConfig.Binding[],
-		  ] = replaceRule,
-	width = 4,
-) => {
-	const bindings = match(binding)
-		.with(
-			{
-				rule: P.any,
-			},
-			(binding) => [
-				binding,
-			],
-		)
-		.otherwise((bindings) => [
-			...bindings,
-		]);
-	return createInteractionTestConfig({
+export const configFn = (width = 4) =>
+	createInteractionTestConfig({
 		board: {
 			width,
 			height: 1,
 		},
-		rule: [
-			bindings[0].rule,
-			...bindings.slice(1).map(({ rule }) => rule),
-		],
+		rule: {
+			uid: "replace-target",
+			on: "apply",
+			selector: {
+				type: "item",
+				itemUid: "target",
+			},
+			dragged: {
+				type: "sequence",
+				outcome: [
+					{
+						type: "remove",
+					},
+				],
+			},
+			receiver: {
+				type: "sequence",
+				outcome: [
+					{
+						type: "replace",
+						itemUid: "result",
+					},
+				],
+			},
+		},
 	});
-};
 export const spawnFx = (
 	id: string,
 	itemUid: string,

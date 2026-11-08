@@ -326,9 +326,9 @@ fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_co
     assert_eq!(accepted.events().iter().filter(|event| matches!(event, GameEvent::ItemInteracted { via: Some(via), .. } if via == "move")).count(), 1);
 }
 
-// Portable placement must preserve ownership/work and reject the complete initialized/contact tail.
+// Portable placement preserves ownership/work and rejects a complete initialized output tail.
 #[test]
-fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_contacts_or_entropy() {
+fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quantity() {
     let (source, initial) = fixture();
     let config = GameConfig::from_value(source.clone()).unwrap();
     let mut identity = RuntimeIdentity::new("placement").with_ordering_locale("en-US");
@@ -412,13 +412,27 @@ fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_conta
     assert_eq!(parcels.len(), 2);
     assert_eq!(
         (value(parcels[0], "uses"), value(parcels[1], "uses")),
-        (100, 0)
+        (0, 0)
     );
-    assert_eq!(parcels[0].interaction_sequence, Some(1));
+    assert_eq!(parcels[0].interaction_sequence, None);
     assert_eq!(parcels[1].interaction_sequence, None);
     assert!(matches!(runtime.events()[0], GameEvent::ItemSpawned { .. }));
     assert!(matches!(runtime.events()[1], GameEvent::ItemSpawned { .. }));
-    assert_eq!(runtime.events().iter().filter(|event| matches!(event, GameEvent::ItemInteracted { via: Some(via), .. } if via == "placement")).count(), 1);
+    assert!(
+        runtime
+            .events()
+            .iter()
+            .all(|event| !matches!(event, GameEvent::ItemInteracted { .. }))
+    );
+    let contact = runtime
+        .checkpoint()
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == "contact" && item.location.space == FRESH)
+        .unwrap();
+    assert_eq!(value(contact, "touches"), 0);
+    assert_eq!(contact.interaction_sequence, None);
 
     let (_, initial) = fixture();
     let mut random_runtime = Runtime::new(initial.clone(), "placement-seed").unwrap();
@@ -443,12 +457,10 @@ fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_conta
                     outcome: &drop,
                     origin: &owner(pinned, "mover").location,
                     origin_item_id: "mover",
-                    condition_snapshot: pinned,
                 },
                 &config,
                 &mut random_identity,
                 &mut random,
-                &OutcomeExecution::new(),
             )
         })
         .unwrap();
@@ -483,12 +495,10 @@ fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_conta
                         outcome: &drop,
                         origin: &owner(pinned, "mover").location,
                         origin_item_id: "mover",
-                        condition_snapshot: pinned,
                     },
                     &config,
                     &mut capacity_identity,
                     &mut random,
-                    &OutcomeExecution::new(),
                 )
             })
             .is_err()
@@ -497,17 +507,46 @@ fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_conta
     assert_eq!(random, untouched);
     assert_eq!(capacity_identity.issue().unwrap(), "capacity:1");
 
-    let mut rejecting_source = source;
-    rejecting_source["items"]["parcel"]["counters"][0]["initial"] = json!(0);
-    let rejecting_config = GameConfig::from_value(rejecting_source).unwrap();
+    let mut gated_source = source;
+    gated_source["items"]["parcel"]["counters"][0]["initial"] = json!(0);
+    let gated_config = GameConfig::from_value(gated_source).unwrap();
+    let mut gated = Runtime::new(initial.clone(), "placement-seed").unwrap();
+    let mut gated_identity = RuntimeIdentity::new("gated");
+    assert!(matches!(
+        run(
+            &mut gated,
+            "mover",
+            vec![positioned.clone()],
+            &gated_config,
+            &mut gated_identity
+        ),
+        AttemptStatus::Applied
+    ));
+    assert_eq!(
+        gated
+            .checkpoint()
+            .state
+            .items
+            .iter()
+            .filter(|item| item.item_uid == "parcel" && item.location.space == FRESH)
+            .count(),
+        2
+    );
+    assert!(
+        gated
+            .events()
+            .iter()
+            .all(|event| !matches!(event, GameEvent::ItemInteracted { .. }))
+    );
+
     let mut rejected = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let mut rejected_identity = RuntimeIdentity::new("rejected");
     assert!(matches!(
         run(
             &mut rejected,
             "mover",
-            vec![positioned],
-            &rejecting_config,
+            vec![positioned, drop_parcel(4_294_967_296)],
+            &config,
             &mut rejected_identity
         ),
         AttemptStatus::Blocked(_)

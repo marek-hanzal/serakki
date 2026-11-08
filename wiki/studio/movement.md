@@ -33,20 +33,18 @@ A blocked attempt rolls back earlier movement and world changes in that attempt.
 - **Place → Item** creates new copies. **Place → Self** transports the existing copy, preserving its state and work.
 - **Destination** can select another Space or Inventory. Transport does not navigate the player.
 
-## Target one interaction
+## Choose a Drop anchor
 
 For **Drop - Local → Place → Item**, choose **Target**:
 
 | Target | Choose |
 | --- | --- |
 | **None** | Ordinary placement at the selected Destination, with no Apply / Receive. |
-| **Position** | A **Global Space** and **Drop origin X/Y**. Interact with that cell’s current occupant. An empty cell just receives ordinary placement. |
+| **Position** | A **Global Space** and **Drop origin X/Y** for nearest-free placement. |
 
 
-**The whole quantity is placed first. Only its first newly placed Item attempts one Apply / Receive with the target.** Remaining copies do not retry. No matching Apply / Receive means ordinary spawn succeeds; no Swap or nearby-target search is implied.
+**The whole quantity must fit through ordinary nearest-empty placement.** The coordinates are its placement anchor; an occupied anchor uses nearby free cells. Spawning never invokes Apply / Receive or Swap. Use a Reaction when the destination should respond to a new marker.
 
-Position uses the addressed cell’s current occupant.
-
-> **Make room before spawning.** The complete quantity needs placement capacity even when Apply / Receive could free a cell. A rejected selected Apply / Receive rolls back every copy, payment, and earlier Outcome.
+> **Make room before spawning.** The complete quantity needs enough free cells. Insufficient capacity or a later blocked Outcome rolls back every copy and earlier change in the same attempt.
 
 Move uses Self’s live cell when applied; later Drop still uses its separately captured anchor. See [Outcome order and rollback](outcome-flow.md).

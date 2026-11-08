@@ -8,7 +8,6 @@ use std::rc::Rc;
 pub struct OutcomeExecution {
     remaining: Rc<Cell<u16>>,
     pub visited_interactions: HashSet<String>,
-    pub interaction_seed: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,7 +33,6 @@ impl OutcomeExecution {
         Self {
             remaining: Rc::new(Cell::new(128)),
             visited_interactions: HashSet::new(),
-            interaction_seed: None,
         }
     }
 
@@ -53,11 +51,5 @@ impl OutcomeExecution {
             return InteractionVisit::Reentry { key };
         }
         InteractionVisit::Entered(child)
-    }
-
-    pub fn with_interaction_seed(&self, seed: String) -> Self {
-        let mut child = self.clone();
-        child.interaction_seed = Some(seed);
-        child
     }
 }

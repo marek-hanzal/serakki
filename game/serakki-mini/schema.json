@@ -2780,7 +2780,7 @@
 				"y"
 			],
 			"additionalProperties": false,
-			"description": "Addresses an exact cell in a global Space. Its current occupant receives the first newly placed Item through ordinary Apply/Receive."
+			"description": "Addresses the placement anchor in a global Space. The complete quantity uses ordinary nearest-empty placement; spawning never invokes Apply/Receive."
 		},
 		"MoveOutcomeSchema": {
 			"type": "object",

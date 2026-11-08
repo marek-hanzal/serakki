@@ -25,8 +25,6 @@ import type { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidErr
 import type { PlacementPlanInvalidError } from "~/item-placement/error/PlacementPlanInvalidError";
 import type { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 
-import type { ItemOutcomeInteractionUnavailableError } from "~/outcome/error/ItemOutcomeInteractionUnavailableError";
-
 interface InteractionRuntimeProps {
 	readonly rule: InteractionSchema.Type;
 	readonly ruleIndex: number;
@@ -58,8 +56,7 @@ export type OutcomeRuntimeError =
 	| RuntimeInvalidError
 	| PlacementPlanInvalidError
 	| InputRunPlanInvalidError
-	| SpaceNotFoundError
-	| ItemOutcomeInteractionUnavailableError;
+	| SpaceNotFoundError;
 
 interface OutcomeRuntimeFxService {
 	readonly applyInteractionFx: (

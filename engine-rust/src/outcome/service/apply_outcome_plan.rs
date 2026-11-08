@@ -560,12 +560,10 @@ pub fn execute_table(
                             outcome: drop,
                             origin: &table.placement_origin,
                             origin_item_id: &table.origin_item_id,
-                            condition_snapshot: &table.condition_snapshot,
                         },
                         config,
                         identity,
                         random,
-                        execution,
                     );
                 }
                 ResolvedOutcome::SelfDrop(drop) => {

@@ -260,88 +260,18 @@ export const createReactionChanceConfigFn = () => {
 						uid: "watch",
 						title: "Watch",
 						conditionUid: "condition:daytime",
-						type: "roll-set",
-						sets: [
+						type: "roll",
+						roll: [
 							{
-								type: "roll",
-								weight: 1,
-								roll: [
+								chance: 0.5,
+								outcome: [
 									{
-										chance: 0.5,
-										outcome: [
-											{
-												subject: "item" as const,
-												type: "item",
-												itemUid: "output",
-												quantity: {
-													min: 1,
-													max: 1,
-												},
-												placement: "drop",
-												target: {
-													type: "position",
-													spaceUid: "home",
-													x: 0,
-													y: 0,
-												},
-											},
-										],
+										type: "replace",
+										itemUid: "source",
 									},
 								],
 							},
 						],
-					},
-				],
-			},
-			output: {
-				...base.items.output,
-				interactions: [
-					{
-						uid: "interaction:afeaeaa6d49eb1e34a40c33f",
-						on: "apply" as const,
-						selector: {
-							type: "item",
-							itemUid: "source",
-						},
-						dragged: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "remove",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
-						receiver: {
-							type: "roll-set",
-							sets: [
-								{
-									type: "roll",
-									weight: 1,
-									roll: [
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "replace",
-													itemUid: "source",
-												},
-											],
-										},
-									],
-								},
-							],
-						},
 					},
 				],
 			},

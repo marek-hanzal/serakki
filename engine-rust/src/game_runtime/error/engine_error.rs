@@ -193,8 +193,7 @@ impl EngineError {
                     | OutcomeBlockReason::SpaceNotFound { .. }
                     | OutcomeBlockReason::InteractionUnavailable { .. }
                     | OutcomeBlockReason::JobOwnerBusy { .. }
-                    | OutcomeBlockReason::DropDestinationUnavailable { .. }
-                    | OutcomeBlockReason::ItemOutcomeInteractionUnavailable { .. },
+                    | OutcomeBlockReason::DropDestinationUnavailable { .. },
                 ) => ErrorCode::AdmissionRejected,
             },
         }
@@ -239,9 +238,6 @@ impl EngineError {
                     OutcomeBlockReason::JobOwnerBusy { .. } => "JobOwnerBusyError",
                     OutcomeBlockReason::DropDestinationUnavailable { .. } => {
                         "DropDestinationUnavailableError"
-                    }
-                    OutcomeBlockReason::ItemOutcomeInteractionUnavailable { .. } => {
-                        "ItemOutcomeInteractionUnavailableError"
                     }
                 },
             }),

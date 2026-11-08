@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 
-/** Address one exact cell in a global Space for an Item spawn. */
+/** Address a placement anchor in a global Space for an Item spawn. */
 export const DropTargetSchema = z
 	.strictObject({
 		type: z.literal("position"),
@@ -12,7 +12,7 @@ export const DropTargetSchema = z
 	.meta({
 		id: "DropTargetSchema",
 		description:
-			"Addresses an exact cell in a global Space. Its current occupant receives the first newly placed Item through ordinary Apply/Receive.",
+			"Addresses the placement anchor in a global Space. The complete quantity uses ordinary nearest-empty placement; spawning never invokes Apply/Receive.",
 	});
 export type DropTargetSchema = typeof DropTargetSchema;
 export namespace DropTargetSchema {
