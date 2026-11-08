@@ -1029,13 +1029,19 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 		const applyFrameFx = Effect.fnUntraced(function* (frame: GameSceneFrame) {
 			if (closed) return;
 			// Room reveal needs a settled destination; hint replay never decides clock continuity.
-			yield* appliedClock === undefined || appliedClock.boardEpoch !== frame.board.boardEpoch
-				? setStaticTimeFx(frame.worldTime)
-				: setTimeFx(
-						frame.worldTime,
-						Math.max(0, frame.simulationStep - appliedClock.simulationStep) *
-							SimulationStepMs,
-					);
+			yield* match(appliedClock)
+				.with(
+					{
+						boardEpoch: frame.board.boardEpoch,
+					},
+					(clock) =>
+						setTimeFx(
+							frame.worldTime,
+							Math.max(0, frame.simulationStep - clock.simulationStep) *
+								SimulationStepMs,
+						),
+				)
+				.otherwise(() => setStaticTimeFx(frame.worldTime));
 			appliedClock = {
 				boardEpoch: frame.board.boardEpoch,
 				simulationStep: frame.simulationStep,

@@ -1,6 +1,6 @@
 import { Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { MaterialSchema } from "~/artwork-material/schema/MaterialSchema";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
@@ -34,7 +34,17 @@ export const useMaterialThumbnailController = ({
 	}>();
 	useEffect(() => {
 		const target = canvasRef.current;
-		if (target === null || resolved === undefined || rendererState.status !== "ready") return;
+		if (
+			target === null ||
+			resolved === undefined ||
+			!isMatching(
+				{
+					status: "ready",
+				},
+				rendererState,
+			)
+		)
+			return;
 		const { preview } = rendererState;
 		const controller = new AbortController();
 		void RendererRuntime.runPromiseExit(

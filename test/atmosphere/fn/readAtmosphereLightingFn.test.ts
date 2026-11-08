@@ -253,3 +253,64 @@ it("keeps a left-to-right front and blends the surface ceiling with contact tint
 	expect(blendAtmosphereLightingFn(from, to, 0.5).maxBrightness).toBe(0.7);
 	expect(blendAtmosphereLightingFn(from, to, 0.5).boardOcclusionColor).toBe(0xbababa);
 });
+
+it("rejects a duration that would wrap a clock to midnight without changing valid blends", () => {
+	const midnight = {
+		uid: "midnight",
+		title: "Midnight",
+		time: 0,
+		frame: night,
+		blend: {
+			duration: 0,
+		},
+	};
+	const midday = {
+		uid: "midday",
+		title: "Midday",
+		time: 720,
+		frame: noon,
+		blend: {
+			duration: 1439.99999,
+		},
+	};
+	expect(
+		AtmosphereLightingSchema.safeParse({
+			shadowCapacity: 1,
+			frames: [
+				midnight,
+				midday,
+			],
+		}).success,
+	).toBe(false);
+
+	const valid = AtmosphereLightingSchema.parse({
+		shadowCapacity: 1,
+		frames: [
+			{
+				...midnight,
+				time: 1439.99999,
+			},
+			{
+				...midday,
+				blend: {
+					duration: 30.125,
+				},
+			},
+		],
+	});
+	expect(
+		valid.frames.map(({ time, blend }) => [
+			time,
+			blend.duration,
+		]),
+	).toEqual([
+		[
+			0,
+			0,
+		],
+		[
+			720,
+			30.125,
+		],
+	]);
+});

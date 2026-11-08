@@ -12,9 +12,13 @@ export const AtmosphereTimelineFrameSchema = z
 		frame: AtmosphereLightingFrameSchema,
 		blend: z
 			.object({
-				duration: GameTimeSchema.describe(
-					"Game minutes leading up to this point. Zero applies the appearance at its time.",
-				),
+				duration: z
+					.number()
+					.min(0)
+					.lt(1440)
+					.describe(
+						"Game minutes leading up to this point. Zero applies the appearance at its time.",
+					),
 			})
 			.strict(),
 	})
