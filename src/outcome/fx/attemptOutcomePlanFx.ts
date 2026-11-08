@@ -17,14 +17,13 @@ export namespace attemptOutcomePlanFx {
 	}
 }
 
-/** One pinned immediate attempt; a blocked tail discards every applied sibling. */
+/** One pinned attempt; admission precedes RNG construction, and a blocked tail discards every sibling. */
 export const attemptOutcomePlanFx = Effect.fnUntraced(
 	function* ({
 		definitions,
 		subject,
 		origin,
 		outcome,
-		available,
 		runtime,
 	}: {
 		readonly definitions: ConditionDefinitions;
@@ -35,24 +34,6 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 		readonly randomSeed: string;
 		readonly subject: RuntimeItemSchema.Type;
 	}) {
-		if (
-			available !== undefined &&
-			!(yield* evaluateConditionGateFx({
-				explain: false,
-				definitions,
-				origin,
-				conditionUid: available,
-				runtime,
-				subjectItemId: subject.id,
-				contextRuntime: runtime,
-				subject,
-			})).active
-		)
-			return {
-				type: "unavailable",
-				runtime,
-				facts: [],
-			} satisfies attemptOutcomePlanFx.Result;
 		const resolved = yield* resolveOutcomeTableFx({
 			definitions,
 			ownerItemId: subject.id,
@@ -87,11 +68,34 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 						],
 		} satisfies attemptOutcomePlanFx.Result;
 	},
-	(program, { runtime, randomSeed }) =>
-		program.pipe(
+	(program, { runtime, randomSeed, available, definitions, origin, subject }) => {
+		const seeded = program.pipe(
 			Effect.provideService(RuntimeFx, {
 				read: Effect.succeed(runtime),
 			}),
 			Random.withSeed(randomSeed),
-		),
+		);
+		if (available === undefined) return seeded;
+		// The gate owns its pinned Runtime scope; admitted work keeps the original seeded scope.
+		return Effect.flatMap(
+			evaluateConditionGateFx({
+				explain: false,
+				definitions,
+				origin,
+				conditionUid: available,
+				runtime,
+				subjectItemId: subject.id,
+				contextRuntime: runtime,
+				subject,
+			}),
+			({ active }) =>
+				active
+					? seeded
+					: Effect.succeed<attemptOutcomePlanFx.Result>({
+							type: "unavailable",
+							runtime,
+							facts: [],
+						} satisfies attemptOutcomePlanFx.Result),
+		);
+	},
 );
