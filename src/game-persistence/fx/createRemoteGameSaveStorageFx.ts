@@ -1,4 +1,5 @@
-import { Cause, Clock, Effect, Option, Result, Semaphore } from "effect";
+import { Cause, Clock, Effect, Semaphore } from "effect";
+import { isMatching, match } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveStorageError } from "~/game-persistence/error/GameSaveStorageError";
@@ -32,7 +33,14 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 			.pipe(
 				Effect.catchCause((cause) => {
 					const failure = readExactCauseFailureFn(cause);
-					if (Option.isSome(failure))
+					if (
+						isMatching(
+							{
+								_tag: "Some",
+							},
+							failure,
+						)
+					)
 						return Effect.fail(
 							new GameSaveStorageError({
 								operation,
@@ -41,9 +49,14 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 						);
 					const error = Cause.findError(cause);
 					// A batch's sibling reasons must bypass first-Fail recovery as one fatal Cause.
-					return Result.isFailure(error)
-						? Effect.failCause(error.failure)
-						: Effect.die(cause);
+					return match(error)
+						.with(
+							{
+								_tag: "Failure",
+							},
+							({ failure }) => Effect.failCause(failure),
+						)
+						.otherwise(() => Effect.die(cause));
 				}),
 			);
 	const pathFx = (directory: string, slot: GameSaveSlotSchema.Type) =>

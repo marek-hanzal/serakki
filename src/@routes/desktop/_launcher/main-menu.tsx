@@ -1,5 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { match } from "ts-pattern";
+import { isMatching, match } from "ts-pattern";
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -74,8 +74,14 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 		const diagnosticsExportPending = diagnosticsExportState.kind === "pending";
 		const defaultPackageAvailable =
 			packageId !== null &&
-			catalogState.type === "ready" &&
-			catalogState.games.some((directory) => directory.packageId === packageId);
+			match(catalogState)
+				.with(
+					{
+						type: "ready",
+					},
+					({ games }) => games.some((directory) => directory.packageId === packageId),
+				)
+				.otherwise(() => false);
 
 		const navigation = useMainMenuNavigationController({
 			packageId: defaultPackageAvailable ? packageId : null,
@@ -83,7 +89,15 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 		});
 		const { canExit, exitState } = navigation;
 
-		if (diagnosticsExportState.kind === "fatal") throw diagnosticsExportState.cause;
+		if (
+			isMatching(
+				{
+					kind: "fatal",
+				},
+				diagnosticsExportState,
+			)
+		)
+			throw diagnosticsExportState.cause;
 
 		return (
 			<LauncherPageLayout

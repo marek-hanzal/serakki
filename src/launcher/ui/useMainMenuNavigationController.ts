@@ -4,7 +4,7 @@ import { Option } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
@@ -32,7 +32,9 @@ export namespace useMainMenuNavigationController {
 
 const errorMessageFn = (error: unknown): string => {
 	try {
-		return error instanceof Error ? error.message : String(error);
+		return match(error)
+			.with(P.instanceOf(Error), (error) => error.message)
+			.otherwise((error) => String(error));
 	} catch {
 		return "Unknown navigation error";
 	}
@@ -155,8 +157,14 @@ export const useMainMenuNavigationController = ({
 					if (packageId === null || currentSavedAt === null) return;
 					const catalog = registry.get(CatalogAtom);
 					if (
-						catalog.type !== "ready" ||
-						!catalog.games.some((game) => game.packageId === packageId)
+						!match(catalog)
+							.with(
+								{
+									type: "ready",
+								},
+								({ games }) => games.some((game) => game.packageId === packageId),
+							)
+							.otherwise(() => false)
 					)
 						return;
 					void startNavigationFn(event, () =>
