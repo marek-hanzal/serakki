@@ -7,13 +7,13 @@ import type { BoardItemReference } from "~/item-interaction/type/BoardItemRefere
 export type DropItemCommand =
 	| {
 			readonly kind: "semantic";
-			readonly movementHoldId?: IdSchema.Type;
+			readonly itemHoldId?: IdSchema.Type;
 			readonly source: BoardItemReference;
 			readonly target: DropItemCommand.SemanticTarget;
 	  }
 	| {
 			readonly kind: "exact";
-			readonly movementHoldId?: IdSchema.Type;
+			readonly itemHoldId?: IdSchema.Type;
 			readonly source: {
 				readonly itemId: IdSchema.Type;
 				readonly revision: RevisionSchema.Type;

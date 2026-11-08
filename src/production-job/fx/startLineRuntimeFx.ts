@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import type { LineRun } from "~/production-job/type/LineRun";
 import { Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -21,6 +22,10 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 		runtime,
 		...context,
 	});
+	const owner = runtime.items.find(({ id }) => id === ownerItemId);
+	if (owner === undefined)
+		return yield* Effect.die(new Error(`Admitted Production owner ${ownerItemId} is missing.`));
+	yield* assertItemAvailableFx(owner);
 	if (resolution.jobs.length > 0)
 		return yield* new JobOwnerBusyError({
 			ownerItemId,
@@ -36,9 +41,6 @@ export const startLineRuntimeFx = Effect.fnUntraced(function* ({
 			inputIndex: resolution.run.available && inputIndex >= 0 ? inputIndex : undefined,
 		});
 	}
-	const owner = runtime.items.find(({ id }) => id === ownerItemId);
-	if (owner === undefined)
-		return yield* Effect.die(new Error(`Admitted Production owner ${ownerItemId} is missing.`));
 	const job: JobSchema.Type = {
 		id: yield* createJobIdFx(),
 		ownerItemId,

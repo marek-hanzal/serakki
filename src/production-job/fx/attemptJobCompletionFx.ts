@@ -49,6 +49,7 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
+			ItemHeldError: blockedFx,
 			OrderUnavailableError: blockedFx,
 			MoveBlockedError: blockedFx,
 			PlacementUnavailableError: blockedFx,

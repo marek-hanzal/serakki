@@ -253,7 +253,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 				steps: 1,
 			},
 		});
-		expect(client.getViewFn().view.detail?.counters[0].value).toBe(2);
+		expect(client.getViewFn().view.detail?.counters[0].value).toBe(1);
 		const dropTarget: GameWorkerProtocolSchema.InteractionDestination = {
 			kind: "slot",
 			location: target.location,

@@ -399,6 +399,7 @@ fn apply_counter(
     else {
         return Ok(OutcomeStatus::Accepted);
     };
+    item.assert_available()?;
     let definition = config.items.get(item_uid).and_then(|item| {
         item.counters
             .iter()

@@ -1,3 +1,4 @@
+import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -37,6 +38,7 @@ interface InteractionRuntimeResult {
 }
 
 export type OutcomeRuntimeError =
+	| ItemHeldError
 	| MoveBlockedError
 	| InteractionUnavailableError
 	| AtmosphereTransitionError

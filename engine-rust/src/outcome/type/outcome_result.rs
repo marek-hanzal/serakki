@@ -33,6 +33,9 @@ impl OutcomeBlock {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OutcomeBlockReason {
+    ItemHeld {
+        item_id: String,
+    },
     OrderUnavailable {
         production_uid: String,
     },

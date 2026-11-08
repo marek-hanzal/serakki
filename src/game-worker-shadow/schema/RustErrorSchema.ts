@@ -23,6 +23,7 @@ export const RustErrorSchema = z.union([
 			"RevisionConflictError",
 			"IdentityReplayError",
 			"ItemNotFoundError",
+			"ItemHeldError",
 			"ProductionLineNotFoundError",
 			"CounterEvaluationError",
 			"ConditionEvaluationError",

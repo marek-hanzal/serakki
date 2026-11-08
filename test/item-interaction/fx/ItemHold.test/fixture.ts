@@ -4,7 +4,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
-import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
+import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const locationFn = (x: number) => ({
@@ -100,7 +100,7 @@ export const acquireFx = (itemId: string, x: number) =>
 			itemId,
 			runtime: yield* readRuntimeFx(),
 		});
-		const hold = yield* holdItemMovementFx({
+		const hold = yield* holdItemFx({
 			itemId,
 			itemUid: item.item.uid,
 			location: locationFn(x),

@@ -24,7 +24,7 @@ with [requestGameWorkerFx](fx/requestGameWorkerFx.ts) and existing Atoms.
 | Finite domain dispatch and pinned queries | [runGameWorkerOperationFx](fx/runGameWorkerOperationFx.ts) |
 | Original Runtime lock and protected atomic commit boundary | [protectGameWorkerCommitFx](fx/protectGameWorkerCommitFx.ts) |
 | Projection cadence, credit, Detail following and cosmetic budget | [createGameWorkerPublicationFx](fx/createGameWorkerPublicationFx.ts) |
-| Exact interaction source, movement hold, target validation and drop | [createGameWorkerInteractionFx](fx/createGameWorkerInteractionFx.ts) |
+| Exact interaction source, Item hold, target validation and drop | [createGameWorkerInteractionFx](fx/createGameWorkerInteractionFx.ts) |
 | Request settlement, applied cache, coalescing and accepted host I/O | [createGameWorkerClientFx](fx/createGameWorkerClientFx.ts) |
 | Semantic Board and Detail projection values | [GameViewSchema](../game-view/schema/GameViewSchema.ts) |
 | Host pause sources and retirement | [bindGameWorkerHostFx](../playable-game/fx/bindGameWorkerHostFx.ts) |
@@ -56,7 +56,7 @@ operation discriminator; no result is inferred from arrival order.
 | `game.acknowledgeEntry` | Monotonic saved entry acknowledgement |
 | `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
-| `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and movement hold, execute a pending or direct intent, or release it |
+| `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and Item hold, execute a pending or direct intent, or release it |
 | `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
 | `save.flush`, `save.manual`, `save.validate`, `diagnostics.capture` | Durable save request, restore admission or on-demand diagnostic snapshot |
 
@@ -147,7 +147,7 @@ coalesce to one cue and publication consumes it once. Initial observation and re
 are silent. A newer unpublished navigation survives resync and follows its snapshot ACK;
 the failed frame's cue is never replayed. Reopening Board retires the previous observation's cue.
 
-An interaction captures one exact source and owns its transient movement hold, independently
+An interaction captures one exact source and owns its transient Item hold, independently
 of the input method and displayed Board. `interaction.start` carries a UI/tool origin for
 one-time admission; the pending operation retains no view epoch. Navigation does not release
 its source. The host explicitly cancels the interaction when its input flow retires.
@@ -155,14 +155,14 @@ its source. The host explicitly cancels the interaction when its input flow reti
 `interaction-target` carries a changed semantic destination or null to clear it, with a
 monotonic target revision coalesced to the publication cadence. Projection identifies the
 source, preview and selector-based candidate Item IDs in the source Space; the host chooses
-how to present them. Preview grants no mutation authority. Simple mode reads the current host preference; changing it dirties the projection without replacing the interaction or its movement hold. Neither assistance nor active cheat permission is saved. Session `cheats.enabled` projects the host input; engine command admission reads that same input through `CheatModeFx`.
+how to present them. Preview grants no mutation authority. Simple mode reads the current host preference; changing it dirties the projection without replacing the interaction or its Item hold. Neither assistance nor active cheat permission is saved. Session `cheats.enabled` projects the host input; engine command admission reads that same input through `CheatModeFx`.
 
 `interaction.execute` has three closed variants: `active` uses an interaction ID and its
 owned hold; `semantic` directly names source/target identities, definitions and cells;
 `exact` directly names pinned tool revisions. Both direct variants execute without an
 interaction session, hold acquisition, preview or observed Board. The active variant
 includes its final destination and clears any queued preview; no input event is implied.
-Selection, hold release and application share the original canonical lock. Missing input
+Selection, hold release and application share the original canonical lock. Direct variants cannot bypass another interaction’s hold; active preview captures its exact token and releases it only in its read-only candidate. Close retires ownership even if a frozen/disposed session refuses ordinary release. Missing input
 destinations are host cancellation, never an engine target category. The Worker never
 refreshes a caller's expected revision.
 

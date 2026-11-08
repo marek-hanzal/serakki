@@ -38,7 +38,7 @@ revoke primary state, typed failure or interruption. The disabled store retains
 its original direct update/assignment path.
 
 Each supported attempt compares sequence, portable State, ordered events including
-terminal snapshots, live revisions, movement holds, complete identity consumption
+terminal snapshots, live revisions, Item holds, complete identity consumption
 and the core success/error channel (domain tag or public error code). Successful
 values come from the exact store tuple, separately from the resulting world: full
 Jobs, hydrated Runtime/Item values, placement plans and drop actor receipts. A tagged void result remains distinct from a returned null. Neither
@@ -51,8 +51,8 @@ Unsupported or unlabelled mutations, unlabelled failed Tick, interruption, kerne
 failure and any mismatch permanently stop coverage for that session. Hold acquisition,
 exact-token release and resolved semantic/exact drops each carry their own internal
 intent on the actual managed child effect. Successful drops release the hold and apply
-Move/Swap/Apply/Receive atomically; rejected or ignored drops retain the original hold
-until the separate TS cleanup write. Late cleanup cannot release a successor token.
+Move/Swap/Apply/Receive atomically; rejected or ignored owned drops release their token
+while discarding attempted gameplay. Late cleanup cannot release a successor token.
 No native pending-interaction registry mirrors the TS request lifecycle. TS continues
 after shadow failure; only an independently matched initialization rejection is
 reported as `bootstrap-rejected`.

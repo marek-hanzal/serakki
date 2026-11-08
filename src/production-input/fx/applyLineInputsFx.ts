@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
@@ -30,7 +31,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 	for (const [inputIndex, plan] of input.entries()) {
 		for (const { itemId } of plan.item) {
 			const item = draft.items.find(({ id }) => id === itemId);
-			if (claimed.has(itemId) || item === undefined)
+			if (claimed.has(itemId) || item === undefined || !isItemAvailableFn(item))
 				return yield* new InputRunPlanInvalidError({
 					ownerItemId,
 					productionUid,

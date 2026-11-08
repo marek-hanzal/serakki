@@ -357,6 +357,7 @@ pub fn apply_self(
     else {
         return Ok(OutcomeStatus::Accepted);
     };
+    owner.assert_available()?;
     let (origin, initialization) = destination(
         draft,
         drop.destination.as_ref(),

@@ -51,6 +51,7 @@ pub fn replace_self(
     else {
         return Ok(OutcomeStatus::Accepted);
     };
+    owner.assert_available()?;
     let replacement =
         crate::create_runtime_item::create(item_uid, owner.location.clone(), config, identity)?;
     let replacement_id = replacement.id.clone();

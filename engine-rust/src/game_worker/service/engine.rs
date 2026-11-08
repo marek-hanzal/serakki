@@ -151,7 +151,7 @@ pub struct Applied<'a> {
 #[serde(rename_all = "camelCase")]
 pub struct RuntimeIdentitySnapshot {
     pub revisions: BTreeMap<String, String>,
-    pub movement_holds: BTreeMap<String, String>,
+    pub item_holds: BTreeMap<String, String>,
 }
 
 #[derive(Serialize)]
@@ -298,13 +298,13 @@ impl Engine {
                 .iter()
                 .map(|item| (item.id.clone(), item.revision.clone()))
                 .collect(),
-            movement_holds: self
+            item_holds: self
                 .checkpoint()
                 .state
                 .items
                 .iter()
                 .filter_map(|item| {
-                    item.movement_hold_id
+                    item.item_hold_id
                         .as_ref()
                         .map(|hold| (item.id.clone(), hold.clone()))
                 })
@@ -466,11 +466,7 @@ impl Engine {
                 let payload: CancelRequest = decode(request.payload)?;
                 self.admit_origin(&payload.origin)?;
                 let cancelled = self.runtime.transact(&self.config, |_, draft, _| {
-                    Ok(crate::cancel_job::cancel(
-                        draft,
-                        &payload.owner_item_id,
-                        &payload.job_id,
-                    ))
+                    crate::cancel_job::cancel(draft, &payload.owner_item_id, &payload.job_id)
                 })?;
                 let cancelled = matches!(cancelled, crate::cancel_job::Cancellation::Cancelled);
                 if recorded {
@@ -601,14 +597,14 @@ impl Engine {
                 let reference = decode(request.payload)?;
                 let identity = &mut self.identity;
                 let held = self.runtime.transact(&self.config, |_, draft, _| {
-                    crate::hold_movement::hold(draft, &reference, identity)
+                    crate::hold_item::hold(draft, &reference, identity)
                 })?;
                 value_result(held.into_wire_value())
             }
             "interaction.release" if recorded => {
                 let hold = decode(request.payload)?;
                 self.runtime.transact(&self.config, |_, draft, _| {
-                    let _ = crate::release_movement::release(draft, &hold);
+                    let _ = crate::release_item::release(draft, &hold);
                     Ok(())
                 })?;
                 void_result()

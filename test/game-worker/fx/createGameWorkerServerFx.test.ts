@@ -170,7 +170,7 @@ describe("createGameWorkerServerFx", () => {
 			});
 			if (inspected.op !== "studio.inspectState" || inspected.value.value.kind !== "item")
 				throw new Error("Missing item diagnostic.");
-			expect(inspected.value.value.value.selectedItem.movementHoldId).toBeUndefined();
+			expect(inspected.value.value.value.selectedItem.itemHoldId).toBeUndefined();
 			await fixture.requestFn({
 				op: "session.close",
 				payload: {

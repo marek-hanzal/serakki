@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import type { InputRun } from "~/production-input/type/InputRun";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
@@ -111,6 +112,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const materialsAvailable = inputReadiness.every(({ ready }) => ready);
 	const materialVisualAvailable = materialsAvailable;
 	const playReady =
+		isItemAvailableFn(owner) &&
 		visible &&
 		availability.active &&
 		runWhile.active &&
@@ -153,7 +155,7 @@ const readDetailLinesFn = ({
 	readonly item: ItemSchema.Type;
 	readonly activeJob?: JobSchema.Type;
 }) => {
-	const ownerControllable = live?.location.scope === "board";
+	const ownerControllable = live?.location.scope === "board" && isItemAvailableFn(live);
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;
@@ -167,7 +169,7 @@ const readDetailLinesFn = ({
 		});
 		lines.push({
 			productionUid: line.uid,
-			enabled: state.visible && state.enabled,
+			enabled: ownerControllable && state.visible && state.enabled,
 			blockingHint: state.blockingHint,
 			runtimeMs: state.runtimeMs,
 			materialVisualAvailable: state.materialVisualAvailable,

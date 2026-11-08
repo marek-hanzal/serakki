@@ -2,10 +2,10 @@ import { Effect } from "effect";
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { ItemMovementHoldConflictError } from "~/item-interaction/error/ItemMovementHoldConflictError";
+import { ItemHoldConflictError } from "~/item-interaction/error/ItemHoldConflictError";
 
-/** Releases the exact movement hold inside an item operation candidate, before its outcomes execute. */
-export const releaseItemMovementHoldRuntimeFx = Effect.fnUntraced(function* ({
+/** Releases the exact Item hold inside an item operation candidate, before its outcomes execute. */
+export const releaseItemHoldRuntimeFx = Effect.fnUntraced(function* ({
 	runtime,
 	itemId,
 	holdId,
@@ -16,9 +16,9 @@ export const releaseItemMovementHoldRuntimeFx = Effect.fnUntraced(function* ({
 }) {
 	if (holdId === undefined) return runtime;
 	const item = runtime.items.find((candidate) => candidate.id === itemId);
-	if (item?.movementHoldId !== holdId)
+	if (item?.itemHoldId !== holdId)
 		return yield* Effect.fail(
-			new ItemMovementHoldConflictError({
+			new ItemHoldConflictError({
 				itemId,
 				holdId,
 			}),
@@ -29,7 +29,7 @@ export const releaseItemMovementHoldRuntimeFx = Effect.fnUntraced(function* ({
 			candidate.id === itemId
 				? {
 						...candidate,
-						movementHoldId: undefined,
+						itemHoldId: undefined,
 					}
 				: candidate,
 		),

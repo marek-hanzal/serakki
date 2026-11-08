@@ -2,7 +2,7 @@ use serde_json::Value;
 
 use crate::engine_error::EngineError;
 use crate::game_runtime::RuntimeDraft;
-use crate::item_movement_hold::MovementHold;
+use crate::item_hold::ItemHold;
 use crate::item_reference::BoardItemReference;
 use crate::runtime_identity::RuntimeIdentity;
 
@@ -16,7 +16,7 @@ pub enum HoldUnavailable {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HoldResult {
-    Held(MovementHold),
+    Held(ItemHold),
     Unavailable(HoldUnavailable),
 }
 
@@ -53,15 +53,19 @@ pub fn hold(
     if item.location != reference.location {
         return Ok(HoldResult::Unavailable(HoldUnavailable::SourceMoved));
     }
-    if let Some(hold_id) = &item.movement_hold_id {
+    if !item.is_available() {
+        let hold_id = item
+            .item_hold_id
+            .as_ref()
+            .expect("Unavailable Item owns a hold");
         return Ok(HoldResult::Unavailable(HoldUnavailable::AlreadyHeld {
             hold_id: hold_id.clone(),
         }));
     }
-    let hold = MovementHold {
+    let hold = ItemHold {
         item_id: item.id.clone(),
-        hold_id: format!("movement-hold:{}", identity.issue()?),
+        hold_id: format!("item-hold:{}", identity.issue()?),
     };
-    item.movement_hold_id = Some(hold.hold_id.clone());
+    item.item_hold_id = Some(hold.hold_id.clone());
     Ok(HoldResult::Held(hold))
 }

@@ -14,8 +14,8 @@ import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { startFx } from "~/game-start/fx/startFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
-import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
+import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
+import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
@@ -111,14 +111,14 @@ const identityFn = (runtime: RuntimeSchema.Type) => ({
 			item.revision,
 		]),
 	),
-	movementHolds: Object.fromEntries(
+	itemHolds: Object.fromEntries(
 		runtime.items.flatMap((item) =>
-			item.movementHoldId === undefined
+			item.itemHoldId === undefined
 				? []
 				: [
 						[
 							item.id,
-							item.movementHoldId,
+							item.itemHoldId,
 						],
 					],
 		),
@@ -280,13 +280,13 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 			{
 				op: "interaction.hold",
 			},
-			({ payload }) => holdItemMovementFx(payload),
+			({ payload }) => holdItemFx(payload),
 		)
 		.with(
 			{
 				op: "interaction.release",
 			},
-			({ payload }) => releaseItemMovementFx(payload),
+			({ payload }) => releaseItemHoldFx(payload),
 		)
 		.with(
 			{
@@ -624,16 +624,20 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 					checkFn: (value) => assert.equal(value, null),
 				},
 				{
+					command: startFn("none"),
+					errorTag: "ItemHeldError",
+				},
+				{
 					commandFn: (runtime) => {
 						const source = referenceFn(runtime, "owner");
-						const holdId = itemFn(runtime, "owner").movementHoldId;
+						const holdId = itemFn(runtime, "owner").itemHoldId;
 						assert.ok(holdId);
 						return {
 							op: "interaction.drop",
 							payload: {
 								kind: "semantic",
 								source,
-								movementHoldId: holdId,
+								itemHoldId: holdId,
 								target: {
 									kind: "slot",
 									location: source.location,
@@ -646,7 +650,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 						};
 					},
 					checkFn: (_value, runtime) =>
-						assert.equal(itemFn(runtime, "owner").movementHoldId, firstHold?.holdId),
+						assert.equal(itemFn(runtime, "owner").itemHoldId, undefined),
 				},
 				{
 					commandFn: () => {
@@ -669,19 +673,18 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 							payload: firstHold,
 						};
 					},
-					checkFn: (_value, runtime) =>
-						assert.ok(itemFn(runtime, "owner").movementHoldId),
+					checkFn: (_value, runtime) => assert.ok(itemFn(runtime, "owner").itemHoldId),
 				},
 				{
 					commandFn: (runtime) => {
-						const holdId = itemFn(runtime, "owner").movementHoldId;
+						const holdId = itemFn(runtime, "owner").itemHoldId;
 						assert.ok(holdId);
 						return {
 							op: "interaction.drop",
 							payload: {
 								kind: "semantic",
 								source: referenceFn(runtime, "owner"),
-								movementHoldId: holdId,
+								itemHoldId: holdId,
 								target: {
 									kind: "slot",
 									location: {
@@ -1108,6 +1111,76 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			],
 		});
 	}
+	const heldClock = structuredClone(fixture);
+	const heldDefinition = heldClock.config.items.forge;
+	assert.ok(heldDefinition);
+	heldDefinition.interval = [
+		{
+			uid: "held-pulse",
+			intervalMs: 100,
+			type: "sequence",
+			outcome: [
+				{
+					type: "counter",
+					counterUid: "charge",
+					delta: 1,
+				},
+			],
+		},
+	];
+	const heldOwner = heldClock.state.items.find(({ id }) => id === "owner");
+	assert.ok(heldOwner?.counters?.charge);
+	heldOwner.counters.charge.value = 0;
+	heldOwner.schedule = {
+		"held-pulse": {
+			remainingMs: 100,
+			pulseSequence: 0,
+		},
+	};
+	heldClock.state.jobs = [];
+	traces.push({
+		name: "held-identity-clocks-and-paid-completion",
+		config: heldClock.config,
+		initial: {
+			kind: "restore",
+			state: heldClock.state,
+		},
+		steps: [
+			{
+				command: startFn("none"),
+			},
+			{
+				commandFn: holdFn,
+			},
+			{
+				command: advance,
+				checkFn: (_value, runtime) => {
+					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 0);
+					assert.equal(
+						itemFn(runtime, "owner").schedule?.["held-pulse"]?.pulseSequence,
+						1,
+					);
+					assert.equal(runtime.jobs.length, 1);
+				},
+			},
+			{
+				commandFn: (runtime) => ({
+					op: "interaction.release",
+					payload: {
+						itemId: "owner",
+						holdId: itemFn(runtime, "owner").itemHoldId ?? "missing",
+					},
+				}),
+			},
+			{
+				command: advance,
+				checkFn: (_value, runtime) => {
+					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 1);
+					assert.equal(runtime.jobs.length, 0);
+				},
+			},
+		],
+	});
 	const moved = movement.state.items.find((item) => item.id === "mover");
 	assert.ok(moved);
 	traces.push({
@@ -1128,14 +1201,14 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				commandFn: (runtime) => {
 					const source = referenceFn(runtime, "mover");
 					const target = referenceFn(runtime, "goal");
-					const holdId = itemFn(runtime, "mover").movementHoldId;
+					const holdId = itemFn(runtime, "mover").itemHoldId;
 					assert.ok(holdId);
 					return {
 						op: "interaction.drop",
 						payload: {
 							kind: "semantic",
 							source,
-							movementHoldId: holdId,
+							itemHoldId: holdId,
 							target: {
 								kind: "slot",
 								location: target.location,
@@ -1156,13 +1229,12 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 							value,
 						),
 					);
-					assert.ok(itemFn(runtime, "mover").movementHoldId);
+					assert.equal(itemFn(runtime, "mover").itemHoldId, undefined);
 				},
 			},
 			{
-				commandFn: (runtime) => {
-					const holdId = itemFn(runtime, "mover").movementHoldId;
-					assert.ok(holdId);
+				commandFn: () => {
+					const holdId = "retired-hold";
 					return {
 						op: "interaction.release",
 						payload: {
@@ -1233,14 +1305,14 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 					commandFn: (runtime) => {
 						const source = referenceFn(runtime, sourceId);
 						const target = referenceFn(runtime, "goal");
-						const holdId = itemFn(runtime, sourceId).movementHoldId;
+						const holdId = itemFn(runtime, sourceId).itemHoldId;
 						assert.ok(holdId);
 						return {
 							op: "interaction.drop",
 							payload: {
 								kind: "semantic",
 								source,
-								movementHoldId: holdId,
+								itemHoldId: holdId,
 								target: {
 									kind: "slot",
 									location: target.location,

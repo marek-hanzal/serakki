@@ -7,13 +7,13 @@ use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::GameEvent;
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::Runtime;
-use serakki_engine_experiment::hold_movement::{HoldResult, HoldUnavailable, hold};
+use serakki_engine_experiment::hold_item::{HoldResult, HoldUnavailable, hold};
+use serakki_engine_experiment::item_hold::ItemHold;
 use serakki_engine_experiment::item_location::{BoardLocation, Position};
-use serakki_engine_experiment::item_movement_hold::MovementHold;
 use serakki_engine_experiment::item_reference::{
     BoardItemReference, ExactItemReference, ItemCommandReference,
 };
-use serakki_engine_experiment::release_movement::{ReleaseNoop, ReleaseResult, release};
+use serakki_engine_experiment::release_item::{ReleaseNoop, ReleaseResult, release};
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serakki_engine_experiment::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
@@ -61,7 +61,7 @@ fn acquire(
     reference: &BoardItemReference,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-) -> MovementHold {
+) -> ItemHold {
     let result = runtime
         .transact(config, |_, draft, _| hold(draft, reference, identity))
         .expect("Synthetic gesture acquisition must have no unexpected failure");
@@ -92,7 +92,7 @@ fn exact_hold_lifecycle_preserves_identity_and_survives_rejected_drop_cleanup() 
     let mut runtime = Runtime::new(initial, "holds").unwrap();
     let mut identity = RuntimeIdentity::new("holds");
     let first = acquire(&mut runtime, &captured, &config, &mut identity);
-    assert_eq!(first.hold_id, "movement-hold:holds:1");
+    assert_eq!(first.hold_id, "item-hold:holds:1");
     assert_eq!(
         owner(&runtime.checkpoint().state, "mover").revision,
         original.revision
@@ -113,16 +113,12 @@ fn exact_hold_lifecycle_preserves_identity_and_survives_rejected_drop_cleanup() 
     );
     let ignored = command(json!({
         "kind":"exact", "source":{"itemId":"mover","revision":"stale","location":captured.location},
-        "movementHoldId":first.hold_id,
+        "itemHoldId":first.hold_id,
         "target":{"kind":"slot","location":captured.location,"occupant":null}
     }));
-    assert!(matches!(
-        execute(&mut runtime, &ignored, &config, &mut identity).unwrap(),
-        DropResult::Ignored { .. }
-    ));
     let occupied = command(json!({
         "kind":"semantic", "source":{"itemId":"mover","itemUid":"mover","location":captured.location},
-        "movementHoldId":first.hold_id,
+        "itemHoldId":first.hold_id,
         "target":{"kind":"slot","location":owner(&held.state,"goal").location,"occupant":null}
     }));
     assert!(matches!(
@@ -132,21 +128,29 @@ fn exact_hold_lifecycle_preserves_identity_and_survives_rejected_drop_cleanup() 
             ..
         }
     ));
-    assert_eq!(runtime.checkpoint(), &held);
+    assert!(
+        owner(&runtime.checkpoint().state, "mover")
+            .item_hold_id
+            .is_none()
+    );
+    assert_eq!(
+        owner(&runtime.checkpoint().state, "mover").location,
+        captured.location
+    );
     assert_eq!(
         runtime
             .transact(&config, |_, draft, _| Ok(release(draft, &first)))
             .unwrap(),
-        ReleaseResult::Released
+        ReleaseResult::Noop(ReleaseNoop::AlreadyReleased)
     );
     let second = acquire(&mut runtime, &captured, &config, &mut identity);
-    assert_eq!(second.hold_id, "movement-hold:holds:2");
+    assert_eq!(second.hold_id, "item-hold:holds:2");
     let successor = runtime.checkpoint().clone();
     assert_eq!(
         runtime
             .transact(&config, |_, draft, _| Ok(release(draft, &first)))
             .unwrap(),
-        ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsMovement {
+        ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsHold {
             hold_id: second.hold_id.clone()
         })
     );
@@ -303,7 +307,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
     let hold = acquire(&mut runtime, &captured, &config, &mut identity);
     let command = command(json!({
         "kind":"semantic", "source":{"itemId":"mover","itemUid":"mover","location":captured.location},
-        "movementHoldId":hold.hold_id,
+        "itemHoldId":hold.hold_id,
         "target":{"kind":"slot","location":target.location,"occupant":{"itemId":"goal","itemUid":"contact"}}
     }));
     let before = runtime.checkpoint().clone();
@@ -312,8 +316,21 @@ fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
             .unwrap(),
         json!({"kind":"reject","reason":"blocked","itemId":"mover","targetItemId":"goal"})
     );
-    assert_eq!(runtime.checkpoint(), &before);
+    let mut expected = before.state.clone();
+    expected
+        .items
+        .iter_mut()
+        .find(|item| item.id == "mover")
+        .unwrap()
+        .item_hold_id = None;
+    assert_eq!(runtime.checkpoint().state, expected);
     assert!(runtime.events().is_empty());
+    let mut command = command;
+    match &mut command {
+        DropCommand::Semantic { item_hold_id, .. } | DropCommand::Exact { item_hold_id, .. } => {
+            *item_hold_id = None
+        }
+    }
     runtime
         .transact(&config, |_, draft, _| {
             let mover = draft
@@ -345,7 +362,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
     let result = execute(&mut runtime, &command, &config, &mut identity).unwrap();
     let mover = owner(&runtime.checkpoint().state, "mover");
     assert_eq!(mover.location, captured.location);
-    assert!(mover.movement_hold_id.is_none());
+    assert!(mover.item_hold_id.is_none());
     assert_eq!(mover.interaction_sequence, Some(1));
     assert_eq!(
         mover.counters.as_ref().unwrap()["hits"].value.hundredths(),

@@ -245,7 +245,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
         .iter_mut()
         .find(|item| item.id == "mover")
         .unwrap()
-        .movement_hold_id = Some("drag".into());
+        .item_hold_id = Some("drag".into());
     let held_before = held.clone();
     let mut held = Runtime::new(held, "move-seed").unwrap();
     let mut random = SeededRandom::new("held");

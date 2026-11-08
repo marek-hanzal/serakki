@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect, Option } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -46,6 +47,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 	const runtimeOwner = runtime.items[ownerSlot];
 	if (runtimeOwner === undefined)
 		return yield* Effect.die(new Error(`Job ${job.id} owner is missing.`));
+	yield* assertItemAvailableFx(runtimeOwner);
 	const completionOwner = runtimeOwner;
 	const line = readProductionLineFn({
 		item: completionOwner.item,

@@ -9,7 +9,7 @@ import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
+import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { startLineFx } from "~/production-job/fx/startLineFx";
@@ -308,7 +308,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 					itemId: "mover",
 					runtime: yield* readRuntimeFx(),
 				});
-				yield* holdItemMovementFx({
+				yield* holdItemFx({
 					itemId: source.id,
 					itemUid: source.item.uid,
 					location: source.location,

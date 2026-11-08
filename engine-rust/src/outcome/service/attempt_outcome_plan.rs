@@ -21,6 +21,9 @@ pub fn attempt(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<(), EngineError> {
+    if !owner.is_available() {
+        return Ok(());
+    }
     if let Some(uid) = available
         && !evaluate_condition(config, &draft.state, owner, uid)?
     {

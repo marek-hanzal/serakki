@@ -27,7 +27,7 @@ export const RustRecordedAppliedSchema = RustAppliedSchema.extend({
 	}),
 	runtimeIdentity: z.strictObject({
 		revisions: z.record(IdSchema, IdSchema),
-		movementHolds: z.record(IdSchema, IdSchema),
+		itemHolds: z.record(IdSchema, IdSchema),
 	}),
 });
 export type RustRecordedAppliedSchema = typeof RustRecordedAppliedSchema;

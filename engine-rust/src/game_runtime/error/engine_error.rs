@@ -55,6 +55,7 @@ fn placement_data(
 
 fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
     Some(omit_absent(match reason {
+        OutcomeBlockReason::ItemHeld { item_id } => json!({ "itemId": item_id }),
         OutcomeBlockReason::OrderUnavailable { production_uid } => {
             json!({ "productionUid": production_uid })
         }
@@ -364,7 +365,10 @@ impl EngineError {
                 DomainError::BoardItemReferenceConflict { .. }
                 | DomainError::RevisionConflict { .. } => ErrorCode::StaleReference,
                 DomainError::IdentityReplay { .. } => ErrorCode::UnsupportedOperation,
-                DomainError::ItemNotFound { .. } => ErrorCode::OwnerUnavailable,
+                DomainError::ItemNotFound { .. }
+                | DomainError::Blocked(OutcomeBlockReason::ItemHeld { .. }) => {
+                    ErrorCode::OwnerUnavailable
+                }
                 DomainError::ProductionLineNotFound { .. } => ErrorCode::ControlUnavailable,
                 DomainError::CounterMissing { .. }
                 | DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid { .. }) => {
@@ -423,6 +427,7 @@ impl EngineError {
                 DomainError::JobNotReady { .. } => "JobNotReadyError",
                 DomainError::LineRunUnavailable { .. } => "LineRunUnavailableError",
                 DomainError::Blocked(reason) => match reason {
+                    OutcomeBlockReason::ItemHeld { .. } => "ItemHeldError",
                     OutcomeBlockReason::OrderUnavailable { .. } => "OrderUnavailableError",
                     OutcomeBlockReason::MoveBlocked { .. } => "MoveBlockedError",
                     OutcomeBlockReason::PlacementUnavailable { .. } => "PlacementUnavailableError",

@@ -24,7 +24,7 @@ const initialReplyFn = (initial: CommittedTransitionSchema.Type) =>
 		events: [],
 		runtimeIdentity: {
 			revisions: {},
-			movementHolds: {},
+			itemHolds: {},
 		},
 		identityReplay: {
 			status: "matched",
@@ -88,7 +88,7 @@ describe("Rust Worker shadow lifetime", () => {
 									events: [],
 									runtimeIdentity: {
 										revisions: {},
-										movementHolds: {},
+										itemHolds: {},
 									},
 									identityReplay: {
 										status: "matched",

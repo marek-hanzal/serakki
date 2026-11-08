@@ -35,6 +35,7 @@ pub fn remove(
     else {
         return Ok(OutcomeStatus::Accepted);
     };
+    owner.assert_available()?;
     let mut candidate = RuntimeDraft {
         state: draft.state.clone(),
         facts: Vec::new(),

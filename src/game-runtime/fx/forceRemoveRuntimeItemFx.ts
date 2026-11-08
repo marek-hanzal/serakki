@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect, Option } from "effect";
 
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -35,6 +36,7 @@ export const forceRemoveRuntimeItemFx = Effect.fnUntraced(function* ({
 	runtime,
 	replacement,
 }: forceRemoveRuntimeItemFx.Props) {
+	yield* assertItemAvailableFx(item);
 	const jobs = runtime.jobs.filter((job) => job.ownerItemId === item.id);
 	const facts: EngineFact[] = jobs.map((job) => ({
 		type: "job:aborted",

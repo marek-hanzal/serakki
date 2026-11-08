@@ -42,6 +42,20 @@ pub fn apply(
         target,
         selected,
     } = props;
+    draft
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == source.id)
+        .unwrap_or(source)
+        .assert_available()?;
+    draft
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == target.id)
+        .unwrap_or(target)
+        .assert_available()?;
     let rule = &selected.rule;
     let reject = |reason| {
         OutcomeStatus::Blocked(OutcomeBlock::new(

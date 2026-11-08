@@ -1,3 +1,4 @@
+use crate::engine_error::EngineError;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_runtime::RuntimeDraft;
 
@@ -7,14 +8,18 @@ pub enum Cancellation {
 }
 
 /// Cancelling one exact paid Job changes no inputs, owner revision or replacement work.
-pub fn cancel(draft: &mut RuntimeDraft, owner_id: &str, job_id: &str) -> Cancellation {
+pub fn cancel(
+    draft: &mut RuntimeDraft,
+    owner_id: &str,
+    job_id: &str,
+) -> Result<Cancellation, EngineError> {
     let Some(index) = draft
         .state
         .jobs
         .iter()
         .position(|job| job.id == job_id && job.owner_item_id == owner_id)
     else {
-        return Cancellation::Stale;
+        return Ok(Cancellation::Stale);
     };
     let owner = draft
         .state
@@ -22,6 +27,7 @@ pub fn cancel(draft: &mut RuntimeDraft, owner_id: &str, job_id: &str) -> Cancell
         .iter()
         .find(|item| item.id == owner_id)
         .expect("A canonical paid Job retains its exact live owner");
+    owner.assert_available()?;
     let job = draft.state.jobs.remove(index);
     draft.facts.push(EngineFact::Event(GameEvent::JobAborted {
         job: JobEvent {
@@ -33,5 +39,5 @@ pub fn cancel(draft: &mut RuntimeDraft, owner_id: &str, job_id: &str) -> Cancell
         },
         reason: "player-cancelled".to_owned(),
     }));
-    Cancellation::Cancelled
+    Ok(Cancellation::Cancelled)
 }

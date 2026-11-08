@@ -32,7 +32,7 @@ pub struct RuntimeItemFields {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interaction_sequence: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub movement_hold_id: Option<String>,
+    pub item_hold_id: Option<String>,
     #[serde(skip)]
     pub revision: String,
     #[serde(flatten)]
@@ -54,6 +54,23 @@ impl DerefMut for RuntimeItem {
 }
 
 impl RuntimeItem {
+    /// Action eligibility only. Physical observations and owned room lifetimes are independent.
+    pub fn is_available(&self) -> bool {
+        self.item_hold_id.is_none()
+    }
+
+    pub fn assert_available(&self) -> Result<(), EngineError> {
+        if self.is_available() {
+            return Ok(());
+        }
+        Err(EngineError::blocked(
+            crate::outcome_result::OutcomeBlockReason::ItemHeld {
+                item_id: self.id.clone(),
+            },
+            "The Item is held by an interaction.",
+        ))
+    }
+
     pub fn terminal_snapshot(&self, config: &GameConfig) -> Result<Value, EngineError> {
         let definition = config.items.get(&self.item_uid).ok_or_else(|| {
             EngineError::new(

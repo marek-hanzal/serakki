@@ -10,10 +10,10 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
-use crate::item_movement_hold::MovementHold;
+use crate::item_hold::ItemHold;
 use crate::outcome_result::OutcomeStatus;
 use crate::read_interaction::{InteractionSelection, SelectedInteraction, select};
-use crate::release_movement::{ReleaseResult, release};
+use crate::release_item::{ReleaseResult, release};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
@@ -63,6 +63,9 @@ fn read_plan(
     if !source_matches || source.location != *command.source_location() {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleSource));
     }
+    if !source.is_available() {
+        return Ok(DropPlan::Rejected(DropRejectedReason::Blocked));
+    }
     if same_location {
         return Ok(DropPlan::Ignored);
     }
@@ -99,6 +102,9 @@ fn read_plan(
     };
     if !target_matches || target.location != *location {
         return Ok(DropPlan::Rejected(DropRejectedReason::StaleTarget));
+    }
+    if !target.is_available() {
+        return Ok(DropPlan::Rejected(DropRejectedReason::Blocked));
     }
     if source.location.space != target.location.space {
         return Ok(DropPlan::Rejected(DropRejectedReason::InvalidTarget));
@@ -278,7 +284,7 @@ fn catch_rejection(error: EngineError, command: &DropCommand) -> Result<DropResu
 }
 
 /// Hold release, participant admission and gameplay settle in one private candidate.
-/// Ignored/rejected drops retain the original hold for the gesture owner's cleanup.
+/// Ignored/rejected drops release only their owned hold and discard all attempted gameplay.
 pub fn drop(
     draft: &mut RuntimeDraft,
     command: &DropCommand,
@@ -289,10 +295,10 @@ pub fn drop(
         state: draft.state.clone(),
         facts: Vec::new(),
     };
-    if let Some(hold_id) = command.movement_hold_id()
+    if let Some(hold_id) = command.item_hold_id()
         && let ReleaseResult::Noop(_) = release(
             &mut candidate,
-            &MovementHold {
+            &ItemHold {
                 item_id: command.source_id().to_owned(),
                 hold_id: hold_id.to_owned(),
             },
@@ -300,6 +306,7 @@ pub fn drop(
     {
         return Ok(rejected(command, DropRejectedReason::StaleSource));
     }
+    let released = candidate.state.clone();
     let attempted = read_plan(&candidate.state, command, config).and_then(|plan| {
         apply_plan(
             &mut candidate,
@@ -319,7 +326,9 @@ pub fn drop(
             draft.state = candidate.state;
             draft.facts.extend(candidate.facts);
         }
-        DropResult::Ignored { .. } | DropResult::Reject { .. } => (),
+        DropResult::Ignored { .. } | DropResult::Reject { .. } => {
+            draft.state = released;
+        }
     }
     Ok(result)
 }

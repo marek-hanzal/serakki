@@ -45,7 +45,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
 | item_apply_receive | [apply_receive](src/item_apply_receive/service/apply_receive.rs), [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | Exact direct admission/receipt, first structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
-| item_interaction | [hold](src/item_interaction/service/hold_movement.rs), [release](src/item_interaction/service/release_movement.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
+| item_interaction | [hold](src/item_interaction/service/hold_item.rs), [release](src/item_interaction/service/release_item.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
 | lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
@@ -138,14 +138,14 @@ retain typed causes, distinct from invalid data, unported coverage and hard cano
 invariant failures. Expected refusal is caught by typed variants, never by wire tag text.
 Concrete failure reasons belong to their Condition, Atmosphere, Production, input, Move or
 interaction domain; the runtime error channel only integrates them and projects wire tags.
-The portable checkpoint excludes transient movement holds; terminal RuntimeItem removal
+The portable checkpoint excludes transient Item holds; terminal RuntimeItem removal
 snapshots retain them exactly.
 
 A hold validates the current Board reference without publishing a revision or event.
 Release matches the exact hold token and cannot clear a successor. Drop releases the hold
 only inside its private candidate, then resolves selected Apply, Receive, Move or Swap.
-Refusal preserves the predecessor, including its hold; the Worker records the subsequent
-cleanup release separately. Successful movement preserves paid Jobs.
+Refusal discards attempted gameplay and releases the exact owned hold. Successful movement preserves paid Jobs.
+`RuntimeItem::is_available` and `assert_available` own action eligibility and expected refusal; physical queries keep held identities. Job clocks continue but completion waits, held Interval pulses are consumed without action, and containing Space lifetime overrides a hold.
 
 Space initialization is lazy and identity-owned. Reset retains the addressed instance and
 creating Inventory binding, destroys interior work silently and evacuates a destroyed view.
@@ -238,7 +238,7 @@ publication; the native dispatcher does not reproduce UI decisions.
 
 `apply_recorded_json(operation_json, identities_json)` accepts one call's raw opaque identity
 tokens in issuance order. Its ordinary Applied fields are accompanied by `identityReplay`
-status/counts and exact living revision/movement-hold maps under `runtimeIdentity`. Ordinary
+status/counts and exact living revision/Item-hold maps under `runtimeIdentity`. Ordinary
 `apply_json` retains its existing shape and independent namespace mode. Tape exhaustion or
 unused entropy restores this call's private Rust predecessor and permanently ends coverage
 with `IdentityReplayError`; no replacement IDs or TS checkpoint rebase conceal a mismatch.
@@ -265,7 +265,7 @@ Rule/provenance/hint. Boolean checks and explanations share one Condition evalua
 explanation follows the same ordered witness search as TS without reevaluating the tree.
 The standalone recorded `internal.applyReceive` probe reaches that core refusal directly;
 it accepts distinct selected same-Board participants with exact references, without a
-movement-hold argument. It is absent from the Worker client protocol. Same-Item, cross-Space
+Item-hold argument. It is absent from the Worker client protocol. Same-Item, cross-Space
 and missing-rule admission remain explicitly unsupported by this diagnostic operation.
 
 ## Validation scope

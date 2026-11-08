@@ -1,12 +1,13 @@
+import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
+import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { locationFn, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
+import { locationFn, configFn, acquireFx } from "./ItemHold.test/fixture";
 
 describe("held item drop", () => {
 	it.each([
@@ -30,6 +31,24 @@ describe("held item drop", () => {
 								location: locationFn(3),
 							});
 				const hold = yield* acquireFx(source.id, 0);
+				expect(
+					yield* dropItemFx({
+						kind: "semantic",
+						source: {
+							itemId: source.id,
+							itemUid: source.item.uid,
+							location: source.location,
+						},
+						target: {
+							kind: "slot",
+							location: locationFn(2),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "reject",
+					reason: "blocked",
+				});
 				const result = yield* dropItemFx({
 					kind: "exact",
 					source: {
@@ -37,7 +56,7 @@ describe("held item drop", () => {
 						revision: source.revision,
 						location: source.location,
 					},
-					movementHoldId: hold.holdId,
+					itemHoldId: hold.holdId,
 					target: {
 						kind: "slot",
 						location: locationFn(3),
@@ -54,10 +73,10 @@ describe("held item drop", () => {
 				expect(result.kind).toBe(kind);
 				expect(
 					transition.previousRuntime?.items.find((item) => item.id === source.id)
-						?.movementHoldId,
+						?.itemHoldId,
 				).toBe(hold.holdId);
 				expect(
-					transition.runtime.items.every((item) => item.movementHoldId === undefined),
+					transition.runtime.items.every((item) => item.itemHoldId === undefined),
 				).toBe(true);
 			}).pipe(
 				useGameFx({
@@ -76,9 +95,27 @@ describe("held item drop", () => {
 					location: locationFn(0),
 				});
 				const first = yield* acquireFx(source.id, 0);
-				yield* releaseItemMovementFx(first);
+				yield* releaseItemHoldFx(first);
 				const second = yield* acquireFx(source.id, 0);
-				yield* releaseItemMovementFx(first);
+				yield* releaseItemHoldFx(first);
+				expect(
+					yield* dropItemFx({
+						kind: "semantic",
+						source: {
+							itemId: source.id,
+							itemUid: source.item.uid,
+							location: source.location,
+						},
+						target: {
+							kind: "slot",
+							location: locationFn(2),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "reject",
+					reason: "blocked",
+				});
 				const result = yield* dropItemFx({
 					kind: "exact",
 					source: {
@@ -86,7 +123,7 @@ describe("held item drop", () => {
 						revision: source.revision,
 						location: source.location,
 					},
-					movementHoldId: first.holdId,
+					itemHoldId: first.holdId,
 					target: {
 						kind: "slot",
 						location: locationFn(1),
@@ -97,10 +134,29 @@ describe("held item drop", () => {
 					kind: "reject",
 					reason: "stale-source",
 				});
+				expect(
+					yield* readDropItemPreviewFx({
+						kind: "semantic",
+						source: {
+							itemId: source.id,
+							itemUid: source.item.uid,
+							location: source.location,
+						},
+						itemHoldId: first.holdId,
+						target: {
+							kind: "slot",
+							location: locationFn(1),
+							occupant: null,
+						},
+					}),
+				).toMatchObject({
+					kind: "reject",
+					reason: "stale-source",
+				});
 				expect((yield* (yield* RuntimeFx).read).items[0]).toMatchObject({
 					location: source.location,
 					revision: source.revision,
-					movementHoldId: second.holdId,
+					itemHoldId: second.holdId,
 				});
 			}).pipe(
 				useGameFx({

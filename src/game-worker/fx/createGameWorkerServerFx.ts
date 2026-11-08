@@ -381,6 +381,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				// Runtime fibers may already be executing before runFn returns their handle.
 				yield* Effect.yieldNow;
 				yield* session?.awaitFatalQuiescenceFx ?? Effect.void;
+				yield* interaction?.closeFx ?? Effect.void;
 				if (settlingRequest?.fiber !== null && settlingRequest?.fiber !== undefined)
 					yield* Fiber.await(settlingRequest.fiber);
 				// Capture only after the last admitted canonical assignment; evidence cannot replace its failure.

@@ -112,7 +112,7 @@ it.each([
 			);
 			const originalId = client.getViewFn().view.interaction?.interactionId;
 			if (originalId === undefined) throw new Error("Missing original interaction.");
-			const originalHold = (await readSourceFn()).movementHoldId;
+			const originalHold = (await readSourceFn()).itemHoldId;
 			expect(originalHold).toEqual(expect.any(String));
 			const saving = client.requestFn({
 				op: "save.flush",
@@ -149,7 +149,7 @@ it.each([
 			await vi.waitFor(() => expect(client.getViewFn().view.interaction).toBeNull());
 			Deferred.doneUnsafe(release, Effect.void);
 			expect((await pressure).every((result) => result.status === "fulfilled")).toBe(true);
-			expect((await readSourceFn()).movementHoldId).toBeUndefined();
+			expect((await readSourceFn()).itemHoldId).toBeUndefined();
 			expect(first.reportCriticalFailureFn).not.toHaveBeenCalled();
 			next = mountController({
 				client,
@@ -200,8 +200,8 @@ it.each([
 				state: "active",
 			});
 			const heldAgain = await readSourceFn();
-			expect(heldAgain.movementHoldId).toEqual(expect.any(String));
-			expect(heldAgain.movementHoldId).not.toBe(originalHold);
+			expect(heldAgain.itemHoldId).toEqual(expect.any(String));
+			expect(heldAgain.itemHoldId).not.toBe(originalHold);
 			next.stage.emit("pointerup", pointer(45, 20));
 			await vi.waitFor(() => expect(client.getViewFn().view.interaction).toBeNull());
 			const moved = await readSourceFn();
@@ -212,7 +212,7 @@ it.each([
 					y: 0,
 				},
 			});
-			expect(moved.movementHoldId).toBeUndefined();
+			expect(moved.itemHoldId).toBeUndefined();
 			expect(next.reportCriticalFailureFn).not.toHaveBeenCalled();
 		} finally {
 			Deferred.doneUnsafe(release, Effect.void);

@@ -50,12 +50,12 @@ pub struct DropTarget<T> {
 )]
 pub enum DropCommand {
     Semantic {
-        movement_hold_id: Option<String>,
+        item_hold_id: Option<String>,
         source: BoardItemReference,
         target: DropTarget<SemanticOccupant>,
     },
     Exact {
-        movement_hold_id: Option<String>,
+        item_hold_id: Option<String>,
         source: ExactDropSource,
         target: DropTarget<ExactOccupant>,
     },
@@ -94,14 +94,11 @@ impl DropCommand {
         }
     }
 
-    pub fn movement_hold_id(&self) -> Option<&str> {
+    pub fn item_hold_id(&self) -> Option<&str> {
         match self {
-            Self::Semantic {
-                movement_hold_id, ..
+            Self::Semantic { item_hold_id, .. } | Self::Exact { item_hold_id, .. } => {
+                item_hold_id.as_deref()
             }
-            | Self::Exact {
-                movement_hold_id, ..
-            } => movement_hold_id.as_deref(),
         }
     }
 }

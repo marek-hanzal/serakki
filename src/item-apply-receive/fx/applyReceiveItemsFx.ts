@@ -4,12 +4,12 @@ import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
 import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
-import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
+import { releaseItemHoldRuntimeFx } from "~/item-interaction/fx/releaseItemHoldRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 
 interface ApplyReceiveItemsProps {
-	readonly movementHoldId?: IdSchema.Type;
+	readonly itemHoldId?: IdSchema.Type;
 	readonly sourceItemId: IdSchema.Type;
 	readonly sourceRevision: RevisionSchema.Type;
 	readonly targetItemId: IdSchema.Type;
@@ -22,7 +22,7 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 	sourceRevision,
 	targetItemId,
 	targetRevision,
-	movementHoldId,
+	itemHoldId,
 }: ApplyReceiveItemsProps) {
 	if (sourceItemId === targetItemId)
 		return yield* Effect.fail(
@@ -32,10 +32,10 @@ export const applyReceiveItemsFx = Effect.fn("applyReceiveItemsFx")(function* ({
 		);
 	return yield* modifyRuntimeFx((currentRuntime) =>
 		Effect.gen(function* () {
-			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+			const runtime = yield* releaseItemHoldRuntimeFx({
 				runtime: currentRuntime,
 				itemId: sourceItemId,
-				holdId: movementHoldId,
+				holdId: itemHoldId,
 			});
 			const runtimeSource = yield* readRuntimeItemByIdFx({
 				itemId: sourceItemId,

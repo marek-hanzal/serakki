@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect } from "effect";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -28,6 +29,7 @@ export const abortJobRuntimeFx = Effect.fnUntraced(function* ({
 		itemId: job.ownerItemId,
 		runtime,
 	});
+	if (reason === "player-cancelled") yield* assertItemAvailableFx(owner);
 	return {
 		runtime: {
 			...runtime,

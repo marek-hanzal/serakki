@@ -105,6 +105,8 @@ pub fn apply_receive(
             "Direct cross-Space interaction admission is not ported.",
         ));
     }
+    source.assert_available()?;
+    target.assert_available()?;
     let InteractionSelection::Selected(selected) = select(&source, &target, config)? else {
         return Err(EngineError::new(
             ErrorKind::UnsupportedOperation,

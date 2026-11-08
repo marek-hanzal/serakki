@@ -60,14 +60,14 @@ const readIdentityFn = (transition: CommittedTransitionSchema.Type) => ({
 			item.revision,
 		]),
 	),
-	movementHolds: Object.fromEntries(
+	itemHolds: Object.fromEntries(
 		transition.runtime.items.flatMap((item) =>
-			item.movementHoldId === undefined
+			item.itemHoldId === undefined
 				? []
 				: [
 						[
 							item.id,
-							item.movementHoldId,
+							item.itemHoldId,
 						],
 					],
 		),

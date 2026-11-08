@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect } from "effect";
 
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -51,6 +52,8 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 		);
 	}
 
+	yield* assertItemAvailableFx(source);
+	yield* assertItemAvailableFx(target);
 	const resolved = yield* resolveInteractionRuleFx({
 		source,
 		target,

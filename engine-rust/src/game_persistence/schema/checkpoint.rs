@@ -37,9 +37,9 @@ pub struct CheckpointState {
 fn serialize_items<S: Serializer>(items: &[RuntimeItem], serializer: S) -> Result<S::Ok, S::Error> {
     let mut sequence = serializer.serialize_seq(Some(items.len()))?;
     for item in items {
-        if item.movement_hold_id.is_some() {
+        if item.item_hold_id.is_some() {
             let mut portable = item.clone();
-            portable.movement_hold_id = None;
+            portable.item_hold_id = None;
             sequence.serialize_element(&portable)?;
         } else {
             sequence.serialize_element(item)?;

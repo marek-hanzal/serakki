@@ -58,6 +58,7 @@ pub fn resolve_inputs(
         let mut candidates = Vec::new();
         for candidate in &state.items {
             if candidate.id == owner.id
+                || !candidate.is_available()
                 || !query.distance.matches(&owner.location, &candidate.location)
             {
                 continue;
@@ -130,7 +131,13 @@ pub fn apply_inputs(
     let mut claimed = HashSet::new();
     for plan in plans {
         for id in &plan.item_ids {
-            if !claimed.insert(id) || !draft.state.items.iter().any(|item| item.id == *id) {
+            if !claimed.insert(id)
+                || !draft
+                    .state
+                    .items
+                    .iter()
+                    .any(|item| item.id == *id && item.is_available())
+            {
                 return Err(plan.invalid(
                     id,
                     InputPlanFailure::MaterialStaleOrDuplicated,

@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect } from "effect";
 import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { clampCounterFn } from "~/counter/fn/clampCounterFn";
@@ -14,6 +15,7 @@ export const prepareCounterChangeFx = Effect.fnUntraced(function* ({
 	readonly item: RuntimeItemSchema.Type;
 	readonly outcome: CounterOutcomeSchema.Type;
 }) {
+	yield* assertItemAvailableFx(item);
 	const previous = item.counters?.[outcome.counterUid];
 	const definition = item.item.counters?.find(({ uid }) => uid === outcome.counterUid);
 	if (

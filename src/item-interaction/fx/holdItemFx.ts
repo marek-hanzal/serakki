@@ -1,13 +1,14 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect } from "effect";
 
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
+import type { ItemHold } from "~/item-interaction/type/ItemHold";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 
-/** Acquires movement control without relocating, revising or freezing the item. */
-export const holdItemMovementFx = Effect.fnUntraced(function* ({
+/** Acquires exact action ownership without relocating or revising the item. */
+export const holdItemFx = Effect.fnUntraced(function* ({
 	itemId,
 	itemUid,
 	location,
@@ -29,15 +30,15 @@ export const holdItemMovementFx = Effect.fnUntraced(function* ({
 					null,
 					runtime,
 				] as const;
-			if (item.movementHoldId !== undefined)
+			if (!isItemAvailableFn(item))
 				return [
 					null,
 					runtime,
 				] as const;
 			const hold = {
 				itemId,
-				holdId: `movement-hold:${yield* (yield* RuntimeIdentityFx)}`,
-			} satisfies ItemMovementHold;
+				holdId: `item-hold:${yield* (yield* RuntimeIdentityFx)}`,
+			} satisfies ItemHold;
 			return [
 				hold,
 				{
@@ -46,7 +47,7 @@ export const holdItemMovementFx = Effect.fnUntraced(function* ({
 						candidate.id === itemId
 							? {
 									...candidate,
-									movementHoldId: hold.holdId,
+									itemHoldId: hold.holdId,
 								}
 							: candidate,
 					),

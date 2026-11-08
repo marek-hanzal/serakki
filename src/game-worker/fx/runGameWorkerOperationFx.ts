@@ -124,6 +124,18 @@ const readAdmissionErrorFn = (error: unknown): GameWorkerErrorSchema.Type | unde
 		)
 		.with(
 			{
+				_tag: "ItemHeldError",
+				itemId: P.string,
+			},
+			({ _tag, itemId }) => ({
+				code: "owner-unavailable",
+				message: "The Item is held by an interaction.",
+				itemId,
+				domainTag: _tag,
+			}),
+		)
+		.with(
+			{
 				_tag: "ItemNotFoundError",
 				itemId: P.string,
 			},

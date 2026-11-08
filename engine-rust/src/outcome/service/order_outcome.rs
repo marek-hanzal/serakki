@@ -124,7 +124,7 @@ pub fn apply(
             Ok(_) => return Ok(OutcomeStatus::Accepted),
             Err(error)
                 if matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
-                    DomainError::Blocked(OutcomeBlockReason::JobOwnerBusy { .. })
+                    DomainError::Blocked(OutcomeBlockReason::JobOwnerBusy { .. } | OutcomeBlockReason::ItemHeld { .. })
                     | DomainError::LineRunUnavailable { .. }
                 )) => {}
             Err(error) => return Err(error),

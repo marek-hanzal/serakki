@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { readBoardPlacementLocationsFx } from "./readBoardPlacementLocationsFx";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { Effect } from "effect";
@@ -29,6 +30,7 @@ export const relocateBoardItemFx = Effect.fnUntraced(function* ({
 		itemId,
 		runtime,
 	});
+	yield* assertItemAvailableFx(item);
 	if (
 		item.inventories !== undefined &&
 		readInventoryCycleItemsFn({

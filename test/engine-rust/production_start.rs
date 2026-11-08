@@ -53,9 +53,9 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         .state
         .items
         .iter_mut()
-        .find(|item| item.id == "producer")
+        .find(|item| item.id == "peer")
         .unwrap()
-        .movement_hold_id = Some("existing-lease".into());
+        .item_hold_id = Some("existing-lease".into());
     let mut engine = Engine::new(
         initial,
         config,
@@ -87,10 +87,7 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         reply.runtime_identity.revisions["producer"],
         "revision:producer"
     );
-    assert_eq!(
-        reply.runtime_identity.movement_holds["producer"],
-        "existing-lease"
-    );
+    assert_eq!(reply.runtime_identity.item_holds["peer"], "existing-lease");
 
     for (tokens, expected_status, consumed, reason) in [
         (vec![], IdentityReplayStatus::Exhausted, 0, "exhausted"),

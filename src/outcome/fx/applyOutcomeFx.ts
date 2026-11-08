@@ -288,6 +288,11 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({
+			ItemHeldError: (error) =>
+				Effect.succeed({
+					type: "block",
+					error,
+				} satisfies applyOutcomeFx.Result),
 			MoveBlockedError: (error) =>
 				Effect.succeed({
 					type: "block",

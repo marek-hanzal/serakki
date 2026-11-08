@@ -90,6 +90,7 @@ pub fn start_line_in(
     let available = evaluate_gate(line.available.as_deref())?;
     let run_while = evaluate_gate(line.run_while.as_deref())?;
     let plans = resolve_inputs(&draft.state, &owner, line, config)?;
+    owner.assert_available()?;
     if draft
         .state
         .jobs

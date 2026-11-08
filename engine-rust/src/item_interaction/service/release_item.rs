@@ -1,11 +1,11 @@
 use crate::game_runtime::RuntimeDraft;
-use crate::item_movement_hold::MovementHold;
+use crate::item_hold::ItemHold;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReleaseNoop {
     SourceRetired,
     AlreadyReleased,
-    SuccessorOwnsMovement { hold_id: String },
+    SuccessorOwnsHold { hold_id: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,7 +15,7 @@ pub enum ReleaseResult {
 }
 
 /// Cancellation, failed execution and late cleanup release only their exact ownership.
-pub fn release(draft: &mut RuntimeDraft, hold: &MovementHold) -> ReleaseResult {
+pub fn release(draft: &mut RuntimeDraft, hold: &ItemHold) -> ReleaseResult {
     let Some(item) = draft
         .state
         .items
@@ -24,15 +24,15 @@ pub fn release(draft: &mut RuntimeDraft, hold: &MovementHold) -> ReleaseResult {
     else {
         return ReleaseResult::Noop(ReleaseNoop::SourceRetired);
     };
-    match &item.movement_hold_id {
+    match &item.item_hold_id {
         None => ReleaseResult::Noop(ReleaseNoop::AlreadyReleased),
         Some(hold_id) if *hold_id != hold.hold_id => {
-            ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsMovement {
+            ReleaseResult::Noop(ReleaseNoop::SuccessorOwnsHold {
                 hold_id: hold_id.clone(),
             })
         }
         Some(_) => {
-            item.movement_hold_id = None;
+            item.item_hold_id = None;
             ReleaseResult::Released
         }
     }

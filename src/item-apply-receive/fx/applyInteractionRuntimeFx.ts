@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect, Option } from "effect";
 import { match } from "ts-pattern";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -69,6 +70,8 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;
 }) {
+	yield* assertItemAvailableFx(runtime.items.find(({ id }) => id === source.id) ?? source);
+	yield* assertItemAvailableFx(runtime.items.find(({ id }) => id === target.id) ?? target);
 	const { owner, order } = match(rule.on)
 		.with("apply", () => ({
 			owner: source,

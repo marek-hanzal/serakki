@@ -1,3 +1,4 @@
+import { releaseItemHoldRuntimeFx } from "~/item-interaction/fx/releaseItemHoldRuntimeFx";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -23,18 +24,32 @@ export namespace readDropItemPreviewFx {
 
 /** Preview shares admission with the atomic drop but exposes no captured Runtime participants. */
 export const readDropItemPreviewFx = Effect.fnUntraced(function* (command: DropItemCommand) {
-	const plan = yield* readDropItemPlanFx({
-		command,
-		runtime: yield* readRuntimeFx(),
-	});
-	return match(plan)
-		.with(
-			{
-				kind: P.union("ignored", "reject"),
-			},
-			(result) => result,
-		)
-		.otherwise(({ kind }) => ({
-			kind,
-		})) satisfies readDropItemPreviewFx.Result;
+	return yield* Effect.gen(function* () {
+		const runtime = yield* releaseItemHoldRuntimeFx({
+			runtime: yield* readRuntimeFx(),
+			itemId: command.source.itemId,
+			holdId: command.itemHoldId,
+		});
+		const plan = yield* readDropItemPlanFx({
+			command,
+			runtime,
+		});
+		return match(plan)
+			.with(
+				{
+					kind: P.union("ignored", "reject"),
+				},
+				(result) => result,
+			)
+			.otherwise(({ kind }) => ({
+				kind,
+			})) satisfies readDropItemPreviewFx.Result;
+	}).pipe(
+		Effect.catchTag("ItemHoldConflictError", () =>
+			Effect.succeed({
+				kind: "reject",
+				reason: "stale-source",
+			} satisfies readDropItemPreviewFx.Result),
+		),
+	);
 });

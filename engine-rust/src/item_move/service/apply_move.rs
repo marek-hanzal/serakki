@@ -44,9 +44,7 @@ pub fn apply(
         return Ok(OutcomeStatus::Accepted);
     };
     let source = draft.state.items[owner_index].clone();
-    if source.movement_hold_id.is_some() {
-        return Err(blocked(&source, MoveFailure::Held));
-    }
+    source.assert_available()?;
     if *remaining_moves == 0 {
         return Ok(OutcomeStatus::Accepted);
     }
@@ -62,6 +60,9 @@ pub fn apply(
     let mut targets = Vec::new();
     let mut contacts = Vec::new();
     for target in &local {
+        if !target.is_available() {
+            continue;
+        }
         let candidate = MoveTarget {
             item_id: target.id.clone(),
             position: target.location.position.clone(),

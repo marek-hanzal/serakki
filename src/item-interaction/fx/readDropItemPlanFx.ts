@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -77,6 +78,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	)
 		return rejectedFn(DropItemRejectedReason.StaleSource);
 	const source = runtimeSource;
+	if (!isItemAvailableFn(source)) return rejectedFn(DropItemRejectedReason.Blocked);
 	if (
 		!isSameGridLocationFn({
 			left: source.location,
@@ -116,7 +118,6 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	}
 	const occupant = target.occupant;
 	const runtimeTarget = runtime.items.find((item) => item.id === occupant.itemId);
-	// biome-ignore lint/plugin/review-if-heavy-block: Independent source and destination admission guards retain rejection precedence before interaction selection.
 	if (
 		runtimeTarget === undefined ||
 		!match(command)
@@ -142,6 +143,7 @@ export const readDropItemPlanFx = Effect.fnUntraced(function* ({
 	)
 		return rejectedFn(DropItemRejectedReason.StaleTarget);
 	const targetItem = runtimeTarget;
+	if (!isItemAvailableFn(targetItem)) return rejectedFn(DropItemRejectedReason.Blocked);
 	if (
 		!isSameGridLocationFn({
 			left: targetItem.location,

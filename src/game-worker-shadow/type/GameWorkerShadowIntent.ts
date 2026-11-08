@@ -1,6 +1,6 @@
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
-import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
+import type { ItemHold } from "~/item-interaction/type/ItemHold";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 
 /** Exact domain write intents; internal init/hold/drop operations never enter the client protocol. */
@@ -16,7 +16,7 @@ export type GameWorkerShadowIntent =
 	  }
 	| {
 			readonly op: "interaction.release";
-			readonly payload: ItemMovementHold;
+			readonly payload: ItemHold;
 	  }
 	| {
 			readonly op: "interaction.drop";

@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect, FiberSet } from "effect";
 import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -13,18 +14,18 @@ import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorke
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
-import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
-import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
+import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
+import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
+import type { ItemHold } from "~/item-interaction/type/ItemHold";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 
 interface Interaction {
 	readonly id: number;
 	readonly source: GameWorkerProtocolSchema.BoardItem;
-	hold: ItemMovementHold | null;
+	hold: ItemHold | null;
 	target: GameWorkerProtocolSchema.InteractionDestination | null;
 	targetRevision: number;
 	invalidated: "source-unavailable" | "source-moved" | null;
@@ -32,6 +33,7 @@ interface Interaction {
 
 export namespace createGameWorkerInteractionFx {
 	export interface ViewSnapshot {
+		readonly hold: ItemHold | null;
 		readonly id: number;
 		readonly source: GameWorkerProtocolSchema.BoardItem;
 		readonly target: GameWorkerProtocolSchema.InteractionDestination | null;
@@ -66,7 +68,7 @@ export namespace createGameWorkerInteractionFx {
 	}
 }
 
-/** One pending item operation owns its exact source and movement hold, independently of input and presentation. */
+/** One pending item operation owns its exact source and Item hold, independently of input and presentation. */
 export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteractionFx")(function* ({
 	session,
 	config,
@@ -91,14 +93,16 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			value.hold = null;
 			return hold === null
 				? Effect.void
-				: session.runFx(
-						releaseItemMovementFx(hold).pipe(
-							Effect.provideService(GameWorkerShadowIntentFx, {
-								op: "interaction.release",
-								payload: hold,
-							}),
-						),
-					);
+				: session
+						.runFx(
+							releaseItemHoldFx(hold).pipe(
+								Effect.provideService(GameWorkerShadowIntentFx, {
+									op: "interaction.release",
+									payload: hold,
+								}),
+							),
+						)
+						.pipe(Effect.catchTag("GameSessionNotRunningError", () => Effect.void));
 		});
 	const releaseFn = (value: Interaction) =>
 		runReleaseFn(
@@ -138,7 +142,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 						})
 					)
 						return "source-moved";
-					return selected.hold !== null && source.movementHoldId !== selected.hold.holdId
+					return selected.hold !== null && source.itemHoldId !== selected.hold.holdId
 						? "source-unavailable"
 						: null;
 				},
@@ -161,7 +165,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 				if (interaction !== null)
 					return yield* Effect.fail({
 						code: "interaction-busy",
-						message: "Another interaction owns movement.",
+						message: "Another interaction owns the Item.",
 					} satisfies GameWorkerErrorSchema.Type);
 				const value: Interaction = {
 					id: payload.interactionId,
@@ -179,7 +183,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 				};
 				const hold = yield* restoreFx(
 					session.runFx(
-						protectGameWorkerCommitFx(holdItemMovementFx(reference), onCommitFn).pipe(
+						protectGameWorkerCommitFx(holdItemFx(reference), onCommitFn).pipe(
 							Effect.provideService(GameWorkerShadowIntentFx, {
 								op: "interaction.hold",
 								payload: reference,
@@ -269,7 +273,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 									itemUid: value.source.itemUid,
 									location: value.source.location,
 								},
-								movementHoldId: value.hold.holdId,
+								itemHoldId: value.hold.holdId,
 								target,
 							},
 							onCommitFn,
@@ -302,6 +306,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		for (const item of runtime.items) {
 			if (
 				item.id === source.id ||
+				!isItemAvailableFn(item) ||
 				item.location.scope !== "board" ||
 				item.location.space !== source.location.space
 			)
@@ -350,6 +355,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 					: yield* readDropItemPreviewFx({
 							kind: "semantic",
 							source: value.source,
+							itemHoldId: value.hold?.holdId,
 							target: value.target,
 						}).pipe(
 							Effect.provideService(RuntimeFx, {

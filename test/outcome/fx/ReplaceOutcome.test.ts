@@ -32,7 +32,6 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 								? {
 										...item,
 										interactionSequence: 19,
-										movementHoldId: "old-gesture",
 										counters: {
 											coins: {
 												value: 1,
@@ -85,7 +84,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 		result.before.items.find(({ id }) => id === "near")?.revision,
 	);
 	expect(successor?.interactionSequence).toBeUndefined();
-	expect(successor?.movementHoldId).toBeUndefined();
+	expect(successor?.itemHoldId).toBeUndefined();
 	expect(successor?.inventories).toBeUndefined();
 
 	expect(result.after.events.map(({ type }) => type)).toEqual([

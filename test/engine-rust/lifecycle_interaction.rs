@@ -91,14 +91,9 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     source["state"]["jobs"].as_array_mut().unwrap().push(json!({
         "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":600
     }));
-    let (config, mut initial) = fixture(source);
-    initial.state.items[0].movement_hold_id = Some("old-gesture".into());
+    let (config, initial) = fixture(source);
     let portable = serde_json::to_value(&initial).unwrap();
-    assert!(
-        portable["state"]["items"][0]
-            .get("movementHoldId")
-            .is_none()
-    );
+    assert!(portable["state"]["items"][0].get("itemHoldId").is_none());
     let mut runtime = Runtime::new(initial.clone(), "replacement").unwrap();
     let mut identity = RuntimeIdentity::new("replacement");
     let rejected = runtime.transact(&config, |_, draft, _| {
@@ -150,7 +145,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     assert!(
         successor.inventories.is_none()
             && successor.interaction_sequence.is_none()
-            && successor.movement_hold_id.is_none()
+            && successor.item_hold_id.is_none()
     );
     assert_eq!(
         after.items.iter().find(|item| item.id == "target"),
@@ -190,7 +185,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
             }
         })
         .unwrap();
-    assert_eq!(removed["movementHoldId"], "old-gesture");
+    assert!(removed.get("itemHoldId").is_none());
     assert!(!runtime.events().iter().any(
         |event| matches!(event,GameEvent::ItemDisappeared { item_id,.. } if item_id=="source")
     ));

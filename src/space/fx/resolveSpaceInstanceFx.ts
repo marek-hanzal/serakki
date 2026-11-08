@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect } from "effect";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -47,6 +48,7 @@ export const resolveSpaceInstanceFx = Effect.fnUntraced(function* ({
 			space,
 			runtime,
 		} satisfies resolveSpaceInstanceFx.Result;
+	if (owner !== undefined) yield* assertItemAvailableFx(owner);
 	const initialized = yield* resetSpaceRuntimeFx({
 		runtime,
 		space,

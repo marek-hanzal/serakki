@@ -60,6 +60,9 @@ pub fn resolve(
             facts: Vec::new(),
         }));
     }
+    if let Some(owner) = &owner {
+        owner.assert_available()?;
+    }
     let facts = reset(draft, &space, space_uid, owner_id, config, identity)?;
     if let Some(mut owner) = owner {
         owner

@@ -51,6 +51,13 @@ pub fn attempt_completion(
         .iter()
         .find(|item| item.id == job.owner_item_id)
         .expect("A canonical paid Job must retain its exact live owner");
+    if let Err(error) = owner.assert_available() {
+        return Ok(CompletionStatus::PaidReady {
+            cause: error
+                .into_outcome_block()
+                .expect("Item hold is an expected block"),
+        });
+    }
     let line = config
         .items
         .get(&owner.item_uid)

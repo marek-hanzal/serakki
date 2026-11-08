@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -22,7 +23,10 @@ export const resolveQueryMaterialInputsFn = ({
 	if (inputs.length === 0) return [];
 
 	const stock = runtime.items.filter(
-		(item) => item.id !== ownerItemId && item.location.space === origin.space,
+		(item) =>
+			item.id !== ownerItemId &&
+			isItemAvailableFn(item) &&
+			item.location.space === origin.space,
 	);
 	const requests = inputs.map((input, inputIndex) => ({
 		inputIndex,

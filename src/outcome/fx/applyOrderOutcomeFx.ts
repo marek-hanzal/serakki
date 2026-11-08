@@ -35,6 +35,7 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 			conditionSubject: candidate.subject,
 		}).pipe(
 			Effect.catchTags({
+				ItemHeldError: () => Effect.succeed(undefined),
 				JobOwnerBusyError: () => Effect.succeed(undefined),
 				LineRunUnavailableError: () => Effect.succeed(undefined),
 			}),

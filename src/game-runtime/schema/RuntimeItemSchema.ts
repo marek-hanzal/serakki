@@ -37,8 +37,8 @@ export const RuntimeItemSchema = z
 		interactionSequence: NonNegativeIntegerSchema.optional().describe(
 			"Successful interactions owned by this surviving identity; omitted means zero.",
 		),
-		movementHoldId: IdSchema.optional().describe(
-			"Transient interaction hold suppressing only this identity's own Move; never persisted.",
+		itemHoldId: IdSchema.optional().describe(
+			"Transient interaction hold locking this exact identity against gameplay actions; never persisted.",
 		),
 		/**
 		 * Opaque optimistic-concurrency token replaced after command-relevant mutations.

@@ -16,7 +16,7 @@ Item Detail, menu, audio and cheat bindings remain in their application owners.
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Every cleanup is attempted in dependency order, retaining its exact Cause together with any earlier acquisition or cleanup failure. Concurrent closes join one masked disposal, including cleanup after failed initialization. The native application separately owns its admitted frame and DOM resources, so partial initialization also retires them. Destruction before native initialization succeeds is best effort and cannot replace the original initialization failure. Native renderer disposal is awaited by the same cached close; an initialized cleanup rejection joins its exact Cause. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
 Scene retirement closes drop admission before joining ordered cleanup. A pointer drag maps to one
-input-independent interaction ID. The Worker owns its exact source and movement hold; the scene owns
+input-independent interaction ID. The Worker owns its exact source and Item hold; the scene owns
 pointer pixels and optimistic choreography. Drop sends its final semantic target explicitly and
 settles after the client applies the command's publication barrier. Closing the scene retires UI
 settlement and cancels its current interaction; an already accepted command still finishes against

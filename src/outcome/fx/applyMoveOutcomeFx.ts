@@ -1,3 +1,6 @@
+import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { match } from "ts-pattern";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
@@ -32,6 +35,7 @@ import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteraction
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
+	| ItemHeldError
 	| MoveBlockedError
 	| AtmosphereTransitionError
 	| InteractionUnavailableError
@@ -84,12 +88,7 @@ export const applyMoveOutcomeFx: (props: {
 			runtime,
 			facts: [],
 		};
-	if (owner.movementHoldId !== undefined)
-		return yield* new MoveBlockedError({
-			itemId: owner.id,
-			itemUid: owner.item.uid,
-			reason: "held",
-		});
+	yield* assertItemAvailableFx(owner);
 	const source = owner;
 	if (admitMoveFx !== undefined && !(yield* admitMoveFx))
 		return {
@@ -122,6 +121,7 @@ export const applyMoveOutcomeFx: (props: {
 	const contacts: readMovePathFn.Target[] = [];
 	const targets: readMovePathFn.Target[] = [];
 	for (const target of local) {
+		if (!isItemAvailableFn(target)) continue;
 		if (targetSelector !== undefined) {
 			if (
 				matchesItemSelectorFn({
@@ -210,7 +210,6 @@ export const applyMoveOutcomeFx: (props: {
 		space: source.location.space,
 		position: step.position,
 	};
-	// biome-ignore lint/plugin/review-if-heavy-block: Identity, hold, allowance, route and contact guards have distinct precedence; they are not variants of one decision.
 	if (step.contactItemId === undefined) {
 		const moved = yield* reviseRuntimeItemFx({
 			item: {

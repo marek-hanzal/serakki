@@ -12,7 +12,7 @@ import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
+import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -201,7 +201,7 @@ describe("Board Item semantic identity", () => {
 	}
 
 	it.effect(
-		"selects and applies a held drop after competing source and target Counter changes in one commit",
+		"selects and applies a held drop after a preceding source and competing target Counter change in one commit",
 		() =>
 			Effect.gen(function* () {
 				const source = yield* spawnItemFx({
@@ -219,7 +219,7 @@ describe("Board Item semantic identity", () => {
 				const first = yield* holdCounterWriteFx([
 					sourceReference,
 				]);
-				const holding = yield* holdItemMovementFx(sourceReference).pipe(Effect.forkChild);
+				const holding = yield* holdItemFx(sourceReference).pipe(Effect.forkChild);
 				yield* Effect.yieldNow;
 				yield* Deferred.succeed(first.release, undefined);
 				yield* Fiber.join(first.fiber);
@@ -228,7 +228,7 @@ describe("Board Item semantic identity", () => {
 				const command = {
 					kind: "semantic" as const,
 					source: sourceReference,
-					movementHoldId: hold.holdId,
+					itemHoldId: hold.holdId,
 					target: {
 						kind: "slot" as const,
 						location: targetReference.location,
@@ -244,7 +244,6 @@ describe("Board Item semantic identity", () => {
 				const store = yield* RuntimeStoreFx;
 				const before = yield* store.read;
 				const counter = yield* holdCounterWriteFx([
-					sourceReference,
 					targetReference,
 				]);
 				const dropping = yield* dropItemFx(command).pipe(Effect.forkChild);
@@ -257,15 +256,14 @@ describe("Board Item semantic identity", () => {
 				if (after.previousRuntime === null)
 					throw new Error("Expected the committed drop's previous Runtime.");
 				expect(
-					after.previousRuntime.items.find((item) => item.id === source.id)
-						?.movementHoldId,
+					after.previousRuntime.items.find((item) => item.id === source.id)?.itemHoldId,
 				).toBe(hold.holdId);
 				expect(after.runtime.items.find((item) => item.id === source.id)).toMatchObject({
 					location: targetReference.location,
-					movementHoldId: undefined,
+					itemHoldId: undefined,
 					counters: {
 						charge: {
-							value: 2,
+							value: 1,
 						},
 					},
 				});
@@ -376,7 +374,7 @@ describe("Board Item semantic identity", () => {
 						location: locationFn(3),
 					},
 				]) {
-					expect(yield* holdItemMovementFx(stale)).toBeNull();
+					expect(yield* holdItemFx(stale)).toBeNull();
 					expect(
 						yield* activateRuntimeItemFx({
 							item: stale,

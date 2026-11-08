@@ -4,7 +4,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
 import { readDropItemPlanFx } from "~/item-interaction/fx/readDropItemPlanFx";
-import { releaseItemMovementHoldRuntimeFx } from "~/item-interaction/fx/releaseItemMovementHoldRuntimeFx";
+import { releaseItemHoldRuntimeFx } from "~/item-interaction/fx/releaseItemHoldRuntimeFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -42,18 +42,20 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 				}),
 	});
 	return yield* modifyRuntimeFx((currentRuntime) => {
+		let releasedRuntime = currentRuntime;
 		const rejectedFx = (result: DropItemResult) =>
 			Effect.succeed([
 				result,
-				currentRuntime,
+				releasedRuntime,
 			] as const);
 		const blockedFx = () => rejectedFx(rejectedFn("blocked"));
 		return Effect.gen(function* () {
-			const runtime = yield* releaseItemMovementHoldRuntimeFx({
+			const runtime = yield* releaseItemHoldRuntimeFx({
 				runtime: currentRuntime,
 				itemId: sourceItemId,
-				holdId: command.movementHoldId,
+				holdId: command.itemHoldId,
 			});
+			releasedRuntime = runtime;
 			const plan = yield* readDropItemPlanFx({
 				command,
 				runtime,
@@ -77,7 +79,7 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 								itemId: sourceItemId,
 								location: command.source.location,
 							} satisfies DropItemResult,
-							currentRuntime,
+							releasedRuntime,
 						] as const),
 				)
 				.with(
@@ -214,7 +216,8 @@ export const dropItemFx = Effect.fnUntraced(function* (command: DropItemCommand)
 				.exhaustive();
 		}).pipe(
 			Effect.catchTags({
-				ItemMovementHoldConflictError: () => rejectedFx(rejectedFn("stale-source")),
+				ItemHeldError: blockedFx,
+				ItemHoldConflictError: () => rejectedFx(rejectedFn("stale-source")),
 				CrossSpaceBoardOperationError: () => rejectedFx(rejectedFn("invalid-target")),
 				InteractionRuleNotFoundError: () => rejectedFx(rejectedFn("invalid-target")),
 				ItemNotFoundError: (error) =>

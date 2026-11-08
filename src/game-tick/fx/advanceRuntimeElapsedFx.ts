@@ -1,3 +1,4 @@
+import type { ItemHeldError } from "~/game-runtime/error/ItemHeldError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
 import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTransitionError";
@@ -29,6 +30,7 @@ interface AdvanceRuntimeElapsedProps {
 
 export namespace advanceRuntimeElapsedFx {
 	export type Error =
+		| ItemHeldError
 		| OrderReferenceError
 		| OrderUnavailableError
 		| OutcomeContextError

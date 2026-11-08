@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -89,6 +90,8 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			schedule,
 		};
 		items[itemIndex] = clockItem;
+		// Clock phase commits even when this exact owner cannot act; the fused Counter path is action too.
+		if (!isItemAvailableFn(item)) continue;
 		const singleTimer =
 			due.length === 1
 				? item.item.interval?.find((timer) => timer.uid === due[0].uid)

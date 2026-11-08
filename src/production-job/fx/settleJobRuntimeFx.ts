@@ -1,3 +1,4 @@
+import { assertItemAvailableFx } from "~/game-runtime/fx/assertItemAvailableFx";
 import { Effect } from "effect";
 import { NonExhaustiveError } from "ts-pattern";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -23,6 +24,7 @@ export namespace settleJobRuntimeFx {
 
 /** Applies completed output without rechecking or refunding paid inputs. */
 export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJobRuntimeFx.Props) {
+	yield* assertItemAvailableFx(context.owner);
 	const origin = context.owner.location;
 	const outcome = yield* resolveOutcomeTableFx({
 		definitions: context.owner.item,

@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { Effect } from "effect";
@@ -60,7 +61,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	});
 	const runtimeMs = line.runtimeMs;
 	const plan =
-		compiled.plan === undefined
+		compiled.plan === undefined || !isItemAvailableFn(owner)
 			? undefined
 			: {
 					ownerItemId,
@@ -71,7 +72,8 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	return {
 		ownerItemId,
 		productionUid,
-		available: compiled.availability.active && compiled.runWhile.active,
+		available:
+			isItemAvailableFn(owner) && compiled.availability.active && compiled.runWhile.active,
 		availability: compiled.availability,
 		runWhile: compiled.runWhile,
 		runtimeMs,

@@ -1,3 +1,4 @@
+import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect, Random } from "effect";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -28,6 +29,11 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 		readonly randomSeed: string;
 		readonly subject: RuntimeItemSchema.Type;
 	}) {
+		if (!isItemAvailableFn(subject))
+			return {
+				runtime,
+				facts: [],
+			} satisfies RuntimeFactResult;
 		const resolved = yield* resolveOutcomeTableFx({
 			definitions,
 			ownerItemId: subject.id,

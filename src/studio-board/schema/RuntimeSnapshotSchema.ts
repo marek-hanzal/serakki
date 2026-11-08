@@ -6,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 const itemSchema = StateItemSchema.extend({
 	revision: RevisionSchema,
-	movementHoldId: IdSchema.optional(),
+	itemHoldId: IdSchema.optional(),
 });
 const worldSchema = StateSchema.omit({
 	items: true,
