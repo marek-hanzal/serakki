@@ -78,6 +78,16 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 			availableQuantity: undefined,
 		},
 	]);
+	expect(hiddenPaid.lines).toEqual([]);
+	expect(hiddenPaid.actionLine?.work).toEqual({
+		status: "idle",
+		jobId: undefined,
+		remainingMs: undefined,
+		durationMs: undefined,
+	});
+	expect(hiddenPaid.actionLine?.controls.canCancel).toBe(false);
+	expect(hiddenPaid.activeJob?.jobId).toBe("accepted-job");
+	expect(hiddenPaid.canMake).toBe(false);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
 	const startClosed = {
 		...fixture.accepted,
@@ -108,6 +118,32 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		},
 		work: {
 			status: "running",
+		},
+	});
+	const ready = {
+		...startClosed,
+		jobs: startClosed.jobs.map((job) => ({
+			...job,
+			remainingMs: 0,
+		})),
+	};
+	expect(
+		projectFn(ready).lines.find((line) => line.productionUid === "first-use")?.work.status,
+	).toBe("awaiting-outcome");
+	expect(
+		projectFn({
+			...ready,
+			time: 0,
+		}).lines.find((line) => line.productionUid === "first-use"),
+	).toMatchObject({
+		enabled: false,
+		controls: {
+			canCancel: false,
+		},
+		work: {
+			status: "paused",
+			jobId: "accepted-job",
+			remainingMs: 0,
 		},
 	});
 	expect(

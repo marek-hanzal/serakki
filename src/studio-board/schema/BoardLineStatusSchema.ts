@@ -9,10 +9,7 @@ import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema
 const AdmissionBlockerSchema = z.union([
 	ProductionLineRuleBlockerSchema,
 	z.strictObject({
-		type: z.enum([
-			"owner-unavailable",
-			"owner-busy",
-		]),
+		type: z.literal("owner-busy"),
 	}),
 	z.strictObject({
 		type: z.literal("missing-material"),

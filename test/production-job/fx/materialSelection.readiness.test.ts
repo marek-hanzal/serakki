@@ -6,7 +6,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
-import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
+import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
 import { readBoardLineStatusFx } from "~/studio-board/fx/readBoardLineStatusFx";
 import {
 	createConfigFn,
@@ -45,12 +45,17 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 				),
 			};
 			expect(
-				yield* readItemDetailJobsFx({
-					itemId: "owner",
+				yield* readGameDetailViewFx({
+					watchId: 1,
+					subject: {
+						kind: "instance",
+						itemId: "owner",
+					},
 					runtime: intervalOnly,
 				}),
-			).toEqual({
-				kind: "unavailable",
+			).toMatchObject({
+				activeJob: undefined,
+				lines: [],
 			});
 			expect(
 				yield* readBoardLineStatusFx({
@@ -90,6 +95,20 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 					},
 				] as const),
 			);
+			const paused = yield* readBoardLineStatusFx({
+				ownerItemId: "owner",
+				runtime: yield* readRuntimeFx(),
+			});
+			expect(paused.jobs[0]).toMatchObject({
+				status: "paused",
+				canContinue: false,
+				blockers: [
+					{
+						type: "availability-unmet",
+						conditionUid: "condition:nighttime",
+					},
+				],
+			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 600,
 			});
@@ -120,17 +139,18 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 					},
 				] as const),
 			);
-			const work = yield* readItemDetailJobsFx({
-				itemId: "owner",
+			const detail = yield* readGameDetailViewFx({
+				watchId: 2,
+				subject: {
+					kind: "instance",
+					itemId: "owner",
+				},
 				runtime: yield* readRuntimeFx(),
 			});
-			expect(work).toMatchObject({
-				kind: "available",
-				active: [
-					{
-						status: "running",
-					},
-				],
+			expect(
+				detail.lines.find((line) => line.productionUid === target.productionUid)?.work,
+			).toMatchObject({
+				status: "running",
 			});
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
@@ -144,6 +164,7 @@ it("projects paid Production work while Interval-only owners expose no work", ()
 			expect(status.jobs).toHaveLength(1);
 			expect(status.jobs[0]).toMatchObject({
 				jobId: paid.jobs[0].id,
+				status: "running",
 				canContinue: true,
 			});
 		}).pipe(

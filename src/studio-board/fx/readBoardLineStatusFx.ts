@@ -5,9 +5,8 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readProductionLineRuleBlockersFn } from "~/production/fn/readProductionLineRuleBlockersFn";
-import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
+import { readActiveJobStatusFn } from "~/production-job/fn/readActiveJobStatusFn";
 import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
@@ -42,9 +41,9 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					lineTitle: line?.title ?? null,
 					durationMs: job.durationMs,
 					remainingMs: job.remainingMs,
-					status: yield* resolveActiveJobStatusFx({
-						job,
-						runtime,
+					status: readActiveJobStatusFn({
+						remainingMs: job.remainingMs,
+						runnable: blockers.length === 0,
 					}),
 					canContinue: blockers.length === 0,
 					blockers,
@@ -78,18 +77,10 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 					gate: start.run.runWhile,
 				}),
 			];
-			const open = isLineAdmissionOpenFn({
-				owner,
-				productionUid: line.uid,
-			});
 			const startBlockers: BoardLineStatusSchema.Type["lines"][number]["start"]["blockers"] =
 				[
 					...ruleBlockers,
 				];
-			if (!open)
-				startBlockers.push({
-					type: "owner-unavailable",
-				});
 			const inputs = start.run.input.map(({ resolution }, inputIndex) => ({
 				inputIndex,
 				ready: resolution.ready,

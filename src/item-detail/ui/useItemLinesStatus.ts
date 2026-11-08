@@ -2,17 +2,13 @@ import { useContext } from "react";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 
 /** Work identities belong to the displayed Detail, including its retained visual handoff. */
 export const useItemLinesStatus = (
 	ownerItemId?: IdSchema.Type,
-): readonly readItemLineStatusesFn.Status[] => {
+): readonly GameViewSchema.DetailLine[] => {
 	const detail = useContext(ItemDetailProjectionContext);
 	if (detail?.target.kind !== "live" || detail.target.itemId !== ownerItemId) return [];
-	return detail.lines.map((line) => ({
-		productionUid: line.productionUid,
-		state: line.work.status,
-		jobId: line.work.jobId,
-	}));
+	return detail.lines;
 };

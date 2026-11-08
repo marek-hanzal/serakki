@@ -14,8 +14,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import { readActionLineFn } from "~/production/fn/readActionLineFn";
-import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
-import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
+import { readActiveJobStatusFn } from "~/production-job/fn/readActiveJobStatusFn";
 import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
 
@@ -53,10 +52,12 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	line,
 	runtime,
 	owner,
+	activeJob,
 }: {
 	readonly line: ProductionLineSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
 	readonly owner?: RuntimeItemSchema.Type;
+	readonly activeJob?: JobSchema.Type;
 }) {
 	// A definition preview lists recipes without inventing a live origin or subject.
 	if (owner === undefined)
@@ -97,9 +98,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	const runtimeMs = line.runtimeMs;
-	const paid = runtime.jobs.some(
-		(job) => job.ownerItemId === owner.id && job.productionUid === line.uid,
-	);
+	const paid = activeJob?.productionUid === line.uid;
 	// Available admits a new run; an existing paid Job depends only on Run while.
 	const enabled = (paid || availability.active) && runWhile.active;
 	const resolvedInputs = resolveQueryMaterialInputsFn({
@@ -116,7 +115,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		availability.active &&
 		runWhile.active &&
 		materialsAvailable &&
-		!runtime.jobs.some((job) => job.ownerItemId === owner.id);
+		activeJob === undefined;
 	return {
 		line,
 		runtimeMs,
@@ -147,26 +146,24 @@ const readDetailLinesFn = ({
 	states,
 	live,
 	item,
-	statuses,
-	activeJobs,
+	activeJob,
 }: {
 	readonly states: readonly DetailLineState[];
 	readonly live?: RuntimeItemSchema.Type;
 	readonly item: ItemSchema.Type;
-	readonly statuses: readonly readItemLineStatusesFn.Status[];
-	readonly activeJobs: readonly JobSchema.Type[];
+	readonly activeJob?: JobSchema.Type;
 }) => {
 	const ownerControllable = live?.location.scope === "board";
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;
-		const status = statuses.find((candidate) => candidate.productionUid === line.uid);
-		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
+		const paidJob = activeJob?.productionUid === line.uid ? activeJob : undefined;
+		const job = state.visible ? paidJob : undefined;
 		const controllable = ownerControllable && state.visible && state.enabled;
 		const inputs = projectItemLineInputsFn({
 			inputs: line.input,
 			readiness: state.inputReadiness,
-			paid: activeJobs.some((job) => job.productionUid === line.uid),
+			paid: paidJob !== undefined,
 		});
 		lines.push({
 			productionUid: line.uid,
@@ -174,12 +171,18 @@ const readDetailLinesFn = ({
 			blockingHint: state.blockingHint,
 			runtimeMs: state.runtimeMs,
 			materialVisualAvailable: state.materialVisualAvailable,
-			playReady: state.playReady && activeJobs.length === 0,
+			playReady: state.playReady,
 			controls: {
 				canCancel: controllable && item.ui === "production" && job !== undefined,
 			},
 			work: {
-				status: status?.state ?? "idle",
+				status:
+					job === undefined
+						? "idle"
+						: readActiveJobStatusFn({
+								remainingMs: job.remainingMs,
+								runnable: state.enabled,
+							}),
 				jobId: job?.id,
 				remainingMs: job?.remainingMs,
 				durationMs: job?.durationMs,
@@ -283,6 +286,10 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				lines: [],
 			} satisfies GameViewSchema.Detail;
 		const { live, retained, item, target } = resolved;
+		const activeJob =
+			live === undefined
+				? undefined
+				: runtime.jobs.find((job) => job.ownerItemId === live.id);
 		const productionLines = (item.production?.lines ?? []).filter(
 			() => item.ui === "production" || item.ui === "action",
 		);
@@ -291,6 +298,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				line,
 				runtime,
 				owner: live,
+				activeJob,
 			}),
 		);
 		const actionLine =
@@ -306,30 +314,18 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 					(item.ui === "production" || state.line.uid === actionLine?.uid),
 			)
 			.sort((a, b) => Number(b.enabled) - Number(a.enabled));
-		const work =
-			live === undefined
-				? undefined
-				: yield* readItemDetailJobsFx({
-						itemId: live.id,
-						runtime,
-					});
-		const statuses = work === undefined ? [] : readItemLineStatusesFn(work);
-		const activeJobs =
-			live === undefined ? [] : runtime.jobs.filter((job) => job.ownerItemId === live.id);
-		const activeJob = activeJobs[0];
 		const lines = readDetailLinesFn({
 			states: states.filter(
 				(state) => displayed.includes(state) || state.line.uid === actionLine?.uid,
 			),
 			live,
 			item,
-			statuses,
-			activeJobs,
+			activeJob,
 		});
 
 		const canMake =
 			live !== undefined &&
-			activeJobs.length === 0 &&
+			activeJob === undefined &&
 			displayed.some((state) => state.playReady);
 		return {
 			watchId,

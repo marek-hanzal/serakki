@@ -13,7 +13,7 @@ import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeContr
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
 import { ItemLineBackdrop } from "~/item-detail/ui/ItemLineBackdrop";
 import { useItemLinesStatus } from "~/item-detail/ui/useItemLinesStatus";
-import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
+import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
 import { useItemLineProgress } from "~/item-detail/ui/useItemLineProgress";
@@ -46,7 +46,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly playReady: boolean;
 	readonly ruleDisabled: boolean;
 	readonly blockingHint?: readLineBlockingHintFn.Result;
-	readonly status?: readItemLineStatusesFn.Status;
+	readonly work?: GameViewSchema.DetailLine["work"];
 }
 
 interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
@@ -86,7 +86,7 @@ const ItemLine = ({
 	playReady,
 	ruleDisabled,
 	blockingHint,
-	status,
+	work,
 	...props
 }: ItemLineProps) => {
 	const { translateHintFn } = useGamePackTranslation();
@@ -98,7 +98,7 @@ const ItemLine = ({
 		productionUid: props.productionUid,
 		disabled: disabled || makeDisabled,
 	});
-	const state = status?.state ?? "idle";
+	const state = work?.status ?? "idle";
 	const canActivate =
 		!disabled &&
 		!makeDisabled &&
@@ -139,7 +139,7 @@ const ItemLine = ({
 						runtimeMs={runtimeMs}
 						ownerItemId={props.ownerItemId}
 						productionUid={line.uid}
-						jobId={status?.jobId}
+						jobId={work?.jobId}
 						running={state === "running"}
 						disabled={disabled}
 					/>
@@ -240,7 +240,7 @@ export const ItemLines = ({
 						ownerItemId={ownerItemId}
 						disabled={disabled}
 						makeDisabled={makeDisabled}
-						status={statuses.find((status) => status.productionUid === line.uid)}
+						work={statuses.find((status) => status.productionUid === line.uid)?.work}
 					/>
 				))}
 				{lines.length > 0 ? (
