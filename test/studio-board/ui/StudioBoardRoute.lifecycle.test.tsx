@@ -150,12 +150,9 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		op: "session.activate",
 		payload: {},
 	});
-	const initialBoard = await first.resource.game.requestFn({
-		op: "board.read",
-		payload: {},
-	});
-	const firstItem =
-		initialBoard.value.kind === "ready" ? initialBoard.value.board.actors[0] : undefined;
+	// Board clicks use applied actors; tool reads may settle before that first UI publication.
+	await vi.waitFor(() => expect(first.resource.game.getViewFn().view.board).not.toBeNull());
+	const firstItem = first.resource.game.getViewFn().view.board?.actors[0];
 	const spaceUid = project.config.start.initialSpaceUids[0];
 	if (firstItem === undefined || spaceUid === undefined)
 		throw new Error("Initial Board is incomplete.");
@@ -262,20 +259,16 @@ it("settles Detail close when publication replaces the Board and retires the nex
 			phase: "closed",
 		});
 		stopBoards.push(published.resource.game.observeBoardFn());
-		await act(async () =>
-			published.resource.game.requestFn({
+		await act(async () => {
+			await published.resource.game.requestFn({
 				op: "session.activate",
 				payload: {},
-			}),
-		);
-		const publishedBoard = await published.resource.game.requestFn({
-			op: "board.read",
-			payload: {},
+			});
+			await vi.waitFor(() =>
+				expect(published.resource.game.getViewFn().view.board).not.toBeNull(),
+			);
 		});
-		const nextItem =
-			publishedBoard.value.kind === "ready"
-				? publishedBoard.value.board.actors[0]
-				: undefined;
+		const nextItem = published.resource.game.getViewFn().view.board?.actors[0];
 		if (nextItem === undefined) throw new Error("Published Board item is missing.");
 		expect(nextItem.id).not.toBe(firstItem.id);
 		await act(async () => {
