@@ -3,7 +3,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { cpus, totalmem, platform, arch, release } from "node:os";
 import { cp, mkdir, readFile, writeFile, rename } from "node:fs/promises";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { build } from "vite";
 import { z } from "zod";
 import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
@@ -31,8 +31,11 @@ const fingerprintFn = async () => {
 			"--exclude-standard",
 			"-z",
 			"--",
-			"src",
 			"engine-rust",
+			"src/serakki-utils/constant/EngineBenchmarkScenarios.ts",
+			"src/serakki-utils/fn/createEngineBenchmarkConfigFn.ts",
+			"src/serakki-utils/type/EngineBenchmarkScenario.ts",
+			"src/application-build/config/StandaloneNodeViteConfig.ts",
 			"Argcfile.sh",
 			"mise.toml",
 			"package.json",
@@ -50,6 +53,7 @@ const fingerprintFn = async () => {
 	files.push(
 		".out/engine-rust/wasm-node/serakki_engine_experiment.js",
 		".out/engine-rust/wasm-node/serakki_engine_experiment_bg.wasm",
+		".out/engine-rust/wasm-node/package.json",
 	);
 	const hashes: Record<string, string> = {};
 	for (const file of [
@@ -110,11 +114,25 @@ assert.equal(
 const template = GameConfigSchema.parse(
 	JSON.parse(await readFile(resolve(root, "benchmark/engine-template.json"), "utf8")),
 );
+const builtInputs = new Map<string, string>();
 await build({
 	...StandaloneNodeViteConfig,
 	configFile: false,
 	root,
 	logLevel: "warn",
+	plugins: [
+		{
+			name: "paired-engine-inputs",
+			enforce: "pre",
+			async load(id) {
+				const path = id.split("?")[0];
+				if (!path.startsWith(`${root}/`) || !/\.(?:[cm]?[jt]sx?|json)$/.test(path)) return;
+				const source = await readFile(path, "utf8");
+				builtInputs.set(relative(root, path), hashFn(source));
+				return source;
+			},
+		},
+	],
 	build: {
 		...StandaloneNodeViteConfig.build,
 		ssr: resolve(root, "engine-rust/benchmark-kernel.ts"),
@@ -128,6 +146,46 @@ await cp(resolve(root, ".out/engine-rust/wasm-node"), resolve(output, "wasm"), {
 });
 const modulePath = resolve(output, "wasm/serakki_engine_experiment.js");
 const bundleHash = hashFn(await readFile(runner));
+assert.equal(
+	(await fingerprintFn()).hash,
+	before.hash,
+	"Static inputs changed while building the runner",
+);
+for (const [path, expected] of builtInputs)
+	assert.equal(
+		hashFn(await readFile(resolve(root, path))),
+		expected,
+		`Build input changed: ${path}`,
+	);
+const sourceInputs = Object.fromEntries(
+	[
+		...new Map([
+			...Object.entries(before.inputs),
+			...builtInputs,
+		]),
+	].sort(([a], [b]) => {
+		if (a < b) return -1;
+		if (a > b) return 1;
+		return 0;
+	}),
+);
+const sourceHash = hashFn(JSON.stringify(sourceInputs));
+await writeFile(
+	resolve(output, "started.json"),
+	`${JSON.stringify(
+		{
+			head,
+			dirty,
+			powerBefore,
+			sourceHash,
+			inputs: sourceInputs,
+			bundleHash,
+		},
+		null,
+		2,
+	)}\n`,
+);
+console.error(`Frozen benchmark run: ${output}`);
 const runFn = async (mode: string, input: string, target: string) => {
 	const log = `${target}.log`;
 	const started = performance.now();
@@ -216,7 +274,7 @@ for (const scenario of cases) {
 		.object({
 			metadata: EngineBenchmarkResultSchema.pick({
 				worldHash: true,
-			}),
+			}).strip(),
 		})
 		.parse(JSON.parse(preparedBytes));
 	worlds.set(scenario.name, world.metadata.worldHash);
@@ -339,9 +397,16 @@ assert.equal(
 	"Source/WASM inputs changed during the benchmark; previous report retained",
 );
 assert.equal(hashFn(await readFile(runner)), bundleHash, "Benchmark bundle changed");
+for (const [path, expected] of builtInputs)
+	assert.equal(
+		hashFn(await readFile(resolve(root, path))),
+		expected,
+		`Measured build input changed: ${path}`,
+	);
 for (const name of [
 	"serakki_engine_experiment.js",
 	"serakki_engine_experiment_bg.wasm",
+	"package.json",
 ])
 	assert.equal(
 		hashFn(await readFile(resolve(output, "wasm", name))),
@@ -370,8 +435,8 @@ const manifest = {
 					},
 				).trim()
 			: "not collected",
-	sourceHash: before.hash,
-	inputs: before.inputs,
+	sourceHash,
+	inputs: sourceInputs,
 	cases: inputs,
 	bundleHash,
 	parity: Object.fromEntries(parity),
@@ -395,7 +460,7 @@ const report = [
 			`| ${r.core.name} | ${r.backend} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
 	),
 	"",
-	`Source: ${head}; input hash: ${before.hash}; raw results and frozen bundle: \`.out/engine-rust/benchmark/\`.`,
+	`Source: ${head}; input hash: ${sourceHash}; raw results and frozen bundle: \`.out/engine-rust/benchmark/\`.`,
 	"",
 ].join("\n");
 await writeFile(resolve(output, "report.md"), report);

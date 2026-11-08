@@ -325,6 +325,9 @@ the existing eight authored synthetic benchmark scenarios. Optional case names r
 diagnostic without replacing the tracked report. Raw inputs, source/bundle/WASM hashes,
 per-step samples, logs and results live under `.out/engine-rust/benchmark/`; only a successful
 complete matrix atomically replaces [`benchmark/engine.md`](../benchmark/engine.md).
+Each run retains its own frozen bundle and Node WASM package. Vite records the exact
+TS/JS/JSON bytes it compiles, including dependencies; pre/post checks bind those modules,
+the parent generator/configuration, native source and artifacts to the reported input hash.
 
 The existing TS batched paid setup produces one shared checkpoint. Both measured kernels
 resume its exact State and revisions once, with a fresh common identity namespace and
