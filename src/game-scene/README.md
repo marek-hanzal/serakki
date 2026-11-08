@@ -320,7 +320,7 @@ geometry-only bake. This is the retained fake AO, not a screen-space AO effect.
 [createArtworkGlowFx](../tile-rendering/fx/createArtworkGlowFx.ts) borrow cached linear half-float
 convolutions. Native additive image planes preserve independent emission, Glow and their halos
 without per-frame image convolution. Their alpha blend does not create opaque optical rectangles.
-Badges and progress are cached canvas-texture planes. The native foreground pass composites these
+Progress indicators are cached canvas-texture planes. The native foreground pass composites these
 above the lit world; held artwork shares that pass so depth cannot hide it behind another Item.
 [createAtmosphereBloomFx](../tile-rendering/fx/createAtmosphereBloomFx.ts) extracts the spatial B
 channel from the same grading texture and uses the native separable Gaussian blur bounded to
