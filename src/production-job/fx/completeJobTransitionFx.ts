@@ -84,6 +84,7 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 				case "success":
 					return {
 						runtime: applied.runtime,
+						jobsDetachedOnly: applied.runtime.jobs === completionRuntime.jobs,
 						facts:
 							applied.effects.length === 0
 								? []

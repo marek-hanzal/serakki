@@ -23,6 +23,10 @@ interface RuntimeStepResult {
 	readonly runtime: RuntimeSchema.Type;
 }
 
+interface JobCompletionStepResult extends RuntimeStepResult {
+	readonly jobsDetachedOnly: boolean;
+}
+
 const sortJobsFn = (jobs: readonly JobSchema.Type[]) =>
 	[
 		...jobs,
@@ -51,7 +55,8 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 			return yield* Effect.succeed({
 				runtime,
 				facts: [],
-			} satisfies RuntimeStepResult);
+				jobsDetachedOnly: false,
+			} satisfies JobCompletionStepResult);
 		}
 		case "completed": {
 			return yield* Effect.gen(function* () {
@@ -61,6 +66,7 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 				});
 				return {
 					runtime: completion.runtime,
+					jobsDetachedOnly: completion.jobsDetachedOnly,
 					facts: [
 						{
 							type: GameEventEnumSchema.enum.JobCompleted,
@@ -72,7 +78,7 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 						},
 						...completion.facts,
 					],
-				} satisfies RuntimeStepResult;
+				} satisfies JobCompletionStepResult;
 			});
 		}
 		default:
@@ -141,8 +147,10 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
 		const completion = yield* completeReadyJobFx(liveJob, draft);
-		// A completion may remove or replace other jobs; subsequent IDs see its exact result.
-		if (completion.runtime.jobs !== draft.jobs) jobsById = indexJobsFn(completion.runtime.jobs);
+		// Ordinary detachment preserves every other indexed Job; arbitrary Outcomes still rebuild.
+		if (completion.jobsDetachedOnly) jobsById.delete(liveJob.id);
+		else if (completion.runtime.jobs !== draft.jobs)
+			jobsById = indexJobsFn(completion.runtime.jobs);
 		draft = completion.runtime;
 		facts.push(...completion.facts);
 	}

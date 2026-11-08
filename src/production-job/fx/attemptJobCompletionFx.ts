@@ -22,6 +22,8 @@ export namespace attemptJobCompletionFx {
 				type: "completed";
 				facts: readonly EngineFact[];
 				runtime: RuntimeSchema.Type;
+				/** Output retained the exact Jobs array after ordinary removal of this Job ID. */
+				readonly jobsDetachedOnly: boolean;
 		  };
 }
 
@@ -46,6 +48,7 @@ export const attemptJobCompletionFx = Effect.fnUntraced(function* ({
 					type: "completed",
 					facts: completion.facts,
 					runtime: completion.runtime,
+					jobsDetachedOnly: completion.jobsDetachedOnly,
 				}) satisfies attemptJobCompletionFx.Result,
 		),
 		Effect.catchTags({
