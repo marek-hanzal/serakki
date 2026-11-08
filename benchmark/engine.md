@@ -119,4 +119,117 @@ The original prepared 448 entry map omits shared dependencies resolving outside 
 
 ## Finished-WASM post-processing experiment
 
-A separate Binaryen 133 artifact/parity/timing experiment is prepared and has not run yet. Fixed primary O3 selected before results; O4/Os/Oz are only artifact-size controls unless separately measured. No runtime claim or production integration yet.
+Binaryen 133 was measured separately on the same Mac with plain production Node. This source cut uses full `5a813547a098f3e169f58c8f7ed0cd76c271c4c5` plus the later committed two-file rounding witness; it predates the next Rust validation/Move/projection ports and the illumination Rule retirement. It is independent of the 790→815+COW matrix above.
+
+The exact official arm64 macOS archive was pinned by SHA-256 `ad66da82ac13f163e424b1643f16c6dfcccc98b5966296b43e52d3cab04f84a8`. O3 was selected before results. Each command used only its optimization level and `-g`, without fast-math or changed trap assumptions. Export names/kinds, compatible imports and feature metadata were checked and every generated module passed `WebAssembly.validate`.
+
+| Module | Bytes | Runtime evidence |
+| --- | ---: | --- |
+| Raw wasm-bindgen output | 1,469,645 | Primary before |
+| O3 | 1,365,435 | Primary after; 7.09% smaller |
+| O4 | 1,370,065 | Size control only |
+| Os | 1,360,926 | Size control only |
+| Oz | 1,356,461 | Size control only |
+
+Actual O3 shadow execution passed **581 operations and 11 raw restore cases**. Both raw and O3 then passed full coupled TS State/sequence/ordered-event comparison across all 1,050 dense-192 steps each: **2,100 compared steps**. Every timing child matched the prepared world, final State, work and fourteen cohorts.
+
+The completed timing run used two opposite whole triplets, TS/raw/O3 then O3/raw/TS: two attempts, both accepted, six fresh timing processes, 350 warmup and 700 measured steps each. There are 1,400 measured samples per backend. Quiet-window qualification and the 15 second observer are the same method described above; 192 ambient observations recorded no qualifying foreign heavy process. This remains an observed host qualification.
+
+| dense-192 backend | Core mean | Core P95 | Core P99 | Core >100 ms | Snapshot mean |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TS | 150.444 | 352.719 | 546.483 | 910/1400 (65.00%) | 211.626 |
+| Raw WASM | 94.785 | 230.596 | 364.874 | 403/1400 (28.79%) | 135.803 |
+| O3 WASM | 97.605 | 224.215 | 346.375 | 446/1400 (31.86%) | 138.865 |
+
+Core process means were raw 95.701/93.868 ms and O3 99.335/95.875 ms. O3 increased pooled core mean by **2.98%** and snapshot mean by **2.26%**. Both O3 process means were higher than their corresponding raw repeats. Its lower P95/P99/max do not establish a universal improvement or outweigh the mean result. Two repeats do not support a narrow confidence interval. This experiment supports a smaller artifact, with no demonstrated throughput gain; Binaryen is therefore not added to the production build.
+
+The frozen raw module is `7f36f35c997247959b14ea46c354178aca7d4e501db03ae2bac2239074251b64`; O3 is `f54c6ee71e3acf1b6a2d85633a131c86afcc68d7b4f2ce3550198cc865cd2d8d`. O4/Os/Oz were not run through gameplay parity or timing. Shadow temporarily substituted only the generated Node module, archived its actual evidence, then restored the raw module and checked its digest. The immutable prepared packages were retained throughout.
+
+Evidence:
+
+- Prepared source/artifacts: `.out/engine-rust/benchmark/2026-11-08T21-04-14.279Z/`, source hash `dfb815a53e6268a89df7e36a0df0128f02526b34e11e902ad940017311685ce7`.
+- Tool commands, archive, module checks and actual shadow: `.out/engine-rust/wasm-opt/current-5a813/`; artifact/shadow review `.out/rust-review/wasmopt-actual-artifact-shadow-review.json`.
+- Completed matrix: `.out/engine-rust/wasmopt-matched/2026-11-08T21-10-41.312Z/`; pooled source-reference hash `b4042a8b45ddeaf24c77cb448516a6acdb8f7a63be4329f726ea7e854e2a730e`.
+- Independent raw data review: `.out/rust-review/wasmopt-matched-data-review.json`; supplementary independent binding/statistics audit `.out/rust-review/wasmopt-2207-independent-raw-audit.json`.
+- The pool initially rejected the recorded `/usr/bin/tar` executable alias. The corrected auditor admits only actual command-executable aliases with matching original before/after bytes, literal argv and current resolved bytes; Node/artifact checks stay strict. Original failure, script and review remain in `.out/rust-review/wasmopt-pool-command-alias-failure.json`, `pool-wasmopt-matched.pre-command-alias-fix.py` and `wasmopt-matched-pool-alias-review.json`. No engine was rerun for this correction.
+- The tool's dynamically linked `libbinaryen.dylib` was rebound after execution against the pinned archive. It was omitted from the original pre/post tool maps; this supplemental check is not a claim that those original maps included the library.
+
+## TypeScript volume audit — Windows before/after
+
+Measured on 2026-11-08 on Obsidian: Intel i9-13900K, 32 logical CPUs, 64 GiB, Windows 11 Pro 10.0.26300 x64, Node 26.13.0, npm 12.2.2, argc 1.24.0. The active power scheme was High performance. These Windows results are independent of every macOS/Rust comparison above.
+
+The fixed audit baseline is `815f144ff5168690ef10435a42ea2d0b02ff5427`; the measured TypeScript implementation is `762838d2ea8824a0c8a2cb729c56a90abb4722fd` (the A/B patches were later integrated as `5a813547a098f3e169f58c8f7ed0cd76c271c4c5`). The measured cut is isolated 815→762; the full main 5a813 tree also contains concurrent daily-Atmosphere semantic changes and was not measured by this Windows matrix. Later follow-up candidates are outside this timing cut.
+
+`argc benchmark` ran the complete eight-scenario matrix in before → after → after → before order. Each fresh case process ran 350 warmup and 700 measured steps; pooled distributions contain 1,400 measured steps per source and scenario. Periodic steps are correlated; two processes are empirical repeats, not a narrow confidence interval.
+
+Milliseconds per 100 ms core step:
+
+| Scenario | Before mean | After mean | Mean decrease | Before P95 | After P95 | Before P99 | After P99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-192 | 296.554 | 290.866 | 1.9% | 643.831 | 642.122 | 963.734 | 934.659 |
+| dense-64 | 63.377 | 61.365 | 3.2% | 144.541 | 139.397 | 218.809 | 210.711 |
+| eight-hubs-away | 1.515 | 1.361 | 10.1% | 6.501 | 6.090 | 9.101 | 8.219 |
+| eight-hubs-colliding | 1.468 | 1.359 | 7.4% | 3.188 | 3.013 | 30.899 | 30.811 |
+| eight-hubs | 12.512 | 11.504 | 8.1% | 26.905 | 25.134 | 34.837 | 36.295 |
+| five-hubs | 9.763 | 8.746 | 10.4% | 20.779 | 19.443 | 33.938 | 28.424 |
+| small-world-away | 1.293 | 1.191 | 7.9% | 4.680 | 4.774 | 8.537 | 7.941 |
+| small-world | 12.428 | 11.948 | 3.9% | 23.955 | 24.962 | 35.567 | 38.521 |
+
+All eight means decreased, but tail latency did not improve uniformly: small-world P95 increased by 4.2% and P99 by 8.3%; eight-hubs P99 increased by 4.2% and its maximum by 18.5%, and small-world-away P95 by 2.0%. Dense-192 mean decreased by 1.9%, smaller than the 2.78% spread between its baseline process means. Small-world optimized process means differed by 5.42%. Dense-64 steps above 100 ms fell from 215/1,400 (15.36%) to 192/1,400 (13.71%); dense-192 remained above budget in 1,275/1,400 steps (91.07%, before 91.21%). The largest world still exceeds the core step budget. These limits remain part of the result.
+
+All prepared input/world hashes, final State hashes, executed work totals and every work/population/selected-Space cadence block matched across sources and repeats. The timing processes did not compare ordered events and State after every step; focused regression tests and the separate A-wave event equivalence investigation provide behavioral evidence with their own scope.
+
+The Windows canonical manifest collector recorded only the template and lockfile because Vite module IDs and the repository root use different path separators. Independent source binding used the exact baseline checkout, all 28 changed-path hashes, validated full binary patch `15a0c4b56e57ee95d0fe7aee87da22524ed8cdd67d759c9e85052f9086196c8b`, unchanged complete diffs before/after each run and verified emitted bundle hashes. No code changed during any timing process.
+
+For unchanged target-only publication, a separate real publisher and paused-session fixture used 1,000 Board Items and live Detail. Each process excluded its initial full snapshot, then ran 20 warmup and 100 measured dirty publications. The same transition, selection and semantic Board/Detail hashes remained exact; subsequent frames carried no Board/Detail patch.
+
+The measured projection/frame wall-time span decreased from **4.726 to 0.235 ms mean (95.0%)**, with 200 samples per source. P95 was 8.036 → 0.411 ms; P99 10.157 → 0.598 ms. The span starts at interaction capture and ends at postFrame entry. It excludes cadence wait, the new reuse-key lookup, session projection, transport and rendering; null interaction and light Detail do not establish real drag latency or whole-publisher CPU cost.
+
+The minified standalone Node engine runner shrank from **325,860 to 324,842 bytes** (1,018 bytes, 0.31%). This artifact is not a production Worker or WASM bundle. Production TypeScript source changed by −126 lines in A and +70 lines in B, for −56 net; B primarily removes repeated traversals, transient data and retained roots rather than source lines.
+
+At the measured source, focused Windows validation passed 56 tests in 10 files, affected validation passed 485 tests in 171 files, all four TypeScript configurations and Dependency Cruiser passed. Five lint warnings were independently reviewed for actual maintenance need; no extra refactor was warranted. Source/clean-head reviews found no P1/P2 findings. These checks do not establish native application/renderer smoke or release validation.
+
+Raw artifacts, source patches, input/semantic receipts and independent reviews remain under `.out/wasm-volume-audit/`; the pooled Windows result is `.out/wasm-volume-audit/work/.out/ts-volume-validation/windows-results/comparison.json`.
+
+### Selected follow-up from the same audit
+
+Commit `8409b49fef6f7bf46953668569697300325c7814` adds the fixed report’s WP-B3 static preparation and WP-B6 diagnostic cut. Its isolated assistance measurements compare against `762838d2e`; they are separate from the core table above. Timing applied only the WP-B3 implementation and owning test, binary patch `2df72d590fa337127ffe07c3397059c913a1b6a23e6d21b26aaae53559ff73ed`. The six-file validation receipt below separately covers WP-B3, the cold WP-B6 cut and the ownership README.
+
+WP-B3 now retains one static Apply UID set for the exact immutable source definition under its factory Config. Every read still projects current Runtime membership, holds, physical Space, Receive matching and ordered candidate IDs. Closing clears the one-slot memo. It retains no Runtime, live Item list or Condition result. The existing same-factory scenario now observes a live target move and a subsequent source-definition switch, preventing stale live IDs or a stale selector union.
+
+A fresh before → memo → memo → before experiment reused the identical real interaction/session/hold probe and all 20 fixture/semantic/ordered-ID hashes. Each process ran 8 warmup and 32 measured batches of 16 reads. Pooling yields 64 batch-mean observations (1,024 actual reads) per source and case. Values below are milliseconds per steady read; percentiles would describe batch means, not individual-read tails. Setup, cold memo construction, source switching, target preview, publication cadence, transport and rendering are outside the timed boundary.
+
+| Catalogue / local Items | Apply rules | Matching rule | Before mean | Memo mean | Memo/before |
+| --- | ---: | --- | ---: | ---: | ---: |
+| 1024 / 16 | 0 | none | 0.005745 | 0.006715 | 1.169× |
+| 1024 / 16 | 1 | none | 0.017422 | 0.002932 | 0.168× |
+| 1024 / 16 | 1 | first | 0.012284 | 0.002236 | 0.182× |
+| 1024 / 16 | 1 | last | 0.009780 | 0.001608 | 0.164× |
+| 1024 / 16 | 8 | none | 0.073439 | 0.001613 | 0.022× |
+| 1024 / 16 | 8 | first | 0.066977 | 0.001604 | 0.024× |
+| 1024 / 16 | 8 | last | 0.066526 | 0.002596 | 0.039× |
+| 1024 / 16 | 32 | none | 0.268128 | 0.001509 | 0.006× |
+| 1024 / 16 | 32 | first | 0.269179 | 0.001523 | 0.006× |
+| 1024 / 16 | 32 | last | 0.264945 | 0.001472 | 0.006× |
+| 8 / 1024 | 0 | none | 0.024549 | 0.022790 | 0.928× |
+| 8 / 1024 | 1 | none | 0.021856 | 0.022199 | 1.016× |
+| 8 / 1024 | 1 | first | 0.022218 | 0.021809 | 0.982× |
+| 8 / 1024 | 1 | last | 0.022436 | 0.022066 | 0.984× |
+| 8 / 1024 | 8 | none | 0.022873 | 0.022044 | 0.964× |
+| 8 / 1024 | 8 | first | 0.024432 | 0.022025 | 0.901× |
+| 8 / 1024 | 8 | last | 0.024293 | 0.029479 | 1.213× |
+| 8 / 1024 | 32 | none | 0.034479 | 0.021456 | 0.622× |
+| 8 / 1024 | 32 | first | 0.026665 | 0.022900 | 0.859× |
+| 8 / 1024 | 32 | last | 0.026127 | 0.022986 | 0.880× |
+
+Large-catalogue, 32-rule steady means fell by about 99.4%. Dense cases avoided the rejected direct-selector variant’s severe regressions, but this is not a universal speedup: dense R8/last increased by 21.3% (about 0.0052 ms), and sparse R0 increased by 16.9% (about 0.0010 ms). The cold/read-switch semantics are tested; their latency was not timed.
+
+WP-B6 removes the duplicate `board.read.claims` schema and whole-population filter/map. Exact actor occurrence/order and positions remain in Board, and the pinned `readSequence` and query admission remain unchanged. This is a cold diagnostic source/wire cut with no Tick latency claim.
+
+At the exact selected six-file source, Windows format/lint, 22 focused tests in 3 files, 91 affected tests in 28 files, all four TypeScript configurations, Dependency Cruiser and whitespace checks passed. All six source hashes and full patch `9fbd8c59726adebda3ab5ede4943f163b10dbd14f177b0ca1410374bbffe1734` matched the local commit. Independent source/lifetime reviews approved both changes. Raw selected results are in `.out/wasm-volume-audit/work/.out/ts-volume-validation/windows-selected/comparison.json`.
+
+Synthetic investigation also rejected unconditional shared material sorting (core-05): a broad 12-input fixture improved from 1.206 to 0.628 ms, but a narrow single-input fixture regressed from 0.197 to 1.244 ms (6.33×). Exact output/readiness/disjoint-order proofs passed; production sorting was left unchanged. The first WP-B3 direct-selector variant was rejected after a dense case regressed 15.6×; the bounded static preparation above replaced it.
+
+V5/V8 gameplay illumination candidates were stopped after the separate explicit product decision to remove that Rule. No candidate lighting/Condition/cohort code was integrated; existing visual lighting was not changed by this branch. Earlier synthetic data and source patches remain diagnostic evidence, and the revised illumination timing matrix was never executed. Lack of current authored usage was not used to waive feature testing.
+
+The accepted follow-up adds 19 production lines for the bounded static memo and removes 14 production lines from diagnostics: +5 net. Combined accepted A/B/follow-up production TypeScript source is −51 lines from the fixed audit baseline; test and ownership documentation changes are counted separately.
