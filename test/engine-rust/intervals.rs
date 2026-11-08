@@ -7,6 +7,7 @@ use serakki_engine_experiment::game_event::GameEvent;
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
 use serakki_engine_experiment::game_tick::replay;
+use serakki_engine_experiment::game_worker::{Engine, Outcome};
 use serakki_engine_experiment::item_schedule::advance;
 use serakki_engine_experiment::production_job::start_line;
 use serakki_engine_experiment::runtime_admission::assert_valid;
@@ -367,6 +368,47 @@ fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final
             .issue()
             .expect("Failed budget cannot recycle issued revisions"),
         "surviving:4"
+    );
+
+    // Session admission must not reuse a changed COW Item's local proof. A detached
+    // JSON anchor also catches a failed Tick leaking into the retained predecessor.
+    let mut engine = Engine::new(
+        checkpoint.clone(),
+        GameConfig::from_value(source["config"].clone()).expect("Surviving Engine Config decodes"),
+        "ordinal-engine",
+        RuntimeIdentity::new("ordinal-engine"),
+        false,
+    )
+    .expect("Surviving Engine initializes");
+    let acknowledge = r#"{"op":"game.acknowledgeEntry","payload":{}}"#;
+    let warmed = engine.apply(acknowledge);
+    assert!(matches!(warmed.outcome, Outcome::Ok { .. }));
+    assert!(warmed.checkpoint.state.entry_seen);
+    assert_eq!(warmed.checkpoint.sequence, checkpoint.sequence + 1);
+    let noop = engine.apply(acknowledge);
+    assert!(matches!(noop.outcome, Outcome::Ok { .. }));
+    let admitted = noop.checkpoint.clone();
+    let admitted_events = noop.events.to_vec();
+    let admitted_json = serde_json::to_value(&admitted).expect("Admitted predecessor serializes");
+    let rejected = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":3}}"#);
+    assert!(
+        matches!(&rejected.outcome, Outcome::Error { error } if matches!(&error.kind,
+            ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
+                if result.issues == [RuntimeCheckIssue::ItemSchedule { item_id: "a-clock".into(), reason: ScheduleIssueReason::InvalidPhase }])))
+    );
+    assert_eq!(rejected.checkpoint, &admitted);
+    assert_eq!(rejected.events, admitted_events);
+    assert_eq!(
+        serde_json::to_value(rejected.checkpoint).expect("Rejected Engine checkpoint serializes"),
+        admitted_json
+    );
+    let continued = engine.apply(acknowledge);
+    assert!(matches!(continued.outcome, Outcome::Ok { .. }));
+    assert_eq!(continued.checkpoint, &admitted);
+    assert_eq!(continued.events, admitted_events);
+    assert_eq!(
+        serde_json::to_value(&admitted).expect("Retained predecessor serializes after rejection"),
+        admitted_json
     );
 
     // The singleton path must clamp once and retain later consumed phases without

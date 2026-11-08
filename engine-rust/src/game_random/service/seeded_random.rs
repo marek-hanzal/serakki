@@ -23,6 +23,8 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 // SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
+use std::rc::Rc;
+
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -34,10 +36,10 @@ extern "C" {
 }
 
 /// Gameplay randomness matches Effect.withSeed; identity entropy has its own external owner.
-/// Heap-owned fixed state keeps bounded nested Job completion from retaining 2 KiB per frame.
+/// Clones share heap-owned state; the first draw detaches from every pinned predecessor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SeededRandom {
-    state: Box<IsaacState>,
+    state: Rc<IsaacState>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -52,7 +54,7 @@ struct IsaacState {
 
 impl SeededRandom {
     pub fn new(seed: &str) -> Self {
-        let mut state = Box::new(IsaacState {
+        let mut shared = Rc::new(IsaacState {
             memory: [0; 256],
             result: [0; 256],
             accumulator: 0,
@@ -60,6 +62,7 @@ impl SeededRandom {
             counter: 0,
             remaining: 256,
         });
+        let state = Rc::get_mut(&mut shared).expect("A fresh RNG state has one owner");
         for (index, chunk) in seed.as_bytes().chunks(4).enumerate() {
             let mut bytes = [0; 4];
             bytes[..chunk.len()].copy_from_slice(chunk);
@@ -85,17 +88,19 @@ impl SeededRandom {
             state.memory[offset..offset + 8].copy_from_slice(&words);
         }
         state.generate();
-        Self { state }
+        Self { state: shared }
     }
 
     /// An independent native probe of the same two ISAAC words consumed by one double draw.
     pub fn next_u64(&mut self) -> u64 {
-        (u64::from(self.state.next_word()) << 32) | u64::from(self.state.next_word())
+        let state = Rc::make_mut(&mut self.state);
+        (u64::from(state.next_word()) << 32) | u64::from(state.next_word())
     }
 
     pub fn next_f64(&mut self) -> f64 {
-        let high = self.state.next_word() & 0x1f_ffff;
-        let low = self.state.next_word();
+        let state = Rc::make_mut(&mut self.state);
+        let high = state.next_word() & 0x1f_ffff;
+        let low = state.next_word();
         (f64::from(high) * 4_294_967_296.0 + f64::from(low)) / 9_007_199_254_740_992.0
     }
 

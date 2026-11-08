@@ -195,7 +195,7 @@ impl Engine {
         }
         Ok(Self {
             cheats_enabled,
-            runtime: Runtime::new(checkpoint, seed)?,
+            runtime: Runtime::for_engine(checkpoint, seed)?,
             config,
             identity,
             coverage_lost: false,

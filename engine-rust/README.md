@@ -80,6 +80,16 @@ The canonical transaction validates the complete settled candidate before projec
 events or assigning State and gameplay entropy. Invalid late Outcomes therefore discard
 earlier payments, destruction and work just like the TS commit boundary.
 
+Engine takes exclusive ownership of one immutable Config and a private Runtime. Only that
+session may reuse successful admission: the first transaction always runs complete checks;
+later candidates reuse Counter/Schedule proofs for identical, same-ordinal Rc Item fields.
+ID, Board and Inventory checks reuse a valid predecessor only when their actual ordered
+inputs and registry/navigation values remain equal. Jobs, Atmosphere and scalar references
+are still checked. Provenance advances only after all checks and sequence admission, and
+recorded rollback restores it with the checkpoint. Standalone Runtime and direct validation
+never acquire this session proof, so native callers may change Config without stale reuse.
+No validation receipt enters State or events, retains Item history, or relies on raw addresses.
+
 Simple mode and active cheat permission arrive as required session preferences, outside
 Runtime and portable State. Every preference update is replayed, including input-only
 changes. Its canonical transaction records only monotonic `everEnabled`; host permission
@@ -254,7 +264,9 @@ continuous coverage in that Engine instance. An explicit new checkpoint opens an
 interval and proves nothing about the missing interval. Seeded gameplay uses the installed
 Effect ISAAC algorithm, including UTF-8 little-endian seed words, reverse result consumption
 and exact 53-bit draws. Nested numeric seed tickets use the actual WASM host's String
-conversion. A fixed heap-owned ISAAC state preserves the bounded native recursion stack.
+conversion. ISAAC state remains heap-owned. Cloned streams share immutable state until
+their first draw detaches it, so transactions without draws copy neither arrays nor heap
+allocations for randomness. The algorithm and draw order remain unchanged.
 
 The utility is headless. The Production request uses the shared operation vocabulary
 and an explicit recipe UID to exercise the core. The internal recorded ABI additionally

@@ -3,10 +3,17 @@ use std::collections::{HashMap, HashSet};
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
+use crate::game_runtime::ItemPopulation;
 use crate::job_time_issue::JobTimeIssueReason;
 use crate::runtime_check_result::RuntimeCheckIssue;
 
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+
+struct OwnerJobs<'a> {
+    owner_item_id: &'a str,
+    first_job_id: &'a str,
+    additional_job_ids: Option<Vec<&'a str>>,
+}
 
 /// Paid work retains one live recipe owner. Duplicate IDs deliberately resolve the first
 /// Job's times while reporting every duplicate occurrence, matching canonical diagnostics.
@@ -14,21 +21,43 @@ pub fn check(
     state: &CheckpointState,
     config: &GameConfig,
 ) -> Result<Vec<RuntimeCheckIssue>, EngineError> {
+    check_with_population(state, config, None)
+}
+
+/// Prepared topology belongs to these exact Items and only resolves live owner slots.
+/// Every Job invariant still runs; callers without topology retain the complete fallback.
+pub(crate) fn check_with_population(
+    state: &CheckpointState,
+    config: &GameConfig,
+    population: Option<&ItemPopulation>,
+) -> Result<Vec<RuntimeCheckIssue>, EngineError> {
+    if state.jobs.is_empty() {
+        return Ok(Vec::new());
+    }
     let mut issues = Vec::new();
     let mut owners = HashMap::new();
-    for item in &state.items {
-        owners.entry(item.id.as_str()).or_insert(item);
+    if population.is_none() {
+        for item in &state.items {
+            owners.entry(item.id.as_str()).or_insert(item);
+        }
     }
     let mut first_jobs = HashMap::new();
-    let mut jobs_by_owner: Vec<(&str, Vec<String>)> = Vec::new();
+    let mut jobs_by_owner: Vec<OwnerJobs<'_>> = Vec::new();
     let mut owner_groups: HashMap<&str, usize> = HashMap::new();
     for job in &state.jobs {
         first_jobs.entry(job.id.as_str()).or_insert(job);
         if let Some(index) = owner_groups.get(job.owner_item_id.as_str()) {
-            jobs_by_owner[*index].1.push(job.id.clone());
+            jobs_by_owner[*index]
+                .additional_job_ids
+                .get_or_insert_default()
+                .push(job.id.as_str());
         } else {
             owner_groups.insert(job.owner_item_id.as_str(), jobs_by_owner.len());
-            jobs_by_owner.push((&job.owner_item_id, vec![job.id.clone()]));
+            jobs_by_owner.push(OwnerJobs {
+                owner_item_id: &job.owner_item_id,
+                first_job_id: &job.id,
+                additional_job_ids: None,
+            });
         }
     }
     let mut seen = HashSet::new();
@@ -59,7 +88,13 @@ pub fn check(
                 reason,
             });
         }
-        let Some(owner) = owners.get(entry.owner_item_id.as_str()) else {
+        let owner = match population {
+            Some(population) => population
+                .find_slot(&state.items, &entry.owner_item_id, None)
+                .map(|ordinal| &state.items[ordinal]),
+            None => owners.get(entry.owner_item_id.as_str()).copied(),
+        };
+        let Some(owner) = owner else {
             owner_issues.push(RuntimeCheckIssue::JobOwnerMissing {
                 job_id: entry.id.clone(),
                 owner_item_id: entry.owner_item_id.clone(),
@@ -89,11 +124,14 @@ pub fn check(
         }
     }
     issues.extend(owner_issues);
-    for (owner_item_id, job_ids) in jobs_by_owner {
-        if job_ids.len() > 1 {
+    for group in jobs_by_owner {
+        if let Some(additional_job_ids) = group.additional_job_ids {
             issues.push(RuntimeCheckIssue::JobOwnerMultipleActive {
-                owner_item_id: owner_item_id.to_owned(),
-                job_ids,
+                owner_item_id: group.owner_item_id.to_owned(),
+                job_ids: std::iter::once(group.first_job_id)
+                    .chain(additional_job_ids)
+                    .map(str::to_owned)
+                    .collect(),
             });
         }
     }

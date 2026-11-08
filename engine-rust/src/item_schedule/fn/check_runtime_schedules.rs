@@ -18,33 +18,36 @@ pub fn check(
     item: &RuntimeItem,
     definition: &ItemDefinition,
 ) -> Result<Vec<RuntimeCheckIssue>, EngineError> {
-    let mut definitions = Vec::new();
-    if let Some(source) = definition.source.get("interval") {
-        for timer in source.as_array().ok_or_else(invalid_definition)? {
-            definitions.push((
-                timer["uid"].as_str().ok_or_else(invalid_definition)?,
-                timer["intervalMs"]
-                    .as_u64()
-                    .ok_or_else(invalid_definition)?,
-            ));
+    let definitions = if let Some(source) = definition.source.get("interval") {
+        source.as_array().ok_or_else(invalid_definition)?.as_slice()
+    } else {
+        &[]
+    };
+    let mut invalid_phase = item
+        .schedule
+        .as_ref()
+        .is_some_and(|saved| saved.len() != definitions.len());
+    for timer in definitions {
+        // Every definition must be admitted even after a missing state or invalid phase
+        // has decided the eventual issue; malformed later fields still take precedence.
+        let uid = timer["uid"].as_str().ok_or_else(invalid_definition)?;
+        let interval_ms = timer["intervalMs"]
+            .as_u64()
+            .ok_or_else(invalid_definition)?;
+        if !invalid_phase && let Some(saved) = &item.schedule {
+            invalid_phase = saved.get(uid).is_none_or(|receipt| {
+                receipt.remaining_ms == 0
+                    || receipt.remaining_ms > MAX_SAFE_INTEGER
+                    || receipt.remaining_ms > interval_ms
+                    || receipt.pulse_sequence > MAX_SAFE_INTEGER
+            });
         }
     }
-    let reason = match (&definitions[..], &item.schedule) {
+    let reason = match (definitions, &item.schedule) {
         ([], None) => None,
         ([], Some(_)) => Some(ScheduleIssueReason::UnexpectedState),
         (_, None) => Some(ScheduleIssueReason::MissingState),
-        (intervals, Some(saved)) => {
-            let invalid = saved.len() != intervals.len()
-                || intervals.iter().any(|(uid, interval_ms)| {
-                    saved.get(*uid).is_none_or(|receipt| {
-                        receipt.remaining_ms == 0
-                            || receipt.remaining_ms > MAX_SAFE_INTEGER
-                            || receipt.remaining_ms > *interval_ms
-                            || receipt.pulse_sequence > MAX_SAFE_INTEGER
-                    })
-                });
-            invalid.then_some(ScheduleIssueReason::InvalidPhase)
-        }
+        (_, Some(_)) => invalid_phase.then_some(ScheduleIssueReason::InvalidPhase),
     };
     Ok(reason
         .into_iter()

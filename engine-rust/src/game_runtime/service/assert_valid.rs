@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet, hash_map::Entry};
 
 use serde::Deserialize;
 
@@ -8,9 +8,11 @@ use crate::counter_validation;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
+use crate::game_runtime::ItemPopulation;
 use crate::inventory_validation;
 use crate::job_validation;
 use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult};
+use crate::runtime_item::RuntimeItem;
 use crate::schedule_validation;
 
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
@@ -20,7 +22,7 @@ fn invalid_definition(error: impl std::fmt::Display) -> EngineError {
 }
 
 fn check_item_ids(state: &CheckpointState, issues: &mut Vec<RuntimeCheckIssue>) {
-    let mut counts = HashMap::new();
+    let mut counts = HashMap::with_capacity(state.items.len());
     for item in &state.items {
         *counts.entry(item.id.as_str()).or_insert(0_usize) += 1;
     }
@@ -39,44 +41,50 @@ fn check_locations(
     config: &GameConfig,
     issues: &mut Vec<RuntimeCheckIssue>,
 ) -> Result<(), EngineError> {
-    let mut groups = Vec::<Vec<usize>>::new();
-    let mut by_location: HashMap<_, usize> = HashMap::new();
+    let mut by_location: HashMap<_, usize> = HashMap::with_capacity(state.items.len());
+    // Valid cells retain just their first ordinal. Allocate occupant lists only for actual
+    // conflicts; sorting by first ordinal preserves diagnostic order without N singleton Vecs.
+    let mut conflicts: BTreeMap<usize, Vec<String>> = BTreeMap::new();
     for (index, item) in state.items.iter().enumerate() {
         let key = (
-            &item.location.space,
+            item.location.space.as_str(),
             item.location.position.x,
             item.location.position.y,
         );
-        if let Some(group) = by_location.get(&key) {
-            groups[*group].push(index);
-        } else {
-            by_location.insert(key, groups.len());
-            groups.push(vec![index]);
+        match by_location.entry(key) {
+            Entry::Occupied(entry) => {
+                let first = *entry.get();
+                conflicts
+                    .entry(first)
+                    .or_insert_with(|| vec![state.items[first].id.clone()])
+                    .push(item.id.clone());
+            }
+            Entry::Vacant(entry) => {
+                entry.insert(index);
+            }
         }
     }
-    for group in groups {
-        if group.len() > 1 {
-            issues.push(RuntimeCheckIssue::LocationOccupied {
-                item_ids: group
-                    .iter()
-                    .map(|index| state.items[*index].id.clone())
-                    .collect(),
-                location: state.items[group[0]].location.clone(),
-            });
-        }
+    for (first, item_ids) in conflicts {
+        issues.push(RuntimeCheckIssue::LocationOccupied {
+            item_ids,
+            location: state.items[first].location.clone(),
+        });
     }
-    let mut geometry_by_space = HashMap::new();
+    let mut geometry_by_space: HashMap<_, Option<BoardGeometry>> =
+        HashMap::with_capacity(state.space_uid_by_instance.len());
     for item in &state.items {
-        if !geometry_by_space.contains_key(&item.location.space) {
-            let geometry: Option<BoardGeometry> = state
-                .space_uid_by_instance
-                .get(&item.location.space)
-                .and_then(|uid| config.spaces.get(uid))
-                .map(|source| BoardGeometry::deserialize(source).map_err(invalid_definition))
-                .transpose()?;
-            geometry_by_space.insert(item.location.space.clone(), geometry);
-        }
-        if geometry_by_space[&item.location.space]
+        let geometry = match geometry_by_space.entry(item.location.space.as_str()) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => entry.insert(
+                state
+                    .space_uid_by_instance
+                    .get(&item.location.space)
+                    .and_then(|uid| config.spaces.get(uid))
+                    .map(|source| BoardGeometry::deserialize(source).map_err(invalid_definition))
+                    .transpose()?,
+            ),
+        };
+        if geometry
             .as_ref()
             .is_some_and(|geometry| !geometry.is_cell(&item.location.position))
         {
@@ -89,24 +97,83 @@ fn check_locations(
     Ok(())
 }
 
+struct CheckScope<'a> {
+    previous: Option<&'a CheckpointState>,
+    same_ids: bool,
+    same_locations: bool,
+    same_inventories: bool,
+}
+
+impl<'a> CheckScope<'a> {
+    fn new(state: &CheckpointState, previous: Option<&'a CheckpointState>) -> Self {
+        let mut scope = Self {
+            previous,
+            same_ids: false,
+            same_locations: false,
+            same_inventories: false,
+        };
+        let Some(before) = previous else {
+            return scope;
+        };
+        if before.items.len() != state.items.len() {
+            return scope;
+        }
+        scope.same_ids = true;
+        scope.same_locations = before.space_uid_by_instance == state.space_uid_by_instance;
+        scope.same_inventories = scope.same_locations
+            && before.current_space == state.current_space
+            && before.previous_space == state.previous_space;
+        for (before, item) in before.items.iter().zip(&state.items) {
+            if before.shares_fields(item) {
+                continue;
+            }
+            if before.id != item.id {
+                scope.same_ids = false;
+                scope.same_locations = false;
+                scope.same_inventories = false;
+                continue;
+            }
+            if before.location != item.location {
+                scope.same_locations = false;
+            }
+            if before.inventories != item.inventories
+                || before.location.space != item.location.space
+            {
+                scope.same_inventories = false;
+            }
+        }
+        scope
+    }
+
+    fn needs_item_check(&self, ordinal: usize, item: &RuntimeItem) -> bool {
+        self.previous
+            .and_then(|before| before.items.get(ordinal))
+            .is_none_or(|before| !before.shares_fields(item))
+    }
+}
+
 /// Assemble exact domain checks in current checkRuntimeFx category order. The empty
 /// fromConfig world bypasses admission until the separate start transaction initializes it.
 pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), EngineError> {
-    let definitions: Vec<_> = state
-        .items
-        .iter()
-        .map(|item| {
-            config.items.get(&item.item_uid).ok_or_else(|| {
-                EngineError::domain(
-                    DomainError::ItemNotFound {
-                        item_id: None,
-                        item_uid: Some(item.item_uid.clone()),
-                    },
-                    format!("Item {} is missing.", item.item_uid),
-                )
-            })
-        })
-        .collect::<Result<_, EngineError>>()?;
+    assert_successor_valid(state, config, None, None)
+}
+
+/// Engine alone supplies a successfully admitted predecessor under its immutable Config.
+/// Lookup preparation is separate: it proves no validity and is never forced here.
+pub(crate) fn assert_successor_valid(
+    state: &CheckpointState,
+    config: &GameConfig,
+    previous: Option<&CheckpointState>,
+    population: Option<&ItemPopulation>,
+) -> Result<(), EngineError> {
+    let scope = CheckScope::new(state, previous);
+    // Missing definitions precede every issue category. Borrow directly instead of retaining
+    // an N-entry definition vector; only changed payloads need a later schedule lookup.
+    for (ordinal, item) in state.items.iter().enumerate() {
+        if scope.needs_item_check(ordinal, item) {
+            definition(config, item)?;
+        }
+    }
     let mut result = RuntimeCheckResult { issues: Vec::new() };
     if state
         .space_simulation_cursor
@@ -114,10 +181,12 @@ pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), 
     {
         result.issues.push(RuntimeCheckIssue::SpaceSimulationCursor);
     }
-    for item in &state.items {
-        result
-            .issues
-            .extend(counter_validation::check(item, &config.counter_uids));
+    for (ordinal, item) in state.items.iter().enumerate() {
+        if scope.needs_item_check(ordinal, item) {
+            result
+                .issues
+                .extend(counter_validation::check(item, &config.counter_uids));
+        }
     }
     result
         .issues
@@ -131,17 +200,27 @@ pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), 
                 playlist_uid: uid.clone(),
             });
     }
-    result
-        .issues
-        .extend(inventory_validation::check(state, config));
-    check_item_ids(state, &mut result.issues);
-    for (item, definition) in state.items.iter().zip(&definitions) {
+    if !scope.same_inventories {
         result
             .issues
-            .extend(schedule_validation::check(item, definition)?);
+            .extend(inventory_validation::check(state, config));
     }
-    result.issues.extend(job_validation::check(state, config)?);
-    check_locations(state, config, &mut result.issues)?;
+    if !scope.same_ids {
+        check_item_ids(state, &mut result.issues);
+    }
+    for (ordinal, item) in state.items.iter().enumerate() {
+        if scope.needs_item_check(ordinal, item) {
+            result
+                .issues
+                .extend(schedule_validation::check(item, definition(config, item)?)?);
+        }
+    }
+    result.issues.extend(job_validation::check_with_population(
+        state, config, population,
+    )?);
+    if !scope.same_locations {
+        check_locations(state, config, &mut result.issues)?;
+    }
     if result.issues.is_empty() {
         Ok(())
     } else {
@@ -150,4 +229,19 @@ pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), 
             "The Game runtime is invalid.",
         ))
     }
+}
+
+fn definition<'a>(
+    config: &'a GameConfig,
+    item: &RuntimeItem,
+) -> Result<&'a crate::game_config::ItemDefinition, EngineError> {
+    config.items.get(&item.item_uid).ok_or_else(|| {
+        EngineError::domain(
+            DomainError::ItemNotFound {
+                item_id: None,
+                item_uid: Some(item.item_uid.clone()),
+            },
+            format!("Item {} is missing.", item.item_uid),
+        )
+    })
 }

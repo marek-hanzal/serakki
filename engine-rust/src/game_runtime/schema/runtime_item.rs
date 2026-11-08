@@ -81,6 +81,11 @@ impl DerefMut for RuntimeItem {
 }
 
 impl RuntimeItem {
+    /// Both handles pin the same immutable fields; every mutation first detaches them.
+    pub(crate) fn shares_fields(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+
     /// Action eligibility only. Physical observations and owned room lifetimes are independent.
     pub fn is_available(&self) -> bool {
         self.item_hold_id.is_none()

@@ -6,10 +6,17 @@ use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, project_committed_facts};
 use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_random::SeededRandom;
-use crate::runtime_admission::assert_valid;
+use crate::runtime_admission::{assert_successor_valid, assert_valid};
 use crate::runtime_item::RuntimeItem;
 
 const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
+
+#[derive(Clone, Copy)]
+enum ValidationProvenance {
+    Standalone,
+    SessionUnvalidated,
+    SessionAdmitted,
+}
 
 /// One independently advancing shadow world; no JS Runtime or host I/O is retained here.
 #[derive(Clone)]
@@ -19,6 +26,7 @@ pub struct Runtime {
     events: Vec<GameEvent>,
     // Derived topology matches this checkpoint; a rejected draft never replaces it.
     item_population: Option<Rc<ItemPopulation>>,
+    validation: ValidationProvenance,
 }
 
 pub struct RuntimeDraft {
@@ -136,7 +144,16 @@ impl Runtime {
             random: SeededRandom::new(seed),
             events: Vec::new(),
             item_population: None,
+            validation: ValidationProvenance::Standalone,
         })
+    }
+
+    /// Only Engine uses this constructor: it takes exclusive ownership of one immutable
+    /// Config and never exposes this Runtime. Public native callers retain full validation.
+    pub(crate) fn for_engine(checkpoint: Checkpoint, seed: &str) -> Result<Self, EngineError> {
+        let mut runtime = Self::new(checkpoint, seed)?;
+        runtime.validation = ValidationProvenance::SessionUnvalidated;
+        Ok(runtime)
     }
 
     pub fn checkpoint(&self) -> &Checkpoint {
@@ -198,10 +215,27 @@ impl Runtime {
         {
             draft.state.previous_space = Some(before.current_space.clone());
         }
-        // Fresh sequence zero is temporarily uninitialized until start. Every successful
-        // candidate, including an empty start, must pass before publication. Ordinary no-ops
-        // already begin from an admitted world; checking them avoids a second dirty protocol.
-        assert_valid(&draft.state, config)?;
+        // Opt-in alone proves nothing about bootstrap. Only an admitted predecessor under
+        // Engine's unchanged Config can prove unchanged immutable candidate inputs.
+        match self.validation {
+            ValidationProvenance::Standalone => assert_valid(&draft.state, config)?,
+            ValidationProvenance::SessionUnvalidated => {
+                assert_successor_valid(
+                    &draft.state,
+                    config,
+                    None,
+                    draft.item_population.as_deref(),
+                )?;
+            }
+            ValidationProvenance::SessionAdmitted => {
+                assert_successor_valid(
+                    &draft.state,
+                    config,
+                    Some(before),
+                    draft.item_population.as_deref(),
+                )?;
+            }
+        }
         let events = project_committed_facts(before, &draft.state, draft.facts);
         let changed = draft.state != *before || !events.is_empty();
         if changed && self.checkpoint.sequence == MAX_SEQUENCE {
@@ -221,6 +255,9 @@ impl Runtime {
         // All admission and sequence checks passed. Unchanged work may still prepare
         // reusable topology for the same canonical checkpoint.
         self.item_population = draft.item_population;
+        if !matches!(self.validation, ValidationProvenance::Standalone) {
+            self.validation = ValidationProvenance::SessionAdmitted;
+        }
         Ok(result)
     }
 }
