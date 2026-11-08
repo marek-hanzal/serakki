@@ -11,8 +11,7 @@ pub fn from_config(start: &StartSpec) -> Result<CheckpointState, EngineError> {
     serde_json::from_value(json!({
         "time": start.time,
         "entrySeen": false,
-        "simpleMode": false,
-        "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
+        "cheats": { "everEnabled": false, "speedUpGameplay": false },
         "currentSpace": instance_id(&start.current_space_uid, None),
         "spaceUidByInstance": {},
         "items": [],

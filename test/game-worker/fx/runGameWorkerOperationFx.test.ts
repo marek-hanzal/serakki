@@ -493,10 +493,8 @@ describe("runGameWorkerOperationFx", () => {
 			});
 			await expect(
 				requestFn({
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: true,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				}),
 			).rejects.toMatchObject({
 				_tag: "GameSessionNotRunningError",

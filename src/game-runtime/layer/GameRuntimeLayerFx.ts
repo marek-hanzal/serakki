@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { Effect, Layer } from "effect";
 
@@ -22,10 +23,15 @@ import { compileConditionPlansFn } from "~/condition/fn/compileConditionPlansFn"
 interface GameRuntimeLayerProps {
 	config: GameConfig;
 	initialRuntime?: RuntimeSchema.Type;
+	cheatsEnabledFx?: Effect.Effect<boolean>;
 }
 
 /** Builds the one canonical runtime store and its read-only projections. */
-export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerProps) => {
+export const GameRuntimeLayerFx = ({
+	config,
+	initialRuntime,
+	cheatsEnabledFx = Effect.succeed(false),
+}: GameRuntimeLayerProps) => {
 	const configLayer = Layer.succeed(GameConfigFx, config);
 	const itemIndexLayer = Layer.effect(RuntimeItemIndexFx, createRuntimeItemIndexFx());
 	const validationLayer = Layer.effect(RuntimeValidationFx, createRuntimeValidationFx());
@@ -75,6 +81,7 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 	});
 
 	return Layer.mergeAll(
+		Layer.succeed(CheatModeFx, cheatsEnabledFx),
 		configLayer,
 		itemIndexLayer,
 		validationLayer,

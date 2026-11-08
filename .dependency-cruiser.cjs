@@ -313,7 +313,7 @@ module.exports = {
 		{
 			name: "runtime-and-tick-stay-upstream-of-game-cheat",
 			comment:
-				"Canonical Runtime and Tick consume persisted cheat facts directly; Game Cheat commands may compose them, but the dependency never reverses.",
+				"Runtime exposes live host cheat permission and saved cheat history/options; Tick and Game Cheat commands consume that owner without a reverse dependency.",
 			severity: "error",
 			from: {
 				path: "^src/(?:game-runtime|game-tick)(?:/|$)",

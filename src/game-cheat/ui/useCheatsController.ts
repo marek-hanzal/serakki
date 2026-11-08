@@ -80,15 +80,6 @@ export const useCheatsController = ({
 		navigationPending,
 		onBackFn,
 	]);
-	const setEnabledFn = useCallback(
-		(enabled: boolean) => {
-			if (canActFn()) model.setEnabledFn(enabled);
-		},
-		[
-			canActFn,
-			model.setEnabledFn,
-		],
-	);
 	const setSpeedUpGameplayFn = useCallback(
 		(enabled: boolean) => {
 			if (canActFn()) model.setSpeedUpGameplayFn(enabled);
@@ -104,14 +95,12 @@ export const useCheatsController = ({
 			enabled: model.enabled,
 			speedUpGameplay: model.speedUpGameplay,
 			status: model.status,
-			setEnabledFn,
 			setSpeedUpGameplayFn,
 		}),
 		[
 			model,
 			navigationPending,
 			available,
-			setEnabledFn,
 			setSpeedUpGameplayFn,
 		],
 	);

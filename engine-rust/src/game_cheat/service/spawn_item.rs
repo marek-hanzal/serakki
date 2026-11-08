@@ -15,6 +15,7 @@ pub fn spawn(
     draft: &mut RuntimeDraft,
     item_uid: &str,
     exact_location: Option<&BoardLocation>,
+    cheats_enabled: bool,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<RuntimeItem, EngineError> {
@@ -27,7 +28,7 @@ pub fn spawn(
             "Cheat Item definition is missing.",
         ));
     }
-    if !draft.state.cheats.enabled {
+    if !cheats_enabled {
         return Err(EngineError::domain(
             DomainError::CheatModeDisabled {
                 command: CheatCommand::SpawnItem,

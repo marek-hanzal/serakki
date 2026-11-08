@@ -66,7 +66,6 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 						atmosphereBySpace: state.atmosphereBySpace,
 					}),
 			entrySeen: state.entrySeen ?? false,
-			simpleMode: state.simpleMode ?? false,
 			cheats: {
 				...state.cheats,
 			},

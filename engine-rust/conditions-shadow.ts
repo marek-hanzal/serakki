@@ -52,12 +52,17 @@ const addGateFn = (
 /** The numeric boundary is derived from the actual TS owner, then authored unchanged. */
 const sampleFixtureFx = Effect.fn("sampleConditionFixtureFx")(function* (fixture: OutcomeFixture) {
 	const config = prepareGameConfigFn(fixture.config);
+	const currentPreferences = {
+		simpleMode: false,
+		cheats: false,
+	};
 	const initialRuntime = yield* fromStateFx({
 		state: fixture.state,
 	}).pipe(
 		Effect.provide(
 			GameRuntimeLayerFx({
 				config,
+				cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 			}),
 		),
 	);
@@ -68,6 +73,7 @@ const sampleFixtureFx = Effect.fn("sampleConditionFixtureFx")(function* (fixture
 			GameRuntimeLayerFx({
 				config,
 				initialRuntime,
+				cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 			}),
 		),
 	);
@@ -739,15 +745,16 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				startFn("controller", "invalid-later-reference"),
 				advanceFn(1),
 				{
-					op: "cheat.setEnabled",
+					op: "session.preferences",
 					payload: {
-						enabled: true,
+						simpleMode: false,
+						cheats: true,
 					},
 				},
 			],
 			assertFinal: (state) => {
 				assert.deepEqual(state.items, invalid.state.items);
-				assert.equal(state.cheats.enabled, true);
+				assert.equal(state.cheats.everEnabled, true);
 			},
 		},
 		{

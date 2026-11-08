@@ -111,9 +111,11 @@ describe("Worker publication credit", () => {
 						currentSpace: runtime.currentSpace,
 						currentSpaceUid: runtime.spaceUidByInstance[runtime.currentSpace],
 						currentPlaylistUid: null,
-						simpleMode: false,
 						entrySeen: false,
-						cheats: runtime.cheats,
+						cheats: {
+							...runtime.cheats,
+							enabled: false,
+						},
 					}),
 					readInteractionFn: () => ({
 						captureViewFn: () => null,
@@ -300,7 +302,7 @@ describe("Worker publication credit", () => {
 				},
 			});
 			await fixture.requestFn({
-				op: "game.setSimpleMode",
+				op: "cheat.setSpeedUp",
 				payload: {
 					enabled: true,
 				},
@@ -361,7 +363,7 @@ describe("Worker publication credit", () => {
 			});
 			acknowledgeFn(terminal.frame.publicationId);
 			await fixture.requestFn({
-				op: "game.setSimpleMode",
+				op: "cheat.setSpeedUp",
 				payload: {
 					enabled: false,
 				},
@@ -377,7 +379,9 @@ describe("Worker publication credit", () => {
 				mode: "update",
 				basePublicationId: resynced.frame.publicationId,
 				session: {
-					simpleMode: false,
+					cheats: {
+						speedUpGameplay: false,
+					},
 				},
 			});
 			const times = fixture.messages.flatMap((message, index) =>

@@ -21,10 +21,6 @@ export const RuntimeSchema = z
 			.describe(
 				"Whether this exact save has acknowledged its Game entry; omission means unseen.",
 			),
-		simpleMode: z
-			.boolean()
-			.optional()
-			.describe("Simple mode for this exact save; omission means disabled."),
 		cheats: CheatStateSchema.describe(
 			"Persisted cheat switches owned by this exact loaded Game.",
 		),

@@ -1,3 +1,5 @@
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -149,6 +151,11 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 				readWriteRevisionFn: () => 0,
 				acknowledgeIfUnchangedFx: () => Effect.void,
 			}),
+			Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+			Effect.provideService(CheatAvailabilityPreferences, {
+				readFx: Effect.succeed(false),
+				writeFx: () => Effect.void,
+			}),
 			Effect.provideService(SimpleModePreferences, {
 				readFx: Effect.sync(() => defaultSimpleMode),
 				writeFx: () => Effect.void,
@@ -162,6 +169,11 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 			effect.pipe(
 				Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage),
 				Effect.provideService(GameSaveStorage, fixture.decoySaveStorage),
+				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+				Effect.provideService(CheatAvailabilityPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 				Effect.provideService(SimpleModePreferences, {
 					readFx: Effect.die("Decoy preferences"),
 					writeFx: () => Effect.die("Decoy preferences"),
@@ -184,8 +196,6 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 	const second = await run(factory.createFx(fixture.packageId));
 	try {
 		expect(second).not.toBe(first);
-		expect(first.getStatusFn().simpleMode).toBe(false);
-		expect(second.getStatusFn().simpleMode).toBe(true);
 		await first.requestFn({
 			op: "session.activate",
 			payload: {},
@@ -195,9 +205,10 @@ it("creates fresh isolated sessions and pins host storage, preferences and diagn
 			payload: {},
 		});
 		await first.requestFn({
-			op: "cheat.setEnabled",
+			op: "session.preferences",
 			payload: {
-				enabled: true,
+				simpleMode: false,
+				cheats: true,
 			},
 		});
 		await first.requestFn({
@@ -246,6 +257,13 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 	const factory = await Effect.runPromise(
 		createInstalledGameFactoryFx(Effect.runSync)
 			.pipe(
+				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+				Effect.provideService(CheatAvailabilityPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
+			)
+			.pipe(
 				Effect.provideService(
 					ApplicationDiagnostics,
 					Effect.runSync(
@@ -276,6 +294,11 @@ it("resets and recovers failed bootstrap in the same captured save store used by
 					writeFx: () => Effect.void,
 					readWriteRevisionFn: () => 0,
 					acknowledgeIfUnchangedFx: () => Effect.void,
+				}),
+				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+				Effect.provideService(CheatAvailabilityPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
 				}),
 				Effect.provideService(SimpleModePreferences, {
 					readFx: Effect.succeed(false),

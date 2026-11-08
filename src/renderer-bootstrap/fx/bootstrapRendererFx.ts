@@ -1,3 +1,4 @@
+import { bootstrapSimpleModeFx } from "~/application-settings/fx/bootstrapSimpleModeFx";
 import { bootstrapGameLanguageFx } from "~/game-language/fx/bootstrapGameLanguageFx";
 import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
 import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
@@ -90,6 +91,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 			yield* bootstrapGameLanguageFx();
 			yield* bootstrapCursorSizeFx();
 			yield* bootstrapGraphicsSettingsFx();
+			yield* bootstrapSimpleModeFx();
 			yield* bootstrapLauncherFx();
 
 			if (connection.localEvents !== undefined) {

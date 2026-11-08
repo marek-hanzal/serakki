@@ -126,7 +126,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

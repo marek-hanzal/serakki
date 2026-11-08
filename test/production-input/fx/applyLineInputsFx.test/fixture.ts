@@ -61,7 +61,6 @@ export const createConsumeFixtureFn = () => {
 	};
 	const inputRuntime = {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

@@ -52,12 +52,14 @@ it("applies and ACKs a delayed old frame silently after remount, and retires his
 					config: authored,
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
 						speedUpMultiplier: 25,
-						enableCheats: true,
 					},
 					persistence: {
 						kind: "none",

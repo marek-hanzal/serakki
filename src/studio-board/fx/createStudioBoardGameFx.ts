@@ -41,12 +41,14 @@ export const createStudioBoardGameFx = Effect.fn("createStudioBoardGameFx")(func
 				config: serializeGameConfigFn(project.config),
 				initial: {
 					kind: "new",
+				},
+				preferences: {
 					simpleMode: false,
+					cheats: true,
 				},
 				simulation: {
 					mode: startPaused ? "manual" : "automatic",
 					speedUpMultiplier: GameplaySpeedUpMultiplier,
-					enableCheats: true,
 				},
 				persistence: {
 					kind: "none",

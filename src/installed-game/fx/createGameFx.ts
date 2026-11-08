@@ -1,3 +1,5 @@
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { bindInstalledGamePreferencesFx } from "~/installed-game/fx/bindInstalledGamePreferencesFx";
 import { bindGameWorkerHostFx } from "~/playable-game/fx/bindGameWorkerHostFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { Clock, Effect, Exit, Scope } from "effect";
@@ -52,8 +54,11 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			version: loaded.payload.version,
 		});
 		const config = prepareGameConfigFn(loaded.payload.config);
-		const simpleMode =
-			state === undefined ? yield* (yield* SimpleModePreferences).readFx : false;
+		// These provisional reads seed this Worker; renderer bootstrap and accepted Settings writes own the global projections.
+		const playerPreferences = {
+			simpleMode: yield* (yield* SimpleModePreferences).readFx,
+			cheats: yield* (yield* CheatAvailabilityPreferences).readFx,
+		};
 		const resourceUrls = yield* createGameMediaUrlsFx(loaded, yield* GameDirectoryStorage);
 		yield* Effect.addFinalizer(() => resourceUrls.releaseFx);
 		const identityFx = yield* RuntimeIdentityFx;
@@ -76,16 +81,15 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 					state === undefined
 						? {
 								kind: "new",
-								simpleMode,
 							}
 						: {
 								kind: "restore",
 								state,
 							},
+				preferences: playerPreferences,
 				simulation: {
 					mode: "automatic",
 					speedUpMultiplier: GameplaySpeedUpMultiplier,
-					enableCheats: false,
 				},
 				persistence: {
 					kind: "host",
@@ -132,6 +136,10 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			),
 		);
 		const retireHostFx = yield* bindGameWorkerHostFx(client);
+		const retirePreferencesFx = yield* bindInstalledGamePreferencesFx(
+			client,
+			playerPreferences,
+		);
 
 		const entry = yield* createGameEntryAcknowledgementFx({
 			game: client,
@@ -143,6 +151,7 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 				Effect.catchCause((cause) =>
 					Effect.logWarning("Game entry settlement failed before close.", cause),
 				),
+				Effect.andThen(retirePreferencesFx),
 				Effect.andThen(retireHostFx),
 				Effect.andThen(Effect.tryPromise(() => client.closeFn(save))),
 				Effect.andThen(() =>

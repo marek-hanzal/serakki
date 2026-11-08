@@ -18,10 +18,6 @@ export const StateSchema = z
 			.describe(
 				"Whether this exact save has acknowledged its Game entry; omission means unseen.",
 			),
-		simpleMode: z
-			.boolean()
-			.optional()
-			.describe("Simple mode for this exact save; omission means disabled."),
 		cheats: CheatStateSchema.describe("Persisted cheat switches for this exact Game save."),
 		currentSpace: IdSchema.describe(
 			"The persistent board space currently presented to the player.",

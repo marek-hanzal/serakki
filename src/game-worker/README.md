@@ -38,7 +38,7 @@ command implementation hierarchy.
 
 Every envelope has `protocol: 1` and an opaque `sessionId`. Each new load, restore or
 reset acquires a fresh ID. `session.open` sends a revision-pinned `contentKey`, portable
-config, fresh-world settings or portable saved State, simulation mode and an explicit
+config, a fresh-world intent or portable saved State, current player preferences, simulation mode and an explicit
 host-save capability. Config crosses once. Resource bytes, URLs, textures and audio
 buffers stay in the renderer's static catalog. Replies repeat the request ID and exact
 operation discriminator; no result is inferred from arrival order.
@@ -52,8 +52,9 @@ operation discriminator; no result is inferred from arrival order.
 | `item.activate` | Domain activation |
 | `production.start` | Immediate paid Production start of an explicit `productionUid` |
 | `production.cancelJob` | Exact active paid Job cancellation |
-| `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
-| `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
+| `session.preferences` | Explicit current host preferences for assistance and cheat permission, independent of saved State |
+| `game.acknowledgeEntry` | Monotonic saved entry acknowledgement |
+| `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
 | `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and movement hold, execute a pending or direct intent, or release it |
 | `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
@@ -154,7 +155,7 @@ its source. The host explicitly cancels the interaction when its input flow reti
 `interaction-target` carries a changed semantic destination or null to clear it, with a
 monotonic target revision coalesced to the publication cadence. Projection identifies the
 source, preview and selector-based candidate Item IDs in the source Space; the host chooses
-how to present them. Preview grants no mutation authority.
+how to present them. Preview grants no mutation authority. Simple mode reads the current host preference; changing it dirties the projection without replacing the interaction or its movement hold. Neither assistance nor active cheat permission is saved. Session `cheats.enabled` projects the host input; engine command admission reads that same input through `CheatModeFx`.
 
 `interaction.execute` has three closed variants: `active` uses an interaction ID and its
 owned hold; `semantic` directly names source/target identities, definitions and cells;

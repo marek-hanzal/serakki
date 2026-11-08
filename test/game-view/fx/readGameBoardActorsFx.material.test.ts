@@ -98,7 +98,6 @@ it("selects each live face in priority order from committed facts without changi
 	const runtime = RuntimeSchema.parse({
 		time: 1200,
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

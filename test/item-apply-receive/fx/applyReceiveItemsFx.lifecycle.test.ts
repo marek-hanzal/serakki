@@ -223,7 +223,6 @@ const boardItem = (
 });
 const stateFn = (items: StateSchema.Type["items"]): StateSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

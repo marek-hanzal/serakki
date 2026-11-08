@@ -92,7 +92,6 @@
 		"Drag the fire starter onto the prepared firepit.": "Přetáhni křesadlo na připravené ohniště.",
 		"Drag the pillow onto the puppy. It can take it from there.": "Přetáhni polštář na štěně. Zbytek už zvládne samo.",
 		"Drop origin: (": "Výchozí pozice: (",
-		"Enable cheats for this game": "Povolit cheaty v této hře",
 		"End of section": "Konec sekce",
 		"Enter the world": "Vstoupit do světa",
 		"Exit": "Ukončit",
@@ -176,7 +175,6 @@
 		"Partly ready. More is available.": "Částečně připraveno. Další materiál je k dispozici.",
 		"Partly ready. You'll need to find more.": "Částečně připraveno. Budeš muset najít další materiál.",
 		"Permanently delete all Serakki data: saves, Studio projects, Games, settings, and logs. The app will restart clean.": "Nenávratně smaž všechna data Serakki: uložené pozice, projekty Studia, Games, nastavení a logy. Aplikace se spustí od začátku.",
-		"Permanently marks this save as having used cheats once enabled.": "Po zapnutí bude tato uložená hra trvale označena jako hra s použitými cheaty.",
 		"Pillow": "Polštář",
 		"Pillow stuffing": "Výplň polštáře",
 		"Plans of its own": "Má vlastní plány",
@@ -243,7 +241,6 @@
 		"Shell completion failed:": "Doplňování v shellu selhalo:",
 		"Shell completion is installed.": "Doplňování v shellu je nainstalované.",
 		"Simple mode": "Jednoduchý režim",
-		"Simple mode for new games": "Jednoduchý režim pro nové hry",
 		"Simple mode update failed:": "Změna jednoduchého režimu selhala:",
 		"Simple mode could not be changed.": "Jednoduchý režim se nepodařilo změnit.",
 		"Skip tutorial": "Přeskočit průvodce",
@@ -292,7 +289,6 @@
 		"The wood is ready. All it needs is a spark.": "Dřevo je nachystané. Chybí jen jiskra.",
 		"It doesn't end at the campfire.": "Táborákem to nekončí.",
 		"There is more to explore beyond this portal.": "Za tímhle portálem je co objevovat.",
-		"These options belong only to this saved game.": "Tyto volby platí jen pro tuto uloženou hru.",
 		"Things have a lot to say.": "Věci si mají co říct.",
 		"This game could not continue": "V této hře nelze pokračovat",
 		"This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu.": "Tahle uložená pozice není kompatibilní nebo je poškozená. Jejím smazáním nenávratně ztratíš postup a vrátíš se do hlavního menu.",
@@ -350,7 +346,8 @@
 		"About {factor}× slower": "Přibližně {factor}× pomaleji",
 		"Things move along in little steps, roughly every {seconds} seconds.": "Po malých krůčcích, zhruba každých {seconds} sekund.",
 		"Come back and things pick up speed again, without catching up on the time you spent elsewhere.": "Po návratu to zase poběží jako dřív. Čas strávený jinde se ale nedohání.",
-		"Day and night carry on as usual, wherever you are.": "Den a noc se mezitím střídají dál, ať jsi kdekoli."
+		"Day and night carry on as usual, wherever you are.": "Den a noc se mezitím střídají dál, ať jsi kdekoli.",
+		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "Zrychlení platí pro tuto uloženou hru. Pro jeho použití zapni cheaty v Nastavení."
 	},
 	"zh-Hans": {
 		"Space “{destination}” was rebuilt.": "空间“{destination}”已重建。",
@@ -444,7 +441,6 @@
 		"Drag the fire starter onto the prepared firepit.": "把打火石拖到备好的火堆上。",
 		"Drag the pillow onto the puppy. It can take it from there.": "把枕头拖到小狗身上。剩下的它自己来。",
 		"Drop origin: (": "放置起点：(",
-		"Enable cheats for this game": "为此游戏启用作弊",
 		"End of section": "本节结束",
 		"Enter the world": "进入世界",
 		"Exit": "退出",
@@ -528,7 +524,6 @@
 		"Partly ready. More is available.": "已准备一部分，还有可用材料。",
 		"Partly ready. You'll need to find more.": "已准备一部分，还需要寻找更多材料。",
 		"Permanently delete all Serakki data: saves, Studio projects, Games, settings, and logs. The app will restart clean.": "永久删除 Serakki 的所有数据：存档、Studio 项目、Games、设置和日志。应用将以全新状态重启。",
-		"Permanently marks this save as having used cheats once enabled.": "启用后，此存档将被永久标记为使用过作弊。",
 		"Pillow": "枕头",
 		"Pillow stuffing": "枕头填充物",
 		"Plans of its own": "它有自己的打算",
@@ -642,7 +637,6 @@
 		"The wood is ready. All it needs is a spark.": "木柴备好了。只差一颗火星。",
 		"It doesn't end at the campfire.": "篝火可不是终点。",
 		"There is more to explore beyond this portal.": "传送门的另一边，还有更多地方等你探索。",
-		"These options belong only to this saved game.": "这些选项仅适用于此存档。",
 		"Things have a lot to say.": "东西之间也有话要说。",
 		"This game could not continue": "此游戏无法继续",
 		"This save is incompatible or damaged. Deleting it will permanently erase your progress and return you to the Main Menu.": "这份存档不兼容或已损坏。删除它会永久清除其中的进度，并让你返回主菜单。",
@@ -678,7 +672,6 @@
 		"whole play area": "整个游戏区域",
 		"zoom": "缩放",
 		"↑↓ select · Enter spawn · Esc close": "↑↓ 选择 · Enter 生成 · Esc 关闭",
-		"Simple mode for new games": "新游戏的简单模式",
 		"Simple mode update failed:": "简单模式更新失败：",
 		"Ready for this recipe.": "这个配方可以用了。",
 		"You still need this ingredient.": "还缺这份材料。",
@@ -702,6 +695,7 @@
 		"About {factor}× slower": "大约慢 {factor} 倍",
 		"Things move along in little steps, roughly every {seconds} seconds.": "大约每 {seconds} 秒前进一小步。",
 		"Come back and things pick up speed again, without catching up on the time you spent elsewhere.": "回来后就会恢复原来的节奏，但不会补上你离开时放慢的进度。",
-		"Day and night carry on as usual, wherever you are.": "不管你在哪里，白天黑夜照常交替。"
+		"Day and night carry on as usual, wherever you are.": "不管你在哪里，白天黑夜照常交替。",
+		"Speed up belongs to this saved game. Enable cheats in Settings to use it.": "加速选项保存在此存档中。请在设置中启用作弊后使用。"
 	}
 }

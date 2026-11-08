@@ -84,7 +84,6 @@ export const createConfigFn = (small = false) => {
 };
 export const initialState = StateSchema.parse({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

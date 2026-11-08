@@ -93,9 +93,7 @@ const config = GameConfigSchema.parse({
 
 const state = StateSchema.parse({
 	time: 1079.9625,
-	simpleMode: false,
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},
@@ -268,7 +266,6 @@ describe("fromStateFx", () => {
 	it("fails when state references an unknown canonical item or active playlist", () => {
 		const invalidState = StateSchema.parse({
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},

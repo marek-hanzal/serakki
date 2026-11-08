@@ -1,3 +1,5 @@
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -87,6 +89,11 @@ it.effect(
 			}).pipe(
 				Effect.provideService(Tracer.Tracer, tracer),
 				Effect.provideService(GameDirectoryStorage, storage),
+				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+				Effect.provideService(CheatAvailabilityPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 				Effect.provideService(SimpleModePreferences, {
 					readFx: Effect.succeed(false),
 					writeFx: () => Effect.void,

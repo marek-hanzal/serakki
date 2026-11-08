@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
@@ -14,8 +14,11 @@ const config = createJobTestConfig();
 
 describe("persisted cheat state", () => {
 	it("survives save/load and preserves options while Cheat mode is disabled", async () => {
+		let cheatsEnabled = false;
+
 		let saved: StateSchema.Type | undefined;
 		const session = await createTestGameSession({
+			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 			save: {
@@ -35,9 +38,9 @@ describe("persisted cheat state", () => {
 				}),
 			);
 			await session.runFn(
-				setCheatEnabledFx({
-					enabled: true,
-				}),
+				Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx())),
 			);
 			await session.runFn(setGameTimeFx(1079.9625));
 			await Effect.runPromise(session.flushSaveFx);
@@ -47,12 +50,13 @@ describe("persisted cheat state", () => {
 
 		if (saved === undefined) throw new Error("Expected persisted cheat state.");
 		expect(saved.cheats).toEqual({
-			enabled: true,
 			everEnabled: true,
 			speedUpGameplay: true,
 		});
 		expect(saved.time).toBe(1079.9625);
+		cheatsEnabled = false;
 		const restored = await createTestGameSession({
+			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(config),
 			state: saved,
 			tickIntervalMs: 60_000,
@@ -60,12 +64,11 @@ describe("persisted cheat state", () => {
 		try {
 			expect(restored.getSnapshotFn().cheats).toEqual(saved.cheats);
 			await restored.runFn(
-				setCheatEnabledFx({
-					enabled: false,
-				}),
+				Effect.sync(() => {
+					cheatsEnabled = false;
+				}).pipe(Effect.andThen(markCheatsEnabledFx())),
 			);
 			expect(restored.getSnapshotFn().cheats).toEqual({
-				enabled: false,
 				everEnabled: true,
 				speedUpGameplay: true,
 			});

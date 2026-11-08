@@ -24,7 +24,6 @@ it("rejects insufficient enabled-cell capacity before allocating identities", ()
 	};
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
@@ -155,7 +154,6 @@ it("places one random spawn on enabled cells beyond occupants with exact entropy
 	};
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

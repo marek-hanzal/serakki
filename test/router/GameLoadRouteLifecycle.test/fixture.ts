@@ -77,12 +77,14 @@ export const createLiveGameFn = async (): Promise<Game> => {
 					config: serializeGameConfigFn(game.config),
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: false,
 					},
 					simulation: {
 						mode: "automatic",
 						speedUpMultiplier: 25,
-						enableCheats: false,
 					},
 					persistence: {
 						kind: "none",

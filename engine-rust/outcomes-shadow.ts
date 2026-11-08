@@ -13,7 +13,7 @@ import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -27,7 +27,11 @@ export type OutcomeFixture = z.infer<typeof OutcomeFixtureSchema>;
 export type OutcomeOperation = Extract<
 	GameWorkerProtocolSchema.Operation,
 	{
-		op: "production.start" | "simulation.advance" | "cheat.setEnabled" | "cheat.setWorldTime";
+		op:
+			| "production.start"
+			| "simulation.advance"
+			| "session.preferences"
+			| "cheat.setWorldTime";
 	}
 >;
 export interface OutcomeTrace {
@@ -85,6 +89,7 @@ export const addOutcomeLineFn = (
 
 const referenceOperationFx = Effect.fn("referenceOutcomeOperationFx")(function* (
 	operation: OutcomeOperation,
+	currentPreferences: GameWorkerProtocolSchema.Open["preferences"],
 ) {
 	return yield* match(operation)
 		.with(
@@ -120,9 +125,15 @@ const referenceOperationFx = Effect.fn("referenceOutcomeOperationFx")(function* 
 		)
 		.with(
 			{
-				op: "cheat.setEnabled",
+				op: "session.preferences",
 			},
-			({ payload }) => setCheatEnabledFx(payload),
+			({ payload }) =>
+				Effect.gen(function* () {
+					currentPreferences.simpleMode = payload.simpleMode;
+					currentPreferences.cheats = payload.cheats;
+					yield* markCheatsEnabledFx();
+					return {};
+				}),
 		)
 		.with(
 			{
@@ -145,12 +156,17 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 	for (const trace of traces) {
 		const fixture = OutcomeFixtureSchema.parse(trace.fixture);
 		const config = prepareGameConfigFn(fixture.config);
+		const currentPreferences = {
+			simpleMode: false,
+			cheats: false,
+		};
 		const initialRuntime = yield* fromStateFx({
 			state: fixture.state,
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 				}),
 			),
 		);
@@ -177,13 +193,17 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 						),
 						seed: `gameplay:${trace.name}`,
 						identityNamespace: namespace,
+						preferences: currentPreferences,
 					}),
 				);
 				yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
 				for (const [index, operation] of trace.operations.entries()) {
 					const label = `${trace.name}[${index}] ${JSON.stringify(operation)}`;
 					const before = yield* store.read;
-					const reference = yield* referenceOperationFx(operation).pipe(Effect.result);
+					const reference = yield* referenceOperationFx(
+						operation,
+						currentPreferences,
+					).pipe(Effect.result);
 					const after = yield* store.read;
 					const observed = RustAppliedSchema.parse(
 						JSON.parse(rust.apply_json(JSON.stringify(operation))),
@@ -251,6 +271,7 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 					GameRuntimeLayerFx({
 						config,
 						initialRuntime,
+						cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 					}),
 				),
 				Effect.provideService(

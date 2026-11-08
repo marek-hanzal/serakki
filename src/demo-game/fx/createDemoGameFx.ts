@@ -53,12 +53,14 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 						config: serializeGameConfigFn(config),
 						initial: {
 							kind: "new",
+						},
+						preferences: {
 							simpleMode,
+							cheats: false,
 						},
 						simulation: {
 							mode: "automatic",
 							speedUpMultiplier: 1,
-							enableCheats: false,
 						},
 						persistence: {
 							kind: "none",

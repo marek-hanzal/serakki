@@ -20,7 +20,6 @@ const createReplayHarnessFx = Effect.fnUntraced(function* (
 	const config = createJobTestConfig();
 	const state = StateSchema.parse({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

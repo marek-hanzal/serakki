@@ -49,7 +49,6 @@ export const jobFn = (index: number, remainingMs = 500000): JobSchema.Type => ({
 
 export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

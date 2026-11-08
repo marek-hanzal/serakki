@@ -9,14 +9,10 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 
-type UpdateGameCheatsAction = "cheat-mode" | "speed-up-gameplay" | "control";
+type UpdateGameCheatsAction = "speed-up-gameplay" | "control";
 
 export namespace updateGameCheatsAtom {
 	export type Command =
-		| {
-				readonly action: "cheat-mode";
-				readonly enabled: boolean;
-		  }
 		| {
 				readonly action: "speed-up-gameplay";
 				readonly enabled: boolean;
@@ -63,21 +59,6 @@ export const updateGameCheatsAtom = Effect.runSync(
 			if (request === undefined) return Effect.never;
 			return Effect.gen(function* () {
 				const commandFx = match(request.command)
-					.with(
-						{
-							action: "cheat-mode",
-						},
-						({ enabled }) =>
-							requestGameWorkerFx({
-								game,
-								request: {
-									op: "cheat.setEnabled",
-									payload: {
-										enabled,
-									},
-								},
-							}).pipe(Effect.uninterruptible),
-					)
 					.with(
 						{
 							action: "speed-up-gameplay",

@@ -3,7 +3,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -68,13 +68,15 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 
 describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 	it("rejects removing an owner with active paid work", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* prepareJobLineFx();
 				const started = yield* startLineFx(startProps);
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const before = yield* readRuntimeFx();
 				const attempt = yield* Effect.result(
 					removeCheatItemFx({
@@ -94,6 +96,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 				}),
 			),
@@ -113,12 +116,14 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 	});
 
 	it("atomically removes one idle owner without relocating independent Board peers", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* prepareIdleOwnerInputsFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const removed = yield* removeCheatItemFx({
 					kind: "exact",
 					item: {
@@ -135,6 +140,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 				}),
 			),
@@ -176,6 +182,8 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 	});
 
 	it("serializes concurrent public cheat removals of one identity", async () => {
+		let cheatsEnabled = false;
+
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
 				const item = yield* spawnItemFx({
@@ -192,9 +200,9 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 						},
 					},
 				});
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const attempts = yield* Effect.all(
 					[
 						Effect.result(
@@ -226,6 +234,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 				}),
 			),

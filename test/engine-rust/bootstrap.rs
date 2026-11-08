@@ -47,7 +47,7 @@ fn config_source() -> Value {
 fn saved_state() -> Value {
     json!({
         "time": 17.1234, "spaceSimulationCursor": 49,
-        "cheats": { "enabled": true, "everEnabled": true, "speedUpGameplay": false },
+        "cheats": { "everEnabled": true, "speedUpGameplay": false },
         "currentSpace": HOME, "previousSpace": ROOM, "currentPlaylistUid": "quiet",
         "spaceUidByInstance": { HOME: "home", ROOM: "remote" },
         "atmosphereBySpace": { HOME: { "atmosphereUid": "warm", "transition": {
@@ -191,7 +191,6 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
     assert_eq!(state.items[0].revision, "revision:owner-hydration");
     assert_eq!(state.items[1].revision, "revision:child-hydration");
     let mut expected = source.clone();
-    expected["simpleMode"] = json!(false);
     expected["entrySeen"] = json!(false);
     assert_eq!(
         serde_json::to_value(&state).expect("Synthetic bootstrap fixture must succeed"),

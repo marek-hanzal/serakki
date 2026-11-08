@@ -157,7 +157,6 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			expect(after.jobs).toBe(before.jobs);
 			expect(after.atmosphereBySpace).toBe(before.atmosphereBySpace);
 			expect(after.cheats).toEqual({
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			});

@@ -215,7 +215,6 @@ export const runtimeItemFn = (
 export const queueRuntimeFn = () =>
 	RuntimeSchema.parse({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

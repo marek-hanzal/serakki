@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import { readBoardGeometryFx } from "~/game-runtime/fx/readBoardGeometryFx";
 import { Effect } from "effect";
@@ -39,7 +40,7 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!runtime.cheats.enabled) {
+			if (!(yield* yield* CheatModeFx)) {
 				return yield* Effect.fail(
 					new CheatModeDisabledError({
 						command: "spawn-item",

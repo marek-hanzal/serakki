@@ -23,7 +23,7 @@ sequence-zero world; restore preserves saved identities and receipts while issui
 one new session revision per saved Item in order. The host records the actual TS
 hydration entropy around session construction, including work outside the store.
 The initial checkpoint, metadata and complete tape must match before ordinary replay.
-`game.start`, Simple mode and Cheat settings then replay as separate exact writes.
+`game.start` and `session.preferences` then replay as separate store attempts. Preferences are explicit live session inputs, never checkpoint fields. Each preference observation records monotonic cheat provenance or an exact no-op; Simple mode itself changes no Runtime.
 There is no post-start checkpoint import, retry, fallback identity or later rebase.
 Full authored Config syntax/reference admission remains TS-owned; native runtime
 admission composes the concrete Counter, Inventory, Schedule, Job and

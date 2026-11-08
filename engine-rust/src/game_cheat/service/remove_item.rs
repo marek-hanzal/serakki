@@ -12,8 +12,9 @@ pub fn remove(
     draft: &mut RuntimeDraft,
     reference: &ItemCommandReference,
     config: &GameConfig,
+    cheats_enabled: bool,
 ) -> Result<RuntimeItem, EngineError> {
-    if !draft.state.cheats.enabled {
+    if !cheats_enabled {
         return Err(EngineError::domain(
             DomainError::CheatModeDisabled {
                 command: CheatCommand::RemoveItem,

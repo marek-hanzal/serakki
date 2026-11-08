@@ -27,9 +27,7 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 	const runtime: RuntimeSchema.Type = {
 		time,
 		entrySeen: false,
-		simpleMode: false,
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

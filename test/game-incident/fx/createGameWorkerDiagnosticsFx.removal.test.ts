@@ -47,7 +47,6 @@ it("logs every committed Job abort beyond the history cap with owner and reason"
 		events,
 		runtime: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},

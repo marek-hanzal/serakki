@@ -39,8 +39,8 @@ fn checkpoint(items: Vec<Value>, jobs: Vec<Value>, cursor: u64) -> Checkpoint {
     let mut checkpoint: Checkpoint = serde_json::from_value(json!({
         "sequence": 12,
         "state": {
-            "time": 1439.9625, "simpleMode": false, "entrySeen": false,
-            "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
+            "time": 1439.9625, "entrySeen": false,
+            "cheats": { "everEnabled": false, "speedUpGameplay": false },
             "currentSpace": HOME, "previousSpace": "[\"global\",\"old\"]",
             "spaceSimulationCursor": cursor,
             "spaceUidByInstance": { (HOME): "home", (REMOTE): "remote",

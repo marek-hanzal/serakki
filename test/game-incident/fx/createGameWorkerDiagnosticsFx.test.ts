@@ -19,7 +19,6 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 		events: [],
 		runtime: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},

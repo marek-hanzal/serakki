@@ -43,12 +43,14 @@ const fixtureFn = async (
 				config: createJobTestConfig(),
 				initial: {
 					kind: "new",
+				},
+				preferences: {
 					simpleMode: false,
+					cheats: true,
 				},
 				simulation: {
 					mode: "manual",
 					speedUpMultiplier: 25,
-					enableCheats: true,
 				},
 				persistence:
 					props.saveFn === undefined
@@ -73,7 +75,7 @@ const fixtureFn = async (
 					const message = GameWorkerProtocolSchema.parse(event.data);
 					if (message.kind === "reply" && message.outcome.kind === "ok") {
 						if (
-							message.outcome.result.op === "game.setSimpleMode" &&
+							message.outcome.result.op === "cheat.setSpeedUp" &&
 							props.holdMutationReplies?.()
 						)
 							event.stopImmediatePropagation();
@@ -157,7 +159,7 @@ it("bounds a burst of 1000 UI mutations before transport and resolves accepted c
 			},
 			(_, index) =>
 				client.requestFn({
-					op: "game.setSimpleMode",
+					op: "cheat.setSpeedUp",
 					payload: {
 						enabled: index % 2 === 1,
 					},
@@ -175,10 +177,10 @@ it("bounds a burst of 1000 UI mutations before transport and resolves accepted c
 			.map((message) => GameWorkerProtocolSchema.parse(message))
 			.filter(
 				(message) =>
-					message.kind === "request" && message.operation.op === "game.setSimpleMode",
+					message.kind === "request" && message.operation.op === "cheat.setSpeedUp",
 			),
 	).toHaveLength(64);
-	expect(client.getViewFn().session.simpleMode).toBe(true);
+	expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true);
 	expect(client.getViewFn().throughSequence).toBeGreaterThan(0);
 });
 
@@ -197,7 +199,7 @@ it("acknowledges the applied cache before notifying status or view consumers", a
 	const stopStatusFn = client.subscribeStatusFn(readCreditFn);
 	const stopViewFn = client.subscribeViewFn(readCreditFn);
 	await client.requestFn({
-		op: "game.setSimpleMode",
+		op: "cheat.setSpeedUp",
 		payload: {
 			enabled: true,
 		},
@@ -220,7 +222,7 @@ it("counts unobserved successful commands against the limit and closes without w
 		},
 		(_, index) =>
 			client.requestFn({
-				op: "game.setSimpleMode",
+				op: "cheat.setSpeedUp",
 				payload: {
 					enabled: index % 2 === 0,
 				},
@@ -232,13 +234,13 @@ it("counts unobserved successful commands against the limit and closes without w
 				(message) =>
 					message.kind === "reply" &&
 					message.outcome.kind === "ok" &&
-					message.outcome.result.op === "game.setSimpleMode",
+					message.outcome.result.op === "cheat.setSpeedUp",
 			),
 		).toHaveLength(64),
 	);
 	await expect(
 		client.requestFn({
-			op: "game.setSimpleMode",
+			op: "cheat.setSpeedUp",
 			payload: {
 				enabled: false,
 			},
@@ -273,7 +275,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 	const controller = new AbortController();
 	const command = client.requestFn(
 		{
-			op: "game.setSimpleMode",
+			op: "cheat.setSpeedUp",
 			payload: {
 				enabled: true,
 			},
@@ -288,7 +290,7 @@ it("cancels a queued mutation behind a protected host save without cancelling th
 	await expect(save).resolves.toMatchObject({
 		status: "written",
 	});
-	expect(client.getStatusFn().simpleMode).toBe(false);
+	expect(client.getStatusFn().cheats.speedUpGameplay).toBe(false);
 });
 
 it("drains an accepted host write after the Worker transport dies before allowing discard to finish", async () => {
@@ -346,7 +348,7 @@ it("requests a fresh snapshot after a corrupt delta without acknowledging the re
 	});
 	corrupt = true;
 	await client.requestFn({
-		op: "game.setSimpleMode",
+		op: "cheat.setSpeedUp",
 		payload: {
 			enabled: true,
 		},
@@ -360,7 +362,7 @@ it("requests a fresh snapshot after a corrupt delta without acknowledging the re
 				message.kind === "view-ack" && message.publicationId === resync.failedPublicationId,
 		),
 	).toBe(false);
-	expect(client.getViewFn().session.simpleMode).toBe(true);
+	expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true);
 	expect(client.getViewFn().presentation).toBe("reset");
 });
 
@@ -418,7 +420,7 @@ it("reports an unknown outcome when a committed command loses its reply", async 
 		holdMutationReplies: () => true,
 	});
 	const command = client.requestFn({
-		op: "game.setSimpleMode",
+		op: "cheat.setSpeedUp",
 		payload: {
 			enabled: true,
 		},
@@ -426,7 +428,7 @@ it("reports an unknown outcome when a committed command loses its reply", async 
 	const failed = expect(command).rejects.toMatchObject({
 		code: "outcome-unknown",
 	});
-	await vi.waitFor(() => expect(client.getViewFn().session.simpleMode).toBe(true));
+	await vi.waitFor(() => expect(client.getViewFn().session.cheats.speedUpGameplay).toBe(true));
 	worker.dispatchEvent(
 		new MessageEvent("messageerror", {
 			data: "lost reply",

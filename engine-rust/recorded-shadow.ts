@@ -20,9 +20,8 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
@@ -33,6 +32,7 @@ import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { OutcomeFixtureSchema } from "./outcomes-shadow";
 
 type Operation =
@@ -41,9 +41,8 @@ type Operation =
 			{
 				op:
 					| "game.start"
-					| "game.setSimpleMode"
+					| "session.preferences"
 					| "game.acknowledgeEntry"
-					| "cheat.setEnabled"
 					| "cheat.setSpeedUp"
 					| "cheat.setWorldTime"
 					| "cheat.spawnItem"
@@ -172,7 +171,10 @@ const referenceFn = (runtime: RuntimeSchema.Type, id: string) => {
 	};
 };
 
-const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (operation: Operation) {
+const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
+	operation: Operation,
+	currentPreferences: GameWorkerProtocolSchema.Open["preferences"],
+) {
 	return yield* match(operation)
 		.with(
 			{
@@ -182,21 +184,20 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (ope
 		)
 		.with(
 			{
-				op: "game.setSimpleMode",
+				op: "session.preferences",
 			},
-			({ payload }) => setSimpleModeFx(payload.enabled),
+			({ payload }) =>
+				Effect.gen(function* () {
+					currentPreferences.simpleMode = payload.simpleMode;
+					currentPreferences.cheats = payload.cheats;
+					yield* markCheatsEnabledFx();
+				}),
 		)
 		.with(
 			{
 				op: "game.acknowledgeEntry",
 			},
 			() => acknowledgeGameEntryFx(),
-		)
-		.with(
-			{
-				op: "cheat.setEnabled",
-			},
-			({ payload }) => setCheatEnabledFx(payload),
 		)
 		.with(
 			{
@@ -307,6 +308,10 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (ope
 const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) {
 	const admittedConfig = GameConfigSchema.parse(trace.config);
 	const config = prepareGameConfigFn(admittedConfig);
+	const currentPreferences = {
+		simpleMode: false,
+		cheats: false,
+	};
 	const identities: string[] = [];
 	let issued = 0;
 	const identityFx = Effect.sync(() => {
@@ -319,6 +324,7 @@ const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) 
 		initial: trace.initial,
 		seed: `recorded:${trace.name}`,
 		identityNamespace: `recorded:${trace.name}`,
+		preferences: currentPreferences,
 	});
 	const restored = yield* (
 		trace.initial.kind === "new"
@@ -401,7 +407,9 @@ const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) 
 					.otherwise(({ command }) => command);
 				const label = `${trace.name}[${index}] ${operation.op}`;
 				const firstToken = identities.length;
-				const reference = yield* referenceOperationFx(operation).pipe(Effect.result);
+				const reference = yield* referenceOperationFx(operation, currentPreferences).pipe(
+					Effect.result,
+				);
 				const after = yield* store.read;
 				const tape = identities.slice(firstToken);
 				const observed = readRecordedFn(
@@ -483,6 +491,7 @@ const runTraceFx = Effect.fn("runRecordedCoreTraceFx")(function* (trace: Trace) 
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 					...(restored.success === undefined
 						? {}
 						: {
@@ -715,9 +724,10 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				},
 				{
 					command: {
-						op: "cheat.setEnabled",
+						op: "session.preferences",
 						payload: {
-							enabled: true,
+							simpleMode: false,
+							cheats: true,
 						},
 					},
 				},
@@ -802,9 +812,10 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 			{
 				command: {
-					op: "game.setSimpleMode",
+					op: "session.preferences",
 					payload: {
-						enabled: true,
+						simpleMode: true,
+						cheats: false,
 					},
 				},
 			},
@@ -987,12 +998,12 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			},
 			{
 				command: {
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: true,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				},
-				checkFn: (_value, runtime) => {
+				checkFn: (value, runtime) => {
+					assert.equal(value, true);
+					assert.equal(runtime.entrySeen, true);
 					assert.equal(runtime.jobs.length, 1);
 					assert.equal(runtime.jobs[0]?.remainingMs, 0);
 					assert.equal(itemFn(runtime, "owner").counters?.charge?.value, 5);
@@ -1080,10 +1091,12 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				},
 				{
 					command: {
-						op: "game.setSimpleMode",
-						payload: {
-							enabled: true,
-						},
+						op: "game.acknowledgeEntry",
+						payload: {},
+					},
+					checkFn: (value, runtime) => {
+						assert.equal(value, true);
+						assert.equal(runtime.entrySeen, true);
 					},
 				},
 			],
@@ -1465,10 +1478,12 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				},
 				{
 					command: {
-						op: "game.setSimpleMode",
-						payload: {
-							enabled: true,
-						},
+						op: "game.acknowledgeEntry",
+						payload: {},
+					},
+					checkFn: (value, runtime) => {
+						assert.equal(value, true);
+						assert.equal(runtime.entrySeen, true);
 					},
 				},
 			],

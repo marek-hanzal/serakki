@@ -272,7 +272,6 @@ export const lineRunRuntime = ({
 		});
 	return {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

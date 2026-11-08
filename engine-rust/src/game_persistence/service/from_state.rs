@@ -39,8 +39,6 @@ struct SavedState {
     #[serde(skip_serializing_if = "Option::is_none")]
     space_simulation_cursor: Option<u64>,
     #[serde(default)]
-    simple_mode: bool,
-    #[serde(default)]
     entry_seen: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     current_playlist_uid: Option<String>,

@@ -1,5 +1,4 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -18,7 +17,6 @@ it("creates a detached complete state that constructs one fresh session", async 
 	try {
 		expect(first.getSnapshotFn().entrySeen).toBe(false);
 		await first.runFn(startFx());
-		await first.runFn(setSimpleModeFx(false));
 		expect(await first.runFn(acknowledgeGameEntryFx())).toBe(true);
 		const acknowledged = first.getSnapshotFn();
 		expect(await first.runFn(acknowledgeGameEntryFx())).toBe(false);
@@ -26,9 +24,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 		const state = fromRuntimeFn({
 			runtime: first.getSnapshotFn(),
 		});
-		expect(state.simpleMode).toBe(false);
 		expect(state.entrySeen).toBe(true);
-		await first.runFn(setSimpleModeFx(true));
 		await first.runFn(
 			spawnItemFx({
 				id: "runtime:later",
@@ -55,13 +51,6 @@ it("creates a detached complete state that constructs one fresh session", async 
 		try {
 			expect(restored.getSnapshotFn().entrySeen).toBe(true);
 			expect(await restored.runFn(acknowledgeGameEntryFx())).toBe(false);
-			expect(restored.getSnapshotFn().simpleMode).toBe(false);
-			expect(
-				fromRuntimeFn({
-					runtime: restored.getSnapshotFn(),
-				}).simpleMode,
-			).toBe(false);
-			expect(first.getSnapshotFn().simpleMode).toBe(true);
 			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toEqual(
 				first
 					.getSnapshotFn()

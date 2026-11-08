@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { Clock, Effect, Exit, Layer, SynchronizedRef } from "effect";
 
 import type { TickPerformance } from "~/game-tick/type/TickPerformance";
@@ -16,6 +17,7 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 	const tickClockFx = yield* TickClockFx;
 	const observedAtMs = yield* tickClockFx;
 	const runtimeFx = yield* RuntimeFx;
+	const cheatsEnabledFx = yield* CheatModeFx;
 	const cursor = yield* SynchronizedRef.make<TickCursor>({
 		observedAtMs,
 		lastStepAtMs: observedAtMs,
@@ -41,7 +43,7 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 				const nowMs = yield* tickClockFx;
 				const runtime = yield* runtimeFx.read;
 				const accelerated =
-					runtime.cheats.enabled &&
+					(yield* cheatsEnabledFx) &&
 					runtime.cheats.speedUpGameplay &&
 					speedUpMultiplier > 1;
 				const wallStepMs = SimulationStepMs / (accelerated ? speedUpMultiplier : 1);

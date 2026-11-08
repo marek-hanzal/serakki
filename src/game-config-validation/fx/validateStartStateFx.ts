@@ -32,7 +32,6 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 		planStartFx({
 			runtime: {
 				cheats: {
-					enabled: false,
 					everEnabled: false,
 					speedUpGameplay: false,
 				},

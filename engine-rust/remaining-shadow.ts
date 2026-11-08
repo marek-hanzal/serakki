@@ -398,9 +398,10 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 				startFn("owner", "pick"),
 				advanceFn(1),
 				{
-					op: "cheat.setEnabled",
+					op: "session.preferences",
 					payload: {
-						enabled: true,
+						simpleMode: false,
+						cheats: true,
 					},
 				},
 			],
@@ -408,7 +409,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 				assert.deepEqual(state.items, largeMaterial.state.items);
 				assert.deepEqual(state.spaceUidByInstance, largeMaterial.state.spaceUidByInstance);
 				assert.equal(state.jobs.length, 0);
-				assert.equal(state.cheats.enabled, true);
+				assert.equal(state.cheats.everEnabled, true);
 			},
 		},
 	] satisfies readonly OutcomeTrace[];

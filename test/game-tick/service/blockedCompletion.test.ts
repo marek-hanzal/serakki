@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -31,6 +31,8 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 
 describe("blocked job completion", () => {
 	it("keeps paid work until both placement and availability permit completion", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const transitions = yield* CommittedTransitionsFx;
@@ -59,9 +61,9 @@ describe("blocked job completion", () => {
 						hydrated,
 					] as const),
 				);
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* setGameTimeFx(0);
 				const blockers = hydrated.items
 					.filter((item) => item.item.uid === "blocker")
@@ -91,6 +93,7 @@ describe("blocked job completion", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createBlockedCompletionTestConfig(),
 				}),
 			),

@@ -34,6 +34,10 @@ const warmupSteps = 7 * stepsPerRotation;
 const measuredSteps = 14 * stepsPerRotation;
 const seed = "engine-benchmark:998:paired";
 const namespace = "benchmark:measure";
+const preferences = {
+	simpleMode: false,
+	cheats: false,
+} as const;
 const operation = JSON.stringify({
 	op: "simulation.advance",
 	payload: {
@@ -135,6 +139,7 @@ const wasmFx = (input: Prepared) =>
 				JSON.stringify({
 					checkpoint: input.checkpoint,
 					config: input.config,
+					preferences,
 					revisions: input.revisions,
 					seed,
 					identityNamespace: namespace,
@@ -275,6 +280,7 @@ const prepareFx = (input: EngineBenchmarkInputSchema.Type) =>
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					cheatsEnabledFx: Effect.succeed(preferences.cheats),
 				}),
 			),
 			Effect.provideService(
@@ -482,6 +488,7 @@ const runCycleFx = (input: Prepared, mode: "ts" | "rust" | "parity") =>
 				GameRuntimeLayerFx({
 					config,
 					initialRuntime,
+					cheatsEnabledFx: Effect.succeed(preferences.cheats),
 				}),
 			),
 			Effect.provideService(

@@ -35,12 +35,14 @@ it.effect(
 					config: createJobTestConfig(),
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: false,
 					},
 					simulation: {
 						mode: "automatic",
 						speedUpMultiplier: 1,
-						enableCheats: false,
 					},
 					persistence: {
 						kind: "none",

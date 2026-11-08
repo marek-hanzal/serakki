@@ -141,12 +141,17 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 		}),
 	};
 	const config = prepareGameConfigFn(fixture.config);
+	const currentPreferences = {
+		simpleMode: false,
+		cheats: false,
+	};
 	const initialRuntime = yield* fromStateFx({
 		state: fixture.state,
 	}).pipe(
 		Effect.provide(
 			GameRuntimeLayerFx({
 				config,
+				cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 			}),
 		),
 	);
@@ -173,6 +178,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 					),
 					seed: "production-gameplay-seed",
 					identityNamespace: namespace,
+					preferences: currentPreferences,
 				}),
 			);
 			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
@@ -364,6 +370,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 				),
 				seed: "deep-probe",
 				identityNamespace: "deep-probe",
+				preferences: currentPreferences,
 			});
 			assert.throws(
 				() => {
@@ -386,6 +393,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 				GameRuntimeLayerFx({
 					config,
 					initialRuntime,
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 				}),
 			),
 			Effect.provideService(

@@ -3,7 +3,7 @@ import { z } from "zod";
 export const CheatAvailabilitySchema = z.boolean().meta({
 	id: "CheatAvailabilitySchema",
 	description:
-		"The application-wide preference that exposes save-scoped cheat tooling without enabling cheats in any Game.",
+		"The global player permission for cheat tooling and engine commands, independent of saves.",
 });
 
 export type CheatAvailabilitySchema = typeof CheatAvailabilitySchema;

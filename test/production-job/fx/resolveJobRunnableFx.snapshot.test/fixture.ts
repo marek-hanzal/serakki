@@ -161,7 +161,6 @@ export const runtimeFn = (
 	],
 ): RuntimeSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

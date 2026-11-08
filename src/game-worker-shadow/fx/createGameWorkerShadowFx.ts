@@ -40,6 +40,7 @@ export namespace createGameWorkerShadowFx {
 		readonly module: RustShadowModule;
 		readonly config: GameWorkerProtocolSchema.Open["config"];
 		readonly initial: GameWorkerProtocolSchema.Open["initial"];
+		readonly preferences: GameWorkerProtocolSchema.Open["preferences"];
 		readonly sessionId: string;
 		readonly reportFn: (report: Report) => void;
 	}
@@ -196,6 +197,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	module,
 	config,
 	initial,
+	preferences,
 	sessionId,
 	reportFn,
 }: createGameWorkerShadowFx.Props): Effect.fn.Return<createGameWorkerShadowFx.Output> {
@@ -207,6 +209,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	const identityFx = yield* RuntimeIdentityFx;
 	let bootstrapIdentities: string[] | null = [];
 	const sessionJson = JSON.stringify({
+		preferences,
 		config,
 		initial: match(initial)
 			.with(

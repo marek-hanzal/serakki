@@ -244,10 +244,8 @@
 	"state": {
 		"time": 720,
 		"spaceSimulationCursor": 7,
-		"simpleMode": false,
 		"entrySeen": false,
 		"cheats": {
-			"enabled": false,
 			"everEnabled": false,
 			"speedUpGameplay": false
 		},

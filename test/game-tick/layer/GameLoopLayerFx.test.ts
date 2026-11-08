@@ -1,7 +1,7 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TickLayerFx } from "~/game-tick/layer/TickLayerFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { Deferred, Effect } from "effect";
 import { TestClock } from "effect/testing";
@@ -137,8 +137,9 @@ describe("GameLoopLayerFx", () => {
 		});
 	});
 
-	it.effect("schedules individual accelerated steps at five-millisecond wall boundaries", () =>
-		Effect.gen(function* () {
+	it.effect("schedules individual accelerated steps at five-millisecond wall boundaries", () => {
+		let cheatsEnabled = false;
+		return Effect.gen(function* () {
 			yield* spawnItemFx({
 				id: "runtime:loop-forge",
 				itemUid: "forge",
@@ -154,9 +155,9 @@ describe("GameLoopLayerFx", () => {
 					},
 				},
 			});
-			yield* setCheatEnabledFx({
-				enabled: true,
-			});
+			yield* Effect.sync(() => {
+				cheatsEnabled = true;
+			}).pipe(Effect.andThen(markCheatsEnabledFx()));
 			yield* setSpeedUpGameplayFx({
 				enabled: true,
 			});
@@ -185,11 +186,12 @@ describe("GameLoopLayerFx", () => {
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: prepareGameConfigFn(createTickFailureTestConfig()),
 				}),
 			),
-		),
-	);
+		);
+	});
 
 	it.effect("commits one producer outcome on the exact fixed-step completion boundary", () =>
 		Effect.gen(function* () {

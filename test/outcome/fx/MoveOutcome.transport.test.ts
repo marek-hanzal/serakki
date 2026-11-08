@@ -75,7 +75,6 @@ it("autonomous transport uses the actual destination center independently of the
 				config,
 				state: {
 					cheats: {
-						enabled: false,
 						everEnabled: false,
 						speedUpGameplay: false,
 					},

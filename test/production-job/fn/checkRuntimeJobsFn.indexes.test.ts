@@ -34,7 +34,6 @@ const job: JobSchema.Type = {
 const runtimeFn = (overrides: Partial<RuntimeSchema.Type>): RuntimeSchema.Type => ({
 	time: 720,
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

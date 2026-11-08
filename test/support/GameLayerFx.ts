@@ -15,6 +15,7 @@ export namespace GameLayerFx {
 		config: GameConfigSchema.Type;
 		state?: StateSchema.Type;
 		speedUpMultiplier?: number;
+		cheatsEnabledFx?: Effect.Effect<boolean>;
 	}
 }
 
@@ -23,12 +24,14 @@ export const GameLayerFx = ({
 	config: canonicalConfig,
 	state,
 	speedUpMultiplier,
+	cheatsEnabledFx,
 }: GameLayerFx.Props) => {
 	const config = prepareGameConfigFn(canonicalConfig);
 	const makeGameLayer = (initialRuntime?: RuntimeSchema.Type) => {
 		const runtime = GameRuntimeLayerFx({
 			config,
 			initialRuntime,
+			cheatsEnabledFx,
 		});
 		const clock = TickTestClockLayer;
 		const tick = TickLayerFx({

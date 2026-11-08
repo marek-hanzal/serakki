@@ -45,7 +45,6 @@ describe("Game fatal-state diagnostics", () => {
 			],
 			runtime: {
 				cheats: {
-					enabled: false,
 					everEnabled: false,
 					speedUpGameplay: false,
 				},

@@ -1,3 +1,10 @@
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
+import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -11,7 +18,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 
-import { Cause, Deferred, Effect, Exit, Fiber, Option, Scope } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Layer, Option, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
@@ -33,6 +40,11 @@ const encodeJsonFn = (value: unknown) => new TextEncoder().encode(JSON.stringify
 const createGameFx = ({
 	directoryStorage,
 	saveStorage,
+	registry = AtomRegistry.make(),
+	cheatPreferences = {
+		readFx: Effect.succeed(false),
+		writeFx: () => Effect.void,
+	},
 	simpleModePreferences = {
 		readFx: Effect.succeed(false),
 		writeFx: () => Effect.void,
@@ -47,6 +59,8 @@ const createGameFx = ({
 }: Omit<createGameFromPackageFx.Props, "runRendererEffectFn"> & {
 	readonly directoryStorage: GameDirectoryStorage;
 	readonly saveStorage: GameSaveStorage;
+	readonly registry?: AtomRegistry.AtomRegistry;
+	readonly cheatPreferences?: CheatAvailabilityPreferences;
 	readonly simpleModePreferences?: SimpleModePreferences;
 	readonly onboardingPreferences?: GameOnboardingPreferences;
 }) =>
@@ -78,6 +92,8 @@ const createGameFx = ({
 		)
 		.pipe(
 			Effect.provideService(GameDirectoryStorage, directoryStorage),
+			Effect.provideService(AtomRegistry.AtomRegistry, registry),
+			Effect.provideService(CheatAvailabilityPreferences, cheatPreferences),
 			Effect.provideService(SimpleModePreferences, simpleModePreferences),
 			Effect.provideService(GameSaveStorage, saveStorage),
 			Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
@@ -99,9 +115,10 @@ const createActiveGameFx = (...args: Parameters<typeof createGameFx>) =>
 
 const spawnWaterFn = async (game: Effect.Success<ReturnType<typeof createGameFx>>) => {
 	await game.requestFn({
-		op: "cheat.setEnabled",
+		op: "session.preferences",
 		payload: {
-			enabled: true,
+			simpleMode: false,
+			cheats: true,
 		},
 	});
 	return game.requestFn({
@@ -424,66 +441,274 @@ describe("createGameFx", () => {
 		vi.unstubAllGlobals();
 	});
 
-	it("starts an admitted new game with authored introduction and restores without starting twice", async () => {
-		const content = "# Welcome\n\nBuild **something**.\n\n- Have fun";
-		const storages = await createStorages("1.0", content);
-		let defaultSimpleMode = true;
+	it("uses current global preferences during drag and restore while preserving world and cheat history", async () => {
+		const storages = await createStorages("1.0", "# Welcome");
+		const registry = AtomRegistry.make();
+		const scope = Effect.runSync(Scope.make());
+		const preferences = await Effect.runPromise(
+			createPreferencesFx({
+				readFx: Effect.succeed(null),
+				writeFx: () => Effect.void,
+			}).pipe(Scope.provide(scope)),
+		);
+		const selectFn = async (simpleMode: boolean, cheats: boolean) => {
+			await Effect.runPromise(preferences.simpleModePreferences.writeFx(simpleMode));
+			registry.set(SimpleModePreferenceAtom, simpleMode);
+			await Effect.runPromise(preferences.cheatPreferences.writeFx(cheats));
+			registry.set(CheatAvailabilityAtom, cheats);
+		};
 		const loadFn = () =>
 			Effect.runPromise(
 				createActiveGameFx({
 					packageId: storages.packageId,
 					directoryStorage: storages.directoryStorage,
 					saveStorage: storages.saveStorage,
-					simpleModePreferences: {
-						readFx: Effect.sync(() => defaultSimpleMode),
-						writeFx: () => Effect.void,
-					},
+					simpleModePreferences: preferences.simpleModePreferences,
+					cheatPreferences: preferences.cheatPreferences,
+					registry,
 				}),
 			);
-		const game = await loadFn();
-		let spawnedId: string | undefined;
-		try {
-			expect(
-				(
-					await game.requestFn({
-						op: "board.read",
-						payload: {},
-					})
-				).value,
-			).toMatchObject({
-				kind: "ready",
-				board: {
-					actors: [
-						expect.any(Object),
-					],
-				},
+		const readAssistanceFn = async (game: Awaited<ReturnType<typeof loadFn>>) => {
+			const stopFn = game.observeBoardFn();
+			const board = await game.requestFn({
+				op: "board.read",
+				payload: {},
 			});
-			spawnedId = (await spawnWaterFn(game)).itemId;
-			expect(game.getStatusFn().simpleMode).toBe(true);
-			await Effect.runPromise(game.flushSaveFx);
-			expect(storages.readSaved()).not.toBeNull();
-		} finally {
-			await Effect.runPromise(game.disposeFx);
-		}
-		defaultSimpleMode = false;
-		const restored = await loadFn();
-		try {
-			expect(restored.getStatusFn().simpleMode).toBe(true);
-			await restored.requestFn({
-				op: "game.setSimpleMode",
+			if (board.value.kind !== "ready") throw new Error("Expected ready Board.");
+			const source = board.value.board.actors[0];
+			if (source === undefined) throw new Error("Expected initial Water.");
+			const interactionId = game.allocateInteractionIdFn();
+			await game.requestFn({
+				op: "interaction.start",
 				payload: {
-					enabled: false,
+					origin: {
+						kind: "tool",
+					},
+					interactionId,
+					source: {
+						itemId: source.id,
+						itemUid: source.itemUid,
+						location: {
+							scope: "board",
+							space: board.value.board.space,
+							position: source.position,
+						},
+					},
 				},
 			});
+			return {
+				stopFn,
+				interactionId,
+			};
+		};
+		let game: Awaited<ReturnType<typeof loadFn>> | undefined;
+		try {
+			await selectFn(true, true);
+			game = await loadFn();
+			const first = game;
+			const drag = await readAssistanceFn(first);
+			const assistanceFn = (activeGame: typeof first) => {
+				const interaction = activeGame.getViewFn().view.interaction;
+				return interaction?.state === "active" ? interaction.assistance.enabled : undefined;
+			};
+			await vi.waitFor(() => expect(assistanceFn(first)).toBe(true));
+			await selectFn(false, false);
+			await vi.waitFor(() => {
+				expect(first.getStatusFn().cheats.enabled).toBe(false);
+				expect(assistanceFn(first)).toBe(false);
+				expect(first.getViewFn().view.interaction?.interactionId).toBe(drag.interactionId);
+			});
+			await expect(
+				first.requestFn({
+					op: "cheat.spawnItem",
+					payload: {
+						itemUid: "water",
+					},
+				}),
+			).rejects.toMatchObject({
+				code: "cheats-disabled",
+			});
+			await selectFn(true, true);
+			await vi.waitFor(() => expect(assistanceFn(first)).toBe(true));
+			await first.requestFn({
+				op: "interaction.cancel",
+				payload: {
+					interactionId: drag.interactionId,
+				},
+			});
+			drag.stopFn();
+			const spawned = await first.requestFn({
+				op: "cheat.spawnItem",
+				payload: {
+					itemUid: "water",
+				},
+			});
+			await first.requestFn({
+				op: "cheat.setSpeedUp",
+				payload: {
+					enabled: true,
+				},
+			});
+			await Effect.runPromise(first.flushSaveFx);
+			const bytes = storages.readSaved();
+			if (bytes === null) throw new Error("Expected saved world.");
+			const saved = await Effect.runPromise(decodeSerakkiSaveFx(bytes));
+			expect(saved.state).not.toHaveProperty("simpleMode");
+			expect(saved.state.cheats).toEqual({
+				everEnabled: true,
+				speedUpGameplay: true,
+			});
+			await Effect.runPromise(first.disposeFx);
+			game = undefined;
+			await selectFn(false, false);
+			game = await loadFn();
+			const restored = game;
+			expect(restored.getStatusFn().cheats).toEqual({
+				enabled: false,
+				everEnabled: true,
+				speedUpGameplay: true,
+			});
+			expect(restored.getStatusFn().playback.speedMultiplier).toBe(1);
+			const restoredDrag = await readAssistanceFn(restored);
+			await vi.waitFor(() => expect(assistanceFn(restored)).toBe(false));
 			const board = await restored.requestFn({
 				op: "board.read",
 				payload: {},
 			});
 			if (board.value.kind !== "ready") throw new Error("Expected restored Board.");
 			expect(board.value.board.actors).toHaveLength(2);
-			expect(board.value.board.actors.map(({ id }) => id)).toContain(spawnedId);
+			expect(board.value.board.actors.map(({ id }) => id)).toContain(spawned.itemId);
+			await selectFn(true, true);
+			await vi.waitFor(() => {
+				expect(restored.getStatusFn().cheats.enabled).toBe(true);
+				expect(assistanceFn(restored)).toBe(true);
+			});
+			await restored.requestFn({
+				op: "interaction.cancel",
+				payload: {
+					interactionId: restoredDrag.interactionId,
+				},
+			});
+			restoredDrag.stopFn();
 		} finally {
-			await Effect.runPromise(restored.disposeFx);
+			if (game !== undefined) await Effect.runPromise(game.disposeFx);
+			registry.dispose();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+		}
+	});
+
+	it("keeps an accepted global setting when it settles during Game bootstrap", async () => {
+		const storages = await createStorages("1.0");
+		const scope = Effect.runSync(Scope.make());
+		const preferences = await Effect.runPromise(
+			createPreferencesFx({
+				readFx: Effect.succeed(null),
+				writeFx: () => Effect.void,
+			}).pipe(Scope.provide(scope)),
+		);
+		const registry = RendererAtomRegistry;
+		const cheatRead = Promise.withResolvers<void>();
+		const releaseCheatRead = Promise.withResolvers<void>();
+		const writeAcknowledged = Promise.withResolvers<void>();
+		await Effect.runPromise(
+			RendererRuntime.installFx(
+				Layer.succeed(SimpleModePreferences, {
+					readFx: preferences.simpleModePreferences.readFx,
+					writeFx: (selected) =>
+						preferences.simpleModePreferences
+							.writeFx(selected)
+							.pipe(Effect.andThen(Effect.promise(() => writeAcknowledged.promise))),
+				}),
+			),
+		);
+		const unmountFn = registry.mount(SettingsCommandAtom);
+		const opening = Effect.runPromise(
+			createActiveGameFx({
+				packageId: storages.packageId,
+				directoryStorage: storages.directoryStorage,
+				saveStorage: storages.saveStorage,
+				registry,
+				simpleModePreferences: preferences.simpleModePreferences,
+				cheatPreferences: {
+					readFx: Effect.promise(() => {
+						cheatRead.resolve();
+						return releaseCheatRead.promise;
+					}).pipe(Effect.andThen(preferences.cheatPreferences.readFx)),
+					writeFx: preferences.cheatPreferences.writeFx,
+				},
+			}),
+		);
+		let game: Awaited<typeof opening> | undefined;
+		try {
+			await cheatRead.promise;
+			registry.set(SettingsCommandAtom, {
+				action: "simple-mode",
+				enabled: true,
+			});
+			await vi.waitFor(async () =>
+				expect(await Effect.runPromise(preferences.simpleModePreferences.readFx)).toBe(
+					true,
+				),
+			);
+			expect(registry.get(SimpleModePreferenceAtom)).toBe(false);
+			unmountFn();
+			writeAcknowledged.resolve();
+			await vi.waitFor(() => expect(registry.get(SimpleModePreferenceAtom)).toBe(true));
+			releaseCheatRead.resolve();
+			game = await opening;
+			expect(await Effect.runPromise(preferences.simpleModePreferences.readFx)).toBe(true);
+			expect(registry.get(SimpleModePreferenceAtom)).toBe(true);
+			const stopBoardFn = game.observeBoardFn();
+			const board = await game.requestFn({
+				op: "board.read",
+				payload: {},
+			});
+			if (board.value.kind !== "ready") throw new Error("Expected ready Board.");
+			const source = board.value.board.actors[0];
+			if (source === undefined) throw new Error("Expected Water.");
+			const interactionId = game.allocateInteractionIdFn();
+			await game.requestFn({
+				op: "interaction.start",
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					interactionId,
+					source: {
+						itemId: source.id,
+						itemUid: source.itemUid,
+						location: {
+							scope: "board",
+							space: board.value.board.space,
+							position: source.position,
+						},
+					},
+				},
+			});
+			const current = game;
+			await vi.waitFor(() =>
+				expect(current.getViewFn().view.interaction).toMatchObject({
+					state: "active",
+					assistance: {
+						enabled: true,
+					},
+				}),
+			);
+			await game.requestFn({
+				op: "interaction.cancel",
+				payload: {
+					interactionId,
+				},
+			});
+			stopBoardFn();
+		} finally {
+			writeAcknowledged.resolve();
+			releaseCheatRead.resolve();
+			const opened = game ?? (await opening);
+			await Effect.runPromise(opened.disposeWithoutSaveFx);
+			unmountFn();
+			await RendererRuntime.dispose();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
 		}
 	});
 

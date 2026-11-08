@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -71,7 +71,10 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 
 describe("GameSession Speed up admission", () => {
 	it("admits independent owner jobs before one shared Tick settles them", async () => {
+		let cheatsEnabled = false;
+
 		const session = await createTestGameSession({
+			cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
@@ -83,9 +86,9 @@ describe("GameSession Speed up admission", () => {
 					yield* setSpeedUpGameplayFx({
 						enabled: true,
 					});
-					yield* setCheatEnabledFx({
-						enabled: true,
-					});
+					yield* Effect.sync(() => {
+						cheatsEnabled = true;
+					}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				}),
 			);
 			const first = await session.runFn(

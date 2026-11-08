@@ -8,7 +8,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startFx } from "~/game-start/fx/startFx";
@@ -39,8 +38,10 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 	);
 	const scope = Effect.runSync(Scope.make());
 	const failures: unknown[] = [];
+	let simpleMode = false;
 	const interaction = await Effect.runPromise(
 		createGameWorkerInteractionFx({
+			readSimpleModeFn: () => simpleMode,
 			session,
 			config,
 			dirtyFn: () => undefined,
@@ -105,6 +106,9 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 			),
 		);
 	return {
+		setSimpleModeFn: (enabled: boolean) => {
+			simpleMode = enabled;
+		},
 		session,
 		interaction,
 		failures,
@@ -204,7 +208,7 @@ describe("Worker item interaction ownership", () => {
 					},
 				}),
 			);
-			await fixture.session.runFn(setSimpleModeFx(true));
+			fixture.setSimpleModeFn(true);
 			expect(await fixture.beginFn(1)).toBe(true);
 			const held = fixture.session
 				.getSnapshotFn()

@@ -72,7 +72,9 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 	config,
 	dirtyFn,
 	failFn,
+	readSimpleModeFn,
 }: {
+	readonly readSimpleModeFn: () => boolean;
 	readonly session: GameSession;
 	readonly config: GameConfig;
 	readonly dirtyFn: () => void;
@@ -276,11 +278,12 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			)
 			.exhaustive();
 	const readAssistanceFn = (
+		enabled: boolean,
 		runtime: RuntimeSchema.Type,
 		source: RuntimeSchema.Type["items"][number],
 	) => {
 		const candidateItemIds: string[] = [];
-		if (runtime.simpleMode !== true || source.location.scope !== "board")
+		if (!enabled || source.location.scope !== "board")
 			return {
 				enabled: false,
 				candidateItemIds,
@@ -360,7 +363,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 				sourceItemId: value.source.itemId,
 				targetRevision: value.targetRevision,
 				preview,
-				assistance: readAssistanceFn(runtime, source),
+				assistance: readAssistanceFn(readSimpleModeFn(), runtime, source),
 			} satisfies GameViewSchema.Interaction;
 		});
 	const closeFx = Effect.sync(() => {

@@ -13,7 +13,6 @@ const config = prepareGameConfigFn(startTestConfig);
 const runtimeWithIdsFn = (ids: readonly string[]) =>
 	RuntimeSchema.parse({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

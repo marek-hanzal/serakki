@@ -13,7 +13,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
@@ -60,9 +60,10 @@ const operations = [
 	startFn("mate", "late"),
 	advanceFn(1),
 	{
-		op: "cheat.setEnabled",
+		op: "session.preferences",
 		payload: {
-			enabled: true,
+			simpleMode: false,
+			cheats: true,
 		},
 	} as const,
 	retimeFn(720.99),
@@ -145,12 +146,17 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 	}[] = [];
 	for (const { name, fixture, trace } of traces) {
 		const config = prepareGameConfigFn(fixture.config);
+		const currentPreferences = {
+			simpleMode: false,
+			cheats: false,
+		};
 		const initialRuntime = yield* fromStateFx({
 			state: fixture.state,
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 				}),
 			),
 		);
@@ -177,6 +183,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 						),
 						seed: "completion-gameplay-seed",
 						identityNamespace: namespace,
+						preferences: currentPreferences,
 					}),
 				);
 				yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
@@ -215,9 +222,15 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 						)
 						.with(
 							{
-								op: "cheat.setEnabled",
+								op: "session.preferences",
 							},
-							({ payload }) => setCheatEnabledFx(payload),
+							({ payload }) =>
+								Effect.gen(function* () {
+									currentPreferences.simpleMode = payload.simpleMode;
+									currentPreferences.cheats = payload.cheats;
+									yield* markCheatsEnabledFx();
+									return {};
+								}),
 						)
 						.with(
 							{
@@ -302,6 +315,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 					GameRuntimeLayerFx({
 						config,
 						initialRuntime,
+						cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 					}),
 				),
 				Effect.provideService(

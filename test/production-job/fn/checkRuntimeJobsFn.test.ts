@@ -32,7 +32,6 @@ const jobFn = (id: string, overrides: Partial<RuntimeSchema.Type["jobs"][number]
 const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type => ({
 	time: 720,
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

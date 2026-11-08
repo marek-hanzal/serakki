@@ -46,7 +46,6 @@ export const loaded = prepareGameConfigFn({
 
 export const createRuntimeFn = (): RuntimeSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

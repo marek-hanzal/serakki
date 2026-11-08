@@ -57,7 +57,6 @@ const fixtureFn = (): RuntimeSchema.Type => {
 	});
 	return {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

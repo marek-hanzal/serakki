@@ -12,7 +12,6 @@ export namespace useCheatsModel {
 		readonly enabled: boolean;
 		readonly speedUpGameplay: boolean;
 		readonly status: updateGameCheatsAtom.State;
-		readonly setEnabledFn: (enabled: boolean) => void;
 		readonly setSpeedUpGameplayFn: (enabled: boolean) => void;
 	}
 	export interface Model extends View {
@@ -30,17 +29,6 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 			runCommandFn({
 				action: "control",
 				runFx,
-			});
-		},
-		[
-			runCommandFn,
-		],
-	);
-	const setEnabledFn = useCallback(
-		(enabled: boolean) => {
-			runCommandFn({
-				action: "cheat-mode",
-				enabled,
 			});
 		},
 		[
@@ -65,7 +53,6 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 			speedUpGameplay: cheats.speedUpGameplay,
 			status: commandState,
 			requestControlFn,
-			setEnabledFn,
 			setSpeedUpGameplayFn,
 		}),
 		[
@@ -73,7 +60,6 @@ export const useCheatsModel = (game: PlayableGame): useCheatsModel.Model => {
 			cheats.speedUpGameplay,
 			commandState,
 			requestControlFn,
-			setEnabledFn,
 			setSpeedUpGameplayFn,
 		],
 	);

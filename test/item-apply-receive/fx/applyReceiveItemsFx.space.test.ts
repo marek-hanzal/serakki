@@ -110,7 +110,6 @@ const boardItem = (
 
 const makeState = (): StateSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

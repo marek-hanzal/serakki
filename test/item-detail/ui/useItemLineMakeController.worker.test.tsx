@@ -49,12 +49,14 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 					config: createTickFailureTestConfig(),
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
 						speedUpMultiplier: 25,
-						enableCheats: true,
 					},
 					persistence: {
 						kind: "host",

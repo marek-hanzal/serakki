@@ -43,7 +43,6 @@ export const itemFn = (id: string, location = boardFn(), item = water): RuntimeI
 });
 export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type => ({
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

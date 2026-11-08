@@ -152,11 +152,6 @@ it("keeps an accepted Settings departure when Cheats availability is revoked bef
 
 it.each([
 	{
-		action: "Cheat mode",
-		selector: '[data-ui="CheatsEnabledForGame"] input',
-		enabled: false,
-	},
-	{
 		action: "Speed up",
 		selector: '[data-ui="CheatsSpeedUpGameplay"] input',
 		enabled: true,
@@ -167,14 +162,15 @@ it.each([
 		const game = await createLiveGameFn();
 		if (scenario.enabled)
 			await game.requestFn({
-				op: "cheat.setEnabled",
+				op: "session.preferences",
 				payload: {
-					enabled: true,
+					simpleMode: false,
+					cheats: true,
 				},
 			});
 		const admittedFn = vi.spyOn(game, "requestFn");
 		const f = await mountCheatsFn(game);
-		const retainedFn = scenario.enabled ? f.model.setSpeedUpGameplayFn : f.model.setEnabledFn;
+		const retainedFn = f.model.setSpeedUpGameplayFn;
 		const before = game.getStatusFn().cheats;
 		const settings = f.router.routesById["/desktop/_launcher/settings/game"];
 		const previous = settings.options.beforeLoad;

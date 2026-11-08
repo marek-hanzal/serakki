@@ -208,7 +208,6 @@ const state = ({
 }) =>
 	({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

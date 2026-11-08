@@ -8,7 +8,7 @@ import type { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readControlCursorSemanticFn } from "~/ui/fn/readControlCursorSemanticFn";
 
-/** Renders the small save-scoped cheat option surface from one authoritative model. */
+/** Renders the save-scoped Speed up option from one authoritative model. */
 export const Cheats = ({
 	model,
 	onBackFn,
@@ -30,43 +30,13 @@ export const Cheats = ({
 				<header className="mb-6 grid gap-2">
 					<h1 className="text-xl font-semibold">{translate("Cheats")}</h1>
 					<p className="text-sm leading-6 text-muted">
-						{translate("These options belong only to this saved game.")}
+						{translate(
+							"Speed up belongs to this saved game. Enable cheats in Settings to use it.",
+						)}
 					</p>
 				</header>
 
 				<div className="ak-list grid gap-2">
-					<label
-						className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
-						{...readDataUiFn({
-							dataUi: "CheatsEnabledForGame",
-							state: {
-								pending: model.blocked,
-								cursor: readControlCursorSemanticFn({
-									disabled: model.blocked,
-									intent: cursorIntent,
-								}),
-							},
-						})}
-					>
-						<span className="grid gap-1">
-							<span className="text-sm font-semibold">
-								{translate("Enable cheats for this game")}
-							</span>
-							<span className="text-sm leading-5 text-muted">
-								{translate(
-									"Permanently marks this save as having used cheats once enabled.",
-								)}
-							</span>
-						</span>
-						<input
-							type="checkbox"
-							checked={model.enabled}
-							className="size-5 shrink-0 accent-accent"
-							disabled={model.blocked}
-							onChange={(event) => model.setEnabledFn(event.currentTarget.checked)}
-						/>
-					</label>
-
 					<label
 						className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-enabled=false]:cursor-default data-[ui-enabled=false]:opacity-60 data-[ui-pending=true]:cursor-progress"
 						{...readDataUiFn({

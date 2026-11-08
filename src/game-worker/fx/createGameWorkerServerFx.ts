@@ -1,3 +1,4 @@
+import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
@@ -16,8 +17,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
@@ -142,7 +142,7 @@ const readLifecycleAdmissionFn = (
 	match(lifecycle)
 		.with("active", () => null)
 		.with("prepared", () =>
-			controlFn(op) || queryFn(op)
+			controlFn(op) || queryFn(op) || op === "session.preferences"
 				? null
 				: {
 						code: "not-active" as const,
@@ -240,7 +240,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				paused,
 				running: lifecycle === "active" && mode === "automatic" && !paused,
 				speedMultiplier:
-					runtime?.cheats.enabled && runtime.cheats.speedUpGameplay
+					opened?.preferences.cheats && runtime?.cheats.speedUpGameplay
 						? Math.max(1, opened?.simulation.speedUpMultiplier ?? 1)
 						: 1,
 			},
@@ -264,9 +264,11 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			opened?.config.start.currentSpaceUid ??
 			runtime.currentSpace,
 		currentPlaylistUid: runtime.currentPlaylistUid ?? null,
-		simpleMode: runtime.simpleMode ?? false,
 		entrySeen: runtime.entrySeen ?? false,
-		cheats: runtime.cheats,
+		cheats: {
+			...runtime.cheats,
+			enabled: opened?.preferences.cheats ?? false,
+		},
 	});
 	const postFn = (message: GameWorkerProtocolSchema.Type) => {
 		if (!transportAvailable) return;
@@ -587,12 +589,14 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					module: rustShadowModule,
 					config: payload.config,
 					initial: payload.initial,
+					preferences: payload.preferences,
 					sessionId,
 					reportFn: reportRustShadowFn,
 				});
 				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
 			}
 			const createFx = createGameSessionFx({
+				cheatsEnabledFx: Effect.sync(() => opened?.preferences.cheats ?? false),
 				config,
 				startPaused: true,
 				speedUpMultiplier: payload.simulation.speedUpMultiplier,
@@ -693,6 +697,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				session: created,
 				config,
 				dirtyFn: publication.dirtyFn,
+				readSimpleModeFn: () => opened?.preferences.simpleMode ?? false,
 				failFn: (cause) => {
 					if (lifecycle !== "frozen") freezeFn(cause);
 				},
@@ -705,47 +710,24 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					identity: payload.diagnostics,
 					restored: payload.initial.kind === "restore",
 				}).pipe(Scope.provide(ownerScope));
-			yield* match(payload.initial)
-				.with(
-					{
-						kind: "new",
-					},
-					(initial) =>
-						Effect.gen(function* () {
-							yield* created.runFx(
-								startFx().pipe(
-									Effect.provideService(GameWorkerShadowIntentFx, {
-										op: "game.start",
-										payload: {},
-									}),
-								),
-							);
-							yield* created.runFx(
-								setSimpleModeFx(initial.simpleMode).pipe(
-									Effect.provideService(GameWorkerShadowIntentFx, {
-										op: "game.setSimpleMode",
-										payload: {
-											enabled: initial.simpleMode,
-										},
-									}),
-								),
-							);
-						}),
-				)
-				.otherwise(() => Effect.void);
-			if (payload.simulation.enableCheats)
+			if (payload.initial.kind === "new")
 				yield* created.runFx(
-					setCheatEnabledFx({
-						enabled: true,
-					}).pipe(
+					startFx().pipe(
 						Effect.provideService(GameWorkerShadowIntentFx, {
-							op: "cheat.setEnabled",
-							payload: {
-								enabled: true,
-							},
+							op: "game.start",
+							payload: {},
 						}),
 					),
 				);
+			yield* created.runFx(
+				markCheatsEnabledFx().pipe(
+					Effect.provideService(GameWorkerShadowIntentFx, {
+						op: "session.preferences",
+						payload: payload.preferences,
+					}),
+				),
+			);
+
 			yield* publication.throughFx(sequenceFn());
 			if (lifecycle === "frozen") return yield* Effect.fail(fatal);
 			openReady = true;
@@ -768,6 +750,43 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			};
 			return yield* match(operation)
 				.returnType<Effect.Effect<GameWorkerProtocolSchema.Result, unknown>>()
+				.with(
+					{
+						op: "session.preferences",
+					},
+					({ op, payload }) =>
+						Effect.gen(function* () {
+							if (session === null || opened === null)
+								return yield* Effect.fail({
+									code: "not-active",
+									message: "The session is not open.",
+								} satisfies GameWorkerErrorSchema.Type);
+							yield* session.runFx(
+								markCheatsEnabledFx().pipe(
+									Effect.provideService(GameWorkerShadowIntentFx, {
+										op,
+										payload,
+									}),
+									(effect) =>
+										protectGameWorkerCommitFx(effect, () => {
+											if (!protectFn() || opened === null) return false;
+											opened = {
+												...opened,
+												preferences: payload,
+											};
+											return true;
+										}),
+								),
+							);
+							statusFn();
+							publication?.dirtyFn();
+							return {
+								op,
+								value: {},
+							};
+						}),
+				)
+
 				.with(
 					{
 						op: "session.open",

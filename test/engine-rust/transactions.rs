@@ -30,9 +30,8 @@ fn checkpoint() -> Checkpoint {
         "sequence": 12,
         "state": {
             "time": 720,
-            "simpleMode": false,
             "entrySeen": false,
-            "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
+            "cheats": { "everEnabled": false, "speedUpGameplay": false },
             "currentSpace": HOME,
             "spaceUidByInstance": { HOME: "home" },
             "items": [{
@@ -53,9 +52,9 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     let mut runtime = Runtime::new(initial.clone(), "transaction-seed").unwrap();
     let mut expected_random = SeededRandom::new("transaction-seed");
     let failed: Result<(), _> = runtime.transact(&config, |before, draft, random| {
-        draft.state.simple_mode = true;
+        draft.state.entry_seen = true;
         draft.state.cheats.ever_enabled = true;
-        assert!(!before.simple_mode);
+        assert!(!before.entry_seen);
         assert!(!before.cheats.ever_enabled);
         let _ = random.next_u64();
         Err(EngineError::new(ErrorKind::InvalidRuntime, "Rejected tail"))
@@ -64,17 +63,17 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     assert_eq!(runtime.checkpoint(), &initial);
     let draw = runtime
         .transact(&config, |before, draft, random| {
-            draft.state.simple_mode = true;
-            assert!(!before.simple_mode);
+            draft.state.entry_seen = true;
+            assert!(!before.entry_seen);
             Ok(random.next_u64())
         })
         .unwrap();
     assert_eq!(draw, expected_random.next_u64());
     assert_eq!(runtime.checkpoint().sequence, initial.sequence + 1);
-    assert!(runtime.checkpoint().state.simple_mode);
+    assert!(runtime.checkpoint().state.entry_seen);
     let mut expected = initial.clone();
     expected.sequence += 1;
-    expected.state.simple_mode = true;
+    expected.state.entry_seen = true;
     assert_eq!(runtime.checkpoint(), &expected);
     runtime.transact(&config, |_, _, _| Ok(())).unwrap();
     assert_eq!(runtime.checkpoint().sequence, initial.sequence + 1);
@@ -92,6 +91,7 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
         config,
         "coverage-seed",
         RuntimeIdentity::new("coverage"),
+        false,
     )
     .unwrap();
     let unsupported = engine.apply(r#"{"op":"interaction.cancel","payload":{"interactionId":1}}"#);
@@ -99,7 +99,7 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
         unsupported.outcome,
         Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
     ));
-    let later = engine.apply(r#"{"op":"game.setSimpleMode","payload":{"enabled":true}}"#);
+    let later = engine.apply(r#"{"op":"game.acknowledgeEntry","payload":{}}"#);
     assert!(matches!(
         later.outcome,
         Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
@@ -194,14 +194,14 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
     );
     let draw = runtime
         .transact(&config, |_, draft, random| {
-            draft.state.simple_mode = true;
+            draft.state.entry_seen = true;
             Ok(random.next_u64())
         })
         .expect("A valid scalar mutation must continue after an admission failure");
     assert_eq!(draw, SeededRandom::new("late-admission-seed").next_u64());
     let mut expected = paid;
     expected.sequence += 1;
-    expected.state.simple_mode = true;
+    expected.state.entry_seen = true;
     assert_eq!(runtime.checkpoint(), &expected);
     assert!(runtime.events().is_empty());
 }

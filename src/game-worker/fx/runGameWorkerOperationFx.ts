@@ -14,9 +14,7 @@ import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineContr
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
@@ -294,18 +292,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 		)
 		.with(
 			{
-				op: "game.setSimpleMode",
-			},
-			({ op, payload }) =>
-				setSimpleModeFx(payload.enabled).pipe(
-					Effect.as({
-						op,
-						value: payload,
-					}),
-				),
-		)
-		.with(
-			{
 				op: "game.acknowledgeEntry",
 			},
 			({ op }) =>
@@ -315,18 +301,6 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 						value: {
 							changed,
 						},
-					})),
-				),
-		)
-		.with(
-			{
-				op: "cheat.setEnabled",
-			},
-			({ op, payload }) =>
-				setCheatEnabledFx(payload).pipe(
-					Effect.map((value) => ({
-						op,
-						value,
 					})),
 				),
 		)

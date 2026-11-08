@@ -1,3 +1,4 @@
+import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
@@ -121,6 +122,10 @@ const runBootstrapFn = (
 			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 			Effect.provideService(CursorSizePreferences, {
 				readFx: Effect.succeed(48),
+				writeFx: () => Effect.void,
+			}),
+			Effect.provideService(SimpleModePreferences, {
+				readFx: Effect.succeed(false),
 				writeFx: () => Effect.void,
 			}),
 			Effect.provideService(GraphicsPreferences, {

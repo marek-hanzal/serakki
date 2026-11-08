@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
-use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 
 use crate::atmosphere_state::AtmosphereStateBySpace;
@@ -9,14 +8,13 @@ use crate::job::Job;
 use crate::runtime_item::RuntimeItem;
 
 /// Only a TS-admitted, normalized State checkpoint may bootstrap this partial backend.
-/// Unported fields survive opaquely; this does not validate their gameplay invariants.
+/// The exact checkpoint shape is admitted; gameplay invariants remain with their owners.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CheckpointState {
     pub time: GameTime,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub space_simulation_cursor: Option<u64>,
-    pub simple_mode: bool,
     pub entry_seen: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub current_playlist_uid: Option<String>,
@@ -30,8 +28,6 @@ pub struct CheckpointState {
     pub jobs: Vec<Job>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub atmosphere_by_space: Option<AtmosphereStateBySpace>,
-    #[serde(flatten)]
-    unported: Map<String, Value>,
 }
 
 /// Portable State excludes the live movement lease. RuntimeItem's own codec keeps it for

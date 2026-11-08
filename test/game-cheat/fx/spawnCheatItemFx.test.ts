@@ -4,7 +4,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { CheatItemPositionUnavailableError } from "~/game-cheat/error/CheatItemPositionUnavailableError";
 import { useGameFx } from "~test/support/useGameFx";
@@ -13,12 +13,14 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 
 describe("Cheat item spawning", () => {
 	it("places an explicit item only at its requested free cell and leaves rejected cells unchanged", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const placed = yield* spawnCheatItemFx({
 					itemUid: "water",
 					exactLocation: {
@@ -90,6 +92,7 @@ describe("Cheat item spawning", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: (() => {
 						const config = createJobTestConfig();
 						return {
@@ -141,6 +144,8 @@ describe("Cheat item spawning", () => {
 		expect(result.afterOutside).toEqual(result.afterPlaced);
 	});
 	it("authorizes standard Board placement only from the persisted Cheat mode", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
@@ -151,9 +156,9 @@ describe("Cheat item spawning", () => {
 					}),
 				);
 				const afterDisabled = yield* readRuntimeFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const placement = yield* spawnCheatItemFx({
 					itemUid: "water",
 				});
@@ -167,6 +172,7 @@ describe("Cheat item spawning", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 				}),
 			),
@@ -191,21 +197,23 @@ describe("Cheat item spawning", () => {
 	});
 
 	it("authorizes item removal from the current Game Cheat mode", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* startFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* spawnCheatItemFx({
 					itemUid: "water",
 				});
 				const spawnedRuntime = yield* readRuntimeFx();
 				const spawned = spawnedRuntime.items.find((item) => item.item.uid === "water");
 				if (spawned === undefined) return yield* Effect.die("Expected spawned Cheat item.");
-				yield* setCheatEnabledFx({
-					enabled: false,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = false;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const disabled = yield* Effect.result(
 					removeCheatItemFx({
 						kind: "exact",
@@ -216,9 +224,9 @@ describe("Cheat item spawning", () => {
 					}),
 				);
 				const afterDisabled = yield* readRuntimeFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* removeCheatItemFx({
 					kind: "exact",
 					item: {
@@ -235,6 +243,7 @@ describe("Cheat item spawning", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 				}),
 			),

@@ -1,3 +1,5 @@
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 import { GameOnboardingPreferences } from "~/game-onboarding/service/GameOnboardingPreferences";
@@ -47,7 +49,6 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		version: "1.0",
 		state: StateSchema.parse({
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
@@ -149,6 +150,11 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 			)
 			.pipe(
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
+				Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+				Effect.provideService(CheatAvailabilityPreferences, {
+					readFx: Effect.succeed(false),
+					writeFx: () => Effect.void,
+				}),
 				Effect.provideService(SimpleModePreferences, {
 					readFx: Effect.succeed(false),
 					writeFx: () => Effect.void,
@@ -210,9 +216,10 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		expect(restoreFx).not.toHaveBeenCalled();
 		expect(current).toEqual(saved);
 		await resource.game.requestFn({
-			op: "cheat.setEnabled",
+			op: "session.preferences",
 			payload: {
-				enabled: true,
+				simpleMode: false,
+				cheats: true,
 			},
 		});
 		await resource.game.requestFn({

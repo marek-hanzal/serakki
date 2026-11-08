@@ -39,12 +39,14 @@ const createWorkerGameFx = Effect.fnUntraced(function* () {
 			config: serializeGameConfigFn(sceneConfig),
 			initial: {
 				kind: "new",
+			},
+			preferences: {
 				simpleMode: false,
+				cheats: false,
 			},
 			simulation: {
 				mode: "automatic",
 				speedUpMultiplier: 1,
-				enableCheats: false,
 			},
 			persistence: {
 				kind: "none",

@@ -184,12 +184,14 @@ describe("game route lifecycle", () => {
 						config,
 						initial: {
 							kind: "new",
+						},
+						preferences: {
 							simpleMode: false,
+							cheats: true,
 						},
 						simulation: {
 							mode: "automatic",
 							speedUpMultiplier: 25,
-							enableCheats: true,
 						},
 						persistence: {
 							kind: "none",

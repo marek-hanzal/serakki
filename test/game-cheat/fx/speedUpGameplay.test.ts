@@ -4,7 +4,7 @@ import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -20,6 +20,8 @@ const startProps = {
 
 describe("Speed up", () => {
 	it("applies the injected speed only while both switches are enabled without settling on toggle", () => {
+		let cheatsEnabled = false;
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();
@@ -31,9 +33,9 @@ describe("Speed up", () => {
 					elapsedMs: SimulationStepMs,
 				});
 				const disabled = yield* readRuntimeFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const enabled = yield* readRuntimeFx();
 				for (let step = 0; step < 4; step++) {
 					yield* wakeTickAfterFx({
@@ -67,6 +69,7 @@ describe("Speed up", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 					speedUpMultiplier: 4,
 				}),
@@ -81,15 +84,17 @@ describe("Speed up", () => {
 	});
 
 	it("publishes at accelerated boundaries and discards overdue speed-up debt", () => {
+		let cheatsEnabled = false;
+
 		const samples: TickPerformance[] = [];
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const tick = yield* TickFx;
 				tick.subscribePerformanceFn((sample) => samples.push(sample));
 				yield* prepareJobLineFx();
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				yield* setSpeedUpGameplayFx({
 					enabled: true,
 				});
@@ -130,6 +135,7 @@ describe("Speed up", () => {
 				};
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config: createJobTestConfig(),
 					speedUpMultiplier: GameplaySpeedUpMultiplier,
 				}),

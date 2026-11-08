@@ -1,7 +1,6 @@
 import { SimpleModePreferenceAtom } from "~/application-settings/atom/SimpleModePreferenceAtom";
 import { GraphicsSettingsAtom } from "~/application-settings/atom/GraphicsSettingsAtom";
 import type { GraphicsSettingsSchema } from "~/application-settings/schema/GraphicsSettingsSchema";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import type { GameLanguageSchema } from "~/game-language/schema/GameLanguageSchema";
 import { GameLanguageAtom } from "~/game-language/atom/GameLanguageAtom";
 import { CursorSizeAtom } from "~/application-settings/atom/CursorSizeAtom";
@@ -32,7 +31,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { TutorialSeenAtom } from "~/game-onboarding/atom/TutorialSeenAtom";
 export namespace useSettingsModel {
 	export interface Output {
-		readonly game?: PlayableGame;
 		readonly blocked: boolean;
 		readonly graphics: GraphicsSettingsSchema.Type;
 		readonly setGraphicsSettingFn: (
@@ -44,7 +42,7 @@ export namespace useSettingsModel {
 		readonly setCursorSizeFn: (size: number) => void;
 		readonly setGameLanguageFn: (language: GameLanguageSchema.Type) => void;
 		readonly cheatToolsAvailable: boolean;
-		readonly simpleModePreference: AsyncResult.AsyncResult<boolean, unknown>;
+		readonly simpleModePreference: boolean;
 		readonly setSimpleModePreferenceFn: (enabled: boolean) => void;
 		readonly tutorialSeen: AsyncResult.AsyncResult<boolean, unknown>;
 		readonly setTutorialSeenFn: (seen: boolean) => void;
@@ -62,9 +60,7 @@ export namespace useSettingsModel {
 /** Owns application settings commands and the one Escape lifecycle for the settings surface. */
 export const useSettingsModel = ({
 	onBackFx,
-	game,
 }: {
-	readonly game?: PlayableGame;
 	/** A true host acknowledgement retires this exact view before accepted exit settlement. */
 	readonly onBackFx: Effect.Effect<void | boolean, unknown, never>;
 }): useSettingsModel.Output => {
@@ -149,7 +145,6 @@ export const useSettingsModel = ({
 	]);
 
 	return {
-		game,
 		blocked,
 		graphics,
 		setGraphicsSettingFn: (setting, enabled) => {
@@ -176,8 +171,7 @@ export const useSettingsModel = ({
 		cheatToolsAvailable: cheatAvailability.available,
 		simpleModePreference,
 		setSimpleModePreferenceFn: (enabled) => {
-			const current = registry.get(SimpleModePreferenceAtom);
-			if (!canActFn() || !AsyncResult.isSuccess(current) || current.waiting) return;
+			if (!canActFn()) return;
 			runCommandFn({
 				action: "simple-mode",
 				enabled,

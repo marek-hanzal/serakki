@@ -94,7 +94,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 		),
 		state: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
@@ -249,7 +248,6 @@ it("publishes exact interaction output placement facts after the interaction out
 		),
 		state: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},

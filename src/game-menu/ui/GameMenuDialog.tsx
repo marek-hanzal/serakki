@@ -297,10 +297,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				/>
 			) : null}
 			{actions.panel === "settings" ? (
-				<GameMenuSettings
-					game={game}
-					onCloseFn={actions.closePanelFn}
-				/>
+				<GameMenuSettings onCloseFn={actions.closePanelFn} />
 			) : null}
 			{actions.panel === "cheats" ? (
 				<GameMenuCheats

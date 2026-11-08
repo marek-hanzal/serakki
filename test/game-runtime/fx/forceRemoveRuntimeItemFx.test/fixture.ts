@@ -50,7 +50,6 @@ export const fixtureFn = () => {
 	const peer = itemFn("peer", 2);
 	const runtime: RuntimeSchema.Type = {
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

@@ -39,9 +39,8 @@ fn config(conditions: Value) -> GameConfig {
 fn state() -> CheckpointState {
     serde_json::from_value(json!({
         "time": 1320.2501,
-        "simpleMode": false,
         "entrySeen": false,
-        "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
+        "cheats": { "everEnabled": false, "speedUpGameplay": false },
         "currentSpace": "unrelated-view",
         "spaceUidByInstance": { "home": "home" },
         "items": [{

@@ -60,7 +60,6 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 			: {
 					atmosphereBySpace: runtime.atmosphereBySpace,
 				}),
-		simpleMode: runtime.simpleMode ?? false,
 		cheats: {
 			...runtime.cheats,
 		},

@@ -8,7 +8,6 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const state: StateSchema.Type = {
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

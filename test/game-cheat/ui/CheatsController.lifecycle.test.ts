@@ -34,7 +34,6 @@ const createGameFn = async () => {
 	const config = prepareGameConfigFn(createJobTestConfig());
 	const { game, requestFn } = createGameEngineFixture(config);
 	requestFn.mockResolvedValue({
-		enabled: true,
 		everEnabled: true,
 		speedUpGameplay: false,
 	});
@@ -121,7 +120,6 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 	await probe.renderFn(undefined);
 	await act(async () => {
 		oldBackFn();
-		oldModel.setEnabledFn(true);
 		oldModel.setSpeedUpGameplayFn(true);
 	});
 	expect(probe.closeFn).not.toHaveBeenCalled();
@@ -133,7 +131,6 @@ it("retires retained Cheat callbacks on departure even while the exact Game Atom
 	await probe.renderFn(game);
 	await act(async () => {
 		oldBackFn();
-		oldModel.setEnabledFn(true);
 		oldModel.setSpeedUpGameplayFn(true);
 	});
 	expect(probe.closeFn).not.toHaveBeenCalled();
@@ -182,7 +179,7 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 	const modelB = probe.readControllerFn().model;
 	await act(async () => {
 		backAFn();
-		modelA.setEnabledFn(true);
+		modelA.setSpeedUpGameplayFn(true);
 		modelA.setSpeedUpGameplayFn(true);
 	});
 	expect(probe.closeFn).not.toHaveBeenCalled();
@@ -191,9 +188,9 @@ it("does not revive old Cheat callbacks when Game A is replaced by B and later r
 	await act(async () => {
 		backAFn();
 		backBFn();
-		modelA.setEnabledFn(true);
 		modelA.setSpeedUpGameplayFn(true);
-		modelB.setEnabledFn(true);
+		modelA.setSpeedUpGameplayFn(true);
+		modelB.setSpeedUpGameplayFn(true);
 		modelB.setSpeedUpGameplayFn(true);
 	});
 	expect(probe.closeFn).not.toHaveBeenCalled();
@@ -212,7 +209,7 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 	try {
 		probe.setBeforeEffectsFn(() => {
 			probe.setBeforeEffectsFn(() => {});
-			probe.readControllerFn().model.setEnabledFn(true);
+			probe.readControllerFn().model.setSpeedUpGameplayFn(true);
 			probe.readControllerFn().onBackFn();
 		});
 		await probe.renderFn(game);
@@ -221,7 +218,7 @@ it("settles a mutation accepted before revocation without admitting same-tick Ba
 		expect(probe.closeFn).not.toHaveBeenCalled();
 		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
 			kind: "pending",
-			action: "cheat-mode",
+			action: "speed-up-gameplay",
 		});
 	} finally {
 		await act(async () => {

@@ -30,7 +30,6 @@ export const itemFn = (id: string, item = sourceConfig.items.forge): RuntimeItem
 export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type => ({
 	time: 720,
 	cheats: {
-		enabled: false,
 		everEnabled: false,
 		speedUpGameplay: false,
 	},

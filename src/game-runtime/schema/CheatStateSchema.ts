@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-/** Persisted cheat switches owned by one exact Game runtime and save. */
+/** Cheat provenance and Speed up option owned by one exact Game runtime and save. */
 export const CheatStateSchema = z
 	.object({
-		enabled: z.boolean().describe("Whether cheat behavior is enabled for this exact save."),
 		everEnabled: z
 			.boolean()
 			.describe("Whether Cheat mode has ever been enabled for this exact save."),
@@ -16,7 +15,8 @@ export const CheatStateSchema = z
 	.strict()
 	.meta({
 		id: "CheatStateSchema",
-		description: "Persisted cheat switches owned by one exact Game runtime and save.",
+		description:
+			"Cheat provenance and Speed up option owned by one exact Game runtime and save.",
 	});
 
 export type CheatStateSchema = typeof CheatStateSchema;

@@ -89,12 +89,14 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 					config,
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
 						speedUpMultiplier: 25,
-						enableCheats: true,
 					},
 					persistence: {
 						kind: "none",

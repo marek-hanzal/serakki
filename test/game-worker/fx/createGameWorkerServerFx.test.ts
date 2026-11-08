@@ -314,10 +314,13 @@ describe("createGameWorkerServerFx", () => {
 		try {
 			await fixture.openFn({
 				config: createTickFailureTestConfig(),
+				preferences: {
+					simpleMode: false,
+					cheats: true,
+				},
 				simulation: {
 					mode: "automatic",
 					speedUpMultiplier: 25,
-					enableCheats: true,
 				},
 				persistence: {
 					kind: "host",
@@ -360,10 +363,8 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await vi.waitFor(() => expect(entered).toBe(true));
 			const waitingId = fixture.sendFn({
-				op: "game.setSimpleMode",
-				payload: {
-					enabled: true,
-				},
+				op: "game.acknowledgeEntry",
+				payload: {},
 			});
 			// Let the request reach the held canonical lock before the independent control lane retires it.
 			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 0));
@@ -408,7 +409,7 @@ describe("createGameWorkerServerFx", () => {
 					).toMatchObject({
 						capture: {
 							state: {
-								simpleMode: false,
+								entrySeen: false,
 							},
 						},
 					}),
@@ -430,7 +431,7 @@ describe("createGameWorkerServerFx", () => {
 				).toMatchObject({
 					payload: {
 						state: {
-							simpleMode: false,
+							entrySeen: false,
 						},
 					},
 				});
@@ -485,10 +486,8 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: true,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				}),
 			).rejects.toMatchObject({
 				code: "frozen",
@@ -690,10 +689,8 @@ describe("createGameWorkerServerFx", () => {
 			});
 			await expect(
 				fixture.requestFn({
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: true,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				}),
 			).rejects.toMatchObject({
 				code: "not-active",
@@ -761,18 +758,14 @@ describe("createGameWorkerServerFx", () => {
 				},
 				() =>
 					fixture.sendFn({
-						op: "game.setSimpleMode",
-						payload: {
-							enabled: true,
-						},
+						op: "game.acknowledgeEntry",
+						payload: {},
 					}),
 			);
 			await expect(
 				fixture.requestFn({
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: false,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				}),
 			).rejects.toMatchObject({
 				code: "too-many-requests",
@@ -870,10 +863,13 @@ describe("createGameWorkerServerFx", () => {
 		);
 		try {
 			await fixture.openFn({
+				preferences: {
+					simpleMode: false,
+					cheats: false,
+				},
 				simulation: {
 					mode: "automatic",
 					speedUpMultiplier: 25,
-					enableCheats: false,
 				},
 				persistence: {
 					kind: "host",

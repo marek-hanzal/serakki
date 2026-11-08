@@ -19,7 +19,6 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 		"",
 		`- Current space: ${runtime.currentSpace}`,
 		`- Previous space: ${runtime.previousSpace ?? "none"}`,
-		`- Cheats enabled: ${runtime.cheats.enabled ? "yes" : "no"}`,
 		`- Cheats ever enabled: ${runtime.cheats.everEnabled ? "yes" : "no"}`,
 		`- Speed up: ${runtime.cheats.speedUpGameplay ? "yes" : "no"}`,
 		`- Items: ${runtime.items.length}`,

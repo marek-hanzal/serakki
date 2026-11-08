@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { Effect } from "effect";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
@@ -8,7 +9,7 @@ import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 export const setGameTimeFx = Effect.fnUntraced(function* (time: GameTimeSchema.Type) {
 	yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!runtime.cheats.enabled)
+			if (!(yield* yield* CheatModeFx))
 				return yield* Effect.fail(
 					new CheatModeDisabledError({
 						command: "set-time",

@@ -1,3 +1,5 @@
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { Clock, Effect } from "effect";
@@ -14,6 +16,8 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 	runRendererEffectFn: createGameFx.Props["runRendererEffectFn"],
 ) {
 	const lifecycle = yield* RendererLifecycle;
+	const registry = yield* AtomRegistry.AtomRegistry;
+	const cheatPreferences = yield* CheatAvailabilityPreferences;
 	const directoryStorage = yield* GameDirectoryStorage;
 	const saveStorage = yield* GameSaveStorage;
 	const simpleModePreferences = yield* SimpleModePreferences;
@@ -28,6 +32,8 @@ export const createInstalledGameFactoryFx = Effect.fn("createInstalledGameFactor
 				runRendererEffectFn,
 			}).pipe(
 				Effect.provideService(RendererLifecycle, lifecycle),
+				Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				Effect.provideService(CheatAvailabilityPreferences, cheatPreferences),
 				Effect.provideService(GameDirectoryStorage, directoryStorage),
 				Effect.provideService(GameSaveStorage, saveStorage),
 				Effect.provideService(SimpleModePreferences, simpleModePreferences),

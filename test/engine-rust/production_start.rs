@@ -59,6 +59,7 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         config,
         "recorded",
         RuntimeIdentity::new("independent"),
+        false,
     )
     .unwrap();
     let reply = engine.apply_recorded(operation, vec!["opaque-job".into()]);
@@ -105,6 +106,7 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
             config,
             "recorded",
             RuntimeIdentity::new("independent"),
+            false,
         )
         .unwrap();
         let reply = engine.apply_recorded(operation, tokens);
@@ -130,7 +132,7 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         );
         assert_eq!(reply.applied.checkpoint, &initial);
         assert!(reply.applied.events.is_empty());
-        let later = engine.apply(r#"{"op":"game.setSimpleMode","payload":{"enabled":true}}"#);
+        let later = engine.apply(r#"{"op":"game.acknowledgeEntry","payload":{}}"#);
         assert!(
             matches!(later.outcome, Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation)
         );
@@ -184,11 +186,18 @@ fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
         config,
         "action",
         RuntimeIdentity::new("paid"),
+        false,
     )
     .unwrap();
     let (config, _) = fixture();
-    let mut explicit =
-        Engine::new(initial, config, "action", RuntimeIdentity::new("paid")).unwrap();
+    let mut explicit = Engine::new(
+        initial,
+        config,
+        "action",
+        RuntimeIdentity::new("paid"),
+        false,
+    )
+    .unwrap();
     let identities = vec!["job".into()];
     let action_reply = action.apply_recorded(&activation, identities.clone());
     let explicit_reply = explicit.apply_recorded(

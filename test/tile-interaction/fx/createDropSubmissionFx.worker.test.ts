@@ -35,12 +35,14 @@ it.each([
 						config: createJobTestConfig(),
 						initial: {
 							kind: "new",
+						},
+						preferences: {
 							simpleMode: false,
+							cheats: true,
 						},
 						simulation: {
 							mode: "manual",
 							speedUpMultiplier: 25,
-							enableCheats: true,
 						},
 						persistence: {
 							kind: "host",
@@ -125,10 +127,8 @@ it.each([
 					},
 					() =>
 						client.requestFn({
-							op: "game.setSimpleMode",
-							payload: {
-								enabled: false,
-							},
+							op: "game.acknowledgeEntry",
+							payload: {},
 						}),
 				),
 			]);

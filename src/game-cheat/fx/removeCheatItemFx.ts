@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { Effect } from "effect";
 
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
@@ -13,7 +14,7 @@ export namespace removeCheatItemFx {
 export const removeCheatItemFx = Effect.fnUntraced(function* (props: removeCheatItemFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			if (!runtime.cheats.enabled) {
+			if (!(yield* yield* CheatModeFx)) {
 				return yield* Effect.fail(
 					new CheatModeDisabledError({
 						command: "remove-item",

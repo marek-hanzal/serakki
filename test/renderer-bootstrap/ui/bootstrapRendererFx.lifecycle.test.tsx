@@ -42,6 +42,10 @@ vi.mock("~/application-settings/fx/bootstrapGraphicsSettingsFx", () => ({
 	bootstrapGraphicsSettingsFx: () => Effect.void,
 }));
 
+vi.mock("~/application-settings/fx/bootstrapSimpleModeFx", () => ({
+	bootstrapSimpleModeFx: () => Effect.void,
+}));
+
 beforeEach(() => {
 	vi.resetModules();
 	probes.launcherFx.mockReset();

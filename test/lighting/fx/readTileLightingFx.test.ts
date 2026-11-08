@@ -18,7 +18,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 const config = GameConfigSchema.parse({
@@ -310,6 +310,8 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 
 // A save in the middle of a front must not lose its target/progress; wall-clock and clock cheats cannot settle it.
 it("persists a moving atmosphere front and advances it only with accepted simulation steps", () => {
+	let cheatsEnabled = false;
+
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -361,9 +363,9 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 					restored,
 				] as const),
 			);
-			yield* setCheatEnabledFx({
-				enabled: true,
-			});
+			yield* Effect.sync(() => {
+				cheatsEnabled = true;
+			}).pipe(Effect.andThen(markCheatsEnabledFx()));
 			yield* setGameTimeFx(0);
 			expect((yield* readRuntimeFx()).atmosphereBySpace).toBe(restored.atmosphereBySpace);
 			yield* advanceRuntimeElapsedFx({
@@ -381,6 +383,7 @@ it("persists a moving atmosphere front and advances it only with accepted simula
 			expect((yield* readTileLightingFx(location)).ambient.blue).toBe(0.2);
 		}).pipe(
 			useGameFx({
+				cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 				config,
 			}),
 		),

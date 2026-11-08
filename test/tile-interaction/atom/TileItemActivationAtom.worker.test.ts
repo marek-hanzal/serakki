@@ -55,12 +55,14 @@ it("settles admitted Board activations after Atom unmount without cancellation o
 					config,
 					initial: {
 						kind: "new",
+					},
+					preferences: {
 						simpleMode: false,
+						cheats: true,
 					},
 					simulation: {
 						mode: "manual",
 						speedUpMultiplier: 25,
-						enableCheats: true,
 					},
 					persistence: {
 						kind: "host",

@@ -229,12 +229,17 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 	];
 	for (const trace of traces) {
 		const config = prepareGameConfigFn(trace.fixture.config);
+		const currentPreferences = {
+			simpleMode: false,
+			cheats: false,
+		};
 		const initialRuntime = yield* fromStateFx({
 			state: trace.fixture.state,
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config,
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 				}),
 			),
 		);
@@ -261,6 +266,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 						),
 						seed: "autonomy-gameplay",
 						identityNamespace: namespace,
+						preferences: currentPreferences,
 					}),
 				);
 				yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
@@ -376,6 +382,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 				Effect.provide(
 					GameRuntimeLayerFx({
 						config,
+						cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 						initialRuntime,
 					}),
 				),

@@ -59,7 +59,7 @@ describe("Worker protected commit admission", () => {
 								undefined,
 								{
 									...runtime,
-									simpleMode: true,
+									entrySeen: true,
 								},
 							] as const),
 						),
@@ -75,7 +75,7 @@ describe("Worker protected commit admission", () => {
 			yield* Fiber.join(interrupting);
 			const exit = yield* Fiber.await(writer);
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-			expect(store.readUnsafeFn().runtime.simpleMode).toBe(true);
+			expect(store.readUnsafeFn().runtime.entrySeen).toBe(true);
 			expect(store.readUnsafeFn().sequence).toBe(before.sequence + 1);
 			expect(committedCalls).toBe(1);
 			expect(failedCalls).toBe(0);
@@ -143,7 +143,7 @@ describe("Worker protected commit admission", () => {
 									undefined,
 									{
 										...runtime,
-										simpleMode: true,
+										entrySeen: true,
 									},
 								] as const;
 							}),

@@ -3,11 +3,9 @@ import { useCallback, useMemo } from "react";
 import { DeveloperMode } from "~/application-runtime/service/DeveloperMode";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
-import type { Game } from "~/installed-game/type/Game";
 
 export namespace useGameMenuSettingsController {
 	export interface Props {
-		readonly game: Game;
 		readonly onCloseFn: () => boolean;
 	}
 
@@ -18,9 +16,8 @@ export namespace useGameMenuSettingsController {
 	}
 }
 
-/** Binds the exact paused Game's settings card; accepted commands remain with the shared model. */
+/** Binds the paused Game Menu's global settings card; accepted commands remain with the shared model. */
 export const useGameMenuSettingsController = ({
-	game,
 	onCloseFn,
 }: useGameMenuSettingsController.Props): useGameMenuSettingsController.Output => {
 	const developerMode = Option.getOrElse(
@@ -34,7 +31,6 @@ export const useGameMenuSettingsController = ({
 		],
 	);
 	const model = useSettingsModel({
-		game,
 		onBackFx,
 	});
 	const closeFn = useCallback(() => {

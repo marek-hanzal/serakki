@@ -172,9 +172,10 @@ const sessionSchema = controlSchema.extend({
 	currentSpace: IdSchema,
 	currentSpaceUid: IdSchema,
 	currentPlaylistUid: IdSchema.nullable(),
-	simpleMode: z.boolean(),
 	entrySeen: z.boolean(),
-	cheats: CheatStateSchema,
+	cheats: CheatStateSchema.extend({
+		enabled: z.boolean(),
+	}),
 });
 const limitsSchema = z
 	.object({
@@ -191,7 +192,6 @@ const openSchema = z
 			z
 				.object({
 					kind: z.literal("new"),
-					simpleMode: z.boolean(),
 				})
 				.strict(),
 			z
@@ -201,6 +201,12 @@ const openSchema = z
 				})
 				.strict(),
 		]),
+		preferences: z
+			.object({
+				simpleMode: z.boolean(),
+				cheats: z.boolean(),
+			})
+			.strict(),
 		simulation: z
 			.object({
 				mode: z.enum([
@@ -208,7 +214,6 @@ const openSchema = z
 					"manual",
 				]),
 				speedUpMultiplier: z.number().finite().positive(),
-				enableCheats: z.boolean(),
 			})
 			.strict(),
 		diagnostics: z
@@ -371,20 +376,14 @@ const operationSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("game.setSimpleMode"),
-			payload: enabledSchema,
+			op: z.literal("session.preferences"),
+			payload: openSchema.shape.preferences,
 		})
 		.strict(),
 	z
 		.object({
 			op: z.literal("game.acknowledgeEntry"),
 			payload: emptySchema,
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("cheat.setEnabled"),
-			payload: enabledSchema,
 		})
 		.strict(),
 	z
@@ -740,8 +739,8 @@ const resultSchema = z.discriminatedUnion("op", [
 		.strict(),
 	z
 		.object({
-			op: z.literal("game.setSimpleMode"),
-			value: enabledSchema,
+			op: z.literal("session.preferences"),
+			value: emptySchema,
 		})
 		.strict(),
 	z
@@ -752,12 +751,6 @@ const resultSchema = z.discriminatedUnion("op", [
 					changed: z.boolean(),
 				})
 				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("cheat.setEnabled"),
-			value: CheatStateSchema,
 		})
 		.strict(),
 	z

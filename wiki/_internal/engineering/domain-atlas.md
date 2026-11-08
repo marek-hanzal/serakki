@@ -98,7 +98,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-audio` | Streamed random Music, bounded lazy SFX, committed-event cues, native package playback across menu/Game and exact-session controls | [`createGameAudioRuntimeFx`](../../../src/game-audio/fx/createGameAudioRuntimeFx.ts), [`PackageAudio`](../../../src/game-audio/service/PackageAudio.ts), [`createPackageAudioFx`](../../../src/game-audio/fx/createPackageAudioFx.ts) |
 | `sfx-event` | Assignable SFX vocabulary across committed gameplay and explicit presentation interactions | [`src/sfx-event/schema/SfxEventEnumSchema.ts`](../../../src/sfx-event/schema/SfxEventEnumSchema.ts) |
 | `game-menu` | Menu overlay, save/close command and navigation intent | [`src/game-menu/ui/GameMenu.tsx`](../../../src/game-menu/ui/GameMenu.tsx) |
-| `game-cheat` | Save-scoped cheats, catalog and command UI | [`src/game-cheat/ui/Cheats.tsx`](../../../src/game-cheat/ui/Cheats.tsx) |
+| `game-cheat` | Cheat commands, catalog and saved Speed up UI | [`src/game-cheat/ui/Cheats.tsx`](../../../src/game-cheat/ui/Cheats.tsx) |
 | `game-shell` | Board leaves and gameplay overlay composition | [`src/game-shell/ui/GameShell.tsx`](../../../src/game-shell/ui/GameShell.tsx) |
 
 ## Authored source and artifacts

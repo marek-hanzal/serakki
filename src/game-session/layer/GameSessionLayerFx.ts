@@ -15,6 +15,7 @@ interface GameSessionLayerProps {
 	intervalMs?: number;
 	startPaused?: boolean;
 	speedUpMultiplier?: number;
+	cheatsEnabledFx?: Effect.Effect<boolean>;
 	onFatalErrorFn?: (cause: unknown) => void;
 }
 
@@ -25,12 +26,14 @@ export const GameSessionLayerFx = ({
 	intervalMs,
 	startPaused,
 	speedUpMultiplier,
+	cheatsEnabledFx,
 	onFatalErrorFn,
 }: GameSessionLayerProps) => {
 	const makeSessionLayer = (initialRuntime?: RuntimeSchema.Type) => {
 		const runtime = GameRuntimeLayerFx({
 			config,
 			initialRuntime,
+			cheatsEnabledFx,
 		});
 		const tick = TickLayerFx({
 			speedUpMultiplier,

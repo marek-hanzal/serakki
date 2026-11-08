@@ -119,11 +119,14 @@ describe("Rust Worker shadow lifetime", () => {
 					},
 				};
 				const shadow = yield* createGameWorkerShadowFx({
+					preferences: {
+						simpleMode: false,
+						cheats: false,
+					},
 					module,
 					config,
 					initial: {
 						kind: "new",
-						simpleMode: false,
 					},
 					sessionId: mode,
 					reportFn: (report) => {
@@ -137,6 +140,10 @@ describe("Rust Worker shadow lifetime", () => {
 				shadow.initializeFn(initial);
 				expect(sessions.map((session) => JSON.parse(session))).toEqual([
 					{
+						preferences: {
+							simpleMode: false,
+							cheats: false,
+						},
 						config,
 						initial: {
 							kind: "new",
@@ -151,10 +158,8 @@ describe("Rust Worker shadow lifetime", () => {
 					],
 				]);
 				const intent = {
-					op: "game.setSimpleMode",
-					payload: {
-						enabled: false,
-					},
+					op: "game.acknowledgeEntry",
+					payload: {},
 				} as const;
 				const first = yield* shadow.observation
 					.beginFx(initial)
@@ -249,11 +254,14 @@ describe("Rust Worker shadow lifetime", () => {
 					},
 				};
 				const shadow = yield* createGameWorkerShadowFx({
+					preferences: {
+						simpleMode: false,
+						cheats: false,
+					},
 					module,
 					config,
 					initial: {
 						kind: "new",
-						simpleMode: false,
 					},
 					sessionId: mode,
 					reportFn: (report) => {
@@ -327,11 +335,14 @@ describe("Rust Worker shadow lifetime", () => {
 				}),
 			};
 			const shadow = yield* createGameWorkerShadowFx({
+				preferences: {
+					simpleMode: false,
+					cheats: false,
+				},
 				module,
 				config,
 				initial: {
 					kind: "new",
-					simpleMode: false,
 				},
 				sessionId: "result-mismatch",
 				reportFn: (report) => {
@@ -429,6 +440,10 @@ describe("Rust Worker shadow lifetime", () => {
 						}),
 					};
 					const shadow = yield* createGameWorkerShadowFx({
+						preferences: {
+							simpleMode: false,
+							cheats: false,
+						},
 						module,
 						config: {
 							...config,
@@ -439,7 +454,6 @@ describe("Rust Worker shadow lifetime", () => {
 						},
 						initial: {
 							kind: "new",
-							simpleMode: false,
 						},
 						sessionId: `raw-${stage}-${time}`,
 						reportFn: (report) => {

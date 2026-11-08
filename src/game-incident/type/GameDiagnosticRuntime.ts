@@ -4,7 +4,6 @@ export interface GameDiagnosticRuntime {
 	readonly currentSpace: string;
 	readonly previousSpace?: string;
 	readonly cheats: {
-		readonly enabled: boolean;
 		readonly everEnabled: boolean;
 		readonly speedUpGameplay: boolean;
 	};

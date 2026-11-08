@@ -34,6 +34,7 @@ fn engine(source: Value) -> Engine {
         config,
         "order-gameplay",
         RuntimeIdentity::new("orders").with_ordering_locale("en-US"),
+        false,
     )
     .expect("Synthetic checkpoint opens the native engine")
 }

@@ -222,19 +222,6 @@ const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 	),
 ).pipe(Layer.provideMerge(InstalledStorageLayer));
 
-const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
-	RendererRuntime.runSync(effect),
-).pipe(
-	Layer.provideMerge(
-		Layer.mergeAll(
-			InstalledStorageLayer,
-			RendererPlatformCapabilitiesLayer,
-			GamePreferencesLayer,
-			RendererProcessCapabilitiesLayer,
-		),
-	),
-);
-
 const PreferencesLayer = Layer.mergeAll(
 	Layer.effect(
 		SoundPreferences,
@@ -251,6 +238,21 @@ const PreferencesLayer = Layer.mergeAll(
 	Layer.effect(
 		WindowModePreferences,
 		createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
+	),
+);
+
+const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
+	RendererRuntime.runSync(effect),
+).pipe(
+	Layer.provideMerge(
+		Layer.mergeAll(
+			PreferencesLayer,
+			RendererAtomRegistryLayer,
+			InstalledStorageLayer,
+			RendererPlatformCapabilitiesLayer,
+			GamePreferencesLayer,
+			RendererProcessCapabilitiesLayer,
+		),
 	),
 );
 

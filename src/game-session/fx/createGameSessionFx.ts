@@ -38,6 +38,7 @@ export namespace createGameSessionFx {
 		tickIntervalMs?: number;
 		startPaused?: boolean;
 		speedUpMultiplier?: number;
+		cheatsEnabledFx?: Effect.Effect<boolean>;
 		save?: {
 			intervalMs?: number;
 			isEnabledFn?: () => boolean;
@@ -160,6 +161,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 		tickIntervalMs,
 		startPaused,
 		speedUpMultiplier,
+		cheatsEnabledFx,
 		save,
 	}: createGameSessionFx.Props<SaveError>) =>
 		Effect.uninterruptibleMask((restoreFx) =>
@@ -200,6 +202,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 					intervalMs: tickIntervalMs,
 					startPaused,
 					speedUpMultiplier,
+					cheatsEnabledFx,
 					onFatalErrorFn: (cause) => failStopFn("tick", cause),
 				});
 				const saveLayer =

@@ -1,3 +1,4 @@
+import { CheatModeFx } from "~/game-runtime/context/CheatModeFx";
 import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSimulationWindowMs";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -279,7 +280,6 @@ export const inventoryStateFn = (
 ) =>
 	StateSchema.parse({
 		cheats: {
-			enabled: true,
 			everEnabled: true,
 			speedUpGameplay: false,
 		},
@@ -343,6 +343,6 @@ export const removeInventoryItemFx = (itemId: string) =>
 				itemId: itemId,
 				revision: item.revision,
 			},
-		});
+		}).pipe(Effect.provideService(CheatModeFx, Effect.succeed(true)));
 		return yield* readRuntimeFx();
 	});

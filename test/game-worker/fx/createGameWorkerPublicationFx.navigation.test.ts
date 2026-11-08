@@ -129,10 +129,8 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 		});
 		await removeOwnerFn("first");
 		await fixture.requestFn({
-			op: "game.setSimpleMode",
-			payload: {
-				enabled: true,
-			},
+			op: "game.acknowledgeEntry",
+			payload: {},
 		});
 		expect(fixture.messages.filter(({ kind }) => kind === "view")).toHaveLength(2);
 		acknowledgeFn();

@@ -51,7 +51,6 @@ const interactionAttemptFx = () =>
 const blockedOutputState = () =>
 	({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},

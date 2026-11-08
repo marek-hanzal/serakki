@@ -16,7 +16,6 @@ const createProbeFn = async () => {
 	const config = prepareGameConfigFn(createJobTestConfig());
 	const { game, requestFn } = createGameEngineFixture(config);
 	requestFn.mockResolvedValue({
-		enabled: true,
 		everEnabled: true,
 		speedUpGameplay: false,
 	});
@@ -46,7 +45,6 @@ describe("exact-Game Cheat command result", () => {
 	it("keeps an accepted flag request alive when the screen and registry retire", async () => {
 		const { registry, atom, game, unmountFn } = await createProbeFn();
 		const pending = Promise.withResolvers<{
-			enabled: boolean;
 			everEnabled: boolean;
 			speedUpGameplay: boolean;
 		}>();
@@ -54,7 +52,7 @@ describe("exact-Game Cheat command result", () => {
 		try {
 			registry.set(CheatAvailabilityAtom, true);
 			registry.set(atom, {
-				action: "cheat-mode",
+				action: "speed-up-gameplay",
 				enabled: true,
 			});
 			await vi.waitFor(() => expect(requestFn).toHaveBeenCalledOnce());
@@ -66,7 +64,6 @@ describe("exact-Game Cheat command result", () => {
 			await Promise.resolve();
 			expect(signal.aborted).toBe(false);
 			pending.resolve({
-				enabled: true,
 				everEnabled: true,
 				speedUpGameplay: false,
 			});
@@ -74,7 +71,6 @@ describe("exact-Game Cheat command result", () => {
 			expect(signal.aborted).toBe(false);
 		} finally {
 			pending.resolve({
-				enabled: true,
 				everEnabled: true,
 				speedUpGameplay: false,
 			});
@@ -86,7 +82,7 @@ describe("exact-Game Cheat command result", () => {
 		const admittedFn = vi.spyOn(game, "requestFn");
 		registry.set(CheatAvailabilityAtom, false);
 		registry.set(atom, {
-			action: "cheat-mode",
+			action: "speed-up-gameplay",
 			enabled: true,
 		});
 		registry.set(atom, {
@@ -100,18 +96,18 @@ describe("exact-Game Cheat command result", () => {
 		});
 		registry.set(CheatAvailabilityAtom, true);
 		registry.set(atom, {
-			action: "cheat-mode",
+			action: "speed-up-gameplay",
 			enabled: true,
 		});
 		await vi.waitFor(() =>
 			expect(registry.get(atom)).toEqual({
 				kind: "saved",
-				action: "cheat-mode",
+				action: "speed-up-gameplay",
 			}),
 		);
 		expect(admittedFn).toHaveBeenCalledOnce();
 		expect(admittedFn.mock.calls[0]?.[0]).toEqual({
-			op: "cheat.setEnabled",
+			op: "cheat.setSpeedUp",
 			payload: {
 				enabled: true,
 			},

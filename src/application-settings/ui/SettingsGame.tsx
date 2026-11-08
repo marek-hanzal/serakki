@@ -110,10 +110,7 @@ export const SettingsGame = () => {
 					{translate("Tutorial setting could not be loaded.")}
 				</p>
 			) : null}
-			<SettingsSimpleMode
-				game={model.game}
-				disabled={model.blocked}
-			/>
+			<SettingsSimpleMode disabled={model.blocked} />
 			<label
 				className="ak-list-row ak-list-row-interactive flex cursor-pointer items-center justify-between gap-4 px-4 py-3 data-[ui-pending=true]:cursor-progress"
 				{...readDataUiFn({

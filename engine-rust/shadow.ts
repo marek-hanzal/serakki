@@ -10,9 +10,8 @@ import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { startFx } from "~/game-start/fx/startFx";
-import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
@@ -26,21 +25,24 @@ const CheckpointSchema = RustAppliedSchema.pick({
 
 const operations = [
 	{
-		op: "game.setSimpleMode",
+		op: "session.preferences",
 		payload: {
-			enabled: false,
+			simpleMode: false,
+			cheats: false,
 		},
 	},
 	{
-		op: "game.setSimpleMode",
+		op: "session.preferences",
 		payload: {
-			enabled: true,
+			simpleMode: true,
+			cheats: false,
 		},
 	},
 	{
-		op: "game.setSimpleMode",
+		op: "session.preferences",
 		payload: {
-			enabled: true,
+			simpleMode: true,
+			cheats: false,
 		},
 	},
 	{
@@ -64,9 +66,10 @@ const operations = [
 		},
 	},
 	{
-		op: "cheat.setEnabled",
+		op: "session.preferences",
 		payload: {
-			enabled: true,
+			simpleMode: true,
+			cheats: true,
 		},
 	},
 	{
@@ -88,9 +91,10 @@ const operations = [
 		},
 	},
 	{
-		op: "cheat.setEnabled",
+		op: "session.preferences",
 		payload: {
-			enabled: false,
+			simpleMode: true,
+			cheats: false,
 		},
 	},
 	{
@@ -106,26 +110,33 @@ const operations = [
 		},
 	},
 	{
-		op: "game.setSimpleMode",
+		op: "session.preferences",
 		payload: {
-			enabled: false,
+			simpleMode: false,
+			cheats: false,
 		},
 	},
 ] as const satisfies readonly GameWorkerProtocolSchema.Operation[];
 
-const runOperationFx = Effect.fnUntraced(function* (operation: (typeof operations)[number]) {
+const runOperationFx = Effect.fnUntraced(function* (
+	operation: (typeof operations)[number],
+	currentPreferences: GameWorkerProtocolSchema.Open["preferences"],
+) {
 	return yield* match(operation)
 		.with(
 			{
-				op: "game.setSimpleMode",
+				op: "session.preferences",
 			},
 			({ op, payload }) =>
-				setSimpleModeFx(payload.enabled).pipe(
-					Effect.as({
+				Effect.gen(function* () {
+					currentPreferences.simpleMode = payload.simpleMode;
+					currentPreferences.cheats = payload.cheats;
+					yield* markCheatsEnabledFx();
+					return {
 						op,
-						value: payload,
-					}),
-				),
+						value: {},
+					};
+				}),
 		)
 		.with(
 			{
@@ -138,18 +149,6 @@ const runOperationFx = Effect.fnUntraced(function* (operation: (typeof operation
 						value: {
 							changed,
 						},
-					})),
-				),
-		)
-		.with(
-			{
-				op: "cheat.setEnabled",
-			},
-			({ op, payload }) =>
-				setCheatEnabledFx(payload).pipe(
-					Effect.map((value) => ({
-						op,
-						value,
 					})),
 				),
 		)
@@ -205,6 +204,10 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 				: space,
 		),
 	};
+	const currentPreferences = {
+		simpleMode: false,
+		cheats: false,
+	};
 	return yield* Effect.scoped(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -233,6 +236,7 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 					),
 					seed: "serakki-rust-shadow:initial",
 					identityNamespace: "scalar-controls",
+					preferences: currentPreferences,
 				}),
 			);
 			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
@@ -247,7 +251,9 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 			}[] = [];
 			for (const operation of operations) {
 				const previous = yield* store.read;
-				const result = yield* runOperationFx(operation).pipe(Effect.result);
+				const result = yield* runOperationFx(operation, currentPreferences).pipe(
+					Effect.result,
+				);
 				const reference = yield* store.read;
 				const observed = RustAppliedSchema.parse(
 					JSON.parse(rust.apply_json(JSON.stringify(operation))),
@@ -297,6 +303,7 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 			Effect.provide(
 				GameRuntimeLayerFx({
 					config: prepareGameConfigFn(replayConfig),
+					cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 				}),
 			),
 		),

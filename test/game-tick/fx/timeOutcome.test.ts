@@ -93,7 +93,6 @@ it.each<TimeOutcomePath>([
 				});
 				expect(assigned.runtime.time).toBe(720);
 				expect(assigned.runtime.cheats).toEqual({
-					enabled: false,
 					everEnabled: false,
 					speedUpGameplay: false,
 				});

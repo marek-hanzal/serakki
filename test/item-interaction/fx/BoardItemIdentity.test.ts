@@ -2,7 +2,7 @@ import type { EngineFact } from "~/game-event/type/EngineFact";
 import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
-import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
@@ -289,8 +289,9 @@ describe("Board Item semantic identity", () => {
 
 	it.effect(
 		"deletes semantic intent after a waiting Counter update while strict removal rejects the old revision",
-		() =>
-			Effect.gen(function* () {
+		() => {
+			let cheatsEnabled = false;
+			return Effect.gen(function* () {
 				const semantic = yield* spawnItemFx({
 					id: "semantic",
 					itemUid: "water",
@@ -301,9 +302,9 @@ describe("Board Item semantic identity", () => {
 					itemUid: "water",
 					location: locationFn(1),
 				});
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const counter = yield* holdCounterWriteFx([
 					referenceFn(semantic),
 					referenceFn(exact),
@@ -334,15 +335,18 @@ describe("Board Item semantic identity", () => {
 				).toBe(1);
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config,
 				}),
-			),
+			);
+		},
 	);
 
 	it.effect(
 		"rejects wrong identity, definition and cell references without acquiring a hold or deleting another Item",
-		() =>
-			Effect.gen(function* () {
+		() => {
+			let cheatsEnabled = false;
+			return Effect.gen(function* () {
 				const source = yield* spawnItemFx({
 					id: "source",
 					itemUid: "water",
@@ -353,9 +357,9 @@ describe("Board Item semantic identity", () => {
 					itemUid: "tool",
 					location: locationFn(1),
 				});
-				yield* setCheatEnabledFx({
-					enabled: true,
-				});
+				yield* Effect.sync(() => {
+					cheatsEnabled = true;
+				}).pipe(Effect.andThen(markCheatsEnabledFx()));
 				const reference = referenceFn(source);
 				const before = yield* readRuntimeFx();
 				for (const stale of [
@@ -430,8 +434,10 @@ describe("Board Item semantic identity", () => {
 				expect(yield* readRuntimeFx()).toBe(relocated);
 			}).pipe(
 				useGameFx({
+					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
 					config,
 				}),
-			),
+			);
+		},
 	);
 });

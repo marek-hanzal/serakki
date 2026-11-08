@@ -327,9 +327,10 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				startFn("mover", "retry-positioned"),
 				advanceFn(1),
 				{
-					op: "cheat.setEnabled",
+					op: "session.preferences",
 					payload: {
-						enabled: true,
+						simpleMode: false,
+						cheats: true,
 					},
 				},
 				{

@@ -30,6 +30,13 @@ struct Enabled {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct PlayerPreferences {
+    simple_mode: bool,
+    cheats: bool,
+}
+
+#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Empty {}
 
@@ -49,6 +56,7 @@ struct SimulationAdvance {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Bootstrap {
     checkpoint: Checkpoint,
+    preferences: PlayerPreferences,
     config: Value,
     revisions: BTreeMap<String, String>,
     seed: String,
@@ -58,6 +66,7 @@ struct Bootstrap {
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SessionSource {
+    preferences: PlayerPreferences,
     config: Value,
     initial: SessionInitial,
     seed: String,
@@ -156,6 +165,7 @@ pub struct RecordedApplied<'a> {
 
 /// Finite core-operation dispatcher. Worker admission, lifecycle and publication are not ported.
 pub struct Engine {
+    cheats_enabled: bool,
     runtime: Runtime,
     config: GameConfig,
     identity: RuntimeIdentity,
@@ -170,6 +180,7 @@ impl Engine {
         config: GameConfig,
         seed: &str,
         identity: RuntimeIdentity,
+        cheats_enabled: bool,
     ) -> Result<Self, EngineError> {
         if checkpoint
             .state
@@ -183,6 +194,7 @@ impl Engine {
             ));
         }
         Ok(Self {
+            cheats_enabled,
             runtime: Runtime::new(checkpoint, seed)?,
             config,
             identity,
@@ -213,6 +225,7 @@ impl Engine {
             GameConfig::from_value(bootstrap.config)?,
             &bootstrap.seed,
             RuntimeIdentity::new(&bootstrap.identity_namespace),
+            bootstrap.preferences.cheats,
         )
     }
 
@@ -243,6 +256,7 @@ impl Engine {
             config,
             &source.seed,
             identity,
+            source.preferences.cheats,
         )?;
         engine.start = Some(start);
         engine.bootstrap_receipt = Some(receipt);
@@ -374,17 +388,15 @@ impl Engine {
     fn dispatch(&mut self, request: Request) -> Result<Value, EngineError> {
         let recorded = self.identity.replay_active();
         let value = match request.op.as_str() {
-            "game.setSimpleMode" => {
-                let payload: Enabled = decode(request.payload)?;
+            "session.preferences" => {
+                let preferences: PlayerPreferences = decode(request.payload)?;
+                let _ = preferences.simple_mode;
+                self.cheats_enabled = preferences.cheats;
                 self.runtime.transact(&self.config, |_, draft, _| {
-                    draft.state.simple_mode = payload.enabled;
+                    draft.state.cheats.ever_enabled |= preferences.cheats;
                     Ok(())
                 })?;
-                if recorded {
-                    void_result()
-                } else {
-                    json!({ "enabled": payload.enabled })
-                }
+                if recorded { void_result() } else { json!({}) }
             }
             "game.acknowledgeEntry" => {
                 let _: Empty = decode(request.payload)?;
@@ -396,21 +408,6 @@ impl Engine {
                     value_result(changed)
                 } else {
                     json!({ "changed": changed })
-                }
-            }
-            "cheat.setEnabled" => {
-                let payload: Enabled = decode(request.payload)?;
-                let cheats = self.runtime.transact(&self.config, |_, draft, _| {
-                    if draft.state.cheats.enabled != payload.enabled {
-                        draft.state.cheats.enabled = payload.enabled;
-                        draft.state.cheats.ever_enabled |= payload.enabled;
-                    }
-                    Ok(json!(draft.state.cheats))
-                })?;
-                if recorded {
-                    value_result(cheats)
-                } else {
-                    cheats
                 }
             }
             "cheat.setSpeedUp" => {
@@ -427,8 +424,8 @@ impl Engine {
             }
             "cheat.setWorldTime" => {
                 let payload: WorldTime = decode(request.payload)?;
-                self.runtime.transact(&self.config, |before, draft, _| {
-                    if !before.cheats.enabled {
+                self.runtime.transact(&self.config, |_, draft, _| {
+                    if !self.cheats_enabled {
                         return Err(EngineError::domain(
                             DomainError::CheatModeDisabled {
                                 command: CheatCommand::SetTime,
@@ -505,6 +502,7 @@ impl Engine {
                         draft,
                         &payload.item_uid,
                         payload.exact_location.as_ref(),
+                        self.cheats_enabled,
                         config,
                         identity,
                     )
@@ -533,7 +531,7 @@ impl Engine {
                 };
                 let config = &self.config;
                 let item = self.runtime.transact(config, |_, draft, _| {
-                    crate::cheat_remove::remove(draft, &reference, config)
+                    crate::cheat_remove::remove(draft, &reference, config, self.cheats_enabled)
                 })?;
                 if recorded {
                     value_result(item.terminal_snapshot(config)?)

@@ -66,11 +66,6 @@ export const formatGameRuntimeDiffTextFn = ({
 	readonly latest: GameDiagnosticRuntime;
 }): string => {
 	const cheatLines = [
-		...(initial.cheats.enabled === latest.cheats.enabled
-			? []
-			: [
-					`- Enabled: ${formatBooleanFn(initial.cheats.enabled)} → ${formatBooleanFn(latest.cheats.enabled)}`,
-				]),
 		...(initial.cheats.everEnabled === latest.cheats.everEnabled
 			? []
 			: [

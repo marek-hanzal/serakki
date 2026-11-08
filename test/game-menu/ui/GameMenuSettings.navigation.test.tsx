@@ -141,10 +141,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 		menuControl = menu;
 		settingsActions = actions;
 		return actions.panel === "settings" ? (
-			<GameMenuSettings
-				game={gameIdentity}
-				onCloseFn={() => closeFn() && actions.closePanelFn()}
-			/>
+			<GameMenuSettings onCloseFn={() => closeFn() && actions.closePanelFn()} />
 		) : null;
 	};
 	const boardRoute = createRoute({
@@ -157,10 +154,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 						<SettingsReceiptHost />
 					</GameMenuProvider>
 				) : (
-					<GameMenuSettings
-						game={gameIdentity}
-						onCloseFn={closeFn}
-					/>
+					<GameMenuSettings onCloseFn={closeFn} />
 				)}
 			</div>
 		),

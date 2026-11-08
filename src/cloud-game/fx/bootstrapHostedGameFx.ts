@@ -1,3 +1,4 @@
+import { bootstrapSimpleModeFx } from "~/application-settings/fx/bootstrapSimpleModeFx";
 import { bootstrapGameLanguageFx } from "~/game-language/fx/bootstrapGameLanguageFx";
 import { bootstrapCursorSizeFx } from "~/application-settings/fx/bootstrapCursorSizeFx";
 import { bootstrapGraphicsSettingsFx } from "~/application-settings/fx/bootstrapGraphicsSettingsFx";
@@ -14,6 +15,7 @@ export const bootstrapHostedGameFx = Effect.fn("bootstrapHostedGameFx")(function
 	yield* bootstrapGameLanguageFx();
 	yield* bootstrapCursorSizeFx();
 	yield* bootstrapGraphicsSettingsFx();
+	yield* bootstrapSimpleModeFx();
 	const sound = yield* readSoundSettingsFx();
 	const cheats = yield* readCheatAvailabilityFx();
 	yield* Atom.set(SoundSettingsAtom, sound).pipe(

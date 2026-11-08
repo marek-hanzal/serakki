@@ -606,7 +606,6 @@ const committedTransition = (
 		events,
 		previousRuntime: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},
@@ -626,7 +625,6 @@ const committedTransition = (
 		},
 		runtime: {
 			cheats: {
-				enabled: false,
 				everEnabled: false,
 				speedUpGameplay: false,
 			},

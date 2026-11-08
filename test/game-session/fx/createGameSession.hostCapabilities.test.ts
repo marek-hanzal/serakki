@@ -14,7 +14,6 @@ import { createTickFailureTestConfig } from "~test/game-tick/support/createTickF
 
 const savedState = StateSchema.parse({
 	cheats: {
-		enabled: true,
 		everEnabled: true,
 		speedUpGameplay: false,
 	},
@@ -57,6 +56,7 @@ describe("Game session host capabilities", () => {
 				const scheduler = new Scheduler.MixedScheduler();
 				const tickClockFx = Effect.succeed(0);
 				const session = yield* createGameSessionFx({
+					cheatsEnabledFx: Effect.succeed(true),
 					config: prepareGameConfigFn(createTickFailureTestConfig()),
 					state: savedState,
 					startPaused: true,

@@ -64,7 +64,6 @@ it("consumes Board material with saved interval receipts without replaying its O
 	});
 	const state = StateSchema.parse({
 		cheats: {
-			enabled: false,
 			everEnabled: false,
 			speedUpGameplay: false,
 		},
