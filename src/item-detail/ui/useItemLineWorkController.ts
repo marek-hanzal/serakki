@@ -2,6 +2,7 @@ import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useContext, useLayoutEffect, useMemo } from "react";
+import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentContext";
@@ -82,15 +83,24 @@ export const useItemLineWorkController = ({
 		admission,
 	]);
 	const canCancelFn = (projection: GameViewSchema.Detail | null | undefined) =>
-		projection?.target.kind === "live" &&
-		projection.target.itemId === ownerItemId &&
-		jobId !== undefined &&
-		projection.lines.some(
-			(line) =>
-				line.productionUid === productionUid &&
-				line.work.jobId === jobId &&
-				line.controls.canCancel,
-		);
+		match(projection)
+			.with(
+				{
+					target: {
+						kind: "live",
+						itemId: ownerItemId,
+					},
+				},
+				(projection) =>
+					jobId !== undefined &&
+					projection.lines.some(
+						(line) =>
+							line.productionUid === productionUid &&
+							line.work.jobId === jobId &&
+							line.controls.canCancel,
+					),
+			)
+			.otherwise(() => false);
 	return {
 		pending: result.waiting,
 		cancelJobDisabled: disabled || result.waiting || !canCancelFn(detail),

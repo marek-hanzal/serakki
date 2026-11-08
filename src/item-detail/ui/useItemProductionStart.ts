@@ -2,6 +2,7 @@ import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useMemo } from "react";
+import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -36,7 +37,14 @@ export const useItemProductionStart = ({
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
 	// Default retains one owner-level settlement when its projected execution changes.
-	const productionUid = selection.kind === "production" ? selection.productionUid : undefined;
+	const productionUid = match(selection)
+		.with(
+			{
+				kind: "production",
+			},
+			(selection) => selection.productionUid,
+		)
+		.otherwise(() => undefined);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((payload: StartPayload) =>

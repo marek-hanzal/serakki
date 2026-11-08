@@ -57,8 +57,14 @@ export const projectItemLineInputsFn = ({
 					selector: input.query.selector,
 					distance: input.query.distance,
 					quantity: input.quantity,
-					availableQuantity:
-						resolution?.type === "materials" ? resolution.availableQuantity : undefined,
+					availableQuantity: match(resolution)
+						.with(
+							{
+								type: "materials",
+							},
+							(resolution) => resolution.availableQuantity,
+						)
+						.otherwise(() => undefined),
 					ready: paid ? true : resolution?.ready,
 					paid,
 				}),
@@ -73,7 +79,14 @@ export const projectItemLineInputsFn = ({
 					counterOwnerItemUid: ownerItemUid,
 					counterUid: input.counterUid,
 					cost: input.cost,
-					available: resolution?.type === "counter" ? resolution.available : undefined,
+					available: match(resolution)
+						.with(
+							{
+								type: "counter",
+							},
+							(resolution) => resolution.available,
+						)
+						.otherwise(() => undefined),
 					ready: paid || resolution?.ready === true,
 					paid,
 				}),

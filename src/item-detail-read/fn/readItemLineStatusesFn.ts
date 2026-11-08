@@ -1,3 +1,4 @@
+import { match } from "ts-pattern";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
 import type { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
@@ -14,10 +15,22 @@ export namespace readItemLineStatusesFn {
 export const readItemLineStatusesFn = (
 	work: readItemDetailJobsFx.Result,
 ): readonly readItemLineStatusesFn.Status[] =>
-	work.kind === "unavailable"
-		? []
-		: work.active.map((job) => ({
-				productionUid: job.productionUid,
-				state: job.status,
-				jobId: job.jobId,
-			}));
+	match(work)
+		.with(
+			{
+				kind: "unavailable",
+			},
+			() => [],
+		)
+		.with(
+			{
+				kind: "available",
+			},
+			(work) =>
+				work.active.map((job) => ({
+					productionUid: job.productionUid,
+					state: job.status,
+					jobId: job.jobId,
+				})),
+		)
+		.exhaustive();
