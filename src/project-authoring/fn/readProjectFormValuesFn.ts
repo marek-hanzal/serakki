@@ -22,7 +22,7 @@ export const readProjectFormValuesFn = (
 	defaultSpaceSize: {
 		...project.config.meta.defaultSpaceSize,
 	},
-	spaces: (project.config.spaces ?? []).map((space) => ({
+	spaces: project.config.spaces.map((space) => ({
 		...space,
 		mask: space.mask.map((position) => ({
 			...position,

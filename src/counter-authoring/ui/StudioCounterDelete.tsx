@@ -1,4 +1,5 @@
 import { Pencil } from "lucide-react";
+import { match } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
 import { StudioFormError } from "~/authoring-session/ui/StudioFormError";
@@ -28,10 +29,14 @@ export const StudioCounterDelete = ({ counter }: { readonly counter: CounterSche
 		deleting: true,
 	});
 	const references = useStudioCounterReferences(counter.uid);
-	const blockedCount =
-		references.status === "ready"
-			? references.result.edges.length + (references.result.truncated ? 1 : 0)
-			: 1;
+	const blockedCount = match(references)
+		.with(
+			{
+				status: "ready",
+			},
+			({ result }) => result.edges.length + (result.truncated ? 1 : 0),
+		)
+		.otherwise(() => 1);
 	return (
 		<StudioSectionPage
 			header={

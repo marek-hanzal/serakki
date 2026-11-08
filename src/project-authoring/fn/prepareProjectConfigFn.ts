@@ -179,12 +179,12 @@ export const prepareProjectConfigFn = ({
 	);
 	if (checkAll || spacesChanged || removedItem) {
 		const previousSpaces = new Map(
-			project.config.spaces?.map((space) => [
+			project.config.spaces.map((space) => [
 				space.uid,
 				space,
 			]),
 		);
-		config.spaces?.forEach((space, index) => {
+		config.spaces.forEach((space, index) => {
 			const changed = checkAll || !equalProjectValueFn(space, previousSpaces.get(space.uid));
 			if (!changed && !removedItem) return;
 			space.board.forEach((cell, cellIndex) => {
