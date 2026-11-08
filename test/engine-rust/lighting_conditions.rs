@@ -5,7 +5,6 @@ use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::CheckpointState;
 use serakki_engine_experiment::game_time::GameTime;
 use serakki_engine_experiment::item_location::{BoardLocation, Position};
-use serakki_engine_experiment::light_color::compare_light_color;
 use serakki_engine_experiment::light_radiance::LightRadiance;
 use serakki_engine_experiment::tile_lighting::read_tile_lighting;
 use serde_json::{Value, json};
@@ -182,52 +181,4 @@ fn point_conditions_use_the_pinned_clock_and_exclude_daily_blends_and_handoffs()
             blue: 0.6
         }
     );
-}
-
-// Clipping HDR or applying display saturation would change authored exact color gates.
-// The inclusive radius has no epsilon and zero light must remain an actual black vector.
-#[test]
-fn color_conditions_compare_hdr_composition_with_exact_radius_and_no_brightness_gate() {
-    let total = LightRadiance {
-        red: 2.0,
-        green: 0.0,
-        blue: 20.0,
-    };
-    let edge = compare_light_color(&total, "#0000FF", 0.1).unwrap();
-    assert_eq!(edge.distance, 0.1);
-    assert!(edge.accepted);
-    assert!(
-        !compare_light_color(&total, "#0000FF", 0.1 - f64::EPSILON)
-            .unwrap()
-            .accepted
-    );
-    assert!(
-        !compare_light_color(&LightRadiance::default(), "#0000FF", 0.0)
-            .unwrap()
-            .accepted
-    );
-    assert!(
-        compare_light_color(&LightRadiance::default(), "#000000", 0.0)
-            .unwrap()
-            .accepted
-    );
-    assert!(
-        compare_light_color(
-            &LightRadiance {
-                red: 2.0,
-                green: 2.0,
-                blue: 2.0
-            },
-            "#808080",
-            0.0
-        )
-        .unwrap()
-        .accepted
-    );
-    let mut source = source();
-    source["config"]["items"]["red"]["lighting"]["source"]["color"] = json!("#141EDC");
-    source["config"]["items"]["red"]["lighting"]["source"]["intensity"] = json!(7.0);
-    let (config, facts) = fixture(source);
-    assert!(evaluate(&config, &facts, &facts, "near-blue"));
-    assert!(evaluate(&config, &facts, &facts, "light-on"));
 }

@@ -45,12 +45,11 @@ Rule searches count ordinary living Board Items, including busy tools. [Material
 
 **In Space** checks the action’s physical room against a selected Space design, independently of the player’s view. Use it to [make a workbench work only in a workshop](examples/workshop-only.md). It does not check the room’s Atmosphere.
 
-## Light and color
+## Illumination
 
-- **Illumination** checks how much ambient and local light reaches the action’s cell. Set a minimum, maximum, or both: **0** is darkness; a minimum of **0.1** can require working light.
-- **Light color** checks the combined incident light there. Choose **Color / HEX** and **Tolerance (color points)**. Start with **15** points for a small difference; use the preview to see accepted colors.
+**Illumination** checks how much ambient and local light reaches the action’s cell. Set a minimum, maximum, or both: **0** is darkness; a minimum of **0.1** can require working light.
 
-> **Light color reads lighting, not picture pixels.** A blue picture does not supply blue light by itself. Enable the lamp’s **Visuals → Lighting → Emit light** and choose blue. Add Illumination if the light must also be bright enough.
+A lamp supplies light through **Visuals → Lighting → Emit light**. Its color affects illumination and the world’s appearance. To require a particular lamp or a group of lamps, use **Item exists** with that Item or Group.
 
 ## Time
 

@@ -16,7 +16,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { matchesItemQueryRangeFx } from "~/item-query/fx/matchesItemQueryRangeFx";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
-import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { ConditionDefinitions } from "~/condition/type/ConditionDefinitions";
 import type { ConditionResult } from "~/condition/type/ConditionResult";
@@ -175,7 +174,6 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						});
 					});
 		case "illumination":
-		case "light-color":
 			return yield* Effect.gen(function* () {
 				if (origin === undefined)
 					return yield* new ConditionEvaluationError({
@@ -185,10 +183,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 						ruleIndex,
 						reason: "missing-origin",
 					});
-				const { illuminance, total } = yield* readTileLightingFx(
-					origin,
-					contextRuntime,
-				).pipe(
+				const { illuminance } = yield* readTileLightingFx(origin, contextRuntime).pipe(
 					Effect.mapError((error) =>
 						match(error)
 							.with(P.instanceOf(z.ZodError), invalidOriginFn)
@@ -201,21 +196,10 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 							.otherwise((error) => error),
 					),
 				);
-				switch (rule.type) {
-					case "illumination":
-						return (
-							(rule.min === undefined || illuminance >= rule.min) &&
-							(rule.max === undefined || illuminance <= rule.max)
-						);
-					case "light-color":
-						return compareLightColorFn({
-							total,
-							color: rule.color,
-							tolerance: rule.tolerance,
-						}).accepted;
-					default:
-						throw new NonExhaustiveError(rule satisfies never);
-				}
+				return (
+					(rule.min === undefined || illuminance >= rule.min) &&
+					(rule.max === undefined || illuminance <= rule.max)
+				);
 			});
 		case "range":
 			return yield* Effect.gen(function* () {

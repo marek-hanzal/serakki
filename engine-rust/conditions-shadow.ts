@@ -7,7 +7,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
-import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
 import {
 	OutcomeFixtureSchema,
 	addOutcomeLineFn,
@@ -487,12 +486,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	assert.ok(source);
 	source.color = "#141EDC";
 	const sample = yield* sampleFixtureFx(numeric);
-	const distance = compareLightColorFn({
-		total: sample.total,
-		color: "#0000FF",
-		tolerance: 0,
-	}).distance;
-	assert.ok(distance > Number.EPSILON && distance < Math.sqrt(3));
 	addGateFn(
 		numeric,
 		"observer",
@@ -518,64 +511,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			mark,
 		],
 	);
-	addGateFn(
-		numeric,
-		"observer",
-		"exact-color",
-		{
-			type: "light-color",
-			color: "#0000FF",
-			tolerance: distance,
-		},
-		[
-			mark,
-		],
-	);
-	addGateFn(
-		numeric,
-		"observer",
-		"below-color",
-		{
-			type: "light-color",
-			color: "#0000FF",
-			tolerance: distance - Number.EPSILON,
-		},
-		[
-			mark,
-		],
-	);
-
-	const darkness = OutcomeFixtureSchema.parse(lightingInput);
-	const darkSource = darkness.config.items.red?.lighting?.source;
-	assert.ok(darkSource);
-	darkSource.intensity = 0;
-	addGateFn(
-		darkness,
-		"observer",
-		"dark-white",
-		{
-			type: "light-color",
-			color: "#FFFFFF",
-			tolerance: Math.sqrt(3),
-		},
-		[
-			mark,
-		],
-	);
-	addGateFn(
-		darkness,
-		"observer",
-		"dark-black",
-		{
-			type: "light-color",
-			color: "#000000",
-			tolerance: 0,
-		},
-		[
-			mark,
-		],
-	);
-
 	const points = OutcomeFixtureSchema.parse(lightingInput);
 	for (const [uid, atmosphereUid, pointUid] of [
 		[
@@ -772,37 +707,18 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			},
 		},
 		{
-			name: "non-primary-light-inclusive-luminance-and-color-boundaries",
+			name: "non-primary-light-inclusive-luminance-boundaries",
 			fixture: numeric,
 			operations: [
 				startFn("observer", "exact-lux"),
 				advanceFn(1),
 				startFn("observer", "higher-lux"),
 				advanceFn(1),
-				startFn("observer", "exact-color"),
-				advanceFn(1),
-				startFn("observer", "below-color"),
-				advanceFn(1),
 			],
 			assertFinal: (state) =>
 				assert.equal(
 					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					2,
-				),
-		},
-		{
-			name: "darkness-black-and-white-maximum-color-radius",
-			fixture: darkness,
-			operations: [
-				startFn("observer", "dark-white"),
-				advanceFn(1),
-				startFn("observer", "dark-black"),
-				advanceFn(1),
-			],
-			assertFinal: (state) =>
-				assert.equal(
-					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					2,
+					1,
 				),
 		},
 		{

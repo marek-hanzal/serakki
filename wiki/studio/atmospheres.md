@@ -44,4 +44,4 @@ Edit an Item’s **Visuals → Lighting**. Enable **Emit light**, then set **Col
 - **Cast shadows** controls the Item’s shadow; **Contact shadow** grounds its picture.
 - Add [Material Emissive](materials.md#make-eyes-glow) if the lamp itself should glow.
 
-For gameplay, check [Illumination or Light color](rules.md#light-and-color). To change a room during play, use the **Atmosphere** Outcome: [try the beacon example](examples/living-space.md#let-a-beacon-bring-a-storm).
+For gameplay, check [Illumination](rules.md#illumination). To change a room during play, use the **Atmosphere** Outcome: [try the beacon example](examples/living-space.md#let-a-beacon-bring-a-storm).

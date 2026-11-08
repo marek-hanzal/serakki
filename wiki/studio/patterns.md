@@ -14,8 +14,8 @@ Choose a result you want, then follow its short setup.
 
 ## More ideas from the same pieces
 
-- **A seed grows only in sunlight:** [Illumination](rules.md#light-and-color) gates a Line in an Interval.
-- **A lock opens under blue light:** a [Light color](rules.md#light-and-color) Condition triggers Replace.
+- **A seed grows only in sunlight:** [Illumination](rules.md#illumination) gates a Line in an Interval.
+- **A lock opens near a lantern:** an [Item exists](rules.md#choose-the-fact) Condition selects the lantern Item and triggers Replace.
 - **A gate opens at night:** a [Time of day range](rules.md#time) of **22:00–06:00** supplies a one-second Interval’s Available Condition.
 - **A torch burns out:** [Interval](gameplay.md#choose-a-trigger) runs a Line with Remove and Drop - Local → Ash.
 - **A creature changes appearance at night:** [conditional Materials](materials.md#change-appearance-with-a-condition) switch its picture without losing health or work.

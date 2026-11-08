@@ -71,10 +71,6 @@ enum Rule {
         min: Option<f64>,
         max: Option<f64>,
     },
-    LightColor {
-        color: String,
-        tolerance: f64,
-    },
     AtmospherePoint {
         space: PointSpace,
         atmosphere_uid: String,
@@ -326,7 +322,7 @@ fn admit_rule(
             }
             true
         }
-        Rule::Illumination { .. } | Rule::LightColor { .. } => true,
+        Rule::Illumination { .. } => true,
         Rule::AtmospherePoint {
             space,
             atmosphere_uid,
@@ -713,10 +709,6 @@ fn evaluate_rule(
             let lighting = read_lighting(context, provenance)?;
             min.is_none_or(|min| lighting.illuminance >= min)
                 && max.is_none_or(|max| lighting.illuminance <= max)
-        }
-        Rule::LightColor { color, tolerance } => {
-            let lighting = read_lighting(context, provenance)?;
-            crate::light_color::compare_light_color(&lighting.total, color, *tolerance)?.accepted
         }
         Rule::AtmospherePoint {
             space,

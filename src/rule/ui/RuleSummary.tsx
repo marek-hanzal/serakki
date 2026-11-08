@@ -11,7 +11,6 @@ import { formatConditionRangeFn } from "~/production-condition/fn/formatConditio
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
-import { LightColorToleranceScale } from "~/rule/constant/LightColorToleranceScale";
 import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 
 interface Props {
@@ -219,24 +218,6 @@ const ruleBodyFn = (
 					text: "light at the starting cell is ",
 				},
 				measureFn(rangeTextFn(min, max)),
-			],
-		)
-		.with(
-			{
-				type: "light-color",
-			},
-			({ color, tolerance }) => [
-				{
-					text: "light at the starting cell matches ",
-				},
-				valueFn(color.toUpperCase()),
-				{
-					text: " within tolerance ",
-				},
-				measureFn(numberTextFn(tolerance * LightColorToleranceScale)),
-				{
-					text: " color points",
-				},
 			],
 		)
 		.with(

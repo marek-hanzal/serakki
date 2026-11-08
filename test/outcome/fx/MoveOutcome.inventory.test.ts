@@ -110,12 +110,6 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 					not: false,
 				},
 				{
-					type: "light-color",
-					color: "#000000",
-					tolerance: 0,
-					not: false,
-				},
-				{
 					type: "range",
 					min: 1,
 					query: {

@@ -1734,9 +1734,6 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.LightColorSchema"
-				},
-				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePointSchema"
 				},
 				{
@@ -2102,41 +2099,6 @@
 			"x-serakki-canonical-validation": [
 				"illumination-range-bound-ordering"
 			]
-		},
-		"rule.LightColorSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "light-color"
-				},
-				"color": {
-					"description": "Encoded six-digit RGB target; decoded with the Engine's power-2.2 response.",
-					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
-				},
-				"tolerance": {
-					"type": "number",
-					"minimum": 0,
-					"maximum": 1.7320508075688772,
-					"description": "Inclusive Euclidean radius in peak-normalized linear RGB, 0 through sqrt(3). Removes intensity; zero light remains black. No implicit illumination gate."
-				},
-				"not": {
-					"default": false,
-					"description": "Whether to negate this primitive's result.",
-					"type": "boolean"
-				},
-				"hint": {
-					"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
-					"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
-				}
-			},
-			"required": [
-				"type",
-				"color",
-				"tolerance"
-			],
-			"additionalProperties": false,
-			"description": "Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed."
 		},
 		"rule.AtmospherePointSchema": {
 			"type": "object",

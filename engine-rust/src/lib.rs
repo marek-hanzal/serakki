@@ -85,8 +85,6 @@ pub mod job;
 pub mod job_completion;
 #[path = "outcome/service/apply_lifecycle.rs"]
 pub mod lifecycle_outcome;
-#[path = "lighting/fn/compare_light_color.rs"]
-pub mod light_color;
 #[path = "lighting/service/numeric.rs"]
 pub mod light_numeric;
 #[path = "lighting/type/light_radiance.rs"]

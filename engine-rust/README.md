@@ -13,7 +13,7 @@ sequences, Chance rolls and weighted alternatives. This includes nested paid Ord
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
-Time, Range, Pattern, In Space, Illumination, Light Color and Atmosphere Point.
+Time, Range, Pattern, In Space, Illumination and Atmosphere Point.
 The Worker independently bootstraps from the original fresh-game request or saved State
 and the same immutable Config. Restore binds definitions, preserves saved receipts and
 issues revisions in saved Item order; a fresh world starts empty and initializes its
@@ -48,7 +48,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_interaction | [hold](src/item_interaction/service/hold_movement.rs), [release](src/item_interaction/service/release_movement.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
-| lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [compare_light_color](src/lighting/fn/compare_light_color.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
+| lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
@@ -90,12 +90,11 @@ identities and `spaces` includes sleeping global/Inventory Boards. Pattern inspe
 neighbors even when later context geometry masks their cells. Count bounds remain portable
 safe integers rather than address-space-sized values.
 
-Lighting Conditions observe incident linear RGB before display grading, shadows or bloom.
-Light Color normalizes the complete HDR sum and decoded target separately, then compares
-distance inclusively without an epsilon. WASM calls its actual JS host's stateless Math.pow
-and two-/three-argument Math.hypot to retain exact authored thresholds; native proofs use
-Rust mathematical operations. Atmosphere sampling rounds encoded colors at each blend
-stage. Point Rules reject daily blend windows and active handoffs; named global observation
+Illumination Conditions compare relative luminance derived from the ambient and local
+incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
+JS host's stateless Math.pow and two-argument Math.hypot to retain exact authored
+thresholds; native proofs use Rust mathematical operations. Atmosphere sampling rounds
+encoded colors at each blend stage. Point Rules reject daily blend windows and active handoffs; named global observation
 requires an existing instance and does not initialize it. This is boolean gameplay evaluation;
 Worker explanation/hint presentation remains part of the unported bridge.
 
@@ -236,7 +235,7 @@ under [test/engine-rust](../test/engine-rust):
   identity consumption, live revision/hold metadata and whole-call tape mismatch rollback.
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
   membership/context geometry and ordered reference/origin admission with Rule provenance.
-- lighting_conditions.rs: pinned sources/time versus context environment, HDR/black/color
+- lighting_conditions.rs: pinned sources/time versus context environment, HDR illuminance
   thresholds and exact daily/midnight/handoff point windows.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   deferred zero-duration payment and pinned completion gates.

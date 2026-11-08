@@ -21,7 +21,6 @@ import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
 import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
-import { LightColorRuleFields } from "~/rule/ui/LightColorRuleFields";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
@@ -80,12 +79,6 @@ const ruleTypes = [
 		value: "illumination",
 		label: "Illumination",
 		description: "Check how much light reaches the starting cell.",
-		icon: Sun,
-	},
-	{
-		value: "light-color",
-		label: "Light color",
-		description: "Require a color of incident light within a chosen tolerance.",
 		icon: Sun,
 	},
 	{
@@ -156,12 +149,6 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			...common,
 			type: "illumination",
 			min: 0.1,
-		}))
-		.with("light-color", () => ({
-			...common,
-			type: "light-color",
-			color: "#0000FF",
-			tolerance: 0.02,
 		}))
 		.with("atmosphere-point", () => ({
 			...common,
@@ -415,18 +402,6 @@ const RulePredicateFields = ({
 					</div>
 				);
 			},
-		)
-		.with(
-			{
-				type: "light-color",
-			},
-			(rule) => (
-				<LightColorRuleFields
-					value={rule}
-					onChangeFn={onChangeFn}
-					validationIssues={validationIssues}
-				/>
-			),
 		)
 		.with(
 			{

@@ -7,8 +7,6 @@ extern "C" {
     fn host_pow(value: f64, exponent: f64) -> f64;
     #[wasm_bindgen(js_namespace = Math, js_name = hypot)]
     fn host_hypot_two(x: f64, y: f64) -> f64;
-    #[wasm_bindgen(js_namespace = Math, js_name = hypot)]
-    fn host_hypot_three(x: f64, y: f64, z: f64) -> f64;
 }
 
 pub fn pow(value: f64, exponent: f64) -> f64 {
@@ -30,16 +28,5 @@ pub fn hypot_two(x: f64, y: f64) -> f64 {
     #[cfg(not(target_arch = "wasm32"))]
     {
         x.hypot(y)
-    }
-}
-
-pub fn hypot_three(x: f64, y: f64, z: f64) -> f64 {
-    #[cfg(target_arch = "wasm32")]
-    {
-        host_hypot_three(x, y, z)
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        x.hypot(y).hypot(z)
     }
 }

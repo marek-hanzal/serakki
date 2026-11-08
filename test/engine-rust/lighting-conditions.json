@@ -216,15 +216,6 @@
             }
           },
           {
-            "uid": "near-blue",
-            "title": "Near blue",
-            "root": {
-              "type": "light-color",
-              "color": "#0000FF",
-              "tolerance": 0.02
-            }
-          },
-          {
             "uid": "cycle-noon",
             "title": "Cycle noon",
             "root": {

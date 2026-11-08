@@ -259,11 +259,6 @@ const ruleSets = ConditionSchema.shape.root.array().parse([
 				max: 2,
 			},
 			{
-				type: "light-color",
-				color: "#FFFFFF",
-				tolerance: 0,
-			},
-			{
 				type: "time",
 				min: 1320,
 				max: 360,

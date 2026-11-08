@@ -229,7 +229,7 @@ const readRuleAdmissionFn = (
 		)
 		.with(
 			{
-				type: P.union("illumination", "light-color"),
+				type: "illumination",
 			},
 			() => ({
 				spatial: true,

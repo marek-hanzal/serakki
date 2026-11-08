@@ -6,7 +6,6 @@ import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
-import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema";
 
 const fields = {
 	not: z.boolean().default(false).describe("Whether to negate this primitive's result."),
@@ -86,27 +85,6 @@ export const RuleSchema = z
 				"x-serakki-canonical-validation": [
 					"illumination-range-bound-ordering",
 				],
-			}),
-		z
-			.object({
-				type: z.literal("light-color"),
-				color: AtmosphereColorSchema.describe(
-					"Encoded six-digit RGB target; decoded with the Engine's power-2.2 response.",
-				),
-				tolerance: z
-					.number()
-					.min(0)
-					.max(Math.sqrt(3))
-					.describe(
-						"Inclusive Euclidean radius in peak-normalized linear RGB, 0 through sqrt(3). Removes intensity; zero light remains black. No implicit illumination gate.",
-					),
-				...fields,
-			})
-			.strict()
-			.meta({
-				id: "rule.LightColorSchema",
-				description:
-					"Color of total ambient plus local light at the physical origin. Normalize total and decoded target by their largest channel (zero stays zero), then require Euclidean distance <= tolerance. HDR proportions survive without clipping. Nonzero gray matches white; combine illumination separately if needed.",
 			}),
 		z
 			.object({

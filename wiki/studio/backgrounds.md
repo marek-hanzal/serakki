@@ -38,6 +38,6 @@ Make a [Material](materials.md) with star Artwork and Emissive, then assign it t
 
 Selecting a Material reveals **Scale** and its lighting controls. **Bloom** appears when the Material has an active Emissive or Glow halo. **Material light color** and **Material light intensity** control the even fill and soft repeating light on the Material. **Material brightness limit** and **Material saturation** shape the lit texture. The solid background color sits beneath it.
 
-Set Board and Item ambient intensity to zero at a point to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not supply gameplay light for [Illumination or Light color Rules](rules.md#light-and-color).
+Set Board and Item ambient intensity to zero at a point to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not supply gameplay light for [Illumination Rules](rules.md#illumination).
 
 **Check the result** by scrubbing **Preview time** in **General** and looking at the scenery around and through the Board. Look for visible repetition, abrupt changes, and scenery that competes with the playable Items.
