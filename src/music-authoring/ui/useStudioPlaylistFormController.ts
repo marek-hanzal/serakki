@@ -164,18 +164,33 @@ export const useStudioPlaylistFormController = ({
 	const runCommandFn = useCallback(
 		async (kind: "save" | "delete", canAdmitFn?: () => boolean) => {
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
-			let replacement: MusicPlaylistSchema.Type | undefined;
-			if (kind === "save") {
-				const parsed = MusicPlaylistSchema.safeParse({
-					title: value.title,
-					tracks: value.tracks,
-				});
-				if (!parsed.success) {
-					setErrorFn(parsed.error.issues[0]?.message);
-					return false;
-				}
-				replacement = parsed.data;
+			const parsed = match(kind)
+				.with("save", () =>
+					MusicPlaylistSchema.safeParse({
+						title: value.title,
+						tracks: value.tracks,
+					}),
+				)
+				.otherwise(() => undefined);
+			if (
+				isMatching(
+					{
+						success: false,
+					},
+					parsed,
+				)
+			) {
+				setErrorFn(parsed.error.issues[0]?.message);
+				return false;
 			}
+			const replacement = match(parsed)
+				.with(
+					{
+						success: true,
+					},
+					({ data }) => data,
+				)
+				.otherwise(() => undefined);
 			const action = {
 				kind,
 				value,
@@ -228,6 +243,7 @@ export const useStudioPlaylistFormController = ({
 						if (replacement === undefined) delete next[initial.uid];
 						else next[initial.uid] = replacement;
 						const defaultChanged =
+							kind === "save" &&
 							value.isDefault !== (draft?.source.isDefault ?? source.isDefault);
 						const defaultPlaylistUid = match({
 							changed: defaultChanged,

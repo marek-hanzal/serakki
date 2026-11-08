@@ -4,7 +4,7 @@ import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioFormSectionDivider } from "~/studio-control/ui/StudioFormSectionDivider";
 import { Markdown } from "~/ui/ui/Markdown";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { ListMusic, Save, Undo2 } from "lucide-react";
+import { ListMusic, Save, Star, StarOff, Undo2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { match, P } from "ts-pattern";
 import { StudioAudioResourceManager } from "~/audio-authoring/ui/StudioAudioResourceManager";
@@ -366,10 +366,15 @@ export const StudioPlaylistForm = createClientOnlyFn(
 												{
 													value: "yes",
 													label: "Yes",
+													icon: Star,
+													description: "Use this playlist at startup.",
 												},
 												{
 													value: "no",
 													label: "No",
+													icon: StarOff,
+													description:
+														"Do not select this playlist at startup.",
 												},
 											]}
 											onChangeFn={(value) =>

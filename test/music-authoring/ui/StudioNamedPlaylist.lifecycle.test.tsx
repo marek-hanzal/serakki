@@ -302,6 +302,14 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	});
 	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 	expect(readFn().value.title).toBe("Peer edit");
+	await act(async () =>
+		readFn().setValueFn((current) => ({
+			...current,
+			isDefault: true,
+		})),
+	);
+	expect(readFn().dirty).toBe(true);
+	expect(projectFn().config.music).not.toHaveProperty("defaultPlaylistUid");
 	await act(async () => {
 		f.host.querySelector<HTMLButtonElement>('[data-action="open section delete"]')?.click();
 	});
@@ -318,6 +326,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		await vi.waitFor(() => expect(playlistListLoaderFn).toHaveBeenCalledOnce());
 		expect(f.replaceConfigFn).toHaveBeenCalledTimes(3);
 		expect(projectFn().config.music?.playlists).not.toHaveProperty("second");
+		expect(projectFn().config.music).not.toHaveProperty("defaultPlaylistUid");
 		expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).not.toBeNull();
 		expect(readFn().pending).toBe(true);
 		expect(readFn().missing).toBe(false);

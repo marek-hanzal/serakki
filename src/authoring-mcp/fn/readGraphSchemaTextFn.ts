@@ -63,7 +63,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"item-space":
 		"Outcome owner → explicit Item placement destination: a global Space definition, Previous Space or an Inventory recipe. An explicit Drop position contributes its target Space and coordinates. This does not identify a live room instance.",
 	"playlist-outcome":
-		"Outcome owner → selected global or named background playlist; a command reference, never a material-production flow.",
+		"Outcome owner → selected background playlist by UID; a command reference, never a material-production flow.",
 	"inventory-space":
 		"Item-owned Inventory destination recipe → its initialization space; one structural occurrence per authored Space reference, never a produced room or shared live Inventory.",
 	"space-item": "Board space → initially placed item; repeated placements remain separate edges.",

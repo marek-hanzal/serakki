@@ -727,12 +727,16 @@ const PlaylistOutcomeFields = ({
 			placeholder="Search playlists…"
 			emptyLabel="No matching playlists"
 			displaySelectedLabel
-			value={value.playlistUid ?? ""}
+			value={value.playlistUid}
 			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
 			options={Object.entries(project.config.music?.playlists ?? {}).map(
 				([id, playlist]) => ({
 					id,
 					label: playlist.title,
+					meta:
+						playlist.tracks.length === 0
+							? "Silence · Empty playlist"
+							: `Background music · ${playlist.tracks.length} tracks`,
 					terms: [
 						playlist.title,
 					],
