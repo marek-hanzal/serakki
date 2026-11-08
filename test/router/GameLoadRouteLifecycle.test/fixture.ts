@@ -62,7 +62,7 @@ export const createGame = ({
 	},
 });
 
-/** Route admission proofs retain a real paused Worker without acquiring Pixi. */
+/** Route admission tests use a paused in-process Worker session without a renderer. */
 export const createLiveGameFn = async (): Promise<Game> => {
 	const game = createGame();
 	const scope = Effect.runSync(Scope.make());
