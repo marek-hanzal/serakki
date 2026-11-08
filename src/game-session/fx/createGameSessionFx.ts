@@ -29,6 +29,7 @@ import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 
 export namespace createGameSessionFx {
 	export interface Props<SaveError = unknown> {
@@ -167,11 +168,13 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				const hostScheduler = yield* Scheduler.Scheduler;
 				const identityFx = yield* RuntimeIdentityFx;
 				const tickClockFx = yield* TickClockFx;
+				const storeObservation = yield* RuntimeStoreObservationFx;
 				const hostLayer = Layer.mergeAll(
 					Layer.succeed(Clock.Clock, clock),
 					Layer.succeed(Scheduler.Scheduler, hostScheduler),
 					Layer.succeed(RuntimeIdentityFx, identityFx),
 					Layer.succeed(TickClockFx, tickClockFx),
+					Layer.succeed(RuntimeStoreObservationFx, storeObservation),
 				);
 				const ownerScope = yield* Scope.make();
 				const lifecycle = MutableRef.make<SessionLifecycle>({

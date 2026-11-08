@@ -77,7 +77,7 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
         RuntimeIdentity::new("coverage"),
     )
     .unwrap();
-    let unsupported = engine.apply(r#"{"op":"production.cancelJob","payload":{"origin":{"kind":"tool"},"ownerItemId":"item:opaque","jobId":"job:opaque"}}"#);
+    let unsupported = engine.apply(r#"{"op":"interaction.cancel","payload":{"interactionId":1}}"#);
     assert!(matches!(
         unsupported.outcome,
         Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
@@ -88,4 +88,42 @@ fn unsupported_work_ends_continuous_coverage_without_a_false_later_match() {
         Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation
     ));
     assert_eq!(engine.checkpoint(), &initial);
+}
+
+// Live replay compares randomized world truth, so a different seeded stream would end valid
+// shadow coverage. These bits come from the installed Effect Random, including its cache refill.
+#[test]
+fn seeded_gameplay_matches_effect_utf8_and_refill_vectors() {
+    for (seed, expected) in [
+        (
+            "example",
+            [
+                0x3fc4e9a4f2e28868_u64,
+                0x3fe619cff67068a3,
+                0x3feafa1125811102,
+                0x3fef7e1052f7322e,
+                0x3fe73a1b961b268a,
+            ],
+        ),
+        (
+            "Žluťoučký🌕",
+            [
+                0x3fdfc31596ea0cee,
+                0x3fd0cdb7a2b05260,
+                0x3fc47e75bce17880,
+                0x3fad1baee8ece8e0,
+                0x3fecb4ae1e826d61,
+            ],
+        ),
+    ] {
+        let mut random = SeededRandom::new(seed);
+        let mut observed = Vec::new();
+        for ordinal in 0..130 {
+            let draw = random.next_f64();
+            if [0, 1, 127, 128, 129].contains(&ordinal) {
+                observed.push(draw.to_bits());
+            }
+        }
+        assert_eq!(observed, expected, "Effect seed {seed}");
+    }
 }

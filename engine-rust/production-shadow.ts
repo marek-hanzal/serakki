@@ -13,7 +13,7 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { RustAppliedSchema } from "./RustAppliedSchema";
+import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 

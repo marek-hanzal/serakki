@@ -6,6 +6,7 @@ use crate::game_random::SeededRandom;
 const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
 
 /// One independently advancing shadow world; no JS Runtime or host I/O is retained here.
+#[derive(Clone)]
 pub struct Runtime {
     checkpoint: Checkpoint,
     random: SeededRandom,

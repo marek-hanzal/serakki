@@ -17,7 +17,7 @@ import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { RustAppliedSchema } from "./RustAppliedSchema";
+import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 
 const CheckpointSchema = RustAppliedSchema.pick({
 	sequence: true,

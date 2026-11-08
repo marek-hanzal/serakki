@@ -17,7 +17,7 @@ import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { RustAppliedSchema } from "./RustAppliedSchema";
+import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 
 export const OutcomeFixtureSchema = z.strictObject({
 	config: GameConfigSchema,

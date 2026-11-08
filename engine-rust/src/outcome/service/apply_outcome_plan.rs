@@ -97,7 +97,7 @@ fn select_group<'a>(
             if !total.is_finite() {
                 return Err(invalid("Total weight is not finite"));
             }
-            let ticket = random.next_f64() * total;
+            let ticket = random.next_between(0.0, total);
             Ok(weighted
                 .into_iter()
                 .find_map(|(set, max)| (ticket < max).then_some(set))

@@ -29,9 +29,12 @@ pub struct ProductionLine {
     pub runtime_ms: u64,
     pub available: Option<String>,
     pub run_while: Option<String>,
+    pub visible: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Production {
     pub lines: Vec<ProductionLine>,
+    pub default_line_uid: Option<String>,
 }

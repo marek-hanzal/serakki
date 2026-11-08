@@ -1,8 +1,9 @@
 # Experimental Rust engine
 
-This standalone partial backend runs beside the TypeScript reference. Game and Studio
-still use their existing Worker. This crate has no application import, save writer,
-resource catalog or presentation authority.
+This experimental partial backend runs beside the TypeScript reference. Standalone
+tools and the opt-in [Worker shadow](../src/game-worker-shadow/README.md) exercise the
+same core. TS retains canonical Worker authority; Rust has no save writer, resource
+catalog or presentation authority.
 
 The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
@@ -188,16 +189,25 @@ darkness at the maximum color radius and daily/transition/global Atmosphere-poin
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
-interval and proves nothing about the missing interval. Gameplay RNG may use a different
-algorithm from Effect; randomized traces require aligned decisions or named property
-proofs, including retry determinism and independence from Tick grouping.
+interval and proves nothing about the missing interval. Seeded gameplay uses the installed
+Effect ISAAC algorithm, including UTF-8 little-endian seed words, reverse result consumption
+and exact 53-bit draws. Nested numeric seed tickets use the actual WASM host's String
+conversion. A fixed heap-owned ISAAC state preserves the bounded native recursion stack.
 
 The utility is headless. The Production request uses the shared operation vocabulary
-and a tool-shaped explicit selection to exercise the core; Worker UI-origin/default
-admission, envelopes and lifecycle are not implemented. Connecting real Game traffic
-later requires ordered automatic Tick as well as commands and committed checkpoints.
-The dispatcher exercises the manual simulation core; playback-mode admission, automatic
-host pacing and the real Worker publication envelope still belong to the unported bridge.
+and a tool-shaped selection to exercise the core. The internal recorded ABI additionally
+accepts primary-admitted origins, Default selection, exact cancellation, the inner activation
+start, cheat Item commands and explicit Space reset. TS retains client admission and
+publication; the native dispatcher does not reproduce UI decisions.
+
+`apply_recorded_json(operation_json, identities_json)` accepts one call's raw opaque identity
+tokens in issuance order. Its ordinary Applied fields are accompanied by `identityReplay`
+status/counts and exact living revision/movement-hold maps under `runtimeIdentity`. Ordinary
+`apply_json` retains its existing shape and independent namespace mode. Tape exhaustion or
+unused entropy restores this call's private Rust predecessor and permanently ends coverage
+with `IdentityReplayError`; no replacement IDs or TS checkpoint rebase conceal a mismatch.
+Complete placement capacity is admitted before origins or identities; Random then chooses a
+fresh enabled origin for each identity against the evolving draft's claims.
 
 ## Validation scope
 
@@ -205,10 +215,12 @@ Existing TS proofs remain authoritative for the reference. They cannot establish
 Rust transaction, allocator or evaluator behavior, so the smallest native counterparts live
 under [test/engine-rust](../test/engine-rust):
 
-- transactions.rs: rejected draft/entropy/sequence and lost unsupported coverage.
+- transactions.rs: rejected draft/entropy/sequence, lost unsupported coverage and installed
+  Effect seeded vectors through Unicode input and ISAAC refill.
 - production_start.rs: full late rejection after payment, nested destructive cleanup,
   provisional work and evacuation, preserving earlier receipts and issuing a fresh retry
-  identity; disjoint stock, insufficient funds/materials and busy-owner refusal.
+  identity; disjoint stock, insufficient funds/materials and busy-owner refusal; exact recorded
+  identity consumption, live revision/hold metadata and whole-call tape mismatch rollback.
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
   membership/context geometry and ordered reference/origin admission with Rule provenance.
 - lighting_conditions.rs: pinned sources/time versus context environment, HDR/black/color

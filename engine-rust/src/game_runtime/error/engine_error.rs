@@ -1,7 +1,11 @@
 use serde::Serialize;
 
 use crate::atmosphere_failure::AtmosphereFailure;
+use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
 use crate::condition_failure::ConditionFailure;
+use crate::default_line_failure::DefaultLineFailure;
+use crate::identity_replay_failure::IdentityReplayFailure;
+use crate::item_location::BoardLocation;
 use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure};
 
@@ -16,6 +20,7 @@ pub enum ErrorCode {
     AdmissionRejected,
     OwnerUnavailable,
     ControlUnavailable,
+    StaleReference,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -29,6 +34,28 @@ pub enum ErrorKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DomainError {
+    DefaultLineUnavailable {
+        owner_item_id: String,
+        reason: DefaultLineFailure,
+    },
+    CheatModeDisabled {
+        command: CheatCommand,
+    },
+    CheatItemPositionUnavailable {
+        location: BoardLocation,
+        reason: CheatPositionFailure,
+    },
+    BoardItemReferenceConflict {
+        item_id: String,
+    },
+    RevisionConflict {
+        item_id: String,
+        expected_revision: String,
+        actual_revision: String,
+    },
+    IdentityReplay {
+        reason: IdentityReplayFailure,
+    },
     ItemNotFound {
         item_id: Option<String>,
         item_uid: Option<String>,
@@ -138,13 +165,19 @@ impl EngineError {
             ErrorKind::CheatsDisabled => ErrorCode::CheatsDisabled,
             ErrorKind::UnsupportedOperation => ErrorCode::UnsupportedOperation,
             ErrorKind::Domain(domain) => match domain.as_ref() {
+                DomainError::CheatModeDisabled { .. } => ErrorCode::CheatsDisabled,
+                DomainError::BoardItemReferenceConflict { .. }
+                | DomainError::RevisionConflict { .. } => ErrorCode::StaleReference,
+                DomainError::IdentityReplay { .. } => ErrorCode::UnsupportedOperation,
                 DomainError::ItemNotFound { .. } => ErrorCode::OwnerUnavailable,
                 DomainError::ProductionLineNotFound { .. } => ErrorCode::ControlUnavailable,
                 DomainError::CounterMissing { .. }
                 | DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid { .. }) => {
                     ErrorCode::InvalidRuntime
                 }
-                DomainError::ConditionEvaluation { .. }
+                DomainError::DefaultLineUnavailable { .. }
+                | DomainError::CheatItemPositionUnavailable { .. }
+                | DomainError::ConditionEvaluation { .. }
                 | DomainError::LightingLocation { .. }
                 | DomainError::ReactionStateMissing { .. }
                 | DomainError::OutcomeContextMissing { .. }
@@ -174,6 +207,14 @@ impl EngineError {
             | ErrorKind::CheatsDisabled
             | ErrorKind::UnsupportedOperation => None,
             ErrorKind::Domain(domain) => Some(match domain.as_ref() {
+                DomainError::DefaultLineUnavailable { .. } => "DefaultLineUnavailableError",
+                DomainError::CheatModeDisabled { .. } => "CheatModeDisabledError",
+                DomainError::CheatItemPositionUnavailable { .. } => {
+                    "CheatItemPositionUnavailableError"
+                }
+                DomainError::BoardItemReferenceConflict { .. } => "BoardItemReferenceConflictError",
+                DomainError::RevisionConflict { .. } => "RevisionConflictError",
+                DomainError::IdentityReplay { .. } => "IdentityReplayError",
                 DomainError::ItemNotFound { .. } => "ItemNotFoundError",
                 DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
                 DomainError::CounterMissing { .. } => "CounterEvaluationError",

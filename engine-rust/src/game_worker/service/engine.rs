@@ -2,14 +2,18 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
-use crate::engine_error::{EngineError, ErrorKind};
+use crate::cheat_item_failure::CheatCommand;
+use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::GameEvent;
 use crate::game_persistence::Checkpoint;
 use crate::game_runtime::Runtime;
 use crate::game_time::GameTime;
+use crate::identity_replay_failure::IdentityReplayFailure;
+use crate::item_location::BoardLocation;
+use crate::item_reference::{BoardItemReference, ExactItemReference, ItemCommandReference};
 use crate::production_job::start_line;
-use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_identity::{IdentityReplayReceipt, IdentityReplayStatus, RuntimeIdentity};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -59,6 +63,59 @@ struct ProductionRequest {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct DefaultRequest {
+    origin: Value,
+    owner_item_id: String,
+    production_uid: String,
+    selected: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CancelRequest {
+    origin: Value,
+    owner_item_id: String,
+    job_id: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CheatSpawnRequest {
+    item_uid: String,
+    exact_location: Option<BoardLocation>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CheatRemoveRequest {
+    origin: Value,
+    item: Value,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct ResetRequest {
+    space: String,
+    space_uid: String,
+}
+
+#[derive(Deserialize)]
+enum ActivationIntent {
+    #[serde(rename = "primary")]
+    Primary,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ActivationRequest {
+    origin: Value,
+    item: BoardItemReference,
+    #[serde(rename = "intent")]
+    _intent: ActivationIntent,
+}
+
+#[derive(Deserialize)]
 #[serde(
     tag = "kind",
     rename_all = "kebab-case",
@@ -83,6 +140,22 @@ pub struct Applied<'a> {
     pub checkpoint: &'a Checkpoint,
     pub outcome: Outcome,
     pub events: Vec<GameEvent>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RuntimeIdentitySnapshot {
+    pub revisions: BTreeMap<String, String>,
+    pub movement_holds: BTreeMap<String, String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecordedApplied<'a> {
+    #[serde(flatten)]
+    pub applied: Applied<'a>,
+    pub identity_replay: IdentityReplayReceipt,
+    pub runtime_identity: RuntimeIdentitySnapshot,
 }
 
 /// Finite core-operation dispatcher. Worker admission, lifecycle and publication are not ported.
@@ -149,15 +222,93 @@ impl Engine {
 
     pub fn apply(&mut self, operation_json: &str) -> Applied<'_> {
         let sequence = self.checkpoint().sequence;
-        let outcome = match self.run(operation_json) {
+        let result = self.run(operation_json);
+        let outcome = self.operation_outcome(result);
+        self.applied(sequence, outcome)
+    }
+
+    /// Replay advances only this independent Rust predecessor. A tape mismatch abandons the
+    /// entire native invocation, including any provisional commit, and terminates coverage.
+    pub fn apply_recorded(
+        &mut self,
+        operation_json: &str,
+        identities: Vec<String>,
+    ) -> RecordedApplied<'_> {
+        let before = self.runtime.clone();
+        let sequence = before.checkpoint().sequence;
+        self.identity.begin_replay(identities);
+        let result = self.run(operation_json);
+        let identity_replay = self.identity.finish_replay();
+        let result = match identity_replay.status {
+            IdentityReplayStatus::Matched => result,
+            IdentityReplayStatus::Exhausted => {
+                self.runtime = before;
+                Err(EngineError::domain(
+                    DomainError::IdentityReplay {
+                        reason: IdentityReplayFailure::Exhausted {
+                            consumed: identity_replay.consumed,
+                            provided: identity_replay.provided,
+                        },
+                    },
+                    "The canonical call's recorded identity entropy is exhausted.",
+                ))
+            }
+            IdentityReplayStatus::Unused => {
+                self.runtime = before;
+                Err(EngineError::domain(
+                    DomainError::IdentityReplay {
+                        reason: IdentityReplayFailure::Unused {
+                            consumed: identity_replay.consumed,
+                            provided: identity_replay.provided,
+                        },
+                    },
+                    "The Rust call left canonical identity entropy unused.",
+                ))
+            }
+        };
+        let outcome = self.operation_outcome(result);
+        let runtime_identity = RuntimeIdentitySnapshot {
+            revisions: self
+                .checkpoint()
+                .state
+                .items
+                .iter()
+                .map(|item| (item.id.clone(), item.revision.clone()))
+                .collect(),
+            movement_holds: self
+                .checkpoint()
+                .state
+                .items
+                .iter()
+                .filter_map(|item| {
+                    item.movement_hold_id
+                        .as_ref()
+                        .map(|hold| (item.id.clone(), hold.clone()))
+                })
+                .collect(),
+        };
+        RecordedApplied {
+            applied: self.applied(sequence, outcome),
+            identity_replay,
+            runtime_identity,
+        }
+    }
+
+    fn operation_outcome(&mut self, result: Result<Value, EngineError>) -> Outcome {
+        match result {
             Ok(result) => Outcome::Ok { result },
             Err(error) => {
-                if error.kind == ErrorKind::UnsupportedOperation {
+                if matches!(&error.kind, ErrorKind::UnsupportedOperation)
+                    || matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::IdentityReplay { .. }))
+                {
                     self.coverage_lost = true;
                 }
                 Outcome::Error { error }
             }
-        };
+        }
+    }
+
+    fn applied(&self, sequence: u64, outcome: Outcome) -> Applied<'_> {
         Applied {
             events: if self.checkpoint().sequence == sequence {
                 Vec::new()
@@ -218,8 +369,10 @@ impl Engine {
                 let payload: WorldTime = decode(request.payload)?;
                 self.runtime.transact(|before, draft, _| {
                     if !before.cheats.enabled {
-                        return Err(EngineError::new(
-                            ErrorKind::CheatsDisabled,
+                        return Err(EngineError::domain(
+                            DomainError::CheatModeDisabled {
+                                command: CheatCommand::SetTime,
+                            },
                             "World time assignment requires Cheat mode.",
                         ));
                     }
@@ -229,17 +382,33 @@ impl Engine {
             }
             "production.start" => {
                 let payload: ProductionRequest = decode(request.payload)?;
-                if payload.origin != json!({ "kind": "tool" }) {
-                    return Err(EngineError::new(
-                        ErrorKind::UnsupportedOperation,
-                        "Only tool-origin Production core dispatch is ported.",
-                    ));
-                }
-                let Selection::Production { production_uid } = decode(payload.selection)? else {
-                    return Err(EngineError::new(
-                        ErrorKind::UnsupportedOperation,
-                        "Default Production selection is not ported.",
-                    ));
+                self.admit_origin(&payload.origin)?;
+                let production_uid = match decode(payload.selection)? {
+                    Selection::Production { production_uid } => production_uid,
+                    Selection::Default => {
+                        let owner = self
+                            .checkpoint()
+                            .state
+                            .items
+                            .iter()
+                            .find(|item| item.id == payload.owner_item_id)
+                            .ok_or_else(|| {
+                                EngineError::domain(
+                                    DomainError::ItemNotFound {
+                                        item_id: Some(payload.owner_item_id.clone()),
+                                        item_uid: None,
+                                    },
+                                    "Production owner is missing.",
+                                )
+                            })?;
+                        crate::default_line::read_default(
+                            &self.config,
+                            &self.checkpoint().state,
+                            owner,
+                        )?
+                        .uid
+                        .clone()
+                    }
                 };
                 let config = &self.config;
                 let identity = &mut self.identity;
@@ -253,6 +422,98 @@ impl Engine {
                     )
                 })?;
                 json!({ "jobId": job.id, "ownerItemId": job.owner_item_id, "productionUid": job.production_uid })
+            }
+            "production.setDefault" => {
+                let payload: DefaultRequest = decode(request.payload)?;
+                self.admit_origin(&payload.origin)?;
+                let config = &self.config;
+                let selection = self.runtime.transact(|_, draft, _| {
+                    crate::default_line::set_default(
+                        draft,
+                        &payload.owner_item_id,
+                        &payload.production_uid,
+                        payload.selected,
+                        config,
+                    )
+                })?;
+                json!({ "selectedProductionUid": selection.production_uid })
+            }
+            "production.cancelJob" => {
+                let payload: CancelRequest = decode(request.payload)?;
+                self.admit_origin(&payload.origin)?;
+                let cancelled = self.runtime.transact(|_, draft, _| {
+                    Ok(crate::cancel_job::cancel(
+                        draft,
+                        &payload.owner_item_id,
+                        &payload.job_id,
+                    ))
+                })?;
+                json!({ "cancelled": matches!(cancelled, crate::cancel_job::Cancellation::Cancelled) })
+            }
+            "item.activate" => {
+                let payload: ActivationRequest = decode(request.payload)?;
+                self.admit_origin(&payload.origin)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                self.runtime.transact(|_, draft, _| {
+                    crate::start_default::start(draft, &payload.item, config, identity)
+                })?;
+                json!("accepted")
+            }
+            "cheat.spawnItem" => {
+                let payload: CheatSpawnRequest = decode(request.payload)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                let item = self.runtime.transact(|_, draft, _| {
+                    crate::cheat_spawn::spawn(
+                        draft,
+                        &payload.item_uid,
+                        payload.exact_location.as_ref(),
+                        config,
+                        identity,
+                    )
+                })?;
+                json!({ "itemId": item.id, "itemUid": item.item_uid, "revision": item.revision, "location": item.location })
+            }
+            "cheat.removeItem" => {
+                let payload: CheatRemoveRequest = decode(request.payload)?;
+                let reference = match payload.origin["kind"].as_str() {
+                    Some("tool") => {
+                        ItemCommandReference::Exact(decode::<ExactItemReference>(payload.item)?)
+                    }
+                    Some("board") if self.identity.replay_active() => {
+                        ItemCommandReference::Semantic(decode::<BoardItemReference>(payload.item)?)
+                    }
+                    _ => {
+                        return Err(EngineError::new(
+                            ErrorKind::UnsupportedOperation,
+                            "Cheat removal requires an admitted semantic reference or an exact tool reference.",
+                        ));
+                    }
+                };
+                let config = &self.config;
+                self.runtime.transact(|_, draft, _| {
+                    crate::cheat_remove::remove(draft, &reference, config)
+                })?;
+                json!({ "removed": true })
+            }
+            "studio.resetSpace" => {
+                let payload: ResetRequest = decode(request.payload)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                self.runtime.transact(|_, draft, _| {
+                    let facts = crate::space_reset::reset(
+                        draft,
+                        &payload.space,
+                        &payload.space_uid,
+                        None,
+                        config,
+                        identity,
+                    )?;
+                    draft.facts.extend(facts);
+                    Ok(())
+                })?;
+                json!({ "space": payload.space, "spaceUid": payload.space_uid })
             }
             "simulation.advance" => {
                 let payload: SimulationAdvance = decode(request.payload)?;
@@ -278,6 +539,17 @@ impl Engine {
             }
         };
         Ok(json!({ "op": request.op, "value": value }))
+    }
+
+    fn admit_origin(&self, origin: &Value) -> Result<(), EngineError> {
+        if self.identity.replay_active() || *origin == json!({ "kind": "tool" }) {
+            Ok(())
+        } else {
+            Err(EngineError::new(
+                ErrorKind::UnsupportedOperation,
+                "Only an already admitted recorded origin or tool core dispatch is ported.",
+            ))
+        }
     }
 }
 

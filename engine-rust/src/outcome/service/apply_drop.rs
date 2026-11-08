@@ -6,7 +6,7 @@ use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
-use crate::game_random::SeededRandom;
+use crate::game_random::{SeededRandom, seed_ticket};
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
 use crate::item_location::{BoardLocation, BoardScope, Position};
@@ -381,7 +381,7 @@ pub fn apply_item(
         BudgetAdmission::Exhausted => return Ok(OutcomeStatus::Applied),
         BudgetAdmission::Admitted => (),
     }
-    let child = child.with_interaction_seed(random.next_f64().to_string());
+    let child = child.with_interaction_seed(seed_ticket(random.next_f64()));
     let fact_start = draft.facts.len();
     match apply_interaction(
         draft,

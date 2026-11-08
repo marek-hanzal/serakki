@@ -3,7 +3,7 @@ use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
-use crate::game_random::SeededRandom;
+use crate::game_random::{SeededRandom, seed_ticket};
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
 use crate::item_location::{BoardLocation, BoardScope};
@@ -124,7 +124,8 @@ pub fn apply(
             if steps.is_empty() {
                 return Err(blocked(&source, MoveFailure::NoRoute));
             }
-            let mut step_random = SeededRandom::new(&format!("serakki:move-step:v1:{ticket}"));
+            let mut step_random =
+                SeededRandom::new(&format!("serakki:move-step:v1:{}", seed_ticket(ticket)));
             let choices = f64::from(
                 u8::try_from(steps.len()).expect("One Move step has at most eight neighbors"),
             );
@@ -187,7 +188,7 @@ pub fn apply(
     };
     // A placement ancestry supplies a new draw at each nested contact, not one retained choice.
     if execution.interaction_seed.is_some() {
-        child = child.with_interaction_seed(random.next_f64().to_string());
+        child = child.with_interaction_seed(seed_ticket(random.next_f64()));
     }
     let fact_start = draft.facts.len();
     match apply_interaction(

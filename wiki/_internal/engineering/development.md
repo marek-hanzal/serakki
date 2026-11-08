@@ -84,8 +84,21 @@ browser WASM modules; `argc rust-shadow` builds them, typechecks the replay entr
 and compares current TS scalar controls, paid Production starts, Job completion, Intervals,
 Reactions, Atmosphere and all Outcome variants through fixed-step replay, including State and ordered events
 with Rust/WASM over shared synthetic content. It does not launch or alter
-the active Game. Browser/Electron Worker execution and performance require later,
-separate validation. The ordinary application check does not require Rust yet.
+the active Game. Standalone replay does not establish browser/Electron Worker execution
+or performance. The ordinary application check does not require Rust yet.
+
+To load the Rust shadow beside the authoritative TS engine in the application's actual Worker:
+
+```bash
+argc dev --rust-shadow --project game/serakki
+argc dev-web --rust-shadow
+```
+
+These flags run `argc rust-build` and enable `SERAKKI_RUST_SHADOW=1` for that launch.
+Other application builds can use the same environment variable after preparing artifacts
+with `argc rust-build`. The opted-in Vite pipeline emits the browser binding and WASM with
+a URL relative to the Worker chunk; disabled builds do not read generated Rust artifacts.
+Relaunch with the flag after Rust source changes to replace the Worker's loaded WASM.
 
 ## Application builds and infrastructure
 

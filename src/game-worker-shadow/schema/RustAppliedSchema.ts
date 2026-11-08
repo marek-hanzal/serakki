@@ -3,7 +3,7 @@ import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
-/** The experimental core reply, independently of the unported Worker envelope/lifecycle. */
+/** Finite core reply; Worker admission and the public command result remain TS-owned. */
 export const RustAppliedSchema = z.strictObject({
 	sequence: z.number().int().nonnegative(),
 	state: StateSchema,
@@ -19,3 +19,7 @@ export const RustAppliedSchema = z.strictObject({
 		}),
 	]),
 });
+export type RustAppliedSchema = typeof RustAppliedSchema;
+export namespace RustAppliedSchema {
+	export type Type = z.infer<RustAppliedSchema>;
+}

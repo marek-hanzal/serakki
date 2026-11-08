@@ -25,6 +25,9 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
+import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
+import type { RustShadowModule } from "~/game-worker-shadow/type/RustShadowModule";
 
 type Request = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -160,14 +163,19 @@ const readLifecycleAdmissionFn = (
 /** Owns one process session, ordered request admission and durable host-write settlement. */
 export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(function* ({
 	postMessageFn,
+	loadRustShadowModuleFn,
+	reportRustShadowFn = (report) => console.info("[serakki:rust-shadow]", report),
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
+	readonly loadRustShadowModuleFn?: () => Promise<RustShadowModule | null>;
+	readonly reportRustShadowFn?: (report: createGameWorkerShadowFx.Report) => void;
 }) {
 	const ownerScope = yield* Scope.make();
 	const runFn = yield* FiberSet.makeRuntime<never, void, never>().pipe(Scope.provide(ownerScope));
 	const playbackGate = yield* Semaphore.make(1);
 	let sessionId: string | null = null;
 	let session: GameSession | null = null;
+	let shadow: createGameWorkerShadowFx.Output | null = null;
 	let config: GameConfig | null = null;
 	let opened: GameWorkerProtocolSchema.Open | null = null;
 	let openReady = false;
@@ -514,6 +522,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				const exit = yield* Effect.exit(attempt);
 				closeAttempt = null;
 				if (Exit.isSuccess(exit)) {
+					shadow?.closeFn();
 					closedResult = exit.value;
 					lifecycle = "closed";
 				} else {
@@ -530,6 +539,26 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			opened = payload;
 			config = prepareGameConfigFn(payload.config);
 			mode = payload.simulation.mode;
+			const rustShadowModule =
+				loadRustShadowModuleFn === undefined
+					? null
+					: yield* Effect.tryPromise(loadRustShadowModuleFn).pipe(
+							Effect.catch((cause) =>
+								Effect.sync(() => {
+									console.warn("[serakki:rust-shadow] unavailable", cause);
+									return null;
+								}),
+							),
+						);
+			if (rustShadowModule !== null && sessionId !== null) {
+				shadow = yield* createGameWorkerShadowFx({
+					module: rustShadowModule,
+					config: payload.config,
+					sessionId,
+					reportFn: reportRustShadowFn,
+				});
+				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
+			}
 			const created = yield* createGameSessionFx({
 				config,
 				startPaused: true,
@@ -563,7 +592,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						}),
 					)
 					.otherwise(() => ({})),
-			});
+			}).pipe(Effect.provideService(RuntimeStoreObservationFx, shadow?.observation));
 			session = created;
 			const unsubscribeFatalFn = created.subscribeFatalErrorFn(() => {
 				const error = created.getFatalErrorFn();
@@ -648,6 +677,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						enabled: true,
 					}),
 				);
+			shadow?.startFn(created.getTransitionSnapshotFn());
 			yield* publication.throughFx(sequenceFn());
 			if (lifecycle === "frozen") return yield* Effect.fail(fatal);
 			openReady = true;

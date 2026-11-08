@@ -422,7 +422,7 @@ fn placement_keeps_identity_and_active_geometry_and_admits_quantity_before_conta
 
     let (_, initial) = fixture();
     let mut random_runtime = Runtime::new(initial.clone(), "placement-seed").unwrap();
-    let mut random = SeededRandom::new("occupied:5");
+    let mut random = SeededRandom::new("occupied:0");
     let mut random_identity = RuntimeIdentity::new("random");
     random_runtime
         .transact(|pinned, draft, _| {

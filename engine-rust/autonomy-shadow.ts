@@ -14,7 +14,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
-import { RustAppliedSchema } from "./RustAppliedSchema";
+import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 
 const FixtureSchema = z.strictObject({
 	config: GameConfigSchema,

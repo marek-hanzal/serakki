@@ -465,11 +465,12 @@ rust-build() {
 		echo 'Run argc rust-setup before building the Rust experiment.' >&2
 		return 1
 	fi
-	run_engine_rust cargo build --locked --release --target wasm32-unknown-unknown
+	# Development invokes this as a guarded substep, where Bash does not apply errexit inside functions.
+	run_engine_rust cargo build --locked --release --target wasm32-unknown-unknown || return $?
 	local wasm=.out/engine-rust/target/wasm32-unknown-unknown/release/serakki_engine_experiment.wasm
-	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target nodejs --out-dir .out/engine-rust/wasm-node
-	printf '%s\n' '{"type":"commonjs"}' > .out/engine-rust/wasm-node/package.json
-	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target nodejs --out-dir .out/engine-rust/wasm-node || return $?
+	printf '%s\n' '{"type":"commonjs"}' > .out/engine-rust/wasm-node/package.json || return $?
+	.out/engine-rust/tools/bin/wasm-bindgen "$wasm" --target web --out-dir .out/engine-rust/wasm-web || return $?
 }
 
 # @cmd Compare current TS and Rust/WASM controls, Production, Tick and Outcomes
@@ -770,12 +771,17 @@ _release_version() (
 # @cmd Start the Electron application in development mode
 # @flag --control Enable the loopback Chromium control endpoint
 # @flag --dev Show development settings for this launch
+# @flag --rust-shadow Build and load the experimental Rust WASM shadow beside the canonical Worker engine
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 # @option --project* <PATH> Portable projects: default first, then additional games (required)
 dev() {
 	local mode
 	mode=$(application_mode) || return $?
 	require_projects "$mode" || return $?
+	if [[ "${argc_rust_shadow:-0}" == 1 ]]; then
+		rust-build || return $?
+		export SERAKKI_RUST_SHADOW=1
+	fi
 	prepare_native_website || return $?
 	build_start "$mode" || return $?
     build_steam_overlay_surface || return $?
@@ -1229,8 +1235,13 @@ build-web() (
 
 # @cmd Serve current web source with HMR against cloud dev over local HTTPS
 # @option --project <PATH> Portable playground project with website image roles (defaults to game/serakki-web)
+# @flag --rust-shadow Build and load the experimental Rust WASM shadow beside the canonical Worker engine
 dev-web() (
 	_infra_no_arguments dev-web "$@" || return $?
+	if [[ "${argc_rust_shadow:-0}" == 1 ]]; then
+		rust-build || return $?
+		export SERAKKI_RUST_SHADOW=1
+	fi
 	_web_local_start dev "${argc_project:-game/serakki-web}"
 )
 

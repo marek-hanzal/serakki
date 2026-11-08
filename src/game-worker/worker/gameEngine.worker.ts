@@ -1,6 +1,7 @@
 import { Effect, Scheduler } from "effect";
 import { createGameWorkerSchedulerFx } from "~/game-worker/fx/createGameWorkerSchedulerFx";
 import { createGameWorkerServerFx } from "~/game-worker/fx/createGameWorkerServerFx";
+import { loadRustShadowFn } from "virtual:serakki-rust-shadow";
 
 /** Web and Desktop load this same module; only the host save capability differs. */
 Effect.runFork(
@@ -11,6 +12,7 @@ Effect.runFork(
 			const scheduler = yield* createGameWorkerSchedulerFx();
 			yield* Effect.gen(function* () {
 				const server = yield* createGameWorkerServerFx({
+					loadRustShadowModuleFn: loadRustShadowFn,
 					postMessageFn: (message) => self.postMessage(message),
 				});
 				const receiveFn = (event: MessageEvent<unknown>) => server.receiveFn(event.data);

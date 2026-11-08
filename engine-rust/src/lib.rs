@@ -27,6 +27,16 @@ pub mod atmosphere_observation;
 pub mod atmosphere_state;
 #[path = "item_placement/service/read_geometry.rs"]
 pub mod board_geometry;
+#[path = "production_job/service/cancel_job.rs"]
+pub mod cancel_job;
+#[path = "game_cheat/error/cheat_item_failure.rs"]
+pub mod cheat_item_failure;
+#[path = "game_cheat/service/remove_item.rs"]
+pub mod cheat_remove;
+#[path = "game_cheat/service/spawn_item.rs"]
+pub mod cheat_spawn;
+#[path = "item_interaction/service/read_command_reference.rs"]
+pub mod command_reference;
 #[path = "condition/service/evaluate_condition.rs"]
 pub mod condition;
 #[path = "condition/error/condition_failure.rs"]
@@ -35,6 +45,10 @@ pub mod condition_failure;
 pub mod counter;
 #[path = "game_runtime/service/create_runtime_item.rs"]
 pub mod create_runtime_item;
+#[path = "production_job/service/default_line.rs"]
+pub mod default_line;
+#[path = "production_job/error/default_line_failure.rs"]
+pub mod default_line_failure;
 #[path = "space/service/destroy_inventories.rs"]
 pub mod destroy_inventories;
 #[path = "outcome/service/apply_drop.rs"]
@@ -47,6 +61,8 @@ pub mod game_config;
 pub mod game_event;
 #[path = "runtime_identity/service/identity_order.rs"]
 pub mod identity_order;
+#[path = "runtime_identity/error/identity_replay_failure.rs"]
+pub mod identity_replay_failure;
 #[path = "production_input/error/input_plan_failure.rs"]
 pub mod input_plan_failure;
 #[path = "item_apply_receive/service/apply_interaction.rs"]
@@ -59,6 +75,8 @@ pub mod interaction_schema;
 pub mod item_location;
 #[path = "item_query/schema/query.rs"]
 pub mod item_query;
+#[path = "item_interaction/schema/item_reference.rs"]
+pub mod item_reference;
 #[path = "item_schedule/service/advance_schedules.rs"]
 pub mod item_schedule;
 #[path = "production_job/schema/job.rs"]
@@ -117,6 +135,8 @@ pub mod schedule_state;
 pub mod space;
 #[path = "space/service/reset_space.rs"]
 pub mod space_reset;
+#[path = "production_job/service/start_default.rs"]
+pub mod start_default;
 #[path = "lighting/service/read_tile_lighting.rs"]
 pub mod tile_lighting;
 #[cfg(target_arch = "wasm32")]

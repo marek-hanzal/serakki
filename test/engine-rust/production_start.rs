@@ -4,11 +4,12 @@ use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::Runtime;
+use serakki_engine_experiment::game_worker::{Engine, Outcome};
 use serakki_engine_experiment::job::Job;
 use serakki_engine_experiment::line_run_failure::LineRunFailure;
 use serakki_engine_experiment::outcome_result::OutcomeBlockReason;
 use serakki_engine_experiment::production_job::start_line;
-use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
+use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
 use serde_json::Value;
 
 const HOME: &str = r#"["global","home"]"#;
@@ -39,6 +40,107 @@ fn fixture() -> (GameConfig, Checkpoint) {
             state,
         },
     )
+}
+
+// TS tests cannot prove this WASM boundary: issued opaque tokens must bind exact Jobs/revisions,
+// while a short or surplus tape must roll back the independent Rust call and stop coverage.
+#[test]
+fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
+    let operation = r#"{"op":"production.start","payload":{"origin":{"kind":"detail","watchId":7},"ownerItemId":"producer","selection":{"kind":"production","productionUid":"paid"}}}"#;
+    let (config, mut initial) = fixture();
+    initial
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == "producer")
+        .unwrap()
+        .movement_hold_id = Some("existing-lease".into());
+    let mut engine = Engine::new(
+        initial,
+        config,
+        "recorded",
+        RuntimeIdentity::new("independent"),
+    )
+    .unwrap();
+    let reply = engine.apply_recorded(
+        operation,
+        vec![
+            "opaque-job".into(),
+            "counter-first".into(),
+            "counter-last".into(),
+        ],
+    );
+    assert_eq!(
+        (
+            reply.identity_replay.status,
+            reply.identity_replay.consumed,
+            reply.identity_replay.provided
+        ),
+        (IdentityReplayStatus::Matched, 3, 3)
+    );
+    assert!(matches!(reply.applied.outcome, Outcome::Ok { .. }));
+    assert!(
+        reply
+            .applied
+            .checkpoint
+            .state
+            .jobs
+            .iter()
+            .any(|job| job.id == "job:opaque-job" && job.owner_item_id == "producer")
+    );
+    assert_eq!(
+        reply.runtime_identity.revisions["producer"],
+        "revision:counter-last"
+    );
+    assert_eq!(
+        reply.runtime_identity.movement_holds["producer"],
+        "existing-lease"
+    );
+
+    for (tokens, expected_status, consumed) in [
+        (vec!["only-job".into()], IdentityReplayStatus::Exhausted, 1),
+        (
+            vec![
+                "job".into(),
+                "first".into(),
+                "last".into(),
+                "surplus".into(),
+            ],
+            IdentityReplayStatus::Unused,
+            3,
+        ),
+    ] {
+        let (config, initial) = fixture();
+        let provided = tokens.len();
+        let mut engine = Engine::new(
+            initial.clone(),
+            config,
+            "recorded",
+            RuntimeIdentity::new("independent"),
+        )
+        .unwrap();
+        let reply = engine.apply_recorded(operation, tokens);
+        assert_eq!(
+            (
+                reply.identity_replay.status,
+                reply.identity_replay.consumed,
+                reply.identity_replay.provided
+            ),
+            (expected_status, consumed, provided)
+        );
+        assert!(
+            matches!(&reply.applied.outcome, Outcome::Error { error } if matches!(&error.kind,
+                ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::IdentityReplay { .. })
+            ))
+        );
+        assert_eq!(reply.applied.checkpoint, &initial);
+        assert!(reply.applied.events.is_empty());
+        let later = engine.apply(r#"{"op":"game.setSimpleMode","payload":{"enabled":true}}"#);
+        assert!(
+            matches!(later.outcome, Outcome::Error { error } if error.kind == ErrorKind::UnsupportedOperation)
+        );
+        assert_eq!(engine.checkpoint(), &initial);
+    }
 }
 
 fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Job) {
