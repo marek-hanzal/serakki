@@ -1,0 +1,351 @@
+# Glossary
+
+Short explanations of the terms used in Serakki and Studio. Each entry tells you what the term means, where to find it, and which guide explains the setup.
+
+## Action
+
+An Item interface or primary activation setting for an Item with exactly one Production recipe. The interface presents that recipe; primary activation tries to start it when clicked.
+
+In Studio, open **Item → Item interface** or **Primary activation**. [Guide](studio/gameplay.md#present-the-action-to-the-player).
+
+## Apply
+
+An interaction defined on the incoming Item. Its selector chooses what that Item can be dropped onto. The first matching Apply takes priority over Receive.
+
+In Studio, open **Item → Behavior → Apply**. [Guide](studio/interactions.md).
+
+## Artwork
+
+A square picture resource used by Materials and cursors. Items select a Material that supplies their Artwork.
+
+In Studio, open **Visuals → Artwork** to import pictures, or an Item's **Visuals → Artwork** to choose its appearance. [Guide](studio/media.md).
+
+## Atmosphere
+
+A reusable definition of a room's light, shadows, background and daily appearances. Each Space chooses one, and an Atmosphere Outcome can change the selection during play.
+
+In Studio, open **Game → Atmospheres**, then assign it through **Space → Atmosphere**. [Guide](studio/atmospheres.md).
+
+## Atmosphere phase
+
+A named daily part of an Atmosphere, such as Dawn or Night. It begins at **Phase start** and lasts until the next phase. Its incoming visual blend finishes at that start time.
+
+In Studio, open **Atmospheres → Timeline → Edit → Phases → Create phase**. [Guide](studio/atmospheres.md#build-a-day-night-cycle).
+
+## Available
+
+A Condition that permits an action. For Production it is checked at start. For an Interval it is checked at each pulse; a weighted set uses it to qualify for selection.
+
+In Studio, open **Available → Set up rules** on the action or result you are editing. [Guide](studio/rules.md).
+
+## Background
+
+Decorative color and optional repeating Material behind a Board, visible around its edges and through holes. Camera parallax makes it move more slowly than the Board.
+
+In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then open **Background**. [Guide](studio/backgrounds.md).
+
+## Bloom
+
+A soft halo around bright visual content. Material bloom spreads Emissive or Glow; Atmosphere bloom controls the lit world's halo.
+
+In Studio, open **Materials → Emissive / Glow** or an **Atmosphere phase**'s lighting settings. [Guide](studio/materials.md#make-eyes-glow).
+
+## Board
+
+The playable grid of one Space instance, containing its live Items. Studio's Board runs a temporary game for testing.
+
+In Studio, open **Board** to play, or **Space → Board** to edit the starting layout. [Guide](studio/board.md).
+
+## Build
+
+Prepare a playable Serapack from the saved project, with its required game resources.
+
+In Studio, open **Project → Build**. [Guide](studio/inspect-and-build.md#export-or-build).
+
+## Condition
+
+A named requirement on one Item, built from a Rule or nested AND/OR groups. Fields such as Available, Run while and Visible use Conditions.
+
+In Studio, open **Set up rules** or **View rules** in the field using it. [Guide](studio/rules.md).
+
+## Connections
+
+The inspection view showing an Item's direct authored relationships. Chain follows relationships through several steps; Paths shows discovered structural routes.
+
+In Studio, open **Item → Explore → Connections, Chain or Paths**. [Guide](studio/inspect-and-build.md#find-a-relationship).
+
+## Counter
+
+A number stored independently on each live Item, such as Health or remaining Units. Its Item definition sets the initial value and fixed limits. A Counter Outcome changes the acting participant's value.
+
+In Studio, open **Item → View counters** or the **Counter** picker in a Rule or Outcome. [Guide](studio/counters.md).
+
+## Cursor
+
+The pointer picture for an interaction state, such as grabbing or waiting. Its hotspot is the exact point used for clicking.
+
+In Studio, open **Visuals → Cursors**. [Guide](studio/media.md#give-the-world-custom-cursors).
+
+## Direct outcomes
+
+An ordered sequence of changes. Each admitted Outcome runs in list order, and a later blocked result rolls the whole attempt back.
+
+In Studio, choose **Direct outcomes** when setting up an action's Outcomes. [Guide](studio/outcome-flow.md).
+
+## Drop
+
+An Outcome that places new Item copies, or moves exact Self when **Place → Self** is selected. Local Drop searches near an anchor; Random Drop chooses a random starting cell.
+
+In Studio, choose **Create outcome → Drop - Local** or **Drop - Random**. [Guide](studio/movement.md#drop-placement-is-different).
+
+## Emissive
+
+A Material's own visible surface emission, such as glowing eyes. Its map or base silhouette defines the emitting area.
+
+In Studio, open **Visuals → Materials → Emissive**. [Guide](studio/materials.md#make-eyes-glow).
+
+## Export
+
+Save an editable project copy, including Notes and authored resources, for backup or another author.
+
+In Studio, open **Project → Export**. [Guide](studio/inspect-and-build.md#export-or-build).
+
+## Game time
+
+The shared world clock used by every Space and its Atmosphere. Timers and Production use simulation time; unseen rooms advance their local activity more slowly.
+
+In Studio, set **Project → General → Initial time** for a new game, or **Board time** for a temporary test. [Guide](studio/board.md).
+
+## Glow
+
+A separate visual emission layer supplied by a Material's Artwork map. It can extend beyond the base picture and have its own offset and bloom.
+
+In Studio, open **Visuals → Materials → Glow**. [Guide](studio/materials.md#choose-the-surface).
+
+## Group
+
+A shared name assigned to Item definitions. A selector can match any definition in that Group.
+
+In Studio, open **Item → Explore → Group** to edit membership. [Guide](studio/authoring.md#reuse-a-group).
+
+## Illumination
+
+The amount of ambient and Item light reaching a Board cell. An Illumination Rule checks whether it meets a minimum, maximum or both.
+
+In Studio, choose **Illumination** in a Condition's Rules panel. [Guide](studio/rules.md#illumination).
+
+## Image
+
+A picture resource with a free aspect ratio, used for covers, avatars and authored text.
+
+In Studio, open **Visuals → Images**. [Guide](studio/media.md).
+
+## Input
+
+An ingredient requirement on a Production recipe. The complete quantity of every Input is consumed from eligible Board Items when the Job starts. Reusable tools can instead be checked through Conditions.
+
+In Studio, open **Production recipe → View inputs → Create input → Materials**. [Guide](studio/inputs.md).
+
+## Interval
+
+A repeating timer on an Item. At each period it attempts its Outcomes. Available gates that pulse; a refused attempt tries again at the next period.
+
+In Studio, open **Item → Behavior → Interval → Create interval** and set **Period (mm:ss)**. [Guide](studio/gameplay.md#configure-an-interval).
+
+## Inventory
+
+A Space instance owned by one live Item, such as a chest's interior. Two chests can use the same Space design and keep separate contents.
+
+In Studio, choose an **Inventory** Outcome for player entry, or a Drop's **Destination → Inventory** for Item transport. [Guide](studio/inventories.md).
+
+## Item
+
+A reusable design for an object, creature, tool or controller. Its definition supplies appearance, Counters and behavior for the live copies created from it.
+
+In Studio, open **Game → Items**. [Guide](studio/authoring.md#make-an-item).
+
+## Item instance
+
+One live copy of an Item on a Board, with its own identity, Counter values, timers, work and Inventories. Several copies can share one Item definition.
+
+In Studio, play on **Board** and open the placed Item's detail to inspect that copy. [Guide](studio/authoring.md).
+
+## Item interface
+
+The panel opened for a live Item. **Detail** shows information, **Action** presents its sole recipe, and **Production** offers multiple visible recipes.
+
+In Studio, choose **Item → Item interface**. [Guide](studio/gameplay.md#present-the-action-to-the-player).
+
+## Item phase
+
+An authored behavior state represented by a separate Item definition, such as Dry pipe, Filling pipe and Wet pipe. Replace enters the next phase as a fresh instance.
+
+In Studio, create each form under **Items** and connect them with **Replace** Outcomes. [Guide](studio/examples/water-pipe.md).
+
+## Job
+
+One active, already-paid run of a Production recipe. Inputs are spent at start; the Job finishes its work and attempts its Outcomes on an eligible Tick. A blocked output keeps it ready to retry.
+
+In Studio, start work on **Board** and inspect the producer's live detail. [Guide](studio/orders.md#start-and-completion).
+
+## Material
+
+A reusable visual surface made from base Artwork and optional normal, roughness, metallic, specular, Emissive and Glow settings. Items and Atmosphere backgrounds can share it.
+
+In Studio, open **Visuals → Materials**, then assign one through an Item's **Visuals → Artwork**. [Guide](studio/materials.md).
+
+## Move
+
+An Outcome that advances exact Self by one neighboring step or contact. It can wander or approach a reachable target selected by Item, Group or Any.
+
+In Studio, add **Move** to a Production recipe or Interval and choose **Destination → Wander / Target**. [Guide](studio/movement.md).
+
+## Notes
+
+Authoring documents for plans and reminders. A Note can attach to Items or resources and stays with the editable project.
+
+In Studio, open **Project → Notes**. [Guide](studio/inspect-and-build.md#keep-design-notes).
+
+## Order
+
+An Outcome that attempts to start one exact Production recipe on idle Self or a selected ready Item. A successful start creates paid work; the recipient completes it on a later eligible Tick.
+
+In Studio, choose **Create outcome → Order**, then its **Target** and **Production Line**. [Guide](studio/orders.md).
+
+## Outcome
+
+One change made by an action, such as creating a Plank, replacing a door, changing a Counter or starting another Item's recipe through Order.
+
+In Studio, open an action's **Set up outcomes** or **View outcomes**, then **Create outcome**. [Guide](studio/outcomes.md).
+
+## Pattern
+
+A Rule checking selected cells in the eight-cell neighborhood around the acting Item. Each configured cell can require an Item, Group, occupied cell or empty cell.
+
+In Studio, choose **Pattern** in a Condition's Rules panel and select the cells to check. [Guide](studio/examples/water-pipe.md).
+
+## Playlist
+
+A named selection of Music tracks. A project may choose one default for new games, and a Playlist Outcome can select another during play.
+
+In Studio, open **Audio → Playlists**. [Guide](studio/sound.md).
+
+## Primary activation
+
+What a normal Board click does. **Open** displays the chosen Item interface. **Action** tries the Item's sole Production recipe and opens its interface when it cannot start.
+
+In Studio, open **Item → Primary activation**. [Guide](studio/gameplay.md#present-the-action-to-the-player).
+
+## Production
+
+An Item capability containing named recipes. Each live producer can run one Job at a time. Starting a recipe requires an idle owner, ready Inputs and passing start requirements.
+
+In Studio, open **Item → Behavior → Production**. [Guide](studio/gameplay.md#configure-production).
+
+## Production recipe
+
+One named action owned by Production, also labelled **Production Line** in Studio. It defines Inputs, Outcomes, fixed duration and optional Available, Run while and Visible Conditions.
+
+In Studio, open **Production → View Production Lines** and select a recipe. [Guide](studio/inputs.md).
+
+## Receive
+
+An interaction defined on the target Item. Its selector chooses which incoming Items it accepts, after the incoming Item's Apply rules have been checked.
+
+In Studio, open **Item → Behavior → Receive**. [Guide](studio/interactions.md).
+
+## Remove
+
+An Outcome that destroys exact Self, including its work and owned Inventories.
+
+In Studio, choose **Create outcome → Remove**. [Guide](studio/item-lifecycle.md).
+
+## Replace
+
+An Outcome that retires exact Self and creates a fresh copy of the selected Item in the same cell. The new copy starts with its own initial Counter values and timers.
+
+In Studio, choose **Create outcome → Replace** and select the new Item. [Guide](studio/item-lifecycle.md).
+
+## Roll and Chance
+
+A Roll groups Outcomes under one Chance check. Chance is the probability that the whole group runs. Several Rolls are checked in their authored order.
+
+In Studio, choose **Rolls** in an action's Outcomes, then create a Roll and set **Chance**. [Guide](studio/outcomes.md#control-the-result).
+
+## Rule
+
+One fact checked by a Condition, such as Item presence, Counter value, a Pattern or the active Atmosphere. NOT reverses its answer.
+
+In Studio, open a Condition's **Set up rules / View rules** panel and choose the fact. [Guide](studio/rules.md).
+
+## Run while
+
+A Production Condition required both to start and to continue work. A false result pauses the Job; a true result lets it resume.
+
+In Studio, open **Run while** on the Production recipe. [Guide](studio/gameplay.md#configure-production).
+
+## Search area
+
+The reach of a query from its origin. **Close** checks the eight neighboring cells; **Any** covers the current Space. The available distances depend on the operation.
+
+In Studio, set **Search area** in the Rule, Input or Outcome using the query. [Guide](studio/rules.md#choose-the-search-area).
+
+## Selector
+
+A choice of which Item definitions may match. **Item** selects one design, **Group** selects its members, and **Any** accepts a present Item within the operation's reach.
+
+In Studio, choose **Item / Group / Any** in a Rule, Input or interaction selector. [Guide](studio/authoring.md#reuse-a-group).
+
+## Self
+
+The exact Item running an operation. In Apply / Receive, Dragged Item and Target Item branches each have their own Self.
+
+In Studio, follow the participant heading when editing an interaction's Conditions and Outcomes. [Guide](studio/counters.md#self-follows-the-participant).
+
+## SFX
+
+Short sound effects assigned to gameplay or interface events, such as starting work or interacting with an Item.
+
+In Studio, open **Audio → SFX** and assign a recording to an event slot. [Guide](studio/sound.md#assign-sound-effects).
+
+## Space
+
+A reusable room design with Board dimensions, enabled cells, starting Items and an Atmosphere. The shared global room and Item-owned Inventories can use the same design.
+
+In Studio, open **Game → Spaces**. [Guide](studio/authoring.md#put-it-in-a-space).
+
+## Tick
+
+One step of the simulation that advances time and eligible work. Even a zero-duration Job completes through an eligible Tick.
+
+In Studio, choose **Board → Manual** and use **Tick** to advance the temporary game. [Guide](studio/board.md).
+
+## Transition
+
+A timed visual change. An Atmosphere phase's incoming transition finishes at its Phase start. An Atmosphere Outcome's transition changes the room from one selected Atmosphere to another.
+
+In Studio, edit **Transition duration** on a phase or Atmosphere Outcome. [Guide](studio/atmospheres.md#build-a-day-night-cycle).
+
+## UID
+
+The stable identifier of an authored definition or resource. References use it to keep pointing to the same entry after a rename.
+
+In Studio, copy the **UID** shown in an Artwork or Image entry to reference that picture in text. [Guide](studio/media.md#put-a-picture-in-text).
+
+## Variant
+
+A conditional Material choice on one Item. The first matching variant changes its appearance while the live copy keeps its identity and state.
+
+In Studio, open **Item → Visuals → Artwork → Variants**. [Guide](studio/materials.md#change-appearance-with-a-condition).
+
+## Visible
+
+A Production Condition controlling whether the recipe is shown to the player. Available and Run while control whether that recipe can start or continue.
+
+In Studio, open **Visible** on the Production recipe. [Guide](studio/gameplay.md#configure-production).
+
+## Weighted sets
+
+Alternative groups of Outcomes. One eligible set is selected per attempt; **Set weight** gives its likelihood relative to the other eligible sets.
+
+In Studio, choose **Weighted sets** in an action's Outcomes, then **Create outcome set**. [Guide](studio/outcomes.md#control-the-result).

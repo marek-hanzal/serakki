@@ -1,17 +1,17 @@
 # Start in Studio
 
-**Make one Item do one useful thing.** You can expand the world after that works.
+**Make one [Item](../glossary.md#item) do one useful thing.** You can expand the world after that works.
 
 ## Your first test
 
-1. In **Items**, create **Fruit**, choose its picture under **Visuals → Artwork**, and **Save**.
+1. In **[Items](../glossary.md#item)**, create **Fruit**, choose its picture under **Visuals → [Artwork](../glossary.md#artwork)**, and **Save**.
 2. Create a second Item named **Tree** and choose its picture.
-3. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production action → Outcomes**.
-4. Choose **Create outcome → Drop - Local** and select **Fruit**.
+3. Open **Behavior → [Production](../glossary.md#production)**, then choose **Enable → View [Production Lines](../glossary.md#production-recipe) → Create Production recipe → View outcomes**.
+4. Choose **Create outcome → [Drop - Local](../glossary.md#drop)** and select **Fruit**.
 5. Return to **Production Line**, name it **Grow fruit**, and keep it as Tree’s only Production recipe.
-6. Under **Item**, set **Primary activation → Action**. **Save**, paint Tree onto a Space’s Board, then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
+6. Under **Item**, set **[Primary activation](../glossary.md#primary-activation) → [Action](../glossary.md#action)**. **Save**, paint Tree onto a [Space](../glossary.md#space)’s [Board](../glossary.md#board), then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
 
-Leave Available unset and Inputs empty for this first test.
+Leave [Available](../glossary.md#available) unset and [Inputs](../glossary.md#input) empty for this first test.
 
 Edit each recipe under the action that runs it in **Behavior**.
 
