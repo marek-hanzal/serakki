@@ -234,7 +234,7 @@ fn resolve_group(
                     .ok_or_else(|| invalid("Atmosphere duration is missing"))?,
             },
             "playlist" => ResolvedOutcome::Playlist {
-                playlist_uid: optional_text(value, "playlistUid")?.map(str::to_owned),
+                playlist_uid: text(value, "playlistUid")?.to_owned(),
             },
             "remove" => ResolvedOutcome::Remove {
                 owner_item_id: subject.id.clone(),
@@ -492,7 +492,7 @@ pub fn execute_table(
                 }
                 ResolvedOutcome::Time(time) => draft.state.time = *time,
                 ResolvedOutcome::Playlist { playlist_uid } => {
-                    draft.state.current_playlist_uid = playlist_uid.clone()
+                    draft.state.current_playlist_uid = Some(playlist_uid.clone())
                 }
                 ResolvedOutcome::Atmosphere {
                     space,

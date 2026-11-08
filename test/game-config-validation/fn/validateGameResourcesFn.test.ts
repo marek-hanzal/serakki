@@ -8,10 +8,16 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 const config = prepareGameConfigFn({
 	...studioTestConfig,
 	music: {
-		playlist: [
-			"theme",
-		],
+		defaultPlaylistUid: "start",
+
 		playlists: {
+			start: {
+				title: "Start",
+				tracks: [
+					"theme",
+				],
+			},
+
 			night: {
 				title: "Night",
 				tracks: [
@@ -159,7 +165,9 @@ describe("resource reference admission", () => {
 					source: "playlist.json",
 					path: [
 						"music",
-						"playlist",
+						"playlists",
+						"start",
+						"tracks",
 						0,
 					],
 				}),

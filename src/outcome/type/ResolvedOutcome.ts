@@ -88,7 +88,7 @@ export namespace ResolvedOutcome {
 	}
 	export interface Playlist {
 		readonly type: "playlist";
-		readonly playlistUid?: IdSchema.Type;
+		readonly playlistUid: IdSchema.Type;
 	}
 	export interface Move {
 		readonly type: "move";

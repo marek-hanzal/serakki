@@ -63,7 +63,7 @@ const readItemSidesFn = (
 	const outputs: SelectorSchema.Type[] = [];
 	const spaces = new Map<string, SpaceDestinationSchema.Type>();
 	const resetDefinitions = new Set<string>();
-	const playlists = new Set<string | undefined>();
+	const playlists = new Set<string>();
 	const actions: string[] = [];
 	for (const input of line.input) inputs.push(input.query.selector);
 	for (const set of readOutcomeSetsFn(line.outcome)) {
@@ -362,14 +362,11 @@ export const ProductionLineOption = ({
 					)}
 					{playlists.map((uid) => (
 						<span
-							key={uid ?? ""}
+							key={uid}
 							className="flex items-center gap-1 text-xs text-subtle"
 						>
 							<ListMusic className="size-4" />
-							{uid === undefined
-								? "Global playlist"
-								: (project.config.music?.playlists?.[uid]?.title ??
-									"Playlist not found.")}
+							{project.config.music?.playlists[uid]?.title ?? "Playlist not found."}
 						</span>
 					))}
 					{resetDefinitions.map((uid) => (

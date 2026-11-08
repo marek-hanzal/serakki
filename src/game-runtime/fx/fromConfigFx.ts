@@ -26,6 +26,11 @@ export const fromConfigFx = Effect.fn("fromConfigFx")(function* () {
 
 	const runtime: RuntimeSchema.Type = {
 		time,
+		...(config.music?.defaultPlaylistUid === undefined
+			? {}
+			: {
+					currentPlaylistUid: config.music.defaultPlaylistUid,
+				}),
 		entrySeen: false,
 		cheats: {
 			everEnabled: false,

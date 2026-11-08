@@ -56,7 +56,12 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		const packagedMusicIds = new Set(
 			game.resources.filter(({ type }) => type === "music").map(({ uid }) => uid),
 		);
-		let musicIds = (game.config.music?.playlist ?? []).filter((id) => packagedMusicIds.has(id));
+		let playlistUid = game.config.music?.defaultPlaylistUid;
+		let musicIds = (
+			playlistUid === undefined
+				? []
+				: (game.config.music?.playlists[playlistUid]?.tracks ?? [])
+		).filter((id) => packagedMusicIds.has(id));
 		const sfxIds = new Set(
 			game.resources.filter(({ type }) => type === "sfx").map(({ uid }) => uid),
 		);
@@ -71,7 +76,6 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 		let sfxSlots: ReadonlyArray<SfxSlot> = [];
 		let activeMusicSlot: MusicSlot | undefined;
 		let pendingMusicSlot: MusicSlot | undefined;
-		let playlistUid: string | undefined;
 		let playlistChangePending = false;
 		let lastMusicId: string | undefined;
 		let musicBag: Array<string> = [];
@@ -410,8 +414,8 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 					playlistUid = nextUid;
 					const tracks =
 						nextUid === undefined
-							? game.config.music?.playlist
-							: game.config.music?.playlists?.[nextUid]?.tracks;
+							? undefined
+							: game.config.music?.playlists[nextUid]?.tracks;
 					musicIds = (tracks ?? []).filter((uid) => packagedMusicIds.has(uid));
 					musicBag = [];
 					playlistChangePending = true;

@@ -15429,13 +15429,19 @@
 			}
 		],
 		"music": {
-			"playlist": [
-				"r33e6qz6tw7ve4ax5qy0c09a",
-				"kr8raonltrqcvhudezaoiwtr",
-				"cu6w67e586wei4dm6a0pwj9h",
-				"k3whowb594fbtwshrw9c4mx4",
-				"bp0ykvo85zavadjjjkdkiodl"
-			]
+			"defaultPlaylistUid": "d77165bf7b1d434787f4e541d1b4bd99",
+			"playlists": {
+				"d77165bf7b1d434787f4e541d1b4bd99": {
+					"title": "Opening",
+					"tracks": [
+						"r33e6qz6tw7ve4ax5qy0c09a",
+						"kr8raonltrqcvhudezaoiwtr",
+						"cu6w67e586wei4dm6a0pwj9h",
+						"k3whowb594fbtwshrw9c4mx4",
+						"bp0ykvo85zavadjjjkdkiodl"
+					]
+				}
+			}
 		},
 		"sfx": {
 			"events": {

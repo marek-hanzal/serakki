@@ -224,10 +224,16 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			config: {
 				...creation.config,
 				music: {
-					playlist: [
-						"music",
-					],
+					defaultPlaylistUid: "start",
+
 					playlists: {
+						start: {
+							title: "Start",
+							tracks: [
+								"music",
+							],
+						},
+
 						garden: {
 							title: "Garden",
 							tracks: [
@@ -269,8 +275,12 @@ it("cleans supported audio assignments, resource bodies and Note links in the sa
 			resourceUid: "music",
 		}),
 	);
-	expect(silentMusic.config.music?.playlist).toEqual([]);
+	expect(silentMusic.config.music?.playlists.start?.tracks).toEqual([]);
 	expect(silentMusic.config.music?.playlists).toEqual({
+		start: {
+			title: "Start",
+			tracks: [],
+		},
 		garden: {
 			title: "Garden",
 			tracks: [],

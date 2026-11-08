@@ -241,7 +241,7 @@ impl Engine {
         let mut identity = RuntimeIdentity::new(&source.identity_namespace);
         identity.begin_replay(identities);
         let state = match source.initial {
-            SessionInitial::New => crate::new_game_runtime::from_config(&start),
+            SessionInitial::New => crate::new_game_runtime::from_config(&start, &config),
             SessionInitial::Restore { state } => {
                 crate::restore_state::from_state(state, &config, &mut identity)
             }

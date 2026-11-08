@@ -387,9 +387,15 @@ it.each([
 		const patch = match(kind)
 			.with("music", () => ({
 				music: {
-					playlist: [
-						uid,
-					],
+					defaultPlaylistUid: "start",
+					playlists: {
+						start: {
+							title: "Start",
+							tracks: [
+								uid,
+							],
+						},
+					},
 				},
 			}))
 			.with("cursor", () => ({
@@ -426,7 +432,7 @@ it.each([
 		expect(rejected.failure.operation).toBe("replace-config");
 		expect(rejected.failure.message).toContain(
 			match(kind)
-				.with("music", () => '["music","playlist",0]')
+				.with("music", () => '["music","playlists","start","tracks",0]')
 				.with("cursor", () => '["cursors","wait","artwork"]')
 				.with("sfx", () => '["sfx","events","item:moved"]')
 				.exhaustive(),
@@ -446,7 +452,6 @@ it.each([
 						config: {
 							...serializeGameConfigFn(project.config),
 							music: {
-								playlist: [],
 								playlists: {
 									night: {
 										title: "Night",
@@ -485,10 +490,16 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			config: {
 				...studioTestPayload.config,
 				music: {
-					playlist: [
-						"missing-track",
-					],
+					defaultPlaylistUid: "start",
+
 					playlists: {
+						start: {
+							title: "Start",
+							tracks: [
+								"missing-track",
+							],
+						},
+
 						unfinished: {
 							title: "Unfinished",
 							tracks: [
@@ -541,8 +552,14 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			config: {
 				...serializeGameConfigFn(unrelated.config),
 				music: {
-					playlist: unrelated.config.music?.playlist ?? [],
+					defaultPlaylistUid: "start",
+
 					playlists: {
+						start: {
+							title: "Start",
+							tracks: unrelated.config.music?.playlists.start?.tracks ?? [],
+						},
+
 						unfinished: {
 							title: "Unfinished renamed",
 							tracks: [
@@ -560,7 +577,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			},
 		}),
 	);
-	expect(named.config.music?.playlist).toEqual([
+	expect(named.config.music?.playlists.start?.tracks).toEqual([
 		"missing-track",
 	]);
 	expect(named.config.music?.playlists?.unfinished).toEqual({
@@ -577,18 +594,28 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 				...serializeGameConfigFn(named.config),
 				music: {
 					...named.config.music,
-					playlist: [
-						"track",
-					],
+					defaultPlaylistUid: "start",
+					playlists: {
+						...named.config.music?.playlists,
+						start: {
+							title: "Start",
+							tracks: [
+								"track",
+							],
+						},
+					},
 				},
 			},
 		}),
 	);
-	expect(music.config.music?.playlist).toEqual([
+	expect(music.config.music?.playlists.start?.tracks).toEqual([
 		"track",
 	]);
 	expect(music.config.sfx).toEqual(project.config.sfx);
-	expect(music.config.music?.playlists).toEqual(named.config.music?.playlists);
+	expect(music.config.music?.playlists.unfinished).toEqual(
+		named.config.music?.playlists.unfinished,
+	);
+	expect(music.config.music?.playlists.garden).toEqual(named.config.music?.playlists.garden);
 	const sfx = await Effect.runPromise(
 		repository.replaceConfigFx({
 			projectId: project.projectId,
@@ -613,7 +640,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			config: {
 				...serializeGameConfigFn(sfx.config),
 				music: {
-					playlist: [],
+					playlists: {},
 				},
 				sfx: {
 					events: {},
@@ -621,7 +648,7 @@ it("preserves unchanged unfinished audio sections while admitting typed repairs 
 			},
 		}),
 	);
-	expect(cleared.config.music?.playlist).toEqual([]);
+	expect(cleared.config.music?.playlists).toEqual({});
 	expect(cleared.config.sfx?.events).toEqual({});
 	expect(repository.readResourcesFn()).toEqual(resources);
 });

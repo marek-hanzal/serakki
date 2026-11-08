@@ -729,32 +729,21 @@ const PlaylistOutcomeFields = ({
 			displaySelectedLabel
 			value={value.playlistUid ?? ""}
 			error={readStudioFormValidationErrorFn(validationIssues, "playlistUid")}
-			options={[
-				{
-					id: "",
-					label: "Global playlist",
-					terms: [
-						"global",
-					],
-				},
-				...Object.entries(project.config.music?.playlists ?? {}).map(([id, playlist]) => ({
+			options={Object.entries(project.config.music?.playlists ?? {}).map(
+				([id, playlist]) => ({
 					id,
 					label: playlist.title,
 					terms: [
 						playlist.title,
 					],
-				})),
-			]}
-			onChangeFn={(playlistUid) => {
-				if (playlistUid === "") {
-					const { playlistUid: _playlistUid, ...next } = value;
-					onChangeFn(next);
-				} else
-					onChangeFn({
-						...value,
-						playlistUid,
-					});
-			}}
+				}),
+			)}
+			onChangeFn={(playlistUid) =>
+				onChangeFn({
+					...value,
+					playlistUid,
+				})
+			}
 			renderPreviewFn={() => <ListMusic className="size-5 text-accent" />}
 		/>
 	);

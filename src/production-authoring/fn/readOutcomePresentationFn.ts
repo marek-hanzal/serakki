@@ -231,10 +231,7 @@ export const readOutcomePresentationFn = ({
 				type: "playlist",
 			},
 			(value) => {
-				const label =
-					value.playlistUid === undefined
-						? "Global playlist"
-						: (playlists?.[value.playlistUid]?.title ?? "Playlist not found.");
+				const label = playlists?.[value.playlistUid]?.title ?? "Playlist not found.";
 				return {
 					label,
 					searchTerms: [

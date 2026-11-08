@@ -29,10 +29,16 @@ export const createBuildFixtureFn = () => {
 		...studioTestConfig,
 		$schema: "source-only-schema.json",
 		music: {
-			playlist: [
-				"theme",
-			],
+			defaultPlaylistUid: "start",
+
 			playlists: {
+				start: {
+					title: "Start",
+					tracks: [
+						"theme",
+					],
+				},
+
 				night: {
 					title: "Night",
 					tracks: [

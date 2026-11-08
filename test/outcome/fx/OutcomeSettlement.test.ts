@@ -92,6 +92,7 @@ describe("Outcome settlement", () => {
 					tableFn([
 						{
 							type: "playlist",
+							playlistUid: "quiet",
 						},
 					]),
 				);
@@ -199,7 +200,7 @@ describe("Outcome settlement", () => {
 			type: "success",
 			effects: [],
 		});
-		expect(result.global).not.toHaveProperty("currentPlaylistUid");
+		expect(result.global.currentPlaylistUid).toBe("quiet");
 		expect(result.transition.runtime.previousSpace).toBe(
 			readSpaceInstanceIdFn({
 				spaceUid: "home",

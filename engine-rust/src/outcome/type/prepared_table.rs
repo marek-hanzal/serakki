@@ -86,7 +86,7 @@ pub enum ResolvedOutcome {
         duration: f64,
     },
     Playlist {
-        playlist_uid: Option<String>,
+        playlist_uid: String,
     },
     Item(ResolvedItemDrop),
     SelfDrop(ResolvedSelfDrop),

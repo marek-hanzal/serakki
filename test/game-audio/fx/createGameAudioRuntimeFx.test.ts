@@ -20,9 +20,15 @@ describe("createGameAudioRuntimeFx", () => {
 				game: {
 					config: {
 						music: {
-							playlist: [
-								"theme",
-							],
+							defaultPlaylistUid: "start",
+							playlists: {
+								start: {
+									title: "Start",
+									tracks: [
+										"theme",
+									],
+								},
+							},
 						},
 					},
 					resources: [
@@ -86,9 +92,15 @@ describe("createGameAudioRuntimeFx", () => {
 					game: {
 						config: {
 							music: {
-								playlist: [
-									"theme",
-								],
+								defaultPlaylistUid: "start",
+								playlists: {
+									start: {
+										title: "Start",
+										tracks: [
+											"theme",
+										],
+									},
+								},
 							},
 							sfx: {
 								events: {
@@ -231,10 +243,16 @@ describe("createGameAudioRuntimeFx", () => {
 				game: {
 					config: {
 						music: {
-							playlist: [
-								"theme-a",
-								"theme-b",
-							],
+							defaultPlaylistUid: "start",
+							playlists: {
+								start: {
+									title: "Start",
+									tracks: [
+										"theme-a",
+										"theme-b",
+									],
+								},
+							},
 						},
 					},
 					resources: [
@@ -280,7 +298,7 @@ describe("createGameAudioRuntimeFx", () => {
 		"resolve",
 		"reject",
 	] as const)(
-		"ignores an old global play %s after native errors reuse its Music slot",
+		"ignores an old playlist play %s after native errors reuse its Music slot",
 		async (settlement) => {
 			vi.useFakeTimers();
 			const harness = createGameAudioHarnessFn();
@@ -295,7 +313,13 @@ describe("createGameAudioRuntimeFx", () => {
 					game: {
 						config: {
 							music: {
-								playlist,
+								defaultPlaylistUid: "start",
+								playlists: {
+									start: {
+										title: "Start",
+										tracks: playlist,
+									},
+								},
 							},
 						},
 						resources: playlist.map((uid) => ({

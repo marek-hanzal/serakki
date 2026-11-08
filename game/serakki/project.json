@@ -15912,31 +15912,35 @@
 			}
 		],
 		"music": {
-			"playlist": [
-				"zq5fhwfah11satehes12fqja",
-				"apkai01c677b0y8mq57avdaw",
-				"rqnaxq061p1er16aa7e8hpgx",
-				"bq2mkh5ajs17stc64ku3omts",
-				"r33e6qz6tw7ve4ax5qy0c09a",
-				"vn88wjd7s4mm4gfsqfigetry",
-				"fcc8vbb46h72my4tvigmofl4",
-				"n3paxnhisot9mmw9s4v9yo4l",
-				"vjd86nxytetklp0nhbf8wqqa",
-				"qu8zbi394ras0gc2qwqnpo4o",
-				"a7tqhjgj6ibiat4oqnpe8uzf",
-				"bp0ykvo85zavadjjjkdkiodl",
-				"cu6w67e586wei4dm6a0pwj9h",
-				"gr4m3uxrk5t1g84w11zgu58c",
-				"kgun5a2tsejszs1ri7dacgav",
-				"kr8raonltrqcvhudezaoiwtr",
-				"kt4jc7yrdbq4d6s1z4t0f7lv",
-				"r1egg4o616pn5x3pt52drdbg",
-				"tu4yjlvzvau0z5ojj5xhbnah",
-				"wm7xbiho0s8166sbkp0iy4vi",
-				"zvnt1jnd0omvn1wg42rkqdbk",
-				"k3whowb594fbtwshrw9c4mx4"
-			],
+			"defaultPlaylistUid": "03624b22be03476d9bee8325ac312671",
 			"playlists": {
+				"03624b22be03476d9bee8325ac312671": {
+					"title": "Opening",
+					"tracks": [
+						"zq5fhwfah11satehes12fqja",
+						"apkai01c677b0y8mq57avdaw",
+						"rqnaxq061p1er16aa7e8hpgx",
+						"bq2mkh5ajs17stc64ku3omts",
+						"r33e6qz6tw7ve4ax5qy0c09a",
+						"vn88wjd7s4mm4gfsqfigetry",
+						"fcc8vbb46h72my4tvigmofl4",
+						"n3paxnhisot9mmw9s4v9yo4l",
+						"vjd86nxytetklp0nhbf8wqqa",
+						"qu8zbi394ras0gc2qwqnpo4o",
+						"a7tqhjgj6ibiat4oqnpe8uzf",
+						"bp0ykvo85zavadjjjkdkiodl",
+						"cu6w67e586wei4dm6a0pwj9h",
+						"gr4m3uxrk5t1g84w11zgu58c",
+						"kgun5a2tsejszs1ri7dacgav",
+						"kr8raonltrqcvhudezaoiwtr",
+						"kt4jc7yrdbq4d6s1z4t0f7lv",
+						"r1egg4o616pn5x3pt52drdbg",
+						"tu4yjlvzvau0z5ojj5xhbnah",
+						"wm7xbiho0s8166sbkp0iy4vi",
+						"zvnt1jnd0omvn1wg42rkqdbk",
+						"k3whowb594fbtwshrw9c4mx4"
+					]
+				},
 				"59a10d8a-4c8e-4143-bf6a-370eb71093d5": {
 					"title": "rttrtr",
 					"tracks": []

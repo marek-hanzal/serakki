@@ -11,7 +11,7 @@ export const MusicPlaylistSchema = z
 	.strict()
 	.meta({
 		id: "music.MusicPlaylistSchema",
-		description: "A named Music playlist, independent of the global random pool.",
+		description: "A named Music playlist. An empty track list plays silence.",
 	});
 
 export type MusicPlaylistSchema = typeof MusicPlaylistSchema;

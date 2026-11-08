@@ -108,8 +108,11 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	]);
 	const playlist = OutcomeFixtureSchema.parse(orderInput);
 	playlist.config.music = {
-		playlist: [],
 		playlists: {
+			quiet: {
+				title: "Quiet",
+				tracks: [],
+			},
 			experiment: {
 				title: "Experiment",
 				tracks: [],
@@ -122,9 +125,10 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			playlistUid: "experiment",
 		},
 	]);
-	addOutcomeLineFn(playlist, "controller", "global", [
+	addOutcomeLineFn(playlist, "controller", "quiet", [
 		{
 			type: "playlist",
+			playlistUid: "quiet",
 		},
 	]);
 
@@ -280,15 +284,15 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			},
 		},
 		{
-			name: "persistent-playlist-and-global-reset",
+			name: "persistent-playlist-and-silence",
 			fixture: playlist,
 			operations: [
 				startFn("controller", "named"),
 				advanceFn(1),
-				startFn("controller", "global"),
+				startFn("controller", "quiet"),
 				advanceFn(1),
 			],
-			assertFinal: (state) => assert.equal(state.currentPlaylistUid, undefined),
+			assertFinal: (state) => assert.equal(state.currentPlaylistUid, "quiet"),
 		},
 		{
 			name: "move-contact-author-subject-and-ancestor-facts",

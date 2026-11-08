@@ -59,7 +59,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 			hero: heroUid,
 		},
 		music: {
-			playlist: [],
+			playlists: {},
 		},
 		sfx: {
 			events: {},

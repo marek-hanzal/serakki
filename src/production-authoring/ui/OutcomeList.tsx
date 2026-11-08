@@ -229,6 +229,7 @@ const readOutcomeAddOptionsFn = (
 			onSelectFn: () =>
 				onSelectFn({
 					type: "playlist",
+					playlistUid: "",
 				}),
 		},
 	].filter(

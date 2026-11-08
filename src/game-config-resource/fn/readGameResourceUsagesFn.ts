@@ -167,20 +167,6 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 			],
 		});
 	}
-	config.music?.playlist.forEach((resourceUid, index) => {
-		usages.push({
-			resourceUid,
-			resourceType: "music",
-			owner: "project",
-			ownerLabel: "Project",
-			roleLabel: `Random playlist track ${index + 1}`,
-			path: [
-				"music",
-				"playlist",
-				index,
-			],
-		});
-	});
 	for (const [playlistUid, playlist] of Object.entries(config.music?.playlists ?? {}).sort(
 		([left], [right]) => Order.String(left, right),
 	)) {

@@ -31,7 +31,7 @@ export const RuntimeSchema = z
 			"The space last left by a committed navigation; absent before the first transition.",
 		),
 		currentPlaylistUid: IdSchema.optional().describe(
-			"The active named background playlist; absence selects the global Music playlist.",
+			"The active background playlist; absence means silence, independently of the configured default.",
 		),
 		spaceUidByInstance: SpaceUidByInstanceSchema,
 		items: z

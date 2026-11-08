@@ -61,10 +61,16 @@ const mountFn = async (playlistListLoaderFn?: () => Promise<void>) => {
 	await act(async () =>
 		publishMusicFn(
 			{
-				playlist: [
-					"sample-music",
-				],
+				defaultPlaylistUid: "start",
+
 				playlists: {
+					start: {
+						title: "Start",
+						tracks: [
+							"sample-music",
+						],
+					},
+
 					first: {
 						title: "First",
 						tracks: [],
@@ -101,10 +107,16 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	await act(async () =>
 		publishMusicFn(
 			{
-				playlist: [
-					"sample-music",
-				],
+				defaultPlaylistUid: "start",
+
 				playlists: {
+					start: {
+						title: "Start",
+						tracks: [
+							"sample-music",
+						],
+					},
+
 					first: {
 						title: "Published first",
 						tracks: [],
@@ -123,7 +135,19 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	expect(readFn().dirty).toBe(false);
 	expect(readFn().value.title).toBe("Published first");
 	await act(async () =>
+		readFn().setValueFn((current) => ({
+			...current,
+			isDefault: true,
+		})),
+	);
+	expect(readFn().dirty).toBe(true);
+	expect(projectFn().config.music?.defaultPlaylistUid).toBe("start");
+	await act(async () => readFn().discardFn());
+	expect(readFn().value.isDefault).toBe(false);
+	expect(readFn().dirty).toBe(false);
+	await act(async () =>
 		readFn().setValueFn({
+			isDefault: false,
 			title: "Discard me",
 			tracks: [],
 		}),
@@ -192,12 +216,17 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	expect(readFn().value.tracks).toEqual([
 		"sample-music",
 	]);
+	await act(async () =>
+		readFn().setValueFn((current) => ({
+			...current,
+			isDefault: true,
+		})),
+	);
 	expect(projectFn().config.music?.playlists?.first?.title).toBe("Published first");
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 	await act(async () =>
 		publishMusicFn(
 			{
-				playlist: [],
 				playlists: {
 					first: {
 						title: "Published first",
@@ -213,6 +242,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		),
 	);
 	expect(readFn().value).toEqual({
+		isDefault: true,
 		title: "Edited",
 		tracks: [
 			"sample-music",
@@ -240,7 +270,7 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 	await vi.waitFor(() => expect(readFn().pending).toBe(false));
 	expect(f.replaceConfigFn).toHaveBeenCalledOnce();
 	expect(projectFn().config.music).toEqual({
-		playlist: [],
+		defaultPlaylistUid: "first",
 		playlists: {
 			first: {
 				title: "Edited",
@@ -254,12 +284,23 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 			},
 		},
 	});
+	await act(async () =>
+		readFn().setValueFn((current) => ({
+			...current,
+			isDefault: false,
+		})),
+	);
+	await act(async () => {
+		await readFn().saveFn();
+	});
+	expect(projectFn().config.music).not.toHaveProperty("defaultPlaylistUid");
+	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 	const oldSaveFn = readFn().saveFn;
 	await f.navigateFn("/desktop/studio/visual-a/playlists/second/detail");
 	await act(async () => {
 		await oldSaveFn();
 	});
-	expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+	expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 	expect(readFn().value.title).toBe("Peer edit");
 	await act(async () => {
 		f.host.querySelector<HTMLButtonElement>('[data-action="open section delete"]')?.click();
@@ -268,14 +309,14 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		await act(async () => {
 			f.host.querySelector<HTMLButtonElement>('[data-action="delete playlist"]')?.click();
 		});
-		expect(f.replaceConfigFn).toHaveBeenCalledOnce();
+		expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
 		await act(async () => {
 			document
 				.querySelector<HTMLButtonElement>('[data-action="confirm playlist deletion"]')
 				?.click();
 		});
 		await vi.waitFor(() => expect(playlistListLoaderFn).toHaveBeenCalledOnce());
-		expect(f.replaceConfigFn).toHaveBeenCalledTimes(2);
+		expect(f.replaceConfigFn).toHaveBeenCalledTimes(3);
 		expect(projectFn().config.music?.playlists).not.toHaveProperty("second");
 		expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).not.toBeNull();
 		expect(readFn().pending).toBe(true);
@@ -288,7 +329,6 @@ it("keeps a named draft local and saves only its exact entry over a confirmed pe
 		expect(f.host.querySelector('[data-ui="StudioPlaylistForm"]')).toBeNull(),
 	);
 	expect(projectFn().config.music).toEqual({
-		playlist: [],
 		playlists: {
 			first: {
 				title: "Edited",
@@ -305,6 +345,7 @@ it("retains an edited deleted playlist without resurrecting its identity", async
 	const f = await mountFn();
 	await act(async () =>
 		readFn().setValueFn({
+			isDefault: false,
 			title: "Unsaved",
 			tracks: [
 				"sample-music",
@@ -315,10 +356,16 @@ it("retains an edited deleted playlist without resurrecting its identity", async
 	await act(async () =>
 		publishMusicFn(
 			{
-				playlist: [
-					"sample-music",
-				],
+				defaultPlaylistUid: "start",
+
 				playlists: {
+					start: {
+						title: "Start",
+						tracks: [
+							"sample-music",
+						],
+					},
+
 					second: {
 						title: "Second",
 						tracks: [],
@@ -330,6 +377,7 @@ it("retains an edited deleted playlist without resurrecting its identity", async
 	);
 	expect(readFn().missing).toBe(true);
 	expect(readFn().value).toEqual({
+		isDefault: false,
 		title: "Unsaved",
 		tracks: [
 			"sample-music",

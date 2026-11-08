@@ -72,10 +72,10 @@ export const GameConfigSchema = z
 				],
 			}),
 		/**
-		 * Optional global Music pool and named authoring playlists.
+		 * Optional Music playlists and default selection.
 		 */
 		music: MusicSchema.optional().describe(
-			"Optional global Music pool and named playlists for this game.",
+			"Optional Music playlists and default selection for this game.",
 		),
 		/**
 		 * Optional SFX event assignments. Missing assignments remain silent.

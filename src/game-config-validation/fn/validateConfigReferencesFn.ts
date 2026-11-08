@@ -888,6 +888,23 @@ export const validateConfigReferencesFn = ({
 	provenance,
 }: validateConfigReferencesFn.Props) => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
+	const defaultPlaylistUid = config.music?.defaultPlaylistUid;
+	if (
+		defaultPlaylistUid !== undefined &&
+		!Object.hasOwn(config.music?.playlists ?? {}, defaultPlaylistUid)
+	)
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"music",
+				"defaultPlaylistUid",
+			],
+			source: provenance.music,
+			message: `Default Music references missing playlist ${defaultPlaylistUid}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Playlist,
+			referenceId: defaultPlaylistUid,
+		});
 	const items = [
 		...config.itemById.values(),
 	];

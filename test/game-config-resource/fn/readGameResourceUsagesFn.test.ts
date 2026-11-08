@@ -218,10 +218,16 @@ it("retains every authored resource identity and field path without inventing op
 			"avatar-02": "avatar",
 		},
 		music: {
-			playlist: [
-				"theme",
-			],
+			defaultPlaylistUid: "start",
+
 			playlists: {
+				start: {
+					title: "Start",
+					tracks: [
+						"theme",
+					],
+				},
+
 				night: {
 					title: "Night",
 					tracks: [
@@ -328,7 +334,9 @@ it("retains every authored resource identity and field path without inventing op
 				"project",
 				[
 					"music",
-					"playlist",
+					"playlists",
+					"start",
+					"tracks",
 					0,
 				],
 			],

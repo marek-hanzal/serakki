@@ -44,10 +44,16 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		{
 			$schema: "https://serakki.test/schema.json",
 			music: {
-				playlist: [
-					"theme",
-				],
+				defaultPlaylistUid: "start",
+
 				playlists: {
+					start: {
+						title: "Start",
+						tracks: [
+							"theme",
+						],
+					},
+
 					late: {
 						title: "Late",
 						tracks: [],
@@ -121,6 +127,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 		expect(Object.keys(serialized.items)).toEqual(order);
 		if (serialized.music?.playlists !== undefined)
 			expect(Object.keys(serialized.music.playlists)).toEqual([
+				"start",
 				"late",
 				"early",
 			]);

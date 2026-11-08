@@ -80,30 +80,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const node = match(kind)
 			.returnType<GraphNode>()
 			.with("playlist", () => {
-				const uid = key === "global" ? undefined : key.slice("named:".length);
 				const playlists = config.music?.playlists;
 				const playlist =
-					uid !== undefined && playlists !== undefined && Object.hasOwn(playlists, uid)
-						? playlists[uid]
+					playlists !== undefined && Object.hasOwn(playlists, key)
+						? playlists[key]
 						: undefined;
 				return {
 					...base,
-					title:
-						uid === undefined
-							? "Global playlist"
-							: (playlist?.title ?? "Playlist not found."),
-					missing: uid !== undefined && playlist === undefined,
-					source:
-						uid === undefined
-							? [
-									"music",
-									"playlist",
-								]
-							: [
-									"music",
-									"playlists",
-									uid,
-								],
+					title: playlist?.title ?? "Playlist not found.",
+					missing: playlist === undefined,
+					source: [
+						"music",
+						"playlists",
+						key,
+					],
 				};
 			})
 			.with("item", () => {
@@ -590,7 +580,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				},
 				({ playlistUid }) => ({
 					kind: "playlist" as const,
-					key: playlistUid === undefined ? "global" : `named:${playlistUid}`,
+					key: playlistUid,
 					field: "playlistUid",
 					edgeKind: "playlist-outcome" as const,
 				}),
@@ -1394,7 +1384,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		);
 	}
 	for (const uid of Object.keys(config.music?.playlists ?? {}).sort())
-		nodeFn("playlist", `named:${uid}`, [
+		nodeFn("playlist", uid, [
 			"music",
 			"playlists",
 			uid,

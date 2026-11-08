@@ -13,8 +13,11 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 		config: prepareGameConfigFn(adversarialConfigFn()),
 	};
 	project.config.music = {
-		playlist: [],
 		playlists: {
+			quiet: {
+				title: "Quiet playlist",
+				tracks: [],
+			},
 			global: {
 				title: "Forest",
 				tracks: [],
@@ -44,6 +47,7 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 										},
 										{
 											type: "playlist",
+											playlistUid: "quiet",
 										},
 									],
 								},
@@ -102,22 +106,22 @@ it("filters authored Outcome objects across alternatives without treating Apply/
 			],
 		}),
 	);
-	expect(playlistNodes.nodes.some(({ id }) => id === "playlist:global")).toBe(true);
+	expect(playlistNodes.nodes.some(({ id }) => id === "playlist:quiet")).toBe(true);
 	const named = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "connections",
-			from: "playlist:named:global",
+			from: "playlist:global",
 			direction: "in",
 		}),
 	);
-	expect(named.nodes.find(({ id }) => id === "playlist:named:global")?.title).toBe("Forest");
+	expect(named.nodes.find(({ id }) => id === "playlist:global")?.title).toBe("Forest");
 	expect(named.edges).toHaveLength(1);
 	expect(named.edges[0]?.kind).toBe("playlist-outcome");
 	const flow = await Effect.runPromise(
 		snapshot.discoveryFx({
 			kind: "flow",
 			from: "item:A",
-			to: "playlist:named:global",
+			to: "playlist:global",
 		}),
 	);
 	expect(flow.status).toBe("no");

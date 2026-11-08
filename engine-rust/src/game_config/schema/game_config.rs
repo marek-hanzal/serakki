@@ -14,6 +14,7 @@ pub struct GameConfig {
     pub atmospheres: BTreeMap<String, Value>,
     pub home_instance: String,
     pub playlist_uids: BTreeSet<String>,
+    pub default_playlist_uid: Option<String>,
 }
 
 pub struct ItemDefinition {
@@ -40,8 +41,9 @@ struct ConfigSource {
 }
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct MusicSource {
-    #[serde(default)]
+    default_playlist_uid: Option<String>,
     playlists: BTreeMap<String, Value>,
 }
 
@@ -94,6 +96,10 @@ impl GameConfig {
             })
             .collect::<Result<_, EngineError>>()?;
         Ok(Self {
+            default_playlist_uid: source
+                .music
+                .as_ref()
+                .and_then(|music| music.default_playlist_uid.clone()),
             playlist_uids: source
                 .music
                 .map_or_else(BTreeSet::new, |music| music.playlists.into_keys().collect()),

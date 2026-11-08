@@ -245,12 +245,9 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 				{
 					type: "playlist",
 				},
-				({ playlistUid, title }) => (
+				({ title }) => (
 					<>
-						{translate("Playlist ·")}{" "}
-						{playlistUid === undefined
-							? translate("Global playlist")
-							: (title ?? translate("Playlist not found."))}
+						{translate("Playlist ·")} {title ?? translate("Playlist not found.")}
 					</>
 				),
 			)

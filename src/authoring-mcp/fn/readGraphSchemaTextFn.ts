@@ -84,7 +84,7 @@ export const readGraphSchemaTextFn = () =>
 			space: "space:<exact space UID>",
 			atmosphere: "atmosphere:<exact atmosphere UID>",
 			material: "material:<exact Material UID>",
-			playlist: "playlist:global or playlist:named:<exact Playlist UID>",
+			playlist: "playlist:<exact Playlist UID>",
 			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
 			counter: "counter:[owner Item UID,local Counter UID] (JSON tuple)",

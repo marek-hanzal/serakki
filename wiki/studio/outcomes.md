@@ -26,7 +26,7 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 | **Order** | Immediately start one exact Production on an idle Self or selected Board Item with all inputs ready. Success creates paid work; refusal retains no intent. | Dispatch tickets to a machine. |
 | **Time** | Set the shared world clock. It does not finish work or advance timers. | A device that turns day into night. |
 | **Atmosphere** | Select this room's Atmosphere and transition duration; zero switches immediately. Other rooms keep their own setting. | A beacon brings a storm. |
-| **Playlist** | Select background music with a crossfade; Global playlist returns to the initial pool. | Change the mood on entering danger. |
+| **Playlist** | Select a named playlist with a crossfade; an empty playlist plays silence. | Change the mood on entering danger. |
 
 Open the **Counter** field to choose or create a Counter on this Item. For Production, require the starting balance through **Available** and apply the change in completion Outcomes. A Counter Outcome clips at the bounds; it does not reserve a balance or reject a partial decrease.
 

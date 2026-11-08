@@ -2119,10 +2119,16 @@
 			}
 		],
 		"music": {
-			"playlist": [
-				"apkai01c677b0y8mq57avdaw",
-				"rqnaxq061p1er16aa7e8hpgx"
-			]
+			"defaultPlaylistUid": "009c0ac0f31a4908bcabfbea69934cf4",
+			"playlists": {
+				"009c0ac0f31a4908bcabfbea69934cf4": {
+					"title": "Opening",
+					"tracks": [
+						"apkai01c677b0y8mq57avdaw",
+						"rqnaxq061p1er16aa7e8hpgx"
+					]
+				}
+			}
 		},
 		"spaces": [
 			{

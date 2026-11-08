@@ -2,26 +2,23 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { MusicPlaylistSchema } from "~/game-config/schema/MusicPlaylistSchema";
-import { MusicPlaylistTracksSchema } from "~/game-config/schema/MusicPlaylistTracksSchema";
 
 /** Authored project Music behavior independent of the Music resource library. */
 export const MusicSchema = z
 	.object({
-		playlist: MusicPlaylistTracksSchema.describe(
-			"Unique Music resource IDs included in the global random playlist.",
+		defaultPlaylistUid: IdSchema.optional().describe(
+			"Playlist selected for a new game and initial package playback. Omit it to start in silence.",
 		),
 		playlists: z
 			.record(IdSchema, MusicPlaylistSchema)
-			.optional()
 			.describe(
-				"Named playlists keyed by immutable playlist UID, selected for background playback by Playlist outcomes.",
+				"Playlists keyed by immutable UID. Every playlist can be selected by a Playlist outcome, including without a default.",
 			),
 	})
 	.strict()
 	.meta({
 		id: "music.MusicSchema",
-		description:
-			"The global random Music pool and optional named playlists authored for one game.",
+		description: "One Music playlist collection and an optional default playlist reference.",
 	});
 
 export type MusicSchema = typeof MusicSchema;

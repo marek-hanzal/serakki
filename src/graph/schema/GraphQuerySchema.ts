@@ -11,7 +11,7 @@ export const GraphQuerySchema = z
 			"path",
 		]),
 		from: IdSchema.describe(
-			"Node ID: item:<UID>, space:<UID>, playlist:global, playlist:named:<UID>, destination:previous, destination:inventory:<Space UID>, or start.",
+			"Node ID: item:<UID>, space:<UID>, playlist:<UID>, destination:previous, destination:inventory:<Space UID>, or start.",
 		),
 		to: IdSchema.optional().describe(
 			"For path: exact destination. For connections: optional direct counterpart.",

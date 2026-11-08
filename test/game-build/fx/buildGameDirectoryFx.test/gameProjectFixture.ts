@@ -65,10 +65,16 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			hero: "hero",
 		},
 		music: {
-			playlist: [
-				"theme",
-			],
+			defaultPlaylistUid: "start",
+
 			playlists: {
+				start: {
+					title: "Start",
+					tracks: [
+						"theme",
+					],
+				},
+
 				night: {
 					title: "Night",
 					tracks: [

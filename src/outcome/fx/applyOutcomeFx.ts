@@ -172,14 +172,10 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			case "playlist": {
 				yield* Effect.sync(() => {
 					if (draft.currentPlaylistUid === outcome.playlistUid) return;
-					const { currentPlaylistUid: _, ...rest } = draft;
-					draft =
-						outcome.playlistUid === undefined
-							? rest
-							: {
-									...rest,
-									currentPlaylistUid: outcome.playlistUid,
-								};
+					draft = {
+						...draft,
+						currentPlaylistUid: outcome.playlistUid,
+					};
 				});
 				break;
 			}

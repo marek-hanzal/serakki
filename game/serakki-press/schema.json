@@ -60,7 +60,7 @@
 					]
 				},
 				"music": {
-					"description": "Optional global Music pool and named playlists for this game.",
+					"description": "Optional Music playlists and default selection for this game.",
 					"$ref": "urn:serakki:schema:project#/$defs/music.MusicSchema"
 				},
 				"sfx": {
@@ -958,34 +958,26 @@
 		"music.MusicSchema": {
 			"type": "object",
 			"properties": {
-				"playlist": {
-					"description": "Unique Music resource IDs included in the global random playlist.",
-					"$ref": "urn:serakki:schema:project#/$defs/music.MusicPlaylistTracksSchema"
+				"defaultPlaylistUid": {
+					"description": "Playlist selected for a new game and initial package playback. Omit it to start in silence.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"playlists": {
-					"description": "Named playlists keyed by immutable playlist UID, selected for background playback by Playlist outcomes.",
 					"type": "object",
 					"propertyNames": {
 						"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 					},
 					"additionalProperties": {
 						"$ref": "urn:serakki:schema:project#/$defs/music.MusicPlaylistSchema"
-					}
+					},
+					"description": "Playlists keyed by immutable UID. Every playlist can be selected by a Playlist outcome, including without a default."
 				}
 			},
 			"required": [
-				"playlist"
+				"playlists"
 			],
 			"additionalProperties": false,
-			"description": "The global random Music pool and optional named playlists authored for one game."
-		},
-		"music.MusicPlaylistTracksSchema": {
-			"type": "array",
-			"items": {
-				"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-			},
-			"description": "Unique Music resource IDs in authored selection order.",
-			"uniqueItems": true
+			"description": "One Music playlist collection and an optional default playlist reference."
 		},
 		"music.MusicPlaylistSchema": {
 			"type": "object",
@@ -1002,7 +994,15 @@
 				"tracks"
 			],
 			"additionalProperties": false,
-			"description": "A named Music playlist, independent of the global random pool."
+			"description": "A named Music playlist. An empty track list plays silence."
+		},
+		"music.MusicPlaylistTracksSchema": {
+			"type": "array",
+			"items": {
+				"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+			},
+			"description": "Unique Music resource IDs in authored selection order.",
+			"uniqueItems": true
 		},
 		"sfx.SfxSchema": {
 			"type": "object",
@@ -2821,12 +2821,13 @@
 					]
 				},
 				"playlistUid": {
-					"description": "UID of the named background playlist for the whole game. Omit it to select the global playlist.",
+					"description": "UID of the background playlist for the whole game. Select an empty playlist for silence.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
-				"type"
+				"type",
+				"playlistUid"
 			],
 			"additionalProperties": false,
 			"description": "Changes the Game's persistent background playlist when this outcome settles."

@@ -8,8 +8,8 @@ export const PlaylistOutcomeSchema = z
 		type: OutcomeEnumSchema.extract([
 			"Playlist",
 		]),
-		playlistUid: IdSchema.optional().describe(
-			"UID of the named background playlist for the whole game. Omit it to select the global playlist.",
+		playlistUid: IdSchema.describe(
+			"UID of the background playlist for the whole game. Select an empty playlist for silence.",
 		),
 	})
 	.strict()

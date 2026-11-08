@@ -14,11 +14,17 @@ const setupFx = Effect.gen(function* () {
 			game: {
 				config: {
 					music: {
-						playlist: [
-							"global-a",
-							"global-b",
-						],
+						defaultPlaylistUid: "start",
+
 						playlists: {
+							start: {
+								title: "Start",
+								tracks: [
+									"global-a",
+									"global-b",
+								],
+							},
+
 							forest: {
 								title: "Forest",
 								tracks: [
@@ -116,6 +122,9 @@ it.effect(
 				yield* TestClock.adjust(2_000);
 				expect(incoming.src).toBe("");
 				yield* audio.setPlaylistFx(undefined);
+				yield* Effect.yieldNow;
+				expect(harness.audios.every(({ src }) => src === "")).toBe(true);
+				yield* audio.setPlaylistFx("start");
 				yield* Effect.yieldNow;
 				expect(first.src).toMatch(/global-[ab]$/);
 				first.currentTime = 119;

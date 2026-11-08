@@ -16,7 +16,7 @@ import { Status } from "~/ui/ui/Status";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
-/** Projects the project's named playlists; Music keeps its independent global pool. */
+/** Projects the project's playlists and optional default selection. */
 export const StudioPlaylists = createClientOnlyFn(() => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -105,7 +105,7 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 							content={
 								<Markdown>
 									{
-										"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Tracks** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+										"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Default on start** selects this playlist for new games. Leave every playlist unselected to start in silence. An empty playlist also plays silence. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
 									}
 								</Markdown>
 							}
@@ -159,6 +159,9 @@ export const StudioPlaylists = createClientOnlyFn(() => {
 									</ButtonLink>
 									<p className="text-sm text-muted">
 										{playlist.tracks.length} Tracks
+										{project.config.music?.defaultPlaylistUid === uid
+											? " · Default on start"
+											: ""}
 									</p>
 								</div>
 								<ArrowRight className="size-4 text-muted" />

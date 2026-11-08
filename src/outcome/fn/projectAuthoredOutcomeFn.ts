@@ -158,10 +158,7 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				type: "playlist",
 				playlistUid: outcome.playlistUid,
-				title:
-					outcome.playlistUid === undefined
-						? undefined
-						: playlists?.[outcome.playlistUid]?.title,
+				title: playlists?.[outcome.playlistUid]?.title,
 				available: outcome.available,
 				activeRuleHints: [],
 			}),

@@ -28,12 +28,20 @@ const fileFn = (packageId: string, empty = false): GameDirectoryStorage.Installe
 			id: packageId,
 		},
 		music: {
-			playlist: empty
-				? []
-				: [
+			...(empty
+				? {}
+				: {
+						defaultPlaylistUid: "start",
+					}),
+
+			playlists: {
+				start: {
+					title: "Start",
+					tracks: [
 						"theme",
 					],
-			playlists: {
+				},
+
 				story: {
 					title: "Story",
 					tracks: [
@@ -105,7 +113,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 			contentHash: "a".repeat(64),
 		};
 		const first = await Effect.runPromise(playback.acquireFx(identity));
-		await Effect.runPromise(first.setPlaylistFx(undefined));
+		await Effect.runPromise(first.setPlaylistFx("start"));
 		await Effect.runPromise(first.unlockFx);
 		await Effect.runPromise(
 			first.playFx([
@@ -146,7 +154,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 		expect(native.audios.some((audio) => audio.src.endsWith("/cue") && !audio.paused)).toBe(
 			true,
 		);
-		await Effect.runPromise(second.setPlaylistFx(undefined));
+		await Effect.runPromise(second.setPlaylistFx("start"));
 		expect(native.createContext).toHaveBeenCalledOnce();
 		expect(readFx).toHaveBeenCalledOnce();
 		expect(native.audios.some((audio) => audio.src.endsWith("/story"))).toBe(false);
@@ -203,6 +211,20 @@ it("keeps silent selections harmless and applies live menu volume before retirin
 		expect(native.createContext).not.toHaveBeenCalled();
 		await Effect.runPromise(playback.selectFx("empty"));
 		expect(native.audios.every((audio) => audio.paused)).toBe(true);
+		const requested = await Effect.runPromise(
+			playback.acquireFx({
+				packageId: "empty",
+				contentHash: "a".repeat(64),
+			}),
+		);
+		await Effect.runPromise(requested.setPlaylistFx("story"));
+		await Effect.runPromise(requested.unlockFx);
+		await vi.waitFor(() =>
+			expect(
+				native.audios.some((audio) => audio.src.endsWith("/story") && !audio.paused),
+			).toBe(true),
+		);
+		await Effect.runPromise(requested.closeFx);
 		await Effect.runPromise(playback.selectFx("default"));
 		await vi.waitFor(() => expect(native.audios.some((audio) => !audio.paused)).toBe(true));
 		expect(

@@ -5,14 +5,16 @@
 ## Set the background music
 
 1. Open **Audio → Tracks**, import music, and use **Play** to listen.
-2. Use **Add to playlist** on tracks that should belong to the default background pool. This assignment saves immediately.
-3. Use the **Playlist** filter to review the selection.
+2. Open **Audio → Playlists**, create a playlist, and select songs from the library.
+3. In **Detail**, choose **Default on start** if this playlist should play for new games. **Save** commits the complete draft; **Discard** restores it.
 
-The game shuffles that pool. A track imported only into the library does not automatically play. Library **Volume** changes the preview, not the player’s sound settings.
+There can be one default playlist or none. Without a default, the game starts in silence and can select music later through a Playlist Outcome.
+
+The game shuffles the selected playlist. A track imported only into the library does not automatically play. Library **Volume** changes the preview, not the player’s sound settings.
 
 ## Change music during play
 
-Open **Audio → Playlists**, create a named pool such as **Danger**, choose its tracks, and Save. A Line’s **Playlist** Outcome selects that pool with a crossfade. Choose **Global playlist** to return to the default pool.
+Open **Audio → Playlists**, create a named pool such as **Danger**, choose its tracks, and Save. A Line’s **Playlist** Outcome selects that playlist with a crossfade. Select the opening playlist by its name to return to it.
 
 Use a conditional Interval to switch while a threat is present, or a portal’s Line to change the mood when travelling. The selection stays active until another Outcome changes it and survives save/load. An empty selected pool is silent.
 

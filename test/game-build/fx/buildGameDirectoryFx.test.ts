@@ -61,10 +61,17 @@ describe("directory game build", () => {
 						hotspotY: 34,
 					},
 				});
-				expect(admitted.config.music?.playlist).toEqual([
+				expect(admitted.config.music?.playlists.start?.tracks).toEqual([
 					"theme",
 				]);
+				expect(admitted.config.music?.defaultPlaylistUid).toBe("start");
 				expect(admitted.config.music?.playlists).toEqual({
+					start: {
+						title: "Start",
+						tracks: [
+							"theme",
+						],
+					},
 					night: {
 						title: "Night",
 						tracks: [

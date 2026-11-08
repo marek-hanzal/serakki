@@ -189,11 +189,7 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 								const { playlistUid } = operation;
 								return yield* Effect.succeed({
 									type: "playlist",
-									...(playlistUid === undefined
-										? {}
-										: {
-												playlistUid,
-											}),
+									playlistUid,
 								} satisfies ResolvedOutcome.Playlist);
 							}
 							case "space-reset": {

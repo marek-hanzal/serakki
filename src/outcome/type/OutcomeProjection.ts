@@ -110,7 +110,7 @@ export namespace OutcomeProjection {
 	}
 	export interface Playlist {
 		readonly type: "playlist";
-		readonly playlistUid?: IdSchema.Type;
+		readonly playlistUid: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;

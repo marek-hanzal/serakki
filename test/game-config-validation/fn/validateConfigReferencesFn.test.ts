@@ -166,7 +166,8 @@ describe("completed config reference validation", () => {
 				playlistUid: "playlist:missing",
 			},
 			{
-				type: "playlist",
+				type: "time",
+				time: 720,
 			},
 			{
 				type: "replace",

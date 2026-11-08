@@ -24,7 +24,7 @@ const ROOM: &str = r#"["inventory","owner","pocket"]"#;
 fn config_source() -> Value {
     json!({
         "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["remote", "home"] },
-        "music": { "playlists": { "quiet": { "tracks": [] } } },
+        "music": { "defaultPlaylistUid": "quiet", "playlists": { "quiet": { "tracks": [] } } },
         "atmospheres": [{ "uid": "cold" }, { "uid": "warm" }],
         "items": {
             "tool": {
@@ -77,9 +77,10 @@ fn startup_has_a_separate_empty_checkpoint_and_one_atomic_ordered_initialization
         .expect("Synthetic bootstrap fixture must succeed");
     let initial = Checkpoint {
         sequence: 0,
-        state: from_config(&start_spec).expect("Synthetic bootstrap fixture must succeed"),
+        state: from_config(&start_spec, &config).expect("Synthetic bootstrap fixture must succeed"),
     };
     assert!(initial.state.items.is_empty());
+    assert_eq!(initial.state.current_playlist_uid.as_deref(), Some("quiet"));
     assert!(initial.state.space_uid_by_instance.is_empty());
     assert_eq!(initial.state.current_space, HOME);
     let mut runtime = Runtime::new(initial.clone(), "bootstrap")
@@ -223,7 +224,7 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
     let mut fresh = Runtime::new(
         Checkpoint {
             sequence: 0,
-            state: from_config(&start_spec).expect("Fresh clock must normalize"),
+            state: from_config(&start_spec, &config).expect("Fresh clock must normalize"),
         },
         "neighbor",
     )

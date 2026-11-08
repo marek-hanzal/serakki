@@ -162,8 +162,11 @@ export const configFn = (
 			],
 		},
 		music: {
-			playlist: [],
 			playlists: {
+				quiet: {
+					title: "Quiet",
+					tracks: [],
+				},
 				ambient: {
 					title: "Ambient",
 					tracks: [],

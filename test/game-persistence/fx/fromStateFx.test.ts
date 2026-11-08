@@ -4,6 +4,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
+import { fromConfigFx } from "~/game-runtime/fx/fromConfigFx";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -49,7 +50,8 @@ const config = GameConfigSchema.parse({
 		],
 	},
 	music: {
-		playlist: [],
+		defaultPlaylistUid: "ambient",
+
 		playlists: {
 			ambient: {
 				title: "Ambient",
@@ -228,6 +230,16 @@ describe("fromStateFx", () => {
 	it("round-trips gameplay state without persisting runtime revisions", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				const fresh = yield* fromConfigFx();
+				const { currentPlaylistUid: _, ...silentState } = state;
+				const silent = yield* fromStateFx({
+					state: silentState,
+				});
+				const silentRoundTrip = yield* fromStateFx({
+					state: fromRuntimeFn({
+						runtime: silent,
+					}),
+				});
 				const firstRuntime = yield* fromStateFx({
 					state,
 				});
@@ -239,6 +251,9 @@ describe("fromStateFx", () => {
 				});
 
 				return {
+					fresh,
+					silent,
+					silentRoundTrip,
 					dehydrated,
 					firstRuntime,
 					secondRuntime,
@@ -251,6 +266,9 @@ describe("fromStateFx", () => {
 			),
 		);
 
+		expect(result.fresh.currentPlaylistUid).toBe("ambient");
+		expect(result.silent).not.toHaveProperty("currentPlaylistUid");
+		expect(result.silentRoundTrip).not.toHaveProperty("currentPlaylistUid");
 		expect(result.firstRuntime.entrySeen).toBe(false);
 		expect(result.firstRuntime.time).toBe(1079.9625);
 		expect(result.resumed.time).toBe(1080);

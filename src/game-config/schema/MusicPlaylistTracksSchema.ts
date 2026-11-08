@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Exact Music identities shared by the global pool and every named playlist. */
+/** Exact Music identities selected by each playlist. */
 export const MusicPlaylistTracksSchema = IdSchema.array()
 	.refine((ids) => new Set(ids).size === ids.length, {
 		message: "Music playlist resource IDs must be unique.",

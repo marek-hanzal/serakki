@@ -5,7 +5,7 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-/** Edited Items and playlist removals cannot publish dangling playlist commands. */
+/** Changed default selections, edited Items and playlist removals cannot publish dangling references. */
 export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx")(function* (
 	config: GameConfig,
 	previous: GameConfig,
@@ -23,7 +23,8 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 			(uid) => !Object.hasOwn(config.music?.playlists ?? {}, uid),
 		),
 	);
-	if (changed.size === 0 && removed.size === 0) return;
+	const defaultChanged = config.music?.defaultPlaylistUid !== previous.music?.defaultPlaylistUid;
+	if (changed.size === 0 && removed.size === 0 && !defaultChanged) return;
 	for (const issue of validateConfigReferencesFn({
 		config,
 		provenance: {
@@ -33,6 +34,11 @@ export const assertPlaylistReferencesFx = Effect.fn("assertPlaylistReferencesFx"
 		if (issue.code !== "config:missing-reference" || issue.reference !== "playlist") continue;
 		if (
 			!removed.has(issue.referenceId) &&
+			!(
+				defaultChanged &&
+				issue.path[0] === "music" &&
+				issue.path[1] === "defaultPlaylistUid"
+			) &&
 			!(
 				issue.path[0] === "items" &&
 				typeof issue.path[1] === "string" &&

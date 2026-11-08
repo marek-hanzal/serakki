@@ -1,7 +1,7 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
-import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
-import { isMatching } from "ts-pattern";
+import { useCallback, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import { isMatching, match } from "ts-pattern";
 import { useStudioDraftWrite } from "~/authoring-session/ui/useStudioDraftWrite";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
@@ -20,13 +20,16 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 export namespace useStudioPlaylistFormController {
+	export interface Draft extends MusicPlaylistSchema.Type {
+		readonly isDefault: boolean;
+	}
 	export interface Props {
 		readonly playlistUid?: string;
 		readonly playlist?: MusicPlaylistSchema.Type;
 	}
 	export interface Output {
-		readonly value: MusicPlaylistSchema.Type;
-		readonly setValueFn: Dispatch<SetStateAction<MusicPlaylistSchema.Type>>;
+		readonly value: Draft;
+		readonly setValueFn: Dispatch<SetStateAction<useStudioPlaylistFormController.Draft>>;
 		readonly playlistUid: string;
 		readonly isNew: boolean;
 		readonly dirty: boolean;
@@ -41,7 +44,7 @@ export namespace useStudioPlaylistFormController {
 	}
 }
 
-/** Pins one playlist draft while peer playlists and the global pool keep their canonical owners. */
+/** Pins one playlist draft and its default assignment while preserving peer publications. */
 export const useStudioPlaylistFormController = ({
 	playlistUid,
 	playlist,
@@ -83,20 +86,35 @@ export const useStudioPlaylistFormController = ({
 	const canonical = Object.entries(project.config.music?.playlists ?? {}).find(
 		([uid]) => uid === initial.uid,
 	)?.[1];
-	const source = canonical ?? playlist ?? initial.value;
+	const source = useMemo(
+		() => ({
+			...(canonical ?? playlist ?? initial.value),
+			isDefault: project.config.music?.defaultPlaylistUid === initial.uid,
+		}),
+		[
+			canonical,
+			playlist,
+			initial.value,
+			initial.uid,
+			project.config.music?.defaultPlaylistUid,
+		],
+	);
 	const [draft, setDraftFn] = useState<{
-		readonly source: MusicPlaylistSchema.Type;
-		readonly value: MusicPlaylistSchema.Type;
+		readonly source: useStudioPlaylistFormController.Draft;
+		readonly value: useStudioPlaylistFormController.Draft;
 	}>();
 	const [error, setErrorFn] = useState<unknown>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
 		readonly kind: "save" | "delete";
-		readonly value: MusicPlaylistSchema.Type;
+		readonly value: useStudioPlaylistFormController.Draft;
 	}>();
 	const pending = active !== null;
 	const value = draft?.value ?? active?.value ?? source;
-	const valid = MusicPlaylistSchema.safeParse(value).success;
+	const valid = MusicPlaylistSchema.safeParse({
+		title: value.title,
+		tracks: value.tracks,
+	}).success;
 	const dirty = draft !== undefined;
 	const missing = !initial.isNew && canonical === undefined;
 	const session = useStudioDraftSession({
@@ -115,7 +133,7 @@ export const useStudioPlaylistFormController = ({
 		commandName: "playlist",
 		isCurrentFn,
 	});
-	const setValueFn = useCallback<Dispatch<SetStateAction<MusicPlaylistSchema.Type>>>(
+	const setValueFn = useCallback<Dispatch<SetStateAction<useStudioPlaylistFormController.Draft>>>(
 		(next) => {
 			if (!canActFn() || readActiveFn() !== null) return;
 			setErrorFn(undefined);
@@ -148,7 +166,10 @@ export const useStudioPlaylistFormController = ({
 			if (!isCurrentFn() || (canAdmitFn !== undefined && !canAdmitFn())) return false;
 			let replacement: MusicPlaylistSchema.Type | undefined;
 			if (kind === "save") {
-				const parsed = MusicPlaylistSchema.safeParse(value);
+				const parsed = MusicPlaylistSchema.safeParse({
+					title: value.title,
+					tracks: value.tracks,
+				});
 				if (!parsed.success) {
 					setErrorFn(parsed.error.issues[0]?.message);
 					return false;
@@ -206,6 +227,29 @@ export const useStudioPlaylistFormController = ({
 						};
 						if (replacement === undefined) delete next[initial.uid];
 						else next[initial.uid] = replacement;
+						const defaultChanged =
+							value.isDefault !== (draft?.source.isDefault ?? source.isDefault);
+						const defaultPlaylistUid = match({
+							changed: defaultChanged,
+							selected: value.isDefault,
+							currentUid: fresh.config.music?.defaultPlaylistUid,
+						})
+							.with(
+								{
+									changed: true,
+									selected: true,
+								},
+								() => initial.uid,
+							)
+							.with(
+								{
+									changed: true,
+									selected: false,
+									currentUid: initial.uid,
+								},
+								() => undefined,
+							)
+							.otherwise(({ currentUid }) => currentUid);
 						return runWriteFn(
 							saveProjectConfigFx({
 								projectId: project.projectId,
@@ -213,8 +257,11 @@ export const useStudioPlaylistFormController = ({
 								config: {
 									...serializeGameConfigFn(fresh.config),
 									music: {
-										playlist: [],
-										...fresh.config.music,
+										...(defaultPlaylistUid === undefined
+											? {}
+											: {
+													defaultPlaylistUid,
+												}),
 										playlists: next,
 									},
 								},
@@ -245,6 +292,8 @@ export const useStudioPlaylistFormController = ({
 			isCurrentFn,
 			runWriteFn,
 			value,
+			draft?.source,
+			source.isDefault,
 			claimFn,
 			releaseFn,
 			session.saveWithConfirmationFn,

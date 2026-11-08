@@ -186,7 +186,6 @@ it("rejects global line collisions and changed broken Space references while all
 			config: {
 				...creation.config,
 				music: {
-					playlist: [],
 					playlists: {
 						ambient: {
 							title: "Ambient",
@@ -319,13 +318,31 @@ it("rejects global line collisions and changed broken Space references while all
 				config: {
 					...serializeGameConfigFn(first.config),
 					music: {
-						playlist: [],
 						playlists: {},
 					},
 				},
 			}),
 		),
 	).rejects.toThrow("playlist ambient does not exist");
+	await expect(
+		Effect.runPromise(
+			repository.replaceConfigFx({
+				projectId: project.projectId,
+				expectedRevision: first.revision,
+				config: {
+					...serializeGameConfigFn(first.config),
+					music: {
+						...first.config.music,
+						playlists: first.config.music?.playlists ?? {},
+						defaultPlaylistUid: "missing-default",
+					},
+				},
+			}),
+		),
+	).rejects.toThrow('["music","defaultPlaylistUid"]');
+	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toMatchObject({
+		revision: first.revision,
+	});
 	await expect(
 		Effect.runPromise(
 			repository.upsertItemFx({

@@ -42,9 +42,7 @@ export const GraphNodeReference = ({
 		return <MaterialDetailReference materialUid={id.slice("material:".length)} />;
 	const className =
 		"min-h-0 min-w-0 justify-start gap-2 border-0 bg-transparent p-0 text-left text-sm shadow-none hover:bg-transparent hover:text-accent";
-	const playlistUid = id.startsWith("playlist:named:")
-		? id.slice("playlist:named:".length)
-		: undefined;
+	const playlistUid = id.startsWith("playlist:") ? id.slice("playlist:".length) : undefined;
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
 
@@ -136,12 +134,6 @@ export const GraphNodeReference = ({
 					{atmosphere.title}
 				</ButtonLink>
 			),
-		)
-		.with(
-			{
-				id: "playlist:global",
-			},
-			() => <span className="break-words text-sm">Global playlist</span>,
 		)
 		.with(
 			{

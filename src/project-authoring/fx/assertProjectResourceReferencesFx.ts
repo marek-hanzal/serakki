@@ -22,10 +22,6 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 				)
 				.map(([uid]) => uid),
 		);
-		const globalMusicChanged = !equalProjectValueFn(
-			config.music?.playlist,
-			previous.config.music?.playlist,
-		);
 		const previousPlaylists = new Map(Object.entries(previous.config.music?.playlists ?? {}));
 		const changedPlaylistUids = new Set(
 			Object.entries(config.music?.playlists ?? {})
@@ -68,17 +64,6 @@ export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourc
 						owner: "item",
 					},
 					({ ownerId }) => changedItemUids.has(ownerId),
-				)
-				.with(
-					{
-						resourceType: "music",
-						path: [
-							P._,
-							"playlist",
-							...P.array(P._),
-						],
-					},
-					() => globalMusicChanged,
 				)
 				.with(
 					{

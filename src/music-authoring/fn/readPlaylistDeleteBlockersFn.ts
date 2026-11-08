@@ -7,7 +7,6 @@ export const readPlaylistDeleteBlockersFn = (config: GameConfig, playlistUid: st
 		config: {
 			...config,
 			music: {
-				playlist: [],
 				...config.music,
 				playlists: Object.fromEntries(
 					Object.entries(config.music?.playlists ?? {}).filter(

@@ -17,7 +17,7 @@ import { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 import { StudioSectionShortcutNavigation } from "~/authoring-shell/ui/StudioSectionShortcutNavigation";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import type { useStudioMusicManagerController } from "~/music-authoring/ui/useStudioMusicManagerController";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
 import { useStudioPlaylistFormController } from "~/music-authoring/ui/useStudioPlaylistFormController";
 import { readPlaylistDeleteBlockersFn } from "~/music-authoring/fn/readPlaylistDeleteBlockersFn";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -41,7 +41,10 @@ const PlaylistReferenceLink = ({
 }) => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
-	const item = typeof path[1] === "string" ? project.config.itemById.get(path[1]) : undefined;
+	const item =
+		path[0] === "items" && typeof path[1] === "string"
+			? project.config.itemById.get(path[1])
+			: undefined;
 	if (item === undefined)
 		return (
 			<StudioReferenceRow
@@ -118,7 +121,7 @@ const PlaylistReferenceLink = ({
 	);
 };
 
-/** Named playlist drafts use the same complete audio-library surface as Music. */
+/** Playlist drafts use the same complete audio-library surface as Music. */
 export const StudioPlaylistForm = createClientOnlyFn(
 	(props: useStudioPlaylistFormController.Props) => {
 		const project = useStudioProject();
@@ -133,9 +136,9 @@ export const StudioPlaylistForm = createClientOnlyFn(
 				controller.value.tracks,
 			],
 		);
-		const [view, setViewFn] = useState<
-			useStudioMusicManagerController.View | "detail" | "delete"
-		>("detail");
+		const [view, setViewFn] = useState<"all" | "playlist" | "unused" | "detail" | "delete">(
+			"detail",
+		);
 		const disabled = controller.pending || controller.missing || !navigation.enabled;
 		const blockers = useMemo(
 			() => readPlaylistDeleteBlockersFn(project.config, controller.playlistUid),
@@ -233,7 +236,7 @@ export const StudioPlaylistForm = createClientOnlyFn(
 								content={
 									<Markdown>
 										{
-											"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Tracks** selects the initial global playlist. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
+											"Give a group of songs a name and save it as a playlist.\n\n- Import songs in **Tracks**. Playlists select from the existing library.\n- Create a playlist to open **Detail** and enter its name. Return to **Detail** whenever you want to rename it.\n- Use **All**, **Playlist**, or **Unused** and click song rows to add or remove them.\n- **Play** previews a song without changing its selection.\n- **Save** keeps your playlist changes. **Discard** returns to the saved version.\n- Each song can belong to more than one playlist.\n- Open **Delete** to remove a saved playlist. Its songs stay in the track library.\n- **Default on start** selects this playlist for new games. Leave every playlist unselected to start in silence. An empty playlist also plays silence. **Playlist** outcomes switch the game's background playlist with a smooth crossfade.\n"
 										}
 									</Markdown>
 								}
@@ -351,6 +354,28 @@ export const StudioPlaylistForm = createClientOnlyFn(
 												controller.setValueFn((current) => ({
 													...current,
 													title,
+												}))
+											}
+										/>
+										<StudioChoiceControl
+											label="Default on start"
+											disabled={disabled}
+											description="Used for new games and launcher playback. Clear it to start in silence; Playlist outcomes can select music later."
+											value={controller.value.isDefault ? "yes" : "no"}
+											options={[
+												{
+													value: "yes",
+													label: "Yes",
+												},
+												{
+													value: "no",
+													label: "No",
+												},
+											]}
+											onChangeFn={(value) =>
+												controller.setValueFn((current) => ({
+													...current,
+													isDefault: value === "yes",
 												}))
 											}
 										/>

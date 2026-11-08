@@ -9,20 +9,15 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 const removeMusicResourceFn = (music: MusicSchema.Type, resourceUid: string): MusicSchema.Type => ({
 	...music,
-	playlist: music.playlist.filter((uid) => uid !== resourceUid),
-	...(music.playlists === undefined
-		? {}
-		: {
-				playlists: Object.fromEntries(
-					Object.entries(music.playlists).map(([uid, playlist]) => [
-						uid,
-						{
-							...playlist,
-							tracks: playlist.tracks.filter((uid) => uid !== resourceUid),
-						},
-					]),
-				),
-			}),
+	playlists: Object.fromEntries(
+		Object.entries(music.playlists).map(([uid, playlist]) => [
+			uid,
+			{
+				...playlist,
+				tracks: playlist.tracks.filter((uid) => uid !== resourceUid),
+			},
+		]),
+	),
 });
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */

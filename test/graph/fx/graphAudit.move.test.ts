@@ -44,6 +44,7 @@ it("counts command-only Lines as behavior without inventing producers", async ()
 													outcome: [
 														{
 															type: "playlist",
+															playlistUid: "quiet",
 														},
 													],
 												},
