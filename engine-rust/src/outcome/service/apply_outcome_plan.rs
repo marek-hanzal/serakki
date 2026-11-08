@@ -16,7 +16,7 @@ use crate::prepared_outcome::{
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
-use crate::outcome_result::{OutcomeContextFailure, OutcomeNoop, OutcomeStatus};
+use crate::outcome_result::{OutcomeContextFailure, OutcomeStatus};
 
 #[derive(Deserialize)]
 struct Quantity {
@@ -397,9 +397,7 @@ fn apply_counter(
         .iter_mut()
         .find(|item| item.id == item_id && item.item_uid == item_uid)
     else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: item_id.to_owned(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let definition = config.items.get(item_uid).and_then(|item| {
         item.counters
@@ -428,7 +426,7 @@ fn apply_counter(
             .map_or(100_000_000, CounterNumber::hundredths),
     );
     if value == previous.value.hundredths() {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::Unchanged));
+        return Ok(OutcomeStatus::Accepted);
     }
     let previous = previous.clone();
     let state = CounterState {
@@ -448,7 +446,7 @@ fn apply_counter(
             previous,
             state,
         }));
-    Ok(OutcomeStatus::Applied)
+    Ok(OutcomeStatus::Accepted)
 }
 /// One table bounds its direct Move evaluations; contact branches contain no Move.
 pub fn execute_table(
@@ -459,17 +457,12 @@ pub fn execute_table(
     random: &mut SeededRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let mut remaining_moves = 128;
-    let mut changed = false;
-    let mut noop = OutcomeNoop::Unchanged;
     for outcome in &table.outcomes {
         if !draft
             .state
             .space_uid_by_instance
             .contains_key(&table.origin.space)
         {
-            noop = OutcomeNoop::OriginRetired {
-                space: table.origin.space.clone(),
-            };
             break;
         }
         if !draft
@@ -477,29 +470,8 @@ pub fn execute_table(
             .space_uid_by_instance
             .contains_key(&table.placement_origin.space)
         {
-            noop = OutcomeNoop::PlacementOriginRetired {
-                space: table.placement_origin.space.clone(),
-            };
             continue;
         }
-        // These domain operations already return their precise Applied/Noop status. Only
-        // the remaining direct writes need a predecessor for state/fact change detection.
-        let before = match outcome {
-            ResolvedOutcome::Counter { .. }
-            | ResolvedOutcome::Item(_)
-            | ResolvedOutcome::SelfDrop(_)
-            | ResolvedOutcome::Move(_)
-            | ResolvedOutcome::Order(_)
-            | ResolvedOutcome::Remove { .. }
-            | ResolvedOutcome::Replace { .. } => None,
-            ResolvedOutcome::Time(_)
-            | ResolvedOutcome::Playlist { .. }
-            | ResolvedOutcome::Atmosphere { .. }
-            | ResolvedOutcome::Space { .. }
-            | ResolvedOutcome::Inventory { .. }
-            | ResolvedOutcome::SpaceReset { .. } => Some(draft.state.clone()),
-        };
-        let facts_before = draft.facts.len();
         let applied: Result<OutcomeStatus, EngineError> = (|| {
             match outcome {
                 ResolvedOutcome::Counter {
@@ -628,12 +600,8 @@ pub fn execute_table(
                             draft.state.current_space = resolved.space;
                             draft.facts.extend(resolved.facts);
                         }
-                        crate::resolve_space_instance::SpaceResolution::OwnerRetired {
-                            owner_item_id,
-                        } => {
-                            return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-                                item_id: owner_item_id,
-                            }));
+                        crate::resolve_space_instance::SpaceResolution::OwnerRetired { .. } => {
+                            return Ok(OutcomeStatus::Accepted);
                         }
                     }
                 }
@@ -643,27 +611,15 @@ pub fn execute_table(
                     draft.facts.extend(facts);
                 }
             }
-            let before = before.expect("Only direct writes reach inferred Outcome status");
-            Ok(
-                if draft.state != before || draft.facts.len() != facts_before {
-                    OutcomeStatus::Applied
-                } else {
-                    OutcomeStatus::Noop(OutcomeNoop::Unchanged)
-                },
-            )
+            Ok(OutcomeStatus::Accepted)
         })();
         match applied {
             Ok(OutcomeStatus::Blocked(cause)) => return Ok(OutcomeStatus::Blocked(cause)),
             Err(error) => return error.into_outcome_block().map(OutcomeStatus::Blocked),
-            Ok(OutcomeStatus::Applied) => changed = true,
-            Ok(OutcomeStatus::Noop(reason)) => noop = reason,
+            Ok(OutcomeStatus::Accepted) => (),
         }
     }
-    Ok(if changed {
-        OutcomeStatus::Applied
-    } else {
-        OutcomeStatus::Noop(noop)
-    })
+    Ok(OutcomeStatus::Accepted)
 }
 /// Ordinary Item triggers share their author, Self and both origins. Specialized interaction
 /// branches prepare their separate contexts through the same public table operations.

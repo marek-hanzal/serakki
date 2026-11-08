@@ -226,7 +226,7 @@ fn apply_plan(
                 identity,
             )? {
                 OutcomeStatus::Blocked(_) => rejected(command, DropRejectedReason::Blocked),
-                OutcomeStatus::Applied | OutcomeStatus::Noop(_) => {
+                OutcomeStatus::Accepted => {
                     candidate.facts.insert(
                         fact_start,
                         EngineFact::Event(GameEvent::ItemInteracted {

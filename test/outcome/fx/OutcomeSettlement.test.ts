@@ -190,7 +190,7 @@ describe("Outcome settlement", () => {
 			0.3,
 		]);
 		expect(result.repeated).toBe(result.transition);
-		expect(result.repeatedOutcome.type).toBe("noop");
+		expect(result.repeatedOutcome.type).toBe("success");
 		expect(result.playlistOnly).toMatchObject({
 			type: "success",
 			effects: [],
@@ -593,7 +593,7 @@ describe("Outcome settlement", () => {
 					]),
 				);
 				expect(rejected).toMatchObject({
-					type: "noop",
+					type: "success",
 					effects: [],
 				});
 				yield* settleFx(outcome);

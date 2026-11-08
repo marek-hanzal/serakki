@@ -138,7 +138,7 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 					placement: "drop",
 				},
 			]);
-			expect(blocked.type).toBe("block");
+			expect(blocked.facts).toEqual([]);
 			expect(yield* readRuntimeFx()).toBe(before);
 			expect(yield* (yield* CommittedTransitionsFx).read).toBe(beforeTransition);
 			const assigned = yield* settleFx([
@@ -146,8 +146,9 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				timeFn(720),
 				timeFn(0),
 			]);
-			expect(assigned.type).toBe("success");
 			const after = yield* readRuntimeFx();
+			expect(assigned.runtime).toBe(after);
+			expect(assigned.facts).toEqual([]);
 			expect(after.time).toBe(0);
 			expect({
 				...after,
@@ -164,7 +165,8 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			const repeated = yield* settleFx([
 				timeFn(0),
 			]);
-			expect(repeated.type).toBe("noop");
+			expect(repeated.runtime).toBe(after);
+			expect(repeated.facts).toEqual([]);
 			expect(yield* readRuntimeFx()).toBe(after);
 			expect(yield* (yield* CommittedTransitionsFx).read).toBe(transition);
 			for (const space of [

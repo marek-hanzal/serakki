@@ -177,7 +177,7 @@ pub fn advance(
                 .expect("Interval attempt seed serializes");
             // Applied, unavailable and blocked all retain the consumed phase. Typed errors
             // propagate so the owning Tick transaction discards every earlier phase/effect.
-            let _ = attempt(
+            attempt(
                 draft,
                 &current,
                 timer.plan,

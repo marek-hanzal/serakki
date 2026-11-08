@@ -7,7 +7,7 @@ use crate::game_runtime::RuntimeDraft;
 use crate::identity_order::compare;
 use crate::item_location::Distance;
 use crate::outcome_result::OutcomeStatus;
-use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeNoop};
+use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{ResolvedOrder, TableContext};
 use crate::production_job::{LineConditionContext, start_line_in};
 use crate::runtime_identity::RuntimeIdentity;
@@ -94,12 +94,7 @@ pub fn apply(
         .as_ref()
         .is_some_and(|id| !draft.state.items.iter().any(|item| item.id == *id))
     {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: outcome
-                .self_item_id
-                .clone()
-                .expect("Retired Self branch has an exact identity"),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     }
     for candidate in &outcome.candidates {
         if !draft
@@ -123,7 +118,7 @@ pub fn apply(
             identity,
             Some(&context),
         ) {
-            Ok(_) => return Ok(OutcomeStatus::Applied),
+            Ok(_) => return Ok(OutcomeStatus::Accepted),
             Err(error)
                 if matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
                     DomainError::Blocked(OutcomeBlockReason::JobOwnerBusy { .. })

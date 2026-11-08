@@ -124,7 +124,7 @@ pub fn apply_receive(
         identity,
     )? {
         OutcomeStatus::Blocked(block) => return Err(block.into()),
-        OutcomeStatus::Applied | OutcomeStatus::Noop(_) => (),
+        OutcomeStatus::Accepted => (),
     }
     let event = GameEvent::ItemInteracted {
         space: source.location.space.clone(),

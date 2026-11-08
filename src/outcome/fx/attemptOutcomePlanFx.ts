@@ -11,12 +11,6 @@ import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { applyOutcomeTableFx } from "./applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 
-export namespace attemptOutcomePlanFx {
-	export interface Result extends RuntimeFactResult {
-		readonly type: "success" | "noop" | "unavailable" | "block";
-	}
-}
-
 /** One pinned attempt; admission precedes RNG construction, and a blocked tail discards every sibling. */
 export const attemptOutcomePlanFx = Effect.fnUntraced(
 	function* ({
@@ -48,13 +42,11 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 		});
 		if (applied.type === "block") {
 			return {
-				type: "block",
 				runtime,
 				facts: [],
-			} satisfies attemptOutcomePlanFx.Result;
+			} satisfies RuntimeFactResult;
 		}
 		return {
-			type: applied.type,
 			runtime: applied.runtime,
 			facts:
 				applied.effects.length === 0
@@ -66,7 +58,7 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 								effects: applied.effects,
 							},
 						],
-		} satisfies attemptOutcomePlanFx.Result;
+		} satisfies RuntimeFactResult;
 	},
 	(program, { runtime, randomSeed, available, definitions, origin, subject }) => {
 		const seeded = program.pipe(
@@ -91,11 +83,10 @@ export const attemptOutcomePlanFx = Effect.fnUntraced(
 			({ active }) =>
 				active
 					? seeded
-					: Effect.succeed<attemptOutcomePlanFx.Result>({
-							type: "unavailable",
+					: Effect.succeed<RuntimeFactResult>({
 							runtime,
 							facts: [],
-						} satisfies attemptOutcomePlanFx.Result),
+						} satisfies RuntimeFactResult),
 		);
 	},
 );

@@ -27,7 +27,7 @@ export namespace applyOutcomeFx {
 
 	export type Result =
 		| {
-				readonly type: "success" | "noop";
+				readonly type: "success";
 				readonly runtime: RuntimeSchema.Type;
 				readonly effects: readonly EngineFact.AppliedOutcome[];
 		  }
@@ -50,7 +50,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 
 		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
 			return {
-				type: "noop",
+				type: "success",
 				runtime,
 				effects,
 			} satisfies applyOutcomeFx.Result;
@@ -286,7 +286,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				throw new NonExhaustiveError(outcome satisfies never);
 		}
 		return {
-			type: draft === runtime && effects.length === 0 ? "noop" : "success",
+			type: "success",
 			runtime: draft,
 			effects,
 		} satisfies applyOutcomeFx.Result;

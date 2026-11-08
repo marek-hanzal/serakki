@@ -7,6 +7,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import type { RuntimeFactResult } from "~/game-runtime/type/RuntimeFactResult";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -55,7 +56,7 @@ const attemptFx = (outcomes: readonly OutcomeSchema.Type[], seed = "profiles") =
 		Effect.gen(function* () {
 			const owner = runtime.items.find(({ id }) => id === "mover")!;
 
-			const applied: attemptOutcomePlanFx.Result = yield* attemptOutcomePlanFx({
+			const applied: RuntimeFactResult = yield* attemptOutcomePlanFx({
 				definitions: owner.item,
 				subject: owner,
 				origin: locationFn(0),
@@ -115,17 +116,15 @@ describe("Move Outcome routing and atomic attempts", () => {
 					itemUid: "source",
 					location: remote,
 				});
-				expect(
-					(yield* attemptFx([
-						{
-							...move,
-							target: {
-								type: "item",
-								itemUid: "source",
-							},
+				yield* attemptFx([
+					{
+						...move,
+						target: {
+							type: "item",
+							itemUid: "source",
 						},
-					])).type,
-				).toBe("success");
+					},
+				]);
 				const runtime = yield* readRuntimeFx();
 				expect(runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
 					locationFn(1),
@@ -182,10 +181,10 @@ describe("Move Outcome routing and atomic attempts", () => {
 					itemUid: "output",
 					location: locationFn(1),
 				});
-				const blocked: attemptOutcomePlanFx.Result = yield* attemptFx([
+				const blocked: RuntimeFactResult = yield* attemptFx([
 					move,
 				]);
-				expect(blocked.type).toBe("block");
+				expect(blocked.facts).toEqual([]);
 				expect(blocked.runtime.items.find(({ id }) => id === "mover")?.location).toEqual(
 					locationFn(0),
 				);
@@ -197,11 +196,9 @@ describe("Move Outcome routing and atomic attempts", () => {
 					elapsedMs: 100,
 				});
 				expect((yield* readRuntimeFx()).items.some(({ id }) => id === "fuel")).toBe(false);
-				expect(
-					(yield* attemptFx([
-						move,
-					])).type,
-				).toBe("success");
+				yield* attemptFx([
+					move,
+				]);
 				const moved = (yield* readRuntimeFx()).items.find(({ id }) => id === "mover");
 				expect(moved?.location).toEqual(locationFn(1));
 			}).pipe(
@@ -236,13 +233,11 @@ describe("Move Outcome routing and atomic attempts", () => {
 						},
 					},
 				]);
-				expect(changed.type).toBe("block");
+				expect(changed.facts).toEqual([]);
 				expect(changed.runtime).toBe(before);
-				expect(
-					(yield* attemptFx([
-						move,
-					])).type,
-				).toBe("success");
+				yield* attemptFx([
+					move,
+				]);
 				expect(
 					(yield* readRuntimeFx()).items.find(({ id }) => id === "mover")?.location,
 				).toEqual(locationFn(2));
@@ -289,8 +284,7 @@ describe("Move Outcome routing and atomic attempts", () => {
 				Effect.gen(function* () {
 					yield* spawnFx(scenario.targetX);
 					const before = yield* readRuntimeFx();
-					const result: attemptOutcomePlanFx.Result = yield* attemptFx(scenario.outcomes);
-					expect(result.type).toBe("block");
+					const result: RuntimeFactResult = yield* attemptFx(scenario.outcomes);
 					expect(result.runtime).toBe(before);
 					expect(result.facts).toEqual([]);
 					const mover = result.runtime.items.find(({ id }) => id === "mover")!;
@@ -320,13 +314,12 @@ describe("Move Outcome routing and atomic attempts", () => {
 					location: source.location,
 				});
 				const before = yield* readRuntimeFx();
-				const result: attemptOutcomePlanFx.Result = yield* attemptFx([
+				const result: RuntimeFactResult = yield* attemptFx([
 					move,
 					{
 						type: "remove",
 					},
 				]);
-				expect(result.type).toBe("block");
 				expect(result.runtime).toBe(before);
 				expect(result.facts).toEqual([]);
 			}).pipe(

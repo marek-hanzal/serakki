@@ -47,7 +47,6 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 				});
 			const refused = yield* attemptFx(night, "condition:daytime", "missing");
 			expect(refused).toEqual({
-				type: "unavailable",
 				runtime: night,
 				facts: [],
 			});
@@ -68,7 +67,6 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 					read: Effect.succeed(night),
 				}),
 			);
-			expect(accepted.type).toBe("success");
 			expect(accepted.runtime.items[0].counters?.hits.value).toBe(1);
 			expect(day.items[0].counters?.hits.value).toBe(0);
 			expect(yield* readRuntimeFx()).toBe(day);

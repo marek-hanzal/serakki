@@ -104,7 +104,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     let rejected = runtime.transact(&config, |_, draft, _| {
         assert!(matches!(
             replace_self(draft, "source", "source", &config, &mut identity)?,
-            OutcomeStatus::Applied
+            OutcomeStatus::Accepted
         ));
         Err::<(), _>(EngineError::new(
             ErrorKind::UnsupportedOperation,
@@ -218,7 +218,7 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     let mut identity = RuntimeIdentity::new("interaction");
     assert!(matches!(
         interact(&mut draft, &initial.state, &config, &mut identity),
-        OutcomeStatus::Applied
+        OutcomeStatus::Accepted
     ));
     assert_eq!(f64::from(draft.state.time), 900.0);
     assert_eq!(
@@ -394,7 +394,7 @@ fn receive_runs_target_first_and_preserves_busy_source_work() {
     let mut identity = RuntimeIdentity::new("receive");
     assert!(matches!(
         interact(&mut draft, &initial.state, &config, &mut identity),
-        OutcomeStatus::Applied
+        OutcomeStatus::Accepted
     ));
     assert_eq!(f64::from(draft.state.time), 222.0);
     assert_eq!(owner(&draft.state, "source").interaction_sequence, Some(9));
@@ -461,7 +461,7 @@ fn blocked_counter_branch_retries_the_same_stream_after_capacity_release_and_res
         let facts = candidate.state.clone();
         assert!(matches!(
             interact(candidate, &facts, &config, entropy),
-            OutcomeStatus::Applied
+            OutcomeStatus::Accepted
         ));
         assert_eq!(
             owner(&candidate.state, "source").interaction_sequence,

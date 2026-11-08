@@ -31,7 +31,6 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 			yield* prepareFx();
 			identities = 0;
 			const applied = yield* attemptFx(config, yield* readRuntimeFx());
-			if (applied.type === "block") throw new Error("Expected accepted zero-duration work.");
 			expect(identities).toBe(1);
 			const first = yield* advanceRuntimeStepFx(applied.runtime);
 			expect(identities).toBe(2);

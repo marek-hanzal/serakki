@@ -10,18 +10,8 @@ pub enum OutcomeContextFailure {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OutcomeStatus {
-    Applied,
-    Noop(OutcomeNoop),
+    Accepted,
     Blocked(OutcomeBlock),
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum OutcomeNoop {
-    Unchanged,
-    SubjectRetired { item_id: String },
-    OriginRetired { space: String },
-    PlacementOriginRetired { space: String },
-    BudgetExhausted,
 }
 
 /// Only these expected admission failures may become a retryable atomic Outcome block.

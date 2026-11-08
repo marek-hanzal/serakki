@@ -6,7 +6,7 @@ use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::Position;
-use crate::outcome_result::{OutcomeNoop, OutcomeStatus};
+use crate::outcome_result::OutcomeStatus;
 use crate::prepared_outcome::Placement;
 use crate::runtime_item::RuntimeItem;
 
@@ -33,9 +33,7 @@ pub fn remove(
         .find(|item| item.id == owner_id)
         .cloned()
     else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: owner_id.to_owned(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let mut candidate = RuntimeDraft {
         state: draft.state.clone(),
@@ -125,5 +123,5 @@ pub fn remove(
     }
     draft.state = candidate.state;
     draft.facts.extend(candidate.facts);
-    Ok(OutcomeStatus::Applied)
+    Ok(OutcomeStatus::Accepted)
 }

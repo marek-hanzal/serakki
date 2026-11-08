@@ -59,7 +59,6 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
-		expect(result.applied.type).toBe("success");
 		expect(result.applied.runtime.jobs).toEqual([
 			result.first,
 			expect.objectContaining({
@@ -93,7 +92,6 @@ describe("Order Outcome transaction", () => {
 			),
 		);
 		expect(missing.applied).toMatchObject({
-			type: "block",
 			facts: [],
 		});
 		expect(missing.applied.runtime).toBe(missing.before);
@@ -138,13 +136,11 @@ describe("Order Outcome transaction", () => {
 			),
 		);
 		expect(result.late).toMatchObject({
-			type: "block",
 			runtime: result.before,
 			facts: [],
 		});
 		expect(result.late.runtime).toBe(result.before);
 		expect(result.refused).toMatchObject({
-			type: "block",
 			runtime: result.full,
 			facts: [],
 		});
@@ -221,7 +217,8 @@ describe("Order Outcome transaction", () => {
 			),
 		);
 		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe("near");
-		expect(result.range.type).toBe("block");
+		expect(result.range.runtime.jobs).toEqual([]);
+		expect(result.range.facts).toEqual([]);
 		expect(result.strict).toMatchObject({
 			_tag: "Failure",
 			failure: {

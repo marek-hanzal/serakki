@@ -7,7 +7,7 @@ use crate::interaction_failure::{InteractionBranch, InteractionFailure};
 use crate::interaction_schema::InteractionOn;
 use crate::outcome::{execute_table, prepare_table};
 use crate::outcome_result::OutcomeStatus;
-use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeNoop};
+use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{PreparedTable, TableContext};
 use crate::read_interaction::SelectedInteraction;
 use crate::runtime_identity::RuntimeIdentity;
@@ -156,7 +156,6 @@ pub fn apply(
         state: draft.state.clone(),
         facts: Vec::new(),
     };
-    let mut changed = false;
     if let Some(live) = candidate
         .state
         .items
@@ -177,7 +176,6 @@ pub fn apply(
         );
         // The binding owner's acknowledgement precedes branch effects and their terminal snapshots.
         live.revision = format!("revision:{}", identity.issue()?);
-        changed = true;
     }
     for branch in prepared {
         if !candidate
@@ -193,17 +191,10 @@ pub fn apply(
         }
         match execute_table(&mut candidate, &branch.table, config, identity, &mut random)? {
             OutcomeStatus::Blocked(cause) => return Ok(OutcomeStatus::Blocked(cause)),
-            OutcomeStatus::Applied => changed = true,
-            OutcomeStatus::Noop(_) => (),
+            OutcomeStatus::Accepted => (),
         }
     }
     draft.state = candidate.state;
     draft.facts.extend(candidate.facts);
-    Ok(if changed {
-        OutcomeStatus::Applied
-    } else {
-        OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: owner.id.clone(),
-        })
-    })
+    Ok(OutcomeStatus::Accepted)
 }

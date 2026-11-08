@@ -10,7 +10,7 @@ use serakki_engine_experiment::item_location::Position;
 use serakki_engine_experiment::item_query::Selector;
 use serakki_engine_experiment::move_outcome::apply as apply_move;
 use serakki_engine_experiment::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
-use serakki_engine_experiment::outcome_attempt::{AttemptStatus, attempt};
+use serakki_engine_experiment::outcome_attempt::attempt;
 use serakki_engine_experiment::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serakki_engine_experiment::runtime_item::RuntimeItem;
@@ -76,7 +76,7 @@ fn run(
     outcomes: Vec<Value>,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-) -> AttemptStatus {
+) {
     runtime
         .transact(config, |_, draft, _| {
             let subject = owner(&draft.state, owner_id).clone();
@@ -194,32 +194,26 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     let config = GameConfig::from_value(source).unwrap();
     let mut identity = RuntimeIdentity::new("move");
     let mut runtime = Runtime::new(initial, "move-seed").unwrap();
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "mover",
-            vec![move_to("contact")],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut runtime,
+        "mover",
+        vec![move_to("contact")],
+        &config,
+        &mut identity,
+    );
     assert_eq!(
         owner(&runtime.checkpoint().state, "mover")
             .location
             .position,
         Position { x: 1, y: 0 }
     );
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "mover",
-            vec![move_to("carrier")],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut runtime,
+        "mover",
+        vec![move_to("carrier")],
+        &config,
+        &mut identity,
+    );
     assert_eq!(
         owner(&runtime.checkpoint().state, "mover")
             .location
@@ -234,16 +228,13 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     );
     let before = runtime.checkpoint().clone();
     let events = runtime.events().to_vec();
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "mover",
-            vec![move_to("contact"), drop_parcel(4_294_967_296)],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Blocked(_)
-    ));
+    run(
+        &mut runtime,
+        "mover",
+        vec![move_to("contact"), drop_parcel(4_294_967_296)],
+        &config,
+        &mut identity,
+    );
     assert_eq!(runtime.checkpoint(), &before);
     assert_eq!(runtime.events(), events);
     assert_eq!(identity.issue().unwrap(), "move:4");
@@ -289,29 +280,23 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
         .location
         .position = Position { x: 3, y: 1 };
     let mut refused = Runtime::new(adjacent.clone(), "move-seed").unwrap();
-    assert!(matches!(
-        run(
-            &mut refused,
-            "mover",
-            vec![move_to("contact")],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Blocked(_)
-    ));
+    run(
+        &mut refused,
+        "mover",
+        vec![move_to("contact")],
+        &config,
+        &mut identity,
+    );
     assert_eq!(refused.checkpoint(), &adjacent);
     set_counter(&mut adjacent, "mover", "gate", 100);
     let mut accepted = Runtime::new(adjacent, "move-seed").unwrap();
-    assert!(matches!(
-        run(
-            &mut accepted,
-            "mover",
-            vec![move_to("contact")],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut accepted,
+        "mover",
+        vec![move_to("contact")],
+        &config,
+        &mut identity,
+    );
     let mover = owner(&accepted.checkpoint().state, "mover");
     assert_eq!(mover.location.position, Position { x: 3, y: 1 });
     assert_eq!(
@@ -327,10 +312,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     // The same pair can be contacted by direct siblings, bounded by this table alone.
     let mut outcomes = vec![move_to("contact"); 130];
     outcomes.push(json!({"type":"time","time":999}));
-    assert!(matches!(
-        run(&mut accepted, "mover", outcomes, &config, &mut identity),
-        AttemptStatus::Applied
-    ));
+    run(&mut accepted, "mover", outcomes, &config, &mut identity);
     assert_eq!(
         accepted
             .events()
@@ -344,16 +326,13 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
         owner(&accepted.checkpoint().state, "mover").interaction_sequence,
         Some(129)
     );
-    assert!(matches!(
-        run(
-            &mut accepted,
-            "mover",
-            vec![move_to("contact")],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut accepted,
+        "mover",
+        vec![move_to("contact")],
+        &config,
+        &mut identity,
+    );
     assert_eq!(
         owner(&accepted.checkpoint().state, "mover").interaction_sequence,
         Some(130)
@@ -370,16 +349,13 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     let jobs = initial.state.jobs.clone();
     let mut runtime = Runtime::new(initial, "placement-seed").unwrap();
     let self_remote = json!({ "type": "item", "subject": "self", "placement": "drop", "destination": { "type": "space", "spaceUid": "remote" } });
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "carrier",
-            vec![self_remote],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut runtime,
+        "carrier",
+        vec![self_remote],
+        &config,
+        &mut identity,
+    );
     let moved = owner(&runtime.checkpoint().state, "carrier");
     let mut expected = original;
     expected.location.space = REMOTE.into();
@@ -390,31 +366,25 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(runtime.checkpoint().state.jobs, jobs);
     assert_eq!(runtime.checkpoint().state.current_space, HOME);
     let before = runtime.checkpoint().clone();
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "carrier",
-            vec![
-                json!({ "type": "item", "subject": "self", "placement": "drop", "destination": "previous" })
-            ],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Blocked(_)
-    ));
+    run(
+        &mut runtime,
+        "carrier",
+        vec![
+            json!({ "type": "item", "subject": "self", "placement": "drop", "destination": "previous" }),
+        ],
+        &config,
+        &mut identity,
+    );
     assert_eq!(runtime.checkpoint(), &before);
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "carrier",
-            vec![
-                json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 1, "max": 1 }, "placement": "drop", "destination": { "type": "inventory", "owner": "self", "spaceUid": "room" } })
-            ],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut runtime,
+        "carrier",
+        vec![
+            json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 1, "max": 1 }, "placement": "drop", "destination": { "type": "inventory", "owner": "self", "spaceUid": "room" } }),
+        ],
+        &config,
+        &mut identity,
+    );
     let parcel = runtime
         .checkpoint()
         .state
@@ -426,16 +396,13 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     assert_eq!(parcel.location.position, Position { x: 2, y: 0 });
 
     let positioned = json!({ "type": "item", "subject": "item", "itemUid": "parcel", "quantity": { "min": 2, "max": 2 }, "placement": "drop", "target": { "type": "position", "spaceUid": "fresh", "x": 1, "y": 0 } });
-    assert!(matches!(
-        run(
-            &mut runtime,
-            "mover",
-            vec![positioned.clone()],
-            &config,
-            &mut identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut runtime,
+        "mover",
+        vec![positioned.clone()],
+        &config,
+        &mut identity,
+    );
     let parcels: Vec<_> = runtime
         .checkpoint()
         .state
@@ -546,16 +513,13 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     let gated_config = GameConfig::from_value(gated_source).unwrap();
     let mut gated = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let mut gated_identity = RuntimeIdentity::new("gated");
-    assert!(matches!(
-        run(
-            &mut gated,
-            "mover",
-            vec![positioned.clone()],
-            &gated_config,
-            &mut gated_identity
-        ),
-        AttemptStatus::Applied
-    ));
+    run(
+        &mut gated,
+        "mover",
+        vec![positioned.clone()],
+        &gated_config,
+        &mut gated_identity,
+    );
     assert_eq!(
         gated
             .checkpoint()
@@ -575,16 +539,13 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
 
     let mut rejected = Runtime::new(initial.clone(), "placement-seed").unwrap();
     let mut rejected_identity = RuntimeIdentity::new("rejected");
-    assert!(matches!(
-        run(
-            &mut rejected,
-            "mover",
-            vec![positioned, drop_parcel(4_294_967_296)],
-            &config,
-            &mut rejected_identity
-        ),
-        AttemptStatus::Blocked(_)
-    ));
+    run(
+        &mut rejected,
+        "mover",
+        vec![positioned, drop_parcel(4_294_967_296)],
+        &config,
+        &mut rejected_identity,
+    );
     assert_eq!(rejected.checkpoint(), &initial);
     assert!(rejected.events().is_empty());
     assert_eq!(rejected_identity.issue().unwrap(), "rejected:7");

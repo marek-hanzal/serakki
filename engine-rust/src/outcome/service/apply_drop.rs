@@ -10,9 +10,7 @@ use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::{BoardLocation, BoardScope, Position};
 use crate::outcome_result::OutcomeStatus;
-use crate::outcome_result::{
-    DropDestinationFailure, OutcomeBlock, OutcomeBlockReason, OutcomeNoop,
-};
+use crate::outcome_result::{DropDestinationFailure, OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{
     DropDestination, DropTarget, Placement, ResolvedItemDrop, ResolvedSelfDrop,
 };
@@ -277,12 +275,7 @@ pub fn apply_item(
     if matches!(&drop.destination, Some(DropDestination::Inventory { owner_item_id, owner_is_self: true, .. })
         if !draft.state.items.iter().any(|item| item.id == *owner_item_id))
     {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: match &drop.destination {
-                Some(DropDestination::Inventory { owner_item_id, .. }) => owner_item_id.clone(),
-                _ => unreachable!("Only an Inventory Self destination can retire"),
-            },
-        }));
+        return Ok(OutcomeStatus::Accepted);
     }
     if drop.quantity == 0 {
         return Err(EngineError::new(
@@ -343,7 +336,7 @@ pub fn apply_item(
     }
     // TS expands this Item's spawn plan before its destination-initialization receipts.
     draft.facts.extend(initialization);
-    Ok(OutcomeStatus::Applied)
+    Ok(OutcomeStatus::Accepted)
 }
 
 /// Relocation preserves exact identity, work and Inventory bindings; its own cell is available.
@@ -362,9 +355,7 @@ pub fn apply_self(
         .find(|item| item.id == drop.owner_item_id)
         .cloned()
     else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: drop.owner_item_id.clone(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let (origin, initialization) = destination(
         draft,
@@ -442,5 +433,5 @@ pub fn apply_self(
         previous_location: owner.location.clone(),
         location,
     }));
-    Ok(OutcomeStatus::Applied)
+    Ok(OutcomeStatus::Accepted)
 }

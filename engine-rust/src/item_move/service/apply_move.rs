@@ -10,8 +10,8 @@ use crate::item_location::{BoardLocation, BoardScope};
 use crate::item_query::Selector;
 use crate::move_failure::MoveFailure;
 use crate::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
+use crate::outcome_result::OutcomeBlockReason;
 use crate::outcome_result::OutcomeStatus;
-use crate::outcome_result::{OutcomeBlockReason, OutcomeNoop};
 use crate::prepared_outcome::ResolvedMove;
 use crate::read_interaction::{InteractionSelection, select};
 use crate::runtime_identity::RuntimeIdentity;
@@ -41,16 +41,14 @@ pub fn apply(
     let Some(owner_index) = draft.state.items.iter().position(|item| {
         item.id == movement.owner_item_id && item.item_uid == movement.owner_item_uid
     }) else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: movement.owner_item_id.clone(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let source = draft.state.items[owner_index].clone();
     if source.movement_hold_id.is_some() {
         return Err(blocked(&source, MoveFailure::Held));
     }
     if *remaining_moves == 0 {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::BudgetExhausted));
+        return Ok(OutcomeStatus::Accepted);
     }
     *remaining_moves -= 1;
     let ticket = random.next_f64();
@@ -165,7 +163,7 @@ pub fn apply(
             previous_location: source.location.clone(),
             location,
         }));
-        return Ok(OutcomeStatus::Applied);
+        return Ok(OutcomeStatus::Accepted);
     };
     let target = local
         .iter()
@@ -195,7 +193,7 @@ pub fn apply(
             cause.reason,
             "Move interaction was rejected.",
         )),
-        OutcomeStatus::Applied | OutcomeStatus::Noop(_) => {
+        OutcomeStatus::Accepted => {
             draft.facts.insert(fact_start, moved);
             draft.facts.insert(
                 fact_start + 1,
@@ -211,7 +209,7 @@ pub fn apply(
                     via: Some("move".into()),
                 }),
             );
-            Ok(OutcomeStatus::Applied)
+            Ok(OutcomeStatus::Accepted)
         }
     }
 }

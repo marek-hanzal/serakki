@@ -89,7 +89,7 @@ pub fn attempt_completion(
     let output = prepare_table(&draft.state, &context, plan, config, &mut random)
         .and_then(|table| execute_table(&mut candidate, &table, config, identity, &mut random));
     match output {
-        Ok(OutcomeStatus::Applied | OutcomeStatus::Noop(_)) => (),
+        Ok(OutcomeStatus::Accepted) => (),
         Ok(OutcomeStatus::Blocked(cause)) => return Ok(CompletionStatus::PaidReady { cause }),
         Err(error) => match error.into_outcome_block() {
             Ok(cause) => return Ok(CompletionStatus::PaidReady { cause }),

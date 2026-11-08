@@ -2,7 +2,7 @@ use crate::engine_error::EngineError;
 use crate::game_config::GameConfig;
 use crate::game_event::EngineFact;
 use crate::game_runtime::RuntimeDraft;
-use crate::outcome_result::{OutcomeNoop, OutcomeStatus};
+use crate::outcome_result::OutcomeStatus;
 use crate::runtime_identity::RuntimeIdentity;
 
 /// Explicit Self removal records visible lifecycle separately from material cleanup.
@@ -18,12 +18,10 @@ pub fn remove_self(
         .find(|item| item.id == owner_id)
         .cloned()
     else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: owner_id.to_owned(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let status = crate::force_remove::remove(draft, owner_id, None, config)?;
-    if matches!(status, OutcomeStatus::Applied) {
+    if matches!(status, OutcomeStatus::Accepted) {
         draft.facts.push(EngineFact::LifecycleSettled {
             item_id: owner.id.clone(),
             item_uid: owner.item_uid.clone(),
@@ -51,15 +49,13 @@ pub fn replace_self(
         .find(|item| item.id == owner_id)
         .cloned()
     else {
-        return Ok(OutcomeStatus::Noop(OutcomeNoop::SubjectRetired {
-            item_id: owner_id.to_owned(),
-        }));
+        return Ok(OutcomeStatus::Accepted);
     };
     let replacement =
         crate::create_runtime_item::create(item_uid, owner.location.clone(), config, identity)?;
     let replacement_id = replacement.id.clone();
     let status = crate::force_remove::remove(draft, owner_id, Some(replacement), config)?;
-    if matches!(status, OutcomeStatus::Applied) {
+    if matches!(status, OutcomeStatus::Accepted) {
         draft.facts.push(EngineFact::LifecycleSettled {
             item_id: owner.id.clone(),
             item_uid: owner.item_uid.clone(),

@@ -93,7 +93,6 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 			}),
 		),
 	);
-	expect(result.accepted.type).toBe("success");
 	expect(result.accepted.runtime.jobs).toEqual([
 		expect.objectContaining({
 			ownerItemId: "near",
@@ -105,7 +104,6 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 	).toBe(3);
 	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	expect(result.refused).toMatchObject({
-		type: "block",
 		runtime: result.before,
 		facts: [],
 	});

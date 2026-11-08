@@ -41,8 +41,7 @@ export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJo
 			const { error } = applied;
 			return yield* Effect.fail(error);
 		}
-		case "success":
-		case "noop": {
+		case "success": {
 			const { runtime, effects } = applied;
 			return yield* Effect.succeed({
 				runtime,

@@ -27,7 +27,6 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		return true;
 	});
 
-	let type: "success" | "noop" = "noop";
 	for (const outcome of table.outcome) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
 		const result = yield* applyOutcomeFx({
@@ -40,9 +39,6 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 			case "block":
 				return result;
 			case "success":
-				type = "success";
-				break;
-			case "noop":
 				break;
 			default:
 				throw new NonExhaustiveError(result satisfies never);
@@ -52,7 +48,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		effects.push(...result.effects);
 	}
 	return {
-		type,
+		type: "success",
 		runtime: draft,
 		effects,
 	} satisfies applyOutcomeFx.Result;

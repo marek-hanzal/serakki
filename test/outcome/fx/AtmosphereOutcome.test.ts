@@ -195,7 +195,7 @@ it("orders choices, replaces the running front from its prior target, preserves 
 				(yield* settleFx([
 					selectionFn("cold", 0),
 				])).type,
-			).toBe("noop");
+			).toBe("success");
 			expect(yield* store.read).toBe(committed);
 			const sampleFn = (runtime: typeof midway, x: number) =>
 				sampleAtmosphereEnvironmentFn(
@@ -381,7 +381,7 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 					],
 					inventory,
 				)).type,
-			).toBe("noop");
+			).toBe("success");
 			expect(yield* readRuntimeFx()).toBe(destroyed);
 			const resetGlobal = yield* resetSpaceRuntimeFx({
 				runtime: destroyed,
