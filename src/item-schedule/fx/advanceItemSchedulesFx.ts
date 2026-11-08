@@ -1,3 +1,4 @@
+import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -24,7 +25,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 }) {
 	const owners = (stepStartItems ?? (yield* readRuntimeSpaceItemsFx(stepStart, spaces)))
 		.filter((item) => item.schedule !== undefined)
-		.sort((first, second) => first.id.localeCompare(second.id));
+		.sort((first, second) => compareRuntimeIdentityFn(first.id, second.id));
 	const facts: EngineFact[] = [];
 	if (owners.length === 0)
 		return {

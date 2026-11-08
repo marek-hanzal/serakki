@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
-import { config, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
+import { config, jobFn, runtimeFn } from "./advanceRuntimeStepFx.jobs.test/fixtures";
 
 it("advances an immutable multi-job step while preserving owners and job order", () => {
 	const runtime = runtimeFn(3);
@@ -35,11 +35,25 @@ it("advances an immutable multi-job step while preserving owners and job order",
 });
 
 it("completes tied jobs by stable ID without implicitly starting any future work", () => {
-	const runtime = runtimeFn(2);
-	runtime.jobs = runtime.jobs
-		.map((job) => ({
-			...job,
-			remainingMs: 100,
+	const identities = [
+		"A",
+		"a",
+		"a0",
+		"a10",
+		"a2",
+		"chair",
+		"desk",
+		"e\u0301",
+		"é",
+		"𐀀",
+		"🧪",
+		"\uE000",
+	];
+	const runtime = runtimeFn(identities.length);
+	runtime.jobs = identities
+		.map((id, index) => ({
+			...jobFn(index, 100),
+			id,
 		}))
 		.reverse();
 
@@ -51,15 +65,12 @@ it("completes tied jobs by stable ID without implicitly starting any future work
 		),
 	);
 	expect(result.runtime.jobs).toEqual([]);
-	const completed = [
-		0,
-		1,
-	].map((index) => ({
+	const completed = identities.map((jobId, index) => ({
 		type: "job:completed",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
-		jobId: `job:${index}`,
+		jobId,
 		ownerItemId: `owner:${index}`,
 		itemUid: "workshop",
 		productionUid: "line:workshop:build",
@@ -72,8 +83,5 @@ it("completes tied jobs by stable ID without implicitly starting any future work
 			facts: result.facts,
 		}),
 	).toEqual(completed);
-	expect(runtime.jobs.map((job) => job.remainingMs)).toEqual([
-		100,
-		100,
-	]);
+	expect(runtime.jobs.map((job) => job.remainingMs)).toEqual(identities.map(() => 100));
 });

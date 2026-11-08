@@ -73,11 +73,11 @@ it("ages all eligible timers without mutating the input or replacing untouched i
 
 it.each([
 	{
-		sourceId: "a-source",
+		sourceId: "\u{10000}",
 		emitted: 0,
 	},
 	{
-		sourceId: "z-source",
+		sourceId: "\uE000",
 		emitted: 1,
 	},
 ])("a pulse observes earlier aging, not the final batch ($sourceId)", ({ sourceId, emitted }) => {
@@ -113,8 +113,8 @@ it.each([
 			// Removal shifts the other owners; in the later-source case, a new result
 			// also restores the original array length without joining this step's cohort.
 			yield* spawnFx(sourceId, "permit", 1);
-			yield* spawnFx("zz-tail", "result", 2);
-			yield* spawnFx("m-clock", "clock", 0);
+			yield* spawnFx("\uFFFF-tail", "result", 2);
+			yield* spawnFx("🧪", "clock", 0);
 			const runtime = yield* readRuntimeFx();
 			const original = structuredClone(runtime);
 			const advanced = yield* advanceItemSchedulesFx({
@@ -128,20 +128,20 @@ it.each([
 			).toHaveLength(1 + emitted);
 			expect(advanced.runtime.items.some((item) => item.id === sourceId)).toBe(false);
 			for (const item of advanced.runtime.items)
-				if (item.item.uid === "result" && item.id !== "zz-tail")
+				if (item.item.uid === "result" && item.id !== "\uFFFF-tail")
 					expect(item.schedule?.phase.remainingMs).toBe(1000);
 			expect(
-				advanced.runtime.items.find((item) => item.id === "zz-tail")?.schedule?.phase
+				advanced.runtime.items.find((item) => item.id === "\uFFFF-tail")?.schedule?.phase
 					.remainingMs,
 			).toBe(900);
-			expect(
-				advanced.runtime.items.find((item) => item.id === "m-clock")?.schedule,
-			).toMatchObject({
-				interval: {
-					remainingMs: 100,
-					pulseSequence: 1,
+			expect(advanced.runtime.items.find((item) => item.id === "🧪")?.schedule).toMatchObject(
+				{
+					interval: {
+						remainingMs: 100,
+						pulseSequence: 1,
+					},
 				},
-			});
+			);
 			expect(runtime).toEqual(original);
 		}).pipe(
 			useGameFx({

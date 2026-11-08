@@ -1,3 +1,4 @@
+import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
@@ -22,6 +23,6 @@ export const compareItemQueryCandidatesFn = ({
 		distanceFn(left) - distanceFn(right) ||
 		left.location.position.y - right.location.position.y ||
 		left.location.position.x - right.location.position.x ||
-		left.id.localeCompare(right.id)
+		compareRuntimeIdentityFn(left.id, right.id)
 	);
 };

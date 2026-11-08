@@ -1,3 +1,4 @@
+import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { InputSchema } from "~/production-input/schema/InputSchema";
@@ -51,7 +52,7 @@ export const resolveQueryMaterialInputsFn = ({
 						) ||
 					a.location.position.y - b.location.position.y ||
 					a.location.position.x - b.location.position.x ||
-					a.id.localeCompare(b.id),
+					compareRuntimeIdentityFn(a.id, b.id),
 			)
 			.map(({ id }) => id),
 	}));

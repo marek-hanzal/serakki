@@ -1,3 +1,4 @@
+import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
@@ -25,7 +26,7 @@ interface RuntimeStepResult {
 const sortJobsFn = (jobs: readonly JobSchema.Type[]) =>
 	[
 		...jobs,
-	].sort((first, second) => first.id.localeCompare(second.id));
+	].sort((first, second) => compareRuntimeIdentityFn(first.id, second.id));
 
 const indexJobsFn = (jobs: readonly JobSchema.Type[]) => {
 	const jobsById = new Map<IdSchema.Type, JobSchema.Type>();

@@ -154,6 +154,8 @@ The installed Game Board opens Game Menu on system suspend or screen lock and st
 
 The selected instance set is frozen before a step and applies to all local autonomous phases: Jobs, Item intervals and Atmosphere transition progress. Timed Job/Item cohorts use step-start Board locations, so a move cannot earn time twice. The world clock still advances once globally. Queries continue reading the entire canonical Runtime, including sleeping rooms; cross-room stale state and missed Condition windows are an accepted gameplay consequence. Direct operation effects, nested interactions and destructive cleanup complete atomically even when they affect another room. That room's autonomous work waits for its own turn. No per-room clocks or elapsed-time debt exist.
 
+Canonical gameplay identity order is ordinal lexicographic order of UTF-16 code units, shared by TS and Rust. [`compareRuntimeIdentityFn`](../../../src/runtime-identity/fn/compareRuntimeIdentityFn.ts) uses native JS `<` and `>`; Rust compares `encode_utf16()` iterators. A shorter identical prefix sorts first. Equal code-unit sequences compare as zero and retain existing stable order. Identity ordering applies after any existing distance and position keys and does not reorder authored arrays. It never uses locale, normalization, case folding or numeric collation, and imposes no ASCII restriction.
+
 Each fixed step settles these phases in order over its selected owners, preserving one shared Runtime:
 
 1. Advance the canonical world clock by one ordinary quantum.
