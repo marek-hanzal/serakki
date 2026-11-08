@@ -39,12 +39,12 @@ The wolf takes a step toward a reachable cow on each pulse. At contact, Apply re
 
 ## Return when the hunt ends
 
-1. On **Wolf hunting cows**, open **Behavior → Reactions** and create **No cows left**.
-2. Open **Condition → Set up rules → Item exists**, select **Cow** and **Search area → Any**. Set **Must not be met**.
-3. Choose **Set up outcomes → Direct outcomes → Create outcome → Replace** and select **Wolf**. Save.
+1. On **Wolf hunting cows**, create a second **Interval** with **Period (mm:ss) → 1**.
+2. Open **Available → Set up rules → Item exists**, select **Cow** and **Search area → Any**. Set **Must not be met**.
+3. Choose **View outcomes → Create outcome → Replace** and select **Wolf**. Save.
 4. Give **Wolf hunting sheep** the same movement, Apply and return setup, selecting **Sheep** in each place.
 
-Each hunting form keeps its chosen kind of prey until all of that kind have disappeared from its Space. The ordinary Wolf can then choose again on its next Interval pulse.
+Each hunting form keeps its chosen kind of prey until a return pulse observes that none remain. The ordinary Wolf then starts its full one-second choice period before it can choose again.
 
 ## Try it
 

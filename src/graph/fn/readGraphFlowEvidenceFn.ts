@@ -171,21 +171,6 @@ export const readGraphFlowEvidenceFn = (
 		)
 		.with(
 			{
-				kind: "reaction",
-			},
-			({ data }) => [
-				`Reaction ${textFn(data.title)}; trigger Condition: ${labelFn(
-					nodes,
-					readGraphLogicIdFn({
-						kind: "condition",
-						...logicOwner,
-						uid: data.conditionUid,
-					}),
-				)}`,
-			],
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			({ data }) => [
@@ -208,7 +193,7 @@ export const readGraphFlowEvidenceFn = (
 	const planConditionUid = match(operation)
 		.with(
 			{
-				kind: P.union("interval", "interaction-branch", "reaction"),
+				kind: P.union("interval", "interaction-branch"),
 				data: {
 					type: P.union("sequence", "roll", "roll-set"),
 				},

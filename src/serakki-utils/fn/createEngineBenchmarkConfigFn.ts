@@ -110,7 +110,7 @@ export const createEngineBenchmarkConfigFn = (
 				remainingActive > 0
 					? [
 							"stress:job:0",
-							"stress:reaction:0",
+							"stress:pulse:0",
 							"stress:lifetime:0",
 						][variant++ % 3]
 					: "stress:passive";

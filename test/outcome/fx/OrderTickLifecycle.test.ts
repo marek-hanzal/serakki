@@ -10,7 +10,7 @@ import { configFn, prepareFx, attemptFx, productionUid } from "./OrderOutcome.te
 it("defers a self-ordering zero-duration Job to one completion per Tick cohort", () => {
 	const config = configFn();
 	const line = config.items.forge.production!.lines.find(({ uid }) => uid === productionUid)!;
-	config.items.water.reactions = undefined;
+	config.items.water.interval = undefined;
 	line.runtimeMs = 0;
 	line.input = [];
 	line.outcome = {
@@ -71,62 +71,13 @@ it("defers a self-ordering zero-duration Job to one completion per Tick cohort",
 	}
 });
 
-it("lets a ticket Interval order one factory, spend its own unit and retire without charging timed work again", () => {
+it("lets a ticket Interval order one factory, consume itself without charging timed work again", () => {
 	const config = configFn();
-	config.items.water.reactions = undefined;
-	config.items.tool.counters = [
-		{
-			uid: "units",
-			title: "Units",
-			initial: 1,
-			min: 0,
-		},
-	];
-	config.items.tool.conditions = [
-		{
-			uid: "empty",
-			title: "Empty ticket",
-			root: {
-				type: "counter",
-				counterUid: "units",
-				min: 0,
-				max: 0,
-				minInclusive: true,
-				maxInclusive: true,
-				not: false,
-			},
-		},
-	];
-	config.items.tool.conditions.push({
-		uid: "funded",
-		title: "Ticket has units",
-		root: {
-			type: "counter",
-			counterUid: "units",
-			min: 1,
-			minInclusive: true,
-			maxInclusive: true,
-			not: false,
-		},
-	});
-	config.items.tool.reactions = [
-		{
-			uid: "retire",
-			title: "Retire empty ticket",
-			conditionUid: "empty",
-			type: "sequence",
-			outcome: [
-				{
-					type: "remove",
-				},
-			],
-		},
-	];
+	config.items.water.interval = undefined;
 	config.items.tool.interval = [
 		{
 			uid: "orders",
 			intervalMs: 100,
-			available: "funded",
 			type: "sequence",
 			outcome: [
 				{
@@ -139,9 +90,7 @@ it("lets a ticket Interval order one factory, spend its own unit and retire with
 					productionUid,
 				},
 				{
-					type: "counter",
-					counterUid: "units",
-					delta: -1,
+					type: "remove",
 				},
 			],
 		},

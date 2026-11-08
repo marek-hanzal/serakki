@@ -22,7 +22,7 @@ Serakki is a game of Items, places, and surprising interactions. Studio lets you
 
 ## Try a mechanic
 
-- **A lever opens a door.** [Connect a player action to a Reaction.](studio/examples/lever-door.md)
+- **A lever opens a door.** [Connect a player action to a conditional Interval.](studio/examples/lever-door.md)
 - **Water fills a pipe.** [Pass a signal through neighboring Items.](studio/examples/water-pipe.md)
 - **A hammer builds a house.** [Order a construction recipe through Apply / Receive.](studio/examples/hammer-house.md)
 - **A Space comes alive.** [Give a rabbit burrow a periodic spawner.](studio/examples/living-space.md)

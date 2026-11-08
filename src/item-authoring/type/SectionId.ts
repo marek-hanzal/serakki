@@ -8,7 +8,6 @@ const SectionIds = [
 	"conditions",
 	"production",
 	"interval",
-	"reactions",
 	"connections",
 	"diagnostics",
 	"chain",

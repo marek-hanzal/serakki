@@ -50,46 +50,9 @@ const operations = [
 ];
 type Operation = (typeof operations)[number];
 
-/** These traces cross Jobs, old/new Interval cohorts, Reaction closure and phase quarantine. */
+/** These traces cross Jobs, old/new Interval cohorts and background pulses. */
 export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (input: unknown) {
 	const fixture = FixtureSchema.parse(input);
-	const quarantine = structuredClone(fixture);
-	quarantine.state.items.push({
-		id: "looper",
-		itemUid: "looper",
-		location: {
-			scope: "board",
-			space: fixture.state.currentSpace,
-			position: {
-				x: 3,
-				y: 0,
-			},
-		},
-		counters: {
-			energy: {
-				value: 0,
-			},
-			hits: {
-				value: 0,
-			},
-		},
-		schedule: {
-			age: {
-				remainingMs: 100,
-				pulseSequence: 0,
-			},
-		},
-		reactions: {
-			up: {
-				status: "armed",
-				sequence: 0,
-			},
-			down: {
-				status: "armed",
-				sequence: 0,
-			},
-		},
-	});
 	const split = operations.flatMap<Operation>((operation) =>
 		operation.op === "simulation.advance"
 			? Array.from(
@@ -109,7 +72,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 	const localeTraces = [
 		"job",
 		"interval",
-		"reaction",
 	].map((phase) => {
 		const items = Object.fromEntries(
 			[
@@ -178,18 +140,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 										},
 									]
 								: undefined,
-						reactions:
-							phase === "reaction"
-								? [
-										{
-											uid: "watch",
-											title: "Watch",
-											conditionUid: "always",
-											type: "sequence",
-											outcome,
-										},
-									]
-								: undefined,
 					},
 				];
 			}),
@@ -221,15 +171,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 								pulse: {
 									remainingMs: 100,
 									pulseSequence: 0,
-								},
-							}
-						: undefined,
-				reactions:
-					phase === "reaction"
-						? {
-								watch: {
-									status: "armed",
-									sequence: 0,
 								},
 							}
 						: undefined,
@@ -283,11 +224,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			name: "split",
 			fixture,
 			operations: split,
-		},
-		{
-			name: "quarantine",
-			fixture: quarantine,
-			operations,
 		},
 		...localeTraces,
 	];
@@ -412,33 +348,13 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 							},
 							"A birth earned retroactive Interval time",
 						);
-						assert.equal(
-							born.counters?.hits?.value,
-							trace.name === "quarantine" ? 0 : 100,
-						);
-						assert.equal(
-							born.reactions?.hello?.status,
-							trace.name === "quarantine" ? "faulted" : "fired",
-						);
-						assert.equal(born.reactionSequence, 1);
+						assert.equal(born.counters?.hits?.value, 0);
 						assert.equal(
 							observed.state.items.find((item) => item.id === "emitter")?.counters
 								?.hits?.value,
 							5,
-							"Reaction quarantine erased prior Job output",
+							"Interval work lost the preceding paid Job output",
 						);
-						if (trace.name === "quarantine") {
-							const looper = observed.state.items.find(
-								(item) => item.id === "looper",
-							);
-							assert.equal(
-								looper?.counters?.hits?.value,
-								1,
-								"Reaction quarantine erased prior Interval output",
-							);
-							assert.equal(looper?.counters?.energy?.value, 0);
-							assert.equal(looper?.reactions?.up?.status, "faulted");
-						}
 					}
 				}
 				const saved = RustAppliedSchema.pick({

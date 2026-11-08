@@ -1,5 +1,4 @@
 import { formatDiagnosticPathFn } from "~/game-config-diagnostic/fn/formatDiagnosticPathFn";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
@@ -14,7 +13,6 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 interface ItemCleanup {
 	readonly interactionIndexes: Set<number>;
 	readonly interactionBranches: Map<number, Set<InteractionSchema.Participant>>;
-	readonly reactionIndexes: Set<number>;
 	readonly productionIndexes: Set<number>;
 	readonly clearIntervalOutputs: Set<number>;
 }
@@ -34,11 +32,6 @@ export namespace forceDeleteFx {
 			readonly ownerItemUid: string;
 			readonly ruleNumber: number;
 			readonly branch: InteractionSchema.Participant;
-		}>;
-		readonly removedReactions: ReadonlyArray<{
-			readonly ownerItemUid: string;
-			readonly reactionUid: string;
-			readonly title: string;
 		}>;
 		readonly clearedIntervalOutputs: readonly string[];
 		readonly removedSpaceEntries: ReadonlyArray<{
@@ -62,7 +55,6 @@ export namespace forceDeleteFx {
 const createItemCleanupFn = (): ItemCleanup => ({
 	interactionIndexes: new Set(),
 	interactionBranches: new Map(),
-	reactionIndexes: new Set(),
 	productionIndexes: new Set(),
 	clearIntervalOutputs: new Set(),
 });
@@ -106,31 +98,6 @@ const pruneInteractionsFn = (
 		interactions: retained.length === 0 ? undefined : retained,
 		removedRuleNumbers,
 		removedBranches,
-	};
-};
-
-/** Removing a referenced direct plan removes its owning Reaction. */
-const pruneReactionsFn = (
-	ownerItemUid: string,
-	reactions: readonly ReactionSchema.Type[],
-	actions: ItemCleanup["reactionIndexes"],
-) => {
-	const removedReactions: Array<forceDeleteFx.Impact["removedReactions"][number]> = [];
-	const retained = reactions.flatMap((reaction, index) => {
-		if (!actions.has(index))
-			return [
-				reaction,
-			];
-		removedReactions.push({
-			ownerItemUid,
-			reactionUid: reaction.uid,
-			title: reaction.title,
-		});
-		return [];
-	});
-	return {
-		reactions: retained,
-		removedReactions,
 	};
 };
 
@@ -206,17 +173,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 				],
 				({ owner, index }) => cleanupForFn(owner).productionIndexes.add(index),
 			)
-			.with(
-				[
-					"items",
-					P.select("owner", P.string),
-					"reactions",
-					P.select("reaction", P.number),
-					P.union("outcome", "roll", "sets"),
-					...P.array(),
-				],
-				({ owner, reaction }) => cleanupForFn(owner).reactionIndexes.add(reaction),
-			)
 
 			.with(
 				[
@@ -250,7 +206,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 	const removedInteractionBranches: Array<
 		forceDeleteFx.Impact["removedInteractionBranches"][number]
 	> = [];
-	const removedReactions: Array<forceDeleteFx.Impact["removedReactions"][number]> = [];
 	const clearedIntervalOutputs: string[] = [];
 	const items = new Map<string, unknown>(config.itemById);
 	items.delete(itemUid);
@@ -274,11 +229,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 					ownerItemUid,
 					...branch,
 				});
-		}
-		if (cleanup.reactionIndexes.size > 0 && owner.reactions !== undefined) {
-			const pruned = pruneReactionsFn(ownerItemUid, owner.reactions, cleanup.reactionIndexes);
-			candidate.reactions = pruned.reactions;
-			removedReactions.push(...pruned.removedReactions);
 		}
 		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {
 			const production = owner.production;
@@ -342,7 +292,6 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			removedLines,
 			removedInteractionRules,
 			removedInteractionBranches,
-			removedReactions,
 			clearedIntervalOutputs,
 		},
 	};

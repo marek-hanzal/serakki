@@ -1,7 +1,6 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import { readInteractionSubjectsFn } from "~/item-definition/fn/readInteractionSubjectsFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readItemLineEntriesFn } from "~/game-config-validation/fn/readItemLineEntriesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
@@ -1152,40 +1151,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			}
 		}
 	};
-	const compileReactionFactsFn = (definition: ItemSchema.Type, owner: string, base: Source) => {
-		for (const { outcome, path } of readReactionOutcomeEntriesFn(definition)) {
-			const source = [
-				...base,
-				...path,
-			];
-			const id = JSON.stringify([
-				owner,
-				"reaction",
-				outcome.uid,
-			]);
-			operationFn({
-				id,
-				owner,
-				kind: "reaction",
-				source,
-				data: outcome,
-			});
-			const triggerSource = [
-				...source,
-				"conditionUid",
-			];
-			edgeFn(
-				owner,
-				logicNodeFn("condition", definition.uid, outcome.conditionUid, triggerSource),
-				"reaction-condition",
-				triggerSource,
-				id,
-			);
-			outcomeFn(owner, id, outcome, source, "reaction-item-outcome", [
-				owner,
-			]);
-		}
-	};
 	const compileScheduleFactsFn = (
 		definition: Pick<ItemSchema.Type, "interval">,
 		owner: string,
@@ -1494,7 +1459,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		compileItemLogicFactsFn(item, base);
 		compileItemProductionFactsFn(item, owner);
 		compileItemInteractionFactsFn(item, owner, base);
-		compileReactionFactsFn(item, owner, base);
 		compileScheduleFactsFn(item, owner, base);
 		for (const [index, alternative] of (item.artwork.alternatives ?? []).entries()) {
 			const source = [

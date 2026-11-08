@@ -3,7 +3,6 @@ import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationC
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
-import { checkReactionStatesFn } from "~/reaction/fn/checkReactionStatesFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readBoardGeometryFn } from "~/game-runtime/fn/readBoardGeometryFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
@@ -227,7 +226,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 						},
 					]),
 			...checkCounterStatesFn(runtime, scope.items),
-			...checkReactionStatesFn(runtime, scope.items),
 
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {

@@ -9,7 +9,6 @@ import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
-import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
 
 /** Checks exact Counter namespaces in the draft and in the other accepted definitions. */
@@ -86,7 +85,6 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 		}
 		for (const { outcome } of [
 			...readTimerOutcomeEntriesFn(item),
-			...readReactionOutcomeEntriesFn(item),
 		])
 			readOutcomesFn(
 				match(outcome)

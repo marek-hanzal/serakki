@@ -7,7 +7,6 @@ use serakki_engine_experiment::game_start::start;
 use serakki_engine_experiment::inventory_issue::InventoryIssueReason;
 use serakki_engine_experiment::item_location::{BoardLocation, BoardScope, Position};
 use serakki_engine_experiment::new_game_runtime::from_config;
-use serakki_engine_experiment::reaction_state_issue::ReactionStateIssueReason;
 use serakki_engine_experiment::restore_state::from_state;
 use serakki_engine_experiment::runtime_check_result::{RuntimeCheckIssue, RuntimeIssuePathPart};
 use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
@@ -28,7 +27,6 @@ fn config_source() -> Value {
             "tool": {
                 "uid": "tool", "counters": [{ "uid": "fuel", "min": 0, "max": 10, "initial": 7 }],
                 "interval": [{ "uid": "pulse", "intervalMs": 500 }],
-                "reactions": [{ "uid": "wake" }],
                 "production": { "lines": [{ "uid": "work", "input": [], "runtimeMs": 900 }] }
             },
             "token": { "uid": "token" }
@@ -57,8 +55,7 @@ fn saved_state() -> Value {
               "location": { "scope": "board", "space": HOME, "position": { "x": 0, "y": 0 } },
               "counters": { "fuel": { "value": 2.3 } }, "inventories": { "pocket": ROOM },
               "schedule": { "pulse": { "remainingMs": 17, "pulseSequence": 9 } },
-              "reactions": { "wake": { "status": "waiting", "sequence": 3 } },
-              "reactionSequence": 5, "interactionSequence": 11 },
+              "interactionSequence": 11 },
             { "id": "child", "itemUid": "token",
               "location": { "scope": "board", "space": ROOM, "position": { "x": 2, "y": 0 } } }
         ],
@@ -174,7 +171,7 @@ fn startup_has_a_separate_empty_checkpoint_and_one_atomic_ordered_initialization
     assert!(rejected.events().is_empty());
 }
 
-// TS restore tests cannot prove Rust retains paid work/activation windows without invoking
+// TS restore tests cannot prove Rust retains paid work/saved Interval phases without invoking
 // fresh constructors, nor that the recorded hydration tape mints exactly one revision per Item.
 #[test]
 fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initialization() {
@@ -208,7 +205,6 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
         GameConfig::from_value(config_source()).expect("Synthetic bootstrap fixture must succeed");
     let mut source = saved_state();
     source["items"][0]["counters"] = json!({ "foreign": { "value": 1 } });
-    source["items"][0]["reactions"]["wake"]["sequence"] = json!(0);
     source["items"][0]["schedule"]["pulse"]["remainingMs"] = json!(501);
     source["currentPlaylistUid"] = json!("missing");
     source["spaceUidByInstance"]["orphan"] = json!("remote");
@@ -240,11 +236,6 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
                 item_id: "owner".into(),
                 counter_uid: "foreign".into(),
                 reason: CounterStateIssueReason::Unexpected
-            },
-            RuntimeCheckIssue::ReactionState {
-                item_id: "owner".into(),
-                reaction_uid: "wake".into(),
-                reason: ReactionStateIssueReason::Invalid
             },
             RuntimeCheckIssue::CurrentPlaylistMissing {
                 playlist_uid: "missing".into()

@@ -12,7 +12,6 @@ export type FormValues = Omit<
 	| "keywords"
 	| "interactions"
 	| "counters"
-	| "reactions"
 	| "production"
 	| "interval"
 > & {
@@ -25,6 +24,5 @@ export type FormValues = Omit<
 	readonly interval?: ProductionDraft.Interval[];
 	readonly interactions?: ProductionDraft.Interaction[];
 	readonly counters: CounterSchema.Type[];
-	readonly reactions: ProductionDraft.Reaction[];
 	readonly groupMembershipChanges?: GroupMembershipChanges;
 };

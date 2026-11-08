@@ -12,8 +12,4 @@ export interface TickPerformance {
 	readonly speedMultiplier: number;
 	readonly items: number;
 	readonly jobs: number;
-	readonly reactionEvaluations: number;
-	readonly reactionAttempts: number;
-	readonly reactionWaves: number;
-	readonly reactionRejections: number;
 }

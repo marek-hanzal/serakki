@@ -169,7 +169,7 @@ const report = JSON.stringify(
 			"deterministic-core-controls",
 			"positive-duration-production-start",
 			"job-completion-and-fixed-step-replay",
-			"item-intervals-and-reaction-waves",
+			"item-intervals-and-job-cohorts",
 			"atmosphere-and-space-lifetime",
 			"remaining-outcomes-and-nested-interactions",
 			"spatial-and-lighting-condition-observations",

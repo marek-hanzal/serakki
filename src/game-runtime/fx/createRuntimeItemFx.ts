@@ -6,7 +6,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { createCounterStatesFn } from "~/counter/fn/createCounterStatesFn";
-import { createReactionStatesFn } from "~/reaction/fn/createReactionStatesFn";
 
 interface CreateRuntimeItemProps {
 	id: IdSchema.Type;
@@ -29,7 +28,6 @@ export const createRuntimeItemFx = Effect.fnUntraced(function* ({
 		item,
 		location,
 		counters: createCounterStatesFn(item.counters ?? []),
-		reactions: createReactionStatesFn(item.reactions ?? []),
 		schedule:
 			intervals.length === 0
 				? undefined

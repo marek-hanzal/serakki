@@ -8,7 +8,6 @@ export namespace LineEditLink {
 	export interface Target {
 		readonly sectionId: SectionId;
 		readonly productionUid?: string;
-		readonly reactionUid?: string;
 		readonly intervalUid?: string;
 		readonly interaction?: number;
 	}
@@ -22,7 +21,6 @@ export const LineEditLink = ({
 	itemUid,
 	lineUid,
 	productionUid,
-	reactionUid,
 	intervalUid,
 	interaction,
 	sectionId,
@@ -51,7 +49,6 @@ export const LineEditLink = ({
 			search={{
 				lineUid: productionUid === undefined ? lineUid : undefined,
 				productionUid,
-				reactionUid,
 				intervalUid,
 				interaction,
 			}}

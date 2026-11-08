@@ -87,11 +87,6 @@ pub enum DomainError {
         x: u64,
         y: u64,
     },
-    ReactionStateMissing {
-        item_id: String,
-        item_uid: String,
-        reaction_uid: String,
-    },
     OutcomeContextMissing {
         item_id: String,
         reason: OutcomeContextFailure,
@@ -187,7 +182,6 @@ impl EngineError {
                 | DomainError::CheatItemPositionUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
                 | DomainError::LightingLocation { .. }
-                | DomainError::ReactionStateMissing { .. }
                 | DomainError::OutcomeContextMissing { .. }
                 | DomainError::OrderReference { .. }
                 | DomainError::AtmosphereTransition { .. }
@@ -229,7 +223,6 @@ impl EngineError {
                 DomainError::CounterMissing { .. } => "CounterEvaluationError",
                 DomainError::ConditionEvaluation { .. } => "ConditionEvaluationError",
                 DomainError::LightingLocation { .. } => "LightingLocationError",
-                DomainError::ReactionStateMissing { .. } => "ReactionEvaluationError",
                 DomainError::OutcomeContextMissing { .. } => "OutcomeContextError",
                 DomainError::OrderReference { .. } => "OrderReferenceError",
                 DomainError::AtmosphereTransition { .. } => "AtmosphereTransitionError",

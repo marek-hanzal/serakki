@@ -18,11 +18,11 @@ Create **Rabbit** and **Rabbit burrow** Items and a roomy **Meadow** Space. Plac
 
 Create a **Beacon** Item and a visibly different **Storm** Atmosphere.
 
-1. On Beacon, open **Behavior → Reactions → Create reaction** and name it **Bring storm**.
-2. Open **Condition → Set up rules → Item exists**. Select **Beacon** and **Search area → Self**. The placed Beacon satisfies its own trigger.
-3. Choose **Set up outcomes → Direct outcomes → Create outcome → Atmosphere**, select **Storm**, set **Transition duration** to **00:01**, and save.
+1. On Beacon, open **Behavior → Interval → Create interval** and set **Period (mm:ss) → 1**.
+2. Open **View outcomes → Create outcome → Atmosphere**, select **Storm**, and set **Transition duration** to **00:01**.
+3. Add **Remove** after the Atmosphere Outcome and save. The beacon is spent when its pulse succeeds.
 
-Paint a Beacon into Meadow's starting Board and save. On the live Board, its Reaction sends the Storm front across that room from left to right over one game minute. Removing the Beacon afterward leaves the selected Atmosphere active.
+Paint a Beacon into Meadow's starting Board and save. After one second of local simulation, it selects Storm and disappears in the same atomic attempt. The front crosses that room from left to right over one game minute and continues after the beacon is gone.
 
 ## A timed event instead
 

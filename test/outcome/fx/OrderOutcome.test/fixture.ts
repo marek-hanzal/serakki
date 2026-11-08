@@ -99,11 +99,11 @@ export const configFn = (material = false) => {
 				...base.items.water,
 				...timeConditions,
 
-				reactions: [
+				interval: [
 					{
 						uid: "orders",
-						title: "Orders",
-						conditionUid: "condition:daytime",
+						intervalMs: 100,
+						available: "condition:daytime",
 						...tableFn([
 							order,
 						]),

@@ -106,7 +106,7 @@
 			"title": "stress:clock",
 			"groups": [
 				"stress-active",
-				"stress-reactions"
+				"stress-pulses"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -181,13 +181,11 @@
 							"delta": 1
 						}
 					]
-				}
-			],
-			"reactions": [
+				},
 				{
 					"uid": "watch",
-					"title": "Watch",
-					"conditionUid": "gate",
+					"intervalMs": 100,
+					"available": "gate",
 					"type": "sequence",
 					"outcome": [
 						{
@@ -571,12 +569,12 @@
 			},
 			"conditions": []
 		},
-		"stress:reaction:0": {
-			"uid": "stress:reaction:0",
-			"title": "stress:reaction:0",
+		"stress:pulse:0": {
+			"uid": "stress:pulse:0",
+			"title": "stress:pulse:0",
 			"groups": [
 				"stress-active",
-				"stress-reactions"
+				"stress-pulses"
 			],
 			"ui": "detail",
 			"trigger": "open",
@@ -633,13 +631,11 @@
 							"delta": 1
 						}
 					]
-				}
-			],
-			"reactions": [
+				},
 				{
 					"uid": "watch",
-					"title": "Watch",
-					"conditionUid": "gate",
+					"intervalMs": 100,
+					"available": "gate",
 					"type": "sequence",
 					"outcome": [
 						{
@@ -684,7 +680,8 @@
 						},
 						{
 							"type": "atmosphere",
-							"atmosphereUid": "stress:atmosphere:b"
+							"atmosphereUid": "stress:atmosphere:b",
+							"duration": 0
 						}
 					]
 				}
@@ -713,7 +710,8 @@
 						},
 						{
 							"type": "atmosphere",
-							"atmosphereUid": "stress:atmosphere:a"
+							"atmosphereUid": "stress:atmosphere:a",
+							"duration": 0
 						}
 					]
 				}

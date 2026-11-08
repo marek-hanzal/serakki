@@ -12,9 +12,9 @@ import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture
 
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
-	const { uid, title, conditionUid, ...plan } = config.items.water.reactions![0];
+	const { uid, intervalMs, available, ...plan } = config.items.water.interval![0];
 	const orderPlan = OutcomePlanSchema.parse(plan);
-	config.items.water.reactions = undefined;
+	config.items.water.interval = undefined;
 
 	config.items.water.interactions = [
 		{

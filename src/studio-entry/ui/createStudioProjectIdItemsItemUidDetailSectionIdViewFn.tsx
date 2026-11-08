@@ -1,5 +1,4 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
-import { ReactionsDetail } from "~/item-authoring/ui/ReactionsDetail";
 import { ItemDiagnostics } from "~/item-authoring/ui/ItemDiagnostics";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
@@ -116,12 +115,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 						<ItemLogicDetail
 							item={item}
 							selectedUid={search.conditionUid}
-						/>
-					))
-					.with("reactions", () => (
-						<ReactionsDetail
-							item={item}
-							selectedUid={search.reactionUid}
 						/>
 					))
 					.with("production", () => {

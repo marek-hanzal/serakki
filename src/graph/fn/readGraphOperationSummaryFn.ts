@@ -107,25 +107,6 @@ export const readGraphOperationSummaryFn = (
 		)
 		.with(
 			{
-				kind: "reaction",
-			},
-			({ data, owner }) => ({
-				...base,
-				kind: "reaction",
-				title: data.title,
-				outcomeForm: data.type,
-				reactionUid: data.uid,
-				reactionConditionUid: data.conditionUid,
-				availableConditionUid: data.available,
-				selfItemUids: owner.startsWith("item:")
-					? [
-							owner.slice("item:".length),
-						]
-					: [],
-			}),
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			({ data }) => ({

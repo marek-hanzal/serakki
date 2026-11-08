@@ -26,7 +26,7 @@ The initial checkpoint, metadata and complete tape must match before ordinary re
 `game.start`, Simple mode and Cheat settings then replay as separate exact writes.
 There is no post-start checkpoint import, retry, fallback identity or later rebase.
 Full authored Config syntax/reference admission remains TS-owned; native runtime
-admission composes the concrete Counter, Reaction, Inventory, Schedule, Job and
+admission composes the concrete Counter, Inventory, Schedule, Job and
 Atmosphere checks from their own domains. Invalid saved receipts are never repaired.
 
 `RuntimeStoreObservationFx` is captured through the session's existing managed
@@ -41,8 +41,7 @@ Each supported attempt compares sequence, portable State, ordered events includi
 terminal snapshots, live revisions, movement holds, complete identity consumption
 and the core success/error channel (domain tag or public error code). Successful
 values come from the exact store tuple, separately from the resulting world: full
-Jobs, hydrated Runtime/Item values, placement plans, drop actor receipts and Tick
-work counts. A tagged void result remains distinct from a returned null. Neither
+Jobs, hydrated Runtime/Item values, placement plans and drop actor receipts. A tagged void result remains distinct from a returned null. Neither
 side reconstructs these receipts from the committed State or public response.
 Read-only commands, pre-store admission and the outer activation/presentation result
 remain TS-owned. Automatic successful Tick is recognized only from a new transition's

@@ -1,5 +1,3 @@
-import { settleReactionsFx } from "~/reaction/fx/settleReactionsFx";
-import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { settleRuntimeNavigationFn } from "~/game-runtime/fn/settleRuntimeNavigationFn";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
@@ -91,7 +89,6 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
  * New work starts in its owning command or Outcome and joins the next eligible step,
  * including ready zero-duration work. Each admitted Outcome settles in its caller's draft;
  * an Order only starts paid work and never completes that Job inline.
- * Reaction waves observe those results before navigation history settles.
  * Navigation history settles once before the next replayed step.
  */
 export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* (
@@ -158,35 +155,23 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 	draft = scheduled.runtime;
 	facts.push(...scheduled.facts);
 
-	const reacted = yield* settleReactionsFx(
-		{
-			...draft,
-			...(draft.atmosphereBySpace === undefined
-				? {}
-				: {
-						atmosphereBySpace: advanceAtmosphereTransitionsFn(
-							draft.atmosphereBySpace,
-							advanceGameTimeFn(0),
-							spaces,
-						),
-					}),
-		},
-		spaces,
-	);
-	facts.push(...reacted.facts);
+	const progressed = {
+		...draft,
+		...(draft.atmosphereBySpace === undefined
+			? {}
+			: {
+					atmosphereBySpace: advanceAtmosphereTransitionsFn(
+						draft.atmosphereBySpace,
+						advanceGameTimeFn(0),
+						spaces,
+					),
+				}),
+	};
 	return {
 		facts,
-		reactions: {
-			evaluations: reacted.evaluations,
-			attempts: reacted.attempts,
-			waves: reacted.waves,
-			rejections: Number(reacted.limited),
-		},
 		runtime: settleRuntimeNavigationFn({
 			previousRuntime: stepStart,
-			runtime: reacted.runtime,
+			runtime: progressed,
 		}),
-	} satisfies RuntimeStepResult & {
-		readonly reactions: ReactionWork;
-	};
+	} satisfies RuntimeStepResult;
 });

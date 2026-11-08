@@ -574,11 +574,11 @@ impl Engine {
                 let elapsed_ms = payload.steps * 100;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                let work = self.runtime.transact_settled(config, |_, draft, _| {
+                self.runtime.transact_settled(config, |_, draft, _| {
                     crate::game_tick::replay(draft, elapsed_ms, config, identity)
                 })?;
                 if recorded {
-                    value_result(work)
+                    void_result()
                 } else {
                     json!({ "steps": payload.steps, "simulatedMs": elapsed_ms })
                 }

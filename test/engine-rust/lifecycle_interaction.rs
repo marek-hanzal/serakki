@@ -149,11 +149,9 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
         successor.schedule.as_ref().unwrap()["phase"].pulse_sequence,
         0
     );
-    assert_eq!(successor.reactions.as_ref().unwrap()["observe"].sequence, 0);
     assert!(
         successor.inventories.is_none()
             && successor.interaction_sequence.is_none()
-            && successor.reaction_sequence.is_none()
             && successor.movement_hold_id.is_none()
     );
     assert_eq!(

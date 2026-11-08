@@ -31,8 +31,6 @@ const ForceDeleteImpactList = ({
 		entries.push(
 			`Remove Line “${title}” and its uses from ${readItemTitleFn(project, ownerItemUid)}`,
 		);
-	for (const { ownerItemUid, title } of impact.removedReactions)
-		entries.push(`Remove Reaction “${title}” from ${readItemTitleFn(project, ownerItemUid)}`);
 	for (const ownerItemUid of impact.clearedIntervalOutputs)
 		entries.push(`Clear Interval Outputs on ${readItemTitleFn(project, ownerItemUid)}`);
 

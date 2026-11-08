@@ -775,213 +775,133 @@ it("retains unresolved authoring references and self output without importing ru
 	);
 });
 
-it("scopes punctuation-containing identities and keeps line relation identity across reorder", () => {
-	const a = 'A:line:["L"]';
-	const l = "L:outcome:[0]";
-	const config = configFn(
+it("scopes punctuation-containing identities and keeps Line and Interval relations across reorder", () => {
+	const ownerUid = 'A:line:["L"]';
+	const source = configFn(
 		{
-			[a]: itemFn(a),
-			B: itemFn("B", {
-				reactions: [
+			[ownerUid]: itemFn(ownerUid, {
+				interval: [
 					{
-						uid: "R",
-						title: "Other owner",
-						conditionUid: "condition:daytime",
-						...outputFn(a),
+						uid: "pulse",
+						intervalMs: 1000,
+						available: "condition:daytime",
+						...OutcomePlanSchema.parse(outputFn("B")),
+					},
+					{
+						uid: "second",
+						intervalMs: 2000,
+						...OutcomePlanSchema.parse(outputFn("B")),
+					},
+				],
+				production: {
+					lines: [
+						lineFn("L:outcome:[0]", {
+							outcome: outputFn("B"),
+						}),
+						lineFn("other", {
+							outcome: outputFn("B"),
+						}),
+					],
+				},
+			}),
+			B: itemFn("B", {
+				interval: [
+					{
+						uid: "pulse",
+						intervalMs: 1000,
+						...OutcomePlanSchema.parse(outputFn(ownerUid)),
 					},
 				],
 			}),
 		},
 		{},
 	);
-	const boundUid = "P";
-	config.items[a]!.reactions = [
-		{
-			uid: "R",
-			title: "First reaction",
-			conditionUid: "condition:daytime",
-			...OutcomePlanSchema.parse(outputFn("B")),
-		},
-		{
-			uid: "R2",
-			title: "Second reaction",
-			conditionUid: "condition:nighttime",
-			...OutcomePlanSchema.parse(outputFn("B")),
-		},
-	];
-
-	config.items[a]!.interval = [
-		{
-			uid: "interval",
-			intervalMs: 100,
-			...outputFn("B"),
-		},
-	];
-	config.items[a]!.production = {
-		lines: [
-			{
-				...lineFn(l, {
-					outcome: outputFn("B"),
-				}),
-				uid: boundUid,
-				runtimeMs: 1000,
-				ui: "default",
-			},
-			{
-				...lineFn("second:production:P2", {
-					outcome: outputFn("B"),
-				}),
-				uid: "P2",
-				runtimeMs: 2000,
-				ui: "default",
-			},
-		],
-	};
-	const boundOperationId = JSON.stringify([
-		"production",
-		boundUid,
-	]);
-
-	const before = compileGraphFactsFn(prepareGameConfigFn(config));
-	const reordered = configFn(
-		{
-			...config.items,
-			[a]: {
-				...config.items[a],
-				reactions: [
-					...config.items[a]!.reactions!,
-				].reverse(),
-				production: {
-					...config.items[a]!.production!,
-					lines: [
-						...config.items[a]!.production!.lines,
-					].reverse(),
+	const before = compileGraphFactsFn(prepareGameConfigFn(source));
+	const authoredOwner = source.items[ownerUid]!;
+	const after = compileGraphFactsFn(
+		prepareGameConfigFn(
+			configFn(
+				{
+					...source.items,
+					[ownerUid]: {
+						...authoredOwner,
+						interval: [
+							...authoredOwner.interval!,
+						].reverse(),
+						production: {
+							...authoredOwner.production!,
+							lines: [
+								...authoredOwner.production!.lines,
+							].reverse(),
+						},
+					},
 				},
-			},
-		},
-		{},
-	);
-	const after = compileGraphFactsFn(prepareGameConfigFn(reordered));
-	const reactionOperationIds = [
-		a,
-		"B",
-	].map((ownerUid) =>
-		JSON.stringify([
-			`item:${ownerUid}`,
-			"reaction",
-			"R",
-		]),
-	);
-	expect(before.operations.filter(({ id }) => reactionOperationIds.includes(id))).toHaveLength(2);
-	const trigger = before.edges.find(
-		(edge) =>
-			edge.kind === "reaction-condition" && edge.operationId === reactionOperationIds[0],
-	);
-	expect(trigger).toMatchObject({
-		to: readGraphLogicIdFn({
-			kind: "condition",
-			ownerItemUid: a,
-			uid: "condition:daytime",
-		}),
-		source: [
-			"items",
-			a,
-			"reactions",
-			0,
-			"conditionUid",
-		],
-	});
-	expect(after.edges.find(({ id }) => id === trigger?.id)?.source).toEqual([
-		"items",
-		a,
-		"reactions",
-		1,
-		"conditionUid",
-	]);
-	expect(before.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
-		kind: "reaction",
-		data: {
-			uid: "R",
-		},
-		source: [
-			"items",
-			a,
-			"reactions",
-			0,
-		],
-	});
-	expect(after.operations.find(({ id }) => id === reactionOperationIds[0])).toMatchObject({
-		kind: "reaction",
-		data: {
-			uid: "R",
-		},
-		source: [
-			"items",
-			a,
-			"reactions",
-			1,
-		],
-	});
-	expect(
-		before.operations.filter(
-			(operation) => operation.kind === "reaction" && operation.owner === `item:${a}`,
+				{},
+			),
 		),
+	);
+	const operationId = JSON.stringify([
+		`item:${ownerUid}`,
+		"interval",
+		"pulse",
+	]);
+	expect(
+		before.operations.filter(({ kind, data }) => kind === "interval" && data.uid === "pulse"),
 	).toHaveLength(2);
+	expect(before.operations.find(({ id }) => id === operationId)?.source).toEqual([
+		"items",
+		ownerUid,
+		"interval",
+		0,
+	]);
+	expect(after.operations.find(({ id }) => id === operationId)?.source).toEqual([
+		"items",
+		ownerUid,
+		"interval",
+		1,
+	]);
+	expect(new Set(before.operations.map(({ id }) => id)).size).toBe(before.operations.length);
+	expect(new Set(before.edges.map(({ id }) => id)).size).toBe(before.edges.length);
+	expect(after.edges.map(({ id }) => id).sort()).toEqual(before.edges.map(({ id }) => id).sort());
+	const gate = before.edges.find(
+		({ kind, operationId: id }) => kind === "outcome-set-condition" && id === operationId,
+	);
+	expect(gate).toMatchObject({
+		source: [
+			"items",
+			ownerUid,
+			"interval",
+			0,
+			"available",
+		],
+	});
 	expect(
 		compileGraphOperationIndexFn(before).participants.filter(
-			({ edgeId }) => edgeId === trigger?.id,
+			({ edgeId }) => edgeId === gate?.id,
 		),
 	).toMatchObject([
 		{
 			role: "reference",
-			nodeId: trigger?.to,
+			nodeId: gate?.to,
 		},
 	]);
 	expect(
 		compileGraphOperationIndexFn(before).operations.find(
-			({ operation }) => operation.id === reactionOperationIds[0],
+			({ operation }) => operation.id === operationId,
 		)?.sources,
 	).toEqual([
 		{
-			node: `item:${a}`,
+			node: `item:${ownerUid}`,
 			role: "owner",
 		},
 	]);
-	expect(
-		after.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id),
-	).toEqual(before.nodes.filter(({ ownerItemUid }) => ownerItemUid === a).map(({ id }) => id));
-	expect(new Set(before.operations.map((operation) => operation.id)).size).toBe(
-		before.operations.length,
-	);
-	expect(before.operations.find(({ id }) => id === boundOperationId)).toMatchObject({
-		kind: "line",
-		data: {
-			uid: boundUid,
-		},
-	});
-	expect(
-		before.operations.find(
-			(operation) => operation.kind === "interval" && operation.owner === `item:${a}`,
-		),
-	).toMatchObject({
-		kind: "interval",
-		data: {
-			uid: "interval",
-		},
-	});
-
-	expect(new Set(before.edges.map((edge) => edge.id)).size).toBe(before.edges.length);
-	expect(after.edges.map((edge) => edge.id).sort()).toEqual(
-		before.edges.map((edge) => edge.id).sort(),
-	);
-	const original = before.edges.find(
-		(edge) =>
-			edge.kind === "reaction-item-outcome" && edge.operationId === reactionOperationIds[0],
+	const output = before.edges.find(
+		({ kind, operationId: id }) => kind === "interval-item-outcome" && id === operationId,
 	)!;
-	expect(after.edges.find((edge) => edge.id === original.id)?.source).toEqual([
+	expect(after.edges.find(({ id }) => id === output.id)?.source).toEqual([
 		"items",
-		a,
-		"reactions",
+		ownerUid,
+		"interval",
 		1,
 		"sets",
 		0,

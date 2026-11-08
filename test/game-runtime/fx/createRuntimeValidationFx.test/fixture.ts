@@ -33,25 +33,6 @@ export const loaded = prepareGameConfigFn({
 					max: 10,
 				},
 			],
-			reactions: [
-				{
-					uid: "watch",
-					title: "Watch",
-					conditionUid: "condition:daytime",
-					type: "roll",
-					roll: [
-						{
-							chance: 0,
-							outcome: [
-								{
-									type: "time",
-									time: 0,
-								},
-							],
-						},
-					],
-				},
-			],
 		},
 	},
 	spaces: startTestConfig.spaces.map((definition) =>
@@ -99,12 +80,6 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		counters: {
 			energy: {
 				value: 2,
-			},
-		},
-		reactions: {
-			watch: {
-				status: "armed",
-				sequence: 0,
 			},
 		},
 	})),

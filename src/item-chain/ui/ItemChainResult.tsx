@@ -270,12 +270,6 @@ const OperationSummary = ({
 		)
 		.with(
 			{
-				kind: "reaction",
-			},
-			({ data }) => <h4 className="font-semibold">{data.title}</h4>,
-		)
-		.with(
-			{
 				kind: "interval",
 			},
 			({ data }) => (
@@ -465,7 +459,7 @@ const OperationResults = ({
 		)
 		.with(
 			{
-				kind: P.union("interval", "reaction", "interaction-branch"),
+				kind: P.union("interval", "interaction-branch"),
 			},
 			({ data }) => data,
 		)

@@ -1,7 +1,6 @@
 import { DropHelp } from "~/production-authoring/ui/DropHelp";
 import { OrderHelp } from "~/production-authoring/ui/OrderHelp";
 import { ConditionHelp } from "~/condition/ui/ConditionHelp";
-import { ReactionHelp } from "~/reaction/ui/ReactionHelp";
 import { Markdown } from "~/ui/ui/Markdown";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
@@ -45,16 +44,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 					"Read non-blocking authoring advisories from the accepted project configuration. Each finding explains the behavior, its evidence and limits, and a suggested change. Source links open the relevant Item section or local definition. Fixes use ordinary Edit and Save.\n\nThe report refreshes after accepted edits. Unsaved drafts and live Board state are not analyzed. Export text shares the same findings and revision, including coverage limits. No supported pitfalls found is not a guarantee of safe or complete gameplay."
 				}
 			</Markdown>
-		),
-	},
-	reactions: {
-		title: ReactionHelp.title,
-		content: (
-			<>
-				{ReactionHelp.content}
-				<DropHelp />
-				<OrderHelp />
-			</>
 		),
 	},
 	production: {
@@ -117,7 +106,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 			<>
 				<Markdown>
 					{
-						"Intervals each attempt an action at their own period, in authored order. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
+						"Intervals each attempt an action at their own period, in authored order. Optional **Available** is checked at each pulse; when it passes, the complete Outcome plan is attempted atomically once. Success keeps the Interval repeating. Replace the Item to enter a new phase with different intervals. Open **Outcomes** to choose a direct sequence, ordered Rolls or Weighted sets. Outcomes make each change explicitly; an empty sequence is a valid idle alternative.\n\nFor example, set a Tree to drop fruit every 30 seconds. A blocked attempt spends nothing and the next pulse tries again. Time away from the Board does not build up missed attempts.\n\nRemoving an Interval removes its period and action from the definition."
 					}
 				</Markdown>
 				<DropHelp />

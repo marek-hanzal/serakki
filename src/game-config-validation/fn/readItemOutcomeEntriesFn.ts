@@ -3,7 +3,6 @@ import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInt
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readTimerOutcomeEntriesFn } from "~/item-schedule/fn/readTimerOutcomeEntriesFn";
-import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";
 
 import { readOutcomePlanEntriesFn } from "~/outcome/fn/readOutcomePlanEntriesFn";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
@@ -31,10 +30,7 @@ export const readItemOutcomeEntriesFn = ({
 			itemUid,
 			item,
 		}),
-		[
-			...readTimerOutcomeEntriesFn(item),
-			...readReactionOutcomeEntriesFn(item),
-		].map(({ outcome, path }) => ({
+		readTimerOutcomeEntriesFn(item).map(({ outcome, path }) => ({
 			outcome,
 			path: [
 				"items",

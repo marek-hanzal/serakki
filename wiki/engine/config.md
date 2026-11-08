@@ -10,7 +10,7 @@ A world combines **Items**, **Spaces**, and the rules that connect them.
 | [**Items**](../studio/authoring.md) | Define objects, creatures, tools, and their controls. |
 | [**Spaces**](../studio/authoring.md#draw-a-playable-shape) | Shape Boards, place starting Items, and select an Atmosphere. |
 | [**Production and Inputs**](../studio/inputs.md) | Define timed recipes, ingredients, and costs. |
-| [**Intervals and Reactions**](../studio/gameplay.md) | Make Items act periodically or respond to a Condition. |
+| [**Conditional Intervals**](../studio/gameplay.md) | Make Items act periodically or respond to a Condition. |
 | [**Apply / Receive rules**](../studio/interactions.md) and [**Move**](../studio/movement.md) | Define manual interactions and automatic movement. |
 | [**Order**](../studio/orders.md) | Assign one Production request to a selected Item. |
 | [**Rules and Conditions**](../studio/rules.md) | Check surroundings, arrangements, values, light, time, and the current Space. |

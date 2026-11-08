@@ -35,7 +35,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					"line-item-outcome",
 					"interval-item-outcome",
 					"interaction-item-outcome",
-					"reaction-item-outcome",
 				),
 				outcome: {
 					type: "item",
@@ -279,18 +278,6 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 					line.availableConditionUid,
 					line.runWhileConditionUid,
 					line.visibleConditionUid,
-				],
-			}),
-		)
-		.with(
-			{
-				kind: "reaction",
-			},
-			(reaction) => ({
-				selfItemUids: reaction.selfItemUids,
-				conditions: [
-					reaction.availableConditionUid,
-					reaction.reactionConditionUid,
 				],
 			}),
 		)

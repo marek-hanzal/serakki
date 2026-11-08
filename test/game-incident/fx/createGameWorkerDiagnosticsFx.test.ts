@@ -195,10 +195,6 @@ describe("Game diagnostics", () => {
 			speedMultiplier: 20,
 			items: 187,
 			jobs: 180,
-			reactionEvaluations: 12,
-			reactionAttempts: 3,
-			reactionWaves: 2,
-			reactionRejections: 0,
 		};
 		performanceListener?.(sample);
 		expect(

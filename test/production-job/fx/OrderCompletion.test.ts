@@ -13,9 +13,9 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	const config = configFn();
 	for (const line of config.items.forge.production!.lines) line.runWhile = undefined;
 	const source = config.items.water;
-	const { uid, title, conditionUid, ...plan } = source.reactions![0];
+	const { uid, intervalMs, available, ...plan } = source.interval![0];
 	const outcome = OutcomePlanSchema.parse(plan);
-	source.reactions = undefined;
+	source.interval = undefined;
 
 	source.production = {
 		lines: [

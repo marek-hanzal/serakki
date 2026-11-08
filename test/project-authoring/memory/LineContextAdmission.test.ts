@@ -53,23 +53,6 @@ it.each([
 		],
 	},
 	{
-		name: "Reaction",
-		fields: {
-			reactions: [
-				{
-					uid: "reaction",
-					title: "Reaction",
-					conditionUid: "condition:daytime",
-					...transport,
-				},
-			],
-		},
-		path: [
-			"reactions",
-			0,
-		],
-	},
-	{
 		name: "direct Interval",
 		fields: {
 			interval: [

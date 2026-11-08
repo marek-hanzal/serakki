@@ -8,8 +8,8 @@ import { validateConfigReferencesFn } from "~/game-config-validation/fn/validate
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-// An Item Reaction must not smuggle a dangling saved assignment past core admission.
-it("guards Atmosphere Outcome references in Item Reactions without clearing the explicit choice", async () => {
+// An Item Interval must not smuggle a dangling saved assignment past core admission.
+it("guards Atmosphere Outcome references in Item Intervals without clearing the explicit choice", async () => {
 	const source = structuredClone(studioTestPayload.config);
 	source.atmospheres.push({
 		...source.atmospheres[0]!,
@@ -37,11 +37,10 @@ it("guards Atmosphere Outcome references in Item Reactions without clearing the 
 			},
 		],
 	});
-	source.items.water.reactions = [
+	source.items.water.interval = [
 		{
-			uid: "react",
-			title: "React",
-			conditionUid: "condition:daytime",
+			uid: "pulse",
+			intervalMs: 1000,
 			...plan,
 		},
 	];
@@ -65,7 +64,7 @@ it("guards Atmosphere Outcome references in Item Reactions without clearing the 
 		...serializeGameConfigFn(saved.config),
 		atmospheres: config.atmospheres.filter(({ uid }) => uid !== "choice"),
 	};
-	const path = "items.water.reactions.0.sets.0.roll.0.outcome.0.atmosphereUid";
+	const path = "items.water.interval.0.sets.0.roll.0.outcome.0.atmosphereUid";
 	const diagnostics = validateConfigReferencesFn({
 		config: prepareGameConfigFn(GameConfigSchema.parse(candidate)),
 		provenance: {

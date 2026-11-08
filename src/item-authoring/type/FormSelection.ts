@@ -14,7 +14,6 @@ export interface FormSelection {
 	readonly ruleSetUid?: string;
 	readonly conditionUid?: string;
 	readonly counterUid?: string;
-	readonly reactionUid?: string;
 	readonly intervalUid?: string;
 	readonly productionUid?: string;
 }

@@ -238,11 +238,10 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 			forge: {
 				...item,
 				production: undefined,
-				reactions: [
+				interval: [
 					{
-						uid: "reaction",
-						title: "Immediate",
-						conditionUid: "balance",
+						uid: "immediate",
+						intervalMs: 100,
 						type: "roll",
 						roll: [
 							{

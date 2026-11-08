@@ -82,7 +82,7 @@ builds, browser and Node bindings and comparison results stay under
 `argc rust-format` formats this experiment. `argc rust-build` emits both Node and
 browser WASM modules; `argc rust-shadow` builds them, typechecks the replay entrypoints
 and compares current TS scalar controls, paid Production starts, Job completion, Intervals,
-Reactions, Atmosphere and all Outcome variants through fixed-step replay, including State and ordered events
+Atmosphere and all Outcome variants through fixed-step replay, including State and ordered events
 with Rust/WASM over shared synthetic content. It does not launch or alter
 the active Game. Standalone replay does not establish browser/Electron Worker execution
 or performance. The ordinary application check does not require Rust yet.

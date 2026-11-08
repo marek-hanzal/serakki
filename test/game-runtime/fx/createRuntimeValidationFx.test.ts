@@ -159,17 +159,6 @@ const invalidLocalStates: readonly [
 		},
 	],
 	[
-		"Reaction",
-		{
-			reactions: {
-				watch: {
-					status: "waiting",
-					sequence: 0,
-				},
-			},
-		},
-	],
-	[
 		"Schedule",
 		{
 			schedule: {

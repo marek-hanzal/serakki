@@ -1,6 +1,6 @@
 # Actions and timing
 
-Choose how an Item acts, then author its Outcomes. **Production** adds a recipe, Inputs and work duration. **Intervals**, **Reactions** and **Apply / Receive** run Outcomes directly.
+Choose how an Item acts, then author its Outcomes. **Production** adds a recipe, Inputs and work duration. **Intervals** and **Apply / Receive** run Outcomes directly.
 
 ## Choose a trigger
 
@@ -8,20 +8,11 @@ Choose how an Item acts, then author its Outcomes. **Production** adds a recipe,
 | --- | --- | --- |
 | **Production** | The player starts a job. Production owns its recipe and duration. | Cook food or craft a tool. |
 | **Interval** | Repeated attempts, separated by the chosen duration. | Grow fruit or make a creature wander. |
-| **Reaction** | A Condition becomes true and has not completed this activation. | Open a door when a lever is pulled. |
 | **Apply / Receive** | An Item is dropped onto a matching Item. | Use a hammer on a foundation. [See selection and failure rules.](interactions.md) |
 
 Gameplay belongs to Items. Place an Item such as a burrow, beacon or controller in a Space to make that place active.
 
 [Add a rabbit spawner with an Item Interval.](examples/living-space.md)
-
-## Configure a Reaction
-
-Open **Behavior → Reactions** on an Item. Select a row or choose **Create reaction** to open the editor next to the list. Set its **Name** and trigger **Condition**. An optional **Available** Condition makes the Reaction wait while that requirement is false.
-
-Choose **Set up outcomes**, then **Direct outcomes**, **Rolls**, or **Weighted sets**. Add results through **Create outcome**.
-
-**A Reaction runs once per activation.** A Condition staying true keeps a completed Reaction settled. It must become false before that Reaction can rearm.
 
 ## Configure an Interval
 
@@ -30,6 +21,8 @@ Open **Behavior → Interval → Create interval** and enter its **Period (mm:ss
 For **Rolls** or **Weighted sets**, click **Clear** beside **View outcomes** and choose the plan type. Each weighted set has its own weight and optional Available Condition. An empty direct set is an idle alternative.
 
 The Interval's **Available** Condition gates each pulse. A failed requirement spends that pulse; the clock continues to its next period. Several Intervals on one Item each have their own period and run in list order when due.
+
+Use a conditional Interval to open a door when a lever is on. On each pulse, check the lever and Replace the closed door with its open form. The retired closed door ends that timer. A surviving owner repeats after success, so use a consumed ticket, a real Counter or an explicit phase when behavior should end. Chained changes take their ordinary pulses; a newly created owner starts with a full period.
 
 ## Configure Production
 

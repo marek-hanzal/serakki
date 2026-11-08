@@ -5,7 +5,7 @@ import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export type TimeOutcomePath = "job" | "interval" | "reaction";
+export type TimeOutcomePath = "job" | "interval";
 
 export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
 	OutcomePlanSchema.parse({
@@ -180,17 +180,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 								},
 							]
 						: undefined,
-				reactions:
-					path === "reaction"
-						? [
-								{
-									uid: "clock-due",
-									title: "Clock due",
-									conditionUid: "due",
-									...clockLine.outcome,
-								},
-							]
-						: undefined,
 			},
 			water: {
 				...base.items.water,
@@ -205,11 +194,11 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 					},
 				],
 
-				reactions: [
+				interval: [
 					{
 						uid: "on-noon",
-						title: "On noon",
-						conditionUid: "noon",
+						intervalMs: 100,
+						available: "noon",
 						...tableFn([
 							{
 								type: "counter",

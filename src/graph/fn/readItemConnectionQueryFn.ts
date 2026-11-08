@@ -33,7 +33,6 @@ export const readItemConnectionQueryFn = (
 			"item-counter",
 			"line-condition",
 			"interaction-condition",
-			"reaction-condition",
 			"outcome-set-condition",
 			"outcome-condition",
 		])
@@ -45,7 +44,6 @@ export const readItemConnectionQueryFn = (
 			"line-item-outcome",
 			"interval-item-outcome",
 			"interaction-item-outcome",
-			"reaction-item-outcome",
 			"replace-outcome",
 			"space-outcome",
 			"space-reset-outcome",

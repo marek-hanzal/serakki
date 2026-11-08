@@ -1,4 +1,3 @@
-use serde::Serialize;
 use std::collections::HashSet;
 
 use crate::condition::evaluate_condition;
@@ -13,15 +12,6 @@ use crate::runtime_identity::RuntimeIdentity;
 
 const STEP_MS: u64 = 100;
 const BACKGROUND_SLOTS: u64 = 50;
-
-/// Exact successful simulation result, aggregated over this one explicit replay budget.
-#[derive(Default, Debug, PartialEq, Eq, Serialize)]
-pub struct ReplayWork {
-    pub evaluations: u64,
-    pub attempts: u64,
-    pub waves: u64,
-    pub rejections: u64,
-}
 
 fn simulation_spaces(state: &CheckpointState, cursor: u64) -> HashSet<String> {
     let mut spaces = HashSet::from([state.current_space.clone()]);
@@ -104,14 +94,13 @@ pub fn replay(
     elapsed_ms: u64,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-) -> Result<ReplayWork, EngineError> {
+) -> Result<(), EngineError> {
     if !elapsed_ms.is_multiple_of(STEP_MS) {
         return Err(EngineError::new(
             ErrorKind::InvalidMessage,
             "Tick budget must contain whole 100 ms steps.",
         ));
     }
-    let mut work = ReplayWork::default();
     for _ in 0..elapsed_ms / STEP_MS {
         let step_start = draft.state.clone();
         let cursor = draft.state.space_simulation_cursor.unwrap_or(0) % BACKGROUND_SLOTS;
@@ -141,11 +130,6 @@ pub fn replay(
         }
         crate::item_schedule::advance(draft, &step_start, &spaces, config, identity)?;
         crate::atmosphere::advance(&mut draft.state, &spaces)?;
-        let reacted = crate::reaction::settle(draft, &spaces, config, identity)?;
-        work.evaluations += reacted.evaluations;
-        work.attempts += reacted.attempts;
-        work.waves += reacted.waves;
-        work.rejections += u64::from(reacted.limited);
         if draft.state.current_space != previous_space
             && draft
                 .state
@@ -156,5 +140,5 @@ pub fn replay(
         }
         draft.state.space_simulation_cursor = Some((cursor + 1) % BACKGROUND_SLOTS);
     }
-    Ok(work)
+    Ok(())
 }

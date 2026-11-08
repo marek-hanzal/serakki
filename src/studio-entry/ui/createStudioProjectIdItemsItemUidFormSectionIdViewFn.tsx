@@ -1,5 +1,4 @@
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
-import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 import { LightingSection } from "~/item-authoring/ui/LightingSection";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -70,7 +69,6 @@ export const createStudioProjectIdItemsItemUidFormSectionIdViewFn = createClient
 						return <TimerSection />;
 					})
 					.with("conditions", () => <ConditionsSection />)
-					.with("reactions", () => <ReactionsSection />)
 					.with("production", () => {
 						return <ProductionSection />;
 					})

@@ -26,7 +26,7 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 
 ## Remove a live instance
 
-`remove_item` takes `data: { itemId }` with an exact live Board identity and requires Manual mode. It uses canonical cheat removal and returns `itemId`, `itemUid` and `previousLocation` only after commit. Ordinary active work blocks removal; use `cancel_job` first. Removal destroys the owner’s Inventory Spaces and their contents/work without expiry or completion reactions. Consumed identities no longer exist, and no buffer or reserved tool must be returned. Removal does not advance time, reset the Board or edit authored data.
+`remove_item` takes `data: { itemId }` with an exact live Board identity and requires Manual mode. It uses canonical cheat removal and returns `itemId`, `itemUid` and `previousLocation` only after commit. Ordinary active work blocks removal; use `cancel_job` first. Removal destroys the owner’s Inventory Spaces and their contents/work without timer or completion Outcomes. Consumed identities no longer exist, and no buffer or reserved tool must be returned. Removal does not advance time, reset the Board or edit authored data.
 
 ## Production controls
 
@@ -60,7 +60,7 @@ Use `runtime_instances_json` for compact live identities, definition UIDs/titles
 
 ## Full Board and runtime snapshots
 
-Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish active, defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, Item Reaction and timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
+Use read-only `board_snapshot` and `runtime_snapshot` when no simulation mutation or ordered intermediate read is needed. Board reads distinguish active, defined-but-uninitialized and unknown Spaces. Disabled cells appear as `#`, enabled empty cells as `.`, and occupied symbols name exact live Board identities. Runtime reads include live Items, Jobs, Item timer state with exact initialized Space instances. A focused `itemId` read includes that owner, its work and owned Inventory Spaces. Consumed identities and destroyed rooms are absent. No buffers, reserved identities or deliveries are serialized. The ordered `runtime` batch step accepts the same focused owner.
 
 # Cookbook: typed live proof
 

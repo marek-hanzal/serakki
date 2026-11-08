@@ -79,42 +79,6 @@ describe("forceDeleteFx", () => {
 					}),
 				},
 			],
-			reactions: [
-				{
-					uid: "reaction:clock",
-					title: "Clock strike",
-					conditionUid: "condition:daytime",
-					...OutcomePlanSchema.parse(waterOutput),
-				},
-				{
-					uid: "reaction:retained",
-					title: "Still useful",
-					conditionUid: "condition:daytime",
-					type: "roll-set",
-					sets: [
-						{
-							type: "sequence",
-							weight: 5,
-							outcome: [
-								{
-									type: "time",
-									time: 360,
-								},
-							],
-						},
-						{
-							type: "sequence",
-							weight: 2,
-							outcome: [
-								{
-									type: "time",
-									time: 720,
-								},
-							],
-						},
-					],
-				},
-			],
 			production: {
 				lines: [
 					{
@@ -165,21 +129,11 @@ describe("forceDeleteFx", () => {
 					},
 				},
 			],
-			reactions: [
-				clock.reactions[1],
-			],
 			interval: undefined,
 			production: {
 				lines: [],
 			},
 		});
-		expect(result.impact.removedReactions).toEqual([
-			{
-				ownerItemUid: "clock",
-				reactionUid: "reaction:clock",
-				title: "Clock strike",
-			},
-		]);
 	});
 
 	it("removes every directly referencing structure and keeps unrelated authoring intact", () => {
@@ -253,20 +207,6 @@ describe("forceDeleteFx", () => {
 							...waterOutput,
 						},
 					],
-					reactions: [
-						{
-							uid: "replace-with-water",
-							title: "Replace with water",
-							conditionUid: "condition:daytime",
-							type: "sequence",
-							outcome: [
-								{
-									type: "replace",
-									itemUid: "water",
-								},
-							],
-						},
-					],
 					interactions: [
 						{
 							uid: "mixed",
@@ -323,7 +263,6 @@ describe("forceDeleteFx", () => {
 			},
 		});
 		expect(result.config.itemById.get("partner")?.interactions?.[0].dragged).toBeUndefined();
-		expect(result.config.itemById.get("partner")?.reactions).toEqual([]);
 		expect(result.config.itemById.get("partner")?.interval).toBeUndefined();
 		expect(result.config.itemById.get("producer")).toMatchObject({
 			production: {
@@ -358,13 +297,6 @@ describe("forceDeleteFx", () => {
 					ownerItemUid: "partner",
 					ruleNumber: 1,
 					branch: "dragged",
-				},
-			],
-			removedReactions: [
-				{
-					ownerItemUid: "partner",
-					reactionUid: "replace-with-water",
-					title: "Replace with water",
 				},
 			],
 			clearedIntervalOutputs: [

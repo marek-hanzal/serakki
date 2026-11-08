@@ -62658,7 +62658,6 @@
 						"available": "5f71c3ad-6a26-4e67-a099-91a70557830f"
 					}
 				],
-				"reactions": [],
 				"production": {
 					"lines": [
 						{
@@ -69533,7 +69532,6 @@
 				},
 				"counters": [],
 				"conditions": [],
-				"reactions": [],
 				"production": {
 					"lines": [
 						{
@@ -83301,7 +83299,7 @@
 			"sw3mzrix6hutszu2hgvioo62": {
 				"uid": "sw3mzrix6hutszu2hgvioo62",
 				"title": "Carpenter's Workbench",
-				"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+				"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut. Careful work uses focus. Take a breather to recover; a nearby campfire restores one Focus and eases one Fatigue every ten seconds of local simulation.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -83368,26 +83366,6 @@
 							},
 							"min": 1
 						}
-					}
-				],
-				"reactions": [
-					{
-						"uid": "262152d5-d107-4ee5-99ac-3ffcf9b5fd69",
-						"title": "Campfire respite",
-						"conditionUid": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "counter",
-								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
-								"delta": 4
-							},
-							{
-								"type": "counter",
-								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
-								"delta": -4
-							}
-						]
 					}
 				],
 				"production": {
@@ -83461,7 +83439,27 @@
 							"ui": "default"
 						}
 					]
-				}
+				},
+				"interval": [
+					{
+						"uid": "262152d5-d107-4ee5-99ac-3ffcf9b5fd69",
+						"intervalMs": 10000,
+						"available": "af220db9-60e6-5f8e-b1bb-61ce74c60371",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "counter",
+								"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+								"delta": 1
+							},
+							{
+								"type": "counter",
+								"counterUid": "87ed1ffd-36b3-5cd3-a179-48215ed98956",
+								"delta": -1
+							}
+						]
+					}
+				]
 			},
 			"szkt1qov1t00idhwb1ziwajr": {
 				"uid": "szkt1qov1t00idhwb1ziwajr",
@@ -83484,8 +83482,7 @@
 						"initial": 3
 					}
 				],
-				"conditions": [],
-				"reactions": []
+				"conditions": []
 			},
 			"szo6ndm4nwb2ma8mqmkxj6pq": {
 				"uid": "szo6ndm4nwb2ma8mqmkxj6pq",
@@ -95890,7 +95887,7 @@
 			"9cd73b85-494b-43af-9cf0-9e52f821f88a": {
 				"uid": "9cd73b85-494b-43af-9cf0-9e52f821f88a",
 				"title": "Order Desk",
-				"description": "## The Order Workshop\n\nAn optional workshop for trying production orders. A ticket beside this desk places one order for **Roast a Skewer — 8 seconds**. The nearer oven has no Ready Sign, so the next oven accepts it. The ticket is consumed only when an oven accepts.\n\nThe accepted order waits for an Apple Skewer. Click the Supply Crate to send one through ordinary delivery, then watch the oven work. Click **Write a Ticket** here to place another order. A full or closed oven leaves the ticket waiting. Move the Ready Sign beside another oven to change which one can accept.\n\nThe two roasting actions use the same recipe with different durations. Orders choose the eight-second use, even though the two-second use is Default.",
+				"description": "## The Order Workshop\n\nWrite a ticket and leave it beside this desk. Each ticket tries once per second to start **Roast a Skewer — 8 seconds** on an idle, ready oven. An Apple Skewer must already be available. The ticket is consumed atomically only when an oven starts paid work. A busy oven, missing Ready Sign or missing skewer leaves the ticket for a later pulse.\n\nClick the Supply Crate to send a skewer, then watch the oven work. Move the Ready Sign beside another oven to change which can start. Paid work pauses when its sign is removed and resumes when the sign returns. The two-second roasting recipe remains available manually.",
 				"ui": "production",
 				"trigger": "open",
 				"progress": "default",
@@ -95898,43 +95895,7 @@
 					"scale": 1,
 					"materialUid": "0d4d4f0b-d3d2-4727-8d35-bee841340567"
 				},
-				"conditions": [
-					{
-						"uid": "99798374-65a7-459f-9a88-a2302a53af43",
-						"title": "Ticket beside the desk",
-						"root": {
-							"query": {
-								"selector": {
-									"type": "item",
-									"itemUid": "c3139b64-654e-4d60-849d-38555b18f18c"
-								},
-								"distance": "close"
-							},
-							"type": "range",
-							"min": 1,
-							"not": false
-						}
-					}
-				],
-				"reactions": [
-					{
-						"uid": "0cacc36d-8432-447b-b6f9-c638d0302100",
-						"title": "Send an Order",
-						"conditionUid": "99798374-65a7-459f-9a88-a2302a53af43",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "order",
-								"target": {
-									"type": "query",
-									"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
-									"distance": "any"
-								},
-								"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
-							}
-						]
-					}
-				],
+				"conditions": [],
 				"production": {
 					"lines": [
 						{
@@ -95980,7 +95941,45 @@
 					"scale": 1,
 					"materialUid": "a313fecc-1824-42c7-90da-f171af1930a9"
 				},
-				"conditions": []
+				"conditions": [
+					{
+						"uid": "ticket:beside-desk",
+						"title": "Beside the Order Desk",
+						"root": {
+							"type": "range",
+							"query": {
+								"selector": {
+									"type": "item",
+									"itemUid": "9cd73b85-494b-43af-9cf0-9e52f821f88a"
+								},
+								"distance": "close"
+							},
+							"min": 1
+						}
+					}
+				],
+				"interval": [
+					{
+						"uid": "ticket:send-order",
+						"intervalMs": 1000,
+						"available": "ticket:beside-desk",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "order",
+								"target": {
+									"type": "query",
+									"itemUid": "2ae0b255-bbc3-4705-a321-6418b8e731be",
+									"distance": "any"
+								},
+								"productionUid": "5ad1f2df-eea4-440d-b167-613a161f5f9b"
+							},
+							{
+								"type": "remove"
+							}
+						]
+					}
+				]
 			},
 			"2ae0b255-bbc3-4705-a321-6418b8e731be": {
 				"uid": "2ae0b255-bbc3-4705-a321-6418b8e731be",

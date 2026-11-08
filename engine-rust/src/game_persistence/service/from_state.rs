@@ -12,7 +12,6 @@ use crate::game_persistence::CheckpointState;
 use crate::game_time::GameTime;
 use crate::item_location::BoardLocation;
 use crate::job::Job;
-use crate::reaction_state::ReactionState;
 use crate::runtime_admission::assert_valid;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::schedule_state::ScheduleState;
@@ -29,10 +28,6 @@ struct SavedItem {
     inventories: Option<BTreeMap<String, String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     schedule: Option<ScheduleState>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    reactions: Option<BTreeMap<String, ReactionState>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    reaction_sequence: Option<u64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     interaction_sequence: Option<u64>,
 }
@@ -66,7 +61,7 @@ fn invalid_state(error: impl std::fmt::Display) -> EngineError {
 
 /// Hydrates the requested portable State, never a normalized TS checkpoint. Definition
 /// resolution precedes each fresh revision draw in saved Item order. Receipts and stable
-/// ownership are retained exactly; no constructor, clock, Reaction or Outcome runs here.
+/// ownership are retained exactly; no constructor, clock or Outcome runs here.
 pub fn from_state(
     source: Value,
     config: &GameConfig,

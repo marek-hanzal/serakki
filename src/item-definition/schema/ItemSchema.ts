@@ -13,7 +13,6 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
-import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
@@ -69,7 +68,7 @@ export const ItemSchema = z
 				"action",
 			])
 			.describe(
-				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
+				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes timers or other gameplay.",
 			),
 		progress: ItemProgressEnumSchema.describe(
 			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
@@ -129,21 +128,6 @@ export const ItemSchema = z
 				"Interval UIDs must be unique within this owner.",
 			)
 			.optional(),
-		reactions: z
-			.array(ReactionSchema)
-			.refine(
-				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
-				"Reaction UIDs must be unique within this Item.",
-			)
-			.optional()
-			.describe(
-				"This Item's Condition-gated Reactions with direct sequences, rolls or weighted Outcome sets, waiting until success or no-op.",
-			)
-			.meta({
-				"x-serakki-canonical-validation": [
-					"unique-item-reaction-uids",
-				],
-			}),
 		production: ProductionSchema.optional().describe(
 			"Optional Production capability with owned recipes and one active Job per instance.",
 		),
@@ -185,7 +169,7 @@ export const ItemSchema = z
 		"x-serakki-canonical-validation": [
 			"action-has-one-production-recipe",
 		],
-		description: "An ordinary Item with Production, Intervals and Reactions.",
+		description: "An ordinary Item with Production and Intervals.",
 	});
 
 export type ItemSchema = typeof ItemSchema;

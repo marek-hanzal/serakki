@@ -8,7 +8,6 @@ import type { OutcomeRollSchema } from "~/outcome/schema/OutcomeRollSchema";
 import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSchema";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Local production edits may be incomplete. Canonical parsing alone grants non-empty guarantees. */
 export namespace ProductionDraft {
@@ -46,17 +45,6 @@ export namespace ProductionDraft {
 	export type InteractionBranch = OutcomeTable & Pick<InteractionBranchSchema.Type, "available">;
 
 	export type Interval = Pick<IntervalSchema.Type, "uid" | "intervalMs" | "available"> &
-		(
-			| OutcomeTable
-			| {
-					readonly type?: never;
-			  }
-		);
-
-	export type Reaction = Pick<
-		ReactionSchema.Type,
-		"uid" | "title" | "conditionUid" | "available"
-	> &
 		(
 			| OutcomeTable
 			| {

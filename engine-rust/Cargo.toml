@@ -33,10 +33,6 @@ name = "intervals"
 path = "../test/engine-rust/intervals.rs"
 
 [[test]]
-name = "reactions"
-path = "../test/engine-rust/reactions.rs"
-
-[[test]]
 name = "lifecycle_interaction"
 path = "../test/engine-rust/lifecycle_interaction.rs"
 

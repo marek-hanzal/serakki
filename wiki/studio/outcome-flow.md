@@ -21,7 +21,7 @@ All selected results resolve before the first change. An unavailable set, failed
 
 A positioned Drop uses its coordinates as the nearest-free placement anchor after ordinary destination initialization. It creates the complete quantity without invoking Apply / Receive.
 
-For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. Use a Reaction to observe the resulting state.
+For example, **Time → Midnight** does not make a later Night-gated Outcome become eligible in the same table. A later conditional Interval pulse can observe the resulting state.
 
 Counter changes still accumulate in order and clip after each change. At Health **2**, with Minimum **0**, **Subtract 5 → Add 2** leaves **2**; **Add 2 → Subtract 5** leaves **0**.
 
@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected Apply / Receive rejects, or nobody accepts an Order | Blocks the attempt. |
 
-> **Production can pay for a valid no-op.** Its Inputs were spent when work started. A no-op also finishes a Reaction's activation. Put a waiting requirement on the action's **Available** field so it controls the whole attempt.
+> **Production can pay for a valid no-op.** Its Inputs were spent when work started. Put a waiting requirement on the action's **Available** field so it controls the whole attempt.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 
@@ -47,11 +47,10 @@ Missing authored references are configuration errors, not an invitation to try a
 | Caller | What remains and what happens next |
 | --- | --- |
 | **Manual Apply / Receive** | Undo the whole interaction. The player can retry. |
-| **Reaction** | Undo the attempt and keep waiting while its Condition is true. False rearms it. |
 | **Interval** | Undo the attempt, consume this pulse, and try a new attempt at the next pulse. |
 | **Production completion** | Undo the output attempt, keep the ready Job, and retry its output later. |
 
-Intervals, Reactions and Apply / Receive have no Inputs; their Outcomes roll back together. A consumed timer pulse and elapsed time remain spent.
+Intervals and Apply / Receive have no Inputs; their Outcomes roll back together. A consumed timer pulse and elapsed time remain spent.
 
 Both Apply / Receive branches commit their direct Outcomes together, including nested contacts. See [Movement](movement.md).
 
@@ -63,10 +62,10 @@ This also applies to **zero-duration Production**: it starts and pays, then wait
 
 ## Repeated randomness and cycles
 
-Unchanged Production retries retain their random choices, as does a waiting Reaction activation. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
+Unchanged Production retries retain their random choices. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
 
 Move evaluations share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped; other results continue.
 
-A runaway Reaction cascade has a different policy: its entire Reaction phase rolls back and its entry activations stay faulted until observed false. Earlier simulation phases are outside that rollback.
+Conditional automation follows ordinary timer pulses. Chained Item changes may take several pulses; the simulation does not keep observing until the world settles.
 
 [Manual Apply / Receive rules](interactions.md) · [Movement](movement.md) · [Item lifecycle](item-lifecycle.md) · [Orders](orders.md)

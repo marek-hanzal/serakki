@@ -97,20 +97,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						],
 					},
 				],
-				reactions: [
-					{
-						uid: "edge",
-						title: "Warm up",
-						conditionUid: "condition:daytime",
-						type: "sequence",
-						outcome: [
-							{
-								type: "time",
-								time: 0,
-							},
-						],
-					},
-				],
 				counters: [
 					{
 						uid: "energy",
@@ -180,25 +166,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				},
 			}),
 			B: itemFn("B", {
-				reactions: [
-					{
-						uid: "edge",
-						title: "Cool down",
-						conditionUid: "condition:daytime",
-						type: "roll",
-						roll: [
-							{
-								chance: 0.5,
-								outcome: [
-									{
-										type: "time",
-										time: 0,
-									},
-								],
-							},
-						],
-					},
-				],
 				counters: [
 					{
 						uid: "energy",
@@ -269,7 +236,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			uid: "A",
 			definitions: 2,
 			uses: 2,
-			leaves: 9,
+			leaves: 7,
 			minimum: 4,
 			drop_position: "T:2,0",
 			delta: -0.25,
@@ -434,39 +401,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			owner_maximum: 10,
 			detached_rules: 1,
 		});
-		const reactions = await Effect.runPromise(
-			owner.handleFx({
-				requestId: 8,
-				kind: "query",
-				format: "jsonl",
-				params: [],
-				query: `SELECT r.owner_item_uid,r.uid,r.title,r.action_type,c.title AS condition_title,
-                g.line_uid,(SELECT count(*) FROM outcomes o WHERE o.operation_id=g.id) AS outputs
-                FROM reactions r JOIN conditions c ON c.owner_item_uid=r.owner_item_uid AND c.uid=r.condition_uid
-                JOIN graph_operations g ON g.owner_id=r.owner_id AND g.kind='reaction' AND json_extract(g.json,'$.data.uid')=r.uid
-                ORDER BY r.owner_item_uid`,
-			}),
-		);
-		expect(reactions.split("\n").map((row) => JSON.parse(row))).toEqual([
-			{
-				owner_item_uid: "A",
-				uid: "edge",
-				title: "Warm up",
-				action_type: "sequence",
-				condition_title: "Daytime",
-				line_uid: null,
-				outputs: 1,
-			},
-			{
-				owner_item_uid: "B",
-				uid: "edge",
-				title: "Cool down",
-				action_type: "roll",
-				condition_title: "Daytime",
-				line_uid: null,
-				outputs: 1,
-			},
-		]);
 	} finally {
 		await Effect.runPromise(owner.closeFx);
 	}

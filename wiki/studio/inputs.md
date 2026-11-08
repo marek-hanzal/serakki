@@ -35,7 +35,7 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 | **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change, or use Order to request a Production recipe. |
 | **Item Intervals** | Runs direct Outcomes. Available gates a pulse; Move and Apply / Receive express physical consumption. |
 
-Reactions run direct Outcomes without Inputs. Use the Reaction’s **Available** Condition for a requirement and a **Counter** Outcome for a value change.
+Intervals run direct Outcomes without Inputs. Use the Interval’s **Available** Condition for each pulse and a **Counter** Outcome for a value change. Use Order when the work needs ordinary Production payment and a Job.
 
 **Close** includes diagonals. Material searches include Board Items with running or paused Jobs. Consuming one aborts its work without refund or result.
 

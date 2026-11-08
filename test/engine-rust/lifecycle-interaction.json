@@ -115,15 +115,6 @@
 						"outcome": []
 					}
 				],
-				"reactions": [
-					{
-						"uid": "observe",
-						"title": "Observe",
-						"conditionUid": "old-time",
-						"type": "sequence",
-						"outcome": []
-					}
-				],
 				"production": {
 					"lines": [
 						{
@@ -334,13 +325,6 @@
 						"pulseSequence": 11
 					}
 				},
-				"reactions": {
-					"observe": {
-						"status": "fired",
-						"sequence": 12
-					}
-				},
-				"reactionSequence": 12,
 				"interactionSequence": 9,
 				"inventories": {
 					"room": "[\"inventory\",\"source\",\"room\"]"

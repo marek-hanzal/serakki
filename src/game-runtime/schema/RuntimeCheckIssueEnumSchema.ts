@@ -14,7 +14,6 @@ export const RuntimeCheckIssueEnumSchema = z
 		DuplicateItemId: "item:id:duplicate",
 		ItemSchedule: "item:schedule",
 		CounterState: "item:counter",
-		ReactionState: "item:reaction",
 		LocationOccupied: "location:occupied",
 		LocationUnavailable: "location:unavailable",
 		CurrentPlaylistMissing: "music:playlist-missing",

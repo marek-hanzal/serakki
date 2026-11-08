@@ -30,7 +30,7 @@ These patterns use ordinary Item states and recipes. They are inspired by Serakk
 
 Create separate Off/On lever Items. Each offers a zero-duration Production recipe with Action activation with a direct Replace Outcome selecting the other form.
 
-Give each Closed/Open Bookcase variant a Reaction whose Condition detects the opposite lever state. Its direct Replace Outcome selects the other Bookcase form. The Open Bookcase can also offer a zero-duration Production recipe with Action activation with a Space Outcome entering the archive. The current Item form carries the switch and doorway state.
+Give each Closed/Open Bookcase variant a one-second Interval whose Available Condition detects the opposite lever state. Its direct Replace Outcome selects the other Bookcase form. The Open Bookcase can also offer a zero-duration Production recipe with Action activation with a Space Outcome entering the archive. The current Item form carries the switch and doorway state.
 
 ### A time lever transforms selected room objects
 
@@ -40,9 +40,9 @@ Production interface Simple hides the input list while retaining the Line's requ
 
 ### A conditional change without a Board countdown
 
-Give the waiting Item a Reaction whose trigger Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its direct Replace Outcome selects the revealed supply cart.
+Give the waiting Item a one-second Interval whose Available Condition detects the desired fact. For a mine siding, that can be the presence of a lit Lamp Item. Its direct Replace Outcome selects the revealed supply cart.
 
-The Reaction waits while its trigger is true until its direct Outcomes succeed. Use another Item form with an opposite Reaction for a reversible change. The Condition observes the selected lit Item. Use an Illumination Rule when incident light is the requirement.
+Each pulse tests the Condition and tries its direct Outcomes once. A blocked pulse waits for the next period. Successful Replace retires that owner; use the opposite condition on the other form for a reversible change. The Condition observes the selected lit Item. Use an Illumination Rule when incident light is the requirement.
 
 ## Wandering Through Portals
 
@@ -193,7 +193,7 @@ Give a hazard an Interval plan that creates more of itself; weights or chance ro
 
 Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow, graph_traverse, graph_batch, graph_schema_json
 
-Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Production recipes have `kind: "line"` and their authored `lineUid`, with optional availability, visibility and fixed duration metadata. Direct Reactions have `kind: "reaction"`, `reactionUid`, `reactionConditionUid` and `outcomeForm`. Intervals have `kind: "interval"`, `intervalUid`, `intervalSeconds` and `outcomeForm`. Operation references remain opaque and snapshot-bound. Follow the returned `reaction-condition`, `line-condition` and Outcome availability references to the owner-local Condition. A primitive root links directly to its referenced definition; groups add `condition-ruleset` edges. Graph describes authored relationships and never evaluates requirements.
+Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Production recipes have `kind: "line"` and their authored `lineUid`, with optional availability, visibility and fixed duration metadata. Intervals have `kind: "interval"`, `intervalUid`, `intervalSeconds` and `outcomeForm`. Operation references remain opaque and snapshot-bound. Follow the returned `outcome-condition`, `line-condition` and Outcome availability references to the owner-local Condition. A primitive root links directly to its referenced definition; groups add `condition-ruleset` edges. Graph describes authored relationships and never evaluates requirements.
 
 Outcome sets and leaves may each bind one `available` Condition UID; omitted gates produce no Condition references. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Interval actions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the Condition and its group or Rule-reference edges for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains period, UID and direct Outcome plan, without inline rules.
 
@@ -257,6 +257,6 @@ Hint: Production, Order Item, Line Inputs
 
 Represent a product request as a physical Order Item. Include it with the recipe's material Inputs, for example a corn Order, water and seeds. The player or an Interval's Order Outcome attempts that exact Production recipe. A complete supply is required now: successful start consumes the Order Item and other materials atomically with payment and Job creation. A failed Interval leaves the physical Order intact and retries at its next pulse without retaining an engine request.
 
-For progression, start with manual Production, then add tickets carrying Units. A ticket’s Apply/Receive interaction or gated Interval orders a factory and decrements that ticket’s Self Counter atomically. Its own zero-Units Reaction removes it while the paid Job finishes. An automation module can gate the ticket’s repeating Interval; a factory Interval with Order Self supports continuous stock production. [Build the three stages](../../studio/examples/production-orders.md).
+For progression, start with manual Production, then add tickets carrying Units. A ticket’s Apply/Receive interaction or gated Interval orders a factory and decrements that ticket’s Self Counter atomically. Its own zero-Units Interval removes it at a later pulse while the paid Job finishes. An automation module can gate the ticket’s repeating Interval; a factory Interval with Order Self supports continuous stock production. [Build the three stages](../../studio/examples/production-orders.md).
 
 Authored destinations select named Space UIDs and operation meaning. Exact runtime instance IDs are opaque strings returned by live reads; never invent numeric destinations.

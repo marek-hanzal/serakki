@@ -16,8 +16,6 @@ const work = z
 		interactions: z.number(),
 		jobs: z.number(),
 		hits: z.number(),
-		evaluations: z.number(),
-		attempts: z.number(),
 	})
 	.strict();
 export const EngineBenchmarkResultSchema = z

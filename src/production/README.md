@@ -14,7 +14,6 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 | `item-move` | Pure adjacent routing and expected movement refusal; no selection memory, catalogue or scheduler | [readMovePathFn](../item-move/fn/readMovePathFn.ts), [MoveBlockedError](../item-move/error/MoveBlockedError.ts) |
 | `item-schedule` | Independent UID-addressed periodic pulses; direct atomic Outcomes | [advanceItemSchedulesFx](../item-schedule/fx/advanceItemSchedulesFx.ts) |
 | `item-apply-receive` | Ordered atomic interaction of exact Dragged/Target subjects through direct Outcomes | [InteractionSchema](../item-apply-receive/schema/InteractionSchema.ts), [applyInteractionRuntimeFx](../item-apply-receive/fx/applyInteractionRuntimeFx.ts) |
-| `reaction` | Condition-triggered direct Outcomes and exact-instance activation windows | [ReactionSchema](../reaction/schema/ReactionSchema.ts) |
 | `production-authoring` | Shared controlled Line, Production, Input and Outcome fields | [LineFields](../production-authoring/ui/LineFields.tsx), [ProductionFields](../production-authoring/ui/ProductionFields.tsx) |
 
 ## Definitions and identity
@@ -23,13 +22,12 @@ Optional `Item.production` is a `ProductionSchema` with ordered `ProductionLineS
 
 Each Item interval owns an immutable local UID, period and direct sequence, ordered rolls or weighted Outcome sets. Intervals always repeat; phase transitions use explicit owner-changing Outcomes. Conditions remain owner-local. Lines belong only to Production.
 
-Item Reactions own a local UID, title, trigger Condition and a direct sequence, ordered rolls or weighted Outcome sets. A fresh instance starts armed; a saved instance resumes its exact activation state without dispatch during load. They own no Lines or inputs.
 
 The Item owns its local Condition trees, each rooted at a Rule or an ordered AND/OR group. Production durations and Counter bounds are fixed numbers on the exact Item definition. Runtime callers supply the authored Item for Condition and Outcome resolution, independently of the physical origin or subject. Apply/Receive uses that same authored owner through replacement. Studio opens Rules directly from the field using the Condition. Editing a shared Condition retains its UID and updates every use in the same draft.
 
 [readProductionLineFn](fn/readProductionLineFn.ts) returns the exact authored recipe from `Item.production.lines`. Its `uid` is the only recipe identity: commands, Jobs, facts and Worker detail use that same value as `productionUid`, qualified by the exact runtime owner. A Job keeps its own independent runtime ID.
 
-There is no generic Line-use projection, encoded execution namespace or separate recipe catalogue. Reactions, Intervals and interactions resolve their own direct Outcome plans. Their owner-qualified Graph operations preserve exact local UIDs and Outcome occurrences.
+There is no generic Line-use projection, encoded execution namespace or separate recipe catalogue. Intervals and interactions resolve their own direct Outcome plans. Their owner-qualified Graph operations preserve exact local UIDs and Outcome occurrences.
 
 Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outcome sets. Both branches resolve before mutation and settle in owner-first order within one transaction. [readInteractionSubjectsFn](../item-definition/fn/readInteractionSubjectsFn.ts) and [readItemConditionSubjectsFn](../item-definition/fn/readItemConditionSubjectsFn.ts) project exact Self namespaces for canonical admission and authored inspection. Conditions stay local to the author. Counterparty Self follows the explicit Item/Group/Any selector.
 
@@ -39,7 +37,7 @@ Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outco
 
 [createLineAdmissionSnapshotFx](../production-job/fx/createLineAdmissionSnapshotFx.ts) pins structural reads to one exact Runtime. Item reads reuse the supplied [RuntimeItemIndexFx](../game-runtime/context/RuntimeItemIndexFx.ts) and read values from that exact Item array; indexless callers retain their first-occurrence Map. Preparation stays lazy, every read rejects a different Runtime, and live rules and input plans are never cached.
 
-Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operations. Interval, Reaction and interaction-branch headers own their whole-attempt Available; Production retains recipe admission and continuation gating without a second result-plan gate. Studio authors the same flat sequence, roll and weighted-set fields.
+Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operations. Interval and interaction-branch headers own their whole-attempt Available; Production retains recipe admission and continuation gating without a second result-plan gate. Studio authors the same flat sequence, roll and weighted-set fields.
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.
 
@@ -55,13 +53,12 @@ Successful start permanently destroys every selected material identity and its I
 
 Production duration is a plain `runtimeMs` number admitted by TimeSchema. Start copies it exactly into `Job.durationMs` and `remainingMs` inside the existing paid-start transaction. **Live Run while is the ongoing pause/resume gate**. Available is checked only for new starts and never disables the controls of already-paid work; already paid inputs are never required again. Tool-presence Rules use ordinary Condition semantics: busy tools count, separate Rules may share one witness, disappearance pauses and any matching replacement resumes without retained identity. Ready output blocks retain the same Job, duration, earned work and deterministic retry without charging again.
 
-Tick advances world time, freezes and credits active Jobs, settles ready outputs and attempts step-start Item timers. Every new Job joins only a later eligible step, including ready zero-duration work. Start never attempts output completion. Blocked output retains the paid Job. Atmosphere progress, bounded Reactions and navigation follow. Every admitted Outcome finishes in its caller draft, with no queue dispatch or presentation wait.
+Tick advances world time, freezes and credits active Jobs, settles ready outputs and attempts step-start Item timers. Every new Job joins only a later eligible step, including ready zero-duration work. Start never attempts output completion. Blocked output retains the paid Job. Atmosphere progress and navigation follow. Every admitted Outcome finishes in its caller draft, with no queue dispatch or presentation wait.
 
 At each Interval pulse, [attemptOutcomePlanFx](../outcome/fx/attemptOutcomePlanFx.ts) resolves and settles one direct plan atomically against pinned facts. A blocked Outcome rolls back all siblings. The saved pulse ordinal supplies deterministic randomness; the next period is a fresh attempt. Weighted idle alternatives are empty Sequences, preserving their selection weight without a dummy operation.
 
 Each interval consumes its pulse before its atomic attempt and repeats after success, no-op, unavailable or blocked work. Its exact Item identity and UID bind saved phase and randomness. Remove/Replace/reset retires later due work from that owner. The Interval owns no Line selection, input plan or saved choice; an Order leaf delegates ordinary paid Production start.
 
-An armed Item Reaction opens one waiting activation while its Condition is true. Its direct plan shares Outcome resolution with direct timers. Unavailability or blocked Outcomes leave it waiting; success/no-op completes it. Each waiting activation tries at most once per fixed step with the same Outcome seed. False cancels/rearms it. Cascades share the Reaction owner’s finite work bound. Exact live Item identity and Reaction UID own activation history independently of Production work.
 
 Outcome resolution precedes application for the entire selected Sequence or rolls, preserving seeded draw order. Whole-attempt availability belongs to the trigger header or Production recipe. Weighted Outcome alternatives own optional eligibility and relative weight. A Sequence resolves directly without a Roll. [applyOutcomeFx](../outcome/fx/applyOutcomeFx.ts) owns one resolved-variant dispatch. One outermost Outcome table shares the bounded cascade allowance across its rolls and all nested Move interactions. Rejection or interruption discards that allowance with the unpublished attempt; another independent attempt starts fresh. `success` and `noop` both settle accepted work. `block` exposes no candidate Runtime/effects; the caller rolls back the whole owning transition. Placement, missing destination, a living blocked/held Move and rejected Move interaction are expected blocks. Ready paid Jobs keep their existing work without charging again; timers consume their event. Invalid definitions, missing required context and unexpected defects retain their error channel.
 

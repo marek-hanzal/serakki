@@ -35,25 +35,13 @@ describe("parseGameSourceFileFx", () => {
 		expect(result.source?.value).not.toHaveProperty("version");
 	});
 
-	it("rejects Counter, Reaction and Interval identities that would lose their state on reload", () => {
+	it("rejects Counter and Interval identities that would lose their state on reload", () => {
 		const config = studioTestPayload.config;
 		const item = config.items.water;
 		const space = config.spaces[0];
 		if (item === undefined || space === undefined)
 			throw new Error("Expected a populated Board.");
 
-		const createReactionFn = () => ({
-			uid: "__proto__",
-			title: "Watch",
-			conditionUid: "condition:daytime",
-			type: "sequence",
-			outcome: [
-				{
-					type: "time",
-					time: 720,
-				},
-			],
-		});
 		const water = {
 			...item,
 			interval: [
@@ -71,9 +59,6 @@ describe("parseGameSourceFileFx", () => {
 					initial: 1,
 					min: 0,
 				},
-			],
-			reactions: [
-				createReactionFn(),
 			],
 		};
 		const result = Effect.runSync(
@@ -109,7 +94,6 @@ describe("parseGameSourceFileFx", () => {
 		).toEqual([
 			`${code} config.items.water.counters.0.uid`,
 			`${code} config.items.water.interval.0.uid`,
-			`${code} config.items.water.reactions.0.uid`,
 		]);
 	});
 

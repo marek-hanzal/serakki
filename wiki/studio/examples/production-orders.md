@@ -21,9 +21,9 @@ A **Plank order** holds the number of runs still requested. The ticket spends it
 2. Create an **Apply** interaction selecting **Sawmill**. Its Available Condition requires **Counter Value — Self → Units → Minimum value 1**.
 3. In its **Dragged Item** branch, add **Direct outcomes → Counter**, choose **Units** and set **Change → −1**. Self is this ticket.
 4. In its **Target Item** branch, add **Direct outcomes → Order → Target → Self → Production Line → Saw plank**. Self is the contacted sawmill.
-5. In **Behavior → Reactions**, create **Order finished**. Its Condition checks **Units → Maximum value 0**, with Minimum cleared. Give it **Direct outcomes → Remove**, then save.
+5. Add a separate **Interval** with **Period (mm:ss) → 1**. Its **Available** Condition checks **Units → Maximum value 0**, with Minimum cleared. Give it **View outcomes → Remove**, then save.
 
-Drag the ticket onto a ready sawmill. One Unit and one Log are spent in the same atomic interaction, and the paid Job starts. A busy sawmill or missing Log rejects the complete interaction, including the Unit change. When the last Unit is spent, the ticket's Reaction removes it; the last paid Job can still finish.
+Drag the ticket onto a ready sawmill. One Unit and one Log are spent in the same atomic interaction, and the paid Job starts. A busy sawmill or missing Log rejects the complete interaction, including the Unit change. After the last Unit is spent, the ticket disappears on its next cleanup pulse. The ticket owns no paid work; the sawmill's final Job can still finish.
 
 ## Automate the ticket's requests
 

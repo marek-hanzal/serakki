@@ -96,13 +96,6 @@ export const StudioAtmosphereDelete = ({
 									match(reference.path.slice(-2))
 										.with(
 											[
-												"reactions",
-												P.number,
-											],
-											() => "Reactions",
-										)
-										.with(
-											[
 												"interval",
 												P.number,
 											],

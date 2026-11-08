@@ -20,7 +20,6 @@ export const ItemPatchSchema = z
 		lighting: editableFields.lighting.nullable(),
 		conditions: editableFields.conditions.removeDefault().optional(),
 		counters: editableFields.counters.nullable(),
-		reactions: editableFields.reactions.nullable(),
 		interactions: editableFields.interactions.nullable(),
 		interval: editableFields.interval.nullable(),
 		production: editableFields.production.nullable(),

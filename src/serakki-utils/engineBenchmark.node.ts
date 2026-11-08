@@ -30,8 +30,6 @@ const emptyWorkFn = () => ({
 	interactions: 0,
 	jobs: 0,
 	hits: 0,
-	evaluations: 0,
-	attempts: 0,
 });
 const runFx = Effect.gen(function* () {
 	const input = EngineBenchmarkInputSchema.parse(
@@ -145,14 +143,11 @@ const runFx = Effect.gen(function* () {
 					].filter((id) => hubs.has(id)).length,
 				);
 				const at = yield* Clock.currentTimeNanos;
-				const reaction = yield* advanceRuntimeElapsedFx({
+				yield* advanceRuntimeElapsedFx({
 					elapsedMs: SimulationStepMs,
 				});
 				const end = yield* Clock.currentTimeNanos;
-				assert.equal(reaction.rejections, 0, "Reaction cascade limit reached");
 				samples.push(Number(end - at) / 1_000_000);
-				activity.evaluations += reaction.evaluations;
-				activity.attempts += reaction.attempts;
 				const transition = yield* store.read;
 				for (const event of transition.events) {
 					activity.moves += Number(event.type === "item:moved");
@@ -167,8 +162,6 @@ const runFx = Effect.gen(function* () {
 			work.interactions += activity.interactions;
 			work.jobs += activity.jobs;
 			work.hits += activity.hits;
-			work.evaluations += activity.evaluations;
-			work.attempts += activity.attempts;
 			const runtime = yield* readRuntimeFx();
 			assert.equal(runtime.items.length, initial.items.length, "Fixture population changed");
 			blocks.push({
@@ -195,7 +188,6 @@ const runFx = Effect.gen(function* () {
 				"interactions",
 				"jobs",
 				"hits",
-				"attempts",
 			] as const)
 				assert(
 					cycle.some(({ work }) => work[key] > 0),
@@ -220,10 +212,7 @@ const runFx = Effect.gen(function* () {
 			spaces: config.spaces.length,
 			items: initial.items.length,
 			activeOwners: initial.items.filter(
-				({ item }) =>
-					item.interval !== undefined ||
-					item.production !== undefined ||
-					item.reactions?.length,
+				({ item }) => item.interval !== undefined || item.production !== undefined,
 			).length,
 			currentItems: initial.items.filter(
 				({ location }) =>

@@ -7,7 +7,7 @@ An **Item** is a reusable design. Each copy you place on a Board has its own sta
 1. Open **Items**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → Artwork**.
 3. Use **View counters** in **Item** for values. Open **Available**, **Condition** or **Visible** where a behavior needs a requirement.
-4. Use **Behavior** for Apply / Receive rules, Production, timers, and Reactions.
+4. Use **Behavior** for Apply / Receive rules, Production and timers.
 5. **Save** before testing.
 
 Create separate Item designs for forms such as **Lever off / Lever on** or **Dry pipe / Wet pipe**. A [Replace Outcome](outcomes.md#change-items) can switch between them.

@@ -67,7 +67,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 				"line",
 				"interaction",
 				"interaction-branch",
-				"reaction",
 				"interval",
 			]),
 		)
@@ -134,7 +133,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			availableConditionUid: IdSchema.optional(),
 			runWhileConditionUid: IdSchema.optional(),
 			interactionAvailableConditionUid: IdSchema.optional(),
-			reactionConditionUid: IdSchema.optional(),
 			runtimeSeconds: NumericRangeSchema.optional(),
 			intervalSeconds: NumericRangeSchema.optional(),
 		})

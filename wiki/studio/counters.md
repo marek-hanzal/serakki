@@ -44,8 +44,10 @@ For health-based death:
 
 1. Add a **Counter Value — Self** Rule for Health. Clear **Minimum value**, set **Maximum value → 0**, and keep **Upper comparison → At most**.
 2. Put it in a [Condition](rules.md#build-a-requirement).
-3. Add a **Reaction** using that Condition.
-4. Choose **Set up outcomes → Direct outcomes → Create outcome**, then **Remove** or **Replace → Corpse**.
+3. Add an **Interval**, set its **Period (mm:ss)** to **1**, and select that Condition as **Available**.
+4. Choose **View outcomes → Create outcome**, then **Remove** or **Replace → Corpse**.
+
+For paid Production, spending the last durability point must still let the accepted Job finish. Keep a start-only requirement in **Available** and put retirement in its completion Outcomes when appropriate. An independent zero-value removal timer destroys the owner and its paid work; use it only when that destruction is the intended gameplay consequence.
 
 ## Self follows the participant
 

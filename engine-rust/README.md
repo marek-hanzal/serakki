@@ -8,7 +8,7 @@ catalog or presentation authority.
 The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
 destruction, paid Job creation, Tick-only completion for all durations and ordered committed
-events. Jobs, Item Intervals and Reactions share every authored Outcome variant through
+events. Jobs and Item Intervals share every authored Outcome variant through
 sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
@@ -50,7 +50,6 @@ generic backend framework. New independent policies belong to peer semantic doma
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
 | lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [compare_light_color](src/lighting/fn/compare_light_color.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
-| reaction | [settle](src/reaction/service/settle_reactions.rs), [ReactionState](src/reaction/schema/reaction_state.rs) | Pinned observation waves, waiting activations, acknowledgement and bounded phase quarantine |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
@@ -130,9 +129,8 @@ cleanup release separately. Successful movement preserves paid Jobs.
 Space initialization is lazy and identity-owned. Reset retains the addressed instance and
 creating Inventory binding, destroys interior work silently and evacuates a destroyed view.
 Explicit Remove/Replace instead abort root work and retire exact Self; replacement creates a
-fresh identity at the released cell. Atmosphere progress runs after Intervals and before
-Reactions for the selected physical instances. Duration retains authored precision; each
-100 ms visit earns 0.0375 game minutes rounded to four decimals. Same-target selection does
+fresh identity at the released cell. Atmosphere progress runs after Intervals for the selected
+physical instances. Duration retains authored precision; each 100 ms visit earns 0.0375 game minutes rounded to four decimals. Same-target selection does
 not restart the front; retargeting starts from the previous target.
 
 Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
@@ -145,17 +143,10 @@ only the final State and coalesced events publish. Paid work never automatically
 Intervals follow Jobs using the step-start identity/physical-space cohort. All clocks on one
 owner advance before its authored attempts; an unavailable or blocked pulse is consumed.
 Each UID keeps its sub-step remainder and saved next-pulse ordinal. Fresh Drop initializes
-full Interval periods and armed Reactions. Its timers wait for the next eligible step, while
-its Reactions can participate in this step's selected live scope.
-
-Reaction waves pin their trigger observations, then re-resolve each captured live owner and
-attempt against its current draft. Success and no-op fire the window; unavailable and blocked
-actions retain its ordinal and stable seed for one retry per eligible step. False rearms it.
-Every entry activation has one opportunity; only additional cascade attempts count against
-the 128-attempt allowance. Overflow restores the post-entry-observation baseline, faults all
-entry waiting windows and discards Reaction facts while preserving earlier Tick phases.
-Clock aging, observations and acknowledgements issue no revision. Invalid or unported work
-still rejects the entire outer transaction. No timer, activation or output choice is mirrored.
+full Interval periods. New identities wait for a later eligible step; successful, unavailable,
+no-op and blocked pulses all consume their ordinal and keep repeating. Available is evaluated
+once per pulse against its pinned attempt snapshot. Each attempt is atomic; no observation
+waves or fixed-step world-settling pass follows the normal phases.
 
 Whole-world cloning and per-call Condition preparation are correctness baselines, not
 performance results. Ported fields have Rust contracts; opaque fields gain no additional
@@ -176,11 +167,11 @@ paid State also passes the current TS save hydration boundary.
 post-clock continuation, pause/resume and background work, grouped and separately published
 steps, and a blocked Drop followed by material cleanup and successful retry. It also passes
 the resulting saved State through current TS hydration.
-[autonomy-shadow.ts](autonomy-shadow.ts) compares combined Job/Interval/Reaction phases,
-newborn timing, background visits, grouped/split replay and cyclic phase quarantine. A later
-material consumption compares the exact terminal Item snapshot, including saved receipts,
-acknowledgements and revision. The resulting autonomous State also passes TS hydration.
-Three small ordered-Time traces use `chair`/`desk` identities for Jobs, Intervals and Reactions
+[autonomy-shadow.ts](autonomy-shadow.ts) compares combined Job/Interval phases,
+newborn timing, background visits and grouped/split replay. A later
+material consumption compares the exact terminal Item snapshot, including saved Interval receipts,
+interaction acknowledgements and revision. The resulting autonomous State also passes TS hydration.
+Two small ordered-Time traces use `chair`/`desk` identities for Jobs and Intervals
 so English and Czech host collation must each reach their own exact TS result. Reports retain
 the resolved host locale and a separate per-locale artifact.
 [outcomes-shadow.ts](outcomes-shadow.ts) owns the continuous comparison boundary shared by
@@ -223,11 +214,11 @@ fresh enabled origin for each identity against the evolving draft's claims.
 request with the actual TS hydration identity tape. Its one-shot `bootstrap_json` receipt
 compares the empty or restored sequence-zero Runtime before startup and settings calls.
 Each recorded success also distinguishes `void` from an exact returned value: full hydrated
-Items, Jobs, raw Runtime candidates, Tick work and drop receipts. The Worker compares the
+Items, Jobs, raw Runtime candidates and drop receipts. The Worker compares the
 original core tuple result after canonical assignment, independently of State equality.
 This is not a comparison of outer UI projections or read-only query replies.
 
-Runtime admission composes concrete checks owned by Counter, Reaction, Item Schedule,
+Runtime admission composes concrete checks owned by Counter, Item Schedule,
 Production Job, Space and Atmosphere. Those domains own their reason variants; Runtime
 owns the aggregate issue order, identity uniqueness and world occupancy checks.
 
@@ -253,8 +244,6 @@ under [test/engine-rust](../test/engine-rust):
   complete budget rollback when a later step reaches an unported phase.
 - intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
   phase and ordinal stability across restore, reordering and replay grouping.
-- reactions.rs: frozen wave stimuli, live action admission, deterministic waiting retry,
-  rearming, full entry cohorts and phase-only cascade quarantine.
 - space_atmosphere.rs: fractional transition timing, lazy authored initialization, retained
   Inventory binding and destructive reset with nested evacuation.
 - move_drop.rs: pure route geometry, transactional contacts, exact Self relocation,
@@ -273,11 +262,11 @@ current-format content used by native tests and actual WASM comparison. No fixtu
 on official projects. [job-completion.json](../test/engine-rust/job-completion.json) owns the
 masked blocked-output world; [completion-tick.json](../test/engine-rust/completion-tick.json)
 owns the independent clock/continuation traces. [autonomy-tick.json](../test/engine-rust/autonomy-tick.json)
-owns the mixed-phase WASM world; intervals.json and reactions.json own the native lifecycle
+owns the mixed-phase WASM world; intervals.json owns the native Interval lifecycle
 proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
 current-format worlds shared with actual WASM comparison. Worker views/explanations,
 host saves, cancellation and session close remain TS-owned. WASM calls the same JS host's
-`String.prototype.localeCompare` for Jobs, Interval owners and Reaction owners, including
+`String.prototype.localeCompare` for Jobs and Interval owners, including
 locale-specific contractions. The native correctness model requires an explicitly declared
 English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`
 portions; unbound or other native collation ends coverage before publication. This does not

@@ -20,6 +20,5 @@ export const readSectionForPathFn = (
 		.with("interval", () => "interval")
 		.with("conditions", () => "conditions")
 		.with("production", () => "production")
-		.with("reactions", () => "reactions")
 		.otherwise(() => "identity");
 };

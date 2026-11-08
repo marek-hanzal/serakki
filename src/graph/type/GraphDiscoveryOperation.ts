@@ -40,14 +40,6 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids: readonly string[];
 	  }
 	| {
-			readonly kind: "reaction";
-			readonly outcomeForm: OutcomePlanSchema.Type["type"];
-			readonly reactionUid: string;
-			readonly reactionConditionUid: string;
-			readonly availableConditionUid?: string;
-			readonly selfItemUids: readonly string[];
-	  }
-	| {
 			readonly kind: "interval";
 			readonly intervalUid: string;
 			readonly intervalSeconds: number;

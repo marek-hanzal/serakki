@@ -33,10 +33,6 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 		maxAdvanceMs = 0,
 		maxWakeGapMs = 0,
 		droppedWallMs = 0;
-	let reactionEvaluations = 0,
-		reactionAttempts = 0,
-		reactionWaves = 0,
-		reactionRejections = 0;
 
 	const advanceRuntime = Effect.uninterruptible(
 		SynchronizedRef.modifyEffect(cursor, (state: TickCursor) =>
@@ -62,13 +58,9 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 				const exit = yield* Effect.exit(
 					Effect.gen(function* () {
 						if (hasWork) {
-							const work = yield* advanceRuntimeElapsedFx({
+							yield* advanceRuntimeElapsedFx({
 								elapsedMs,
 							});
-							reactionEvaluations += work.evaluations;
-							reactionAttempts += work.attempts;
-							reactionWaves += work.waves;
-							reactionRejections += work.rejections;
 						}
 					}),
 				);
@@ -96,15 +88,10 @@ const makeTickFx = Effect.fn("makeTickFx")(function* (speedUpMultiplier: number)
 						speedMultiplier: accelerated ? speedUpMultiplier : 1,
 						items: runtime.items.length,
 						jobs: runtime.jobs.length,
-						reactionEvaluations,
-						reactionAttempts,
-						reactionWaves,
-						reactionRejections,
 					};
 					windowStartedAtMs = finishedAtMs;
 					wakes = advances = failedAdvances = simulationBudgetMs = 0;
 					advanceMs = maxAdvanceMs = maxWakeGapMs = droppedWallMs = 0;
-					reactionEvaluations = reactionAttempts = reactionWaves = reactionRejections = 0;
 					for (const listenerFn of performanceListeners) {
 						// Observability must never reject or roll back a gameplay step.
 						try {

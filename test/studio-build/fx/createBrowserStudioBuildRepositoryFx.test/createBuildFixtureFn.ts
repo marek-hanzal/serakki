@@ -1,5 +1,5 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
-import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
+import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -10,17 +10,20 @@ import { studioTestConfig } from "~test/project-authoring/support/studioTestPayl
 import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProjectRepository";
 
 export const createBuildFixtureFn = () => {
-	const reaction = ReactionSchema.parse({
-		uid: "react",
-		title: "React",
-		conditionUid: "condition:daytime",
-		type: "sequence",
-		outcome: [
-			{
-				type: "time",
-				time: 60,
-			},
-		],
+	const production = ProductionLineSchema.parse({
+		uid: "set-time",
+		title: "Set time",
+		input: [],
+		runtimeMs: 0,
+		outcome: {
+			type: "sequence",
+			outcome: [
+				{
+					type: "time",
+					time: 60,
+				},
+			],
+		},
 	});
 	const config = GameConfigSchema.parse({
 		...studioTestConfig,
@@ -43,9 +46,11 @@ export const createBuildFixtureFn = () => {
 			water: {
 				...timeConditions,
 				...studioTestConfig.items.water,
-				reactions: [
-					reaction,
-				],
+				production: {
+					lines: [
+						production,
+					],
+				},
 			},
 		},
 		spaces: studioTestConfig.spaces.map((space, index) =>

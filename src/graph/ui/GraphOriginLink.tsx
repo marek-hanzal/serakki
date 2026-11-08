@@ -19,7 +19,6 @@ const readLineOriginFn = (
 ): {
 	readonly sectionId: SectionId;
 	readonly productionUid?: string;
-	readonly reactionUid?: string;
 	readonly interaction?: number;
 } => {
 	return {
@@ -92,15 +91,6 @@ export const GraphOriginLink = ({
 					)
 					.with(
 						{
-							kind: "reaction",
-						},
-						({ data }) => ({
-							sectionId: "reactions" as const,
-							reactionUid: data.uid,
-						}),
-					)
-					.with(
-						{
 							kind: "interval",
 						},
 						() => ({
@@ -114,7 +104,7 @@ export const GraphOriginLink = ({
 					match(operation)
 						.with(
 							{
-								kind: P.union("line", "reaction"),
+								kind: "line",
 							},
 							({ data }) => data.title,
 						)
@@ -188,14 +178,6 @@ export const GraphOriginLink = ({
 										productionUid: P.string,
 									},
 									({ productionUid }) => productionUid,
-								)
-								.otherwise(() => undefined),
-							reactionUid: match(target)
-								.with(
-									{
-										reactionUid: P.string,
-									},
-									({ reactionUid }) => reactionUid,
 								)
 								.otherwise(() => undefined),
 							interaction: match(target)

@@ -114,7 +114,6 @@
 				"!src/production/**",
 				"!src/production-input/**",
 				"!src/production-job/**",
-				"!src/reaction/**",
 				"!src/rule/**",
 				"!src/space/**",
 				"!src/**/ui/**"

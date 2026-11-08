@@ -1394,7 +1394,7 @@
 						"open",
 						"action"
 					],
-					"description": "Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay."
+					"description": "Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes timers or other gameplay."
 				},
 				"progress": {
 					"type": "string",
@@ -1453,16 +1453,6 @@
 						"$ref": "urn:serakki:schema:project#/$defs/IntervalSchema"
 					}
 				},
-				"reactions": {
-					"description": "This Item's Condition-gated Reactions with direct sequences, rolls or weighted Outcome sets, waiting until success or no-op.",
-					"x-serakki-canonical-validation": [
-						"unique-item-reaction-uids"
-					],
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/ReactionSchema"
-					}
-				},
 				"production": {
 					"description": "Optional Production capability with owned recipes and one active Job per instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/ProductionSchema"
@@ -1480,7 +1470,7 @@
 			"x-serakki-canonical-validation": [
 				"action-has-one-production-recipe"
 			],
-			"description": "An ordinary Item with Production, Intervals and Reactions."
+			"description": "An ordinary Item with Production and Intervals."
 		},
 		"GroupNameSchema": {
 			"type": "string",
@@ -3311,163 +3301,6 @@
 				"sets",
 				"uid",
 				"intervalMs"
-			],
-			"additionalProperties": false
-		},
-		"ReactionSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReactionSequenceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReactionRollsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/ReactionSetsSchema"
-				}
-			],
-			"description": "An Item-local Condition with direct Outcomes. Unavailable or blocked actions wait for a later Tick. Success or no-op completes the activation."
-		},
-		"ReactionSequenceSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "sequence"
-				},
-				"outcome": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"description": "Outcomes applied in authored order; an empty sequence intentionally does nothing."
-				},
-				"uid": {
-					"type": "string",
-					"minLength": 1,
-					"description": "A non-empty exact identity used across Serakki.",
-					"not": {
-						"const": "__proto__"
-					},
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required to attempt this activation. Rejection leaves the Reaction waiting.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"outcome",
-				"uid",
-				"title",
-				"conditionUid"
-			],
-			"additionalProperties": false
-		},
-		"ReactionRollsSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll"
-				},
-				"roll": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-					},
-					"minItems": 1,
-					"description": "One or more ordered groups, each sharing one probability check."
-				},
-				"uid": {
-					"type": "string",
-					"minLength": 1,
-					"description": "A non-empty exact identity used across Serakki.",
-					"not": {
-						"const": "__proto__"
-					},
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required to attempt this activation. Rejection leaves the Reaction waiting.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"roll",
-				"uid",
-				"title",
-				"conditionUid"
-			],
-			"additionalProperties": false
-		},
-		"ReactionSetsSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll-set"
-				},
-				"sets": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-					},
-					"minItems": 1
-				},
-				"uid": {
-					"type": "string",
-					"minLength": 1,
-					"description": "A non-empty exact identity used across Serakki.",
-					"not": {
-						"const": "__proto__"
-					},
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"title": {
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
-				"conditionUid": {
-					"description": "This owner's Condition which arms a reaction while true. False rearms a completed reaction.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required to attempt this activation. Rejection leaves the Reaction waiting.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"sets",
-				"uid",
-				"title",
-				"conditionUid"
 			],
 			"additionalProperties": false
 		},

@@ -290,7 +290,7 @@ describe("Order Outcome transaction", () => {
 		});
 	});
 
-	it("starts direct Reaction work once, persists paid Jobs, and credits time only in later steps", () => {
+	it("repeats conditional Interval Orders, persists paid Jobs, and credits time only in later steps", () => {
 		const config = configFn();
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -338,11 +338,17 @@ describe("Order Outcome transaction", () => {
 				durationMs: 500,
 				remainingMs: 400,
 			}),
+			expect.objectContaining({
+				ownerItemId: "far",
+				productionUid,
+				durationMs: 500,
+				remainingMs: 500,
+			}),
 		]);
 		expect(result.started.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(
 			2,
 		);
-		expect(result.next.jobs).toHaveLength(1);
+		expect(result.next.jobs).toHaveLength(2);
 		expect(result.next.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(2);
 	});
 });

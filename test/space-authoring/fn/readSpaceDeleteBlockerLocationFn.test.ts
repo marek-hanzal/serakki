@@ -15,11 +15,10 @@ const config = prepareGameConfigFn({
 		water: {
 			...timeConditions,
 			...item,
-			reactions: [
+			interval: [
 				{
 					uid: "react",
-					title: "React",
-					conditionUid: "condition:daytime",
+					intervalMs: 1000,
 					type: "roll-set",
 					sets: [
 						{
@@ -101,7 +100,7 @@ it.each([
 							0,
 						]
 					: [
-							"reactions",
+							"interval",
 							0,
 						]),
 				...(production
@@ -120,11 +119,11 @@ it.each([
 		});
 		expect(target).toMatchObject({
 			kind: "item",
-			sectionId: production ? "production" : "reactions",
+			sectionId: production ? "production" : "interval",
 			search: {
 				lineUid: production ? "line:production-expired" : undefined,
 				productionUid: production ? "line:production-expired" : undefined,
-				reactionUid: production ? undefined : "react",
+				intervalUid: production ? undefined : "react",
 				interaction: undefined,
 				outcomeSet: 2,
 				outcomeRoll: 3,

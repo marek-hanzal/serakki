@@ -26,7 +26,7 @@ Atmosphere point is `{ type: "atmosphere-point", space: { type: "origin" }, atmo
 
 For an ordinary recipe, omit the Line's `available` and the Production's `visible`. Add a local Condition reference only when a real requirement is needed. Saving a Condition changes its uses on that Item; a matching UID on another Item remains independent.
 
-Production `runtimeMs` is a fixed nonnegative whole-millisecond number. Accepted work captures that exact duration at start; live Line availability still controls pause/resume. Counter `min` and `max` are fixed plain numbers in hundredths. Counter state in Runtime and saves retains only `{ value }`; explicit Counter Outcomes saturate at definition bounds, while inputs must pay their complete cost and leave the value at or above the fixed minimum. No implicit Counter phase follows Reactions.
+Production `runtimeMs` is a fixed nonnegative whole-millisecond number. Accepted work captures that exact duration at start; live Line availability still controls pause/resume. Counter `min` and `max` are fixed plain numbers in hundredths. Counter state in Runtime and saves retains only `{ value }`; explicit Counter Outcomes saturate at definition bounds, while inputs must pay their complete cost and leave the value at or above the fixed minimum. There is no implicit Counter phase.
 
 To allow a Line when a bright or dim lamp exists, bind a Condition with one OR group to the Production's `available` field.
 

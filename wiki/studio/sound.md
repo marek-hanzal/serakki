@@ -14,7 +14,7 @@ The game shuffles that pool. A track imported only into the library does not aut
 
 Open **Audio → Playlists**, create a named pool such as **Danger**, choose its tracks, and Save. A Line’s **Playlist** Outcome selects that pool with a crossfade. Choose **Global playlist** to return to the default pool.
 
-Use a Reaction to switch when a threat appears, or a portal’s Line to change the mood when travelling. The selection stays active until another Outcome changes it and survives save/load. An empty selected pool is silent.
+Use a conditional Interval to switch while a threat is present, or a portal’s Line to change the mood when travelling. The selection stays active until another Outcome changes it and survives save/load. An empty selected pool is silent.
 
 Opening or closing Item Detail keeps the current background music playing.
 

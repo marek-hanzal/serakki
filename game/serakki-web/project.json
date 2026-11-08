@@ -2889,7 +2889,7 @@
 			"cxr5908p5glxohe514ftoloo": {
 				"uid": "cxr5908p5glxohe514ftoloo",
 				"title": "Inn Carpenter",
-				"description": "Bring a log to saw two planks, then combine the planks into a bed. Careful work uses focus. Take a breather to recover; a nearby campfire helps you stay settled.",
+				"description": "Bring a log to saw two planks, then combine the planks into a bed. Careful work uses focus. Take a breather to recover; a nearby campfire restores one Focus and eases one Fatigue every two seconds of local simulation.",
 				"keywords": "ghost inn gameplay",
 				"ui": "production",
 				"trigger": "open",
@@ -3050,22 +3050,22 @@
 						"max": 10
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "efa27135-099c-42f9-836d-4675600aa304",
-						"title": "Campfire respite",
-						"conditionUid": "af0da2a6-b083-5135-82b0-794ec3a634ab",
+						"intervalMs": 2000,
+						"available": "af0da2a6-b083-5135-82b0-794ec3a634ab",
 						"type": "sequence",
 						"outcome": [
 							{
 								"type": "counter",
 								"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-								"delta": 4
+								"delta": 1
 							},
 							{
 								"type": "counter",
 								"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-								"delta": -4
+								"delta": -1
 							}
 						]
 					}

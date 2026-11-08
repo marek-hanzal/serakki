@@ -43,7 +43,7 @@ For **Drop - Local → Place → Item**, choose **Target**:
 | **Position** | A **Global Space** and **Drop origin X/Y** for nearest-free placement. |
 
 
-**The whole quantity must fit through ordinary nearest-empty placement.** The coordinates are its placement anchor; an occupied anchor uses nearby free cells. Spawning never invokes Apply / Receive or Swap. Use a Reaction when the destination should respond to a new marker.
+**The whole quantity must fit through ordinary nearest-empty placement.** The coordinates are its placement anchor; an occupied anchor uses nearby free cells. Spawning never invokes Apply / Receive or Swap. Use a conditional Interval when the destination should respond to a new marker.
 
 > **Make room before spawning.** The complete quantity needs enough free cells. Insufficient capacity or a later blocked Outcome rolls back every copy and earlier change in the same attempt.
 

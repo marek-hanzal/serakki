@@ -22,7 +22,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
-		readonly reactionUid?: string;
 		readonly intervalUid?: string;
 		readonly productionUid?: string;
 		readonly input?: number;
@@ -47,7 +46,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			ruleSetUid: readTextFn(search.ruleSetUid),
 			conditionUid: readTextFn(search.conditionUid),
 			counterUid: readTextFn(search.counterUid),
-			reactionUid: readTextFn(search.reactionUid),
 			intervalUid: readTextFn(search.intervalUid),
 			productionUid: readTextFn(search.productionUid),
 			input: readIndexFn(search.input),

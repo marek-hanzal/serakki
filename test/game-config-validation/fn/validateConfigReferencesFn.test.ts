@@ -474,11 +474,11 @@ describe("completed config reference validation", () => {
 						max: 10,
 					},
 				],
-				reactions: [
+				interval: [
 					{
-						uid: "reaction:valid",
-						title: "Valid",
-						conditionUid: "condition:daytime",
+						uid: "interval:valid",
+						intervalMs: 100,
+						available: "condition:daytime",
 						type: "roll",
 						roll: [
 							{
@@ -493,9 +493,9 @@ describe("completed config reference validation", () => {
 						],
 					},
 					{
-						uid: "reaction:missing",
-						title: "Missing",
-						conditionUid: "condition:missing-reaction",
+						uid: "interval:missing",
+						intervalMs: 100,
+						available: "condition:missing-interval",
 						type: "roll-set",
 						sets: [
 							{
@@ -562,8 +562,8 @@ describe("completed config reference validation", () => {
 		);
 		for (const [field, referenceId] of [
 			[
-				"conditionUid",
-				"condition:missing-reaction",
+				"header",
+				"condition:missing-interval",
 			],
 			[
 				"available",
@@ -577,7 +577,7 @@ describe("completed config reference validation", () => {
 					path: [
 						"items",
 						producer.uid,
-						"reactions",
+						"interval",
 						1,
 						...(field === "available"
 							? [
@@ -586,7 +586,7 @@ describe("completed config reference validation", () => {
 									field,
 								]
 							: [
-									field,
+									"available",
 								]),
 					],
 					referenceId,

@@ -30,10 +30,9 @@ it("clears nested errors on unregistered collection edits and validates again on
 	cleanups.push(fixture.disposeFn);
 	const readFn = fixture.readControllerFn;
 	await act(async () =>
-		readFn().form.setFieldValue("reactions[0]", {
+		readFn().form.setFieldValue("interval[0]", {
 			uid: "watch",
-			title: "Watch",
-			conditionUid: "condition:daytime",
+			intervalMs: 1000,
 			type: "roll-set",
 			sets: [
 				{
@@ -49,10 +48,9 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(readFn().validationIssues.length).toBeGreaterThan(0);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
 	await act(async () =>
-		readFn().form.setFieldValue("reactions[0]", {
+		readFn().form.setFieldValue("interval[0]", {
 			uid: "watch",
-			title: "Watch",
-			conditionUid: "condition:daytime",
+			intervalMs: 1000,
 			type: "sequence",
 			outcome: [
 				{
@@ -67,7 +65,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(readFn().validationIssues).toContainEqual(
 		expect.objectContaining({
 			path: [
-				"reactions",
+				"interval",
 				0,
 				"outcome",
 				0,
@@ -76,7 +74,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 		}),
 	);
 	expect(fixture.writeFn).not.toHaveBeenCalled();
-	await act(async () => readFn().form.setFieldValue("reactions[0]", fixture.item.reactions![0]));
+	await act(async () => readFn().form.setFieldValue("interval[0]", fixture.item.interval![0]));
 	expect(readFn().form.state.isValid).toBe(true);
 	expect(readFn().validationIssues).toEqual([]);
 	await act(async () =>
@@ -196,7 +194,7 @@ it("clears nested errors on unregistered collection edits and validates again on
 	expect(request?.expectedRevision).toBe(1);
 	const saved = ItemSchema.parse(request?.item);
 	expect(saved.description).toBeUndefined();
-	expect(saved.reactions).toEqual(fixture.item.reactions);
+	expect(saved.interval).toEqual(fixture.item.interval);
 	expect(saved.interactions).toEqual([
 		{
 			uid: "apply",

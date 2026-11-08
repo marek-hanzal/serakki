@@ -8,7 +8,6 @@ use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::inventory_validation;
 use crate::job_validation;
-use crate::reaction_validation;
 use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult};
 use crate::schedule_validation;
 
@@ -117,11 +116,6 @@ pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), 
         result
             .issues
             .extend(counter_validation::check(item, &definition.counters));
-    }
-    for (item, definition) in state.items.iter().zip(&definitions) {
-        result
-            .issues
-            .extend(reaction_validation::check(item, definition)?);
     }
     result
         .issues

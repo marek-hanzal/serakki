@@ -28,20 +28,22 @@ export const projectAtom = StudioProjectAtom("form-validation");
 export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
 		...studioTestConfig.items.water,
-		reactions: [
-			{
-				uid: "watch",
-				title: "Watch",
-				conditionUid: "condition:daytime",
-				type: "sequence",
-				outcome: [
-					{
-						type: "time",
-						time: 720,
-					},
-				],
-			},
-		],
+		interval:
+			enableCapability === "interval"
+				? undefined
+				: [
+						{
+							uid: "watch",
+							intervalMs: 1000,
+							type: "sequence",
+							outcome: [
+								{
+									type: "time",
+									time: 720,
+								},
+							],
+						},
+					],
 	});
 	let project: ProjectPayloadSchema.Type = {
 		projectId: "form-validation",

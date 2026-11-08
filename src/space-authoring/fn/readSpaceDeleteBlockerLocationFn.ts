@@ -8,7 +8,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	conditions: "Conditions",
-	reactions: "Reactions",
 	production: "Production",
 	interval: "Interval",
 	apply: "Apply",
@@ -36,7 +35,6 @@ export namespace readSpaceDeleteBlockerLocationFn {
 					readonly conditionUid?: string;
 					readonly lineUid?: string;
 					readonly productionUid?: string;
-					readonly reactionUid?: string;
 					readonly intervalUid?: string;
 					readonly interaction?: number;
 					readonly interactionBranch?: InteractionSchema.Participant;
@@ -105,16 +103,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							...P.array(),
 						],
 						([, index]) => item.interval?.[index]?.uid,
-					)
-					.otherwise(() => undefined);
-				const reaction = match(itemPath)
-					.with(
-						[
-							"reactions",
-							P.number,
-							...P.array(),
-						],
-						([, index]) => item.reactions?.[index],
 					)
 					.otherwise(() => undefined);
 				const recipe = match<Readonly<Record<number, PropertyKey | undefined>>>(itemPath)
@@ -237,7 +225,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 						conditionUid: condition?.uid,
 						lineUid: recipe?.lineUid,
 						productionUid: recipe?.productionUid,
-						reactionUid: reaction?.uid,
 						intervalUid,
 						interaction: interactionIndex,
 						interactionBranch,

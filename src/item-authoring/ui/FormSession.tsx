@@ -56,7 +56,6 @@ export const FormSession = ({
 	ruleSetUid,
 	conditionUid,
 	counterUid,
-	reactionUid,
 	intervalUid,
 	productionUid,
 	resourceUid,
@@ -86,7 +85,6 @@ export const FormSession = ({
 		ruleSetUid,
 		conditionUid,
 		counterUid,
-		reactionUid,
 		intervalUid,
 		productionUid,
 		defaultTitle,
@@ -125,7 +123,6 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
-			reactionUid,
 			intervalUid,
 			productionUid,
 		}),
@@ -145,7 +142,6 @@ export const FormSession = ({
 			ruleSetUid,
 			conditionUid,
 			counterUid,
-			reactionUid,
 			intervalUid,
 			productionUid,
 		],
@@ -163,7 +159,7 @@ export const FormSession = ({
 	};
 	if (controller.missing && !controller.isDirty) return <NotFound uid={initialItem.uid} />;
 	const rootList = match(sectionId)
-		.with("apply", "receive", "reactions", "interval", () => true)
+		.with("apply", "receive", "interval", () => true)
 		.otherwise(() => false);
 	const sectionHeading = (
 		<StudioFormSectionDivider

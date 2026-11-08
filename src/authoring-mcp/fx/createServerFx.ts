@@ -417,21 +417,6 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 		item.interval === undefined ? undefined : formatCountFn(item.interval.length, "Interval"),
 	);
 
-	if (item.reactions?.length) {
-		const outcomeCount = readReactionOutcomeEntriesFn(item).reduce(
-			(count, { outcome }) =>
-				count +
-				readOutcomeSetsFn(outcome).flatMap((set) =>
-					readOutcomeRollsFn(set).flatMap(({ outcome }) => outcome),
-				).length,
-			0,
-		);
-		addCollectionFn(
-			"Reactions",
-			"reactions",
-			`${formatCountFn(item.reactions.length, "Reaction")}, ${formatCountFn(outcomeCount, "direct Outcome")}`,
-		);
-	}
 	if (item.interactions !== undefined) {
 		sections.push({
 			label: "Apply/Receive",
@@ -2112,4 +2097,3 @@ export const createServerFx = Effect.fn("createServerFx")(
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readInteractionOutcomeEntriesFn } from "~/item-apply-receive/fn/readInteractionOutcomeEntriesFn";
-import { readReactionOutcomeEntriesFn } from "~/reaction/fn/readReactionOutcomeEntriesFn";

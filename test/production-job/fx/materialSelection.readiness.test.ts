@@ -15,14 +15,14 @@ import {
 	spawnWaterFx,
 } from "./materialSelection.test/fixture";
 
-it("projects paid Production work while Reaction-only owners expose no work", () => {
+it("projects paid Production work while Interval-only owners expose no work", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnOwnerFx();
 			const initial = yield* readRuntimeFx();
 			const line = initial.items.find(({ id }) => id === "owner")?.item.production?.lines[0];
 			if (line === undefined) throw new Error("Expected the owner's authored Line.");
-			const reactionOnly: RuntimeSchema.Type = {
+			const intervalOnly: RuntimeSchema.Type = {
 				...initial,
 				items: initial.items.map((item) =>
 					item.id === "owner"
@@ -31,33 +31,15 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 								item: {
 									...item.item,
 									production: undefined,
-									reactions: [
+									interval: [
 										{
 											uid: "observe",
-											title: "Observe",
-											conditionUid: "condition:daytime",
-											type: "roll",
-											roll: [
-												{
-													chance: 0,
-													outcome: [
-														{
-															type: "time",
-															time: 0,
-														},
-													],
-												},
-											],
+											intervalMs: 100,
+											type: "sequence",
+											outcome: [],
 										},
 									],
 								},
-								reactions: {
-									observe: {
-										status: "armed" as const,
-										sequence: 0,
-									},
-								},
-								reactionSequence: 0,
 							}
 						: item,
 				),
@@ -65,7 +47,7 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 			expect(
 				yield* readItemDetailJobsFx({
 					itemId: "owner",
-					runtime: reactionOnly,
+					runtime: intervalOnly,
 				}),
 			).toEqual({
 				kind: "unavailable",
@@ -73,7 +55,7 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 			expect(
 				yield* readBoardLineStatusFx({
 					ownerItemId: "owner",
-					runtime: reactionOnly,
+					runtime: intervalOnly,
 				}),
 			).toMatchObject({
 				jobs: [],

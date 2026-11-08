@@ -48,25 +48,6 @@ const config = GameConfigSchema.parse({
 					outcome: [],
 				},
 			],
-			reactions: [
-				{
-					uid: "watch",
-					title: "Watch",
-					conditionUid: "condition:daytime",
-					type: "roll",
-					roll: [
-						{
-							chance: 0,
-							outcome: [
-								{
-									type: "time",
-									time: 0,
-								},
-							],
-						},
-					],
-				},
-			],
 			counters: [
 				{
 					uid: "energy",
@@ -131,9 +112,6 @@ it("credits every background owner once per rotation and the current room exactl
 				},
 				elapsedMs: 100,
 			})).runtime;
-			expect(sleeping.items.find((item) => item.id === remote)?.reactions?.watch.status).toBe(
-				"armed",
-			);
 			expect(sleeping.items.find((item) => item.id === remote)?.counters?.energy).toEqual({
 				value: 10,
 			});
@@ -161,9 +139,6 @@ it("credits every background owner once per rotation and the current room exactl
 						pulseSequence: 0,
 					},
 				});
-				expect(
-					runtime.items.find((item) => item.id === space)?.reactions?.watch.status,
-				).toBe("fired");
 				expect(runtime.items.find((item) => item.id === space)?.counters?.energy).toEqual({
 					value: 10,
 				});

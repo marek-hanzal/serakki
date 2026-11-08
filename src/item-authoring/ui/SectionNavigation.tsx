@@ -42,7 +42,6 @@ const SectionGroups = [
 			"receive",
 			"production",
 			"interval",
-			"reactions",
 		],
 	},
 	{

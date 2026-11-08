@@ -1,4 +1,3 @@
-import { optimizeReactionsFn } from "~/reaction/fn/optimizeReactionsFn";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { optimizeProductionLineFn } from "~/production/fn/optimizeProductionLineFn";
@@ -59,18 +58,15 @@ export const optimizeItemFn = (item: ItemSchema.Type): ItemSchema.Type => {
 					lines: productions,
 				};
 	const interactions = optimizeInteractionsFn(item.interactions);
-	const reactions = optimizeReactionsFn(item.reactions);
 
 	return conditions === item.conditions &&
 		production === item.production &&
-		interactions === item.interactions &&
-		reactions === item.reactions
+		interactions === item.interactions
 		? item
 		: {
 				...item,
 				conditions,
 				production,
 				interactions,
-				reactions,
 			};
 };

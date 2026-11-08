@@ -7,7 +7,6 @@ use crate::counter::CounterState;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
-use crate::reaction_state::{ReactionState, ReactionStatus};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 use crate::schedule_state::IntervalState;
@@ -20,16 +19,9 @@ struct InitialInterval {
 }
 
 #[derive(Deserialize)]
-struct InitialReaction {
-    uid: String,
-}
-
-#[derive(Deserialize)]
 struct InitialDefinitions {
     #[serde(default)]
     interval: Vec<InitialInterval>,
-    #[serde(default)]
-    reactions: Vec<InitialReaction>,
 }
 
 fn invalid_initial(error: impl std::fmt::Display) -> EngineError {
@@ -40,7 +32,7 @@ fn invalid_initial(error: impl std::fmt::Display) -> EngineError {
 }
 
 /// Every fresh identity starts from authored values; creation does not initialize Inventory
-/// rooms or dispatch clocks/Reactions. Identity allocation remains outside draft rollback.
+/// rooms or dispatch clocks. Identity allocation remains outside draft rollback.
 pub fn create(
     item_uid: &str,
     location: BoardLocation,
@@ -92,21 +84,6 @@ pub fn create(
                     IntervalState {
                         remaining_ms: timer.interval_ms,
                         pulse_sequence: 0,
-                    },
-                )
-            })
-            .collect()
-    });
-    item.reactions = (!initial.reactions.is_empty()).then(|| {
-        initial
-            .reactions
-            .into_iter()
-            .map(|reaction| {
-                (
-                    reaction.uid,
-                    ReactionState {
-                        status: ReactionStatus::Armed,
-                        sequence: 0,
                     },
                 )
             })

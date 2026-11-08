@@ -117,10 +117,6 @@ pub mod prepared_outcome;
 pub mod production;
 #[path = "production_job/service/start_line.rs"]
 pub mod production_job;
-#[path = "reaction/service/settle_reactions.rs"]
-pub mod reaction;
-#[path = "reaction/schema/reaction_state.rs"]
-pub mod reaction_state;
 #[path = "item_apply_receive/service/read_interaction.rs"]
 pub mod read_interaction;
 #[path = "space/service/resolve_space_instance.rs"]
@@ -171,10 +167,6 @@ pub mod job_time_issue;
 pub mod job_validation;
 #[path = "game_start/service/from_config.rs"]
 pub mod new_game_runtime;
-#[path = "reaction/schema/reaction_state_issue.rs"]
-pub mod reaction_state_issue;
-#[path = "reaction/fn/check_runtime_states.rs"]
-pub mod reaction_validation;
 #[path = "item_interaction/service/release_movement.rs"]
 pub mod release_movement;
 #[path = "game_persistence/service/from_state.rs"]

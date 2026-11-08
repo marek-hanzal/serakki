@@ -244,22 +244,6 @@ it("admits forward local references and removes bindings plus definitions in one
 		},
 		{
 			operation: "create",
-			section: "reactions",
-			value: {
-				uid: "reaction",
-				title: "Reaction",
-				conditionUid: "ready",
-				type: "sequence",
-				outcome: [
-					{
-						type: "time",
-						time: 720,
-					},
-				],
-			},
-		},
-		{
-			operation: "create",
 			section: "conditions",
 			value: condition,
 		},
@@ -312,20 +296,6 @@ it("admits forward local references and removes bindings plus definitions in one
 			},
 		],
 	});
-	expect(after.config.itemById.get("forge")?.reactions).toEqual([
-		{
-			uid: "reaction",
-			title: "Reaction",
-			conditionUid: "ready",
-			type: "sequence",
-			outcome: [
-				{
-					type: "time",
-					time: 720,
-				},
-			],
-		},
-	]);
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(writeSpy).toHaveBeenCalledOnce();
 	expect(notifyFn).toHaveBeenCalledOnce();
@@ -356,11 +326,6 @@ it("admits forward local references and removes bindings plus definitions in one
 				uid: "ready",
 			},
 			{
-				operation: "delete",
-				section: "reactions",
-				uid: "reaction",
-			},
-			{
 				operation: "replace",
 				section: "production.lines",
 				value: production,
@@ -387,7 +352,6 @@ it("admits forward local references and removes bindings plus definitions in one
 	const removed = await readFn();
 	expect(removed.config.itemById.get("forge")).toEqual({
 		...original,
-		reactions: [],
 		production: {
 			...original?.production,
 		},

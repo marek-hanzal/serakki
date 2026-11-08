@@ -1,7 +1,6 @@
 import { SpaceSimulationCursorIssueSchema } from "~/game-tick/schema/SpaceSimulationCursorIssueSchema";
 import { AtmosphereStateIssueSchema } from "~/atmosphere/schema/AtmosphereStateIssueSchema";
 import { CounterStateIssueSchema } from "~/counter/schema/CounterStateIssueSchema";
-import { ReactionStateIssueSchema } from "~/reaction/schema/ReactionStateIssueSchema";
 import { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
 import { z } from "zod";
 import { ItemScheduleIssueSchema } from "~/item-schedule/schema/ItemScheduleIssueSchema";
@@ -22,7 +21,6 @@ import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssue
 export const RuntimeCheckIssueSchema = z
 	.discriminatedUnion("type", [
 		CounterStateIssueSchema,
-		ReactionStateIssueSchema,
 		InventoryIssueSchema,
 		SpaceSimulationCursorIssueSchema,
 		AtmosphereStateIssueSchema,

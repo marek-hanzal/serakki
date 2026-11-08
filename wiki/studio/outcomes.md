@@ -45,7 +45,7 @@ An Atmosphere change travels left to right over its **Transition duration** (00:
 
 ## Give a place automatic behavior
 
-Place a controller Item in the Space and add an Interval or Reaction to that Item. Its Outcomes can spawn wildlife, change the room's Atmosphere or Order a machine to work. [Build a rabbit burrow.](examples/living-space.md)
+Place a controller Item in the Space and add an Interval to that Item. Its Outcomes can spawn wildlife, change the room's Atmosphere or Order a machine to work. [Build a rabbit burrow.](examples/living-space.md)
 
 ## Control the result
 
@@ -53,7 +53,7 @@ Place a controller Item in the Space and add an Interval or Reaction to that Ite
 - Add Outcomes in the order they should run.
 - Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
 - Choose **Weighted sets** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
-- Productions, Reactions, Intervals, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
+- Productions, Intervals, Apply / Receive interactions, Rolls, weighted sets and individual Outcomes each have an optional **Available** Condition. Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. Replace uses Self’s released cell, without returning stored ingredients or tools.
 

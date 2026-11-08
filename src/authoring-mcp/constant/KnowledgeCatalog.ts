@@ -48,7 +48,7 @@ export const KnowledgeCatalog = [
 	{
 		topic: "authoring-logic",
 		parent: "authoring",
-		description: "Counters, Conditions, Reactions, selectors and atomic consumer bindings.",
+		description: "Counters, Conditions, selectors and atomic consumer bindings.",
 		text: knowledgeAuthoringLogic,
 	},
 	{

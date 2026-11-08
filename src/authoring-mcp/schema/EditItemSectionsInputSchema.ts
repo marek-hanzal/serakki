@@ -2,7 +2,6 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { CounterSchema } from "~/counter/schema/CounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import { ItemSectionSchema } from "./ItemSectionSchema";
@@ -27,11 +26,6 @@ const definitionWrite = z.discriminatedUnion("section", [
 		operation: writeOperation,
 		section: z.literal("conditions"),
 		value: ConditionSchema,
-	}),
-	z.strictObject({
-		operation: writeOperation,
-		section: z.literal("reactions"),
-		value: ReactionSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,

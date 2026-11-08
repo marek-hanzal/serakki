@@ -23,9 +23,9 @@ A named Condition stores one `root` Rule or a group `{ type: "group", uid, title
 
 ## Focused Item sections and atomic bindings
 
-Hint: item_section_read edit_item_sections Counter RuleSet Condition Reaction Production Interval Action atomic batch ordering clear preserve
+Hint: item_section_read edit_item_sections Counter RuleSet Condition Production Interval Action atomic batch ordering clear preserve
 
-Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`. Read sections are `counters`, `conditions`, `reactions`, `production`, `production.lines`, and `interval`. `uid` selects one collection definition. An Interval record owns its period and complete direct Outcome plan; create/replace/delete/order use the Interval UID. Production alone is a singleton. Missing optional sections return null or an empty index; unknown UIDs reject.
+Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`. Read sections are `counters`, `conditions`, `production`, `production.lines`, and `interval`. `uid` selects one collection definition. An Interval record owns its period and complete direct Outcome plan; create/replace/delete/order use the Interval UID. Production alone is a singleton. Missing optional sections return null or an empty index; unknown UIDs reject.
 
 `edit_item_sections({ input: JSON.stringify({ itemUid, token, operations }) })` accepts 1–20 operations on one Item:
 

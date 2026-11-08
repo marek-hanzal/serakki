@@ -20,11 +20,11 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 
 | Check | Look for |
 | --- | --- |
-| Where is the recipe? | Open the Production, timer, Reaction or Apply / Receive rule that should run it. |
+| Where is the recipe? | Open the Production, timer or Apply / Receive rule that should run it. |
 | Are requirements met? | Available is unset or its Condition passes. Read any blocking hint. |
 | Are materials in reach? | **Close** includes the eight neighboring cells. **Any** searches this Space. |
 | Is there room? | Item drops need free cells. |
-| Did a Reaction already finish? | Make its Condition false, then true again. |
+| Has the Interval reached its next pulse? | Its period must pass in the owner’s local simulation scope. |
 | Did an Interval pulse pass? | A blocked action waits for the next period. Use Remove or Replace to end its phase. |
 | Did a Counter reach its limit? | Check its value, costs and fixed limits on the Item definition. Zero has no implicit consequence. |
 

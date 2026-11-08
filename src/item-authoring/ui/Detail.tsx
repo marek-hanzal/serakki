@@ -128,7 +128,6 @@ export const Detail = ({
 								ruleSetUid: search.ruleSetUid,
 								conditionUid: search.conditionUid,
 								counterUid: search.counterUid,
-								reactionUid: search.reactionUid,
 								intervalUid: search.intervalUid,
 								productionUid: search.productionUid,
 								interaction: search.interaction,

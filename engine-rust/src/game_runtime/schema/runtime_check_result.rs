@@ -4,7 +4,6 @@ use crate::counter_state_issue::CounterStateIssueReason;
 use crate::inventory_issue::InventoryIssueReason;
 use crate::item_location::BoardLocation;
 use crate::job_time_issue::JobTimeIssueReason;
-use crate::reaction_state_issue::ReactionStateIssueReason;
 use crate::schedule_issue::ScheduleIssueReason;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -26,12 +25,6 @@ pub enum RuntimeCheckIssue {
         item_id: String,
         counter_uid: String,
         reason: CounterStateIssueReason,
-    },
-    #[serde(rename = "item:reaction")]
-    ReactionState {
-        item_id: String,
-        reaction_uid: String,
-        reason: ReactionStateIssueReason,
     },
     #[serde(rename = "atmosphere:state")]
     AtmosphereState { space: String },

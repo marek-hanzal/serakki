@@ -759,24 +759,6 @@ const validateItemLogicReferencesFn = ({
 			referenceId: alternative.conditionUid,
 		});
 	}
-	for (const [index, reaction] of (item.reactions ?? []).entries()) {
-		if (conditionUids.has(reaction.conditionUid)) continue;
-		diagnostics.push({
-			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			path: [
-				"items",
-				itemUid,
-				"reactions",
-				index,
-				"conditionUid",
-			],
-			source,
-			message: `Reaction ${reaction.title} references missing Item-local Condition ${reaction.conditionUid}.`,
-			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-			referenceId: reaction.conditionUid,
-		});
-	}
 	return diagnostics;
 };
 

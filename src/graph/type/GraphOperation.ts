@@ -2,7 +2,6 @@ import type { ProductionLineSchema } from "~/production/schema/ProductionLineSch
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
-import type { ReactionSchema } from "~/reaction/schema/ReactionSchema";
 
 /** Reified operations retain participants, scheduling, guards, costs and all alternative groups. */
 export type GraphOperation = {
@@ -30,10 +29,6 @@ export type GraphOperation = {
 			>;
 			readonly branch: InteractionSchema.Participant;
 			readonly selfItemUids: readonly string[];
-	  }
-	| {
-			readonly kind: "reaction";
-			readonly data: ReactionSchema.Type;
 	  }
 	| {
 			readonly kind: "interval";

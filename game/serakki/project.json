@@ -16927,11 +16927,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3def3b74-14ea-5f7e-8794-5523aaa32780",
-						"title": "Uses exhausted",
-						"conditionUid": "e099c06e-58b4-5823-bd0d-942aa636322c",
+						"intervalMs": 1000,
+						"available": "e099c06e-58b4-5823-bd0d-942aa636322c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -17047,11 +17047,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "a32bd827-6d03-5c43-9dfe-eee489771c17",
-						"title": "Uses exhausted",
-						"conditionUid": "cdd9b0b5-e07e-57eb-a6e0-ddd1de330c12",
+						"intervalMs": 1000,
+						"available": "cdd9b0b5-e07e-57eb-a6e0-ddd1de330c12",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -17657,11 +17657,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "63d523ab-8dc2-5fc9-ab6f-addf63328c38",
-						"title": "Uses exhausted",
-						"conditionUid": "c3da1988-bb83-5445-aa72-2826724c5f91",
+						"intervalMs": 1000,
+						"available": "c3da1988-bb83-5445-aa72-2826724c5f91",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -17864,11 +17864,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2a9948b6-c57c-579b-8495-2175e7323d67",
-						"title": "Uses exhausted",
-						"conditionUid": "b64c1f69-31d1-5d30-a12f-9161a70a6505",
+						"intervalMs": 1000,
+						"available": "b64c1f69-31d1-5d30-a12f-9161a70a6505",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -18018,11 +18018,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9f18381f-bb19-5447-a3ee-4478a6e3b1cd",
-						"title": "Uses exhausted",
-						"conditionUid": "d1ec2681-983a-55c7-9862-68fe7ccaf831",
+						"intervalMs": 1000,
+						"available": "d1ec2681-983a-55c7-9862-68fe7ccaf831",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -18333,11 +18333,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "27b4a706-102a-5ace-b76d-1be322d4ff66",
-						"title": "Uses exhausted",
-						"conditionUid": "79286b47-793a-5bfb-8cec-d133eb3e4aca",
+						"intervalMs": 1000,
+						"available": "79286b47-793a-5bfb-8cec-d133eb3e4aca",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -18851,11 +18851,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2c685891-4342-506b-b7c2-b357bb0773b7",
-						"title": "Uses exhausted",
-						"conditionUid": "cb25ff6f-d017-5ab2-86e2-32ddffbb1379",
+						"intervalMs": 1000,
+						"available": "cb25ff6f-d017-5ab2-86e2-32ddffbb1379",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -18996,11 +18996,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "4bdaa1fb-9955-50e1-8663-14f9e9f1fbdc",
-						"title": "Uses exhausted",
-						"conditionUid": "557a0a5e-eeae-5572-846a-33d285e8fc33",
+						"intervalMs": 1000,
+						"available": "557a0a5e-eeae-5572-846a-33d285e8fc33",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -19215,11 +19215,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8f2c9f53-cdc3-52f0-8b80-5e412de4f2e9",
-						"title": "Uses exhausted",
-						"conditionUid": "33272464-e83c-5052-aa50-52fb35ce8daa",
+						"intervalMs": 1000,
+						"available": "33272464-e83c-5052-aa50-52fb35ce8daa",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -19666,13 +19666,11 @@
 								"available": "f3425a40-514c-5b17-bb32-3f7e1e2177b1"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "768b52d1-471a-5644-9121-6c4593c46f15",
-						"title": "Uses exhausted",
-						"conditionUid": "2840ed58-5882-5722-9d1c-cf68303eca62",
+						"intervalMs": 1000,
+						"available": "2840ed58-5882-5722-9d1c-cf68303eca62",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -19790,11 +19788,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "0d15f283-23cc-57e9-9c98-1e84a148019f",
-						"title": "Uses exhausted",
-						"conditionUid": "8b22c885-2e64-5cab-b83a-91bfb4df1ea3",
+						"intervalMs": 1000,
+						"available": "8b22c885-2e64-5cab-b83a-91bfb4df1ea3",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -20097,11 +20095,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b433688e-97a7-5b6c-807c-6d2146fca3cd",
-						"title": "Uses exhausted",
-						"conditionUid": "4d9f7424-4cb2-5847-b7cd-764c93f5fb57",
+						"intervalMs": 1000,
+						"available": "4d9f7424-4cb2-5847-b7cd-764c93f5fb57",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -20989,13 +20987,11 @@
 								"available": "9273030e-b0c0-5730-ab43-7fbbfe675c93"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "4b9cf461-f174-5713-95a7-c48362145b7e",
-						"title": "Uses exhausted",
-						"conditionUid": "cd5f5c12-42ac-5b93-9420-56de3b724ecf",
+						"intervalMs": 1000,
+						"available": "cd5f5c12-42ac-5b93-9420-56de3b724ecf",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -21532,13 +21528,11 @@
 								"available": "1526ed08-842e-59c4-9502-187021eabc2d"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "c8de7d9f-17b3-5107-a210-e82907fb4a12",
-						"title": "Uses exhausted",
-						"conditionUid": "d6a80dba-7698-5d8e-a3ef-ea3962e793e2",
+						"intervalMs": 1000,
+						"available": "d6a80dba-7698-5d8e-a3ef-ea3962e793e2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -21592,11 +21586,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "e37ad301-9aad-5071-abdb-68adcbf6faea",
-						"title": "Uses exhausted",
-						"conditionUid": "ee9396ba-79a7-5f1c-b380-57ca3ee6c950",
+						"intervalMs": 1000,
+						"available": "ee9396ba-79a7-5f1c-b380-57ca3ee6c950",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -21942,11 +21936,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8c944e75-fbb3-5bf8-9557-5f175726261b",
-						"title": "Uses exhausted",
-						"conditionUid": "99a311a5-a1f5-5f5a-b8d2-03c19b78f232",
+						"intervalMs": 1000,
+						"available": "99a311a5-a1f5-5f5a-b8d2-03c19b78f232",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -22511,11 +22505,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "170360a4-4aba-590e-99bf-620eca7a70e2",
-						"title": "Uses exhausted",
-						"conditionUid": "b41ff6bf-33ae-515c-92ca-9917c062514d",
+						"intervalMs": 1000,
+						"available": "b41ff6bf-33ae-515c-92ca-9917c062514d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -22630,11 +22624,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "5093baa1-6372-52b8-aa5b-6ecbee33b800",
-						"title": "Uses exhausted",
-						"conditionUid": "f372a4e4-2c68-5199-b5ba-649932ecdd05",
+						"intervalMs": 1000,
+						"available": "f372a4e4-2c68-5199-b5ba-649932ecdd05",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -22891,11 +22885,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "22176a96-0498-5375-8c36-adb2169eb6aa",
-						"title": "Uses exhausted",
-						"conditionUid": "6d228991-ab24-5a09-8bba-b8372fd32a3c",
+						"intervalMs": 1000,
+						"available": "6d228991-ab24-5a09-8bba-b8372fd32a3c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -23150,13 +23144,11 @@
 								"available": "66388b46-3bf3-59ef-b9f4-882fc1ea970d"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "63717525-ca57-5d00-9a5f-a7e36ba75a17",
-						"title": "Uses exhausted",
-						"conditionUid": "1b8b56a9-8775-5e72-ae06-8f5969a928d2",
+						"intervalMs": 1000,
+						"available": "1b8b56a9-8775-5e72-ae06-8f5969a928d2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -23338,11 +23330,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2e7926d6-4026-5bd5-bc0b-c08864c1d266",
-						"title": "Uses exhausted",
-						"conditionUid": "e9790f0a-2980-5dba-b499-8ab436cbe213",
+						"intervalMs": 1000,
+						"available": "e9790f0a-2980-5dba-b499-8ab436cbe213",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -23603,11 +23595,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8062b160-c9c4-5ced-a30b-18595dbaf6f2",
-						"title": "Uses exhausted",
-						"conditionUid": "ad00321c-af49-585d-9ed8-ea9a5bffdce4",
+						"intervalMs": 1000,
+						"available": "ad00321c-af49-585d-9ed8-ea9a5bffdce4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -23772,11 +23764,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "395e040c-888e-541a-a588-89e84c9ad8c6",
-						"title": "Uses exhausted",
-						"conditionUid": "232c8fbb-c807-5d15-8daf-4060f069c6dd",
+						"intervalMs": 1000,
+						"available": "232c8fbb-c807-5d15-8daf-4060f069c6dd",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -24572,13 +24564,11 @@
 								"available": "decadb2f-cd83-5f1b-8a52-a1efa29c5677"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "4b350d9a-c19c-5820-a91a-fef97dd8c971",
-						"title": "Uses exhausted",
-						"conditionUid": "11631a91-a9be-5d3f-84da-f78f4dd45d03",
+						"intervalMs": 1000,
+						"available": "11631a91-a9be-5d3f-84da-f78f4dd45d03",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -25398,11 +25388,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "fead42a6-fe07-56f7-949a-c450ad690adf",
-						"title": "Uses exhausted",
-						"conditionUid": "03414499-f6ee-5497-b407-eeb11b39b9bc",
+						"intervalMs": 1000,
+						"available": "03414499-f6ee-5497-b407-eeb11b39b9bc",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -25518,11 +25508,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f640b7ea-f5fc-5fee-b153-f4ab6dd7dfd5",
-						"title": "Uses exhausted",
-						"conditionUid": "c37b43f2-4dd3-566f-8f7e-6d5265099e9b",
+						"intervalMs": 1000,
+						"available": "c37b43f2-4dd3-566f-8f7e-6d5265099e9b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -25617,11 +25607,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "c26c94a4-720a-5ea9-849c-aa19f16766d3",
-						"title": "Uses exhausted",
-						"conditionUid": "f8ab8374-db4b-5e4e-b656-152961e8a834",
+						"intervalMs": 1000,
+						"available": "f8ab8374-db4b-5e4e-b656-152961e8a834",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -25747,11 +25737,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9403fb0e-893b-530e-a1ad-2c3b0e491db7",
-						"title": "Uses exhausted",
-						"conditionUid": "f0fcb646-0b6d-5ecd-a8c6-fb06e0e7010a",
+						"intervalMs": 1000,
+						"available": "f0fcb646-0b6d-5ecd-a8c6-fb06e0e7010a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -25940,11 +25930,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "31086a77-edc7-5cd2-80f8-00f1634425a9",
-						"title": "Uses exhausted",
-						"conditionUid": "f7db52bc-f0c9-5781-8317-f82b65bf1a05",
+						"intervalMs": 1000,
+						"available": "f7db52bc-f0c9-5781-8317-f82b65bf1a05",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -26082,11 +26072,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "65338c33-06e3-5988-bdb9-3c7ac8a3e21f",
-						"title": "Uses exhausted",
-						"conditionUid": "1ea4b03b-69ae-596d-a4d3-8334622a0d1f",
+						"intervalMs": 1000,
+						"available": "1ea4b03b-69ae-596d-a4d3-8334622a0d1f",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -26214,11 +26204,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "eb9929ef-f505-52c9-aa6b-cd46c668052f",
-						"title": "Uses exhausted",
-						"conditionUid": "cc5c77d6-c056-5bac-9dfb-4cc609459545",
+						"intervalMs": 1000,
+						"available": "cc5c77d6-c056-5bac-9dfb-4cc609459545",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -26478,13 +26468,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "be8ff57b-e03b-5c43-a240-f83ddb49efc2",
-						"title": "Uses exhausted",
-						"conditionUid": "9776023d-5024-5a6e-9615-ffa7a2a3e119",
+						"intervalMs": 1000,
+						"available": "9776023d-5024-5a6e-9615-ffa7a2a3e119",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -27089,11 +27077,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f05c20a0-3321-57a8-9729-b6908a18c27d",
-						"title": "Uses exhausted",
-						"conditionUid": "051f129d-02a2-5a98-8178-3936a6a64190",
+						"intervalMs": 1000,
+						"available": "051f129d-02a2-5a98-8178-3936a6a64190",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -27901,13 +27889,11 @@
 								"available": "03e806f8-33b6-5684-a5a7-0f6c7372d53e"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "fe5912a5-1365-546f-8ddc-3af8347ecdbc",
-						"title": "Uses exhausted",
-						"conditionUid": "83c4ff29-7ca9-5327-808e-9be272550940",
+						"intervalMs": 1000,
+						"available": "83c4ff29-7ca9-5327-808e-9be272550940",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -28199,11 +28185,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3678d7f1-43ff-52c2-84e1-5b6730c8cc7b",
-						"title": "Uses exhausted",
-						"conditionUid": "fcc94da5-087b-5ea2-9a13-3f75bca426ba",
+						"intervalMs": 1000,
+						"available": "fcc94da5-087b-5ea2-9a13-3f75bca426ba",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -28444,11 +28430,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b628960f-6846-5c84-9766-1be640aacc30",
-						"title": "Uses exhausted",
-						"conditionUid": "a943f7ac-a603-568a-9813-2ea9fbf466ac",
+						"intervalMs": 1000,
+						"available": "a943f7ac-a603-568a-9813-2ea9fbf466ac",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -28666,13 +28652,11 @@
 								"available": "65d68ba8-fdf8-509f-92a3-f74cdf2add69"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "679e5de8-56e0-5032-b598-b15794bc577a",
-						"title": "Uses exhausted",
-						"conditionUid": "2510b733-a1b1-50ee-87b5-aebcbfb9cd06",
+						"intervalMs": 1000,
+						"available": "2510b733-a1b1-50ee-87b5-aebcbfb9cd06",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -28801,13 +28785,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "7d2bcf21-48f1-5264-96f0-ceb10f2a15fd",
-						"title": "Uses exhausted",
-						"conditionUid": "be6296e1-8130-5431-9931-80295c4d29c4",
+						"intervalMs": 1000,
+						"available": "be6296e1-8130-5431-9931-80295c4d29c4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -28848,11 +28830,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "1b195bf8-0acd-50e6-b9f4-8a74115aeac3",
-						"title": "Uses exhausted",
-						"conditionUid": "bf5d91c8-079a-5cac-8496-3e68185c14e6",
+						"intervalMs": 1000,
+						"available": "bf5d91c8-079a-5cac-8496-3e68185c14e6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -29065,11 +29047,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "6134796d-56f1-5563-87cf-43406d161c9d",
-						"title": "Uses exhausted",
-						"conditionUid": "de031b3b-81a0-5fa0-8da8-2a8f7a2075b2",
+						"intervalMs": 1000,
+						"available": "de031b3b-81a0-5fa0-8da8-2a8f7a2075b2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -29753,29 +29735,6 @@
 						}
 					}
 				],
-				"reactions": [
-					{
-						"uid": "db880cbf-8548-50ae-9809-f4fdc384a609",
-						"title": "Uses exhausted",
-						"conditionUid": "5b8240e1-0859-5642-953e-47a5c127e9ed",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "amf7agzxa9ic4em9hrzuue60",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				],
 				"interval": [
 					{
 						"uid": "phase",
@@ -29796,6 +29755,27 @@
 							}
 						],
 						"intervalMs": 1800000
+					},
+					{
+						"uid": "db880cbf-8548-50ae-9809-f4fdc384a609",
+						"intervalMs": 1000,
+						"available": "5b8240e1-0859-5642-953e-47a5c127e9ed",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "amf7agzxa9ic4em9hrzuue60",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "drop",
+								"subject": "item"
+							}
+						]
 					}
 				]
 			},
@@ -29905,11 +29885,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "1c7bc70f-3699-5b92-867c-40c6caf18aeb",
-						"title": "Uses exhausted",
-						"conditionUid": "80db6dba-1981-5ce1-9cd7-0df382434f05",
+						"intervalMs": 1000,
+						"available": "80db6dba-1981-5ce1-9cd7-0df382434f05",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -30062,11 +30042,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "df63a821-cfde-55f2-b64a-daced21147b4",
-						"title": "Uses exhausted",
-						"conditionUid": "8fad65e4-070a-59f3-8414-da94bbb9fef1",
+						"intervalMs": 1000,
+						"available": "8fad65e4-070a-59f3-8414-da94bbb9fef1",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -30578,13 +30558,11 @@
 								"available": "7a50c79f-aea4-5ee2-b4b3-a509f7b643b1"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "f8ba5f8d-bc0c-5530-a5f3-22c8f29b203d",
-						"title": "Uses exhausted",
-						"conditionUid": "559a175d-765f-5c4d-99b2-0a98f6d288e2",
+						"intervalMs": 1000,
+						"available": "559a175d-765f-5c4d-99b2-0a98f6d288e2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -30685,11 +30663,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "e668ebc3-992a-5276-b316-675325d3e391",
-						"title": "Uses exhausted",
-						"conditionUid": "c4436935-06b0-5685-9514-775268dd86d1",
+						"intervalMs": 1000,
+						"available": "c4436935-06b0-5685-9514-775268dd86d1",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -30994,11 +30972,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b31e9c85-a41f-530d-babc-3b468160968a",
-						"title": "Uses exhausted",
-						"conditionUid": "bf34b9c4-bd7c-5738-becf-27e428998f23",
+						"intervalMs": 1000,
+						"available": "bf34b9c4-bd7c-5738-becf-27e428998f23",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -31424,11 +31402,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d29b934b-19c2-568c-b4e8-b4b71d16a83f",
-						"title": "Uses exhausted",
-						"conditionUid": "88face70-e161-55f1-9fd0-2be70afb1ac6",
+						"intervalMs": 1000,
+						"available": "88face70-e161-55f1-9fd0-2be70afb1ac6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -31441,12 +31419,18 @@
 			"fs7g7flliyj78y8bw6t3djrt": {
 				"uid": "fs7g7flliyj78y8bw6t3djrt",
 				"title": "Well",
-				"description": "Source of water. This one is full.",
+				"description": "A finite water source. Filling containers also draws from its reserves. When it runs dry, its stonework remains and already-paid pumping finishes. Bring a prospecting tool to find a new source.",
 				"ui": "production",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
-					"materialUid": "92ac53a5-4a83-4835-855b-09c3dcb0e014"
+					"materialUid": "92ac53a5-4a83-4835-855b-09c3dcb0e014",
+					"alternatives": [
+						{
+							"conditionUid": "675ba592-2b33-5efd-a1a7-71be4762635e",
+							"materialUid": "98c97343-51ab-4126-8246-a96ec1ee8734"
+						}
+					]
 				},
 				"conditions": [
 					{
@@ -31465,6 +31449,34 @@
 							"type": "counter",
 							"counterUid": "uses",
 							"max": 0
+						}
+					},
+					{
+						"uid": "well:depleted-and-prospecting",
+						"title": "Depleted well with a prospecting tool",
+						"root": {
+							"type": "group",
+							"uid": "well:prospecting-requirements",
+							"title": "Find another source",
+							"operator": "and",
+							"children": [
+								{
+									"type": "counter",
+									"counterUid": "uses",
+									"max": 0
+								},
+								{
+									"type": "range",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "bqf3op5bndkaqfgpap7lj7kq"
+										},
+										"distance": "far"
+									},
+									"min": 1
+								}
+							]
 						}
 					}
 				],
@@ -31517,35 +31529,40 @@
 									}
 								]
 							},
-							"runWhile": "4679a08b-065f-5dc4-a30f-6648dc385d98",
 							"runtimeMs": 6000,
-							"ui": "default"
+							"ui": "default",
+							"available": "4679a08b-065f-5dc4-a30f-6648dc385d98"
+						},
+						{
+							"uid": "well:find-new-source",
+							"title": "Well",
+							"description": "Find a new well",
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": [
+									{
+										"type": "remove"
+									},
+									{
+										"type": "item",
+										"itemUid": "fs7g7flliyj78y8bw6t3djrt",
+										"quantity": {
+											"min": 1,
+											"max": 1
+										},
+										"placement": "random",
+										"subject": "item"
+									}
+								]
+							},
+							"artwork": "hki2ifgb69fb84zyd2ct3ied",
+							"runtimeMs": 30000,
+							"ui": "default",
+							"available": "well:depleted-and-prospecting"
 						}
 					]
-				},
-				"reactions": [
-					{
-						"uid": "4bfa2ad9-6c54-565b-9c5b-822421dd83ce",
-						"title": "Uses exhausted",
-						"conditionUid": "675ba592-2b33-5efd-a1a7-71be4762635e",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "r171qefgjo6x0m7pnl3vgtfj",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				]
+				}
 			},
 			"ftnfkoxukanqeu8tjkah1z8k": {
 				"uid": "ftnfkoxukanqeu8tjkah1z8k",
@@ -31669,11 +31686,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d0d2f203-167c-5a43-b5a0-cad7c2799fb3",
-						"title": "Uses exhausted",
-						"conditionUid": "b10a2fe8-7fa5-50f7-8cad-5e3959bf24a8",
+						"intervalMs": 1000,
+						"available": "b10a2fe8-7fa5-50f7-8cad-5e3959bf24a8",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -31800,11 +31817,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "499f8edb-9809-5c77-b7ea-231ab5cb71a2",
-						"title": "Uses exhausted",
-						"conditionUid": "376941f9-5f51-5139-ad2c-1a6210e48477",
+						"intervalMs": 1000,
+						"available": "376941f9-5f51-5139-ad2c-1a6210e48477",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -32199,13 +32216,11 @@
 								"available": "4d096424-7443-5b63-bd47-b007d64d6ff8"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "f03d4f15-d5cd-567e-b76b-1cce063ca154",
-						"title": "Uses exhausted",
-						"conditionUid": "9006fa95-23bf-5881-a5fb-d1ba06242e15",
+						"intervalMs": 1000,
+						"available": "9006fa95-23bf-5881-a5fb-d1ba06242e15",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -32293,29 +32308,6 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
-					{
-						"uid": "d2d04aa2-5f4e-54e3-a3b8-ebcb16651b9a",
-						"title": "Uses exhausted",
-						"conditionUid": "e46ee2d0-d20d-5da3-a743-f7bd943d5195",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "w9gzjc42tmdkah3i2v1a4vwl",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				],
 				"interval": [
 					{
 						"uid": "phase",
@@ -32336,6 +32328,27 @@
 							}
 						],
 						"intervalMs": 900000
+					},
+					{
+						"uid": "d2d04aa2-5f4e-54e3-a3b8-ebcb16651b9a",
+						"intervalMs": 1000,
+						"available": "e46ee2d0-d20d-5da3-a743-f7bd943d5195",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "w9gzjc42tmdkah3i2v1a4vwl",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "drop",
+								"subject": "item"
+							}
+						]
 					}
 				]
 			},
@@ -32572,11 +32585,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "713399b1-f1fd-53e2-967a-74a57709a88e",
-						"title": "Uses exhausted",
-						"conditionUid": "cff569dc-67ac-55d4-8f60-aa85eca8e12d",
+						"intervalMs": 1000,
+						"available": "cff569dc-67ac-55d4-8f60-aa85eca8e12d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -33253,11 +33266,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8bdf714e-dcfc-5099-8d83-8feb3a0cbe0f",
-						"title": "Uses exhausted",
-						"conditionUid": "f1c4c6be-3c50-599f-8fc6-546aac3c0fab",
+						"intervalMs": 1000,
+						"available": "f1c4c6be-3c50-599f-8fc6-546aac3c0fab",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -34189,11 +34202,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "26d24e90-824b-5f7f-a9bb-7e09677db359",
-						"title": "Uses exhausted",
-						"conditionUid": "bbf919b0-c280-5bd0-aa7e-f8b76c7bb5eb",
+						"intervalMs": 1000,
+						"available": "bbf919b0-c280-5bd0-aa7e-f8b76c7bb5eb",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -34308,11 +34321,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f17aaad3-2a7d-5e11-8392-b10c0c829496",
-						"title": "Uses exhausted",
-						"conditionUid": "26afbe6b-485f-5c49-b92a-8b09e9f1c4af",
+						"intervalMs": 1000,
+						"available": "26afbe6b-485f-5c49-b92a-8b09e9f1c4af",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -34541,11 +34554,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d7ff2e79-e0be-5a51-a22d-c954a5ef4813",
-						"title": "Uses exhausted",
-						"conditionUid": "63a8ed24-0d8b-5e1f-a0f7-d95a0c7d2578",
+						"intervalMs": 1000,
+						"available": "63a8ed24-0d8b-5e1f-a0f7-d95a0c7d2578",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -34733,11 +34746,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "155c0a01-6be3-50e8-830d-e169731bd6f5",
-						"title": "Uses exhausted",
-						"conditionUid": "ac69ba1a-5599-558c-a728-40bad8720102",
+						"intervalMs": 1000,
+						"available": "ac69ba1a-5599-558c-a728-40bad8720102",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -35270,11 +35283,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "427402d6-ce8c-5478-8eca-e6f26f2324a7",
-						"title": "Uses exhausted",
-						"conditionUid": "8a403b5a-e5c4-5116-8874-b3b7ffbe0fc3",
+						"intervalMs": 1000,
+						"available": "8a403b5a-e5c4-5116-8874-b3b7ffbe0fc3",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -35480,13 +35493,11 @@
 								"available": "981b55e6-5c71-5efe-8ca2-d404362b58b4"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "79bcecdf-b0c5-572a-b1c6-ce70a2e569a2",
-						"title": "Uses exhausted",
-						"conditionUid": "0ac8dca9-906c-5eeb-bf5f-2ba1ab0323c6",
+						"intervalMs": 1000,
+						"available": "0ac8dca9-906c-5eeb-bf5f-2ba1ab0323c6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -35798,11 +35809,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "c1d851e3-0c89-5513-b288-5cc889a1ce5a",
-						"title": "Uses exhausted",
-						"conditionUid": "a1e67665-d9df-52e1-a547-e52511c2332b",
+						"intervalMs": 1000,
+						"available": "a1e67665-d9df-52e1-a547-e52511c2332b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -36064,13 +36075,11 @@
 								"available": "c01e7433-acff-50b6-a62c-cd64c5a4179a"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "a457b826-58fa-5911-af87-0a92ae69a41b",
-						"title": "Uses exhausted",
-						"conditionUid": "3124b7b0-00f5-5fce-8acb-83387474d2b4",
+						"intervalMs": 1000,
+						"available": "3124b7b0-00f5-5fce-8acb-83387474d2b4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -36136,11 +36145,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "0c6c4a13-4256-5b3f-a56f-d4d1062eb122",
-						"title": "Uses exhausted",
-						"conditionUid": "fa8b9ae8-4444-5500-9057-c2f4c7fee690",
+						"intervalMs": 1000,
+						"available": "fa8b9ae8-4444-5500-9057-c2f4c7fee690",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -36427,11 +36436,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "49ed4d26-e33d-5cc0-ae96-27d05a3b2b0e",
-						"title": "Uses exhausted",
-						"conditionUid": "372570fc-7cdc-5a02-96dc-3b2e5bf1be8c",
+						"intervalMs": 1000,
+						"available": "372570fc-7cdc-5a02-96dc-3b2e5bf1be8c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -36723,11 +36732,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9ca16a28-9dc2-534a-85ff-254eaca761fe",
-						"title": "Uses exhausted",
-						"conditionUid": "9ce370b6-6327-532c-a97e-f3351c80ce6b",
+						"intervalMs": 1000,
+						"available": "9ce370b6-6327-532c-a97e-f3351c80ce6b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -37240,11 +37249,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2e4f1065-b63b-53a2-b3c0-24a906217d8b",
-						"title": "Uses exhausted",
-						"conditionUid": "cd5a5113-2b0e-5697-bdcf-7aeccf0e5ed9",
+						"intervalMs": 1000,
+						"available": "cd5a5113-2b0e-5697-bdcf-7aeccf0e5ed9",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -37596,13 +37605,11 @@
 								"available": "1e806230-aa8e-5a11-bd6d-2b03a87770de"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "b8cfb738-02fe-5460-8e7f-ac2386a473e8",
-						"title": "Uses exhausted",
-						"conditionUid": "073167dc-0613-5de4-8c6e-9bf23faec7a0",
+						"intervalMs": 1000,
+						"available": "073167dc-0613-5de4-8c6e-9bf23faec7a0",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -38094,11 +38101,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b1039484-6eda-5a56-af15-2475f2bbe442",
-						"title": "Uses exhausted",
-						"conditionUid": "6d0ca69f-c6ae-59a1-a6e3-4b894a904018",
+						"intervalMs": 1000,
+						"available": "6d0ca69f-c6ae-59a1-a6e3-4b894a904018",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -38174,11 +38181,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "91393094-24e1-509b-8056-cf89015255c8",
-						"title": "Uses exhausted",
-						"conditionUid": "a2416852-f9cb-5d9c-8f13-d78219e86c3e",
+						"intervalMs": 1000,
+						"available": "a2416852-f9cb-5d9c-8f13-d78219e86c3e",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -38296,11 +38303,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "e28bb237-6a2e-59f5-8a07-9e695fafb88b",
-						"title": "Uses exhausted",
-						"conditionUid": "a9671837-4cd1-5e8c-9cae-473c167889fd",
+						"intervalMs": 1000,
+						"available": "a9671837-4cd1-5e8c-9cae-473c167889fd",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -38610,13 +38617,11 @@
 								"available": "91069af7-e280-57de-8463-d1648c8582b3"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "205b5aad-07b3-51fd-b480-1b2e90afbff3",
-						"title": "Uses exhausted",
-						"conditionUid": "ec3c649a-ad4a-5f75-8e5e-1252bece3b6a",
+						"intervalMs": 1000,
+						"available": "ec3c649a-ad4a-5f75-8e5e-1252bece3b6a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -38833,11 +38838,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8985d682-67d5-5c20-96bd-077a66da1eb5",
-						"title": "Uses exhausted",
-						"conditionUid": "01c57279-8724-54fa-b05f-cabba74539e3",
+						"intervalMs": 1000,
+						"available": "01c57279-8724-54fa-b05f-cabba74539e3",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -39089,11 +39094,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d3a878aa-855f-5069-a115-cd9badc8b188",
-						"title": "Uses exhausted",
-						"conditionUid": "61f8d282-6aff-5722-9064-8f86f78d7847",
+						"intervalMs": 1000,
+						"available": "61f8d282-6aff-5722-9064-8f86f78d7847",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -39375,11 +39380,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9d15b526-7d44-519a-b3fd-a51e067a5148",
-						"title": "Uses exhausted",
-						"conditionUid": "90a0b210-e54a-5a37-9f1a-5950fd8fd7af",
+						"intervalMs": 1000,
+						"available": "90a0b210-e54a-5a37-9f1a-5950fd8fd7af",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -39638,11 +39643,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "e43255cb-aeaf-5daf-8b3b-bc43a4a27df5",
-						"title": "Uses exhausted",
-						"conditionUid": "3b9da799-4024-5413-a2b4-0ea5e19cfc8c",
+						"intervalMs": 1000,
+						"available": "3b9da799-4024-5413-a2b4-0ea5e19cfc8c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -39815,13 +39820,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "7a4399d2-9325-56e6-bb40-8552a06cbab0",
-						"title": "Uses exhausted",
-						"conditionUid": "c1188548-d722-5764-aee3-a1e5c3c25c13",
+						"intervalMs": 1000,
+						"available": "c1188548-d722-5764-aee3-a1e5c3c25c13",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -40308,11 +40311,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "5d8d77d6-3a94-5c18-9775-6308787303f8",
-						"title": "Uses exhausted",
-						"conditionUid": "f5e72565-29de-50ec-a72b-7c06387dfb56",
+						"intervalMs": 1000,
+						"available": "f5e72565-29de-50ec-a72b-7c06387dfb56",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -40476,11 +40479,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2c2996a1-2af7-5c85-861f-72d109777d54",
-						"title": "Uses exhausted",
-						"conditionUid": "ef86df5c-6396-518c-a986-13da4d77017b",
+						"intervalMs": 1000,
+						"available": "ef86df5c-6396-518c-a986-13da4d77017b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -40595,11 +40598,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "41430825-5ace-5417-8ce6-4a5c87153868",
-						"title": "Uses exhausted",
-						"conditionUid": "bd8cc2ee-b4a5-512e-892f-0a100dea5ea6",
+						"intervalMs": 1000,
+						"available": "bd8cc2ee-b4a5-512e-892f-0a100dea5ea6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -40720,11 +40723,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3e86d9fe-05e6-534b-ace3-8ef560e6c472",
-						"title": "Uses exhausted",
-						"conditionUid": "f429fbf9-be30-5d78-b0be-0a1045fd6369",
+						"intervalMs": 1000,
+						"available": "f429fbf9-be30-5d78-b0be-0a1045fd6369",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -41395,11 +41398,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "db9ab224-8d81-59bf-8ce7-0f0ec9ccd5ee",
-						"title": "Uses exhausted",
-						"conditionUid": "f7086a72-8763-5375-8ac3-15d920d14b66",
+						"intervalMs": 1000,
+						"available": "f7086a72-8763-5375-8ac3-15d920d14b66",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -41559,29 +41562,6 @@
 						}
 					}
 				],
-				"reactions": [
-					{
-						"uid": "6ae750cc-b48d-506a-9529-62ce3ee7d236",
-						"title": "Uses exhausted",
-						"conditionUid": "f1fb5689-d374-57eb-bbbb-9975b307700c",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				],
 				"interval": [
 					{
 						"uid": "phase",
@@ -41602,6 +41582,27 @@
 							}
 						],
 						"intervalMs": 300000
+					},
+					{
+						"uid": "6ae750cc-b48d-506a-9529-62ce3ee7d236",
+						"intervalMs": 1000,
+						"available": "f1fb5689-d374-57eb-bbbb-9975b307700c",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "drop",
+								"subject": "item"
+							}
+						]
 					}
 				]
 			},
@@ -42215,11 +42216,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "52840e84-67af-5f22-a427-5f7c55532c2b",
-						"title": "Uses exhausted",
-						"conditionUid": "0ca61ee5-791b-59c7-b266-f5137d7eae58",
+						"intervalMs": 1000,
+						"available": "0ca61ee5-791b-59c7-b266-f5137d7eae58",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -42391,13 +42392,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "73495713-0154-57bc-a5c2-b20780b2e48f",
-						"title": "Uses exhausted",
-						"conditionUid": "2ebb5417-d196-50d2-9fa6-01472fe09fd4",
+						"intervalMs": 1000,
+						"available": "2ebb5417-d196-50d2-9fa6-01472fe09fd4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -42813,13 +42812,11 @@
 								"available": "80765166-9619-5be5-9748-47e97071f40c"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "d5321f21-7619-52b4-b932-f46b2348441f",
-						"title": "Uses exhausted",
-						"conditionUid": "f3b98e74-1019-52b8-afd4-063e791fdfa9",
+						"intervalMs": 1000,
+						"available": "f3b98e74-1019-52b8-afd4-063e791fdfa9",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -43270,13 +43267,11 @@
 								"available": "351c4f66-bf0a-52a1-af21-7eee2aaec773"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "d4875ff1-708a-5dbe-aece-0af6f0d8f14c",
-						"title": "Uses exhausted",
-						"conditionUid": "807ce8b8-0bd5-57af-80ac-46c17c724bf5",
+						"intervalMs": 1000,
+						"available": "807ce8b8-0bd5-57af-80ac-46c17c724bf5",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -45101,11 +45096,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "42fb0d63-8bc8-5e3d-9fd4-e90c4ab9cefe",
-						"title": "Uses exhausted",
-						"conditionUid": "0614e8c3-1a9a-5559-90ec-d07b77bd10c4",
+						"intervalMs": 1000,
+						"available": "0614e8c3-1a9a-5559-90ec-d07b77bd10c4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -45461,11 +45456,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "7723e339-a14f-59ad-a38c-1936299afc6b",
-						"title": "Uses exhausted",
-						"conditionUid": "f2a10f25-6e32-501d-985f-0d36635a7783",
+						"intervalMs": 1000,
+						"available": "f2a10f25-6e32-501d-985f-0d36635a7783",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -46217,11 +46212,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d0673b48-fe95-5f91-bec5-e6ceb370820e",
-						"title": "Uses exhausted",
-						"conditionUid": "a0420944-ce03-5a64-9388-64ec4d2a96f6",
+						"intervalMs": 1000,
+						"available": "a0420944-ce03-5a64-9388-64ec4d2a96f6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -46566,13 +46561,11 @@
 								"available": "219c3929-0b7c-5b0f-8482-26a2b30ad59c"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "39f72ee6-b008-52c1-8482-0b670db4a8e0",
-						"title": "Uses exhausted",
-						"conditionUid": "f28eab79-271c-508e-822b-96e8566ea61f",
+						"intervalMs": 1000,
+						"available": "f28eab79-271c-508e-822b-96e8566ea61f",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -50445,11 +50438,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f92ef65c-1e70-5c84-a42a-81382635c01b",
-						"title": "Uses exhausted",
-						"conditionUid": "b2cabc9f-cced-5f1a-b3d2-4b4dad36f318",
+						"intervalMs": 1000,
+						"available": "b2cabc9f-cced-5f1a-b3d2-4b4dad36f318",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -51894,13 +51887,11 @@
 								}
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "2f4dcd10-c8a5-57df-b529-0b3cf3ca439a",
-						"title": "Uses exhausted",
-						"conditionUid": "ad6f319d-3bc9-59b0-ba8c-243684e17a04",
+						"intervalMs": 1000,
+						"available": "ad6f319d-3bc9-59b0-ba8c-243684e17a04",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -52215,11 +52206,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "8aa6a1a7-f370-5074-9338-77fecf521157",
-						"title": "Uses exhausted",
-						"conditionUid": "adf1550b-c666-56a5-8f5b-04370384c743",
+						"intervalMs": 1000,
+						"available": "adf1550b-c666-56a5-8f5b-04370384c743",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -52357,11 +52348,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "998a315e-1e5f-5005-a3f9-85321463466c",
-						"title": "Uses exhausted",
-						"conditionUid": "17c1abcd-17c0-597f-b1d2-aee34aa297f6",
+						"intervalMs": 1000,
+						"available": "17c1abcd-17c0-597f-b1d2-aee34aa297f6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -52928,11 +52919,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9ca59735-529c-5141-8952-bc044b2a3dce",
-						"title": "Uses exhausted",
-						"conditionUid": "066c53ed-da19-583c-96dc-a6e23930d2e8",
+						"intervalMs": 1000,
+						"available": "066c53ed-da19-583c-96dc-a6e23930d2e8",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -53380,13 +53371,11 @@
 								"available": "c1fa1c8b-ba75-5a99-b19b-47111c10c86f"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "8293a733-43ae-55a6-8ac4-5c23ae8316d4",
-						"title": "Uses exhausted",
-						"conditionUid": "848215fb-ddb7-5646-9cda-67ccbe7accc2",
+						"intervalMs": 1000,
+						"available": "848215fb-ddb7-5646-9cda-67ccbe7accc2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -53571,11 +53560,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "427923a8-802a-50b8-922c-67a1fea33075",
-						"title": "Uses exhausted",
-						"conditionUid": "b0238d14-697b-5799-9297-0456bacd972b",
+						"intervalMs": 1000,
+						"available": "b0238d14-697b-5799-9297-0456bacd972b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -53749,11 +53738,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3adbde5d-095e-5bbb-a1be-1ed163f13f05",
-						"title": "Uses exhausted",
-						"conditionUid": "06d6ab00-ed3a-5652-9e60-396c061707bc",
+						"intervalMs": 1000,
+						"available": "06d6ab00-ed3a-5652-9e60-396c061707bc",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -54259,13 +54248,11 @@
 								"available": "e8220f46-968e-5c4c-b533-926659cb5a58"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "f2623a5c-ff7d-528f-8c74-615708eb29ab",
-						"title": "Uses exhausted",
-						"conditionUid": "9f00a483-7872-5163-bef9-b029d37f464d",
+						"intervalMs": 1000,
+						"available": "9f00a483-7872-5163-bef9-b029d37f464d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -54479,11 +54466,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "eda3c4e8-7619-57a7-9517-b3a19cae7026",
-						"title": "Uses exhausted",
-						"conditionUid": "1343e07b-29e8-5c37-b7cd-7d80c8570a0a",
+						"intervalMs": 1000,
+						"available": "1343e07b-29e8-5c37-b7cd-7d80c8570a0a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -55741,13 +55728,11 @@
 								"available": "768520ae-a387-502d-92fb-608a3af0216b"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "128dd662-c8df-56be-954f-fac6fd9600e3",
-						"title": "Uses exhausted",
-						"conditionUid": "869fa792-693a-556f-b51c-2d74cae03ba6",
+						"intervalMs": 1000,
+						"available": "869fa792-693a-556f-b51c-2d74cae03ba6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -56077,13 +56062,11 @@
 								"available": "7a71b07b-5d16-5ac6-b158-1cab6d2e3796"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "da3e6c61-d8ff-5efd-a779-a8b81d49d0b4",
-						"title": "Uses exhausted",
-						"conditionUid": "5dd9b13b-f7c4-564e-87b4-951500e37462",
+						"intervalMs": 1000,
+						"available": "5dd9b13b-f7c4-564e-87b4-951500e37462",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -56986,11 +56969,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "43a63d0b-f182-5782-9eff-e9f848006cb4",
-						"title": "Uses exhausted",
-						"conditionUid": "ffd6de2a-dcc3-5a31-83ec-9d22b2ce14de",
+						"intervalMs": 1000,
+						"available": "ffd6de2a-dcc3-5a31-83ec-9d22b2ce14de",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -57107,13 +57090,11 @@
 							}
 						],
 						"intervalMs": 300000
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "538b1077-2586-52ea-92e0-3e2122003e01",
-						"title": "Uses exhausted",
-						"conditionUid": "45362b3a-d684-51b1-884c-955b80a96c0a",
+						"intervalMs": 1000,
+						"available": "45362b3a-d684-51b1-884c-955b80a96c0a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -57345,11 +57326,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9a36b5f4-fa19-51f8-9af2-aab7f5fec8d4",
-						"title": "Uses exhausted",
-						"conditionUid": "cab000f2-0261-5953-93c3-a1d7f8025c21",
+						"intervalMs": 1000,
+						"available": "cab000f2-0261-5953-93c3-a1d7f8025c21",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -57399,11 +57380,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "427ae6ca-5ac8-5d78-a6c3-6981c89a1bb4",
-						"title": "Uses exhausted",
-						"conditionUid": "a30a14f8-0046-562e-b650-b20035b7d965",
+						"intervalMs": 1000,
+						"available": "a30a14f8-0046-562e-b650-b20035b7d965",
 						"type": "roll",
 						"roll": [
 							{
@@ -58076,11 +58057,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "a7488d36-3493-589d-abe5-b9fd8e47286c",
-						"title": "Uses exhausted",
-						"conditionUid": "150426e4-eac5-5b75-8481-26986ebf7f85",
+						"intervalMs": 1000,
+						"available": "150426e4-eac5-5b75-8481-26986ebf7f85",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -58294,11 +58275,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b2d1efcb-ad67-5247-96da-0edf5c1eb9c3",
-						"title": "Uses exhausted",
-						"conditionUid": "1a891e89-0409-50b5-84b4-a38172abf856",
+						"intervalMs": 1000,
+						"available": "1a891e89-0409-50b5-84b4-a38172abf856",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -58458,11 +58439,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "124eb10c-dee5-5400-8a29-ed37159e3235",
-						"title": "Uses exhausted",
-						"conditionUid": "99c4cc31-da40-5735-9078-3c7ba810f3b4",
+						"intervalMs": 1000,
+						"available": "99c4cc31-da40-5735-9078-3c7ba810f3b4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -58965,11 +58946,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f9e1d7bd-0fd9-5a95-b352-4855af7956fa",
-						"title": "Uses exhausted",
-						"conditionUid": "38ea7317-5913-5689-9aaf-58e5e64eb907",
+						"intervalMs": 1000,
+						"available": "38ea7317-5913-5689-9aaf-58e5e64eb907",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -59547,13 +59528,11 @@
 								"available": "9b0d7667-b519-5156-97b8-56c86aa5799c"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "212ebb0e-1a86-5767-a3f3-ada2b41225c5",
-						"title": "Uses exhausted",
-						"conditionUid": "0824862f-8a93-59ee-be1d-f502a1b54ef8",
+						"intervalMs": 1000,
+						"available": "0824862f-8a93-59ee-be1d-f502a1b54ef8",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -59845,13 +59824,11 @@
 								"available": "ae45d5df-a998-5a7a-a692-86053dc09e4c"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "54d4f58f-2b4c-52a0-97e4-ed519c237c7f",
-						"title": "Uses exhausted",
-						"conditionUid": "410cf2c6-2de1-5611-82a0-071a79abd175",
+						"intervalMs": 1000,
+						"available": "410cf2c6-2de1-5611-82a0-071a79abd175",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -60238,11 +60215,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "5c4a0c9c-1280-5ce7-8008-5c6cb88c3e99",
-						"title": "Uses exhausted",
-						"conditionUid": "516bde3c-8acf-599d-b8aa-f1a37c55eb3c",
+						"intervalMs": 1000,
+						"available": "516bde3c-8acf-599d-b8aa-f1a37c55eb3c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -60522,11 +60499,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "06eb4479-861f-5af1-b6dd-23e7fa66933a",
-						"title": "Uses exhausted",
-						"conditionUid": "bc03e474-99c4-5915-89ee-ff4e430c1dcf",
+						"intervalMs": 1000,
+						"available": "bc03e474-99c4-5915-89ee-ff4e430c1dcf",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -61116,13 +61093,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "92be0771-6feb-5eb1-ba56-ea0e7c912eaf",
-						"title": "Uses exhausted",
-						"conditionUid": "a2393e0a-b63a-5c01-bc8c-348e77cf9f41",
+						"intervalMs": 1000,
+						"available": "a2393e0a-b63a-5c01-bc8c-348e77cf9f41",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -63030,13 +63005,11 @@
 								"available": "1e3724ce-7acb-585e-846d-e6fcdb5e26af"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "6c2d0652-9223-5aee-8c9d-e0d1b24ce522",
-						"title": "Uses exhausted",
-						"conditionUid": "6179a627-afda-5366-bb10-86d9ead25e85",
+						"intervalMs": 1000,
+						"available": "6179a627-afda-5366-bb10-86d9ead25e85",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -63104,11 +63077,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "e43b4a6e-5551-504c-acb0-6812971e6154",
-						"title": "Uses exhausted",
-						"conditionUid": "0ace008a-ebae-50b5-94de-c5a0db0cb874",
+						"intervalMs": 1000,
+						"available": "0ace008a-ebae-50b5-94de-c5a0db0cb874",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -63279,11 +63252,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "af905808-89f5-5142-89c1-329382fdae01",
-						"title": "Uses exhausted",
-						"conditionUid": "a27a7881-0f47-59b4-8772-715d6858935a",
+						"intervalMs": 1000,
+						"available": "a27a7881-0f47-59b4-8772-715d6858935a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -63546,11 +63519,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9079724d-dad7-59ba-80c2-02362dcd1606",
-						"title": "Uses exhausted",
-						"conditionUid": "ee4ae987-443f-5234-969b-e06b00eaf118",
+						"intervalMs": 1000,
+						"available": "ee4ae987-443f-5234-969b-e06b00eaf118",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -63616,11 +63589,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "ef317e65-7882-5061-b1c1-305d73c41a76",
-						"title": "Uses exhausted",
-						"conditionUid": "1f13e4c3-b4e8-5b13-a4fd-f40212556cb2",
+						"intervalMs": 1000,
+						"available": "1f13e4c3-b4e8-5b13-a4fd-f40212556cb2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -64068,11 +64041,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "594566f8-653c-5988-8d08-81c78c802d3d",
-						"title": "Uses exhausted",
-						"conditionUid": "c1c88f09-ef43-51bd-82e0-edb58340660d",
+						"intervalMs": 1000,
+						"available": "c1c88f09-ef43-51bd-82e0-edb58340660d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -64227,11 +64200,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "fa2fe406-f5d5-50a0-86aa-6108f130e99d",
-						"title": "Uses exhausted",
-						"conditionUid": "507e615a-d055-550b-9ee3-a2435c4f67a3",
+						"intervalMs": 1000,
+						"available": "507e615a-d055-550b-9ee3-a2435c4f67a3",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -64447,13 +64420,11 @@
 								"available": "10c62b15-508f-5190-afe9-c3a9d15d80e8"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "5dc06d26-0b47-5818-a71c-fc5351ff973c",
-						"title": "Uses exhausted",
-						"conditionUid": "f0dc257b-42e2-51a3-8fb8-2943828ff8c5",
+						"intervalMs": 1000,
+						"available": "f0dc257b-42e2-51a3-8fb8-2943828ff8c5",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -64692,11 +64663,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3c4b5ed6-d1dd-569f-9731-e6acccf063da",
-						"title": "Uses exhausted",
-						"conditionUid": "6f029b55-53de-5a39-84ad-8fea5c4fabd6",
+						"intervalMs": 1000,
+						"available": "6f029b55-53de-5a39-84ad-8fea5c4fabd6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -64902,13 +64873,11 @@
 								"available": "cdcac388-d657-5397-a528-54aaa7f65133"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "7a215807-1f4a-5158-97ce-adc9d46b914d",
-						"title": "Uses exhausted",
-						"conditionUid": "86d80e93-6f76-5733-bab5-2815a472c698",
+						"intervalMs": 1000,
+						"available": "86d80e93-6f76-5733-bab5-2815a472c698",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -65806,11 +65775,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "956d7959-dc21-513d-a4f7-1283e3fdf435",
-						"title": "Uses exhausted",
-						"conditionUid": "c88f50c3-e4c8-5833-acda-9385bfc6c26d",
+						"intervalMs": 1000,
+						"available": "c88f50c3-e4c8-5833-acda-9385bfc6c26d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -66031,6 +66000,15 @@
 							"counterUid": "uses",
 							"min": 1
 						}
+					},
+					{
+						"uid": "receiver:depleted-well",
+						"title": "The receiving well is depleted",
+						"root": {
+							"type": "counter",
+							"counterUid": "uses",
+							"max": 0
+						}
 					}
 				],
 				"trigger": "open",
@@ -66215,6 +66193,42 @@
 									"subject": "item"
 								}
 							]
+						}
+					},
+					{
+						"uid": "f1855cf5-7219-5382-b7d1-6c79bec41921:depleted-water-source",
+						"on": "apply",
+						"selector": {
+							"type": "item",
+							"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+						},
+						"dragged": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							]
+						},
+						"receiver": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "replace",
+									"itemUid": "f8s9c1veutq9268ocb1r5ind"
+								},
+								{
+									"type": "item",
+									"itemUid": "ww797h0lugbws2jsb61ldy7g",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"placement": "drop",
+									"subject": "item"
+								}
+							],
+							"available": "receiver:depleted-well"
 						}
 					},
 					{
@@ -66768,13 +66782,11 @@
 								"available": "9146b4a2-a3a7-5a4a-8a6b-1494e9ac90ed"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "5b869d6a-0151-59a5-80e7-c6091e31ea1a",
-						"title": "Uses exhausted",
-						"conditionUid": "13ca9562-5c3d-59ef-874d-bba640fcea88",
+						"intervalMs": 1000,
+						"available": "13ca9562-5c3d-59ef-874d-bba640fcea88",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -67047,13 +67059,11 @@
 								"available": "b8e14798-89cc-516e-b2a7-c488b90e6626"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "218f120d-84b0-5e8e-b22e-cef97c770157",
-						"title": "Uses exhausted",
-						"conditionUid": "8ad9d1cd-e4bd-5f0f-b1ae-e450d1e27bd4",
+						"intervalMs": 1000,
+						"available": "8ad9d1cd-e4bd-5f0f-b1ae-e450d1e27bd4",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -67449,13 +67459,11 @@
 								"available": "10dcc4e1-7f69-5ec0-8ce7-f71f6e8f7492"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "2639ae03-ed20-5e85-bf59-6835fd823dd8",
-						"title": "Uses exhausted",
-						"conditionUid": "4b4d495e-1a21-5213-9c40-984f92ab8d25",
+						"intervalMs": 1000,
+						"available": "4b4d495e-1a21-5213-9c40-984f92ab8d25",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -67727,13 +67735,11 @@
 								"available": "84db975a-7878-5f0b-aefa-53ed500ba66a"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "e36aa3c0-8cfb-5028-95e8-213919d89db7",
-						"title": "Uses exhausted",
-						"conditionUid": "210cae87-f0c8-5e80-a3ec-7fb540274d96",
+						"intervalMs": 1000,
+						"available": "210cae87-f0c8-5e80-a3ec-7fb540274d96",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -67849,11 +67855,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "14f356e4-269b-5f25-af49-df2bbf4480b3",
-						"title": "Uses exhausted",
-						"conditionUid": "e8457162-db55-5c16-be47-2299ea3d2e21",
+						"intervalMs": 1000,
+						"available": "e8457162-db55-5c16-be47-2299ea3d2e21",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -68291,11 +68297,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "bb929861-3518-506f-8a23-9317ed1858fa",
-						"title": "Uses exhausted",
-						"conditionUid": "12ac5a0e-0661-54dc-a54d-7a07d25a7d25",
+						"intervalMs": 1000,
+						"available": "12ac5a0e-0661-54dc-a54d-7a07d25a7d25",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -68519,11 +68525,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d52ac541-34da-5dcb-8e46-0005e30eeda7",
-						"title": "Uses exhausted",
-						"conditionUid": "1c5f6a91-dbc6-5da7-8393-fc0f911b143e",
+						"intervalMs": 1000,
+						"available": "1c5f6a91-dbc6-5da7-8393-fc0f911b143e",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -68779,11 +68785,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "7fd40439-e426-521e-9acb-4ab54b9d3802",
-						"title": "Uses exhausted",
-						"conditionUid": "5330989a-831d-50f1-9a6f-6dcae4e46e18",
+						"intervalMs": 1000,
+						"available": "5330989a-831d-50f1-9a6f-6dcae4e46e18",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -68911,11 +68917,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "951e115d-c6fa-5dca-983f-165b329254d6",
-						"title": "Uses exhausted",
-						"conditionUid": "0af82ce4-0e9e-5db5-a786-33112a9896ea",
+						"intervalMs": 1000,
+						"available": "0af82ce4-0e9e-5db5-a786-33112a9896ea",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -69434,11 +69440,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "d8f29f05-eee2-5fa8-b7e1-aee769c2b407",
-						"title": "Uses exhausted",
-						"conditionUid": "43feed39-54c4-582d-a0f6-63525256a5ba",
+						"intervalMs": 1000,
+						"available": "43feed39-54c4-582d-a0f6-63525256a5ba",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -69684,13 +69690,11 @@
 								"available": "a1538021-6385-5d92-b684-42dd592f9d23"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "b3743d71-2cdd-58b8-8c5f-ff7fbc6aeccc",
-						"title": "Uses exhausted",
-						"conditionUid": "df3d8a57-0ac8-5501-8ccb-dd960b564c08",
+						"intervalMs": 1000,
+						"available": "df3d8a57-0ac8-5501-8ccb-dd960b564c08",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -70083,11 +70087,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "76f3f5a4-8e61-5c03-b6a6-96243bb751bd",
-						"title": "Uses exhausted",
-						"conditionUid": "25a7b0d9-fec3-52fc-b105-4a486b40c69d",
+						"intervalMs": 1000,
+						"available": "25a7b0d9-fec3-52fc-b105-4a486b40c69d",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -70441,13 +70445,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "d2668b51-c764-5249-b033-1ca5a92647de",
-						"title": "Uses exhausted",
-						"conditionUid": "1447a9a0-7f23-509d-87fc-6e320cfc293c",
+						"intervalMs": 1000,
+						"available": "1447a9a0-7f23-509d-87fc-6e320cfc293c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -70632,11 +70634,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9285b137-92e9-5198-abbb-262ab451b1f0",
-						"title": "Uses exhausted",
-						"conditionUid": "a76aa3ed-4ef0-5301-8629-ef43a56dbf81",
+						"intervalMs": 1000,
+						"available": "a76aa3ed-4ef0-5301-8629-ef43a56dbf81",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -70812,11 +70814,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "be943408-a756-5b59-87b5-a0a442aae01b",
-						"title": "Uses exhausted",
-						"conditionUid": "2600b6c2-35ff-5f21-a7cb-0f3f8c14e282",
+						"intervalMs": 1000,
+						"available": "2600b6c2-35ff-5f21-a7cb-0f3f8c14e282",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -71162,11 +71164,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "11bf593f-8566-5081-8c79-4d732b07823f",
-						"title": "Uses exhausted",
-						"conditionUid": "749e23b5-07bb-52d1-9554-33bc54cd6f31",
+						"intervalMs": 1000,
+						"available": "749e23b5-07bb-52d1-9554-33bc54cd6f31",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -71282,11 +71284,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "c9041062-fc40-57bc-9588-ed392059968a",
-						"title": "Uses exhausted",
-						"conditionUid": "b8261f5b-b5f6-5398-baf1-2a9f45f1d7ee",
+						"intervalMs": 1000,
+						"available": "b8261f5b-b5f6-5398-baf1-2a9f45f1d7ee",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -71547,13 +71549,11 @@
 								"available": "70964d38-08f3-5b8f-abca-dd2b3b1cf5f8"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "bf785d24-c135-52d4-92ca-5f899011541a",
-						"title": "Uses exhausted",
-						"conditionUid": "1c1fe6e3-e433-5af6-b2e3-81b33e6590f2",
+						"intervalMs": 1000,
+						"available": "1c1fe6e3-e433-5af6-b2e3-81b33e6590f2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -72434,11 +72434,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "095e2fef-6018-508f-9e79-49020541fc5b",
-						"title": "Uses exhausted",
-						"conditionUid": "ea2840dc-6946-5fc5-a6aa-f6c4cbace59a",
+						"intervalMs": 1000,
+						"available": "ea2840dc-6946-5fc5-a6aa-f6c4cbace59a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -72649,11 +72649,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "a2d326f0-99d8-57a4-9db0-0e6b215822f9",
-						"title": "Uses exhausted",
-						"conditionUid": "c3055038-f6e6-5f00-905c-5556bdb41941",
+						"intervalMs": 1000,
+						"available": "c3055038-f6e6-5f00-905c-5556bdb41941",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -72758,11 +72758,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "4ace4c47-354a-52b2-a896-00fe1d22304c",
-						"title": "Uses exhausted",
-						"conditionUid": "a8b47ec9-868e-5666-90ad-48be4850fed7",
+						"intervalMs": 1000,
+						"available": "a8b47ec9-868e-5666-90ad-48be4850fed7",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -72803,11 +72803,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "a9b1d11b-19fe-54ec-b453-e4d985dcefa5",
-						"title": "Uses exhausted",
-						"conditionUid": "abd737c3-fa8b-5070-808d-d928d8065c95",
+						"intervalMs": 1000,
+						"available": "abd737c3-fa8b-5070-808d-d928d8065c95",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -73174,11 +73174,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3bbfbd57-d942-5b65-9a30-f9fe64666fbc",
-						"title": "Uses exhausted",
-						"conditionUid": "ba443b81-0d83-58df-8bdf-2d0524c155ef",
+						"intervalMs": 1000,
+						"available": "ba443b81-0d83-58df-8bdf-2d0524c155ef",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -73637,13 +73637,11 @@
 								"available": "603d024c-3f59-5539-9f68-d9d74fa64e64"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "c212e1c8-542d-5170-a395-6a71cb709754",
-						"title": "Uses exhausted",
-						"conditionUid": "0279d5b1-6e3d-54d9-917a-493149a32258",
+						"intervalMs": 1000,
+						"available": "0279d5b1-6e3d-54d9-917a-493149a32258",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -73849,13 +73847,11 @@
 								"available": "fedfba4d-39e2-5c5a-bba2-786b805e880c"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "d2e685d0-4813-58b6-8667-3d406ea4861e",
-						"title": "Uses exhausted",
-						"conditionUid": "9f4e57a5-affd-5559-a79b-a41dd9bef39e",
+						"intervalMs": 1000,
+						"available": "9f4e57a5-affd-5559-a79b-a41dd9bef39e",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -74200,11 +74196,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3a2736e4-240b-5195-b39d-c5c564e435ee",
-						"title": "Uses exhausted",
-						"conditionUid": "ca9729e9-d871-5a2a-b721-54b8896fa128",
+						"intervalMs": 1000,
+						"available": "ca9729e9-d871-5a2a-b721-54b8896fa128",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -74284,11 +74280,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "3dbbe961-dce6-5aa1-8cef-d31e793451b3",
-						"title": "Uses exhausted",
-						"conditionUid": "e9b1f453-e03c-556d-b5ef-72a650a85f98",
+						"intervalMs": 1000,
+						"available": "e9b1f453-e03c-556d-b5ef-72a650a85f98",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -74442,11 +74438,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "318368f1-c9ce-5633-bf5e-e2861b720176",
-						"title": "Uses exhausted",
-						"conditionUid": "f6538926-b364-52a6-a28f-6ede1fe81a00",
+						"intervalMs": 1000,
+						"available": "f6538926-b364-52a6-a28f-6ede1fe81a00",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -74588,11 +74584,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "5cec2f63-0bc1-54b4-bf69-3ded9f21be8a",
-						"title": "Uses exhausted",
-						"conditionUid": "e1443c23-404e-53ee-aee5-cc87ce1a0e3b",
+						"intervalMs": 1000,
+						"available": "e1443c23-404e-53ee-aee5-cc87ce1a0e3b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -74969,11 +74965,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "70d75491-cdbb-52d6-91b5-760c652d028d",
-						"title": "Uses exhausted",
-						"conditionUid": "d9d98ea0-6bcd-5768-8479-fbb0111f51e9",
+						"intervalMs": 1000,
+						"available": "d9d98ea0-6bcd-5768-8479-fbb0111f51e9",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -75128,11 +75124,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "532cfe74-b04c-5d6d-958e-7d24468b3e74",
-						"title": "Uses exhausted",
-						"conditionUid": "9f3b1a54-5759-5156-b9b5-7ebbf7c0fda8",
+						"intervalMs": 1000,
+						"available": "9f3b1a54-5759-5156-b9b5-7ebbf7c0fda8",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -75349,11 +75345,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "da0286c6-8ebe-5e56-aef9-9957f16314cc",
-						"title": "Uses exhausted",
-						"conditionUid": "cb24992f-7cbf-591c-b083-b2a89bc240a6",
+						"intervalMs": 1000,
+						"available": "cb24992f-7cbf-591c-b083-b2a89bc240a6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -75733,11 +75729,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "1b1cc5ea-479c-5191-9b57-65e72272ee5f",
-						"title": "Uses exhausted",
-						"conditionUid": "7fca2db8-5c2a-554e-84e6-c1c55cdfab52",
+						"intervalMs": 1000,
+						"available": "7fca2db8-5c2a-554e-84e6-c1c55cdfab52",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -76178,11 +76174,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "760ea90e-c7a2-509b-b98b-c86c4d87e3c6",
-						"title": "Uses exhausted",
-						"conditionUid": "4b86226c-8d7b-5cf3-96ee-b54204ea877e",
+						"intervalMs": 1000,
+						"available": "4b86226c-8d7b-5cf3-96ee-b54204ea877e",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -76262,11 +76258,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "01927fde-01a4-5f75-b858-6f2a7f4a70e9",
-						"title": "Uses exhausted",
-						"conditionUid": "20b86673-6915-55cd-9a52-cbf841c89b76",
+						"intervalMs": 1000,
+						"available": "20b86673-6915-55cd-9a52-cbf841c89b76",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -76761,11 +76757,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "59fffd83-1cc5-5270-96e5-109108773cac",
-						"title": "Uses exhausted",
-						"conditionUid": "34ae60ec-713e-51e6-8c30-464dbc3e2447",
+						"intervalMs": 1000,
+						"available": "34ae60ec-713e-51e6-8c30-464dbc3e2447",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -76929,11 +76925,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "61916f25-83f8-5fb5-a8b5-78af4d2c03ec",
-						"title": "Uses exhausted",
-						"conditionUid": "8c0f781f-b2c0-5c78-b1eb-bea720b089a2",
+						"intervalMs": 1000,
+						"available": "8c0f781f-b2c0-5c78-b1eb-bea720b089a2",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -77189,13 +77185,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "5f756588-a431-5a44-8084-a4300ae2aa45",
-						"title": "Uses exhausted",
-						"conditionUid": "ffc50d73-0f92-5f24-945d-29a7b1cfd24e",
+						"intervalMs": 1000,
+						"available": "ffc50d73-0f92-5f24-945d-29a7b1cfd24e",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -77855,29 +77849,6 @@
 						}
 					}
 				],
-				"reactions": [
-					{
-						"uid": "b160a0d3-dfbc-59fc-9614-0a212b4694a2",
-						"title": "Uses exhausted",
-						"conditionUid": "febb90eb-c186-5bb3-afb2-986e7349e542",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "p4eokvczm0ulojypms10v81w",
-								"quantity": {
-									"min": 1,
-									"max": 1
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				],
 				"interval": [
 					{
 						"uid": "phase",
@@ -77898,6 +77869,27 @@
 							}
 						],
 						"intervalMs": 1800000
+					},
+					{
+						"uid": "b160a0d3-dfbc-59fc-9614-0a212b4694a2",
+						"intervalMs": 1000,
+						"available": "febb90eb-c186-5bb3-afb2-986e7349e542",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "p4eokvczm0ulojypms10v81w",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								},
+								"placement": "drop",
+								"subject": "item"
+							}
+						]
 					}
 				]
 			},
@@ -78201,13 +78193,11 @@
 								"available": "6070ef27-57e9-577d-96d8-ce208eea7b95"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "05ff0a31-46dc-5b36-a92c-6a2d88fcff3b",
-						"title": "Uses exhausted",
-						"conditionUid": "76cd1c36-a1b4-591f-a055-d6864c0aa1b3",
+						"intervalMs": 1000,
+						"available": "76cd1c36-a1b4-591f-a055-d6864c0aa1b3",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -78423,11 +78413,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "81568cd3-4260-5ff7-9be5-e8c573a12317",
-						"title": "Uses exhausted",
-						"conditionUid": "80382cf9-0f1d-5e38-b191-bf323e980f49",
+						"intervalMs": 1000,
+						"available": "80382cf9-0f1d-5e38-b191-bf323e980f49",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -78567,11 +78557,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "2178c39a-1e98-56ef-9cfb-c67982f27a45",
-						"title": "Uses exhausted",
-						"conditionUid": "f9634249-cfa4-52c2-9272-0353dc84c2cc",
+						"intervalMs": 1000,
+						"available": "f9634249-cfa4-52c2-9272-0353dc84c2cc",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -79306,11 +79296,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "43e5e5af-226d-5ed6-94fb-d401ebb7834e",
-						"title": "Uses exhausted",
-						"conditionUid": "98837de9-13e3-5316-b09b-68d926eb30e1",
+						"intervalMs": 1000,
+						"available": "98837de9-13e3-5316-b09b-68d926eb30e1",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -79425,11 +79415,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "ef70165a-fc0c-55a1-a698-ac2b79c4939c",
-						"title": "Uses exhausted",
-						"conditionUid": "83d18745-c686-542a-bb21-595d69d9bc7a",
+						"intervalMs": 1000,
+						"available": "83d18745-c686-542a-bb21-595d69d9bc7a",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -80783,29 +80773,6 @@
 						}
 					]
 				},
-				"reactions": [
-					{
-						"uid": "9fe05b63-f153-5062-a6c2-a5c6f57e5ee9",
-						"title": "Uses exhausted",
-						"conditionUid": "4d3dd275-f671-5d79-ab35-d52e7633a997",
-						"type": "sequence",
-						"outcome": [
-							{
-								"type": "remove"
-							},
-							{
-								"type": "item",
-								"itemUid": "l70n80ujrm55lpl6z2n4hcty",
-								"quantity": {
-									"min": 1,
-									"max": 2
-								},
-								"placement": "drop",
-								"subject": "item"
-							}
-						]
-					}
-				],
 				"interval": [
 					{
 						"uid": "phase",
@@ -80826,6 +80793,27 @@
 							}
 						],
 						"intervalMs": 1200000
+					},
+					{
+						"uid": "9fe05b63-f153-5062-a6c2-a5c6f57e5ee9",
+						"intervalMs": 1000,
+						"available": "4d3dd275-f671-5d79-ab35-d52e7633a997",
+						"type": "sequence",
+						"outcome": [
+							{
+								"type": "remove"
+							},
+							{
+								"type": "item",
+								"itemUid": "l70n80ujrm55lpl6z2n4hcty",
+								"quantity": {
+									"min": 1,
+									"max": 2
+								},
+								"placement": "drop",
+								"subject": "item"
+							}
+						]
 					}
 				]
 			},
@@ -81127,13 +81115,11 @@
 							}
 						],
 						"intervalMs": 30000
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "2947cbe4-a82f-5e8b-a829-e0cc2dc2e45a",
-						"title": "Uses exhausted",
-						"conditionUid": "faa35077-465a-559b-924c-34215ea72634",
+						"intervalMs": 1000,
+						"available": "faa35077-465a-559b-924c-34215ea72634",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -81615,11 +81601,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f256ebac-0df9-5413-8e19-689512214231",
-						"title": "Uses exhausted",
-						"conditionUid": "fb48b808-dda8-5cfb-b387-eb38a80b2f37",
+						"intervalMs": 1000,
+						"available": "fb48b808-dda8-5cfb-b387-eb38a80b2f37",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -81875,11 +81861,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "ade273c8-2fdd-55a9-8435-783f7a264b36",
-						"title": "Uses exhausted",
-						"conditionUid": "ba68bbbb-0516-56dd-90e2-219f0757d31c",
+						"intervalMs": 1000,
+						"available": "ba68bbbb-0516-56dd-90e2-219f0757d31c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -82023,11 +82009,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "ff942a38-381c-52e4-bca4-e09222df4d57",
-						"title": "Uses exhausted",
-						"conditionUid": "e0642b07-e29f-56dd-8529-bc98316b22ce",
+						"intervalMs": 1000,
+						"available": "e0642b07-e29f-56dd-8529-bc98316b22ce",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -82772,13 +82758,11 @@
 								"available": "02d2344a-6e46-5f54-bc01-7a23cc123adc"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "db3642ff-449f-562d-9b1b-52f9a022f3dc",
-						"title": "Uses exhausted",
-						"conditionUid": "8555d7cd-cda7-5b29-b459-8935f7997eb9",
+						"intervalMs": 1000,
+						"available": "8555d7cd-cda7-5b29-b459-8935f7997eb9",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -82811,7 +82795,17 @@
 					"scale": 1,
 					"materialUid": "0bd677dd-657a-472b-aa74-5e92ac4f193e"
 				},
-				"conditions": [],
+				"conditions": [
+					{
+						"uid": "receiver:depleted-well",
+						"title": "The receiving well is depleted",
+						"root": {
+							"type": "counter",
+							"counterUid": "uses",
+							"max": 0
+						}
+					}
+				],
 				"trigger": "open",
 				"interactions": [
 					{
@@ -82847,6 +82841,42 @@
 									"subject": "item"
 								}
 							]
+						}
+					},
+					{
+						"uid": "fc2d89ee-5a4f-5a16-92ed-793bdc69c7ad:depleted-water-source",
+						"on": "apply",
+						"selector": {
+							"type": "item",
+							"itemUid": "fs7g7flliyj78y8bw6t3djrt"
+						},
+						"dragged": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "remove"
+								}
+							]
+						},
+						"receiver": {
+							"type": "sequence",
+							"outcome": [
+								{
+									"type": "replace",
+									"itemUid": "cb9s36hu9rogsoifm2aef25u"
+								},
+								{
+									"type": "item",
+									"itemUid": "gknt8tkntf6cx7a4vb5jre1j",
+									"quantity": {
+										"min": 1,
+										"max": 1
+									},
+									"placement": "drop",
+									"subject": "item"
+								}
+							],
+							"available": "receiver:depleted-well"
 						}
 					}
 				],
@@ -83062,11 +83092,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "a06baf74-a45b-5809-8149-a39b90cc9ca5",
-						"title": "Uses exhausted",
-						"conditionUid": "2bf63970-4672-57da-80a4-ae07ec8491f5",
+						"intervalMs": 1000,
+						"available": "2bf63970-4672-57da-80a4-ae07ec8491f5",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -83792,11 +83822,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "9bd8730b-4270-5c97-8c43-454223e27f4b",
-						"title": "Uses exhausted",
-						"conditionUid": "86289e89-6fa8-544a-ac35-71545cfbc4f6",
+						"intervalMs": 1000,
+						"available": "86289e89-6fa8-544a-ac35-71545cfbc4f6",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -84207,11 +84237,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "fe4d9ae3-58b0-55b3-b360-3be067630534",
-						"title": "Uses exhausted",
-						"conditionUid": "5ad28cb6-1b09-572b-9618-fea328c0ad30",
+						"intervalMs": 1000,
+						"available": "5ad28cb6-1b09-572b-9618-fea328c0ad30",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -84827,11 +84857,11 @@
 					}
 				],
 				"trigger": "open",
-				"reactions": [
+				"interval": [
 					{
 						"uid": "53ec8ee4-d60d-5863-87fb-165ede3cb1c9",
-						"title": "Uses exhausted",
-						"conditionUid": "8b6c04ae-9f48-5081-8892-f02878714496",
+						"intervalMs": 1000,
+						"available": "8b6c04ae-9f48-5081-8892-f02878714496",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -85263,11 +85293,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "27f3f1fa-0ee7-5fe6-9079-1300300e3de7",
-						"title": "Uses exhausted",
-						"conditionUid": "340583f4-a84e-576d-9bf3-6300d31bd435",
+						"intervalMs": 1000,
+						"available": "340583f4-a84e-576d-9bf3-6300d31bd435",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -85555,11 +85585,11 @@
 						}
 					}
 				],
-				"reactions": [
+				"interval": [
 					{
 						"uid": "4bbb6e73-cd6d-5ff8-8df8-d8b0e7b2df5e",
-						"title": "Uses exhausted",
-						"conditionUid": "9fef2cdc-68cd-5a8e-9b1f-ddef1226c001",
+						"intervalMs": 1000,
+						"available": "9fef2cdc-68cd-5a8e-9b1f-ddef1226c001",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -85710,11 +85740,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "f7a1922d-2274-589f-91c0-976b48cbc1a9",
-						"title": "Uses exhausted",
-						"conditionUid": "e8ad60ca-e8e8-593e-a40e-213d58db9383",
+						"intervalMs": 1000,
+						"available": "e8ad60ca-e8e8-593e-a40e-213d58db9383",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -85833,13 +85863,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "5881f4fe-f493-52fe-b480-18f9a9f68cc8",
-						"title": "Uses exhausted",
-						"conditionUid": "6793e7c8-ec24-5c63-8d96-e5b3cb486500",
+						"intervalMs": 1000,
+						"available": "6793e7c8-ec24-5c63-8d96-e5b3cb486500",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -86558,13 +86586,11 @@
 								"available": "86a13d99-b040-5972-b457-25769edc789b"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "56113e60-0c51-50c6-9e05-f1dd13d35957",
-						"title": "Uses exhausted",
-						"conditionUid": "b0bc0008-b278-5569-84d9-1d772d94f21b",
+						"intervalMs": 1000,
+						"available": "b0bc0008-b278-5569-84d9-1d772d94f21b",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -86966,13 +86992,11 @@
 								"available": "02cf9566-ad4b-5e93-a191-69bb919ffc00"
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "388afa31-55ce-5d87-8ba5-a1b771cce6b1",
-						"title": "Uses exhausted",
-						"conditionUid": "16c1104f-e377-50b6-b416-f1a51178319c",
+						"intervalMs": 1000,
+						"available": "16c1104f-e377-50b6-b416-f1a51178319c",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -87275,13 +87299,11 @@
 								"weight": 4
 							}
 						]
-					}
-				],
-				"reactions": [
+					},
 					{
 						"uid": "55c03d64-bec2-5e7a-beae-05e3619b53d5",
-						"title": "Uses exhausted",
-						"conditionUid": "682b7b68-8e37-51c8-86de-f86f1dca5fe7",
+						"intervalMs": 1000,
+						"available": "682b7b68-8e37-51c8-86de-f86f1dca5fe7",
 						"type": "sequence",
 						"outcome": [
 							{
@@ -87399,11 +87421,11 @@
 						}
 					]
 				},
-				"reactions": [
+				"interval": [
 					{
 						"uid": "b25c48d1-c6c4-51b8-8780-a4de3d0dadf0",
-						"title": "Uses exhausted",
-						"conditionUid": "1ae691f2-38ea-5c15-be0e-6c45e6ed82fd",
+						"intervalMs": 1000,
+						"available": "1ae691f2-38ea-5c15-be0e-6c45e6ed82fd",
 						"type": "sequence",
 						"outcome": [
 							{

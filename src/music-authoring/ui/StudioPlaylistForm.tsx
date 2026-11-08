@@ -96,10 +96,6 @@ const PlaylistReferenceLink = ({
 						)
 						.otherwise(() => undefined),
 					productionUid: production?.uid,
-					reactionUid:
-						suffix[0] === "reactions" && typeof suffix[1] === "number"
-							? item.reactions?.[suffix[1]]?.uid
-							: undefined,
 					outcomeSet: typeof outcomeSet === "number" ? outcomeSet : undefined,
 					outcomeRoll: typeof outcomeRoll === "number" ? outcomeRoll : undefined,
 					outcomeIndex: typeof outcomeIndex === "number" ? outcomeIndex : undefined,

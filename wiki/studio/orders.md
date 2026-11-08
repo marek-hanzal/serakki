@@ -16,7 +16,7 @@ The recipient must be idle, satisfy its Production Available and have every mate
 
 ## Grow from manual work to automation
 
-Start with one manual Production click per run. Later, let a physical ticket request work through an Interval and Order. A ticket's **Units** Counter can pay for several starts, with its own Reaction removing it at zero. Finally, give the factory an Interval with **Order → Self**, enabled by an automation module.
+Start with one manual Production click per run. Later, let a physical ticket request work through an Interval and Order. A ticket's **Units** Counter can pay for several starts, with its own conditional Interval removing it at zero. Finally, give the factory an Interval with **Order → Self**, enabled by an automation module.
 
 [Build all three stages with a sawmill and Plank orders.](examples/production-orders.md)
 
@@ -31,9 +31,9 @@ Create **Ticket** and **Machine** Items and a **Workshop** Space. Give Machine a
 
 Each successful pulse starts one Job and removes its ticket in the same atomic attempt. A busy machine or missing inputs leaves the ticket intact; a later pulse searches again. Multiple tickets compete through ordinary complete input payment.
 
-A ticket carrying Units can own the Interval instead: require Units ≥ 1, Order a ready factory, then decrement its own Units in the same direct plan. A refused Order rolls back the complete attempt; the ticket’s zero-Units Reaction removes it after its final successful start. A factory-owned Interval with Order Self can perform continuous production or consume physical tickets as material inputs. It cannot charge another Item’s Counter.
+A ticket carrying Units can own the Interval instead: require Units ≥ 1, Order a ready factory, then decrement its own Units in the same direct plan. A refused Order rolls back the complete attempt; the ticket’s zero-Units Interval removes it at its next pulse after its final successful start. A factory-owned Interval with Order Self can perform continuous production or consume physical tickets as material inputs. It cannot charge another Item’s Counter.
 
-A persistent automation marker may gate the factory Interval without being consumed. A Reaction fires once per observed false-to-true activation; a continuously true marker does not by itself repeat successful work.
+A persistent automation marker may gate the factory Interval without being consumed. Each eligible pulse is a new attempt; a continuously present marker permits repeated starts. A single-use ticket may instead Order and Remove itself in the same plan, so refusal preserves it and success consumes it.
 
 ## How a recipient is chosen
 

@@ -4,8 +4,6 @@ import type { AtmosphereTransitionError } from "~/atmosphere/error/AtmosphereTra
 import type { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import type { ReactionEvaluationError } from "~/reaction/error/ReactionEvaluationError";
-import type { ReactionWork } from "~/reaction/type/ReactionWork";
 import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
@@ -36,7 +34,6 @@ export namespace advanceRuntimeElapsedFx {
 		| OutcomeContextError
 		| AtmosphereTransitionError
 		| DropDestinationUnavailableError
-		| ReactionEvaluationError
 		| CounterEvaluationError
 		| ConditionEvaluationError
 		| SpaceNotFoundError
@@ -56,7 +53,7 @@ export namespace advanceRuntimeElapsedFx {
 export const advanceRuntimeElapsedFx: (
 	props: AdvanceRuntimeElapsedProps,
 ) => Effect.Effect<
-	ReactionWork,
+	void,
 	advanceRuntimeElapsedFx.Error,
 	RuntimeStoreFx | GameConfigFx | OutcomeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
@@ -68,7 +65,7 @@ export const advanceRuntimeElapsedFx: (
 					runtime,
 				});
 				return [
-					replay.reactions,
+					undefined,
 					replay.runtime,
 					replay.facts,
 				] as const;

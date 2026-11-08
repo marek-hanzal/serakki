@@ -28,14 +28,17 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 			scale: 1,
 		},
 		conditions: [],
-		reactions: outcomes
-			.filter((outcome) => outcome !== undefined)
-			.map((outcome, index) => ({
-				uid: `reaction:${index}`,
-				title: `Reaction ${index}`,
-				conditionUid: "condition:daytime",
-				...OutcomePlanSchema.parse(outcome),
-			})),
+		production: {
+			lines: outcomes
+				.filter((outcome) => outcome !== undefined)
+				.map((outcome, index) => ({
+					uid: `production:${index}`,
+					title: `Recipe ${index}`,
+					input: [],
+					runtimeMs: 0,
+					outcome: OutcomePlanSchema.parse(outcome),
+				})),
+		},
 	});
 
 it("simplifies certain outcomes without changing identity, weighted alternatives or stochastic draws", () => {
@@ -129,8 +132,8 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			],
 		},
 	]);
-	const weighted = item.reactions?.[0];
-	if (weighted === undefined) throw new Error("Expected a weighted Reaction");
+	const weighted = item.production?.lines[0].outcome;
+	if (weighted === undefined) throw new Error("Expected a recipe Outcome plan");
 	item.interactions = [
 		{
 			uid: "apply",
@@ -138,20 +141,12 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			selector: {
 				type: "any",
 			},
-			dragged: OutcomePlanSchema.parse(
-				(({ uid, title, conditionUid, ...plan }) => plan)(weighted),
-			),
+			dragged: weighted,
 		},
 	];
 	const baseline = structuredClone(item);
 	const optimized = optimizeItemFn(item);
-	expect(
-		optimized.reactions?.map((reaction) =>
-			OutcomePlanSchema.parse(
-				(({ uid, title, conditionUid, available, ...plan }) => plan)(reaction),
-			),
-		),
-	).toEqual([
+	expect(optimized.production?.lines.map(({ outcome }) => outcome)).toEqual([
 		{
 			type: "sequence",
 			outcome: [
@@ -219,8 +214,8 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 	]);
 	expect(item).toEqual(baseline);
 	expect(optimized.uid).toBe(item.uid);
-	expect(optimized.reactions?.map(({ uid }) => uid)).toEqual(
-		item.reactions?.map(({ uid }) => uid),
+	expect(optimized.production?.lines.map(({ uid }) => uid)).toEqual(
+		item.production?.lines.map(({ uid }) => uid),
 	);
 	expect(optimizeItemFn(optimized)).toBe(optimized);
 });
@@ -324,13 +319,7 @@ it("retains authored availability and dynamic preflight on certain outcomes", ()
 			},
 		],
 	});
-	expect(
-		optimized.reactions?.map((reaction) =>
-			OutcomePlanSchema.parse(
-				(({ uid, title, conditionUid, available, ...plan }) => plan)(reaction),
-			),
-		),
-	).toEqual([
+	expect(optimized.production?.lines.map(({ outcome }) => outcome)).toEqual([
 		{
 			type: "sequence",
 			outcome: [

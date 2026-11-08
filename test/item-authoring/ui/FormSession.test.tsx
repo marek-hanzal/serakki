@@ -16,7 +16,6 @@ import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } 
 import { Form } from "~/item-authoring/ui/Form";
 import { ConditionsSection } from "~/item-authoring/ui/ConditionsSection";
 import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
-import { ReactionsSection } from "~/item-authoring/ui/ReactionsSection";
 
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
@@ -1100,11 +1099,10 @@ it("keeps unsaved local references together through Save", async () => {
 	const Probe = ({
 		section = "interval",
 	}: {
-		readonly section?: "interval" | "production" | "conditions" | "reactions";
+		readonly section?: "interval" | "production" | "conditions";
 	}) => {
 		session = useFormSession();
 		if (section === "conditions") return <ConditionsSection />;
-		if (section === "reactions") return <ReactionsSection />;
 		return section === "production" ? <ProductionSection /> : <TimerSection />;
 	};
 	const configured = ItemSchema.parse({
@@ -1339,94 +1337,6 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () => session?.form.setFieldValue(counterConditionPath, counterRule));
 	expect(trash.disabled).toBe(true);
 
-	await renderSection(<Probe section="reactions" />, "reactions");
-	const addReaction = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Reactions"] [data-action="create collection entry"]',
-	);
-	if (addReaction === null) throw new Error("Missing Create reaction action.");
-	await act(async () => addReaction.click());
-	const reactionUid = session.form.state.values.reactions[0]?.uid;
-	if (reactionUid === undefined) throw new Error("Missing draft Reaction.");
-	expect(
-		container.querySelector('[data-ui="ReactionFields"] [data-ui-invalid="true"]'),
-	).toBeNull();
-	const reactionName = container.querySelector<HTMLInputElement>(
-		`input[name="reaction-${reactionUid}-title"]`,
-	);
-	if (reactionName === null) throw new Error("Missing Reaction name.");
-	await changeInput(reactionName, "Respond to permission");
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="ReactionFields"] [data-action="edit condition condition"]',
-			)!
-			.click(),
-	);
-	await chooseTimeRuleFn();
-	const reactionConditionUid = session.form.state.values.reactions[0].conditionUid;
-	expect(reactionConditionUid).not.toBe(conditionUid);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="ReactionFields"] [data-action="edit condition available"]',
-			)!
-			.click(),
-	);
-	await chooseTimeRuleFn();
-	const reactionAvailableUid = session.form.state.values.reactions[0].available;
-	expect(reactionAvailableUid).not.toBe(reactionConditionUid);
-	await act(async () => expect(await session?.saveFn()).toBe(false));
-	expect(state.saveItem).not.toHaveBeenCalled();
-	const reactionOutcomesPanel = container.querySelector(
-		'[data-ui="StudioFormDetailPanel"][data-ui-title="Outcomes"]',
-	);
-	expect(reactionOutcomesPanel).not.toBeNull();
-	expect(
-		reactionOutcomesPanel?.querySelector(
-			'[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]',
-		),
-	).not.toBeNull();
-
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioAddChoiceOption"][data-ui-id="sequence"]',
-			)!
-			.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioCollectionPanel"][data-ui-title="Outcomes"] [data-action="create collection entry"]',
-			)!
-			.click(),
-	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>(
-				'[data-ui="StudioAddChoiceOption"][data-ui-id="time"]',
-			)!
-			.click(),
-	);
-	const directReaction = {
-		uid: reactionUid,
-		title: "Respond to permission",
-		conditionUid: reactionConditionUid,
-		available: reactionAvailableUid,
-		type: "sequence",
-		outcome: [
-			{
-				type: "time",
-				time: 720,
-			},
-		],
-	};
-	expect(session.form.state.values.reactions).toEqual([
-		directReaction,
-	]);
-
-	expect(state.saveItem).not.toHaveBeenCalled();
-
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
@@ -1484,16 +1394,6 @@ it("keeps unsaved local references together through Save", async () => {
 			counterUid,
 		},
 	});
-	expect(saved.reactions).toEqual([
-		directReaction,
-	]);
-	await renderSection(<Probe section="production" />, "production");
-	await act(async () => session?.form.setFieldValue("reactions", []));
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="discard changes"]')!.click(),
-	);
-	expect(session.form.state.values.reactions).toEqual(saved.reactions);
-
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),

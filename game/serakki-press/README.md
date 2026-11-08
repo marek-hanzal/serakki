@@ -74,7 +74,7 @@ directing Notes. They use normal Item rules; old recorder overrides are gone.
 | --- | --- | --- | --- |
 | `about-stick` | `press-about-01-stick` | `press-about-01-stick` | Stick → Magpie → Magpie On Stick |
 | `about-fire` | `press-about-02-fire` | `press-about-02-fire` | Magpie On Stick → Fire → roasted bird and Corruption |
-| `about-apple` | `press-about-03-apple` | `press-about-03-apple` | Stone reaction, then Apple → ordinary Magpie |
+| `about-apple` | `press-about-03-apple` | `press-about-03-apple` | Stone interaction, then Apple → ordinary Magpie |
 
 ## Screenshot sets
 

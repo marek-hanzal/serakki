@@ -39,7 +39,6 @@ export const compileGraphAuditFn = (
 					"rule-counter",
 					"line-condition",
 					"interaction-condition",
-					"reaction-condition",
 					"outcome-set-condition",
 					"outcome-condition",
 					() => true,
@@ -81,9 +80,6 @@ export const compileGraphAuditFn = (
 				},
 				{
 					kind: "interaction-branch",
-				},
-				{
-					kind: "reaction",
 				},
 				() => true,
 			)

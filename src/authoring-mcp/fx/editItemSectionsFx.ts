@@ -153,16 +153,6 @@ const editDefinitionsFn = (
 		)
 		.with(
 			{
-				section: "reactions",
-			},
-			(op) =>
-				updateFn(item.reactions ?? [], op, readUidFn, (reactions) => ({
-					...item,
-					reactions,
-				})),
-		)
-		.with(
-			{
 				section: "production.lines",
 			},
 			(op) => {

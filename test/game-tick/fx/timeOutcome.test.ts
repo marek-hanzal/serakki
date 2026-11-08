@@ -20,7 +20,6 @@ import { createTimeOutcomeConfigFn, type TimeOutcomePath } from "./timeOutcome.t
 it.each<TimeOutcomePath>([
 	"job",
 	"interval",
-	"reaction",
 ])(
 	"retains a %s Time assignment with pinned gates, later observations and deterministic replay",
 	(path) => {

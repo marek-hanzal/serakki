@@ -18,31 +18,37 @@ import { UnusedStudioProjectRepository } from "~test/support/UnusedStudioProject
 
 it("saves opaque cloud plans and known native builds as the same hashed game in one media pass", async () => {
 	const source = structuredClone(studioTestConfig);
-	source.items.water.reactions = [
-		{
-			uid: "react",
-			title: "React",
-			conditionUid: "condition:daytime",
-			type: "roll-set",
-			sets: [
-				{
-					type: "roll",
-					weight: 1,
-					roll: [
+	source.items.water.production = {
+		lines: [
+			{
+				uid: "set-time",
+				title: "Set time",
+				input: [],
+				runtimeMs: 0,
+				ui: "default",
+				outcome: {
+					type: "roll-set",
+					sets: [
 						{
-							chance: 1,
-							outcome: [
+							type: "roll",
+							weight: 1,
+							roll: [
 								{
-									type: "time",
-									time: 60,
+									chance: 1,
+									outcome: [
+										{
+											type: "time",
+											time: 60,
+										},
+									],
 								},
 							],
 						},
 					],
 				},
-			],
-		},
-	];
+			},
+		],
+	};
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "studio-test",
 		title: "Studio test",
@@ -188,8 +194,10 @@ it("saves opaque cloud plans and known native builds as the same hashed game in 
 			config: normalizeGameConfigFn(pack.config),
 		}),
 	);
-	expect(pack.config.items.water.reactions?.[0].type).toBe("sequence");
-	expect(project.config.itemById.get("water")?.reactions?.[0].type).toBe("roll-set");
+	expect(pack.config.items.water.production?.lines[0].outcome?.type).toBe("sequence");
+	expect(project.config.itemById.get("water")?.production?.lines[0].outcome?.type).toBe(
+		"roll-set",
+	);
 	const expectedBodies = new Map([
 		[
 			"hero.avif",

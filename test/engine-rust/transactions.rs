@@ -165,7 +165,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
     let error = runtime
         .transact_settled(&config, |_, draft, random| {
             let _ = random.next_u64();
-            let work = replay(draft, 100, &config, &mut identity)?;
+            replay(draft, 100, &config, &mut identity)?;
             assert_eq!(draft.state.current_playlist_uid.as_deref(), Some("missing"));
             assert!(
                 !draft
@@ -174,7 +174,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
                     .iter()
                     .any(|candidate| candidate.id == job.id)
             );
-            Ok(work)
+            Ok(())
         })
         .expect_err("An invalid completed candidate must be rejected before publication");
     assert!(matches!(&error.kind, ErrorKind::Domain(domain)

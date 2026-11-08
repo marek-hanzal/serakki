@@ -49,7 +49,9 @@ describe("browser Studio Build preparation", () => {
 		);
 		const { resources: nativeResources, ...nativePack } = native.pack;
 		expect(artifact.pack).toEqual(nativePack);
-		expect(artifact.pack.config.items.water.reactions?.[0].type).toBe("sequence");
+		expect(artifact.pack.config.items.water.production?.lines[0].outcome?.type).toBe(
+			"sequence",
+		);
 		expect(JSON.stringify(serializeProjectSnapshotFn(fixture.project, []))).toBe(authored);
 		expect(native.source).toBe(authored);
 		expect(artifact.resources).toEqual([

@@ -5,7 +5,6 @@ export const ItemSectionSchema = z
 	.enum([
 		"counters",
 		"conditions",
-		"reactions",
 		"production.lines",
 		"production",
 		"interval",
