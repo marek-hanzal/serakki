@@ -95,6 +95,21 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
         applied
             .events
             .iter()
+            .filter_map(|event| {
+                if let GameEvent::JobStarted(job) = event {
+                    Some(job.owner_item_id.as_str())
+                } else {
+                    None
+                }
+            })
+            .collect::<Vec<_>>(),
+        ["a", "b"],
+        "Chebyshev ranks (2,2) before (3,0); the busy nearest candidate still refuses"
+    );
+    assert_eq!(
+        applied
+            .events
+            .iter()
             .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
             .count(),
         1

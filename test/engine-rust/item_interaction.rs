@@ -10,7 +10,9 @@ use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::hold_movement::{HoldResult, HoldUnavailable, hold};
 use serakki_engine_experiment::item_location::{BoardLocation, Position};
 use serakki_engine_experiment::item_movement_hold::MovementHold;
-use serakki_engine_experiment::item_reference::BoardItemReference;
+use serakki_engine_experiment::item_reference::{
+    BoardItemReference, ExactItemReference, ItemCommandReference,
+};
 use serakki_engine_experiment::release_movement::{ReleaseNoop, ReleaseResult, release};
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serakki_engine_experiment::runtime_item::RuntimeItem;
@@ -168,7 +170,7 @@ fn exact_hold_lifecycle_preserves_identity_and_survives_rejected_drop_cleanup() 
 }
 
 // The TS result union does not prove native direct admission or its two-revision Swap.
-// A busy producer must retain the exact paid work while its Board identity changes cell.
+// A busy producer retains paid work while moving; explicit cheat removal aborts it without outputs.
 #[test]
 fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_work() {
     let (source, initial) = fixture();
@@ -243,6 +245,49 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
         matches!(runtime.events(), [GameEvent::ItemSwapped { source_item_id,target_item_id,.. }]
         if source_item_id == "mover" && target_item_id == "carrier")
     );
+    let before = runtime.checkpoint().clone();
+    let reference = ItemCommandReference::Exact(ExactItemReference {
+        item_id: carrier.id.clone(),
+        revision: carrier.revision.clone(),
+    });
+    let refused = runtime
+        .transact(&config, |_, draft, _| {
+            serakki_engine_experiment::cheat_remove::remove(draft, &reference, &config, false)
+        })
+        .unwrap_err();
+    assert!(
+        matches!(refused.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::CheatModeDisabled { .. }))
+    );
+    assert_eq!(runtime.checkpoint(), &before);
+    let removed = runtime
+        .transact(&config, |_, draft, _| {
+            serakki_engine_experiment::cheat_remove::remove(draft, &reference, &config, true)
+        })
+        .unwrap();
+    assert_eq!(removed.id, "carrier");
+    assert!(
+        !runtime
+            .checkpoint()
+            .state
+            .items
+            .iter()
+            .any(|item| item.id == "carrier")
+    );
+    assert!(runtime.checkpoint().state.jobs.is_empty());
+    assert!(
+        !runtime
+            .checkpoint()
+            .state
+            .space_uid_by_instance
+            .contains_key(r#"["inventory","carrier","room"]"#)
+    );
+    assert!(runtime.events().iter().any(|event| matches!(event,
+        GameEvent::JobAborted { job, reason } if job.job_id == "carrier-job" && reason == "owner-removed"
+    )));
+    assert!(!runtime.events().iter().any(|event| matches!(
+        event,
+        GameEvent::JobCompleted(_) | GameEvent::ItemSpawned { .. }
+    )));
 }
 
 // The native Apply implementation already owns branch semantics. Its direct drop caller

@@ -1,7 +1,6 @@
 import { Effect, Option } from "effect";
 import { match } from "ts-pattern";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -70,11 +69,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(function* ({
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;
 }) {
-	if (rule.on === "apply")
-		yield* assertOwnerIdleFx({
-			ownerItemId: source.id,
-			runtime,
-		});
 	const { owner, order } = match(rule.on)
 		.with("apply", () => ({
 			owner: source,

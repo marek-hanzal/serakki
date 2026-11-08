@@ -6,6 +6,7 @@ import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
@@ -260,17 +261,62 @@ const attemptInteractionFx = () =>
 			before,
 			attempt,
 			after: yield* readRuntimeFx(),
+			events: (yield* (yield* CommittedTransitionsFx).read).events,
 		};
 	});
 
-it("rejects active work on an interaction source", () => {
+it("allows a busy Apply source to change Counters and relocate or retire without settling paid work", () => {
 	for (const action of [
 		"consume",
 		"use",
 	] as const) {
+		const config = createLifecycleConfig({
+			action,
+			sourceProducer: true,
+		});
+		config.items.source.counters = [
+			{
+				uid: "charge",
+				title: "Charge",
+				initial: 5,
+				min: 0,
+				max: 10,
+			},
+		];
+		const branch = config.items.source.interactions?.[0]?.dragged;
+		if (branch?.type !== "sequence") throw new Error("Expected source Sequence.");
+		branch.outcome.unshift({
+			type: "counter",
+			counterUid: "charge",
+			delta: -1,
+		});
+		const recipe = config.items.source.production?.lines[0];
+		if (recipe === undefined) throw new Error("Expected source Production.");
+		recipe.outcome = {
+			type: "sequence",
+			outcome: [
+				{
+					type: "item",
+					subject: "item",
+					itemUid: "result",
+					placement: "drop",
+					quantity: {
+						min: 1,
+						max: 1,
+					},
+				},
+			],
+		};
 		const state = stateFn([
-			boardItem("runtime:source", "source", 0),
-			boardItem("runtime:target", "target", 1),
+			{
+				...boardItem("runtime:source", "source", 0),
+				counters: {
+					charge: {
+						value: 5,
+					},
+				},
+			},
+			boardItem("runtime:target", "target", 3),
 		]);
 		state.jobs = [
 			jobFn("runtime:source", "source"),
@@ -278,21 +324,44 @@ it("rejects active work on an interaction source", () => {
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
 				useGameFx({
-					config: createLifecycleConfig({
-						action,
-						sourceProducer: true,
-					}),
+					config,
 					state,
 				}),
 			),
 		);
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt))
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "JobOwnerBusyError",
-				ownerItemId: "runtime:source",
-			});
-		expect(result.after).toEqual(result.before);
+		expect(Result.isSuccess(result.attempt)).toBe(true);
+		const source = result.after.items.find(({ id }) => id === "runtime:source");
+		if (action === "use") {
+			expect(source?.counters?.charge?.value).toBe(4);
+			expect(source?.location).not.toEqual(result.before.items[0].location);
+			expect(result.after.jobs).toEqual(result.before.jobs);
+		} else {
+			expect(source).toBeUndefined();
+			expect(result.after.jobs).toEqual([]);
+			expect(result.events).toContainEqual(
+				expect.objectContaining({
+					type: "job:aborted",
+					jobId: "job:runtime:source",
+					reason: "owner-removed",
+				}),
+			);
+			expect(result.events).toContainEqual(
+				expect.objectContaining({
+					type: "item:removed",
+					snapshot: expect.objectContaining({
+						counters: {
+							charge: {
+								value: 4,
+							},
+						},
+					}),
+				}),
+			);
+		}
+		expect(result.events.some(({ type }) => type === "job:completed")).toBe(false);
+		expect(
+			result.after.items.some(({ item }) => item.uid === "material" || item.uid === "result"),
+		).toBe(false);
 	}
 });
 
@@ -317,6 +386,7 @@ it("destroys a removed source's Inventory work while preserving unrelated paid w
 	state.jobs = [
 		jobFn("runtime:unrelated", "child"),
 		jobFn("runtime:child", "child"),
+		jobFn("runtime:source", "source"),
 	];
 	const result = Effect.runSync(
 		attemptInteractionFx().pipe(

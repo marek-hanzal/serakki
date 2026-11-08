@@ -209,7 +209,11 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
 // participant Self or two-branch preparation. Cursor acknowledgement must enter terminal facts.
 #[test]
 fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation() {
-    let (config, initial) = fixture(source());
+    let mut source = source();
+    source["state"]["jobs"].as_array_mut().unwrap().push(json!({
+        "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":600
+    }));
+    let (config, initial) = fixture(source);
     let mut draft = RuntimeDraft {
         state: initial.state.clone(),
         facts: Vec::new(),
@@ -230,6 +234,10 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     );
     assert_eq!(owner(&draft.state, "source").interaction_sequence, Some(10));
     assert_eq!(owner(&draft.state, "target").interaction_sequence, Some(7));
+    assert_eq!(
+        draft.state.jobs, initial.state.jobs,
+        "Busy Apply preserves both participants' paid work"
+    );
     assert!(
         draft.state.jobs.iter().any(|job| job.id == "target-job"),
         "Apply incorrectly required the busy Target to be idle"
@@ -256,6 +264,17 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
         "A rejected Apply fell through to Receive"
     );
     remove_self(&mut draft, "source", &config).unwrap();
+    assert!(
+        !draft
+            .state
+            .jobs
+            .iter()
+            .any(|job| job.owner_item_id == "source")
+    );
+    assert!(draft.facts.iter().any(|fact| matches!(fact,
+        EngineFact::Event(GameEvent::JobAborted { job, reason })
+        if job.job_id == "source-job" && reason == "owner-removed"
+    )));
     let terminal = draft
         .facts
         .iter()

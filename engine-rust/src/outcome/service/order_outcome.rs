@@ -65,8 +65,11 @@ pub fn resolve(
     }
     candidates.sort_by(|left, right| {
         let distance = |item: &crate::runtime_item::RuntimeItem| {
-            u128::from(item.location.position.x.abs_diff(context.origin.position.x))
-                + u128::from(item.location.position.y.abs_diff(context.origin.position.y))
+            item.location
+                .position
+                .x
+                .abs_diff(context.origin.position.x)
+                .max(item.location.position.y.abs_diff(context.origin.position.y))
         };
         distance(left)
             .cmp(&distance(right))

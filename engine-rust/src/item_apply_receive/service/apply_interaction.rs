@@ -43,27 +43,6 @@ pub fn apply(
         selected,
     } = props;
     let rule = &selected.rule;
-    if rule.on == InteractionOn::Apply
-        && draft
-            .state
-            .jobs
-            .iter()
-            .any(|job| job.owner_item_id == source.id)
-    {
-        return Ok(OutcomeStatus::Blocked(OutcomeBlock::new(
-            OutcomeBlockReason::JobOwnerBusy {
-                owner_item_id: source.id.clone(),
-                job_ids: draft
-                    .state
-                    .jobs
-                    .iter()
-                    .filter(|job| job.owner_item_id == source.id)
-                    .map(|job| job.id.clone())
-                    .collect(),
-            },
-            "Interaction source owns active work.",
-        )));
-    }
     let reject = |reason| {
         OutcomeStatus::Blocked(OutcomeBlock::new(
             OutcomeBlockReason::InteractionUnavailable {

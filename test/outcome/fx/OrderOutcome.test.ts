@@ -147,12 +147,29 @@ describe("Order Outcome transaction", () => {
 		expect(result.refused.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	});
 
-	it("uses stable slot ties and range, but never masks invalid reference or Counter state as another candidate", () => {
+	it("uses Chebyshev distance, stable slot ties and range without hiding invalid candidates", () => {
 		const config = configFn();
+		config.spaces[0].height = 3;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareFx();
 				const before = yield* readRuntimeFx();
+				const diagonal = yield* attemptFx(config, {
+					...before,
+					items: before.items.map((item) => {
+						if (item.id === "near")
+							return {
+								...item,
+								location: locationFn(2, 2),
+							};
+						if (item.id === "far")
+							return {
+								...item,
+								location: locationFn(3, 0),
+							};
+						return item;
+					}),
+				});
 				const tied = {
 					...before,
 					items: before.items
@@ -205,6 +222,7 @@ describe("Order Outcome transaction", () => {
 					]),
 				);
 				return {
+					diagonal,
 					tie,
 					range,
 					strict,
@@ -216,6 +234,7 @@ describe("Order Outcome transaction", () => {
 				}),
 			),
 		);
+		expect(result.diagonal.runtime.jobs[0]?.ownerItemId).toBe("near");
 		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe("near");
 		expect(result.range.runtime.jobs).toEqual([]);
 		expect(result.range.facts).toEqual([]);

@@ -4,13 +4,12 @@ import { match } from "ts-pattern";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { assertOwnerIdleFx } from "~/production-job/fx/assertOwnerIdleFx";
 import type { RemoveItemCommand } from "~/item-interaction/type/RemoveItemCommand";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
+import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readRuntimeCommandTargetFx } from "~/game-runtime/fx/readRuntimeCommandTargetFx";
 
 export namespace removeItemRuntimeTransitionFx {
@@ -61,10 +60,6 @@ export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 				}),
 		)
 		.exhaustive();
-	yield* assertOwnerIdleFx({
-		ownerItemId: item.id,
-		runtime,
-	});
 
 	const disappearedEvent = {
 		type: GameEventEnumSchema.enum.ItemDisappeared,
@@ -73,15 +68,16 @@ export const removeItemRuntimeTransitionFx = Effect.fnUntraced(function* (
 		itemUid: item.item.uid,
 		location: item.location,
 	} satisfies GameEventSchema.Type;
-	const removal = yield* removeRuntimeItemIdentityFx({
+	const removal = yield* forceRemoveRuntimeItemFx({
 		item,
+		origin: item.location,
 		runtime,
 	});
 
 	return {
 		events: [
 			disappearedEvent,
-			...removal.events,
+			...removal.facts,
 		],
 		item,
 		runtime: removal.runtime,

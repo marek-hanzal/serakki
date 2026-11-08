@@ -67,52 +67,91 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 });
 
 describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
-	it("rejects removing an owner with active paid work", () => {
-		let cheatsEnabled = false;
-
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const owner = yield* prepareJobLineFx();
-				const started = yield* startLineFx(startProps);
-				yield* Effect.sync(() => {
-					cheatsEnabled = true;
-				}).pipe(Effect.andThen(markCheatsEnabledFx()));
-				const before = yield* readRuntimeFx();
-				const attempt = yield* Effect.result(
-					removeCheatItemFx({
-						kind: "exact",
-						item: {
-							itemId: owner.id,
-							revision: owner.revision,
+	it("removes busy owners through exact and semantic cheats without refunds or completion", () => {
+		for (const kind of [
+			"exact",
+			"semantic",
+		] as const) {
+			let cheatsEnabled = false;
+			const config = createJobTestConfig();
+			config.items.forge.production!.lines[0].outcome = {
+				type: "sequence",
+				outcome: [
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "water",
+						placement: "drop",
+						quantity: {
+							min: 1,
+							max: 1,
 						},
-					}),
-				);
-				const after = yield* readRuntimeFx();
-				return {
-					after,
-					attempt,
-					before,
-					started,
-				};
-			}).pipe(
-				useGameFx({
-					cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
-					config: createJobTestConfig(),
-				}),
-			),
-		);
-
-		expect(Result.isFailure(result.attempt)).toBe(true);
-		if (Result.isFailure(result.attempt) && result.started.type === "started") {
-			expect(result.attempt.failure).toMatchObject({
-				_tag: "JobOwnerBusyError",
-				ownerItemId: startProps.ownerItemId,
-				jobIds: [
-					result.started.job.id,
+					},
 				],
-			});
+			};
+
+			const result = Effect.runSync(
+				Effect.gen(function* () {
+					const owner = yield* prepareJobLineFx();
+					const started = yield* startLineFx(startProps);
+					yield* Effect.sync(() => {
+						cheatsEnabled = true;
+					}).pipe(Effect.andThen(markCheatsEnabledFx()));
+					const before = yield* readRuntimeFx();
+					const removed = yield* removeCheatItemFx(
+						kind === "exact"
+							? {
+									kind: "exact",
+									item: {
+										itemId: owner.id,
+										revision: owner.revision,
+									},
+								}
+							: {
+									kind: "semantic",
+									item: {
+										itemId: owner.id,
+										itemUid: owner.item.uid,
+										location: owner.location,
+									},
+								},
+					);
+					const after = yield* readRuntimeFx();
+					return {
+						after,
+						removed,
+						before,
+						started,
+						events: (yield* (yield* CommittedTransitionsFx).read).events,
+					};
+				}).pipe(
+					useGameFx({
+						cheatsEnabledFx: Effect.sync(() => cheatsEnabled),
+						config,
+					}),
+				),
+			);
+
+			expect(result.started.type).toBe("started");
+			expect(result.before.jobs).toHaveLength(1);
+			expect(result.before.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
+			expect(result.removed.id).toBe(startProps.ownerItemId);
+			expect(result.after.jobs).toEqual([]);
+			expect(result.after.items.some(({ id }) => id === startProps.ownerItemId)).toBe(false);
+			expect(result.after.items.filter(({ item }) => item.uid === "water")).toEqual(
+				result.before.items.filter(({ item }) => item.uid === "water"),
+			);
+			expect(result.after.items.filter(({ item }) => item.uid === "tool")).toEqual(
+				result.before.items.filter(({ item }) => item.uid === "tool"),
+			);
+			expect(result.events.filter(({ type }) => type === "job:aborted")).toEqual([
+				expect.objectContaining({
+					ownerItemId: startProps.ownerItemId,
+					reason: "owner-removed",
+				}),
+			]);
+			expect(result.events.some(({ type }) => type === "job:completed")).toBe(false);
 		}
-		expect(result.after).toEqual(result.before);
 	});
 
 	it("atomically removes one idle owner without relocating independent Board peers", () => {

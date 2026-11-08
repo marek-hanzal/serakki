@@ -137,7 +137,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 		expect(result.after.time).toBe(1000);
 	});
 
-	it("rolls back direct Remove and Counter debit when the later output blocks", () => {
+	it("rolls back busy source removal, paid work and Counter debit when the later output blocks", () => {
 		const config = createInteractionTestConfig({
 			board: {
 				width: 3,
@@ -200,11 +200,35 @@ describe("applyReceiveItemsFx atomicity", () => {
 				},
 			}),
 		);
+		config.items.source.production = {
+			lines: [
+				{
+					uid: "paid",
+					title: "Paid",
+					ui: "default",
+					runtimeMs: 1000,
+					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
+				},
+			],
+		};
 		const state = blockedOutputState();
 		const target = state.items.find(({ id }) => id === "runtime:target");
 		if (target === undefined) throw new Error("Missing target");
 		const withLife: StateSchema.Type = {
 			...state,
+			jobs: [
+				{
+					id: "job:source",
+					ownerItemId: "runtime:source",
+					productionUid: "paid",
+					durationMs: 1000,
+					remainingMs: 600,
+				},
+			],
 			items: state.items.map((item) =>
 				item === target
 					? {

@@ -7,7 +7,7 @@ use crate::game_runtime::RuntimeDraft;
 use crate::item_reference::ItemCommandReference;
 use crate::runtime_item::RuntimeItem;
 
-/// Player cheat removal is idle-only; root work is not silently forced or refunded.
+/// Authorized cheat removal uses ordinary destructive cleanup without refunds or completion.
 pub fn remove(
     draft: &mut RuntimeDraft,
     reference: &ItemCommandReference,
@@ -38,7 +38,6 @@ pub fn remove(
         ItemCommandReference::Exact(reference) => read_exact(&draft.state, reference)?,
     }
     .clone();
-    let facts = crate::space::remove_item(&mut draft.state, &owner.id, config)?;
     draft
         .facts
         .push(EngineFact::Event(GameEvent::ItemDisappeared {
@@ -47,6 +46,6 @@ pub fn remove(
             item_uid: owner.item_uid.clone(),
             location: owner.location.clone(),
         }));
-    draft.facts.extend(facts);
+    crate::force_remove::remove(draft, &owner.id, None, config)?;
     Ok(owner)
 }

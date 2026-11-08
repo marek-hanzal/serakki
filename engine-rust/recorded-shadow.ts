@@ -765,8 +765,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 				},
 				{
 					commandFn: (runtime) => {
-						const item = runtime.items.find((item) => item.item.uid === "bar");
-						assert.ok(item);
+						const item = itemFn(runtime, "owner");
 						return {
 							op: "cheat.removeItem",
 							payload: {
@@ -777,6 +776,13 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 								},
 							},
 						};
+					},
+					checkFn: (_value, runtime) => {
+						assert.equal(
+							runtime.items.some(({ id }) => id === "owner"),
+							false,
+						);
+						assert.equal(runtime.jobs.length, 0);
 					},
 				},
 			],
@@ -1172,6 +1178,13 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	const allowed = successful.state.items.find((item) => item.id === "mover");
 	assert.ok(allowed?.counters?.gate);
 	allowed.counters.gate.value = 1;
+	successful.state.jobs.push({
+		id: "mover-job",
+		ownerItemId: "mover",
+		productionUid: "mover-idle",
+		durationMs: 1000,
+		remainingMs: 600,
+	});
 	const relocating = successful.config.items.mover?.interactions?.[0]?.dragged;
 	assert.ok(relocating?.type === "sequence");
 	relocating.outcome.push({
@@ -1192,7 +1205,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	};
 	for (const [name, world, sourceId] of [
 		[
-			"held-apply-keeps-exact-moved-actor",
+			"held-apply-keeps-exact-moved-actor-and-paid-work",
 			successful,
 			"mover",
 		],
@@ -1267,8 +1280,10 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 								),
 							);
 							assert.equal(runtime.jobs.length, 0);
-						} else
+						} else {
+							assert.deepEqual(runtime.jobs, successful.state.jobs);
 							assert.notDeepEqual(itemFn(runtime, sourceId).location, moved.location);
+						}
 					},
 				},
 				...(sourceId === "mover"

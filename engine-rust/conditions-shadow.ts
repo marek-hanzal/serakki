@@ -713,11 +713,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			],
 			assertFinal: (state) => {
 				assert.equal(
-					state.items.find((item) => item.id === "b")?.counters?.marks?.value,
+					state.items.find((item) => item.id === "a")?.counters?.marks?.value,
 					1,
 				);
 				assert.equal(
-					state.items.find((item) => item.id === "b")?.counters?.charge?.value,
+					state.items.find((item) => item.id === "a")?.counters?.charge?.value,
 					1,
 				);
 				assert.ok(state.items.every((item) => item.itemUid !== "stock"));

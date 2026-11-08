@@ -2,7 +2,7 @@ import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeId
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 
-/** Local selection uses Manhattan order; remote selection has no distance origin. */
+/** Local selection uses Chebyshev order; remote selection has no distance origin. */
 export const compareItemQueryCandidatesFn = ({
 	left,
 	right,
@@ -14,9 +14,9 @@ export const compareItemQueryCandidatesFn = ({
 }) => {
 	const distanceFn = (item: RuntimeItemSchema.Type) => {
 		if (origin === undefined) return 0;
-		return (
-			Math.abs(item.location.position.x - origin.position.x) +
-			Math.abs(item.location.position.y - origin.position.y)
+		return Math.max(
+			Math.abs(item.location.position.x - origin.position.x),
+			Math.abs(item.location.position.y - origin.position.y),
 		);
 	};
 	return (
