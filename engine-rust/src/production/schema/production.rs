@@ -1,6 +1,5 @@
 use serde::Deserialize;
 
-use crate::counter::CounterNumber;
 use crate::item_query::Query;
 
 #[derive(Clone, Debug, Deserialize)]
@@ -11,14 +10,7 @@ use crate::item_query::Query;
     deny_unknown_fields
 )]
 pub enum Input {
-    Materials {
-        query: Query,
-        quantity: u64,
-    },
-    Counter {
-        counter_uid: String,
-        cost: CounterNumber,
-    },
+    Materials { query: Query, quantity: u64 },
 }
 
 #[derive(Clone, Debug, Deserialize)]

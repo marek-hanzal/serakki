@@ -104,26 +104,14 @@ const workStatusSchema = z.enum([
 	"paused",
 	"awaiting-outcome",
 ]);
-const inputSchema = z.discriminatedUnion("type", [
-	z
-		.object({
-			type: z.literal("materials"),
-			inputIndex: NonNegativeIntegerSchema,
-			availableQuantity: NonNegativeIntegerSchema.optional(),
-			ready: z.boolean().optional(),
-			paid: z.boolean(),
-		})
-		.strict(),
-	z
-		.object({
-			type: z.literal("counter"),
-			inputIndex: NonNegativeIntegerSchema,
-			available: CounterNumberSchema.optional(),
-			ready: z.boolean(),
-			paid: z.boolean(),
-		})
-		.strict(),
-]);
+const inputSchema = z
+	.object({
+		inputIndex: NonNegativeIntegerSchema,
+		availableQuantity: NonNegativeIntegerSchema.optional(),
+		ready: z.boolean().optional(),
+		paid: z.boolean(),
+	})
+	.strict();
 
 const lineSchema = z
 	.object({

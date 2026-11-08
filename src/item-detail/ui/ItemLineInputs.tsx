@@ -1,7 +1,7 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { match } from "ts-pattern";
-import { Check, X, CircleCheck, CircleAlert, Scan, Gauge, Tags, Asterisk } from "lucide-react";
+import { Check, X, CircleCheck, CircleAlert, Scan, Tags, Asterisk } from "lucide-react";
 import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
@@ -66,7 +66,7 @@ const inputReachDescription = {
 	"near-close": "One or two squares away, including diagonals.",
 	near: "Exactly two squares away, including diagonals.",
 	far: "Anywhere else on the same board as this item.",
-} satisfies Record<projectItemLineInputsFn.MaterialInput["distance"], string>;
+} satisfies Record<projectItemLineInputsFn.Input["distance"], string>;
 
 /** Each exact recipe owns its initial strip position; live slot changes retain the player's scroll. */
 const ItemLineInputStrip = ({
@@ -129,10 +129,7 @@ const ItemLineInputBadge = ({
 	distanceLabel,
 	disabled,
 }: {
-	readonly input: Pick<
-		projectItemLineInputsFn.MaterialInput,
-		"quantity" | "availableQuantity" | "paid"
-	>;
+	readonly input: Pick<projectItemLineInputsFn.Input, "quantity" | "availableQuantity" | "paid">;
 	readonly full: boolean;
 	readonly distanceLabel?: string;
 	readonly disabled: boolean;
@@ -187,7 +184,7 @@ const ItemLineInputTooltip = ({
 	title,
 	groupMembers,
 }: {
-	readonly input: projectItemLineInputsFn.MaterialInput;
+	readonly input: projectItemLineInputsFn.Input;
 	readonly title: string;
 	readonly groupMembers?: ReactNode;
 }) => {
@@ -284,81 +281,6 @@ const ItemLineInputTooltip = ({
 	);
 };
 
-/** Paid work never rechecks or charges the owner’s current Counter balance. */
-const ItemCounterInput = ({ input }: { readonly input: projectItemLineInputsFn.CounterInput }) => {
-	const game = useGameEngine();
-	const { translate } = useGameTranslation();
-	const { translateCounterFn } = useGamePackTranslation();
-	const definition =
-		input.counterOwnerItemUid === undefined
-			? undefined
-			: game.config.itemById
-					.get(input.counterOwnerItemUid)
-					?.counters?.find(({ uid }) => uid === input.counterUid);
-	const title =
-		definition === undefined || input.counterOwnerItemUid === undefined
-			? translate("Counter")
-			: translateCounterFn(input.counterOwnerItemUid, input.counterUid, definition.title);
-	return (
-		<Tooltip
-			contentClassName="w-72 rounded-xl border border-overlay/70 bg-surface-raised p-4"
-			content={
-				<div
-					className="grid gap-3"
-					data-ui="ItemCounterInputTooltip"
-				>
-					<strong className="text-sm font-semibold text-foreground">{title}</strong>
-					<div className="grid grid-cols-2 gap-3 tabular-nums">
-						<div className="grid gap-0.5">
-							<span className="text-xs text-muted">{translate("Required")}</span>
-							<strong className="text-base text-foreground">{input.cost}</strong>
-						</div>
-						{input.available === undefined ? null : (
-							<div className="grid gap-0.5">
-								<span className="text-xs text-muted">{translate("Available")}</span>
-								<strong className="text-base text-foreground">
-									{input.available}
-								</strong>
-							</div>
-						)}
-					</div>
-					<p className="text-xs leading-relaxed text-subtle">
-						{input.paid
-							? translate("Paid when work started.")
-							: translate("One item pays the whole cost when work starts.")}{" "}
-						{translate("Canceling work does not return this payment.")}
-					</p>
-				</div>
-			}
-		>
-			<span
-				className="group/counter-input flex size-[var(--ak-item-detail-line-input-size)] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-line bg-secondary px-2 text-center group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-				{...readDataUiFn({
-					dataUi: "ItemCounterInput",
-					state: {
-						ready: input.ready,
-						paid: input.paid,
-					},
-				})}
-			>
-				<Gauge className="size-5 shrink-0 text-muted group-data-[ui-ready=true]/counter-input:text-accent" />
-				<span className="w-full truncate text-xs leading-4 font-semibold text-foreground">
-					{title}
-				</span>
-				<strong className="text-lg leading-6 font-bold tabular-nums text-subtle group-data-[ui-ready=true]/counter-input:text-accent">
-					−{input.cost}
-				</strong>
-				{input.paid ? (
-					<span className="inline-flex items-center gap-1 text-[0.6875rem] leading-4 text-success">
-						<Check className="size-3" />
-						{translate("Paid")}
-					</span>
-				) : null}
-			</span>
-		</Tooltip>
-	);
-};
-
 interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly compact?: boolean;
 	readonly layout?: "wrap" | "strip";
@@ -367,10 +289,9 @@ interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly ruleDisabled: boolean;
 }
 
-/** Both Material and Counter requirements expose canonical readiness and paid work. */
+/** Material requirements expose canonical readiness and paid work. */
 export const ItemLineInputs = ({
 	ownerItemId,
-	ownerItemUid,
 	line,
 	compact = false,
 	layout = "wrap",
@@ -385,7 +306,6 @@ export const ItemLineInputs = ({
 	const disabled = inputDisabled || ruleDisabled;
 	const inputs = useItemLineInputs({
 		ownerItemId,
-		ownerItemUid,
 		line,
 	});
 	if (inputs.length === 0) return null;
@@ -402,133 +322,109 @@ export const ItemLineInputs = ({
 				},
 			})}
 		>
-			{inputs.map((input) =>
-				match(input)
+			{inputs.map((input) => {
+				const selection = match(input.selector)
 					.with(
 						{
-							type: "counter",
+							type: "any",
 						},
-						(input) => (
-							<ItemCounterInput
-								key={input.inputIndex}
-								input={input}
-							/>
-						),
+						() => ({
+							title: translate("Any Item"),
+							groupMembers: undefined,
+							artwork: (
+								<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center rounded-xl bg-canvas/70 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
+									<Asterisk className="size-9" />
+								</span>
+							),
+						}),
 					)
 					.with(
 						{
-							type: "materials",
+							type: "item",
 						},
-						(input) => {
-							const selection = match(input.selector)
-								.with(
-									{
-										type: "any",
-									},
-									() => ({
-										title: translate("Any Item"),
-										groupMembers: undefined,
-										artwork: (
-											<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center rounded-xl bg-canvas/70 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
-												<Asterisk className="size-9" />
-											</span>
-										),
-									}),
-								)
-								.with(
-									{
-										type: "item",
-									},
-									({ itemUid }) => {
-										const item = game.config.itemById.get(itemUid);
-										if (item === undefined)
-											throw new ItemNotFoundError({
-												itemUid,
-											});
-										return {
-											title: translateItemFn(item.uid, "title", item.title),
-											groupMembers: undefined,
-											artwork: (
-												<ItemDetailArtwork
-													itemUid={itemUid}
-													className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
-												/>
-											),
-										};
-									},
-								)
-								.with(
-									{
-										type: "group",
-									},
-									({ group }) => ({
-										title: `${translate("Group")}: ${group}`,
-										groupMembers: <GroupInputMembers group={group} />,
-										artwork: (
-											<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center gap-1 rounded-xl bg-canvas/70 p-2 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
-												<Tags className="mx-auto size-9" />
-												<span className="line-clamp-2 text-xs font-semibold text-foreground">
-													{group}
-												</span>
-											</span>
-										),
-									}),
-								)
-								.exhaustive();
-
-							const full = input.paid || input.ready === true;
-							const showDistance = input.distance !== "far";
-							return (
-								<Tooltip
-									key={input.inputIndex}
-									disabled={ruleDisabled}
-									contentClassName="w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-b-2 border-overlay/70 bg-surface-raised p-4 [box-shadow:var(--ak-item-detail-input-tooltip-shadow)]"
-									content={
-										<ItemLineInputTooltip
-											input={input}
-											title={selection.title}
-											groupMembers={selection.groupMembers}
-										/>
-									}
-								>
-									<span
-										data-ui="ItemLineInputControl"
-										className="relative block group-data-[ui-layout=strip]/line-inputs:shrink-0"
-										data-input-index={input.inputIndex}
-									>
-										<span
-											className="block transition-opacity duration-300 ease-out data-[ui-full=true]:opacity-45 data-[ui-rule-disabled=true]:opacity-45"
-											{...readDataUiFn({
-												dataUi: "ItemLineInput",
-												state: {
-													full,
-													ruleDisabled,
-												},
-											})}
-										>
-											{selection.artwork}
-										</span>
-										<ItemLineInputBadge
-											input={input}
-											full={full}
-											disabled={disabled}
-											distanceLabel={
-												showDistance
-													? translate(
-															BoardDistancePresentation[
-																input.distance
-															].label,
-														)
-													: undefined
-											}
-										/>
+						({ itemUid }) => {
+							const item = game.config.itemById.get(itemUid);
+							if (item === undefined)
+								throw new ItemNotFoundError({
+									itemUid,
+								});
+							return {
+								title: translateItemFn(item.uid, "title", item.title),
+								groupMembers: undefined,
+								artwork: (
+									<ItemDetailArtwork
+										itemUid={itemUid}
+										className="size-[var(--ak-item-detail-line-input-size)] group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22"
+									/>
+								),
+							};
+						},
+					)
+					.with(
+						{
+							type: "group",
+						},
+						({ group }) => ({
+							title: `${translate("Group")}: ${group}`,
+							groupMembers: <GroupInputMembers group={group} />,
+							artwork: (
+								<span className="grid size-[var(--ak-item-detail-line-input-size)] place-content-center gap-1 rounded-xl bg-canvas/70 p-2 text-accent group-data-[ui-compact=true]/line-inputs:size-23 group-data-[ui-compact=true]/line-inputs:group-data-[ui-layout=strip]/line-inputs:size-22">
+									<Tags className="mx-auto size-9" />
+									<span className="line-clamp-2 text-xs font-semibold text-foreground">
+										{group}
 									</span>
-								</Tooltip>
-							);
-						},
+								</span>
+							),
+						}),
 					)
-					.exhaustive(),
-			)}
+					.exhaustive();
+
+				const full = input.paid || input.ready === true;
+				const showDistance = input.distance !== "far";
+				return (
+					<Tooltip
+						key={input.inputIndex}
+						disabled={ruleDisabled}
+						contentClassName="w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-b-2 border-overlay/70 bg-surface-raised p-4 [box-shadow:var(--ak-item-detail-input-tooltip-shadow)]"
+						content={
+							<ItemLineInputTooltip
+								input={input}
+								title={selection.title}
+								groupMembers={selection.groupMembers}
+							/>
+						}
+					>
+						<span
+							data-ui="ItemLineInputControl"
+							className="relative block group-data-[ui-layout=strip]/line-inputs:shrink-0"
+							data-input-index={input.inputIndex}
+						>
+							<span
+								className="block transition-opacity duration-300 ease-out data-[ui-full=true]:opacity-45 data-[ui-rule-disabled=true]:opacity-45"
+								{...readDataUiFn({
+									dataUi: "ItemLineInput",
+									state: {
+										full,
+										ruleDisabled,
+									},
+								})}
+							>
+								{selection.artwork}
+							</span>
+							<ItemLineInputBadge
+								input={input}
+								full={full}
+								disabled={disabled}
+								distanceLabel={
+									showDistance
+										? translate(BoardDistancePresentation[input.distance].label)
+										: undefined
+								}
+							/>
+						</span>
+					</Tooltip>
+				);
+			})}
 		</div>
 	);
 	return layout === "strip" ? (

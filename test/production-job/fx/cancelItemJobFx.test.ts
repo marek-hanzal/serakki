@@ -9,7 +9,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
-it("cancels exact paid work without refunding Counter or consumed material", () => {
+it("cancels exact paid work without refunding consumed material or applying completion effects", () => {
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
@@ -30,14 +30,16 @@ it("cancels exact paid work without refunding Counter or consumed material", () 
 					...base.items.forge.production!,
 					lines: base.items.forge.production!.lines.map((line) => ({
 						...line,
-						input: [
-							...line.input,
-							{
-								type: "counter",
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
+						outcome: {
+							type: "sequence",
+							outcome: [
+								{
+									type: "counter",
+									counterUid: "energy",
+									delta: -1,
+								},
+							],
+						},
 					})),
 				},
 			},
@@ -57,7 +59,7 @@ it("cancels exact paid work without refunding Counter or consumed material", () 
 
 			const before = yield* readRuntimeFx();
 			const job = before.jobs[0];
-			expect(before.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(1);
+			expect(before.items.find(({ id }) => id === owner.id)?.counters?.energy.value).toBe(2);
 			expect(before.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
 			expect(
 				yield* cancelItemJobFx({

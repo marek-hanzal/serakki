@@ -42,8 +42,8 @@ const moveBlueFx = Effect.fnUntraced(function* (x: number) {
 	});
 });
 
-// A color-gated paid Job must pause/resume on unseen-space light changes and survive save hydration without charging twice.
-it("uses the combined ungraded light for paid Production continuation and save/reload in an unseen Space", () => {
+// A color-gated Job must pause/resume on unseen-space light changes and survive save hydration.
+it("uses the combined ungraded light for Production continuation and save/reload in an unseen Space", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* startFx();
@@ -78,7 +78,7 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 			yield* startLineFx(work);
 			let runtime = yield* readRuntimeFx();
 			expect(runtime.items.find(({ id }) => id === owner.id)?.counters?.energy?.value).toBe(
-				1,
+				2,
 			);
 			expect(runtime.jobs).toHaveLength(1);
 			yield* transitionAtmosphereFx({
@@ -126,9 +126,9 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 			runtime = yield* readRuntimeFx();
 			expect(runtime.jobs).toHaveLength(0);
 			expect(runtime.items.find(({ id }) => id === owner.id)?.counters?.energy?.value).toBe(
-				2,
+				3,
 			);
-			// Removing the sources leaves red ambient; a rejected start cannot spend the Counter.
+			// Removing the sources leaves red ambient; a rejected start cannot run completion.
 			yield* modifyRuntimeFx((current) =>
 				Effect.succeed([
 					undefined,
@@ -139,7 +139,7 @@ it("uses the combined ungraded light for paid Production continuation and save/r
 				] as const),
 			);
 			expect(Result.isFailure(yield* startLineFx(work).pipe(Effect.result))).toBe(true);
-			expect((yield* readRuntimeFx()).items[0]?.counters?.energy?.value).toBe(2);
+			expect((yield* readRuntimeFx()).items[0]?.counters?.energy?.value).toBe(3);
 			expect((yield* readRuntimeFx()).currentSpace).toBe(
 				readSpaceInstanceIdFn({
 					spaceUid: "viewed",

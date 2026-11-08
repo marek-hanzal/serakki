@@ -17,23 +17,13 @@ export const resolveQueryMaterialInputsFn = ({
 	readonly ownerItemId?: string;
 	readonly origin: BoardLocationSchema.Type;
 	readonly runtime: RuntimeSchema.Type;
-}): ReadonlyMap<number, InputRun.Resolution> => {
-	const materials = inputs.flatMap((input, inputIndex) =>
-		input.type === "materials"
-			? [
-					{
-						input,
-						inputIndex,
-					},
-				]
-			: [],
-	);
-	if (materials.length === 0) return new Map();
+}): readonly InputRun.Resolution[] => {
+	if (inputs.length === 0) return [];
 
 	const stock = runtime.items.filter(
 		(item) => item.id !== ownerItemId && item.location.space === origin.space,
 	);
-	const requests = materials.map(({ input, inputIndex }) => ({
+	const requests = inputs.map((input, inputIndex) => ({
 		inputIndex,
 		quantity: input.quantity,
 		itemIds: stock
@@ -66,30 +56,23 @@ export const resolveQueryMaterialInputsFn = ({
 			.map(({ id }) => id),
 	}));
 	const allocations = allocateMaterialSourcesFn(requests);
-	return new Map(
-		materials.map(({ input, inputIndex }) => {
-			const selected = allocations.get(inputIndex) ?? [];
-			const resolution: InputRun.MaterialResolution = {
-				type: "materials",
-				required: input.quantity,
-				availableQuantity: selected.length,
-				missingQuantity: Math.max(0, input.quantity - selected.length),
-				ready: selected.length === input.quantity,
-			};
-			return [
-				inputIndex,
-				{
-					resolution,
-					plan: resolution.ready
-						? {
-								type: "materials",
-								item: selected.map((itemId) => ({
-									itemId,
-								})),
-							}
-						: undefined,
-				},
-			];
-		}),
-	);
+	return inputs.map((input, inputIndex) => {
+		const selected = allocations.get(inputIndex) ?? [];
+		const resolution: InputRun.MaterialResolution = {
+			required: input.quantity,
+			availableQuantity: selected.length,
+			missingQuantity: Math.max(0, input.quantity - selected.length),
+			ready: selected.length === input.quantity,
+		};
+		return {
+			resolution,
+			plan: resolution.ready
+				? {
+						item: selected.map((itemId) => ({
+							itemId,
+						})),
+					}
+				: undefined,
+		};
+	});
 };

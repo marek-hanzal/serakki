@@ -5,7 +5,6 @@ import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { ProductionLineRuleBlockerSchema } from "~/production/schema/ProductionLineRuleBlockerSchema";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
-import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
 const AdmissionBlockerSchema = z.union([
 	ProductionLineRuleBlockerSchema,
@@ -14,10 +13,6 @@ const AdmissionBlockerSchema = z.union([
 			"owner-unavailable",
 			"owner-busy",
 		]),
-	}),
-	z.strictObject({
-		type: z.literal("input-unavailable"),
-		inputIndex: NonNegativeIntegerSchema,
 	}),
 	z.strictObject({
 		type: z.literal("missing-material"),
@@ -58,23 +53,12 @@ export const BoardLineStatusSchema = z
 				runtimeMs: TimeSchema,
 				inputsReady: z.boolean(),
 				inputs: z.array(
-					z.discriminatedUnion("type", [
-						z.strictObject({
-							inputIndex: NonNegativeIntegerSchema,
-							type: z.literal("materials"),
-							ready: z.boolean(),
-							availableQuantity: NonNegativeIntegerSchema,
-							missingQuantity: NonNegativeIntegerSchema.optional(),
-						}),
-						z.strictObject({
-							inputIndex: NonNegativeIntegerSchema,
-							type: z.literal("counter"),
-							ready: z.boolean(),
-							counterUid: IdSchema,
-							cost: CounterNumberSchema.positive(),
-							available: z.number().finite().nonnegative(),
-						}),
-					]),
+					z.strictObject({
+						inputIndex: NonNegativeIntegerSchema,
+						ready: z.boolean(),
+						availableQuantity: NonNegativeIntegerSchema,
+						missingQuantity: NonNegativeIntegerSchema,
+					}),
 				),
 				ruleBlockers: z.array(ProductionLineRuleBlockerSchema),
 				start: AdmissionSchema,

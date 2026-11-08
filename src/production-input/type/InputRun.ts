@@ -8,40 +8,19 @@ export namespace InputRun {
 		readonly itemId: IdSchema.Type;
 	}
 
-	export interface MaterialPlan {
-		readonly type: "materials";
+	export interface Plan {
 		readonly item: readonly ItemPlan[];
 	}
 
-	export interface CounterPlan {
-		readonly type: "counter";
-		readonly itemId: IdSchema.Type;
-		readonly itemUid: IdSchema.Type;
-		readonly counterUid: IdSchema.Type;
-		readonly cost: number;
-	}
-
-	export type Plan = MaterialPlan | CounterPlan;
-
 	export interface MaterialResolution {
-		readonly type: "materials";
 		readonly required: PositiveIntegerSchema.Type;
 		readonly availableQuantity: NonNegativeIntegerSchema.Type;
 		readonly missingQuantity: NonNegativeIntegerSchema.Type;
 		readonly ready: boolean;
 	}
 
-	export interface CounterResolution {
-		readonly type: "counter";
-		readonly counterUid: IdSchema.Type;
-		readonly cost: number;
-		/** Remaining spendable value of this exact Self after earlier input costs. */
-		readonly available: number;
-		readonly ready: boolean;
-	}
-
 	export interface Resolution {
-		readonly resolution: MaterialResolution | CounterResolution;
+		readonly resolution: MaterialResolution;
 		readonly plan?: Plan;
 	}
 }

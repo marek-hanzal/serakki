@@ -55,14 +55,18 @@ export const configFn = (material = false) => {
 	const recipe = {
 		...forge.production!.lines[0],
 		runWhile: undefined,
-		input: [
-			{
-				type: "counter",
-				counterUid: "coins",
-				cost: 3,
-			},
-			...(material ? forge.production!.lines[0].input : []),
-		],
+		available: "condition:coin-cost",
+		input: material ? forge.production!.lines[0].input : [],
+		outcome: {
+			type: "sequence",
+			outcome: [
+				{
+					type: "counter",
+					counterUid: "coins",
+					delta: -3,
+				},
+			],
+		},
 	};
 	return GameConfigSchema.parse({
 		...base,
@@ -70,6 +74,18 @@ export const configFn = (material = false) => {
 			...base.items,
 			forge: {
 				...forge,
+				conditions: [
+					...forge.conditions,
+					{
+						uid: "condition:coin-cost",
+						title: "Enough coins",
+						root: {
+							type: "counter",
+							counterUid: "coins",
+							min: 3,
+						},
+					},
+				],
 				counters: [
 					{
 						uid: "coins",

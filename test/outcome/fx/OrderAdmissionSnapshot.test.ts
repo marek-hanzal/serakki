@@ -13,8 +13,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 
 import { configFn, prepareFx, order, productionUid, locationFn } from "./OrderOutcome.test/fixture";
 
-it("pins target Conditions while start affordability reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
-	const config = configFn();
+it("pins target Conditions while material admission reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
+	const config = configFn(true);
 
 	config.items.forge.conditions.push({
 		uid: "condition:coins",
@@ -44,7 +44,7 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 			const before = yield* readRuntimeFx();
 			const subject = before.items.find(({ id }) => id === "near");
 			if (subject === undefined) throw new Error("Missing Self producer.");
-			const attemptSelfFx = (delta: number) =>
+			const attemptSelfFx = (quantity: number) =>
 				attemptOutcomePlanFx({
 					definitions: config.items.forge,
 					subject,
@@ -57,7 +57,17 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 							{
 								type: "counter",
 								counterUid: "coins",
-								delta,
+								delta: -2,
+							},
+							{
+								type: "item",
+								subject: "item",
+								itemUid: "water",
+								placement: "drop",
+								quantity: {
+									min: quantity,
+									max: quantity,
+								},
 							},
 							{
 								type: "order",
@@ -69,8 +79,8 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 						],
 					},
 				});
-			const accepted = yield* attemptSelfFx(-2);
-			const refused = yield* attemptSelfFx(-3);
+			const accepted = yield* attemptSelfFx(2);
+			const refused = yield* attemptSelfFx(1);
 			return {
 				before,
 				accepted,
@@ -92,7 +102,7 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 	]);
 	expect(
 		result.accepted.runtime.items.find(({ id }) => id === "near")?.counters?.coins?.value,
-	).toBe(0);
+	).toBe(3);
 	expect(result.accepted.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	expect(result.refused).toMatchObject({
 		type: "block",
@@ -103,6 +113,7 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 	expect(result.canonical).toBe(result.before);
 
 	const nestedConfig = structuredClone(config);
+	for (const line of nestedConfig.items.forge.production!.lines) line.input = [];
 	const balance = nestedConfig.items.forge.conditions.find(
 		({ uid }) => uid === "condition:coins",
 	)?.root;
@@ -191,5 +202,5 @@ it("pins target Conditions while start affordability reads siblings, and keeps n
 			productionUid,
 		}),
 	]);
-	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(2);
+	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(5);
 });

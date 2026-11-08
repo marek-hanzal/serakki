@@ -1,15 +1,5 @@
 # Item and Line authoring
 
-## Item Diagnostics
-
-Hint: item_diagnostics warnings advisories payment Counter live gate Production report export
-
-Use `item_diagnostics({ itemUid })` before changing a surprising configuration. Its text report includes findings, reasons, exact source paths as JSON arrays, practical remedies, accepted project revision and a canonical-config SHA-256 snapshot. It uses the same analysis as Studio **Item → Explore → Diagnostics** and that tab's full `.txt` export. Accepted memory revision is not confirmation of disk autosave.
-
-The checks cover Production Counter payments also read by a Line Run while Condition. Action recipe cardinality is a blocking canonical schema constraint, separate from these advisories. Live-gate advice follows Item-local Condition trees and exact Counter namespaces, preserving AND/OR/NOT uncertainty. Self/self is exact; query overlap is possible, never an assertion that the selected payer makes the complete gate fail. Visibility and immediate consumers do not control Production continuation. Remove a redundant live affordability gate only when ongoing balance is not intended; Counter Input already checks/pays at start.
-
-Page defaults to 1, limit to 10 (1–25). When another page exists, run the text `Continue` call or pass `structuredContent.continue` directly to `callTool`. Both carry the original Item UID and limit plus the accepted `revision` and `snapshotId` to reject stale content, including same-revision external Refresh. A paged finding shows up to eight source paths with an explicit omitted count; export from Studio for all sources. Pages exceeding 32 KiB fail without partial output; lower the limit or use that export. Relevant accepted edits and Refresh produce a fresh report; gameplay and unsaved drafts are not analyzed. No supported findings means only that this catalogue found no pitfalls, not that gameplay is safe or complete. Fixes use the current authoring token; Diagnostics never fixes content, blocks Save/Build or advances the Board.
-
 ## Chaining committed Item writes
 
 Hint: structuredContent receipt token create_item edit_item edit_items rename_item delete_item generated UID

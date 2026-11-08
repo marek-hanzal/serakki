@@ -78,7 +78,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `production-condition` | Shared query/ownership Rule schemas and count-range presentation; evaluation belongs to `condition` | [`RangeSchema`](../../../src/production-condition/schema/RangeSchema.ts), [`formatConditionRangeFn`](../../../src/production-condition/fn/formatConditionRangeFn.ts) |
 | `item-move` | Pure adjacent routing and expected movement refusal; selector resolution and application belong to `outcome` | [`readMovePathFn`](../../../src/item-move/fn/readMovePathFn.ts), [`MoveBlockedError`](../../../src/item-move/error/MoveBlockedError.ts) |
 | `outcome` | Typed Item/Move/Space/Space-reset/Time/Playlist/Atmosphere outcome contracts, roll resolution and ordered application | [`src/outcome/fx/resolveOutcomeTableFx.ts`](../../../src/outcome/fx/resolveOutcomeTableFx.ts) |
-| `production-input` | Complete disjoint Board material planning and Counter-first payment | [`resolveLineInputsFx`](../../../src/production-input/fx/resolveLineInputsFx.ts) |
+| `production-input` | Complete disjoint Board material planning and consumption | [`resolveQueryMaterialInputsFn`](../../../src/production-input/fn/resolveQueryMaterialInputsFn.ts) |
 | `production` | Complete Production recipes and Condition/input evaluation | [`src/production/README.md`](../../../src/production/README.md) |
 | `production-job` | Immediate atomic paid start, live continuation, completion and cancellation | [`src/production-job/fx/startLineFx.ts`](../../../src/production-job/fx/startLineFx.ts) |
 | `production-authoring` | Shared Line/Input/Rule/Output Studio controls | [`src/production-authoring/ui/LineFields.tsx`](../../../src/production-authoring/ui/LineFields.tsx) |
@@ -109,7 +109,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `game-config` | Completed authored aggregate and loaded-config capability | [`src/game-config/README.md`](../../../src/game-config/README.md) |
 | `game-config-source` | Portable project layout, source schemas and discovery | [`src/game-config-source/schema/ProjectSchema.ts`](../../../src/game-config-source/schema/ProjectSchema.ts) |
 | `game-config-resource` | Typed visual/Music/SFX source descriptors, discovery, bounded admission and usage | [`src/game-config-resource/schema/ResourceSchema.ts`](../../../src/game-config-resource/schema/ResourceSchema.ts) |
-| `game-config-diagnostic` | Provenance-aware validation diagnostics and shared read-only Item advisories/text reports | [`GameDiagnosticsSchema`](../../../src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts), [`readItemDiagnosticsFn`](../../../src/game-config-diagnostic/fn/readItemDiagnosticsFn.ts) |
+| `game-config-diagnostic` | Provenance-aware validation diagnostics | [`GameDiagnosticsSchema`](../../../src/game-config-diagnostic/schema/GameDiagnosticsSchema.ts) |
 | `game-config-validation` | Completed-config semantic validation | [`src/game-config-validation/fx/validateGameConfigFx.ts`](../../../src/game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Complete-project admission and blocking gate | [`src/game-config-compiler/fx/compileGameDirectoryFx.ts`](../../../src/game-config-compiler/fx/compileGameDirectoryFx.ts) |
 | `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](../../../src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |

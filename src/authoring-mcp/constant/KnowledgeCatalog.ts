@@ -42,7 +42,7 @@ export const KnowledgeCatalog = [
 		topic: "authoring-items",
 		parent: "authoring",
 		description:
-			"Item discovery, diagnostics, Lines, Production, commit receipts, batch recipes and deletion.",
+			"Item discovery, Lines, Production, commit receipts, batch recipes and deletion.",
 		text: knowledgeAuthoringItems,
 	},
 	{

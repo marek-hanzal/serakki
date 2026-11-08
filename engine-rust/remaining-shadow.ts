@@ -39,6 +39,23 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	for (const rule of ready.children) {
 		if (rule.type === "time") rule.max = 720.1;
 	}
+	for (const y of [
+		1,
+		2,
+	]) {
+		orders.state.items.push({
+			id: `stock:${y}`,
+			itemUid: "stock",
+			location: {
+				scope: "board",
+				space: '["global","home"]',
+				position: {
+					x: 4,
+					y,
+				},
+			},
+		});
+	}
 	addOutcomeLineFn(orders, "controller", "twice", [
 		{
 			type: "item",

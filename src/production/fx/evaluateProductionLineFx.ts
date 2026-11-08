@@ -4,7 +4,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
-import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
+import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
 export namespace evaluateProductionLineFx {
@@ -62,15 +62,11 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		contextRuntime: runtime,
 		subject,
 	});
-	// A subject captured for older Conditions cannot supply current-draft Counter affordability.
-	const input = yield* resolveLineInputsFx({
+	const input = resolveQueryMaterialInputsFn({
 		inputs: line.input,
 		ownerItemId,
-		productionUid: line.uid,
 		origin,
 		runtime,
-		subject:
-			conditionRuntime === undefined || conditionRuntime === runtime ? subject : undefined,
 	});
 	const plans: InputRun.Plan[] = [];
 	for (const resolved of input) {

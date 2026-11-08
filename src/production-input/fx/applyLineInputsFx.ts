@@ -3,11 +3,10 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { applyCounterInputPlanFx } from "~/production-input/fx/applyCounterInputPlanFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { InputRunPlanInvalidError } from "~/production-input/error/InputRunPlanInvalidError";
 
-/** Exact payments precede permanent Material removal in the caller's atomic draft. */
+/** Validates the complete material cohort before destructive cleanup in one atomic draft. */
 export const applyLineInputsFx = Effect.fnUntraced(function* ({
 	input,
 	ownerItemId,
@@ -26,22 +25,9 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 			runtime,
 			facts,
 		};
-	for (const [inputIndex, plan] of input.entries()) {
-		if (plan.type !== "counter") continue;
-		const paid = yield* applyCounterInputPlanFx({
-			plan,
-			ownerItemId,
-			productionUid,
-			inputIndex,
-			runtime: draft,
-		});
-		draft = paid.runtime;
-		facts.push(...paid.events);
-	}
 	// Validate the complete disjoint cohort before any Inventory tree is destroyed.
 	const claimed = new Set<string>();
 	for (const [inputIndex, plan] of input.entries()) {
-		if (plan.type !== "materials") continue;
 		for (const { itemId } of plan.item) {
 			const item = draft.items.find(({ id }) => id === itemId);
 			if (claimed.has(itemId) || item === undefined)
@@ -55,7 +41,6 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 		}
 	}
 	for (const [inputIndex, plan] of input.entries()) {
-		if (plan.type !== "materials") continue;
 		for (const { itemId } of plan.item) {
 			const item = draft.items.find(({ id }) => id === itemId);
 			if (item === undefined)

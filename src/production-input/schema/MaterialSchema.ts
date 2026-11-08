@@ -1,14 +1,11 @@
 import { z } from "zod";
 import { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import { QuerySchema } from "~/item-query/schema/QuerySchema";
-import { TypeSchema } from "./TypeSchema";
 
 /** Every consumer spends a complete disjoint Board cohort in its atomic start/attempt. */
 export const MaterialSchema = z
 	.strictObject({
-		type: TypeSchema.extract([
-			"Materials",
-		]),
+		type: z.literal("materials"),
 		query: QuerySchema.describe(
 			"The Item selector and Board reach used at start. Each identity can pay at most one material input; tools belong in ordinary Conditions.",
 		),

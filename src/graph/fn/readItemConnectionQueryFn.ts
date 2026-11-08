@@ -38,7 +38,6 @@ export const readItemConnectionQueryFn = (
 		])
 		.with("inputs", "required-by", () => [
 			"line-material",
-			"counter-input",
 		])
 		.with("produces", "produced-by", () => [
 			"line-item-outcome",

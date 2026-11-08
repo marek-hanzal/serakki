@@ -22,13 +22,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 					production: {
 						lines: [
 							lineFn("act", {
-								input: [
-									{
-										type: "counter",
-										counterUid: "energy",
-										cost: 0.25,
-									},
-								],
 								outcome: {
 									type: "roll-set",
 									sets: [
@@ -72,24 +65,6 @@ it("preserves state-changing roles and Condition provenance without inventing Re
 		kind: "counter",
 		ownerItemUid: "wolf",
 		uid: "energy",
-	});
-	const cost = facts.edges.find(({ kind }) => kind === "counter-input");
-	expect(cost).toMatchObject({
-		from: counterNode,
-		to: "item:wolf",
-		annotations: {
-			input: {
-				type: "counter",
-				cost: 0.25,
-			},
-			inputIndex: 0,
-		},
-	});
-	expect(index.participants).toContainEqual({
-		operationId: line.operation.id,
-		nodeId: counterNode,
-		role: "input",
-		edgeId: cost?.id,
 	});
 	expect(line.sources).toEqual([
 		{

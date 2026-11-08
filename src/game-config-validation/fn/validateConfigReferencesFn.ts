@@ -139,58 +139,30 @@ const validateSelectorReferenceFn = ({
 const validateLineReferencesFn = ({
 	config,
 	groups,
-	item,
 	line,
 	path,
 	source,
 }: {
 	config: GameConfig;
 	groups: ReadonlySet<string>;
-	item: ItemSchema.Type;
 	line: ProductionLineSchema.Type;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
-	const inputDiagnostics = line.input.flatMap((input, inputIndex) =>
-		match(input)
-			.with(
-				{
-					type: "materials",
-				},
-				({ query }) =>
-					validateSelectorReferenceFn({
-						config,
-						groups,
-						selector: query.selector,
-						path: [
-							...path,
-							"input",
-							inputIndex,
-							"query",
-							"selector",
-						],
-						source,
-					}),
-			)
-			.with(
-				{
-					type: "counter",
-				},
-				({ counterUid }) =>
-					validateCounterOwnersFn({
-						owners: [
-							item,
-						],
-						counterUid,
-						path: [
-							...path,
-							"input",
-							inputIndex,
-						],
-						source,
-					}),
-			)
-			.exhaustive(),
+	const inputDiagnostics = line.input.flatMap(({ query }, inputIndex) =>
+		validateSelectorReferenceFn({
+			config,
+			groups,
+			selector: query.selector,
+			path: [
+				...path,
+				"input",
+				inputIndex,
+				"query",
+				"selector",
+			],
+			source,
+		}),
 	);
 	inputDiagnostics.push(
 		...validateOutcomeContextFn({
@@ -1112,7 +1084,6 @@ export const validateConfigReferencesFn = ({
 				...validateLineReferencesFn({
 					config,
 					groups,
-					item,
 					line: line.line,
 					path: line.path,
 					source,

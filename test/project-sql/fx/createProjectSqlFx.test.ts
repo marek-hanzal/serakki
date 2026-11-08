@@ -123,18 +123,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					lines: [
 						{
 							...lineFn("shared:production:energy", {
-								input: [
-									{
-										type: "counter",
-										counterUid: "energy",
-										cost: 0.1,
-									},
-									{
-										type: "counter",
-										counterUid: "energy",
-										cost: 0.25,
-									},
-								],
 								outcome: outputFn("B"),
 							}),
 							uid: "energy",
@@ -144,18 +132,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 						},
 						{
 							...lineFn("shared:production:second", {
-								input: [
-									{
-										type: "counter",
-										counterUid: "energy",
-										cost: 0.1,
-									},
-									{
-										type: "counter",
-										counterUid: "energy",
-										cost: 0.25,
-									},
-								],
 								outcome: outputFn("B"),
 							}),
 							uid: "second",
@@ -337,38 +313,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					0,
 					"root",
 				]),
-			},
-		]);
-		const costs = await Effect.runPromise(
-			owner.handleFx({
-				requestId: 7,
-				kind: "query",
-				format: "jsonl",
-				params: [],
-				query: `SELECT i.input_index,i.owner_item_uid,i.type,i.item_uid,i.quantity,s.subject_item_uid AS counter_owner_item_uid,c.title,i.counter_cost
-				FROM line_inputs i JOIN line_uses u ON u.line_uid=i.line_uid JOIN line_use_subjects s ON s.operation_id=u.operation_id JOIN counters c ON c.owner_item_uid=s.subject_item_uid AND c.uid=i.counter_uid WHERE i.line_uid='second' ORDER BY i.input_index`,
-			}),
-		);
-		expect(costs.split("\n").map((line) => JSON.parse(line))).toEqual([
-			{
-				input_index: 0,
-				owner_item_uid: "A",
-				type: "counter",
-				item_uid: null,
-				quantity: null,
-				counter_owner_item_uid: "A",
-				title: "Energy A",
-				counter_cost: 0.1,
-			},
-			{
-				input_index: 1,
-				owner_item_uid: "A",
-				type: "counter",
-				item_uid: null,
-				quantity: null,
-				counter_owner_item_uid: "A",
-				title: "Energy A",
-				counter_cost: 0.25,
 			},
 		]);
 		const counter = await Effect.runPromise(

@@ -6,7 +6,7 @@ same core. TS retains canonical Worker authority; Rust has no save writer, resou
 catalog or presentation authority.
 
 The core supports the five saved scalar controls, Production start and fixed-step replay:
-Self Counter payments, complete disjoint Board material allocation, recursive Inventory
+complete disjoint Board material allocation, recursive Inventory
 destruction, paid Job creation, Tick-only completion for all durations and ordered committed
 events. Jobs and Item Intervals share every authored Outcome variant through
 sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
@@ -39,7 +39,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Ordered definition/context preflight, iterative boolean evaluation and exact Rule provenance |
 | item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
-| production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
+| production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Narrow-first disjoint material allocation and destructive cohort consumption |
 | production_job | [start_line](src/production_job/service/start_line.rs), [attempt_completion](src/production_job/service/complete_job.rs), [Job](src/production_job/schema/job.rs) | Paid start, captured work, inner atomic completion and ready blocked retry |
 | outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [Order](src/outcome/service/order_outcome.rs), [Drop](src/outcome/service/apply_drop.rs), [lifecycle](src/outcome/service/apply_lifecycle.rs), [execution](src/outcome/service/execution.rs) | Pinned tables, ordered domain dispatch, paid Orders, explicit destinations, identity retirement and bounded causal execution |
 | item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
@@ -71,12 +71,12 @@ earlier payments, destruction and work just like the TS commit boundary.
 
 Production resolves start-only Available, Run while and every input before busy-owner admission.
 Both gates use captured Condition facts for nested Order; paid work subsequently rechecks only
-live Run while, including ready zero-duration Jobs. Start pays and creates work without applying its output. Repeated Self
-costs share an integer-hundredths budget above the authored minimum. Material reach is
+live Run while, including ready zero-duration Jobs. Start pays and creates work without applying its output. Inputs contain only consumed materials. Counter requirements use Conditions and changes use
+ordinary Outcomes. Material reach is
 Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-first matching uses
 alternating paths across overlapping selectors. Self and other Spaces cannot supply
 material. Consuming another Item aborts its paid Job without refund or output. A provisional
-Job precedes payment, every Counter pays before material destruction, and nested Inventories
+Job precedes material destruction, and nested Inventories
 lose contents, work and Atmospheres
 without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
 input buffer, reservation or payment journal enters State.
@@ -185,7 +185,7 @@ same selected stock.
 A valid material demand above WASM32 address space opens normally and refuses Production
 atomically; allocation is bounded by real candidates rather than the requested quantity.
 [conditions-shadow.ts](conditions-shadow.ts) compares spatial counts/patterns, captured
-facts with live nested payment, newborn context admission, exact non-primary light thresholds,
+facts with live nested material consumption, newborn context admission, exact non-primary light thresholds,
 darkness at the maximum color radius and daily/transition/global Atmosphere-point lifetime.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
@@ -232,7 +232,7 @@ under [test/engine-rust](../test/engine-rust):
   Effect seeded vectors through Unicode input and ISAAC refill.
 - production_start.rs: full late rejection after payment, nested destructive cleanup,
   provisional work and evacuation, preserving earlier receipts and issuing a fresh retry
-  identity; disjoint stock, insufficient funds/materials and busy-owner refusal; exact recorded
+  identity; disjoint stock, insufficient materials and busy-owner refusal; exact recorded
   identity consumption, live revision/hold metadata and whole-call tape mismatch rollback.
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
   membership/context geometry and ordered reference/origin admission with Rule provenance.

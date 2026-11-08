@@ -256,8 +256,8 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 						);
 						assert.equal(
 							observed.state.items[0]?.counters?.charge?.value,
-							4,
-							"Paid blocked work charged incorrectly",
+							5,
+							"Start leaked a deferred Counter output",
 						);
 						assert.equal(
 							observed.state.jobs[0]?.remainingMs,
@@ -336,7 +336,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 			assert.equal(state.items.length, 3);
 			assert.equal(
 				state.items.find((item) => item.id === "owner")?.counters?.charge?.value,
-				4,
+				5,
 			);
 		}
 	}

@@ -82,15 +82,6 @@ const config = GameConfigSchema.parse({
 		[workerItemId]: {
 			...timeConditions,
 			...baseItem(workerItemId),
-			counters: [
-				{
-					uid: "energy",
-					title: "Energy",
-					min: 0,
-					max: 2,
-					initial: 2,
-				},
-			],
 
 			production: {
 				lines: [
@@ -105,7 +96,7 @@ const config = GameConfigSchema.parse({
 					{
 						uid: workerFuelLineUid,
 						title: "Fuel",
-						description: "Spend fuel and energy before producing new fuel.",
+						description: "Spend fuel before producing new fuel.",
 						outcome: {
 							type: "sequence",
 							outcome: [
@@ -122,11 +113,6 @@ const config = GameConfigSchema.parse({
 							],
 						},
 						input: [
-							{
-								type: "counter",
-								counterUid: "energy",
-								cost: 1,
-							},
 							{
 								type: "materials",
 								query: {
@@ -194,15 +180,6 @@ const config = GameConfigSchema.parse({
 const item = (id: string, itemUid: string, x: number) => ({
 	id,
 	itemUid,
-	...(itemUid === workerItemId
-		? {
-				counters: {
-					energy: {
-						value: 2,
-					},
-				},
-			}
-		: {}),
 	location: {
 		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
@@ -262,9 +239,6 @@ describe("line input source ownership", () => {
 				});
 				const before = yield* readRuntimeFx();
 				expect(before.items.some(({ id }) => id === fuelRuntimeItemId)).toBe(false);
-				expect(
-					before.items.find(({ id }) => id === workerOwnerItemId)?.counters?.energy.value,
-				).toBe(1);
 				const run = yield* resolveLineRunFx({
 					runtime: before,
 					ownerItemId: upgradeOwnerItemId,
@@ -273,7 +247,6 @@ describe("line input source ownership", () => {
 				expect(run.ready).toBe(true);
 				expect(run.plan?.input).toEqual([
 					{
-						type: "materials",
 						item: [
 							{
 								itemId: workerOwnerItemId,
@@ -330,18 +303,10 @@ describe("line input source ownership", () => {
 					productionUid: workerFuelLineUid,
 					reason: "owner-removed",
 				});
-				expect(consumed.facts).toContainEqual(
-					expect.objectContaining({
-						type: "item:removed",
-						snapshot: expect.objectContaining({
-							counters: {
-								energy: {
-									value: 1,
-								},
-							},
-						}),
-					}),
-				);
+				expect(consumed.facts).toContainEqual({
+					type: "item:removed",
+					snapshot: before.items.find(({ id }) => id === workerOwnerItemId),
+				});
 				const hydrated = yield* fromStateFx({
 					state: StateSchema.parse(
 						JSON.parse(

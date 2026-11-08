@@ -48,4 +48,4 @@ Give the player **Sawmill** first, **Plank orders** later, and the **Automation 
 
 **Units pays for a start.** Cancelling started work keeps the Unit spent. A full output area retains already-paid work until its Plank fits. [Compare start, completion and rollback.](../orders.md#start-and-completion)
 
-Next [Order](../orders.md) · [Counter costs](../counters.md#change-a-value-or-charge-for-an-action) · [Inputs](../inputs.md)
+Next [Order](../orders.md) · [Counter changes](../counters.md#change-a-value) · [Inputs](../inputs.md)

@@ -1,5 +1,4 @@
 import {
-	ClipboardCheck,
 	Factory,
 	GitBranch,
 	Image,
@@ -32,7 +31,6 @@ export const ItemSectionIcons = {
 	chain: Link2,
 	paths: Route,
 	connections: Network,
-	diagnostics: ClipboardCheck,
 	notes: StickyNote,
 	delete: Trash2,
 } as const satisfies Record<SectionId, LucideIcon>;

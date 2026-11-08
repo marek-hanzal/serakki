@@ -73,15 +73,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 			forge: {
 				...timeConditions,
 				...forge,
-				counters: [
-					{
-						uid: "energy",
-						title: "Energy",
-						min: 0,
-						max: 2,
-						initial: 2,
-					},
-				],
 
 				production: {
 					lines: [
@@ -90,11 +81,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 							title: "Blocked",
 							description: "Blocked work",
 							input: [
-								{
-									type: "counter",
-									counterUid: "energy",
-									cost: 1,
-								},
 								material,
 							],
 							runWhile:
@@ -151,11 +137,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 				id: "owner",
 				revision: "revision:owner",
 				item: config.items.forge,
-				counters: {
-					energy: {
-						value: 2,
-					},
-				},
 
 				location: board(0),
 			},

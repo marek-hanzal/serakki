@@ -87,5 +87,5 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 		}),
 	]);
 	expect(result.next.jobs).toHaveLength(1);
-	expect(result.next.items.find(({ id }) => id === "target")?.counters?.coins?.value).toBe(2);
+	expect(result.next.items.find(({ id }) => id === "target")?.counters?.coins?.value).toBe(5);
 });

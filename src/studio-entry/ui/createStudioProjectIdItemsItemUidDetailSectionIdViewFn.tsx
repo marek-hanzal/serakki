@@ -1,5 +1,4 @@
 import { ItemLogicDetail } from "~/item-authoring/ui/ItemLogicDetail";
-import { ItemDiagnostics } from "~/item-authoring/ui/ItemDiagnostics";
 import { LightingDetail } from "~/item-authoring/ui/LightingDetail";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
@@ -76,7 +75,6 @@ export const createStudioProjectIdItemsItemUidDetailSectionIdViewFn = createClie
 					);
 				if (item === undefined) return <NotFound uid={itemUid} />;
 				return match(section)
-					.with("diagnostics", () => <ItemDiagnostics itemUid={item.uid} />)
 					.with("identity", () => {
 						return (
 							<IdentityDetail

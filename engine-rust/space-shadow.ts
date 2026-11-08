@@ -266,17 +266,6 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			},
 		},
 	]);
-	const paidLine = blocked.config.items.carrier?.production?.lines.find(
-		(line) => line.uid === "late-block",
-	);
-	assert.ok(paidLine);
-	paidLine.input = [
-		{
-			type: "counter",
-			counterUid: "charge",
-			cost: 1,
-		},
-	];
 
 	const traces: OutcomeTrace[] = [
 		{
@@ -546,7 +535,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				);
 				assert.equal(
 					state.items.find((item) => item.id === "owner")?.counters?.charge?.value,
-					4,
+					5,
 				);
 				assert.deepEqual(
 					state.jobs.find((job) => job.id === "peer-job"),

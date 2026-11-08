@@ -131,16 +131,11 @@
               "ui": "default",
               "runtimeMs": 0,
               "available": "ready",
-              "input": [
-                {
-                  "type": "counter",
-                  "counterUid": "charge",
-                  "cost": 1
-                }
-              ],
+              "input": [{ "type": "materials", "query": { "selector": { "type": "item", "itemUid": "stock" }, "distance": "any" }, "quantity": 1 }],
               "outcome": {
                 "type": "sequence",
                 "outcome": [
+                { "type": "counter", "counterUid": "charge", "delta": -1 },
                   {
                     "type": "counter",
                     "counterUid": "marks",

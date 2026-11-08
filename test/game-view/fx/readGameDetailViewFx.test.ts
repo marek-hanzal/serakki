@@ -45,16 +45,9 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		},
 		inputs: [
 			{
-				type: "materials",
 				availableQuantity: undefined,
 				paid: true,
 				ready: true,
-			},
-			{
-				type: "counter",
-				available: undefined,
-				ready: true,
-				paid: true,
 			},
 		],
 	});
@@ -80,16 +73,9 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 	});
 	expect(hiddenPaid.actionLine?.inputs).toMatchObject([
 		{
-			type: "materials",
 			paid: true,
 			ready: true,
 			availableQuantity: undefined,
-		},
-		{
-			type: "counter",
-			paid: true,
-			ready: true,
-			available: undefined,
 		},
 	]);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
@@ -219,13 +205,6 @@ it("projects independently owned recipes and paid material from one snapshot", (
 		],
 	]);
 	expect(detail.lines[0]?.productionUid).not.toBe(detail.lines[1]?.productionUid);
-	expect(detail.lines[1]?.inputs[1]).toEqual({
-		type: "counter",
-		inputIndex: 1,
-		available: 3.25,
-		ready: true,
-		paid: false,
-	});
 	expect(detail.actionLine).toBeNull();
 	expect(detail.lines[0]?.work).toMatchObject({
 		jobId: "accepted-job",
@@ -234,16 +213,9 @@ it("projects independently owned recipes and paid material from one snapshot", (
 	});
 	expect(detail.lines[0]?.inputs).toMatchObject([
 		{
-			type: "materials",
 			inputIndex: 0,
 			paid: true,
 			ready: true,
-		},
-		{
-			type: "counter",
-			inputIndex: 1,
-			ready: true,
-			paid: true,
 		},
 	]);
 	expect(detail.counters).toEqual([

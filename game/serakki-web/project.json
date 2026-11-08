@@ -2914,16 +2914,16 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-									"cost": 1
 								}
 							],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+										"delta": -1
+									},
 									{
 										"type": "item",
 										"placement": "drop",
@@ -2944,7 +2944,8 @@
 							"runtimeMs": 4000,
 							"ui": "default",
 							"artwork": "qud54xyf49cxjosjci8qos91",
-							"runWhile": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
+							"runWhile": "c1631b34-0a8b-5cd7-8271-922ea845ac4d",
+							"available": "58e0d8f0-fe71-4910-ac69-152aa6877509"
 						},
 						{
 							"uid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
@@ -3031,6 +3032,17 @@
 							"min": 6,
 							"not": true,
 							"hint": "Use or send away some of the existing supplies first."
+						}
+					},
+					{
+						"uid": "58e0d8f0-fe71-4910-ac69-152aa6877509",
+						"title": "Focus to start work",
+						"root": {
+							"type": "counter",
+							"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+							"min": 1,
+							"minInclusive": true,
+							"maxInclusive": true
 						}
 					}
 				],

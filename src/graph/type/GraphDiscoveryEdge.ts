@@ -23,7 +23,7 @@ export interface GraphDiscoveryEdge {
 	> & {
 		readonly selectorType?: "item" | "group" | "any";
 		readonly group?: string;
-		readonly inputType?: "materials" | "counter";
+		readonly inputType?: "materials";
 		readonly distance?: ConditionQuerySchema.Type["distance"];
 		readonly quantity?: number;
 		readonly quantityMin?: number;
@@ -33,7 +33,6 @@ export interface GraphDiscoveryEdge {
 		readonly counterMinInclusive?: boolean;
 		readonly counterMaxInclusive?: boolean;
 		readonly counterDelta?: number;
-		readonly counterCost?: number;
 		readonly productionUid?: string;
 		readonly orderTarget?: "self" | "query";
 		readonly dropTarget?: "position";

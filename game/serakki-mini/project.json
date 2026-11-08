@@ -83366,6 +83366,17 @@
 							},
 							"min": 1
 						}
+					},
+					{
+						"uid": "d12cf2be-23a1-4da3-98f7-dc5dcd6dfc10",
+						"title": "Focus to start work",
+						"root": {
+							"type": "counter",
+							"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+							"min": 1,
+							"minInclusive": true,
+							"maxInclusive": true
+						}
 					}
 				],
 				"production": {
@@ -83384,16 +83395,16 @@
 										"distance": "far"
 									},
 									"quantity": 1
-								},
-								{
-									"type": "counter",
-									"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
-									"cost": 1
 								}
 							],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [
+									{
+										"type": "counter",
+										"counterUid": "64ff0a69-9888-5697-bedc-17cdb09eebfb",
+										"delta": -1
+									},
 									{
 										"type": "item",
 										"placement": "drop",
@@ -83413,7 +83424,8 @@
 							},
 							"runtimeMs": 2000,
 							"ui": "default",
-							"runWhile": "0d3e9bd0-e256-40cb-9d88-b0fd6900aade"
+							"runWhile": "0d3e9bd0-e256-40cb-9d88-b0fd6900aade",
+							"available": "d12cf2be-23a1-4da3-98f7-dc5dcd6dfc10"
 						},
 						{
 							"uid": "168e047b-b449-5ea9-9566-42bde78f79e6",

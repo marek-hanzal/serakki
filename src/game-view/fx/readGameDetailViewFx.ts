@@ -12,7 +12,7 @@ import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
+import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import { readActionLineFn } from "~/production/fn/readActionLineFn";
 import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
@@ -36,33 +36,17 @@ const readBlockingHintFn = ({
 }): GameViewSchema.RuleHint | undefined =>
 	!visible || gate.active ? undefined : readRuleHintFn(gate);
 
-const projectInputFn = (input: projectItemLineInputsFn.Input): GameViewSchema.DetailInput =>
-	match(input)
-		.with(
-			{
-				type: "counter",
-			},
-			({ inputIndex, available, ready, paid }) => ({
-				type: "counter" as const,
-				inputIndex,
-				available,
-				ready,
-				paid,
-			}),
-		)
-		.with(
-			{
-				type: "materials",
-			},
-			({ inputIndex, availableQuantity, ready, paid }) => ({
-				type: "materials" as const,
-				inputIndex,
-				availableQuantity,
-				ready,
-				paid,
-			}),
-		)
-		.exhaustive();
+const projectInputFn = ({
+	inputIndex,
+	availableQuantity,
+	ready,
+	paid,
+}: projectItemLineInputsFn.Input): GameViewSchema.DetailInput => ({
+	inputIndex,
+	availableQuantity,
+	ready,
+	paid,
+});
 
 /** Projects one Line against the same snapshot; only a live Board owner supplies runtime admission. */
 const readDetailLineStateFx = Effect.fnUntraced(function* ({
@@ -118,12 +102,10 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	);
 	// Available admits a new run; an existing paid Job depends only on Run while.
 	const enabled = (paid || availability.active) && runWhile.active;
-	const resolvedInputs = yield* resolveLineInputsFx({
+	const resolvedInputs = resolveQueryMaterialInputsFn({
 		inputs: line.input,
 		ownerItemId: owner.id,
-		productionUid: line.uid,
 		origin,
-		subject: owner,
 		runtime,
 	});
 	const inputReadiness = resolvedInputs.map(({ resolution }) => resolution);
@@ -185,7 +167,6 @@ const readDetailLinesFn = ({
 			inputs: line.input,
 			readiness: state.inputReadiness,
 			paid: activeJobs.some((job) => job.productionUid === line.uid),
-			ownerItemUid: item.uid,
 		});
 		lines.push({
 			productionUid: line.uid,

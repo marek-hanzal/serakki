@@ -9,7 +9,6 @@ const SectionIds = [
 	"production",
 	"interval",
 	"connections",
-	"diagnostics",
 	"chain",
 	"paths",
 	"notes",

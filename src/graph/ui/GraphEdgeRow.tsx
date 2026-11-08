@@ -308,18 +308,6 @@ export const GraphEdgeRow = ({
 					)
 					.otherwise(() => null)}
 				{annotations.input?.type !== "materials" ? null : <span>Consume</span>}
-				{match(annotations.input)
-					.with(
-						{
-							type: "counter",
-						},
-						({ cost }) => (
-							<span className="font-semibold tabular-nums text-accent">
-								−{cost} · Paid at start
-							</span>
-						),
-					)
-					.otherwise(() => null)}
 				{annotations.setIndex === undefined ? null : (
 					<span>
 						{annotations.alternative ? "Alternative set" : "Output set"}{" "}
@@ -351,26 +339,9 @@ export const GraphEdgeRow = ({
 							operation={operation}
 							nodes={nodes}
 						/>
-						{match(annotations.input)
-							.with(
-								{
-									type: "materials",
-								},
-								({ query }) => <QueryDetail query={query} />,
-							)
-							.with(
-								{
-									type: "counter",
-								},
-								() => (
-									<DetailFact
-										label="Payer"
-										value="This Item"
-									/>
-								),
-							)
-							.with(undefined, () => null)
-							.exhaustive()}
+						{annotations.input === undefined ? null : (
+							<QueryDetail query={annotations.input.query} />
+						)}
 						{annotations.outcome?.type === "item" ? (
 							<DetailFacts>
 								{annotations.outcome.destination === undefined ? null : (

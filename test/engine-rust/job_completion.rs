@@ -43,7 +43,7 @@ fn charge(state: &CheckpointState) -> i64 {
 // TS OutcomeSettlement/resolveOutcomeTableFx already prove pinned reference semantics.
 // This new Rust boundary must not re-read a changed Counter/time gate or lose zero-work receipts.
 #[test]
-fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
+fn zero_duration_waits_for_tick_and_resolves_all_gates_before_ordered_application() {
     let mut source = source();
     source["config"]["items"]["forge"]["conditions"][2]["root"]["max"] = json!(721);
     let (config, initial) = fixture(source);
@@ -60,10 +60,10 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
         std::slice::from_ref(&job)
     );
     assert_eq!(runtime.checkpoint().sequence, 1);
-    assert_eq!(charge(&runtime.checkpoint().state), 400);
+    assert_eq!(charge(&runtime.checkpoint().state), 500);
     assert_eq!(f64::from(runtime.checkpoint().state.time), 720.0);
     assert!(matches!(runtime.events(), [
-        GameEvent::JobStarted(start), GameEvent::CounterChanged { .. },
+        GameEvent::JobStarted(start),
     ] if start.job_id == job.id));
     runtime
         .transact_settled(&config, |_, draft, _| {
@@ -72,7 +72,7 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
         .unwrap();
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert_eq!(runtime.checkpoint().sequence, 2);
-    assert_eq!(charge(&runtime.checkpoint().state), 800);
+    assert_eq!(charge(&runtime.checkpoint().state), 900);
     assert_eq!(f64::from(runtime.checkpoint().state.time), 100.0);
     assert!(matches!(runtime.events(), [
         GameEvent::JobCompleted(completed), GameEvent::CounterChanged { .. },
@@ -92,7 +92,7 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
             }
         })
         .collect();
-    assert_eq!(changes, [(400, 500), (500, 700), (700, 800)]);
+    assert_eq!(changes, [(500, 600), (600, 800), (800, 900)]);
     let draw = runtime
         .transact(&config, |_, _, random| Ok(random.next_u64()))
         .unwrap();
@@ -114,7 +114,7 @@ fn output_projection(state: &CheckpointState) -> Vec<(String, u64, u64)> {
         .collect()
 }
 
-// TS completeJobTransitionFx/CounterInputPayments protect only their own candidate and RNG.
+// TS completeJobTransitionFx protects only its own candidate and RNG.
 // Rust must discard a partially spawned tail and reproduce choices after blocked retry/restore.
 #[test]
 fn blocked_ready_output_discards_every_partial_effect_and_retries_without_payment() {
@@ -144,13 +144,10 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     let paid = runtime.checkpoint().clone();
     let paid_events = runtime.events().to_vec();
     assert_eq!(paid.state.jobs.as_slice(), std::slice::from_ref(&job));
-    assert_eq!(charge(&paid.state), 400);
+    assert_eq!(charge(&paid.state), 500);
     assert_eq!(f64::from(paid.state.time), 720.0);
     assert!(output_projection(&paid.state).is_empty());
-    assert!(matches!(
-        paid_events.as_slice(),
-        [GameEvent::JobStarted(_), GameEvent::CounterChanged { .. }]
-    ));
+    assert!(matches!(paid_events.as_slice(), [GameEvent::JobStarted(_)]));
     assert!(matches!(
         runtime
             .transact(&config, |_, draft, _| attempt_completion(
@@ -285,7 +282,7 @@ fn invalid_output_condition_rejects_the_tick_and_preserves_the_prior_paid_job() 
     let paid = runtime.checkpoint().clone();
     let paid_events = runtime.events().to_vec();
     assert_eq!(paid.state.jobs, [job]);
-    assert_eq!(charge(&paid.state), 400);
+    assert_eq!(charge(&paid.state), 500);
     let error = runtime
         .transact_settled(&config, |_, draft, _| {
             replay(draft, 100, &config, &mut identity)
@@ -362,8 +359,8 @@ fn valid_large_output_quantity_remains_a_paid_capacity_block() {
     };
     let job = start_line(&mut draft, "owner", "blocked", &config, &mut identity).unwrap();
     assert_eq!(draft.state.jobs, [job]);
-    assert_eq!(charge(&draft.state), 400);
-    assert_eq!(draft.facts.len(), 2);
+    assert_eq!(charge(&draft.state), 500);
+    assert_eq!(draft.facts.len(), 1);
     assert!(matches!(
         draft.facts.first(),
         Some(EngineFact::JobAdmitted(_))

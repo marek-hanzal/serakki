@@ -213,20 +213,14 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			},
 		],
 	} satisfies z.input<ConditionSchema>["root"];
-	const observe = addGateFn(spatial, "controller", "observe", structuredClone(crowd), [
+	addGateFn(spatial, "controller", "observe", structuredClone(crowd), [
 		{
 			type: "counter",
 			counterUid: "charge",
 			delta: 0.2,
 		},
 	]);
-	observe.input = [
-		{
-			type: "counter",
-			counterUid: "charge",
-			cost: 0.1,
-		},
-	];
+
 	addGateFn(
 		spatial,
 		"controller",
@@ -272,15 +266,15 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			],
 		},
 		[
+			{
+				type: "counter",
+				counterUid: "charge",
+				delta: -1,
+			},
 			mark,
 		],
 	);
 	capturedLine.input = [
-		{
-			type: "counter",
-			counterUid: "charge",
-			cost: 1,
-		},
 		{
 			type: "materials",
 			query: {
@@ -462,6 +456,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			{
 				type: "counter",
 				counterUid: "charge",
+				delta: -1,
+			},
+			{
+				type: "counter",
+				counterUid: "charge",
 				delta: 2,
 			},
 		],
@@ -469,13 +468,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	workLine.runWhile = "work-hours";
 	// Clock changes are Jobs too; retain work across the Tick that closes Run while.
 	workLine.runtimeMs = 300;
-	workLine.input = [
-		{
-			type: "counter",
-			counterUid: "charge",
-			cost: 1,
-		},
-	];
+
 	addOutcomeLineFn(work, "machine", "night-clock", [
 		{
 			type: "time",
@@ -694,7 +687,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			assertFinal: (state) => {
 				assert.equal(
 					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
-					3.1,
+					3.2,
 				);
 				assert.equal(state.currentSpace, inventory);
 			},

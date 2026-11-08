@@ -158,7 +158,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
             .expect("Paid owner retains its Counter")["charge"]
             .value
             .hundredths(),
-        520
+        540
     );
     let paid_events = runtime.events().to_vec();
     assert!(!paid_events.is_empty());
@@ -184,7 +184,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
     assert_eq!(runtime.events(), paid_events);
     assert_eq!(
         identity.issue().expect("Issued identities stay consumed"),
-        "late-admission:5"
+        "late-admission:3"
     );
     let draw = runtime
         .transact(&config, |_, draft, random| {

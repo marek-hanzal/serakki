@@ -135,22 +135,13 @@ const OperationSummary = ({
 	readonly operation: GraphOperation;
 	readonly result: GraphResult;
 }) => {
-	const project = useStudioProject();
 	const logicOwner = readLogicOwnerFn(operation.owner);
-	const ownerItem = match(logicOwner)
-		.with(
-			{
-				ownerItemUid: P.select(),
-			},
-			(uid) => project.config.itemById.get(uid),
-		)
-		.otherwise(() => undefined);
 	return match(operation)
 		.with(
 			{
 				kind: "line",
 			},
-			({ data, selfItemUids }) => {
+			({ data }) => {
 				const conditions = (
 					[
 						[
@@ -213,11 +204,7 @@ const OperationSummary = ({
 							))}
 						</dl>
 						{data.input.length === 0 ? null : (
-							<ProductionLineInputs
-								input={data.input}
-								ownerItem={ownerItem}
-								selfItemUid={selfItemUids?.length === 1 ? selfItemUids[0] : null}
-							/>
+							<ProductionLineInputs input={data.input} />
 						)}
 					</>
 				);

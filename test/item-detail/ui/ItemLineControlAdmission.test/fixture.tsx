@@ -51,16 +51,8 @@ export const mainLine: GameViewSchema.DetailLine = {
 	},
 	inputs: [
 		{
-			type: "materials",
 			inputIndex: 0,
 			availableQuantity: 1,
-			ready: true,
-			paid: false,
-		},
-		{
-			type: "counter",
-			inputIndex: 1,
-			available: 18,
 			ready: true,
 			paid: false,
 		},
@@ -122,11 +114,6 @@ export const setup = async ({
 											distance: "any",
 										},
 										quantity: 1,
-									},
-									{
-										type: "counter",
-										counterUid: "charge",
-										cost: 2,
 									},
 								],
 								ui: lineUi,

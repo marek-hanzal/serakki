@@ -10,7 +10,7 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
+import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 
@@ -75,25 +75,21 @@ const owner = config.items.workshop;
 if (owner === undefined) throw new Error("Missing material owner.");
 const inputs = owner.production!.lines[0]?.input;
 if (inputs === undefined) throw new Error("Missing material inputs.");
-const anyInputs = inputs.map((input, index) =>
-	input.type === "materials"
-		? {
-				...input,
-				query: {
-					...input.query,
-					selector: match(index)
-						.with(0, () => ({
-							type: "any" as const,
-						}))
-						.with(2, () => ({
-							type: "item" as const,
-							itemUid: "a",
-						}))
-						.otherwise(() => input.query.selector),
-				},
-			}
-		: input,
-);
+const anyInputs = inputs.map((input, index) => ({
+	...input,
+	query: {
+		...input.query,
+		selector: match(index)
+			.with(0, () => ({
+				type: "any" as const,
+			}))
+			.with(2, () => ({
+				type: "item" as const,
+				itemUid: "a",
+			}))
+			.otherwise(() => input.query.selector),
+	},
+}));
 const target = {
 	ownerItemId: "owner",
 	productionUid: "line:workshop:build",
@@ -120,30 +116,24 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 			const runtime = yield* readRuntimeFx();
 			const use = (owner.production?.lines ?? [])[0];
 			if (use === undefined) throw new Error("Missing material use.");
-			const world = yield* resolveLineInputsFx({
+			const world = resolveQueryMaterialInputsFn({
 				...target,
 				inputs,
 				origin: workshopLocation,
 				runtime,
 			});
 			const presentation = projectItemLineInputsFn({
-				ownerItemUid: owner.uid,
 				inputs: use.input,
 				readiness: world.map(({ resolution }) => resolution),
 				paid: false,
 			});
 			expect(presentation[0]).toMatchObject({
-				type: "materials",
 				selector: {
 					type: "group",
 					group: "A",
 				},
 			});
-			expect(
-				world.map(({ plan }) =>
-					plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
-				),
-			).toEqual([
+			expect(world.map(({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [])).toEqual([
 				[
 					"b",
 				],
@@ -154,14 +144,14 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 					"a",
 				],
 			]);
-			const anyWorld = yield* resolveLineInputsFx({
+			const anyWorld = resolveQueryMaterialInputsFn({
 				...target,
 				inputs: anyInputs,
 				origin: workshopLocation,
 				runtime,
 			});
-			const anyIds = anyWorld.flatMap(({ plan }) =>
-				plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
+			const anyIds = anyWorld.flatMap(
+				({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [],
 			);
 			expect(anyWorld.map(({ resolution }) => resolution.ready)).toEqual([
 				true,

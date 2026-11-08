@@ -28,7 +28,7 @@ Ordinary Item creation can still use the captured placement anchor. A configured
 
 ## Destruction and paid work
 
-Remove and Replace discard the owner’s work and recursively destroy its Inventories. No unused materials or tools are held for return. Already consumed materials and Counter payments are not refunded. Destruction does not finish recipes or fire expiry results.
+Remove and Replace discard the owner’s work and recursively destroy its Inventories. No unused materials or tools are held for return. Already consumed materials are not refunded. Completion Counter changes do not occur when work is discarded. Destruction does not finish recipes or fire expiry results.
 
 Every surviving ingredient and tool keeps its own Board location and Intervals. Consumed ingredients are gone at successful start, so they cannot expire or invalidate a running Job later. A tool’s disappearance can make live Run while fail and pause work; any matching replacement can resume it.
 

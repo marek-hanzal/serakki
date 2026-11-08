@@ -14,14 +14,6 @@ const material = queueConfig.itemById
 const materialLineFn = (uid: string) => ({
 	...material,
 	uid,
-	input: [
-		...material.input,
-		{
-			type: "counter" as const,
-			counterUid: "energy",
-			cost: 2.5,
-		},
-	],
 });
 export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),

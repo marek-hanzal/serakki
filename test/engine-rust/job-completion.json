@@ -16,7 +16,7 @@
         "artwork": { "scale": 1, "materialUid": "material:fixture" },
         "counters": [{ "uid": "charge", "title": "Charge", "initial": 5, "min": 0, "max": 10 }],
         "conditions": [{
-          "uid": "paid", "title": "Paid Counter", "root": { "type": "counter", "counterUid": "charge", "min": 4, "max": 4 }
+          "uid": "paid", "title": "Captured Counter", "root": { "type": "counter", "counterUid": "charge", "min": 5, "max": 5 }
         }, {
           "uid": "never", "title": "Unavailable set", "root": { "type": "counter", "counterUid": "charge", "min": 99 }
         }, {
@@ -25,7 +25,7 @@
         "production": {
           "lines": [{
             "uid": "blocked", "title": "Blocked Drop", "runtimeMs": 0, "ui": "default",
-            "input": [{ "type": "counter", "counterUid": "charge", "cost": 1 }],
+            "input": [],
             "outcome": {
               "type": "roll-set", "sets": [{
                 "type": "sequence", "available": "never", "weight": 100,
@@ -40,7 +40,7 @@
             }
           }, {
             "uid": "instant", "title": "Instant pinned gates", "runtimeMs": 0, "ui": "default",
-            "input": [{ "type": "counter", "counterUid": "charge", "cost": 1 }],
+            "input": [],
             "outcome": { "type": "sequence", "outcome": [
               { "type": "counter", "counterUid": "charge", "delta": 1 },
               { "type": "counter", "counterUid": "charge", "delta": 2, "available": "paid" },

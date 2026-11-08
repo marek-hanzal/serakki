@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
 import { expect, it } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
@@ -64,11 +65,6 @@ const config = GameConfigSchema.parse({
 						runWhile: "tool",
 						runtimeMs: 0,
 						input: [
-							{
-								type: "counter",
-								counterUid: "energy",
-								cost: 1,
-							},
 							{
 								type: "materials",
 								quantity: 1,
@@ -177,6 +173,31 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 					ownerItemId,
 					productionUid,
 				});
+			for (const itemId of [
+				"owner:a",
+				"owner:b",
+			])
+				yield* modifyRuntimeFx((runtime) =>
+					applyCounterChangeFx({
+						runtime,
+						outcome: {
+							type: "counter",
+							itemId,
+							itemUid: "forge",
+							counterUid: "energy",
+							delta: -1,
+						},
+					}).pipe(
+						Effect.map(
+							(changed) =>
+								[
+									undefined,
+									changed.runtime,
+									changed.facts,
+								] as const,
+						),
+					),
+				);
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(2);
 			expect(started.jobs.map(({ durationMs }) => durationMs)).toEqual([

@@ -24,8 +24,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Line owner → selected Atmosphere definition. Reference participants retain operation/set/roll/leaf provenance; the exact runtime target is the captured physical-origin instance, never a produced resource or flow output.",
 	"line-material":
 		"Each concrete consumed material definition → line owner; compact metadata identifies quantity, distance and authored group when selected. Reusable tools are ordinary Condition references, not material inputs. Group membership expands participants, never operation/output counts or runtime availability.",
-	"counter-input":
-		"Exact Self Counter → Line owner. This is an exact cost paid by the executing subject when the Line starts, never delivered material or an acquisition-flow source. Compact metadata retains input index and cost.",
+
 	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
 	"interval-item-outcome": "Interval owner → Item spawned by a direct pulse plan.",
 	"interaction-item-outcome":

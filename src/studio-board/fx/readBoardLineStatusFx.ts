@@ -1,6 +1,5 @@
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { Effect } from "effect";
-import { match, P } from "ts-pattern";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
@@ -91,57 +90,19 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				startBlockers.push({
 					type: "owner-unavailable",
 				});
-			const inputs = start.run.input.map(({ resolution }, inputIndex) =>
-				match(resolution)
-					.returnType<BoardLineStatusSchema.Type["lines"][number]["inputs"][number]>()
-					.with(
-						{
-							type: "materials",
-						},
-						({ availableQuantity, missingQuantity, ready }) => ({
-							inputIndex,
-							type: "materials",
-							ready,
-							missingQuantity,
-							availableQuantity,
-						}),
-					)
-					.with(
-						{
-							type: "counter",
-						},
-						({ ready, counterUid, cost, available }) => ({
-							inputIndex,
-							type: "counter",
-							ready,
-							counterUid,
-							cost,
-							available,
-						}),
-					)
-					.exhaustive(),
-			);
+			const inputs = start.run.input.map(({ resolution }, inputIndex) => ({
+				inputIndex,
+				ready: resolution.ready,
+				missingQuantity: resolution.missingQuantity,
+				availableQuantity: resolution.availableQuantity,
+			}));
 			for (const input of inputs) {
 				if (input.ready) continue;
-				startBlockers.push(
-					match(input)
-						.returnType<(typeof startBlockers)[number]>()
-						.with(
-							{
-								type: "materials",
-								missingQuantity: P.number.gt(0),
-							},
-							({ inputIndex, missingQuantity }) => ({
-								type: "missing-material",
-								inputIndex,
-								missingQuantity,
-							}),
-						)
-						.otherwise(({ inputIndex }) => ({
-							type: "input-unavailable",
-							inputIndex,
-						})),
-				);
+				startBlockers.push({
+					type: "missing-material",
+					inputIndex: input.inputIndex,
+					missingQuantity: input.missingQuantity,
+				});
 			}
 			if (jobs.length > 0)
 				startBlockers.push({

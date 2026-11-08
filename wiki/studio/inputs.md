@@ -1,15 +1,10 @@
 # Inputs and crafting
 
-**Production Inputs describe what a recipe spends when work starts.** Use materials for ingredients and Counter costs for energy or wear. Reusable tools belong in **Run while** Conditions.
+**Production Inputs describe what a recipe spends when work starts.** Inputs contain only consumable Board materials. For energy or wear, use a start-only **Available** Counter Condition and a completion **Counter** Outcome. Reusable tools belong in **Run while** Conditions.
 
 ## Choose the requirement
 
 Open **Behavior → Production**, select the recipe, then choose **View inputs → Create input**.
-
-| Input | What happens | Example |
-| --- | --- | --- |
-| **Materials** | Permanently spend matching Board Item copies when Production starts. | Two Wood and one Stone become a house. |
-| **Counter cost** | One Item pays a fixed amount from its Counter. | Spend energy or one durability point. |
 
 For materials, set **Required item** to a specific Item, Group or explicit Any, then choose **Quantity** and **Search area**. Quantity is the exact positive number of matching Items needed for one run.
 
@@ -31,7 +26,7 @@ Place the Stove, fish and pan beside each other, then click the Stove. At start,
 
 | Trigger | How materials are used |
 | --- | --- |
-| **Production** | Waits for complete Board supply, then pays Counter costs and consumes all ingredients atomically at start. |
+| **Production** | Waits for complete Board supply, then consumes all ingredients atomically at start. |
 | **Apply / Receive** | Runs direct Outcomes on its two participants. Express Counter spending with a branch Available Condition and Counter change, or use Order to request a Production recipe. |
 | **Item Intervals** | Runs direct Outcomes. Available gates a pulse; Move and Apply / Receive express physical consumption. |
 
@@ -43,8 +38,8 @@ Dropping an Item onto the producer does not feed these Inputs. That gesture foll
 
 Consumption destroys each selected identity and its Inventories at successful start. It cannot spoil or count toward later Conditions during work. Before start, every ingredient remains alive on the Board with ordinary timers and query visibility. Tools use ordinary Conditions: busy tools count and separate Rules may share one witness. Material selection separately excludes its exact consumer.
 
-> **Cancellation is not a refund.** Started Production has already spent ingredients and Counter costs. Cancelling does not consume them again or restore them. A blocked output retries the same paid Job without charging again.
+> **Cancellation is not a refund.** Started Production has already spent ingredients. Cancelling does not consume them again or restore them. A blocked output retries the same paid Job without charging again.
 
 [Production is already paid at start.](outcome-flow.md#production-already-paid-at-start)
 
-[Counter costs](counters.md#change-a-value-or-charge-for-an-action) · [Build with an Apply / Receive](examples/hammer-house.md)
+[Counter changes](counters.md#change-a-value) · [Build with an Apply / Receive](examples/hammer-house.md)

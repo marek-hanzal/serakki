@@ -3385,41 +3385,8 @@
 			"description": "One timed action in a Production capability."
 		},
 		"InputSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/input.CounterSchema"
-				}
-			],
-			"description": "A material requirement or exact Counter payment committed by a Line's consumer."
-		},
-		"input.MaterialSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"enum": [
-						"materials"
-					]
-				},
-				"query": {
-					"description": "The Item selector and Board reach used at start. Each identity can pay at most one material input; tools belong in ordinary Conditions.",
-					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
-				},
-				"quantity": {
-					"description": "Exact positive number of matching Board Items consumed by one run. Missing any input prevents the entire start without claiming partial stock.",
-					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
-				}
-			},
-			"required": [
-				"type",
-				"query",
-				"quantity"
-			],
-			"additionalProperties": false,
-			"description": "A material Line Input consumed directly from the Board at start."
+			"description": "A material requirement consumed directly from the Board at Job start.",
+			"$ref": "urn:serakki:schema:project#/$defs/input.MaterialSchema"
 		},
 		"QuerySchema": {
 			"type": "object",
@@ -3439,32 +3406,29 @@
 			"additionalProperties": false,
 			"description": "An Item selector and spatial reach within the origin Board. Conditions inspect canonical Board occupants. Production material selection excludes its exact owner; consuming another Item aborts its paid work without refund or output."
 		},
-		"input.CounterSchema": {
+		"input.MaterialSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
-					"const": "counter"
+					"const": "materials"
 				},
-				"counterUid": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				"query": {
+					"description": "The Item selector and Board reach used at start. Each identity can pay at most one material input; tools belong in ordinary Conditions.",
+					"$ref": "urn:serakki:schema:project#/$defs/QuerySchema"
 				},
-				"cost": {
-					"type": "number",
-					"exclusiveMinimum": 0,
-					"maximum": 1000000,
-					"multipleOf": 0.01,
-					"description": "Positive amount paid by the exact Self without crossing its fixed minimum. Production pays at Job start. A rejected start publishes no payment.",
-					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
+				"quantity": {
+					"description": "Exact positive number of matching Board Items consumed by one run. Missing any input prevents the entire start without claiming partial stock.",
+					"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
 				}
 			},
 			"required": [
 				"type",
-				"counterUid",
-				"cost"
+				"query",
+				"quantity"
 			],
 			"additionalProperties": false,
-			"description": "A Counter cost paid by the exact Item starting this Production Line."
+			"description": "A material Line Input consumed directly from the Board at start."
 		},
 		"OutcomePlanSchema": {
 			"oneOf": [

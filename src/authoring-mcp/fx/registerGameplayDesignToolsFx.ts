@@ -6,8 +6,6 @@ import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInpu
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionResultFn } from "~/authoring-mcp/fn/readAudioCollectionResultFn";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
-import { formatMcpToolCallFn } from "~/authoring-mcp/fn/formatMcpToolCallFn";
-import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
 import { Effect } from "effect";
@@ -27,16 +25,9 @@ import { readProjectValidationFx } from "~/authoring-mcp/fx/readProjectValidatio
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
-import { readItemDiagnosticsFn } from "~/game-config-diagnostic/fn/readItemDiagnosticsFn";
-import { formatItemDiagnosticsTextFn } from "~/game-config-diagnostic/fn/formatItemDiagnosticsTextFn";
 import { commitProjectConfigFx } from "~/authoring-mcp/fx/commitProjectConfigFx";
 import { EditMaterialInputSchema } from "~/authoring-mcp/schema/EditMaterialInputSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-
-const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
-	id: "McpProjectRevisionSchema",
-	description: "The exact project revision returned by the preceding read tool.",
-});
 
 const ProjectConfigInputSchema = z
 	.object({
@@ -125,100 +116,6 @@ const ItemDeleteImpactInputSchema = z
 		title: "Item delete impact tool input",
 		description: "The item whose deletion impact should be inspected.",
 	});
-
-const ItemDiagnosticsInputSchema = z
-	.object({
-		itemUid: IdSchema.describe("The exact Item definition to diagnose."),
-		revision: McpProjectRevisionSchema.optional().describe(
-			"Optional accepted-revision guard, useful when paging an earlier report.",
-		),
-		snapshotId: IdSchema.optional().describe(
-			"Optional config snapshot returned by this report; pins paging even after same-revision external Refresh.",
-		),
-		page: z.number().int().min(1).default(1),
-		limit: z.number().int().min(1).max(25).default(10),
-	})
-	.strict()
-	.meta({
-		$id: "urn:serakki:schema:mcp:item-diagnostics-input",
-		title: "Item Diagnostics input",
-		description:
-			"Read-only, non-blocking authoring advisories from one accepted configuration snapshot, with one-based pagination.",
-	});
-
-const readItemDiagnosticsResultFx = Effect.fn("readItemDiagnosticsResultFx")(function* (
-	project: ProjectPayloadSchema.Type,
-	input: z.output<typeof ItemDiagnosticsInputSchema>,
-) {
-	const restart = {
-		name: "item_diagnostics",
-		arguments: {
-			itemUid: input.itemUid,
-			page: 1,
-			limit: input.limit,
-		},
-	};
-	const staleRevision = readStaleProjectReadResultFn(
-		input.revision,
-		project.revision,
-		restart,
-		`Diagnostics revision changed: expected ${input.revision}, current ${project.revision}.`,
-	);
-	if (staleRevision !== undefined) return staleRevision;
-	const report = readItemDiagnosticsFn({
-		config: project.config,
-		projectId: project.projectId,
-		revision: project.revision,
-		itemUid: input.itemUid,
-	});
-	if (report === undefined)
-		return yield* Effect.fail(
-			new Error(`Item ${readSingleLineValueFn(input.itemUid)} does not exist.`),
-		);
-	const staleSnapshot = readStaleProjectReadResultFn(
-		input.snapshotId,
-		report.snapshotId,
-		restart,
-		"Diagnostics configuration snapshot changed.",
-	);
-	if (staleSnapshot !== undefined) return staleSnapshot;
-	const continuation =
-		input.page * input.limit < report.findings.length
-			? {
-					name: "item_diagnostics",
-					arguments: {
-						itemUid: report.itemUid,
-						revision: report.revision,
-						snapshotId: report.snapshotId,
-						page: input.page + 1,
-						limit: input.limit,
-					},
-				}
-			: undefined;
-	const reportText = formatItemDiagnosticsTextFn(report, input, "segments");
-	const text =
-		continuation === undefined
-			? reportText
-			: `${reportText}\nContinue: ${formatMcpToolCallFn(continuation)}\n`;
-	if (new TextEncoder().encode(text).byteLength > 32 * 1024)
-		return yield* Effect.fail(
-			new Error(
-				"Diagnostics page exceeds 32 KiB. Retry with a smaller limit, or export the full text from Studio Diagnostics if one finding is too large.",
-			),
-		);
-	if (continuation === undefined) return text;
-	return {
-		content: [
-			{
-				type: "text" as const,
-				text,
-			},
-		],
-		structuredContent: {
-			continue: continuation,
-		},
-	};
-});
 
 const DeleteItemInputSchema = z
 	.object({
@@ -360,21 +257,6 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 }: StudioMcpConfigTools) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
 	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
-	server.registerTool(
-		"item_diagnostics",
-		{
-			annotations: StudioToolAnnotations.readOnly,
-			description:
-				"Read non-blocking Item authoring advisories as text, with exact sources, remedies and accepted revision. Use structuredContent.continue for the next page and structuredContent.restart on STALE_PROJECT_SNAPSHOT. No Runtime or full Item dump. An empty report is not a gameplay safety proof.",
-			inputSchema: yield* createCatalogInputSchemaFx(ItemDiagnosticsInputSchema),
-		},
-		async (input) =>
-			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => readItemDiagnosticsResultFx(project, input)),
-				),
-			),
-	);
 	server.registerTool(
 		"audio_collection",
 		{

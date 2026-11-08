@@ -106,9 +106,7 @@ const ItemLine = ({
 		!controller.pending &&
 		props.ownerItemId !== undefined &&
 		!ruleDisabled;
-	const colorAvailable =
-		!ruleDisabled &&
-		(!line.input.some((input) => input.type === "materials") || materialVisualAvailable);
+	const colorAvailable = !ruleDisabled && (line.input.length === 0 || materialVisualAvailable);
 	return (
 		<motion.div
 			{...linePresenceMotion}
@@ -152,7 +150,6 @@ const ItemLine = ({
 							layout="strip"
 							alignment="start"
 							ownerItemId={props.ownerItemId}
-							ownerItemUid={props.ownerItemUid}
 							line={line}
 							disabled={disabled}
 							ruleDisabled={ruleDisabled}

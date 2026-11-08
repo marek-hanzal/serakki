@@ -128,13 +128,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 								ui: "default",
 								runtimeMs: 100,
 								available: "deny-start",
-								input: [
-									{
-										type: "counter",
-										counterUid: "charge",
-										cost: 0.1,
-									},
-								],
+								input: [],
 							},
 						],
 					},

@@ -14,7 +14,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Spawning, immediate Production starts and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and a required `productionUid` copied from `line_status.lines`. The owner must be idle, Available and Run while must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. Zero-duration work also waits for a later eligible Tick. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and a required `productionUid` copied from `line_status.lines`. The owner must be idle, Available and Run while must pass and the complete material recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. Zero-duration work also waits for a later eligible Tick. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -35,7 +35,7 @@ For production, use read-only `line_status({ ownerItemId })` with an exact live 
 - Commands, Jobs and status rows use the exact authored recipe UID as `productionUid`, qualified by the runtime owner. Every start names it explicitly.
 - `lines` evaluates Production recipes, including hidden ones: `productionUid`, `shown`, `enabled`, fixed `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and a `start` object with `allowed` and typed `blockers`. A failed Available or Run while Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Condition produces no rule blocker.
 - `start.allowed` describes a new immediate start, accounting for Available and Run while, complete inputs and a busy owner. Material input summaries expose availableQuantity from current Board supply without claiming it.
-- `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Run while controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job until successful settlement; blocked output does not refund or charge again.
+- `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Run while controls ongoing work; spent materials are not required again. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job until successful settlement; blocked output does not refund or charge again.
 
 Status is one pinned read, not a claim or output-success prediction. `cancel_job` requires the exact active `jobId` and `ownerItemId`, requires Manual mode and discards paid work without refunds or return placement. Use `tick` and a subsequent pinned read to observe progression.
 

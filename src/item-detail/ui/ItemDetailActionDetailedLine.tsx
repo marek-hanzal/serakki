@@ -46,7 +46,6 @@ export const ItemDetailActionDetailedLine = ({
 									(target) => target.itemId,
 								)
 								.otherwise(() => undefined)}
-							ownerItemUid={detail.itemUid}
 							line={line}
 							disabled={disabled}
 							ruleDisabled={detail.actionLineDisabled}

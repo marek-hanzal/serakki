@@ -11,7 +11,7 @@
 
 ## Create a Counter
 
-Open **View counters** in the Item editor or open **Counter** from a Rule, Input or Outcome. Choose **Create counter** and set:
+Open **View counters** in the Item editor or open **Counter** from a Rule or Outcome. Choose **Create counter** and set:
 
 - **Name:** the label shown in Studio and to players, such as **Health**. Pack translations use this same Name; renaming preserves references.
 - **Initial value:** the value of a new copy.
@@ -21,18 +21,18 @@ Limits belong to the Item definition and do not change during play. For differen
 
 Save, then inspect an instance on the Board to see its value and limits.
 
-## Change a value or charge for an action
+## Change a value
 
 | Need | Configure |
 | --- | --- |
 | Deal 3 damage | A Line’s **Counter** Outcome: Health, **Change → −3**. |
 | Heal 4 health | The same Outcome with **Change → 4**. |
 | Regenerate | An Item **Interval** of five seconds with a direct **Counter → Health → Change 1** Outcome. |
-| Spend durability | **View inputs → Create input → Counter cost**, Durability, **Cost → 1**. |
+| Spend durability | Require **Durability ≥ 1** in Production **Available**, then add **Counter → Durability → Change −1** to completion Outcomes. |
 
-An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. A **Counter cost** instead requires the complete amount without crossing the fixed Minimum; it never makes a partial payment. An immediate Production start pays the complete cost atomically. A refused start pays nothing, and cancelling started work does not refund it.
+An Outcome clips at the limits: with Minimum 0, subtracting 3 from Health 2 leaves 0. An Available Condition checks the starting balance without reserving or spending it. A completion Counter change commits with the complete output; cancelled work and blocked output commit no change. Other actions and regeneration can change the balance during work.
 
-**Try a three-use tool:** give it Durability 3 and charge 1 on its action Line. After three uses, the next attempt cannot pay. A repair Line with **Counter → Change → 3** restores it.
+**Try a three-use tool:** give it Durability 3, require Durability ≥ 1 in the action Line's Available, and subtract 1 in its completion Outcomes. After three completed uses, the next start fails the Condition. A repair Line with **Counter → Change → 3** restores it.
 
 For the [hammer interaction](examples/hammer-house.md), require **Durability ≥ 1** in the Dragged Item branch's Available Condition and add **Counter → Durability → −1**. The Target branch can Order Foundation's Production. A Target Self Counter change would address Foundation.
 
@@ -47,11 +47,11 @@ For health-based death:
 3. Add an **Interval**, set its **Period (mm:ss)** to **1**, and select that Condition as **Available**.
 4. Choose **View outcomes → Create outcome**, then **Remove** or **Replace → Corpse**.
 
-For paid Production, spending the last durability point must still let the accepted Job finish. Keep a start-only requirement in **Available** and put retirement in its completion Outcomes when appropriate. An independent zero-value removal timer destroys the owner and its paid work; use it only when that destruction is the intended gameplay consequence.
+For Production, require durability only at start through **Available** and subtract it in completion Outcomes. Put retirement after the Counter change when appropriate; later Outcome Conditions still read the completion snapshot, so do not expect a sibling zero-value Condition to see the preceding decrease. An independent zero-value removal timer destroys the owner and its paid work; use it only when that destruction is the intended gameplay consequence.
 
 ## Self follows the participant
 
-Counter costs and Outcomes have no Item target or Search area. Production pays its own Counter. Apply/Receive changes the exact participant of each branch: Dragged changes the tool, Target changes the receiving Item. Both branches and a nested Order commit together; a rejected start rolls back the complete interaction.
+Counter Rules and Outcomes use exact Self. A Production completion changes its own Counter. Apply/Receive changes the exact participant of each branch: Dragged changes the tool, Target changes the receiving Item. Both branches and a nested Order commit together; a rejected start rolls back the complete interaction.
 
 Studio offers Counters declared by that actual subject. For a Group/Any participant, only Counter UIDs shared by every possible subject are selectable. A Rule likewise reads exact Self.
 

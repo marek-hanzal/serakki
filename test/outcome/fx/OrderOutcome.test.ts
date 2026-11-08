@@ -72,9 +72,9 @@ describe("Order Outcome transaction", () => {
 		expect(result.applied.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 		expect(
 			result.applied.runtime.items.find(({ id }) => id === "far")?.counters?.coins?.value,
-		).toBe(2);
-		// Paid start creates a Job identity and revises its Counter payer.
-		expect(result.identities).toBe(2);
+		).toBe(5);
+		// Start creates only the Job identity; the completion Counter is untouched.
+		expect(result.identities).toBe(1);
 		expect(result.canonical).toBe(result.before);
 
 		const missingConfig = configFn(true);
@@ -225,7 +225,7 @@ describe("Order Outcome transaction", () => {
 		expect(result.strict).toMatchObject({
 			_tag: "Failure",
 			failure: {
-				_tag: "CounterEvaluationError",
+				_tag: "ConditionEvaluationError",
 			},
 		});
 		expect(result.wrongUse).toMatchObject({
@@ -346,9 +346,9 @@ describe("Order Outcome transaction", () => {
 			}),
 		]);
 		expect(result.started.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(
-			2,
+			5,
 		);
 		expect(result.next.jobs).toHaveLength(2);
-		expect(result.next.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(2);
+		expect(result.next.items.find(({ id }) => id === "near")?.counters?.coins?.value).toBe(5);
 	});
 });

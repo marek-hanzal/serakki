@@ -102,41 +102,9 @@ export const readGraphFlowEvidenceFn = (
 								}),
 							)}`,
 						]),
-				...data.input.map((input, index) =>
-					match(input)
-						.with(
-							{
-								type: "materials",
-							},
-							(input) =>
-								`Input ${index + 1}: ${queryFn(input.query, nodes)}; ×${input.quantity}; consumed`,
-						)
-						.with(
-							{
-								type: "counter",
-							},
-							(input) => {
-								const ownerItemUids =
-									operation.kind === "line" ? operation.selfItemUids : undefined;
-								const counters =
-									ownerItemUids === undefined
-										? `Self local UID ${JSON.stringify(input.counterUid)} on the exact incoming Item`
-										: ownerItemUids
-												.map((ownerItemUid) =>
-													labelFn(
-														nodes,
-														readGraphLogicIdFn({
-															kind: "counter",
-															ownerItemUid,
-															uid: input.counterUid,
-														}),
-													),
-												)
-												.join(" | ");
-								return `Input ${index + 1}: Counter ${counters}; cost=${input.cost}; exact Self payment when the Line starts`;
-							},
-						)
-						.exhaustive(),
+				...data.input.map(
+					(input, index) =>
+						`Input ${index + 1}: ${queryFn(input.query, nodes)}; ×${input.quantity}; consumed`,
 				),
 			],
 		)

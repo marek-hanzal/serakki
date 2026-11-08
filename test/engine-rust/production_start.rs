@@ -1,4 +1,3 @@
-use serakki_engine_experiment::counter::CounterNumber;
 use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
@@ -62,21 +61,14 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         RuntimeIdentity::new("independent"),
     )
     .unwrap();
-    let reply = engine.apply_recorded(
-        operation,
-        vec![
-            "opaque-job".into(),
-            "counter-first".into(),
-            "counter-last".into(),
-        ],
-    );
+    let reply = engine.apply_recorded(operation, vec!["opaque-job".into()]);
     assert_eq!(
         (
             reply.identity_replay.status,
             reply.identity_replay.consumed,
             reply.identity_replay.provided
         ),
-        (IdentityReplayStatus::Matched, 3, 3)
+        (IdentityReplayStatus::Matched, 1, 1)
     );
     assert!(matches!(reply.applied.outcome, Outcome::Ok { .. }));
     assert!(
@@ -90,7 +82,7 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
     );
     assert_eq!(
         reply.runtime_identity.revisions["producer"],
-        "revision:counter-last"
+        "revision:producer"
     );
     assert_eq!(
         reply.runtime_identity.movement_holds["producer"],
@@ -98,16 +90,11 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
     );
 
     for (tokens, expected_status, consumed) in [
-        (vec!["only-job".into()], IdentityReplayStatus::Exhausted, 1),
+        (vec![], IdentityReplayStatus::Exhausted, 0),
         (
-            vec![
-                "job".into(),
-                "first".into(),
-                "last".into(),
-                "surplus".into(),
-            ],
+            vec!["job".into(), "surplus".into()],
             IdentityReplayStatus::Unused,
-            3,
+            1,
         ),
     ] {
         let (config, initial) = fixture();
@@ -151,26 +138,6 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
     expected
         .items
         .retain(|item| !REMOVED.contains(&item.id.as_str()));
-    let payer = expected
-        .items
-        .iter_mut()
-        .find(|item| item.id == "producer")
-        .expect("Expected paid State must retain its producer");
-    payer
-        .counters
-        .as_mut()
-        .expect("Synthetic producer must have Counters")
-        .get_mut("charge")
-        .expect("Synthetic producer must have its charge Counter")
-        .value = CounterNumber::from_hundredths(520)
-        .expect("Expected paid charge fits the technical Counter bound");
-    let paid_payer = after
-        .items
-        .iter()
-        .find(|item| item.id == "producer")
-        .expect("Actual paid State must retain its producer");
-    assert_ne!(payer.revision, paid_payer.revision);
-    payer.revision.clone_from(&paid_payer.revision);
     expected
         .jobs
         .retain(|job| job.id != "interior-job" && job.id != "material-job");
@@ -214,7 +181,7 @@ fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
     let (config, _) = fixture();
     let mut explicit =
         Engine::new(initial, config, "action", RuntimeIdentity::new("paid")).unwrap();
-    let identities = vec!["job".into(), "payment".into()];
+    let identities = vec!["job".into()];
     let action_reply = action.apply_recorded(&activation, identities.clone());
     let explicit_reply = explicit.apply_recorded(
         &json!({"op":"production.start","payload":{
@@ -245,36 +212,6 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
     assert!(matches!(events.first(), Some(GameEvent::JobStarted(event))
         if event.job_id == job.id && event.owner_item_id == "producer"
             && event.production_uid == "paid" && event.space == HOME));
-    let payments: Vec<_> = events
-        .iter()
-        .filter_map(|event| {
-            if let GameEvent::CounterChanged {
-                item_id,
-                counter_uid,
-                previous,
-                state,
-                ..
-            } = event
-            {
-                assert_eq!(
-                    (item_id.as_str(), counter_uid.as_str()),
-                    ("producer", "charge")
-                );
-                Some((previous.value.hundredths(), state.value.hundredths()))
-            } else {
-                None
-            }
-        })
-        .collect();
-    assert_eq!(payments, [(540, 530), (530, 520)]);
-    assert!(matches!(
-        events.get(1),
-        Some(GameEvent::CounterChanged { .. })
-    ));
-    assert!(matches!(
-        events.get(2),
-        Some(GameEvent::CounterChanged { .. })
-    ));
     let consumed: Vec<_> = events
         .iter()
         .filter_map(|event| {
@@ -343,26 +280,9 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_eq!((open.duration_ms, open.remaining_ms), (50, 50));
     let mut expected = initial;
     expected.sequence += 1;
-    let payer = expected
-        .state
-        .items
-        .iter_mut()
-        .find(|item| item.id == "minimum-owner")
-        .unwrap();
-    payer
-        .counters
-        .as_mut()
-        .unwrap()
-        .get_mut("charge")
-        .unwrap()
-        .value = CounterNumber::from_hundredths(-100_000_000).unwrap();
-    payer.revision = "revision:production:2".into();
     expected.state.jobs.push(open);
     assert_eq!(runtime.checkpoint(), &expected);
-    assert!(matches!(
-        runtime.events(),
-        [GameEvent::JobStarted(_), GameEvent::CounterChanged { .. }]
-    ));
+    assert!(matches!(runtime.events(), [GameEvent::JobStarted(_)]));
 
     // Preserve a nonempty committed receipt, so clearing events on rejection also fails.
     let before = runtime.checkpoint().clone();
@@ -422,9 +342,9 @@ fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected
 }
 
 // A remote matching Item must not conceal a missing disjoint cohort;
-// refusing admission must never pay a partial Counter budget or create another Job.
+// refusing admission must never consume a partial cohort or create another Job.
 #[test]
-fn unavailable_starts_preserve_payment_materials_and_work() {
+fn unavailable_starts_preserve_materials_and_work() {
     let (config, initial) = fixture();
     assert_refused(
         &config,
@@ -462,7 +382,7 @@ fn unavailable_starts_preserve_payment_materials_and_work() {
         DomainError::LineRunUnavailable {
             owner_item_id: "producer".into(),
             production_uid: "paid".into(),
-            reason: LineRunFailure::InputUnavailable { input_index: 4 },
+            reason: LineRunFailure::InputUnavailable { input_index: 2 },
         },
     );
 }

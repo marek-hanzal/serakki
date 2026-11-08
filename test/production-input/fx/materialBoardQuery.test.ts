@@ -11,7 +11,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
-import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
+import { resolveQueryMaterialInputsFn } from "~/production-input/fn/resolveQueryMaterialInputsFn";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 
 const target = {
@@ -78,7 +78,7 @@ const resolveFx = Effect.gen(function* () {
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find(({ id }) => id === target.ownerItemId);
 	if (owner === undefined) return yield* Effect.die(new Error("Expected Board owner."));
-	return yield* resolveLineInputsFx({
+	return resolveQueryMaterialInputsFn({
 		...target,
 		inputs: owner.item.production!.lines[0].input,
 		origin: owner.location,
@@ -167,7 +167,6 @@ it("selects the closest Board material including diagonals without admitting rem
 					},
 				});
 			expect((yield* resolveFx)[0].plan).toMatchObject({
-				type: "materials",
 				item: [
 					{
 						itemId: "diagonal:close",
@@ -306,18 +305,14 @@ it("allocates same-definition identities by each slot's reach without double spe
 				},
 			});
 			const resolved = yield* resolveFx;
-			expect(
-				resolved.map(({ resolution }) =>
-					resolution.type === "materials" ? resolution.availableQuantity : undefined,
-				),
-			).toEqual([
+			expect(resolved.map(({ resolution }) => resolution.availableQuantity)).toEqual([
 				1,
 				1,
 				1,
 				0,
 			]);
-			const ids = resolved.flatMap(({ plan }) =>
-				plan?.type === "materials" ? plan.item.map(({ itemId }) => itemId) : [],
+			const ids = resolved.flatMap(
+				({ plan }) => plan?.item.map(({ itemId }) => itemId) ?? [],
 			);
 			expect(new Set(ids).size).toBe(ids.length);
 			expect(ids).toEqual([
@@ -369,9 +364,7 @@ it("reassigns a broad earlier slot instead of stealing the narrow slot's only so
 				true,
 				true,
 			]);
-			expect(
-				resolved.map(({ plan }) => (plan?.type === "materials" ? plan.item : [])),
-			).toEqual([
+			expect(resolved.map(({ plan }) => plan?.item ?? [])).toEqual([
 				[
 					{
 						itemId: "far",

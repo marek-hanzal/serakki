@@ -116,16 +116,6 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					}),
 				)
 				.otherwise(() => ({})),
-			...match(input)
-				.with(
-					{
-						type: "counter",
-					},
-					({ cost }) => ({
-						counterCost: cost,
-					}),
-				)
-				.otherwise(() => ({})),
 			...(annotations.counterRule === undefined
 				? {}
 				: {

@@ -28,7 +28,7 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 | **Atmosphere** | Select this room's Atmosphere and transition duration; zero switches immediately. Other rooms keep their own setting. | A beacon brings a storm. |
 | **Playlist** | Select background music with a crossfade; Global playlist returns to the initial pool. | Change the mood on entering danger. |
 
-Open the **Counter** field to choose or create a Counter on this Item. Production **Counter Inputs** are for costs that must be affordable before the action starts. A Counter Outcome is a change, not a payment check.
+Open the **Counter** field to choose or create a Counter on this Item. For Production, require the starting balance through **Available** and apply the change in completion Outcomes. A Counter Outcome clips at the bounds; it does not reserve a balance or reject a partial decrease.
 
 An Atmosphere change travels left to right over its **Transition duration** (00:00–24:00). Choosing the selected target again preserves its progress. A different target starts from the previous target, so interrupting a change can visibly jump. An Atmosphere selection survives leaving and saving; **Reset Space** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
 

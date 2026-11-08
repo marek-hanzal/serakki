@@ -38,11 +38,6 @@ export const DraftDefaults = {
 			query,
 			quantity: 1,
 		},
-		counter: {
-			type: "counter",
-			counterUid: "",
-			cost: Number.NaN,
-		},
 	} satisfies Record<LineInputSchema.Type["type"], LineInputSchema.Type>,
 	itemOutcome,
 	roll,

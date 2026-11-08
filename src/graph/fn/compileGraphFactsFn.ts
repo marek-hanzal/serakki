@@ -1004,37 +1004,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					inputIndex,
 					boardLocal: true,
 				};
-				if (
-					isMatching(
-						{
-							type: "counter",
-						},
-						input,
-					)
-				) {
-					const counterOwnerItemUids = selfSubjects.map((subject) =>
-						subject.slice("item:".length),
-					);
-					const counterSource = [
-						...inputPath,
-						"counterUid",
-					];
-					for (const counterOwnerItemUid of counterOwnerItemUids)
-						edgeFn(
-							logicNodeFn(
-								"counter",
-								counterOwnerItemUid,
-								input.counterUid,
-								counterSource,
-							),
-							owner,
-							"counter-input",
-							counterSource,
-							id,
-							annotations,
-						);
-					continue;
-				}
 				const selectorRef = selectorSourceFn(input.query.selector, [
 					...inputPath,
 					"query",

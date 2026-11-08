@@ -171,13 +171,7 @@ export const config = GameConfigSchema.parse({
 					{
 						uid: "work",
 						title: "Work",
-						input: [
-							{
-								type: "counter",
-								counterUid: "energy",
-								cost: 1,
-							},
-						],
+						input: [],
 						outcome: {
 							type: "roll-set",
 							sets: [

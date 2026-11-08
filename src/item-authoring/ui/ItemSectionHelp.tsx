@@ -36,16 +36,6 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		),
 	},
 	conditions: ConditionHelp.alternatives,
-	diagnostics: {
-		title: "Diagnostics",
-		content: (
-			<Markdown>
-				{
-					"Read non-blocking authoring advisories from the accepted project configuration. Each finding explains the behavior, its evidence and limits, and a suggested change. Source links open the relevant Item section or local definition. Fixes use ordinary Edit and Save.\n\nThe report refreshes after accepted edits. Unsaved drafts and live Board state are not analyzed. Export text shares the same findings and revision, including coverage limits. No supported pitfalls found is not a guarantee of safe or complete gameplay."
-				}
-			</Markdown>
-		),
-	},
 	production: {
 		title: "Production",
 		content: (

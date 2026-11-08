@@ -85,7 +85,6 @@ export const createConsumeFixtureFn = () => {
 		remainingMs: 1000,
 	};
 	const plan = {
-		type: "materials",
 		item: [
 			{
 				itemId: "material:2",

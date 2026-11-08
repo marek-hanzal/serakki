@@ -4,7 +4,7 @@ import { InputSchema } from "~/production-input/schema/InputSchema";
 export const McpInputSchema = InputSchema.meta({
 	id: "McpInputSchema",
 	description:
-		"Consume eligible Board Items or pay an exact Counter cost atomically when the Line executes.",
+		"Consume the complete eligible Board material cohort atomically when Production starts.",
 });
 
 export type McpInputSchema = typeof McpInputSchema;

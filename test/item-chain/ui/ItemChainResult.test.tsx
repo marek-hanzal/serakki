@@ -381,11 +381,6 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 				query,
 				quantity: 1,
 			},
-			{
-				type: "counter",
-				counterUid: "fuel",
-				cost: 3,
-			},
 		],
 		outcome: {
 			type: "roll-set",
@@ -551,8 +546,4 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 	}
 	const space = container.querySelector('[data-operation-id="item"]');
 	expect(space?.querySelectorAll('[data-ui="StudioProductionLineInput"]')).toHaveLength(1);
-	const counter = space?.querySelector('[data-ui="StudioProductionLineCounterInput"]');
-	expect(counter?.textContent).toContain("Fuel");
-	expect(counter?.textContent).toContain("Self");
-	expect(counter?.textContent).toContain("−3");
 });

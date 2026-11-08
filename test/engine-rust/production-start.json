@@ -115,16 +115,6 @@
 									}
 								},
 								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.1
-								},
-								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.1
-								},
-								{
 									"type": "materials",
 									"quantity": 1,
 									"query": {
@@ -153,13 +143,7 @@
 						{
 							"uid": "poor",
 							"title": "poor",
-							"input": [
-								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.3
-								}
-							],
+							"input": [{ "type": "materials", "query": { "selector": { "type": "item", "itemUid": "a" }, "distance": "any" }, "quantity": 100 }],
 							"runtimeMs": 100,
 							"ui": "default"
 						},
@@ -197,13 +181,7 @@
 						{
 							"uid": "open",
 							"title": "open",
-							"input": [
-								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.1
-								}
-							],
+							"input": [],
 							"runtimeMs": 50,
 							"ui": "default"
 						}

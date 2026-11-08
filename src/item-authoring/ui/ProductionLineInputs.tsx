@@ -1,12 +1,7 @@
 import type { InputSchema as LineInputSchema } from "~/production-input/schema/InputSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import type { CounterInputSchema } from "~/production-input/schema/CounterInputSchema";
-import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import { readCounterInputPresentationFn } from "~/production-authoring/fn/readCounterInputPresentationFn";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
-import { Gauge, PackageOpen } from "lucide-react";
-import { match } from "ts-pattern";
+import { PackageOpen } from "lucide-react";
 import { Status } from "~/ui/ui/Status";
 
 const InputRowClassName =
@@ -34,55 +29,11 @@ const MaterialInput = ({ input }: { readonly input: MaterialSchema.Type }) => {
 	);
 };
 
-const CounterInput = ({
-	input,
-	ownerItem,
-	selfItemUid,
-}: {
-	readonly input: CounterInputSchema.Type;
-	readonly selfItemUid?: string | null;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
-}) => {
-	const project = useStudioProject();
-	const presentation = readCounterInputPresentationFn({
-		input,
-		ownerItem,
-		selfItemUid,
-		items: project.config.itemById,
-	});
-	return (
-		<div
-			className={InputRowClassName}
-			data-ui="StudioProductionLineCounterInput"
-		>
-			<div className="grid min-w-0 gap-2 pl-3">
-				<div>
-					<span className="mb-1 block text-xs font-medium uppercase tracking-[0.08em] text-muted">
-						Counter cost
-					</span>
-					<p className="flex min-w-0 items-center gap-2 font-semibold text-foreground">
-						<Gauge className="size-4 shrink-0 text-accent" />
-						{presentation.counterLabel}
-					</p>
-				</div>
-				<span className="text-xs text-muted">{presentation.payerLabel}</span>
-			</div>
-			<p className="shrink-0 text-right text-lg font-bold tabular-nums text-foreground">
-				−{presentation.costLabel}
-			</p>
-		</div>
-	);
-};
-
-/** Presents material ownership and Counter payments as distinct authored requirements. */
+/** Presents the exact authored material requirements. */
 export const ProductionLineInputs = ({
 	input,
-	ownerItem,
-	selfItemUid,
 }: {
 	readonly input: readonly LineInputSchema.Type[];
-	readonly selfItemUid?: string | null;
-	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
 }) => {
 	return (
 		<section
@@ -95,38 +46,16 @@ export const ProductionLineInputs = ({
 					size="large"
 					variant="flat"
 					title="No inputs needed"
-					description="This Line doesn’t need any materials or Counter payments."
+					description="This Line doesn’t need any materials."
 				/>
 			) : (
 				<div className="flex flex-col gap-3">
-					{input.map((entry, index) =>
-						match(entry)
-							.with(
-								{
-									type: "materials",
-								},
-								(material) => (
-									<MaterialInput
-										input={material}
-										key={`materials:${index}`}
-									/>
-								),
-							)
-							.with(
-								{
-									type: "counter",
-								},
-								(counter) => (
-									<CounterInput
-										input={counter}
-										ownerItem={ownerItem}
-										selfItemUid={selfItemUid}
-										key={`counter:${index}`}
-									/>
-								),
-							)
-							.exhaustive(),
-					)}
+					{input.map((entry, index) => (
+						<MaterialInput
+							input={entry}
+							key={index}
+						/>
+					))}
 				</div>
 			)}
 		</section>

@@ -42,22 +42,6 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 						)
 						.otherwise(() => undefined);
 	};
-	const readLineFn = (
-		line: Pick<ProductionDraft.Line, "input" | "outcome">,
-		isSelfFn: () => boolean,
-	) => {
-		for (const input of line.input)
-			match(input)
-				.with(
-					{
-						type: "counter",
-						counterUid: P.select(),
-					},
-					(counterUid) => markFn(counterUid, isSelfFn),
-				)
-				.otherwise(() => undefined);
-		readOutcomesFn(line.outcome, isSelfFn);
-	};
 	for (const item of items) {
 		for (const { uid: conditionUid, root } of item.conditions) {
 			const counterUids = readConditionNodesFn(root)
@@ -107,7 +91,7 @@ export const readReferencedCounterUidsFn = (config: GameConfig, draft: FormValue
 				}).some(({ uid }) => uid === draft.uid),
 			);
 		for (const use of item.production?.lines ?? [])
-			readLineFn(use, () =>
+			readOutcomesFn(use.outcome, () =>
 				[
 					item,
 				].some(({ uid }) => uid === draft.uid),

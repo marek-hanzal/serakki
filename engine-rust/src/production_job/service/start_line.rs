@@ -161,7 +161,7 @@ pub fn start_line_in(
     };
     draft.state.jobs.push(job.clone());
     let first_payment_fact = draft.facts.len();
-    apply_inputs(draft, &plans, config, identity)?;
+    apply_inputs(draft, &plans, config)?;
     if draft.state.jobs.iter().any(|live| live.id == job.id) {
         draft.facts.insert(
             first_payment_fact,

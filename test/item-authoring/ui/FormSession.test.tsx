@@ -868,7 +868,7 @@ describe("item section form session", () => {
 		expect(state.saveItem.mock.lastCall?.[0].item.interval).toEqual(configured.interval);
 	});
 
-	it("freezes nested input creation during Save and commits one choice after a failed save", async () => {
+	it("freezes nested material creation during Save and permits it after a failed save", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -916,12 +916,6 @@ describe("item section form session", () => {
 		const add = container.querySelector<HTMLButtonElement>(
 			'[data-action="create collection entry"]',
 		)!;
-		await act(async () => add.click());
-		const option = document.querySelector<HTMLButtonElement>(
-			'[data-ui="StudioAddChoiceOption"][data-ui-id="materials"]',
-		)!;
-		expect(option).not.toBeNull();
-		expect(container.querySelector("fieldset")?.contains(option)).toBe(true);
 		let rejectSave!: (cause: Error) => void;
 		const pending = new Promise<ItemSchema.Type>((_resolve, reject) => {
 			rejectSave = reject;
@@ -951,15 +945,15 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
 		);
 		await act(async () => {
-			option.click();
-			option.click();
+			add.click();
+			add.click();
 		});
 		expect(
 			container.querySelector(
 				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
 			),
 		).toBe(entryPanel);
-		expect(option.isConnected).toBe(true);
+		expect(add.isConnected).toBe(true);
 		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([]);
 		expect(state.saveItem.mock.lastCall![0].item.production.lines[0].input).toEqual([]);
 		await act(async () => {
@@ -967,17 +961,7 @@ describe("item section form session", () => {
 			await pending.catch(() => undefined);
 		});
 		expect(container.querySelector("fieldset")?.disabled).toBe(false);
-		await act(async () => {
-			option.click();
-			option.click();
-		});
-		expect(
-			container.querySelector(
-				'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"]',
-			),
-		).toBe(entryPanel);
-		expect(option.closest("fieldset")?.disabled).toBe(true);
-		await act(async () => option.click());
+		await act(async () => add.click());
 		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",

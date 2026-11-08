@@ -129,13 +129,7 @@
 							"title": "instant-counter",
 							"ui": "default",
 							"runtimeMs": 0,
-							"input": [
-								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.2
-								}
-							],
+							"input": [],
 							"available": "before-payment",
 							"outcome": {
 								"type": "sequence",
@@ -153,13 +147,7 @@
 							"title": "timed-counter",
 							"ui": "default",
 							"runtimeMs": 200,
-							"input": [
-								{
-									"type": "counter",
-									"counterUid": "charge",
-									"cost": 0.1
-								}
-							],
+							"input": [],
 							"outcome": {
 								"type": "sequence",
 								"outcome": [

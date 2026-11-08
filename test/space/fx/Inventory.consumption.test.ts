@@ -48,15 +48,15 @@ it("Board consumption destroys the container and interior work while an independ
 						},
 						quantity: 1,
 					},
-					{
-						type: "counter",
-						counterUid: "energy",
-						cost: 1,
-					},
 				],
 				outcome: {
 					type: "sequence",
 					outcome: [
+						{
+							type: "counter",
+							counterUid: "energy",
+							delta: -1,
+						},
 						{
 							type: "item",
 							subject: "item",
@@ -198,7 +198,7 @@ it("Board consumption destroys the container and interior work while an independ
 					});
 					expect(
 						candidate.items.find(({ id }) => id === "producer")?.counters?.energy.value,
-					).toBe(1);
+					).toBe(2);
 					expect(
 						candidate.items.some(
 							({ id }) => id === "container" || id === "interior-producer",
