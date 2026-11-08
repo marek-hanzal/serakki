@@ -22,29 +22,13 @@ const readPreviousIdsFn = (
 ) => {
 	const requestedIds = new Set<IdSchema.Type>();
 	for (const candidate of candidates) {
-		switch (candidate.type) {
-			case "lifecycle:settled":
-			case GameEventEnumSchema.enum.CounterChanged:
-				requestedIds.add(candidate.itemId);
-				continue;
-			case GameEventEnumSchema.enum.ItemRemoved:
-				requestedIds.add(candidate.snapshot.id);
-				continue;
-			case GameEventEnumSchema.enum.SpaceReset:
-			case GameEventEnumSchema.enum.CurrentSpaceChanged:
-			case GameEventEnumSchema.enum.JobStarted:
-			case GameEventEnumSchema.enum.JobCompleted:
-			case GameEventEnumSchema.enum.JobAborted:
-			case GameEventEnumSchema.enum.ItemInteracted:
-			case GameEventEnumSchema.enum.ItemSpawned:
-			case GameEventEnumSchema.enum.ItemPlaced:
-			case GameEventEnumSchema.enum.ItemMoved:
-			case GameEventEnumSchema.enum.ItemSwapped:
-			case GameEventEnumSchema.enum.ItemConsumed:
-			case GameEventEnumSchema.enum.ItemDisappeared:
-				continue;
-		}
-		candidate satisfies never;
+		if (
+			candidate.type === "lifecycle:settled" ||
+			candidate.type === GameEventEnumSchema.enum.CounterChanged
+		)
+			requestedIds.add(candidate.itemId);
+		else if (candidate.type === GameEventEnumSchema.enum.ItemRemoved)
+			requestedIds.add(candidate.snapshot.id);
 	}
 	const previousIds = new Set<IdSchema.Type>();
 	if (requestedIds.size === 0) return previousIds;

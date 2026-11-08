@@ -67,6 +67,8 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 
 The Materials catalog shares one static Item preview across its virtual cards;
 rendered Item Detail images use the same capture owner in their own preview lifetime.
+Both static thumbnail readers use [MaterialThumbnailLighting](../atmosphere-authoring/constant/MaterialThumbnailLighting.ts)
+for the same noon ambient environment and upper-left test light; renderer and capture lifetimes remain caller-owned.
 `createAtmospherePreviewFx.renderToCanvasFx` serializes each frame's complete material
 readiness, a fresh native frame, then synchronous demand-frame flush and pixel copy.
 Native pass textures are frame-cached, so another flush alone cannot establish fresh pixels.

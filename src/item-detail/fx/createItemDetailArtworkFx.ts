@@ -1,5 +1,6 @@
 import { Effect, Exit, Fiber, Scope } from "effect";
 import { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/createAtmospherePreviewFx";
+import { MaterialThumbnailLighting } from "~/atmosphere-authoring/constant/MaterialThumbnailLighting";
 import type { ArtworkMaterial } from "~/artwork-material/type/ArtworkMaterial";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -16,52 +17,6 @@ export namespace createItemDetailArtworkFx {
 		readonly closeFx: Effect.Effect<void>;
 	}
 }
-
-const thumbnailLighting = {
-	lighting: {
-		shadowCapacity: 1,
-		frames: [
-			{
-				uid: "point-0",
-				title: "All day",
-				time: 0,
-				blend: {
-					duration: 0,
-				},
-				frame: {
-					maxBrightness: 1,
-					bloom: 0,
-					saturation: 1,
-					board: {
-						color: "#FFFFFF",
-						intensity: 0.12,
-					},
-					items: {
-						color: "#FFFFFF",
-						intensity: 0.12,
-					},
-				},
-			},
-		],
-	},
-	time: 720,
-	lights: [
-		{
-			id: "detail-thumbnail-light",
-			ownerId: "detail-thumbnail-light",
-			x: 1.5 - Math.SQRT1_2 * 0.75,
-			y: 1.5 - Math.SQRT1_2 * 0.75,
-			color: 0xffffff,
-			intensity: 3,
-			radius: 5,
-			saturation: 1,
-			itemTint: {
-				color: 0xffffff,
-				intensity: 1,
-			},
-		},
-	],
-} as const satisfies Omit<createAtmospherePreviewFx.Frame, "items">;
 
 /** One open Detail owns native acquisition and static pixels; individual readers only join them. */
 export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(function* ({
@@ -147,7 +102,7 @@ export const createItemDetailArtworkFx = Effect.fn("createItemDetailArtworkFx")(
 						const target = document.createElement("canvas");
 						yield* preview.renderToCanvasFx(
 							{
-								...thumbnailLighting,
+								...MaterialThumbnailLighting,
 								items: [
 									{
 										itemUid,
