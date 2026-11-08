@@ -1,6 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useContext } from "react";
+import { isMatching } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
 import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
@@ -18,10 +19,25 @@ export const useItemLineInputs = ({
 	line,
 }: useItemLineInputs.Props): readonly projectItemLineInputsFn.Input[] => {
 	const detail = useContext(ItemDetailProjectionContext);
-	if (detail === undefined || detail.target.kind === "unavailable") return [];
+	if (
+		detail === undefined ||
+		isMatching(
+			{
+				kind: "unavailable",
+			},
+			detail.target,
+		)
+	)
+		return [];
 	if (
 		ownerItemId !== undefined &&
-		(detail.target.kind === "definition" || detail.target.itemId !== ownerItemId)
+		(isMatching(
+			{
+				kind: "definition",
+			},
+			detail.target,
+		) ||
+			detail.target.itemId !== ownerItemId)
 	)
 		return [];
 	const projected =

@@ -1,5 +1,6 @@
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { LoaderCircle, Play } from "lucide-react";
+import { match } from "ts-pattern";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -94,7 +95,14 @@ export const ItemActionControls = ({
 				<ActionButton
 					detail={detail}
 					line={line}
-					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
+					ownerItemId={match(target)
+						.with(
+							{
+								kind: "runtime",
+							},
+							(target) => target.itemId,
+						)
+						.otherwise(() => undefined)}
 					disabled={disabled}
 				/>
 			)}
