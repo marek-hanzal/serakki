@@ -1,4 +1,4 @@
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { z } from "zod";
 import { ItemOutcomeSchema } from "~/outcome/schema/ItemOutcomeSchema";
 import { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
@@ -8,7 +8,12 @@ import { readStudioFormValueAtPathFn } from "~/studio-control/fn/readStudioFormV
 export const readOutcomeSchemaIssuesFn = (issues: readonly z.core.$ZodIssue[], draft: unknown) =>
 	issues.flatMap((issue) => {
 		if (
-			issue.code !== "invalid_union" ||
+			!isMatching(
+				{
+					code: "invalid_union",
+				},
+				issue,
+			) ||
 			issue.path.at(-2) !== "outcome" ||
 			typeof issue.path.at(-1) !== "number"
 		)
@@ -35,8 +40,15 @@ export const readOutcomeSchemaIssuesFn = (issues: readonly z.core.$ZodIssue[], d
 					type: P.string,
 				},
 				({ type }) =>
-					OutcomeSchema.options.find(
-						(option) => "shape" in option && option.shape.type.safeParse(type).success,
+					OutcomeSchema.options.find((option) =>
+						match(option)
+							.with(
+								{
+									shape: P.select(),
+								},
+								(shape) => shape.type.safeParse(type).success,
+							)
+							.otherwise(() => false),
 					),
 			)
 			.otherwise(() => undefined);
