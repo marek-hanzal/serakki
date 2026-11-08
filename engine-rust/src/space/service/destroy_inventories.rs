@@ -79,8 +79,10 @@ pub fn destroy(
         }
     });
     Rc::make_mut(&mut state.space_uid_by_instance).retain(|space, _| !spaces.contains(space));
-    if let Some(atmospheres) = &mut state.atmosphere_by_space {
-        atmospheres.retain(|space, _| !spaces.contains(space));
+    if let Some(atmospheres) = &mut state.atmosphere_by_space
+        && atmospheres.keys().any(|space| spaces.contains(space))
+    {
+        Rc::make_mut(atmospheres).retain(|space, _| !spaces.contains(space));
     }
     InventoryDestruction {
         removed,

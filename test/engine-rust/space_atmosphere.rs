@@ -49,6 +49,7 @@ fn atmosphere_retarget_and_selected_progress_preserve_duration_and_room_independ
     let spaces = HashSet::from([HOME.to_owned()]);
     advance(&mut draft.state, &spaces).unwrap();
     let pinned = draft.state.clone();
+    let pinned_json = serde_json::to_value(&pinned).unwrap();
     transition(&mut draft.state, HOME, "warm", 0.0, &config).unwrap();
     assert_eq!(draft.state, pinned);
     transition(&mut draft.state, HOME, "cold", 0.07501, &config).unwrap();
@@ -75,6 +76,7 @@ fn atmosphere_retarget_and_selected_progress_preserve_duration_and_room_independ
         "cold"
     );
     assert_eq!(draft.state.time, pinned.time);
+    assert_eq!(serde_json::to_value(&pinned).unwrap(), pinned_json);
     assert!(draft.facts.is_empty());
     let restored: CheckpointState =
         serde_json::from_value(serde_json::to_value(&draft.state).unwrap()).unwrap();

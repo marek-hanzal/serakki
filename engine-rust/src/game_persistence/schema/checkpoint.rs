@@ -49,12 +49,13 @@ pub struct CheckpointState {
     #[serde(serialize_with = "serialize_items")]
     pub items: Vec<RuntimeItem>,
     pub jobs: Vec<Job>,
+    /// Snapshots pin sparse overrides; actual room or front writes detach the map.
     #[serde(
         default,
         deserialize_with = "deserialize_optional",
         skip_serializing_if = "Option::is_none"
     )]
-    pub atmosphere_by_space: Option<AtmosphereStateBySpace>,
+    pub atmosphere_by_space: Option<Rc<AtmosphereStateBySpace>>,
 }
 
 /// Portable State excludes the live Item hold. RuntimeItem's own codec keeps it for

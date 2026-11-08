@@ -61,8 +61,10 @@ generic backend framework. New independent policies belong to peer semantic doma
 
 Runtime clones one private state/gameplay-random candidate and buffers its facts. Reads
 receive the immutable predecessor separately. Checkpoint Item/Job vectors copy handles;
-their immutable fields and the Space-instance binding map use single-threaded Rc ownership.
-Rc::make_mut detaches an addressed Item, Job or binding map before its first shared write.
+their immutable fields, Space-instance bindings and sparse Atmosphere overrides use
+single-threaded Rc ownership. Rc::make_mut detaches an addressed Item, Job or map before
+its first shared write. Settled and unselected Atmosphere fronts retain the shared map;
+Space cleanup detaches it only when an override is actually removed.
 No interior mutable payload is shared.
 Runtime retains lazily prepared ID slots and ordered Space membership for its checkpoint.
 Drafts and savepoints share that immutable preparation and adopt it with their State; every lookup reads current

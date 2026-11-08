@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use crate::atmosphere_failure::AtmosphereFailure;
 use crate::atmosphere_state::{AtmosphereState, AtmosphereTransition};
@@ -69,7 +70,7 @@ pub fn transition(
         duration,
         elapsed: 0.0,
     });
-    state.atmosphere_by_space.get_or_insert_default().insert(
+    Rc::make_mut(state.atmosphere_by_space.get_or_insert_default()).insert(
         space.to_owned(),
         AtmosphereState {
             atmosphere_uid: atmosphere_uid.to_owned(),
@@ -84,7 +85,14 @@ pub fn advance(state: &mut CheckpointState, spaces: &HashSet<String>) -> Result<
     let Some(states) = &mut state.atmosphere_by_space else {
         return Ok(());
     };
-    for (space, state) in states {
+    // Settled and unselected overrides stay shared with every pinned predecessor.
+    if !states
+        .iter()
+        .any(|(space, atmosphere)| spaces.contains(space) && atmosphere.transition.is_some())
+    {
+        return Ok(());
+    }
+    for (space, state) in Rc::make_mut(states) {
         if !spaces.contains(space) {
             continue;
         }

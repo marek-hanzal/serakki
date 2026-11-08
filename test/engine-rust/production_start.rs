@@ -153,11 +153,13 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
     expected.jobs.push(job.clone());
     for space in [ROOM, NESTED] {
         Rc::make_mut(&mut expected.space_uid_by_instance).remove(space);
-        expected
-            .atmosphere_by_space
-            .as_mut()
-            .expect("Synthetic paid-start State must have Atmosphere bindings")
-            .remove(space);
+        Rc::make_mut(
+            expected
+                .atmosphere_by_space
+                .as_mut()
+                .expect("Synthetic paid-start State must have Atmosphere bindings"),
+        )
+        .remove(space);
     }
     expected.current_space = HOME.into();
     assert_eq!(after, &expected);

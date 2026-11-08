@@ -93,8 +93,10 @@ pub fn reset(
         .state
         .jobs
         .retain(|job| !discarded.contains(job.owner_item_id.as_str()));
-    if let Some(atmospheres) = &mut draft.state.atmosphere_by_space {
-        atmospheres.remove(space);
+    if let Some(atmospheres) = &mut draft.state.atmosphere_by_space
+        && atmospheres.contains_key(space)
+    {
+        Rc::make_mut(atmospheres).remove(space);
     }
     Rc::make_mut(&mut draft.state.space_uid_by_instance)
         .insert(space.to_owned(), space_uid.to_owned());

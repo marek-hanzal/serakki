@@ -97,8 +97,11 @@ pub fn remove_item(
     if !spaces.is_empty() {
         Rc::make_mut(&mut state.space_uid_by_instance).retain(|space, _| !spaces.contains(space));
     }
-    if let Some(atmospheres) = &mut state.atmosphere_by_space {
-        atmospheres.retain(|space, _| !spaces.contains(space));
+    if !spaces.is_empty()
+        && let Some(atmospheres) = &mut state.atmosphere_by_space
+        && atmospheres.keys().any(|space| spaces.contains(space))
+    {
+        Rc::make_mut(atmospheres).retain(|space, _| !spaces.contains(space));
     }
     for item in std::iter::once(&root).chain(removed.iter()) {
         facts.push(EngineFact::Event(GameEvent::ItemRemoved {
