@@ -54,7 +54,7 @@ describe("rendered Board pixel copy", () => {
 		expect(copy).not.toBe(source);
 		expect(toBlob).toHaveBeenCalledWith(expect.any(Function), "image/png");
 		expect(pending.pollUnsafe()).toBeUndefined();
-		// Browser compositing or scene teardown can now retire the original WebGL buffer.
+		// A later frame or scene teardown can now clear the source canvas pixels.
 		source.width = 0;
 		if (encodeFn === undefined) throw new Error("Encoding was not requested.");
 		encodeFn(

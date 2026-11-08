@@ -52,7 +52,7 @@ export interface StudioBoardGameResource {
 		requestId?: string,
 		expectedGame?: StudioBoardGame,
 	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
-	/** Registers the mounted Pixi scene for its exact game; teardown removes only that registration. */
+	/** Registers mounted Board capture for its exact game; teardown removes only that registration. */
 	readonly registerSceneCaptureFn: (
 		game: Pick<GameWorkerClient, "sessionId">,
 		captureFx: Effect.Effect<string, unknown, never>,

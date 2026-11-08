@@ -207,6 +207,74 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 		await Effect.runPromise(owner.releaseCurrentFx);
 	});
 
+	it.effect("keeps a late-registered Board capture alive beyond the registration deadline", () =>
+		Effect.gen(function* () {
+			const screenshotStarted = yield* Deferred.make<void>();
+			const captureEntered = yield* Deferred.make<void>();
+			const releaseCapture = yield* Deferred.make<void>();
+			const owner = yield* createStudioBoardGameResourceFx().pipe(
+				Effect.provideService(RendererLifecycle, IdleRendererLifecycle),
+				Effect.provideService(
+					ProjectResourceUrls,
+					yield* createHttpProjectResourceUrlsFx({
+						baseUrl: "http://localhost/api",
+					}),
+				),
+				Effect.provideService(ApplicationDiagnostics, {
+					writeApplicationLogFx: () => Effect.void,
+					writeDiagnosticRecordFx: (record) =>
+						record.event === "board-command-step" &&
+						record.data?.commandId === "late-image" &&
+						record.data?.status === "started"
+							? Deferred.succeed(screenshotStarted, undefined).pipe(Effect.asVoid)
+							: Effect.void,
+				}),
+			);
+			const project = createProject(1);
+			yield* owner.syncFx(project);
+			const state = yield* SubscriptionRef.get(owner.state);
+			if (state.type !== "ready") throw new Error("Board is missing.");
+			const batch = yield* Effect.forkChild(
+				owner.runCommandsFx(project, [
+					{
+						id: "late-image",
+						type: "screenshot",
+					},
+				]),
+			);
+			let unregisterFn: (() => void) | undefined;
+			try {
+				yield* Deferred.await(screenshotStarted);
+				yield* Effect.yieldNow;
+				yield* TestClock.adjust(1_000);
+				expect(batch.pollUnsafe()).toBeUndefined();
+				unregisterFn = owner.registerSceneCaptureFn(
+					state.resource.game,
+					Deferred.succeed(captureEntered, undefined).pipe(
+						Effect.andThen(Deferred.await(releaseCapture)),
+						Effect.as("data:image/png;base64,late"),
+					),
+				);
+				yield* Deferred.await(captureEntered);
+				yield* TestClock.adjust(4_000);
+				expect(batch.pollUnsafe()).toBeUndefined();
+				yield* Deferred.succeed(releaseCapture, undefined);
+				const result = yield* Fiber.join(batch);
+				expect(result.status).toBe("success");
+				expect(result.screenshots).toEqual([
+					{
+						id: "late-image",
+						dataUrl: "data:image/png;base64,late",
+					},
+				]);
+			} finally {
+				unregisterFn?.();
+				yield* Fiber.interrupt(batch);
+				yield* owner.releaseCurrentFx;
+			}
+		}),
+	);
+
 	it.effect(
 		"fails and retires an unsettled screenshot at its deadline, skipping the later Board command",
 		() =>

@@ -135,7 +135,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					},
 				}) ?? Effect.void,
 		).pipe(Effect.catchCause(() => Effect.void));
-	// An admitted tool batch owns readiness without requiring a mounted Pixi scene.
+	// Tool admission activates the Worker; screenshot capture separately requires a mounted Board.
 	yield* requestFx({
 		op: "session.activate",
 		payload: {},

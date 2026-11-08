@@ -68,7 +68,9 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 				| undefined;
 			const captureWaiters = new Set<{
 				readonly game: Pick<GameWorkerClient, "sessionId">;
-				readonly resumeFn: (effect: Effect.Effect<string, unknown, never>) => void;
+				readonly resumeFn: (
+					effect: Effect.Effect<Effect.Effect<string, unknown, never>, unknown, never>,
+				) => void;
 			}>();
 			let routedProjectId: string | undefined;
 			const createResourceFx =
@@ -295,7 +297,10 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 								Effect.suspend(() => {
 									if (sceneCapture?.game === session)
 										return sceneCapture.captureFx;
-									return Effect.callback<string, unknown>((resumeFn) => {
+									return Effect.callback<
+										Effect.Effect<string, unknown, never>,
+										unknown
+									>((resumeFn) => {
 										const waiter = {
 											game: session,
 											resumeFn,
@@ -314,6 +319,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 													),
 												),
 										}),
+										Effect.flatten,
 									);
 								}).pipe(
 									Effect.timeoutOrElse({
@@ -363,7 +369,10 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 					};
 					sceneCapture = registration;
 					for (const waiter of captureWaiters) {
-						if (waiter.game === game) waiter.resumeFn(captureFx);
+						if (waiter.game === game) {
+							captureWaiters.delete(waiter);
+							waiter.resumeFn(Effect.succeed(captureFx));
+						}
 					}
 					return () => {
 						if (sceneCapture === registration) sceneCapture = undefined;

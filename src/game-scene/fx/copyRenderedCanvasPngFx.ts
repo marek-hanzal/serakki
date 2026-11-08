@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-/** Copies the rendered viewport before browser compositing can clear the WebGL back buffer. */
+/** Copies the rendered viewport before compositing or scene teardown can clear its source pixels. */
 export const copyRenderedCanvasPngFx = Effect.fn("copyRenderedCanvasPngFx")(
 	({
 		canvas,
