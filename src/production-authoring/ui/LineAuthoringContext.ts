@@ -28,7 +28,7 @@ export namespace LineAuthoringContext {
 	}
 }
 
-/** Shared controls read one owning draft; a Space deliberately supplies no Self Item. */
+/** Shared controls read one owning draft. */
 export const LineAuthoringContext = createContext<LineAuthoringContext.Value | undefined>(
 	undefined,
 );

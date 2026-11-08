@@ -201,27 +201,20 @@ export const readRuleIconFn = (
 /** The creation menu chooses a primitive and optional count presentation; only canonical Rules leave it. */
 export const readRuleAddOptionsFn = (
 	onSelectFn: (rule: RuleSchema.Type, queryMode?: RuleFields.QueryMode) => void,
-	owner: "item" | "space" = "item",
 ): readonly ActionMenuOption[] =>
-	ruleTypes
-		.filter(
-			({ value }) =>
-				owner === "item" ||
-				(value !== "counter" && value !== "has-counter" && value !== "in-space"),
-		)
-		.map(({ value, label, description, icon: Icon }) => ({
-			id: value,
-			label,
-			description,
-			icon: <Icon className="size-5 text-accent" />,
-			onSelectFn: () =>
-				onSelectFn(
-					createRuleFn(value),
-					match(value)
-						.with("exists", "count", "range", (mode) => mode)
-						.otherwise(() => undefined),
-				),
-		}));
+	ruleTypes.map(({ value, label, description, icon: Icon }) => ({
+		id: value,
+		label,
+		description,
+		icon: <Icon className="size-5 text-accent" />,
+		onSelectFn: () =>
+			onSelectFn(
+				createRuleFn(value),
+				match(value)
+					.with("exists", "count", "range", (mode) => mode)
+					.otherwise(() => undefined),
+			),
+	}));
 
 const RulePredicateFields = ({
 	value,

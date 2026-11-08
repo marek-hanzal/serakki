@@ -196,26 +196,23 @@ export const ConditionFields = ({
 			.exhaustive();
 	};
 
-	const addOptions = readRuleAddOptionsFn(
-		(rule, mode) => {
-			if (mode !== undefined) queryModes.current.set(rule, mode);
-			if (value === undefined) {
-				onChangeFn({
-					uid: freshUidFn(),
-					title: readRuleLabelFn(rule, mode),
-					root: rule,
-				});
-			} else {
-				changeAtFn([], {
-					type: "append",
-					rule,
-					uid: freshUidFn(),
-				});
-			}
-			selectFn(rule);
-		},
-		ownerItem === undefined ? "space" : "item",
-	);
+	const addOptions = readRuleAddOptionsFn((rule, mode) => {
+		if (mode !== undefined) queryModes.current.set(rule, mode);
+		if (value === undefined) {
+			onChangeFn({
+				uid: freshUidFn(),
+				title: readRuleLabelFn(rule, mode),
+				root: rule,
+			});
+		} else {
+			changeAtFn([], {
+				type: "append",
+				rule,
+				uid: freshUidFn(),
+			});
+		}
+		selectFn(rule);
+	});
 	const treeFn = (onEditFn: (index: number) => void, canNavigateFn?: () => boolean) => (
 		<ConditionTree
 			rows={rows}

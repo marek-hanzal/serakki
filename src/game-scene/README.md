@@ -61,7 +61,7 @@ Background uses [createAtmosphereBackgroundFx](fx/createAtmosphereBackgroundFx.t
 | Pinned publication time and Board environment | [GameSceneFrame.ts](type/GameSceneFrame.ts), [readBoardAtmosphereFn.ts](fn/readBoardAtmosphereFn.ts) |
 | Committed-time ambient light and physical source/caster selection | [createBoardLightingFx.ts](fx/createBoardLightingFx.ts), [readAtmosphereLightingFn.ts](../atmosphere/fn/readAtmosphereLightingFn.ts) |
 | Board radiance, merged shadow coverage and GPU lifetime | [createLightFieldFx.ts](../tile-rendering/fx/createLightFieldFx.ts) |
-| Direct light sampling, common display response and shadow pose | [readPointLightingFn.ts](../lighting/fn/readPointLightingFn.ts), [readLightColorFn.ts](../lighting/fn/readLightColorFn.ts), [readShadowPoseFn.ts](../lighting/fn/readShadowPoseFn.ts) |
+| Direct light sampling, common display response and shadow pose | [readPointLightingFn.ts](../lighting/fn/readPointLightingFn.ts), [readDisplayLightFn.ts](../lighting/fn/readDisplayLightFn.ts), [readShadowPoseFn.ts](../lighting/fn/readShadowPoseFn.ts) |
 | Native actors, texture readiness, interpolation | [createTileActorFx.ts](../tile-rendering/fx/createTileActorFx.ts), [createAnimationDriverFx.ts](../tile-rendering/fx/createAnimationDriverFx.ts) |
 | Pointer gestures, preview and drop submission | [createMainDragControllerFx.ts](../tile-interaction/fx/createMainDragControllerFx.ts), [createDropSubmissionFx.ts](../tile-interaction/fx/createDropSubmissionFx.ts) |
 

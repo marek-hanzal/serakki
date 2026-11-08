@@ -633,7 +633,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						y,
 						sources,
 						ambient: illumination.items,
-						maxBrightness: illumination.maxBrightness,
 						saturation,
 					});
 					saturation = lighting.saturation;

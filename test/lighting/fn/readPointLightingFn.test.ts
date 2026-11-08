@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { readPointLightingFn } from "~/lighting/fn/readPointLightingFn";
 import type { PointLight } from "~/lighting/type/PointLight";
 
-// Canonical direct-light queries retain every source independently of render budgets.
-it("sums every circular source and retains canonical radiance across display grading", () => {
+// Direct-light samples retain every source independently of render budgets.
+it("retains every circular source and weights saturation by ambient and local energy", () => {
 	const ambient = {
 		color: 0xffffff,
 		intensity: 0,
@@ -13,13 +13,11 @@ it("sums every circular source and retains canonical radiance across display gra
 			x: 0,
 			y: 0,
 			ambient,
-			maxBrightness: 1,
 			sources: [],
-		}).radiance,
+		}),
 	).toEqual({
-		red: 0,
-		green: 0,
-		blue: 0,
+		saturation: 1,
+		contributions: [],
 	});
 	const sources: PointLight[] = Array.from(
 		{
@@ -40,23 +38,20 @@ it("sums every circular source and retains canonical radiance across display gra
 		x: 0,
 		y: 0,
 		ambient,
-		maxBrightness: 1,
 		sources,
 	});
 	expect(result.contributions).toHaveLength(12);
-	expect(result.contributions[0]?.distance).toBe(5);
-	expect(result.contributions[0]?.intensity).toBeCloseTo(0.003380408653846154);
-	const totalRadiance = 12 * 0.003380408653846154;
-	expect(result.radiance).toEqual({
-		red: expect.closeTo(totalRadiance),
-		green: expect.closeTo(totalRadiance),
-		blue: expect.closeTo(totalRadiance),
-	});
+	expect(result.contributions).toEqual(
+		sources.map((source) => ({
+			source,
+			intensity: expect.closeTo(0.003380408653846154, 12),
+		})),
+	);
+	expect(result.saturation).toBe(1);
 	const diagonal = readPointLightingFn({
 		x: 4,
 		y: 4,
 		ambient,
-		maxBrightness: 1,
 		sources: [
 			{
 				...sources[0]!,
@@ -80,7 +75,6 @@ it("sums every circular source and retains canonical radiance across display gra
 			color: 0xffffff,
 			intensity: 0.01,
 		},
-		maxBrightness: 0.9,
 		saturation: 0,
 		sources: [
 			source,
@@ -93,7 +87,6 @@ it("sums every circular source and retains canonical radiance across display gra
 			color: 0xffffff,
 			intensity: 0.8,
 		},
-		maxBrightness: 0.9,
 		saturation: 1,
 		sources: [
 			{
@@ -102,5 +95,6 @@ it("sums every circular source and retains canonical radiance across display gra
 			},
 		],
 	});
-	expect(day.radiance).toEqual(night.radiance);
+	expect(night.saturation).toBeCloseTo(8 / 8.01, 12);
+	expect(day.saturation).toBeCloseTo(0.8 / 8.8, 12);
 });
