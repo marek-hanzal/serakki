@@ -47,7 +47,11 @@ const tableFn = (
 			},
 		],
 	});
-const runMoveFx = (outcomes: readonly OutcomeSchema.Type[] = [move]) =>
+const runMoveFx = (
+	outcomes: readonly OutcomeSchema.Type[] = [
+		move,
+	],
+) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const resolved = yield* resolveOutcomeTableFx({
@@ -616,7 +620,10 @@ describe("Move outcome", () => {
 					itemUid: "target",
 					location: locationFn(2, 1),
 				});
-				yield* runMoveFx([move, move]);
+				yield* runMoveFx([
+					move,
+					move,
+				]);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
@@ -779,5 +786,4 @@ describe("Move outcome", () => {
 		);
 		expect(result.transition.events).toEqual([]);
 	});
-
 });
