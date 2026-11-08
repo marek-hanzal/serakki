@@ -22,7 +22,7 @@ export const matchesPatternFn = ({
 	);
 	for (const item of items) {
 		const location = item.location;
-		if (location.scope !== "board" || location.space !== origin.space) continue;
+		if (location.space !== origin.space) continue;
 		const dx = location.position.x - origin.position.x;
 		const dy = location.position.y - origin.position.y;
 		if (Math.abs(dx) > 1 || Math.abs(dy) > 1) continue;

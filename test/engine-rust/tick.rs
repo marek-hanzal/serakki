@@ -29,7 +29,7 @@ fn config_source() -> Value {
 
 fn item(id: &str, item_uid: &str, space: &str, x: u64) -> Value {
     json!({ "id": id, "itemUid": item_uid,
-        "location": { "scope": "board", "space": space, "position": { "x": x, "y": 0 } } })
+        "location": { "space": space, "position": { "x": x, "y": 0 } } })
 }
 
 fn job(id: &str, owner: &str, line: &str, duration_ms: u64) -> Value {

@@ -119,7 +119,6 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 				payload: {
 					itemUid: "water",
 					exactLocation: {
-						scope: "board",
 						space: board.space,
 						position: {
 							x,
@@ -158,8 +157,7 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			payload: {},
 		});
 		const liveSource = current.value.instances.find(({ itemId }) => itemId === source.itemId);
-		if (liveSource?.location.scope !== "board")
-			throw new Error("Missing source after Counter update.");
+		if (liveSource === undefined) throw new Error("Missing source after Counter update.");
 		expect(liveSource.revision).not.toBe(source.revision);
 		const exactTarget = {
 			kind: "slot" as const,

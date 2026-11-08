@@ -48,7 +48,6 @@ const createItem = ({
 		itemUid: "water",
 
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

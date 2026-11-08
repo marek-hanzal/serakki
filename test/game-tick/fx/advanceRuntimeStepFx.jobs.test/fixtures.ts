@@ -70,7 +70,6 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 			revision: `revision:${index}`,
 			item: config.items.workshop!,
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

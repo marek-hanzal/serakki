@@ -24,7 +24,6 @@ import {
 it("orders world assignments atomically, retains unchanged identity, and exposes one committed clock to global and owned Spaces", () => {
 	const config = createTimeOutcomeConfigFn("job");
 	const location = {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

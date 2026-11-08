@@ -41,7 +41,6 @@ const spawnOwnerFx = spawnItemFx({
 	id: "owner",
 	itemUid: "forge",
 	location: {
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -53,7 +52,6 @@ const spawnOwnerFx = spawnItemFx({
 });
 
 const referenceFn = (item: RuntimeItemSchema.Type) => {
-	if (item.location.scope !== "board") throw new Error("Expected a Board owner.");
 	return {
 		itemId: item.id,
 		itemUid: item.item.uid,
@@ -84,8 +82,7 @@ describe("activateRuntimeItemFx", () => {
 						id: `input:${index}`,
 						itemUid,
 						location: {
-							scope: "board",
-							space: owner.location.scope === "board" ? owner.location.space : "",
+							space: owner.location.space,
 							position: {
 								x: index + 1,
 								y: 0,

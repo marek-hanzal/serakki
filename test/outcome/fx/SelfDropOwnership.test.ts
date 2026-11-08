@@ -94,7 +94,6 @@ it("blocks Previous Self Drop into its own room while retaining ready work and a
 			});
 			const legal = yield* readRuntimeFx();
 			expect(legal.items.find(({ id }) => id === "guest-live")?.location).toMatchObject({
-				scope: "board",
 				space: room,
 			});
 			expect(legal.items.find(({ id }) => id === "owner-live")).toEqual(ownerBefore);
@@ -149,7 +148,6 @@ it("blocks Previous Self Drop into a nested owned room and rejects the resulting
 			expect(owner?.inventories?.["room-2"]).toBe(outerSpace);
 			expect(before.items.find(({ id }) => id === nestedId)).toMatchObject({
 				location: {
-					scope: "board",
 					space: outerSpace,
 				},
 				inventories: {

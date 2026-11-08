@@ -176,7 +176,6 @@ const config = GameConfigSchema.parse({
 	},
 });
 const location = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "a",
 	}),
@@ -283,10 +282,7 @@ it("samples canonical sources and the selected Space atmosphere without leaking 
 			// A nested operation can inherit preparation while pinning newer facts.
 			const removed = {
 				...pinned,
-				items: pinned.items.filter(
-					(item) =>
-						item.location.scope !== "board" || item.location.space !== location.space,
-				),
+				items: pinned.items.filter((item) => item.location.space !== location.space),
 			};
 			const afterRemoval = yield* readPreparedFx(location).pipe(
 				Effect.provideService(RuntimeFx, {

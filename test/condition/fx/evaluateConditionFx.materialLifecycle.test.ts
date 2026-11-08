@@ -141,9 +141,7 @@ it.each([
 				});
 				const running = yield* readRuntimeFx();
 				expect(running.jobs).toHaveLength(1);
-				expect(running.items.find((item) => item.id === "material")?.location.scope).toBe(
-					undefined,
-				);
+				expect(running.items.find((item) => item.id === "material")).toBe(undefined);
 				yield* checkPresenceFx(false);
 				yield* advanceRuntimeElapsedFx({
 					elapsedMs: 2000,

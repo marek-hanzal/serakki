@@ -23,7 +23,6 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 					id: itemUid,
 					itemUid,
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

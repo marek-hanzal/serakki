@@ -4,7 +4,7 @@ use crate::create_runtime_item::create;
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_runtime::RuntimeDraft;
-use crate::item_location::{BoardLocation, BoardScope, Position};
+use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeBlockReason;
 use crate::prepared_outcome::Placement;
 use crate::runtime_identity::RuntimeIdentity;
@@ -112,7 +112,6 @@ pub fn spawn(
     let item = create(
         item_uid,
         BoardLocation {
-            scope: BoardScope::Board,
             space: space.to_owned(),
             position,
         },

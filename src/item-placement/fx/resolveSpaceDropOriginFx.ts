@@ -16,7 +16,6 @@ export const resolveSpaceDropOriginFx = Effect.fnUntraced(function* ({
 		space,
 	});
 	return {
-		scope: "board",
 		space,
 		position: {
 			x: Math.floor(size.width / 2),

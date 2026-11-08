@@ -24,7 +24,6 @@ describe("Cheat item spawning", () => {
 				const placed = yield* spawnCheatItemFx({
 					itemUid: "water",
 					exactLocation: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -39,7 +38,6 @@ describe("Cheat item spawning", () => {
 					spawnCheatItemFx({
 						itemUid: "water",
 						exactLocation: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -55,7 +53,6 @@ describe("Cheat item spawning", () => {
 					spawnCheatItemFx({
 						itemUid: "water",
 						exactLocation: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -70,7 +67,6 @@ describe("Cheat item spawning", () => {
 					spawnCheatItemFx({
 						itemUid: "water",
 						exactLocation: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -113,7 +109,6 @@ describe("Cheat item spawning", () => {
 		);
 		expect(result.placed.spawn).toHaveLength(1);
 		expect(result.placed.spawn[0]?.location).toEqual({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

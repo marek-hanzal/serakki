@@ -18,7 +18,6 @@ export const item = {
 	id: "runtime:log",
 	itemUid: "log",
 	location: {
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

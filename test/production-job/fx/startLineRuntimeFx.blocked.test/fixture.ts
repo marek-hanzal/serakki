@@ -114,7 +114,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 		},
 	});
 	const board = (x: number) => ({
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -170,7 +169,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 			item: config.items.water,
 
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

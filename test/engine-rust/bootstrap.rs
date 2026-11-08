@@ -7,7 +7,7 @@ use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_start::start;
 use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::inventory_issue::InventoryIssueReason;
-use serakki_engine_experiment::item_location::{BoardLocation, BoardScope, Position};
+use serakki_engine_experiment::item_location::{BoardLocation, Position};
 use serakki_engine_experiment::new_game_runtime::from_config;
 use serakki_engine_experiment::outcome_attempt::attempt;
 use serakki_engine_experiment::restore_state::from_state;
@@ -55,12 +55,12 @@ fn saved_state() -> Value {
         }}},
         "items": [
             { "id": "owner", "itemUid": "tool",
-              "location": { "scope": "board", "space": HOME, "position": { "x": 0, "y": 0 } },
+              "location": { "space": HOME, "position": { "x": 0, "y": 0 } },
               "counters": { "fuel": { "value": 2.3 } }, "inventories": { "pocket": ROOM },
               "schedule": { "pulse": { "remainingMs": 17, "pulseSequence": 9 } },
               "interactionSequence": 11 },
             { "id": "child", "itemUid": "token",
-              "location": { "scope": "board", "space": ROOM, "position": { "x": 2, "y": 0 } } }
+              "location": { "space": ROOM, "position": { "x": 2, "y": 0 } } }
         ],
         "jobs": [{ "id": "paid", "ownerItemId": "owner", "productionUid": "work", "durationMs": 900, "remainingMs": 375 }]
     })
@@ -360,7 +360,6 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
             RuntimeCheckIssue::LocationUnavailable {
                 item_id: "owner".into(),
                 location: BoardLocation {
-                    scope: BoardScope::Board,
                     space: ROOM.into(),
                     position: Position { x: 3, y: 0 }
                 }

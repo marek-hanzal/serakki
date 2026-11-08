@@ -19,7 +19,6 @@ export const away = readSpaceInstanceIdFn({
 	spaceUid: "away",
 });
 export const boardAtFn = (x: number, y: number, space = home): BoardLocationSchema.Type => ({
-	scope: "board",
 	space,
 	position: {
 		x,

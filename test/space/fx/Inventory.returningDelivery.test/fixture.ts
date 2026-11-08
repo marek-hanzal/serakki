@@ -84,7 +84,6 @@ export const returningInventoryStateFn = () => {
 				room: nested,
 			},
 			location: {
-				scope: "board",
 				space: room,
 				position: {
 					x: 1,
@@ -96,7 +95,6 @@ export const returningInventoryStateFn = () => {
 			id: "room-content",
 			itemUid: "token",
 			location: {
-				scope: "board",
 				space: room,
 				position: {
 					x: 0,
@@ -108,7 +106,6 @@ export const returningInventoryStateFn = () => {
 			id: "nested-content",
 			itemUid: "token",
 			location: {
-				scope: "board",
 				space: nested,
 				position: {
 					x: 0,

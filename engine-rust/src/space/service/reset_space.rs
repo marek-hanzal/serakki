@@ -10,7 +10,7 @@ use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_runtime::RuntimeDraft;
-use crate::item_location::{BoardLocation, BoardScope, Position};
+use crate::item_location::{BoardLocation, Position};
 use crate::resolve_space_instance::instance_id;
 use crate::runtime_identity::RuntimeIdentity;
 
@@ -77,7 +77,6 @@ pub fn reset(
         draft.state.items.push(create(
             &cell.item_uid,
             BoardLocation {
-                scope: BoardScope::Board,
                 space: space.to_owned(),
                 position: Position {
                     x: cell.x,

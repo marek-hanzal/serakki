@@ -274,7 +274,6 @@ describe("main surface", () => {
 			] as const) {
 				const projected = {
 					...item(id, {
-						scope: "board",
 						space: initialBoard.space,
 						position: {
 							x,
@@ -416,7 +415,6 @@ describe("main surface", () => {
 	it("reads coherent target facts from canonical occupancy across metadata, identity and layout changes", () => {
 		const actorStore = Effect.runSync(createMainActorStoreFx());
 		const boardFirst = item("runtime:board-first", {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -426,7 +424,6 @@ describe("main surface", () => {
 			},
 		});
 		const boardSecond = item("runtime:board-second", {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -436,7 +433,6 @@ describe("main surface", () => {
 			},
 		});
 		const boardFar = item("runtime:board-far", {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -561,7 +557,6 @@ describe("main surface", () => {
 		expect(resizedFacts.stableKey).not.toBe(transformedFacts.stableKey);
 
 		const nextSpaceItem = item("runtime:next-space", {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			}),
@@ -648,7 +643,6 @@ describe("main surface", () => {
 		expect(
 			Effect.runSync(
 				surface.readBoardPoseFx({
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "remote",
 					}),

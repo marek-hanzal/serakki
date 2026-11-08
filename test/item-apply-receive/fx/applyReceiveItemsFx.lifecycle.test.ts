@@ -214,7 +214,6 @@ const boardItem = (
 	id,
 	itemUid,
 	location: {
-		scope: "board",
 		space,
 		position: {
 			x,

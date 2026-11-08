@@ -14,7 +14,6 @@ export const readBoardLocationsFn = ({ geometry, space }: ReadBoardLocationsProp
 		geometry,
 	}).map(
 		(position): BoardLocationSchema.Type => ({
-			scope: "board",
 			space,
 			position,
 		}),

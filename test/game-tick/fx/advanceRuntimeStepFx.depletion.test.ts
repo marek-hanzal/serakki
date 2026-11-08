@@ -82,7 +82,6 @@ it("does not announce new work during a Space-reset completion", () => {
 					id,
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

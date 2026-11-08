@@ -206,7 +206,6 @@ export const applyMoveOutcomeFx: (props: {
 	)
 		return yield* blockedFx("no-route");
 	const location: BoardLocationSchema.Type = {
-		scope: "board",
 		space: source.location.space,
 		position: step.position,
 	};

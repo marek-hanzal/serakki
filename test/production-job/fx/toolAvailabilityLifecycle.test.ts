@@ -94,7 +94,6 @@ config.items.forge.production!.lines.push({
 	runtimeMs: 2000,
 });
 const boardFn = (x: number, y = 0) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

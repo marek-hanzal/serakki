@@ -20,7 +20,6 @@ export const order: OrderOutcomeSchema.Type = {
 };
 export const productionUid = order.productionUid;
 export const locationFn = (x: number, y = 0) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

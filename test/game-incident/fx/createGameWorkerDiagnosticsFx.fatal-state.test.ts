@@ -62,7 +62,6 @@ describe("Game fatal-state diagnostics", () => {
 						id: ownerItemId,
 						item: ownerDefinition,
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

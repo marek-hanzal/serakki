@@ -85,7 +85,6 @@ export const spawnCheatItemFx = Effect.fnUntraced(function* ({
 			const plan = yield* planBoardPlacementFx({
 				item,
 				origin: exactLocation ?? {
-					scope: "board",
 					space,
 					position: {
 						x: Math.floor(geometry.width / 2),

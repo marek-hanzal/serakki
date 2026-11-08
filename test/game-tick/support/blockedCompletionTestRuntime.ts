@@ -114,7 +114,6 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			id: blockedCompletionOwnerId,
 			itemUid: "blockedForge",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -128,7 +127,6 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			id: freeCompletionOwnerId,
 			itemUid: "freeForge",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -143,7 +141,6 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 				id: `runtime:blocked-water:${index}`,
 				itemUid: "water",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -158,7 +155,6 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 			id: "runtime:blocked-tool",
 			itemUid: "tool",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -187,7 +183,6 @@ export const prepareBlockedCompletionRuntimeFx = Effect.fn("prepareBlockedComple
 					id: `runtime:completion-blocker:${blockerIndex}`,
 					itemUid: "blocker",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

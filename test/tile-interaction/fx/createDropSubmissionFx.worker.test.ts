@@ -72,7 +72,6 @@ it.each([
 				payload: {
 					itemUid: "water",
 					exactLocation: {
-						scope: "board",
 						space: client.getStatusFn().currentSpace,
 						position: {
 							x: 0,

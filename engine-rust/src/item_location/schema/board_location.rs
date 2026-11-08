@@ -10,15 +10,8 @@ pub struct Position {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BoardLocation {
-    pub scope: BoardScope,
     pub space: String,
     pub position: Position,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub enum BoardScope {
-    #[serde(rename = "board")]
-    Board,
 }
 
 #[derive(Clone, Debug, Deserialize)]

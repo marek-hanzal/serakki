@@ -273,7 +273,6 @@ it("transport still ages the preserved schedule using its step-start physical ru
 			const first = yield* readCheckedFx;
 			const mover = first.runtime.items.find((item) => item.id === "mover")!;
 			expect(mover.location).toMatchObject({
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "room-7",
 				}),

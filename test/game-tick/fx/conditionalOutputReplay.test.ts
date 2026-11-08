@@ -31,7 +31,6 @@ const run = (path: OutputPath, steps: readonly number[], markerDuration = 400) =
 					itemUid: itemId,
 
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

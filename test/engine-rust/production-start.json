@@ -351,7 +351,6 @@
 				"id": "producer",
 				"itemUid": "forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -368,7 +367,6 @@
 				"id": "material:a",
 				"itemUid": "a",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -383,7 +381,6 @@
 				"id": "material:b",
 				"itemUid": "b",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 2,
@@ -395,7 +392,6 @@
 				"id": "material:c",
 				"itemUid": "c",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 3,
@@ -407,7 +403,6 @@
 				"id": "peer",
 				"itemUid": "tool",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 4,
@@ -422,7 +417,6 @@
 				"id": "busy-material",
 				"itemUid": "a",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"old\"]",
 					"position": {
 						"x": 0,
@@ -434,7 +428,6 @@
 				"id": "minimum-owner",
 				"itemUid": "unbounded-forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 6,
@@ -451,7 +444,6 @@
 				"id": "remote-material",
 				"itemUid": "a",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,
@@ -463,7 +455,6 @@
 				"id": "interior-owner",
 				"itemUid": "tool",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"material:a\",\"room\"]",
 					"position": {
 						"x": 0,
@@ -478,7 +469,6 @@
 				"id": "nested-item",
 				"itemUid": "tool",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"interior-owner\",\"room\"]",
 					"position": {
 						"x": 0,
@@ -490,7 +480,6 @@
 				"id": "peer-interior",
 				"itemUid": "tool",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"peer\",\"room\"]",
 					"position": {
 						"x": 0,

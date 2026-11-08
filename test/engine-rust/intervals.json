@@ -216,7 +216,6 @@
 					}
 				},
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,
@@ -247,7 +246,6 @@
 					}
 				},
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -273,7 +271,6 @@
 				"id": "blocker",
 				"itemUid": "blocker",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,

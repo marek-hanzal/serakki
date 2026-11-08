@@ -110,7 +110,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		id: "inside",
 		itemUid: "machine",
 		location: {
-			scope: "board",
 			space: inventory,
 			position: {
 				x: 0,

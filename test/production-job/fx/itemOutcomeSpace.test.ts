@@ -100,7 +100,6 @@ it("remote output drops around the destination center while navigation and rules
 		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
 	).toEqual([
 		{
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room",
 			}),
@@ -110,7 +109,6 @@ it("remote output drops around the destination center while navigation and rules
 			},
 		},
 		{
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room",
 			}),
@@ -210,7 +208,6 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		runtime.items.filter(({ item }) => item.uid === "token").map(({ location }) => location),
 	).toEqual([
 		{
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room",
 			}),
@@ -220,7 +217,6 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 			},
 		},
 		{
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room",
 			}),
@@ -234,7 +230,6 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 		runtime.items.find(({ id, item }) => item.uid === "upgrade" && !id.startsWith("blocker:"))
 			?.location,
 	).toEqual({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -292,12 +287,10 @@ it("places random output on the addressed Board after navigation while rules kee
 	expect(tokens).toHaveLength(2);
 	for (const { location } of tokens) {
 		expect(location).toMatchObject({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room",
 			}),
 		});
-		if (location.scope !== "board") throw new Error("Expected Board output");
 		expect(location.position.x).toBeGreaterThanOrEqual(0);
 		expect(location.position.x).toBeLessThan(3);
 		expect(location.position.y).toBe(0);

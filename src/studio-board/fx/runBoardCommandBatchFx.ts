@@ -188,7 +188,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						payload: {
 							itemUid,
 							exactLocation: {
-								scope: "board",
 								space,
 								position: {
 									x,
@@ -294,7 +293,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						payload: {},
 					});
 					const source = instances.find((item) => item.itemId === itemId);
-					if (source?.location.scope !== "board")
+					if (source === undefined)
 						return yield* Effect.fail(
 							new Error(
 								`Board item instance ${readSingleLineValueFn(itemId)} does not exist.`,
@@ -302,7 +301,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						);
 					const occupant = instances.find(
 						({ location }) =>
-							location.scope === "board" &&
 							location.space === space &&
 							location.position.x === x &&
 							location.position.y === y,
@@ -319,7 +317,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							target: {
 								kind: "slot",
 								location: {
-									scope: "board",
 									space,
 									position: {
 										x,

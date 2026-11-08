@@ -77,7 +77,6 @@ it("omits a started Job erased by a Space reset in a later step of the same comm
 					id,
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

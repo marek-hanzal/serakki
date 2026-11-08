@@ -233,7 +233,6 @@ export const runChain = (
 					id: owners[key].ownerItemId,
 					itemUid: `producer${key}`,
 					location: {
-						scope: "board",
 						space,
 						position: {
 							x: index * 2,

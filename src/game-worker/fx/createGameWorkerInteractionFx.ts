@@ -1,6 +1,6 @@
 import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { Effect, FiberSet } from "effect";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -128,25 +128,18 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		);
 		const reason = match(source)
 			.returnType<Interaction["invalidated"]>()
-			.with(
-				{
-					location: {
-						scope: "board",
-					},
-				},
-				(source) => {
-					if (
-						!isSameGridLocationFn({
-							left: source.location,
-							right: selected.source.location,
-						})
-					)
-						return "source-moved";
-					return selected.hold !== null && source.itemHoldId !== selected.hold.holdId
-						? "source-unavailable"
-						: null;
-				},
-			)
+			.with(P.nonNullable, (source) => {
+				if (
+					!isSameGridLocationFn({
+						left: source.location,
+						right: selected.source.location,
+					})
+				)
+					return "source-moved";
+				return selected.hold !== null && source.itemHoldId !== selected.hold.holdId
+					? "source-unavailable"
+					: null;
+			})
 			.otherwise(() => "source-unavailable");
 		if (reason === null) return;
 		interaction.invalidated = reason;
@@ -287,7 +280,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		source: RuntimeSchema.Type["items"][number],
 	) => {
 		const candidateItemIds: string[] = [];
-		if (!enabled || source.location.scope !== "board")
+		if (!enabled)
 			return {
 				enabled: false,
 				candidateItemIds,
@@ -307,7 +300,6 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			if (
 				item.id === source.id ||
 				!isItemAvailableFn(item) ||
-				item.location.scope !== "board" ||
 				item.location.space !== source.location.space
 			)
 				continue;

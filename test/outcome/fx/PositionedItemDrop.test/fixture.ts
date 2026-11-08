@@ -21,7 +21,6 @@ export const locationFn = (
 		spaceUid: "remote",
 	}),
 ): BoardLocationSchema.Type => ({
-	scope: "board",
 	space,
 	position: {
 		x,

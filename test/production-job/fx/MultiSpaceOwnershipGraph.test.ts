@@ -142,7 +142,6 @@ const moveOwnerToSpaceFx = Effect.fn("moveOwnerToSpaceFx")(function* (space: str
 						? {
 								...item,
 								location: {
-									scope: "board" as const,
 									space,
 									position: {
 										x: 0,
@@ -163,7 +162,6 @@ const prepareTravelFx = Effect.fn("prepareTravelFx")(function* () {
 		id: "runtime:permit",
 		itemUid: "permit",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -218,7 +216,6 @@ describe("multi-space owner ownership graph", () => {
 					id: "runtime:destination-permit",
 					itemUid: "permit",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "remote",
 						}),
@@ -244,7 +241,6 @@ describe("multi-space owner ownership graph", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "ingot" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "remote",
@@ -255,7 +251,6 @@ describe("multi-space owner ownership graph", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "tool" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "remote",
@@ -266,7 +261,6 @@ describe("multi-space owner ownership graph", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "ingot" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "home",

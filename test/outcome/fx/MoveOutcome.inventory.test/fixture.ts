@@ -214,7 +214,6 @@ export const setupFx = Effect.gen(function* () {
 			id,
 			itemUid,
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "cleared",
 				}),

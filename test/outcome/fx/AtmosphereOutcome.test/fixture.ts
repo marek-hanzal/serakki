@@ -165,7 +165,6 @@ export const settleFx = (
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const origin = {
-				scope: "board" as const,
 				space,
 				position: {
 					x: 0,

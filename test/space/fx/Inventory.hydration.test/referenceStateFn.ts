@@ -8,7 +8,6 @@ export const referenceNames = [
 	"board",
 ] as const;
 const originFn = (space: string, x: number) => ({
-	scope: "board" as const,
 	space,
 	position: {
 		x,

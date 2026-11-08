@@ -167,7 +167,6 @@ const runFn = (steps: number[], destination: SpaceDestinationSchema.Type = "prev
 					id,
 					itemUid: id,
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "start",
 						}),

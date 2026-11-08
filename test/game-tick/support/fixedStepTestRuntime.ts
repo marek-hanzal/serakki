@@ -134,7 +134,6 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 		id: "runtime:enabler",
 		itemUid: "enabler",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -148,7 +147,6 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 		id: "runtime:dependent",
 		itemUid: "dependent",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -162,7 +160,6 @@ export const prepareFixedStepRuntimeFx = Effect.fn("prepareFixedStepRuntimeFx")(
 		id: "runtime:permit:initial",
 		itemUid: "permit",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

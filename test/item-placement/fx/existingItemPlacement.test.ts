@@ -21,7 +21,6 @@ const inventory = readSpaceInstanceIdFn({
 	ownerItemId: "source",
 });
 const boardFn = (x: number, y: number, space = home) => ({
-	scope: "board" as const,
 	space,
 	position: {
 		x,

@@ -43,7 +43,6 @@ it.each<TimeOutcomePath>([
 						id: itemUid,
 						itemUid,
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

@@ -106,7 +106,6 @@ export const fixtureFn = () => {
 			id: `blocker:${x}`,
 			itemUid: "upgrade",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "room",
 				}),

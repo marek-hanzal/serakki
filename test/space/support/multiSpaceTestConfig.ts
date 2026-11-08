@@ -216,7 +216,6 @@ export const multiSpaceTestConfig = GameConfigSchema.parse({
 });
 
 export const boardLocation = (space: string, x: number) => ({
-	scope: "board" as const,
 	space,
 	position: {
 		x,

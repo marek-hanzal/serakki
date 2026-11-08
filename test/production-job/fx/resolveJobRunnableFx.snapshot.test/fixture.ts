@@ -125,7 +125,6 @@ export const config = GameConfigSchema.parse({
 export const preparedConfig = prepareGameConfigFn(config);
 export const line = config.items.forge.production!.lines[0];
 export const board = {
-	scope: "board",
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

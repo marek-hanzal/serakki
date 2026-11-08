@@ -296,7 +296,6 @@ export const inventoryStateFn = (
 			id,
 			itemUid,
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

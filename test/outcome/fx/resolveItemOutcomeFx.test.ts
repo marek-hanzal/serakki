@@ -181,7 +181,6 @@ const createOriginFx = () => {
 		id: "origin",
 		itemUid: "source",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -217,7 +216,6 @@ describe("Item Outcome admission", () => {
 						],
 					},
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -243,7 +241,6 @@ describe("Item Outcome admission", () => {
 						],
 					},
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -296,7 +293,6 @@ describe("Item Outcome admission", () => {
 						],
 					},
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -321,7 +317,6 @@ describe("Item Outcome admission", () => {
 						],
 					},
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

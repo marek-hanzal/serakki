@@ -486,7 +486,6 @@ it("coalesces 1000 interaction targets and clears pending preview before an expl
 				target: {
 					kind: "slot",
 					location: {
-						scope: "board",
 						space: client.getStatusFn().currentSpace,
 						position: {
 							x: 0,

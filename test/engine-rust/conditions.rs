@@ -47,11 +47,11 @@ fn state() -> CheckpointState {
         "spaceUidByInstance": { "home": "home" },
         "items": [{
             "id": "owner", "itemUid": "workshop",
-            "location": { "scope": "board", "space": "home", "position": { "x": 2, "y": 2 } },
+            "location": { "space": "home", "position": { "x": 2, "y": 2 } },
             "counters": { "charge": { "value": 2.31 } }
         }, {
             "id": "peer", "itemUid": "peer",
-            "location": { "scope": "board", "space": "home", "position": { "x": 3, "y": 2 } }
+            "location": { "space": "home", "position": { "x": 3, "y": 2 } }
         }],
         "jobs": []
     }))

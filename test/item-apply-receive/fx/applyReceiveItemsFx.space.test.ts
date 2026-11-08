@@ -99,7 +99,6 @@ const boardItem = (
 	id,
 	itemUid: itemId,
 	location: {
-		scope: "board" as const,
 		space,
 		position: {
 			x,
@@ -140,9 +139,6 @@ const attemptFx = (drop = false) =>
 		const before = yield* readRuntimeFx();
 		const source = before.items.find((item) => item.id === "runtime:source")!;
 		const target = before.items.find((item) => item.id === "runtime:target")!;
-		if (source.location.scope !== "board" || target.location.scope !== "board") {
-			return yield* Effect.die(new Error("Expected Board participants"));
-		}
 		const attempt = drop
 			? yield* Effect.result(
 					dropItemFx({
@@ -294,7 +290,6 @@ describe("receiver-owned Space interaction", () => {
 			expect(
 				result.after.items.find((item) => item.id === "runtime:source")?.location,
 			).toEqual({
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "room-7",
 				}),
@@ -465,7 +460,6 @@ describe("receiver-owned Space interaction", () => {
 				},
 			},
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "room-7",
 				}),
@@ -568,12 +562,11 @@ describe("receiver-owned Space interaction", () => {
 		});
 		const output = result.after.items.find((item) => item.item.uid === "output");
 		expect(output?.location).toMatchObject({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
 		});
-		if (output?.location.scope === "board") {
+		if (output !== undefined) {
 			expect(
 				Math.abs(output.location.position.x - 3) + Math.abs(output.location.position.y),
 			).toBe(1);
@@ -650,7 +643,6 @@ describe("receiver-owned Space interaction", () => {
 		expect(result.attempt._tag === "Success").toBe(true);
 		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
 		expect(result.after.items.find((item) => item.item.uid === "output")?.location).toEqual({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

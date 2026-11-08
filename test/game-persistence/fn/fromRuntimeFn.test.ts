@@ -30,7 +30,6 @@ it("creates a detached complete state that constructs one fresh session", async 
 				id: "runtime:later",
 				itemUid: "water",
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "initial",
 					}),

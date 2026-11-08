@@ -33,7 +33,6 @@ fn fixture(source: Value) -> (GameConfig, CheckpointState) {
 
 fn origin(x: u64) -> BoardLocation {
     BoardLocation {
-        scope: serakki_engine_experiment::item_location::BoardScope::Board,
         space: HOME.into(),
         position: Position { x, y: 0 },
     }

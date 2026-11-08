@@ -131,7 +131,6 @@ const createOriginFx = () => {
 		id: "origin",
 		itemUid: "source",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -307,7 +306,6 @@ describe("resolveOutcomeTableFx", () => {
 					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -464,7 +462,6 @@ describe("resolveOutcomeTableFx", () => {
 					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -561,7 +558,6 @@ describe("resolveOutcomeTableFx", () => {
 						definitions: definitions,
 						ownerItemId: "test-outcome-owner",
 						origin: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -666,7 +662,6 @@ describe("resolveOutcomeTableFx", () => {
 					definitions: definitions,
 					ownerItemId: "test-outcome-owner",
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

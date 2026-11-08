@@ -15,7 +15,6 @@ const board = (
 	}),
 ) =>
 	({
-		scope: "board",
 		space,
 		position: {
 			x,
@@ -25,7 +24,6 @@ const board = (
 
 const otherBoard = (x: number) =>
 	({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "remote",
 		}),

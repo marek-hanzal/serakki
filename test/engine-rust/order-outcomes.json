@@ -201,7 +201,6 @@
 				"id": "controller",
 				"itemUid": "controller",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -218,7 +217,6 @@
 				"id": "a",
 				"itemUid": "machine",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 2,
@@ -238,7 +236,6 @@
 				"id": "b",
 				"itemUid": "machine",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 3,
@@ -258,7 +255,6 @@
 				"id": "c",
 				"itemUid": "machine",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,

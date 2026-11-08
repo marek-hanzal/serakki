@@ -68,7 +68,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 					id,
 					itemUid: "source",
 					location: {
-						scope: "board",
 						space,
 						position: {
 							x,
@@ -78,7 +77,6 @@ it("uses actual destination center without inspecting receiving Lines or drawing
 				});
 			const runtime = yield* readRuntimeFx();
 			const expected = {
-				scope: "board",
 				space,
 				position: {
 					x: 3,

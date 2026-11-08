@@ -40,7 +40,6 @@ const applyInventoryOutcomeFx = (
 				definitions: config.items.warehouse,
 				ownerItemId: "first",
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -146,9 +145,7 @@ describe("Inventory", () => {
 		});
 		expect(
 			result.second.items.filter(
-				(item) =>
-					item.location.scope === "board" &&
-					(item.location.space === firstSpace || item.location.space === secondSpace),
+				(item) => item.location.space === firstSpace || item.location.space === secondSpace,
 			),
 		).toHaveLength(2);
 		expect(result.removed.currentSpace).toBe(
@@ -163,9 +160,7 @@ describe("Inventory", () => {
 		});
 		expect(
 			result.removed.items.some(
-				(item) =>
-					item.location.scope === "board" &&
-					(item.location.space === firstSpace || item.location.space === secondSpace),
+				(item) => item.location.space === firstSpace || item.location.space === secondSpace,
 			),
 		).toBe(false);
 	});
@@ -198,9 +193,7 @@ describe("Inventory", () => {
 				});
 				const global = yield* readRuntimeFx();
 				const globalToken = global.items.find(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === global.currentSpace,
+					(item) => item.location.space === global.currentSpace,
 				)!;
 				yield* removeInventoryItemFx(globalToken.id);
 				yield* applyInventoryOutcomeFx(config, {
@@ -210,9 +203,7 @@ describe("Inventory", () => {
 				const globalReentry = yield* readRuntimeFx();
 				const first = yield* enterInventoryFx("first");
 				const originalToken = first.items.find(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === first.currentSpace,
+					(item) => item.location.space === first.currentSpace,
 				)!;
 				yield* removeInventoryItemFx(originalToken.id);
 				const repeated = yield* enterInventoryFx("first");
@@ -251,9 +242,7 @@ describe("Inventory", () => {
 		);
 		expect(
 			result.globalReentry.items.filter(
-				(item) =>
-					item.location.scope === "board" &&
-					item.location.space === result.global.currentSpace,
+				(item) => item.location.space === result.global.currentSpace,
 			),
 		).toEqual([]);
 		expect(result.first.currentSpace).not.toBe(result.global.currentSpace);
@@ -272,9 +261,7 @@ describe("Inventory", () => {
 		);
 		expect(
 			result.repeated.items.filter(
-				(item) =>
-					item.location.scope === "board" &&
-					item.location.space === result.first.currentSpace,
+				(item) => item.location.space === result.first.currentSpace,
 			),
 		).toEqual([]);
 		expect(result.second.currentSpace).toBe(
@@ -306,9 +293,7 @@ describe("Inventory", () => {
 			});
 		}
 		const secondToken = result.second.items.find(
-			(item) =>
-				item.location.scope === "board" &&
-				item.location.space === result.second.currentSpace,
+			(item) => item.location.space === result.second.currentSpace,
 		)!;
 		expect(secondToken.id).not.toBe(result.originalToken.id);
 		const state = StateSchema.parse(

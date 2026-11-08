@@ -282,7 +282,6 @@ export const setupFx = Effect.gen(function* () {
 		id: "mover",
 		itemUid: "mover",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "initial",
 			}),
@@ -296,7 +295,6 @@ export const setupFx = Effect.gen(function* () {
 		id: "target",
 		itemUid: "old",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "initial",
 			}),

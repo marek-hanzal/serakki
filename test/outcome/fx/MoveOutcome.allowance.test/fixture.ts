@@ -75,7 +75,6 @@ export const setupFx = Effect.gen(function* () {
 			id,
 			itemUid,
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -101,7 +100,6 @@ export const applyFx = (
 				},
 				ownerItemId: "moving",
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),

@@ -68,7 +68,6 @@ const applyFx = (outcome: OutcomeSchema.Type[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const origin = {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "remote",
 				}),
@@ -148,11 +147,10 @@ it("resets only the outcome origin space, preserving authored item/reset order a
 	);
 	const untouched = result.before.items.find(
 		(entry) =>
-			entry.location.scope === "board" &&
 			entry.location.space ===
-				readSpaceInstanceIdFn({
-					spaceUid: "start",
-				}),
+			readSpaceInstanceIdFn({
+				spaceUid: "start",
+			}),
 	)!;
 	expect(result.after.items.find((entry) => entry.id === untouched.id)).toBe(untouched);
 	expect(result.after.spaceUidByInstance).toEqual({
@@ -167,11 +165,10 @@ it("resets only the outcome origin space, preserving authored item/reset order a
 		result.after.items
 			.filter(
 				(entry) =>
-					entry.location.scope === "board" &&
 					entry.location.space ===
-						readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
+					readSpaceInstanceIdFn({
+						spaceUid: "remote",
+					}),
 			)
 			.map((entry) => entry.item.uid),
 	).toEqual([
@@ -234,12 +231,10 @@ it("creates and replaces explicit target spaces without moving the player or ret
 		})]: "next",
 	});
 	expect(
-		result.after.items
-			.filter((entry) => entry.location.scope === "board")
-			.map((entry) => [
-				entry.location.scope === "board" ? entry.location.space : undefined,
-				entry.item.uid,
-			]),
+		result.after.items.map((entry) => [
+			entry.location.space,
+			entry.item.uid,
+		]),
 	).toEqual(
 		expect.arrayContaining([
 			[

@@ -66,10 +66,7 @@ export const fillBoardFx = Effect.fn(function* () {
 		for (let x = 0; x < 5; x += 1) {
 			if (
 				runtime.items.some(
-					({ location }) =>
-						location.scope === "board" &&
-						location.position.x === x &&
-						location.position.y === y,
+					({ location }) => location.position.x === x && location.position.y === y,
 				)
 			)
 				continue;

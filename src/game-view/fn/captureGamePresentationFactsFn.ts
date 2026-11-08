@@ -64,7 +64,7 @@ export const captureGamePresentationFactsFn = ({
 		if (previousLocations === undefined) {
 			previousLocations = new Map();
 			for (const item of transition.previousRuntime?.items ?? []) {
-				if (item.location.scope === "board") previousLocations.set(item.id, item.location);
+				previousLocations.set(item.id, item.location);
 			}
 		}
 		return previousLocations.get(itemId);

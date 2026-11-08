@@ -10,7 +10,6 @@ const owner = {
 	id: "runtime:forge",
 	item: config.items.forge,
 	location: {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

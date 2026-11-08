@@ -68,10 +68,13 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
     source["config"]["items"]["machine"]["conditions"][0]["root"]["children"][1]["max"] =
         json!(721);
     for y in 1..=2 {
-        source["state"]["items"].as_array_mut().unwrap().push(json!({
-            "id":format!("stock:{y}"), "itemUid":"stock",
-            "location":{"scope":"board","space":"[\"global\",\"home\"]","position":{"x":4,"y":y}}
-        }));
+        source["state"]["items"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "id":format!("stock:{y}"), "itemUid":"stock",
+                "location":{"space":"[\"global\",\"home\"]","position":{"x":4,"y":y}}
+            }));
     }
     let order = json!({"type":"order","target":{"type":"query","itemUid":"machine","distance":"any"},"productionUid":"spend"});
     add_line(

@@ -132,7 +132,6 @@ it("Board consumption destroys the container and interior work while an independ
 				},
 			},
 			location: {
-				scope: "board",
 				space: room,
 				position: {
 					x: 0,
@@ -149,7 +148,6 @@ it("Board consumption destroys the container and interior work while an independ
 				},
 			},
 			location: {
-				scope: "board",
 				space: independent,
 				position: {
 					x: 0,
@@ -352,7 +350,6 @@ it("removing both interaction participants destroys their Inventory but preserve
 		id: "interior",
 		itemUid: "token",
 		location: {
-			scope: "board",
 			space: room,
 			position: {
 				x: 0,

@@ -22,8 +22,7 @@ describe("Inventory lifecycle", () => {
 			spaceUid: "initial",
 		});
 		state.spaceUidByInstance[ownersSpace] = "initial";
-		for (const item of state.items)
-			if (item.location.scope === "board") item.location.space = ownersSpace;
+		for (const item of state.items) item.location.space = ownersSpace;
 		config.spaces.find(({ uid }) => uid === "room-7")!.board = [
 			{
 				itemUid: "token",
@@ -66,9 +65,7 @@ describe("Inventory lifecycle", () => {
 		expect(result.second.previousSpace).toBe(result.first.currentSpace);
 		expect(result.removed.currentSpace).toBe(home);
 		expect(result.removed.spaceUidByInstance[home]).toBe("room-7");
-		const homeItems = result.rebuilt.items.filter(
-			(item) => item.location.scope === "board" && item.location.space === home,
-		);
+		const homeItems = result.rebuilt.items.filter((item) => item.location.space === home);
 		expect(homeItems).toHaveLength(1);
 		for (const item of homeItems)
 			expect(result.removed.items.find(({ id }) => id === item.id)).toBe(item);
@@ -94,11 +91,7 @@ describe("Inventory lifecycle", () => {
 		expect(result.removed.previousSpace).toBe(result.first.currentSpace);
 		expect(result.removed.spaceUidByInstance[result.second.currentSpace]).toBeUndefined();
 		expect(
-			result.removed.items.some(
-				(item) =>
-					item.location.scope === "board" &&
-					item.location.space === result.second.currentSpace,
-			),
+			result.removed.items.some((item) => item.location.space === result.second.currentSpace),
 		).toBe(false);
 		expect(result.reused.currentSpace).toBe(result.first.currentSpace);
 	});
@@ -116,9 +109,7 @@ describe("Inventory lifecycle", () => {
 			Effect.gen(function* () {
 				const outer = yield* enterInventoryFx("first");
 				const child = outer.items.find(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === outer.currentSpace,
+					(item) => item.location.space === outer.currentSpace,
 				)!;
 				const inner = yield* enterInventoryFx(child.id);
 				const removed = yield* removeInventoryItemFx("first");
@@ -199,9 +190,7 @@ describe("Inventory lifecycle", () => {
 			Effect.gen(function* () {
 				const outer = yield* enterInventoryFx("first");
 				const child = outer.items.find(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === outer.currentSpace,
+					(item) => item.location.space === outer.currentSpace,
 				)!;
 				const inner = yield* enterInventoryFx(child.id);
 				yield* enterInventoryFx("first");
@@ -229,11 +218,7 @@ describe("Inventory lifecycle", () => {
 		expect(result.reset.spaceUidByInstance[result.inner.currentSpace]).toBeUndefined();
 		expect(result.reset.previousSpace).toBeUndefined();
 		expect(
-			result.reset.items.filter(
-				(item) =>
-					item.location.scope === "board" &&
-					item.location.space === result.outer.currentSpace,
-			),
+			result.reset.items.filter((item) => item.location.space === result.outer.currentSpace),
 		).toHaveLength(1);
 	});
 });

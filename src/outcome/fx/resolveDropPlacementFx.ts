@@ -82,7 +82,6 @@ export const resolveDropPlacementFx = Effect.fnUntraced(function* ({
 		};
 	} else if (destination.type === "position") {
 		placementOrigin = {
-			scope: "board",
 			space: resolved.space,
 			position: {
 				x: destination.x,

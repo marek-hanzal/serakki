@@ -33,7 +33,6 @@ const runtimeWithIdsFn = (ids: readonly string[]) =>
 			item: startTestConfig.items.tree,
 			revision: `revision:${index}`,
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: index < 6 ? "start" : "remote",
 				}),

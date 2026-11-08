@@ -188,7 +188,6 @@ const item = (id: string, itemUid: string, x: number) => ({
 	id,
 	itemUid,
 	location: {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

@@ -39,7 +39,6 @@ export const definition = ItemSchema.parse({
 	},
 });
 export const board = {
-	scope: "board",
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

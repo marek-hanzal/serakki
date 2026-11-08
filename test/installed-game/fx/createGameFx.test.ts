@@ -489,7 +489,6 @@ describe("createGameFx", () => {
 						itemId: source.id,
 						itemUid: source.itemUid,
 						location: {
-							scope: "board",
 							space: board.value.board.space,
 							position: source.position,
 						},
@@ -678,7 +677,6 @@ describe("createGameFx", () => {
 						itemId: source.id,
 						itemUid: source.itemUid,
 						location: {
-							scope: "board",
 							space: board.value.board.space,
 							position: source.position,
 						},

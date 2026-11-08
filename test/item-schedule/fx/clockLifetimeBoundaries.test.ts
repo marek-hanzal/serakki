@@ -12,7 +12,6 @@ import { tickClockFx } from "./clockSchedule.test/fixture";
 import { createTemporaryMaterialLifecycleTestConfig } from "./temporaryMaterialLifecycle.test/createTemporaryMaterialLifecycleTestConfig";
 
 const board = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "initial",
 	}),
@@ -224,7 +223,6 @@ describe("Clock lifetime boundaries", () => {
 		expect(result.items.some((item) => item.id === "material")).toBe(false);
 		expect(result.items.find((item) => item.item.uid === "residue")).toMatchObject({
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "initial",
 				}),

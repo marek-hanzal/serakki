@@ -163,7 +163,6 @@ const itemFn = (runtime: RuntimeSchema.Type, id: string) => {
 };
 const referenceFn = (runtime: RuntimeSchema.Type, id: string) => {
 	const item = itemFn(runtime, id);
-	assert.ok(item.location.scope === "board");
 	return {
 		itemId: item.id,
 		itemUid: item.item.uid,
@@ -688,7 +687,6 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 								target: {
 									kind: "slot",
 									location: {
-										scope: "board",
 										space: home,
 										position: {
 											x: 3,
@@ -756,7 +754,6 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 						payload: {
 							itemUid: "bar",
 							exactLocation: {
-								scope: "board",
 								space: home,
 								position: {
 									x: 0,

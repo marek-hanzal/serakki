@@ -67,7 +67,6 @@ describe("createGameSessionFx / transition replay", () => {
 					id: "runtime:transition:ordered",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

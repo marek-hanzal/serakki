@@ -22,7 +22,6 @@ describe("craft job completion transition", () => {
 					id: "runtime:tool",
 					itemUid: "item:tool",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -52,7 +51,6 @@ describe("craft job completion transition", () => {
 						uid: "item:product",
 					}),
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -67,7 +65,6 @@ describe("craft job completion transition", () => {
 						uid: "item:tool",
 					}),
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -106,7 +103,6 @@ describe("craft job completion transition", () => {
 						uid: "item:bonus",
 					}),
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

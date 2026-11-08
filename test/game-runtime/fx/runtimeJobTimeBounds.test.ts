@@ -42,7 +42,6 @@ it.each([
 					id: "owner",
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

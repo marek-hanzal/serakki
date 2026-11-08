@@ -50,7 +50,6 @@ it.each([
 	if (reason === "missing-space") state.spaceUidByInstance[room] = "absent";
 	if (reason === "self-contained")
 		state.items[0]!.location = {
-			scope: "board",
 			space: room,
 			position: {
 				x: 0,

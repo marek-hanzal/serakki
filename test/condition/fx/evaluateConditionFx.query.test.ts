@@ -142,7 +142,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 				itemUid: "source",
 
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -157,7 +156,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 				itemUid: "tree",
 
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -172,7 +170,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 				itemUid: "tree",
 
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -187,7 +184,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 				itemUid: "tree",
 
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -199,7 +195,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const exists = yield* evaluateQueryFx({
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -219,7 +214,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const count = yield* evaluateQueryFx({
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -240,7 +234,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const range = yield* evaluateQueryFx({
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -261,7 +254,6 @@ it("evaluates exists, exact count, and inclusive range over matching identities"
 			});
 			const rejected = yield* evaluateQueryFx({
 				origin: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -374,7 +366,6 @@ it.each([
 						id: `tree-${index}`,
 						itemUid: "tree",
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -387,7 +378,6 @@ it.each([
 				}
 				return yield* evaluateQueryFx({
 					origin: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

@@ -55,7 +55,6 @@ const config = GameConfigSchema.parse({
 	),
 });
 const locationFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -65,7 +64,6 @@ const locationFn = (x: number) => ({
 	},
 });
 const referenceFn = (item: RuntimeItemSchema.Type): BoardItemReference => {
-	if (item.location.scope !== "board") throw new Error("Expected a Board Item.");
 	return {
 		itemId: item.id,
 		itemUid: item.item.uid,

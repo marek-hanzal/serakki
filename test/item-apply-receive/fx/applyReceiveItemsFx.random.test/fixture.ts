@@ -103,7 +103,6 @@ export const initialState = StateSchema.parse({
 			itemUid: "source",
 
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -123,7 +122,6 @@ export const initialState = StateSchema.parse({
 			},
 
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

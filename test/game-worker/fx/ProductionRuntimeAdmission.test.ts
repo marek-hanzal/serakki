@@ -96,7 +96,6 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 							itemId: actor.id,
 							itemUid: actor.itemUid,
 							location: {
-								scope: "board",
 								space: board.space,
 								position: actor.position,
 							},

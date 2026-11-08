@@ -119,7 +119,6 @@ export const boardLocation = (x: number) => {
 			x,
 			y: 0,
 		},
-		scope: "board" as const,
 	};
 };
 

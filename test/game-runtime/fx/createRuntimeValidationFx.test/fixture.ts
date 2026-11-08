@@ -63,7 +63,6 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		item: loaded.itemById.get("tree")!,
 		revision: `revision:${id}`,
 		location: {
-			scope: "board",
 			space,
 			position: {
 				x,

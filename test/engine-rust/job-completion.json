@@ -313,7 +313,6 @@
 					}
 				},
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -325,7 +324,6 @@
 				"id": "sweeper",
 				"itemUid": "sweeper",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -337,7 +335,6 @@
 				"id": "stock",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 2,

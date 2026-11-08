@@ -522,7 +522,6 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					payload: {
 						itemUid: "water",
 						exactLocation: {
-							scope: "board",
 							space: oldGame.getStatusFn().currentSpace,
 							position: {
 								x: 1,

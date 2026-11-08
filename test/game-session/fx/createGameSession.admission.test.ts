@@ -176,7 +176,6 @@ describe("createGameSessionFx / synchronous admission", () => {
 					id: "runtime:water:ui",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

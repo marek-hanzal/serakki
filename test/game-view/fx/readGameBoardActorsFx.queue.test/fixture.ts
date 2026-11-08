@@ -203,7 +203,6 @@ export const runtimeItemFn = (
 		revision: `revision:${id}`,
 		item: queueConfig.itemById.get(uid),
 		location: {
-			scope: "board",
 			space,
 			position: {
 				x,

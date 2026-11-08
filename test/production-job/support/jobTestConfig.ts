@@ -182,7 +182,6 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 		id: "runtime:forge",
 		itemUid: "forge",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -197,7 +196,6 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 			id: index === 0 ? "runtime:water" : `runtime:water:${index}`,
 			itemUid: "water",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -213,7 +211,6 @@ export const prepareJobLineFx = Effect.fn("prepareJobLineFx")(function* () {
 			id: index === 0 ? "runtime:tool" : `runtime:tool:${index}`,
 			itemUid: "tool",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

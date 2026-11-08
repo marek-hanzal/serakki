@@ -61,7 +61,6 @@ export const createBoardActorHydratorFx = Effect.fn("createBoardActorHydratorFx"
 					id: actor.id,
 					itemUid: actor.itemUid,
 					location: {
-						scope: "board",
 						space: board.space,
 						position: actor.position,
 					},

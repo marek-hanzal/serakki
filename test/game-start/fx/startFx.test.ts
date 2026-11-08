@@ -55,7 +55,6 @@ describe("startFx", () => {
 		expect(runtime.time).toBe(360);
 		expect(runtime.items.map((item) => item.location)).toEqual([
 			{
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "start",
 				}),
@@ -65,7 +64,6 @@ describe("startFx", () => {
 				},
 			},
 			{
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "logs",
 				}),
@@ -120,7 +118,6 @@ describe("startFx", () => {
 							x: 0,
 							y: 0,
 						},
-						scope: "board",
 					},
 				});
 				const before = yield* readRuntimeFx();

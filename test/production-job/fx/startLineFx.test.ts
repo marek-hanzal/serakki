@@ -14,7 +14,6 @@ const props = {
 	productionUid: "line:forge:run",
 };
 const boardFn = (x: number, y = 0) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

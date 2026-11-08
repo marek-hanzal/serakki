@@ -124,7 +124,6 @@
 				"id": "owner",
 				"itemUid": "forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"metric\"]",
 					"position": {
 						"x": 0,
@@ -136,7 +135,6 @@
 				"id": "a",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"metric\"]",
 					"position": {
 						"x": 2,
@@ -151,7 +149,6 @@
 				"id": "b",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"metric\"]",
 					"position": {
 						"x": 3,
@@ -163,7 +160,6 @@
 				"id": "inside-a",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"a\",\"room\"]",
 					"position": {
 						"x": 0,

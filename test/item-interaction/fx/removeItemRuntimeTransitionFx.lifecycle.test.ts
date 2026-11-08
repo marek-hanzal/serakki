@@ -22,7 +22,6 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 		id: "runtime:forge",
 		itemUid: "forge",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -37,7 +36,6 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 			id: `runtime:water:${index}`,
 			itemUid: "water",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -53,7 +51,6 @@ const prepareIdleOwnerInputsFx = Effect.fn("prepareIdleOwnerInputsFx")(function*
 		id: "runtime:tool",
 		itemUid: "tool",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -194,7 +191,6 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 			itemId: startProps.ownerItemId,
 			itemUid: "forge",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -216,7 +212,7 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 		expect(
 			result.runtime.items
 				.filter((item) => item.item.uid === "water" || item.item.uid === "tool")
-				.every((item) => item.location.scope === "board"),
+				.every((item) => item.location.space === result.runtime.currentSpace),
 		).toBe(true);
 	});
 
@@ -229,7 +225,6 @@ describe("removeItemRuntimeTransitionFx owner lifecycle", () => {
 					id: "runtime:water",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

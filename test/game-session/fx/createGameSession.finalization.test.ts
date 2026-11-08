@@ -111,7 +111,6 @@ describe("createGameSessionFx / final save lifecycle", () => {
 				id: "runtime:retry-final-save",
 				itemUid: "water",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -132,7 +131,6 @@ describe("createGameSessionFx / final save lifecycle", () => {
 					id: "runtime:must-not-change-after-shutdown",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

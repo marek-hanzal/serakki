@@ -2,7 +2,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import type { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 
-/** Projects one canonical snapshot, retaining real location scopes and explicit absent identities. */
+/** Projects one canonical snapshot, retaining exact Board locations and explicit absent identities. */
 export const readRuntimeInstancesFn = (
 	runtime: RuntimeSchema.Type,
 	filters: RuntimeInstancesInputSchema.Type,
@@ -15,8 +15,7 @@ export const readRuntimeInstancesFn = (
 				(item) =>
 					(requested === undefined || requested.has(item.id)) &&
 					(filters.itemUid === undefined || item.item.uid === filters.itemUid) &&
-					(filters.space === undefined ||
-						(item.location.scope === "board" && item.location.space === filters.space)),
+					(filters.space === undefined || item.location.space === filters.space),
 			)
 			.map((item) => ({
 				itemId: item.id,

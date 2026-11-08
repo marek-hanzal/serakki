@@ -21,7 +21,6 @@ export const spawnFx = (
 		id,
 		itemUid,
 		location: {
-			scope: "board",
 			space,
 			position: {
 				x,

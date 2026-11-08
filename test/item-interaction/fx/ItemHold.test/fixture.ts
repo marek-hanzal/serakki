@@ -8,7 +8,6 @@ import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 export const locationFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

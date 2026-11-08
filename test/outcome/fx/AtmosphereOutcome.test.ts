@@ -53,10 +53,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 			]) {
 				const runtime = yield* readRuntimeFx();
 				const actor = runtime.items.find(
-					({ item, location }) =>
-						item.uid === "tool" &&
-						location.scope === "board" &&
-						location.space === space,
+					({ item, location }) => item.uid === "tool" && location.space === space,
 				)!;
 				yield* startActionLineFx({
 					ownerItemId: actor.id,
@@ -82,9 +79,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 				],
 				inventories[1]!,
 			);
-			const originActor = assigned.items.find(
-				({ location }) => location.scope === "board" && location.space === room,
-			)!;
+			const originActor = assigned.items.find(({ location }) => location.space === room)!;
 			yield* settleFx(
 				[
 					{
@@ -353,17 +348,7 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 					const removed = yield* forceRemoveRuntimeItemFx({
 						runtime,
 						item: owner,
-						origin:
-							owner.location.scope === "board"
-								? owner.location
-								: {
-										scope: "board",
-										space: home,
-										position: {
-											x: 0,
-											y: 0,
-										},
-									},
+						origin: owner.location,
 					});
 					return [
 						undefined,
@@ -391,8 +376,7 @@ it("keeps Item reset order and removes exact Inventory atmosphere state on destr
 			expect(resetGlobal.runtime.atmosphereBySpace?.[room]).toBeUndefined();
 			expect(resetGlobal.runtime.spaceUidByInstance[room]).toBe("home");
 			const successor = resetGlobal.runtime.items.find(
-				({ item, location }) =>
-					item.uid === "forge" && location.scope === "board" && location.space === room,
+				({ item, location }) => item.uid === "forge" && location.space === room,
 			)!;
 			expect(successor.id).not.toBe(owner.id);
 			const recreated = yield* resolveSpaceInstanceFx({

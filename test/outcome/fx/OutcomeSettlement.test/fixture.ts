@@ -18,7 +18,6 @@ import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSche
 import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export const origin = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

@@ -348,7 +348,6 @@
 				"id": "mover",
 				"itemUid": "mover",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -368,7 +367,6 @@
 				"id": "goal",
 				"itemUid": "contact",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 4,
@@ -385,7 +383,6 @@
 				"id": "carrier",
 				"itemUid": "carrier",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 3,
@@ -406,7 +403,6 @@
 				"id": "remote-goal",
 				"itemUid": "contact",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,
@@ -423,7 +419,6 @@
 				"id": "inner",
 				"itemUid": "carrier",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"carrier\",\"room\"]",
 					"position": {
 						"x": 0,
@@ -443,7 +438,6 @@
 				"id": "descendant",
 				"itemUid": "contact",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"inner\",\"room\"]",
 					"position": {
 						"x": 1,

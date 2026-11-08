@@ -14,7 +14,6 @@ const boardItem = (id: "source" | "target", itemId: "source" | "target", x: numb
 	id: `runtime:${id}`,
 	itemUid: itemId,
 	location: {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -70,7 +69,6 @@ const blockedOutputState = () =>
 				id: "runtime:blocker",
 				itemUid: "blocker",
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),

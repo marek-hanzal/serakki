@@ -83,7 +83,6 @@ describe("Action recipe visibility", () => {
 					id: ownerItemId,
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -104,7 +103,6 @@ describe("Action recipe visibility", () => {
 					id: "runtime:blocker",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

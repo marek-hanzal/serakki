@@ -26,7 +26,6 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 				id: "runtime:water",
 				itemUid: "water",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "initial",
 					}),
@@ -44,7 +43,6 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 				id: "runtime:modifier",
 				itemUid: "modifier",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "initial",
 					}),
@@ -127,9 +125,7 @@ it("preserves accepted work and reloadable saves while Available blocks new star
 					remainingMs: 1000,
 				},
 			]);
-			expect(
-				admitted.items.find((item) => item.id === "runtime:water")?.location.scope,
-			).toBeUndefined();
+			expect(admitted.items.find((item) => item.id === "runtime:water")).toBeUndefined();
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});

@@ -12,7 +12,6 @@ import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransiti
 
 const makeState = ({
 	sourceLocation = {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -22,7 +21,6 @@ const makeState = ({
 		},
 	},
 	targetLocation = {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

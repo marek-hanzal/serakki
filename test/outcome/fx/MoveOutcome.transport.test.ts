@@ -97,7 +97,6 @@ it("autonomous transport uses the actual destination center independently of the
 		),
 	);
 	expect(result.runtime.items.find(({ id }) => id === "moving")?.location).toEqual({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "remote",
 		}),
@@ -168,7 +167,6 @@ it("keeps a ready Job waiting when its only receiver destination is full", () =>
 
 	expect(result.after.runtime.items).toEqual(result.before.runtime.items);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "initial",
 		}),
@@ -229,7 +227,6 @@ it("rejects the chosen full receiver without trying the neighboring empty cell",
 		),
 	);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "initial",
 		}),
@@ -300,7 +297,6 @@ it("abandons provisional Inventory initialization when its template leaves no tr
 		result.before.runtime.items.find((item) => item.id === "receiver"),
 	);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "initial",
 		}),

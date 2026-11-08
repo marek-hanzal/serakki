@@ -111,7 +111,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					id: "runtime:source",
 					itemUid: "source",
 					location: {
-						scope: "board" as const,
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -125,7 +124,6 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 					id: "runtime:target",
 					itemUid: "target",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -265,7 +263,6 @@ it("publishes exact interaction output placement facts after the interaction out
 					id: "runtime:source",
 					itemUid: "source",
 					location: {
-						scope: "board" as const,
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -279,7 +276,6 @@ it("publishes exact interaction output placement facts after the interaction out
 					id: "runtime:target",
 					itemUid: "target",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

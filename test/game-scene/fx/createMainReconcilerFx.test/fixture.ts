@@ -128,7 +128,6 @@ vi.mock("~/tile-rendering/fx/updateTileActorFx", async () => {
 export const updateTileActorMock = vi.mocked(updateTileActorFx);
 
 export const boardLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -667,20 +666,14 @@ export const transition = (...args: Parameters<typeof committedTransition>): Gam
 	};
 	const previous: GameViewSchema.Board = {
 		...board,
-		actors: previousItems.flatMap((item) =>
-			item.location.scope === "board"
-				? [
-						{
-							id: item.id,
-							itemUid: item.item.uid,
-							position: item.location.position,
-							materialUid: item.item.artwork.materialUid,
-							running: false,
-							shortcutAvailable: false,
-						},
-					]
-				: [],
-		),
+		actors: previousItems.map((item) => ({
+			id: item.id,
+			itemUid: item.item.uid,
+			position: item.location.position,
+			materialUid: item.item.artwork.materialUid,
+			running: false,
+			shortcutAvailable: false,
+		})),
 	};
 	return {
 		publicationId: committed.sequence,

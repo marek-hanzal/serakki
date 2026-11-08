@@ -140,7 +140,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			const readTargetLocationFn = (
 				target: MainInteractionSurface.DropTarget,
 			): BoardLocationSchema.Type => ({
-				scope: "board",
 				space: board.space,
 				position: {
 					x: target.x,
@@ -180,7 +179,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						occupant,
 						stableKey: JSON.stringify([
 							layoutRevision,
-							location.scope,
 							location.space,
 							location.position.x,
 							location.position.y,

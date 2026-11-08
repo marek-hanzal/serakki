@@ -11,7 +11,6 @@ import type { WeightedOutcomeSchema } from "~/outcome/schema/WeightedOutcomeSche
 import { selectOutcomeSetFx } from "~/outcome/fx/selectOutcomeSetFx";
 
 const origin = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

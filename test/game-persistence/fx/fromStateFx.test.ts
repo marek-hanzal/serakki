@@ -113,7 +113,6 @@ const state = StateSchema.parse({
 			id: "runtime:board:tree",
 			itemUid: "tree",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "start",
 				}),
@@ -127,7 +126,6 @@ const state = StateSchema.parse({
 			id: "runtime:second-tree",
 			itemUid: "tree",
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "start",
 				}),
@@ -366,7 +364,6 @@ describe("fromStateFx", () => {
 				{
 					...state.items[0],
 					location: {
-						scope: "board",
 						space: home,
 						position: {
 							x: 3,
@@ -377,7 +374,6 @@ describe("fromStateFx", () => {
 				{
 					...state.items[1],
 					location: {
-						scope: "board",
 						space: home,
 						position: {
 							x: 0,
@@ -389,7 +385,6 @@ describe("fromStateFx", () => {
 					...state.items[1],
 					id: "masked-board",
 					location: {
-						scope: "board",
 						space: home,
 						position: {
 							x: 0,

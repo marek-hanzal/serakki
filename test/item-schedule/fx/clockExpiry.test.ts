@@ -194,7 +194,6 @@ it("retries blocked intervals at the next period without queuing work", () => {
 						id: `blocker:${x}:${y}`,
 						itemUid: "permit",
 						location: {
-							scope: "board",
 							space: clock.location.space,
 							position: {
 								x,

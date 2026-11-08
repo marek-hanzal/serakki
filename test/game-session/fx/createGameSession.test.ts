@@ -44,7 +44,6 @@ describe("createGameSessionFx / fail-stop", () => {
 					id: "runtime:water:listener",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -127,7 +126,6 @@ describe("createGameSessionFx / fail-stop", () => {
 						id: "runtime:tick-reporter-forge",
 						itemUid: "forge",
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

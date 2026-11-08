@@ -26,7 +26,6 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		id: `runtime:forge:${id}`,
 		itemUid: "forge",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -41,7 +40,6 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 			id: `runtime:water:${id}:${index}`,
 			itemUid: "water",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -56,7 +54,6 @@ const prepareOwnerFx = Effect.fn("prepareOwnerFx")(function* ({
 		id: `runtime:tool:${id}`,
 		itemUid: "tool",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

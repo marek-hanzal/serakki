@@ -80,7 +80,6 @@ describe("dropItemFx / move storage and swap", () => {
 					location: sourceLocation,
 				});
 				const secondLocation = {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -146,7 +145,6 @@ describe("dropItemFx / move storage and swap", () => {
 		expect(
 			result.runtime.items.filter(
 				(item) =>
-					item.location.scope === "board" &&
 					item.location.position.x === emptyLocation.position.x &&
 					item.location.position.y === emptyLocation.position.y,
 			),

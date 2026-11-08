@@ -10,7 +10,6 @@ import { lineRunRuntime, lineRunTestConfig } from "~test/production-job/support/
 import { logicConfig, logicDefinitions, snapshot } from "./evaluateConditionFx.test/fixture";
 
 const origin = {
-	scope: "board",
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

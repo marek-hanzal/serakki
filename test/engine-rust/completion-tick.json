@@ -259,7 +259,6 @@
 				"id": "producer",
 				"itemUid": "forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -276,7 +275,6 @@
 				"id": "mate",
 				"itemUid": "forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -293,7 +291,6 @@
 				"id": "remote-owner",
 				"itemUid": "forge",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,

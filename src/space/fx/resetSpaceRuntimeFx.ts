@@ -70,7 +70,6 @@ export const resetSpaceRuntimeFx = Effect.fnUntraced(function* ({
 					itemUid: cell.itemUid,
 				}),
 				location: {
-					scope: "board",
 					space,
 					position: {
 						x: cell.x,

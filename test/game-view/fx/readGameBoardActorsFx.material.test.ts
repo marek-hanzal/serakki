@@ -114,7 +114,6 @@ it("selects each live face in priority order from committed facts without changi
 				revision: `revision:${index}`,
 				item,
 				location: {
-					scope: "board",
 					space,
 					position: {
 						x: index,

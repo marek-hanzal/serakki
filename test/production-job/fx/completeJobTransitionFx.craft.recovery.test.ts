@@ -34,7 +34,6 @@ it("keeps the owner and its job when completion output cannot fit", () => {
 						id: `runtime:blocker:${blockerIndex}`,
 						itemUid: "item:blocker",
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

@@ -137,7 +137,6 @@ it.each([
 							id: "author",
 							itemUid: "source",
 							location: {
-								scope: "board",
 								space: readSpaceInstanceIdFn({
 									spaceUid: "home",
 								}),
@@ -151,7 +150,6 @@ it.each([
 							id: "other",
 							itemUid: "target",
 							location: {
-								scope: "board",
 								space: readSpaceInstanceIdFn({
 									spaceUid: "home",
 								}),

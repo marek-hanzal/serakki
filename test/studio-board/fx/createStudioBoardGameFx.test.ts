@@ -101,7 +101,6 @@ describe("Studio Board createStudioBoardGameFx", () => {
 			payload: {
 				itemUid: "water",
 				exactLocation: {
-					scope: "board",
 					space: game.getStatusFn().currentSpace,
 					position: {
 						x: 1,

@@ -215,8 +215,7 @@ const runFx = Effect.gen(function* () {
 				({ item }) => item.interval !== undefined || item.production !== undefined,
 			).length,
 			currentItems: initial.items.filter(
-				({ location }) =>
-					location.scope === "board" && location.space === initial.currentSpace,
+				({ location }) => location.space === initial.currentSpace,
 			).length,
 			currentGeometry: `${currentDefinition.width}×${currentDefinition.height}`,
 			backgroundHubs: hubs.size,

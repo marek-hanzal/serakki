@@ -64,7 +64,6 @@ const ownedFixtureFn = (source: OutcomeFixture): OutcomeFixture => {
 			id: "in-room",
 			itemUid: "carrier",
 			location: {
-				scope: "board",
 				space: room,
 				position: {
 					x: 0,
@@ -84,7 +83,6 @@ const ownedFixtureFn = (source: OutcomeFixture): OutcomeFixture => {
 			id: "deep-worker",
 			itemUid: "seed",
 			location: {
-				scope: "board",
 				space: nested,
 				position: {
 					x: 0,
@@ -312,7 +310,6 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				);
 				assert.ok(dropped);
 				assert.deepEqual(dropped.location, {
-					scope: "board",
 					space: dropRoom,
 					position: {
 						x: 2,

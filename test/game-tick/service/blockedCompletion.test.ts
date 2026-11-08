@@ -109,8 +109,8 @@ describe("blocked job completion", () => {
 			false,
 		);
 		expect(
-			result.blocked.items.find((item) => item.id === "runtime:blocked-tool")?.location.scope,
-		).toBe("board");
+			result.blocked.items.find((item) => item.id === "runtime:blocked-tool"),
+		).toBeDefined();
 		expect(result.blocked.items.some((item) => item.item.uid === "water")).toBe(false);
 		expect(result.blocked.items.filter((item) => item.item.uid === "ingot")).toEqual([]);
 
@@ -165,7 +165,6 @@ describe("blocked job completion", () => {
 					id: "runtime:invalid-outcome-forge",
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

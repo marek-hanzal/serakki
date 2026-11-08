@@ -33,7 +33,6 @@ const spawnTemporaryFx = Effect.fn("spawnTemporaryFx")(function* ({
 		id,
 		itemUid: itemId,
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -50,7 +49,6 @@ const spawnBlockerFx = Effect.fn("spawnBlockerFx")(function* (id: string, x: num
 		id,
 		itemUid: "blocker",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -133,7 +131,6 @@ describe("temporary item lifetime", () => {
 					target: {
 						kind: "slot",
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),
@@ -159,7 +156,6 @@ describe("temporary item lifetime", () => {
 		expect(result.outcome).toMatchObject({
 			kind: "move",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -264,7 +260,6 @@ describe("temporary item lifetime", () => {
 					id: "runtime:producer",
 					itemUid: "producer",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

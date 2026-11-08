@@ -17,7 +17,6 @@ import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 
 const locationFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

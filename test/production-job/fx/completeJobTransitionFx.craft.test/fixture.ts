@@ -33,7 +33,6 @@ export const spawnCraftFx = Effect.fn("spawnCraftFx")(function* ({
 				x: 0,
 				y: 0,
 			},
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

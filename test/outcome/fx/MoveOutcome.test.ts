@@ -15,7 +15,6 @@ import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 
 const locationFn = (x: number, y: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -415,7 +414,6 @@ describe("Move outcome", () => {
 		);
 		expect(result.runtime.items.some((item) => item.id === "moving")).toBe(false);
 		expect(result.runtime.items.find((item) => item.id === "portal")?.location).toMatchObject({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

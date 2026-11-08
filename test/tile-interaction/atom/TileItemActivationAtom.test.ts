@@ -20,7 +20,6 @@ const command = {
 		itemId: "producer",
 		itemUid: "producer",
 		location: {
-			scope: "board",
 			space: "home",
 			position: {
 				x: 0,

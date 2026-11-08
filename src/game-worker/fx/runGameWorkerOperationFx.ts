@@ -65,17 +65,9 @@ const assertLineControlFx = Effect.fnUntraced(function* (
 	if (props.origin.kind === "tool") return;
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find(({ id }) => id === props.ownerItemId);
-	const available = match(owner)
-		.with(
-			{
-				location: {
-					scope: "board",
-				},
-			},
-			({ location }) =>
-				props.origin.kind !== "board" || location.space === runtime.currentSpace,
-		)
-		.otherwise(() => false);
+	const available =
+		owner !== undefined &&
+		(props.origin.kind !== "board" || owner.location.space === runtime.currentSpace);
 	if (!available)
 		return yield* Effect.fail({
 			code: "owner-unavailable",

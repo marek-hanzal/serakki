@@ -78,7 +78,6 @@ it("consumes Board material with saved interval receipts without replaying its O
 				id: "owner",
 				itemUid: "forge",
 				location: {
-					scope: "board",
 					space,
 					position: {
 						x: 0,
@@ -105,7 +104,6 @@ it("consumes Board material with saved interval receipts without replaying its O
 					},
 				},
 				location: {
-					scope: "board",
 					space,
 					position: {
 						x: index + 1,

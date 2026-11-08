@@ -6,8 +6,7 @@ import { PositionSchema } from "~/item-location/schema/PositionSchema";
 /** One concrete board-space location usable as a spatial gameplay origin. */
 export const BoardLocationSchema = z
 	.object({
-		scope: z.literal("board"),
-		space: IdSchema.describe("The explicit board space containing the item."),
+		space: IdSchema.describe("The exact Space instance containing the item."),
 		position: PositionSchema.describe("The coordinates inside the board space."),
 	})
 	.strict()

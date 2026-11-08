@@ -76,7 +76,6 @@ export const spawnOwnerFx = () =>
 		id: target.ownerItemId,
 		itemUid: "forge",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
@@ -92,7 +91,6 @@ export const spawnWaterFx = (id: string, x = 1) =>
 		id,
 		itemUid: "water",
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

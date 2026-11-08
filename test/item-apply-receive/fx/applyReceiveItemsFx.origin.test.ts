@@ -14,7 +14,6 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 
 const targetLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -38,7 +37,6 @@ const runInteractionFx = (
 			id: "tool",
 			itemUid: "source",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -123,16 +121,9 @@ describe("interaction interaction origin", () => {
 		const output = runtime.items.filter((item) => item.item.uid === "output");
 		expect(output).toHaveLength(3);
 		expect(
-			output.some(
-				(item) =>
-					item.location.scope === "board" &&
-					item.location.position.x === 7 &&
-					item.location.position.y === 1,
-			),
+			output.some((item) => item.location.position.x === 7 && item.location.position.y === 1),
 		).toBe(false);
 		for (const item of output) {
-			expect(item.location.scope).toBe("board");
-			if (item.location.scope !== "board") throw new Error("Expected Board output.");
 			expect(
 				Math.abs(item.location.position.x - 7) + Math.abs(item.location.position.y - 1),
 			).toBeLessThanOrEqual(1);
@@ -140,7 +131,7 @@ describe("interaction interaction origin", () => {
 		expect(runtime.items.find((item) => item.id === "receiver")).toBeUndefined();
 		const tool = runtime.items.find((item) => item.id === "tool");
 		expect(tool?.item.uid).toBe("source");
-		if (tool?.location.scope !== "board") throw new Error("Expected the surviving tool.");
+		if (tool === undefined) throw new Error("Expected the surviving tool.");
 		expect(
 			Math.abs(tool.location.position.x - 7) + Math.abs(tool.location.position.y - 1),
 		).toBe(1);
@@ -204,7 +195,7 @@ describe("interaction interaction origin", () => {
 			location: targetLocation,
 		});
 		const output = runtime.items.find((item) => item.item.uid === "output");
-		if (output?.location.scope !== "board") throw new Error("Expected Board output.");
+		if (output === undefined) throw new Error("Expected Board output.");
 		expect(
 			Math.abs(output.location.position.x - 7) + Math.abs(output.location.position.y - 1),
 		).toBe(1);

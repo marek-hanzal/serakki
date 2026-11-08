@@ -8,7 +8,7 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
-use crate::item_location::{BoardLocation, BoardScope, Position};
+use crate::item_location::{BoardLocation, Position};
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{DropDestinationFailure, OutcomeBlock, OutcomeBlockReason};
 use crate::prepared_outcome::{
@@ -211,14 +211,7 @@ fn destination(
             y: geometry.height / 2,
         }
     };
-    Ok((
-        BoardLocation {
-            scope: BoardScope::Board,
-            space,
-            position,
-        },
-        facts,
-    ))
+    Ok((BoardLocation { space, position }, facts))
 }
 
 fn owns_destination(state: &CheckpointState, owner_id: &str, space: &str) -> bool {
@@ -324,7 +317,6 @@ pub fn apply_item(
         let item = create(
             &drop.item_uid,
             BoardLocation {
-                scope: BoardScope::Board,
                 space: origin.space.clone(),
                 position,
             },
@@ -414,7 +406,6 @@ pub fn apply_self(
     })?
     .remove(0);
     let location = BoardLocation {
-        scope: BoardScope::Board,
         space: origin.space,
         position,
     };

@@ -14,7 +14,6 @@ const owner: RuntimeItemSchema.Type = {
 	revision: "revision:owner",
 	item: config.items.forge!,
 	location: {
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),
@@ -122,7 +121,6 @@ describe("job checker snapshot indexes", () => {
 					},
 				},
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),

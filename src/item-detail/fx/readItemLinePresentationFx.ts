@@ -23,7 +23,7 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 }: readItemLinePresentationFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
-	if (owner === undefined || owner.location.scope !== "board") return false;
+	if (owner === undefined) return false;
 	if (owner.item.ui === "detail") return false;
 	if (jobId !== undefined) {
 		if (owner.item.ui !== "production") return false;

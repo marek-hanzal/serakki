@@ -135,7 +135,6 @@ export const interactionConfig = GameConfigSchema.parse({
 });
 
 export const sourceLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -146,7 +145,6 @@ export const sourceLocation = {
 };
 
 export const emptyLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -157,7 +155,6 @@ export const emptyLocation = {
 };
 
 export const occupiedLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

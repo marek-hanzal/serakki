@@ -257,7 +257,6 @@ describe("BoardSurface", () => {
 			id: "runtime:producer",
 			itemUid: "producer",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

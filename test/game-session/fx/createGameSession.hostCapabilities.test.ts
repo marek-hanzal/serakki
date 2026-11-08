@@ -31,7 +31,6 @@ const savedState = StateSchema.parse({
 			id: "saved-forge",
 			itemUid: "forge",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),

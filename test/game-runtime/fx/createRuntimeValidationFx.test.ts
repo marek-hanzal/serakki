@@ -43,7 +43,6 @@ it("admits same-Space movement while rejecting occupied geometry", () => {
 				})).issues,
 			).toEqual([]);
 			const location = {
-				scope: "board",
 				space,
 				position: {
 					x: 0,
@@ -89,7 +88,6 @@ it("rechecks Inventory self-containment when a Board owner changes Space", () =>
 				ownerItemId: "a",
 			});
 			const origin = {
-				scope: "board",
 				space,
 				position: {
 					x: 0,
@@ -313,7 +311,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 			const candidates: RuntimeSchema.Type[] = [
 				replaceFirstFn(initial, {
 					location: {
-						scope: "board",
 						space: "missing",
 						position: {
 							x: 0,

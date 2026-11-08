@@ -315,7 +315,6 @@
 				"id": "actor",
 				"itemUid": "actor",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -349,7 +348,6 @@
 				"id": "emitter",
 				"itemUid": "emitter",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -375,7 +373,6 @@
 				"id": "sweeper",
 				"itemUid": "sweeper",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 4,
@@ -387,7 +384,6 @@
 				"id": "remote",
 				"itemUid": "actor",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,

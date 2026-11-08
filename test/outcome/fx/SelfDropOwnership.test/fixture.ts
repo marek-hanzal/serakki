@@ -81,9 +81,7 @@ export const nestedConfigFn = () => {
 
 const readVisitedOwnerFx = Effect.gen(function* () {
 	const { currentSpace, items } = yield* readRuntimeFx();
-	const owner = items.find(
-		({ location }) => location.scope === "board" && location.space === currentSpace,
-	);
+	const owner = items.find(({ location }) => location.space === currentSpace);
 	if (owner === undefined) return yield* Effect.die("Expected an owner on the visited Board.");
 	return {
 		space: currentSpace,

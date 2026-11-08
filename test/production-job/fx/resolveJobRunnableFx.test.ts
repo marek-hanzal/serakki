@@ -131,7 +131,6 @@ it("keeps visibility queries outside active-job and trigger availability while r
 				id: "owner",
 				itemUid: "owner",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "start",
 					}),

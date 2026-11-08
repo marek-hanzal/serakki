@@ -22,7 +22,6 @@ export const spawnBlueprintFx = Effect.fn("spawnBlueprintFx")(function* ({
 		id,
 		itemUid,
 		location: {
-			scope: "board",
 			space,
 			position: {
 				x,

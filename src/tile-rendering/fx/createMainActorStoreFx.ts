@@ -1,11 +1,9 @@
 import { Effect } from "effect";
+import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 
 import type { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
-
-const readCanonicalSlotKeyFn = (location: TileActor["item"]["location"]) =>
-	`board:${location.space}:${location.position.x}:${location.position.y}`;
 
 /** Owns canonical item projections and retained actor identity for the main Three.js scene. */
 export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
@@ -29,7 +27,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 			readCanonicalOccupantFx: Effect.fn("MainActorStore.readCanonicalOccupantFx")(
 				(location) =>
 					Effect.sync(() => {
-						const key = readCanonicalSlotKeyFn(location);
+						const key = readGridLocationKeyFn(location);
 						return canonicalOccupants.get(key) ?? null;
 					}),
 			),
@@ -45,7 +43,7 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 							);
 						}
 						nextCanonicalItems.set(item.id, item);
-						const key = readCanonicalSlotKeyFn(item.location);
+						const key = readGridLocationKeyFn(item.location);
 						const existing = nextCanonicalOccupants.get(key);
 						if (existing !== undefined && existing.id !== item.id) {
 							throw new Error(

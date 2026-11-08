@@ -318,7 +318,6 @@
 				"id": "source",
 				"itemUid": "source",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 0,
@@ -345,7 +344,6 @@
 				"id": "target",
 				"itemUid": "target",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -363,7 +361,6 @@
 				"id": "peer",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 2,
@@ -375,7 +372,6 @@
 				"id": "stock",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 3,
@@ -387,7 +383,6 @@
 				"id": "interior",
 				"itemUid": "stock",
 				"location": {
-					"scope": "board",
 					"space": "[\"inventory\",\"source\",\"room\"]",
 					"position": {
 						"x": 0,

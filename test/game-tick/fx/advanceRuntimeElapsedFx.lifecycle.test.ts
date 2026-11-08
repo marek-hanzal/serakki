@@ -85,7 +85,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 					id: "owner",
 					itemUid: "forge",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

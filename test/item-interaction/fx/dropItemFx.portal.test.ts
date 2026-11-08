@@ -12,7 +12,6 @@ import { configInput, run } from "../support/dropItemFixture";
 
 const board = (x: number, y: number, space: string) =>
 	({
-		scope: "board",
 		space,
 		position: {
 			x,
@@ -229,11 +228,10 @@ it.each([
 		expect(
 			result.runtime.items.every(
 				(item) =>
-					item.location.scope !== "board" ||
 					item.location.space ===
-						readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
+					readSpaceInstanceIdFn({
+						spaceUid: "home",
+					}),
 			),
 		).toBe(true);
 	},

@@ -5,7 +5,6 @@ export const isSameTileActorLocationFn = (
 	left: TileActorItem["location"],
 	right: TileActorItem["location"],
 ) =>
-	left.scope === right.scope &&
+	left.space === right.space &&
 	left.position.x === right.position.x &&
-	left.position.y === right.position.y &&
-	(left.scope !== "board" || (right.scope === "board" && left.space === right.space));
+	left.position.y === right.position.y;

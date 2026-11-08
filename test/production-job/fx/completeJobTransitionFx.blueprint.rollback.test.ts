@@ -42,7 +42,6 @@ it("rolls back the target when a by-product cannot be placed", () => {
 					id: `blocker:${index}`,
 					itemUid: "item:blocker",
 					location: {
-						scope: "board",
 						space,
 						position,
 					},

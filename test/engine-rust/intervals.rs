@@ -194,7 +194,7 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
     }
     let newborn: RuntimeItem = serde_json::from_value(json!({
         "id": "newborn", "itemUid": "result",
-        "location": { "scope": "board", "space": HOME, "position": { "x": 2, "y": 0 } },
+        "location": { "space": HOME, "position": { "x": 2, "y": 0 } },
         "schedule": { "fresh": { "remainingMs": 100, "pulseSequence": 0 } }
     }))
     .unwrap();

@@ -62,7 +62,6 @@ describe("GameLoopLayerFx", () => {
 				id: "runtime:paused-forge",
 				itemUid: "forge",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -145,7 +144,6 @@ describe("GameLoopLayerFx", () => {
 				itemUid: "forge",
 
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -199,7 +197,6 @@ describe("GameLoopLayerFx", () => {
 				id: "runtime:loop-forge",
 				itemUid: "forge",
 				location: {
-					scope: "board",
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),

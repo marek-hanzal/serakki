@@ -9,7 +9,6 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 export const sourceConfig = createJobTestConfig();
 export const config = prepareGameConfigFn(sourceConfig);
 export const board = {
-	scope: "board",
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

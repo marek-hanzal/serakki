@@ -66,7 +66,6 @@ describe("createGameSessionFx / subscription visibility", () => {
 					id: "runtime:before-subscribe",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -96,7 +95,6 @@ describe("createGameSessionFx / subscription visibility", () => {
 						id: "runtime:after-subscribe",
 						itemUid: "water",
 						location: {
-							scope: "board",
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

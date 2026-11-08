@@ -32,7 +32,6 @@ const applyFx = (outcome: readonly ResolvedOutcome[]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const origin = {
-				scope: "board" as const,
 				space: home,
 				position: {
 					x: 0,

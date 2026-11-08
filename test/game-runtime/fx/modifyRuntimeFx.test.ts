@@ -68,7 +68,6 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 		const saved = structuredClone(writes);
 		const item = before.runtime.items[0];
 		const destination = {
-			scope: "board" as const,
 			space: readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			}),

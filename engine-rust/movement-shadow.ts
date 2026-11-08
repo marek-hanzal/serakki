@@ -196,7 +196,6 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				const mover = state.items.find((item) => item.id === "mover");
 				assert.ok(mover);
 				assert.deepEqual(mover.location, {
-					scope: "board",
 					space: home,
 					position: {
 						x: 3,
@@ -231,7 +230,6 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				assert.equal(state.jobs.length, 0);
 				assert.equal(state.time, 720.15);
 				assert.deepEqual(state.items.find((item) => item.id === "mover")?.location, {
-					scope: "board",
 					space: home,
 					position: {
 						x: 1,
@@ -277,7 +275,6 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				const mover = state.items.find((item) => item.id === "mover");
 				assert.ok(mover?.inventories?.room);
 				assert.deepEqual(mover.location, {
-					scope: "board",
 					space: remote,
 					position: {
 						x: 2,
@@ -374,7 +371,6 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				const successor = state.items.find((item) => item.itemUid === "parcel");
 				assert.ok(successor);
 				assert.deepEqual(successor.location, {
-					scope: "board",
 					space: home,
 					position: {
 						x: 0,

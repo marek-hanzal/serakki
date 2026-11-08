@@ -116,7 +116,7 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 				0,
 			);
 			assert.equal(
-				first.items.find(({ item }) => item.uid === "output")?.location.scope,
+				first.items.find(({ item }) => item.uid === "output"),
 				undefined,
 			);
 			assert.deepEqual(firstMover.location, mover.location);
@@ -184,7 +184,6 @@ it("keeps paid work through blocked retries and hydration, then completes one st
 			expect(
 				completed.items.find(({ id }) => id === blocked.moverId)?.location,
 			).toMatchObject({
-				scope: "board",
 				position: {
 					x: 1,
 					y: 0,

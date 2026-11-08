@@ -60,7 +60,6 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 					id: "runtime:water:pending-listener",
 					itemUid: "water",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

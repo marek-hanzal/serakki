@@ -155,7 +155,7 @@ const readDetailLinesFn = ({
 	readonly item: ItemSchema.Type;
 	readonly activeJob?: JobSchema.Type;
 }) => {
-	const ownerControllable = live?.location.scope === "board" && isItemAvailableFn(live);
+	const ownerControllable = live !== undefined && isItemAvailableFn(live);
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
 		const line = state.line;

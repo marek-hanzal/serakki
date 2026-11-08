@@ -76,7 +76,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 							},
 						},
 						location: {
-							scope: "board",
 							space: home,
 							position: {
 								x: 1,
@@ -89,7 +88,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 						item: config.items.tool,
 						revision: "interior",
 						location: {
-							scope: "board",
 							space: room,
 							position: {
 								x: 0,
@@ -154,7 +152,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 						uid: "tool",
 					},
 					location: {
-						scope: "board",
 						space: home,
 						position: {
 							x: 1,

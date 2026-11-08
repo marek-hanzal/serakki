@@ -62,9 +62,7 @@ describe("Inventory settlement", () => {
 			Effect.gen(function* () {
 				const entered = yield* enterInventoryFx("first");
 				const worker = entered.items.find(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === entered.currentSpace,
+					(item) => item.location.space === entered.currentSpace,
 				)!;
 				yield* startActionLineFx({
 					ownerItemId: worker.id,

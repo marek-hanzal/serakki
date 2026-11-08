@@ -218,7 +218,6 @@ export const lineRunRuntime = ({
 			id: "runtime:workshop",
 			item: lineRunTestConfig.items.workshop,
 			location: {
-				scope: "board",
 				space,
 				position: {
 					x: 0,
@@ -233,7 +232,6 @@ export const lineRunRuntime = ({
 			id: "runtime:permit",
 			item: lineRunTestConfig.items.permit,
 			location: {
-				scope: "board",
 				space,
 				position: {
 					x: 1,
@@ -247,7 +245,6 @@ export const lineRunRuntime = ({
 			id: "runtime:blocker",
 			item: lineRunTestConfig.items.blocker,
 			location: {
-				scope: "board",
 				space,
 				position: {
 					x: 0,
@@ -261,7 +258,6 @@ export const lineRunRuntime = ({
 			id: `runtime:water:${index}`,
 			item: lineRunTestConfig.items.water,
 			location: {
-				scope: "board",
 				space,
 				position: {
 					x: index + 2,

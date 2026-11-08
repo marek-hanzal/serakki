@@ -112,7 +112,6 @@ it("preserves independent local Board materials after a transported producer is 
 					id,
 					itemUid: itemId,
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: space,
 						}),
@@ -160,7 +159,6 @@ it("preserves independent local Board materials after a transported producer is 
 	expect(admitted).toHaveLength(3);
 	expect(result.transported.items.find(({ id }) => id === "owner")).toMatchObject({
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "room-7",
 			}),

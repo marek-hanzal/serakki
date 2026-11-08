@@ -47,7 +47,6 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			id: `stock:${y}`,
 			itemUid: "stock",
 			location: {
-				scope: "board",
 				space: '["global","home"]',
 				position: {
 					x: 4,

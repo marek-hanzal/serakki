@@ -5,7 +5,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export const boardFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

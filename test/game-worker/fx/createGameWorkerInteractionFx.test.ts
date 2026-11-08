@@ -13,7 +13,6 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startFx } from "~/game-start/fx/startFx";
 
 const locationFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -50,7 +49,7 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 	);
 	const sourceFn = () => {
 		const source = session.getSnapshotFn().items.find(({ id }) => id === "source");
-		if (source?.location.scope !== "board") throw new Error("Missing source.");
+		if (source === undefined) throw new Error("Missing source.");
 		return {
 			itemId: source.id,
 			itemUid: source.item.uid,
@@ -244,7 +243,7 @@ describe("Worker item interaction ownership", () => {
 			const target = fixture.session
 				.getSnapshotFn()
 				.items.find((item) => item.id === "forge");
-			if (target?.location.scope !== "board") throw new Error("Missing Receive target.");
+			if (target === undefined) throw new Error("Missing Receive target.");
 			fixture.interaction.setTargetFn({
 				interactionId: 1,
 				targetRevision: 1,

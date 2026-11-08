@@ -107,7 +107,6 @@ it("destroys a Board root inside a nested room and its own Inventory tree withou
 			room: nestedRoom,
 		},
 		location: {
-			scope: "board",
 			space: firstRoom,
 			position: {
 				x: 0,
@@ -116,7 +115,6 @@ it("destroys a Board root inside a nested room and its own Inventory tree withou
 		},
 	});
 	state.items[2]!.location = {
-		scope: "board",
 		space: nestedRoom,
 		position: {
 			x: 1,

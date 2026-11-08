@@ -238,7 +238,6 @@ export const spawnClockItemFx = (itemId = "clock", x = 0, y = 0) =>
 		itemUid: itemId,
 
 		location: {
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "initial",
 			}),

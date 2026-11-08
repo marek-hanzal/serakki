@@ -65,7 +65,6 @@ it.each([
 			if (item.id === "first") continue;
 			item.itemUid = item.id === "blocker:0" ? "warehouse" : "upgrade";
 			item.location = {
-				scope: "board",
 				space,
 				position:
 					item.id === "blocker:0"
@@ -129,7 +128,6 @@ it.each([
 		);
 		expect(runtime.jobs).toEqual([]);
 		expect(runtime.items.find(({ id }) => id === "blocker:2")?.location).toEqual({
-			scope: "board",
 			space,
 			position: {
 				x: 8,
@@ -142,7 +140,6 @@ it.each([
 				.map(({ location }) => location),
 		).toEqual([
 			{
-				scope: "board",
 				space,
 				position: {
 					x: 8,
@@ -150,7 +147,6 @@ it.each([
 				},
 			},
 			{
-				scope: "board",
 				space,
 				position: {
 					x: 7,
@@ -234,7 +230,6 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	expect(runtime.items.filter(({ item }) => item.uid === "token")).toMatchObject([
 		{
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "room",
 				}),

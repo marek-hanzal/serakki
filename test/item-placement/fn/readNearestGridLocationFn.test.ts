@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { readNearestGridLocationFn } from "~/item-placement/fn/readNearestGridLocationFn";
 
 const locationFn = (x: number, y: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

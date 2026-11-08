@@ -115,7 +115,6 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	expect(
 		result.blocked.runtime.items.find((item) => item.id === "moving")?.location,
 	).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "initial",
 		}),
@@ -135,7 +134,6 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	);
 	expect(receiver.interactionSequence).toBe(1);
 	expect(result.saved.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		scope: "board",
 		space: receiver.inventories!.room,
 	});
 	expect(result.saved.items.filter((item) => item.itemUid === "reward")).toHaveLength(2);

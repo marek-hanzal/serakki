@@ -37,7 +37,6 @@ describe("Inventory transport", () => {
 		expect(
 			result.transported.items.find((item) => item.id === "cargo")?.location,
 		).toMatchObject({
-			scope: "board",
 			space: room,
 		});
 		expect(result.transported.spaceUidByInstance).toEqual({
@@ -85,7 +84,6 @@ describe("Inventory transport", () => {
 		expect(
 			result.transported.items.find((item) => item.id === "cargo")?.location,
 		).toMatchObject({
-			scope: "board",
 			space: hiddenRoom,
 		});
 		expect(result.transported.currentSpace).toBe(visibleRoom);
@@ -130,7 +128,6 @@ describe("Inventory transport", () => {
 		);
 		expect(result.transported.previousSpace).toBeUndefined();
 		expect(result.transported.items.find((item) => item.id === "cargo")?.location).toEqual({
-			scope: "board",
 			space: room,
 			position: {
 				x: 2,
@@ -220,11 +217,7 @@ describe("Inventory transport", () => {
 		expect(result.after.currentSpace).not.toBe(result.before.currentSpace);
 		const oldIds = new Set(
 			result.before.items
-				.filter(
-					(item) =>
-						item.location.scope === "board" &&
-						item.location.space === result.before.currentSpace,
-				)
+				.filter((item) => item.location.space === result.before.currentSpace)
 				.map(({ id }) => id),
 		);
 		expect(result.after.items.some(({ id }) => oldIds.has(id))).toBe(false);

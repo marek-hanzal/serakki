@@ -6,7 +6,7 @@ use crate::game_persistence::CheckpointState;
 use crate::game_random::{SeededRandom, seed_ticket};
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
-use crate::item_location::{BoardLocation, BoardScope};
+use crate::item_location::BoardLocation;
 use crate::item_query::Selector;
 use crate::move_failure::MoveFailure;
 use crate::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
@@ -142,7 +142,6 @@ pub fn apply(
         return Err(blocked(&source, MoveFailure::NoRoute));
     }
     let location = BoardLocation {
-        scope: BoardScope::Board,
         space: source.location.space.clone(),
         position: step.position,
     };

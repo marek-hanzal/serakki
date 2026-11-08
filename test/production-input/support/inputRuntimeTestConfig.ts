@@ -147,7 +147,6 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 });
 
 export const workshopLocation = {
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -159,7 +158,6 @@ export const workshopLocation = {
 
 export const sourceLocation = (x: number) => {
 	return {
-		scope: "board" as const,
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

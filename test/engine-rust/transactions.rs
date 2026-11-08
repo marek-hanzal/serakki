@@ -36,7 +36,7 @@ fn checkpoint() -> Checkpoint {
             "spaceUidByInstance": { HOME: "home" },
             "items": [{
                 "id": "opaque-item", "itemUid": "tool",
-                "location": { "scope": "board", "space": HOME, "position": { "x": 0, "y": 0 } },
+                "location": { "space": HOME, "position": { "x": 0, "y": 0 } },
                 "counters": { "units": { "value": 3 } }
             }],
             "jobs": [{ "id": "opaque-job", "ownerItemId": "opaque-item", "productionUid": "line", "durationMs": 123, "remainingMs": 123 }]

@@ -236,7 +236,6 @@ it.effect("does not deduplicate a snapshot skipped while saving is disabled", ()
 			id: "runtime:save:admission",
 			itemUid: "water",
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -278,7 +277,6 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 			id: "runtime:save:first",
 			itemUid: "water",
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -292,7 +290,6 @@ it.effect("coalesces committed snapshots and ignores failed mutations", () => {
 			id: "runtime:save:second",
 			itemUid: "water",
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -344,7 +341,6 @@ it.effect("does not let event-only traffic wake or postpone runtime autosave", (
 			id: "runtime:save:event-isolation",
 			itemUid: "water",
 			location: {
-				scope: "board" as const,
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -412,7 +408,6 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 				id: "runtime:save:race:first",
 				itemUid: "water",
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -429,7 +424,6 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 				id: "runtime:save:race:second",
 				itemUid: "water",
 				location: {
-					scope: "board" as const,
 					space: readSpaceInstanceIdFn({
 						spaceUid: "home",
 					}),
@@ -489,7 +483,6 @@ it("closes command admission before starting a slow final save", async () => {
 						id: "runtime:save:command-during-flush",
 						itemUid: "water",
 						location: {
-							scope: "board" as const,
 							space: readSpaceInstanceIdFn({
 								spaceUid: "home",
 							}),

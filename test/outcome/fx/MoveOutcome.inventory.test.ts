@@ -158,7 +158,6 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 	// The target exists in the new room's ownership snapshot, but not in the
 	// outer job's pinned rule snapshot. The absence predicate must keep using that pinned snapshot.
 	expect(result.items.find((item) => item.item.uid === "output")?.location).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "room",
 			ownerItemId: "portal",
@@ -171,7 +170,6 @@ it("uses live ownership without changing the pinned snapshot for nested outcome 
 		}),
 	});
 	expect(result.items.find((item) => item.id === "moving")?.location).toMatchObject({
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "room",
 			ownerItemId: "portal",

@@ -71,7 +71,6 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 						initial: inventory,
 					},
 					location: {
-						scope: "board",
 						space: inventory,
 						position: {
 							x: 0,

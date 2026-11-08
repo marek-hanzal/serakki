@@ -312,7 +312,6 @@ describe("explicit runtime advancement", () => {
 					id: "runtime:permit",
 					itemUid: "permit",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
@@ -336,7 +335,6 @@ describe("explicit runtime advancement", () => {
 					id: "runtime:permit:return",
 					itemUid: "permit",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

@@ -22,8 +22,7 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 }: readItemLineControlEnabledFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
-	if (owner === undefined || !isItemAvailableFn(owner) || owner.location.scope !== "board")
-		return false;
+	if (owner === undefined || !isItemAvailableFn(owner)) return false;
 	const job =
 		jobId === undefined
 			? undefined

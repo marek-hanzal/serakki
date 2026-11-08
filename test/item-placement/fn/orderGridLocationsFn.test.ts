@@ -11,7 +11,6 @@ const location = (x: number, y: number) => ({
 		x,
 		y,
 	},
-	scope: "board" as const,
 });
 
 describe("orderGridLocationsFn", () => {

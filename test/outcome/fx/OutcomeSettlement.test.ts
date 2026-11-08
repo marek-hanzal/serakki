@@ -209,7 +209,6 @@ describe("Outcome settlement", () => {
 		expect(
 			result.transition.runtime.items.find((item) => item.item.uid === "reward")?.location,
 		).toMatchObject({
-			scope: "board",
 			space: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),

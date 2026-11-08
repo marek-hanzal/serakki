@@ -234,7 +234,6 @@ export const projectCommittedEngineFactsFn = ({
 				if (
 					finalItem === undefined ||
 					finalItem.item.uid !== candidate.itemUid ||
-					finalItem.location.scope !== "board" ||
 					finalItem.location.space !== candidate.location.space
 				)
 					continue;

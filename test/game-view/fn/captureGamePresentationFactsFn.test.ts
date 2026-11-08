@@ -5,7 +5,6 @@ import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { runtime, owner, activeProductionUid } from "../fx/readGameDetailViewFx.test/fixture";
 
 it("retains the exact movement contact when Apply/Receive retires the target before publication", () => {
-	if (owner.location.scope !== "board") throw new Error("Expected a Board source.");
 	const targetLocation = {
 		...owner.location,
 		position: {

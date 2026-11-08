@@ -6,7 +6,6 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export const locationFn = (x: number) => ({
-	scope: "board" as const,
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),
@@ -97,8 +96,7 @@ export const removeBoardItemFx = Effect.fn("removeBoardItemFx")(function* (itemI
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const item = runtime.items.find(({ id }) => id === itemId);
-			if (item === undefined || item.location.scope !== "board")
-				throw new Error("Expected live fixture Item.");
+			if (item === undefined) throw new Error("Expected live fixture Item.");
 			const removed = yield* forceRemoveRuntimeItemFx({
 				item,
 				origin: item.location,

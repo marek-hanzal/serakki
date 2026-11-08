@@ -126,7 +126,6 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 			id: "runtime:random-forge",
 			itemUid: "forge",
 			location: {
-				scope: "board",
 				space: readSpaceInstanceIdFn({
 					spaceUid: "home",
 				}),
@@ -144,7 +143,6 @@ export const prepareRandomCompletionRuntimeFx = Effect.fn("prepareRandomCompleti
 					id: `runtime:random-blocker:${blockerIndex}`,
 					itemUid: "blocker",
 					location: {
-						scope: "board",
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),

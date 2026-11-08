@@ -26,7 +26,6 @@ const definitionFn = (uid: string) =>
 export const water = definitionFn("water");
 export const ownerDefinition = definitionFn("owner");
 export const boardFn = (x = 0): BoardLocationSchema.Type => ({
-	scope: "board",
 	space: readSpaceInstanceIdFn({
 		spaceUid: "home",
 	}),

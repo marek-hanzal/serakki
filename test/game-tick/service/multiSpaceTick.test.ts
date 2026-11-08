@@ -49,7 +49,6 @@ describe("multi-space simulation", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "log" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "room-2",
@@ -60,7 +59,6 @@ describe("multi-space simulation", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "log" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "home",
@@ -103,7 +101,6 @@ describe("multi-space simulation", () => {
 			runtime.items.some(
 				(item) =>
 					item.item.uid === "log" &&
-					item.location.scope === "board" &&
 					item.location.space ===
 						readSpaceInstanceIdFn({
 							spaceUid: "room-3",

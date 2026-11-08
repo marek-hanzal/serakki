@@ -133,7 +133,6 @@ const spawnOwnerFx = spawnItemFx({
 	id: ownerItemId,
 	itemUid: "forge",
 	location: {
-		scope: "board",
 		space,
 		position: {
 			x: 0,

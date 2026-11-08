@@ -171,7 +171,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 					},
 				},
 				location: {
-					scope: "board",
 					space: fixture.state.currentSpace,
 					position: {
 						x,

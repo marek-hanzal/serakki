@@ -30,7 +30,6 @@ export const createItemFn = (artworkScale: number): TileActorItem => ({
 	itemUid: "tile",
 
 	location: {
-		scope: "board",
 		space: readSpaceInstanceIdFn({
 			spaceUid: "home",
 		}),

@@ -315,7 +315,6 @@
 				"id": "observer",
 				"itemUid": "observer",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 2,
@@ -332,7 +331,6 @@
 				"id": "red-home",
 				"itemUid": "red",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"home\"]",
 					"position": {
 						"x": 1,
@@ -344,7 +342,6 @@
 				"id": "blue-remote",
 				"itemUid": "blue",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 2,
@@ -356,7 +353,6 @@
 				"id": "peer",
 				"itemUid": "observer",
 				"location": {
-					"scope": "board",
 					"space": "[\"global\",\"remote\"]",
 					"position": {
 						"x": 0,
