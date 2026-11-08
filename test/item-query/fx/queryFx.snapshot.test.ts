@@ -37,8 +37,24 @@ it("preserves every matching Board occurrence and its order across repeated snap
 		...expected,
 	]);
 	const prepared = Effect.runSync(createItemQueryCandidatesFx(runtime));
-	for (let repeat = 0; repeat < 2; repeat += 1) {
-		const selected = runQueryFn(runtime, "close", prepared);
+	const direct = queryFx({
+		origin: boardFn(),
+		query: {
+			...query,
+			distance: "close",
+		},
+	}).pipe(
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+	);
+	const index = Effect.runSync(createRuntimeItemIndexFx());
+	for (const selected of [
+		runQueryFn(runtime, "close", prepared),
+		runQueryFn(runtime, "close", prepared),
+		Effect.runSync(direct),
+		Effect.runSync(direct.pipe(Effect.provideService(RuntimeItemIndexFx, index))),
+	]) {
 		expect(selected).toHaveLength(expected.length);
 		expected.forEach((item, ordinal) => expect(selected[ordinal]).toBe(item));
 	}

@@ -1,6 +1,6 @@
 import { Effect, Option } from "effect";
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
-import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { matchesBoardDistanceFn } from "~/item-location/fn/matchesBoardDistanceFn";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -18,14 +18,20 @@ export const queryFx = Effect.fnUntraced(function* ({
 	const runtime = yield* readRuntimeFx();
 	const prepared = Option.getOrUndefined(yield* Effect.serviceOption(ItemQueryCandidatesFx));
 	let population: readonly RuntimeItemSchema.Type[] = runtime.items;
+	let ordinals: readonly number[] | undefined;
 	if (query.distance !== "spaces") {
 		// Never borrow preparation from a different pinned operation snapshot.
-		const current =
-			prepared?.runtime === runtime ? prepared : yield* createItemQueryCandidatesFx(runtime);
-		population = yield* current.readFx(origin.space);
+		if (prepared?.runtime === runtime) population = yield* prepared.readFx(origin.space);
+		else {
+			const index = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+			ordinals = index?.readSpaceOrdinalsFn(runtime.items, origin.space);
+		}
 	}
-	return population.filter(
-		(item) =>
+	const selected: RuntimeItemSchema.Type[] = [];
+	const length = ordinals?.length ?? population.length;
+	for (let cursor = 0; cursor < length; cursor += 1) {
+		const item = population[ordinals?.[cursor] ?? cursor];
+		if (
 			matchesItemSelectorFn({
 				item: item.item,
 				selector: query.selector,
@@ -35,6 +41,9 @@ export const queryFx = Effect.fnUntraced(function* ({
 					location: item.location,
 					origin,
 					distance: query.distance,
-				})),
-	);
+				}))
+		)
+			selected.push(item);
+	}
+	return selected;
 });

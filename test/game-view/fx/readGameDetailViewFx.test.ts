@@ -86,6 +86,7 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		durationMs: undefined,
 	});
 	expect(hiddenPaid.actionLine?.controls.canCancel).toBe(false);
+	expect(hiddenPaid.actionLine?.materialVisualAvailable).toBe(false);
 	expect(hiddenPaid.activeJob?.jobId).toBe("accepted-job");
 	expect(hiddenPaid.canMake).toBe(false);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
@@ -264,6 +265,54 @@ it("projects independently owned recipes and paid material from one snapshot", (
 	]);
 	// The remote value must survive a clone and strict admission without host resources or execution plans.
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
+});
+
+it("keeps hidden Production gate admission in availability then Run while order", () => {
+	const projectFn = (available?: string) =>
+		Effect.runSync(
+			readGameDetailViewFx({
+				runtime: {
+					...runtime,
+					items: [
+						{
+							...owner,
+							item: {
+								...producer,
+								production: {
+									lines:
+										producer.production?.lines
+											.filter((line) => line.uid === "hidden-action")
+											.map((line) => ({
+												...line,
+												available,
+												runWhile: "condition:missing-run-while",
+											})) ?? [],
+								},
+							},
+						},
+					],
+				},
+				watchId: 7,
+				subject: {
+					kind: "instance",
+					itemId: owner.id,
+				},
+			}).pipe(Effect.provideService(GameConfigFx, config), Effect.result),
+		);
+	expect(projectFn("condition:missing-available")).toMatchObject({
+		failure: {
+			_tag: "ConditionEvaluationError",
+			conditionUid: "condition:missing-available",
+			reason: "missing-condition",
+		},
+	});
+	expect(projectFn()).toMatchObject({
+		failure: {
+			_tag: "ConditionEvaluationError",
+			conditionUid: "condition:missing-run-while",
+			reason: "missing-condition",
+		},
+	});
 });
 
 it("follows replacements between publications and keeps the exact terminal subject without live controls", () => {

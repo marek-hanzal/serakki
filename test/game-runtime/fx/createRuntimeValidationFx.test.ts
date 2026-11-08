@@ -261,7 +261,14 @@ it("does not trust an unknown baseline or carry admission across Config changes"
 					runtime: candidate,
 				}),
 			);
-			const initial = createRuntimeFn();
+			const initial = {
+				...createRuntimeFn(),
+				atmosphereBySpace: {
+					[space]: {
+						atmosphereUid: loaded.atmospheres[0].uid,
+					},
+				},
+			};
 			expect(
 				(yield* validation.checkFx({
 					runtime: initial,
@@ -269,6 +276,7 @@ it("does not trust an unknown baseline or carry admission across Config changes"
 			).toEqual([]);
 			const otherConfig = {
 				...loaded,
+				atmospheres: [],
 				spaces: loaded.spaces.map((definition) => ({
 					...definition,
 					width: 1,
@@ -281,6 +289,10 @@ it("does not trust an unknown baseline or carry admission across Config changes"
 			const full = yield* checkRuntimeFx({
 				runtime: changed,
 			}).pipe(Effect.provideService(GameConfigFx, otherConfig));
+			expect(full.issues).toContainEqual({
+				type: "atmosphere:state",
+				space,
+			});
 			expect(full.issues).toContainEqual(
 				expect.objectContaining({
 					type: "location:unavailable",
@@ -303,7 +315,14 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 	Effect.runSync(
 		Effect.gen(function* () {
 			const validation = yield* createRuntimeValidationFx();
-			const initial = createRuntimeFn();
+			const initial = {
+				...createRuntimeFn(),
+				atmosphereBySpace: {
+					[space]: {
+						atmosphereUid: loaded.atmospheres[0].uid,
+					},
+				},
+			};
 			expect(
 				(yield* validation.checkFx({
 					runtime: initial,
@@ -327,6 +346,31 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 					...initial,
 					spaceUidByInstance: {
 						[space]: "missing",
+					},
+				},
+				{
+					...initial,
+					spaceUidByInstance: {},
+				},
+				{
+					...initial,
+					atmosphereBySpace: {
+						[space]: {
+							atmosphereUid: "missing",
+						},
+					},
+				},
+				{
+					...initial,
+					atmosphereBySpace: {
+						[space]: {
+							atmosphereUid: loaded.atmospheres[0].uid,
+							transition: {
+								fromAtmosphereUid: loaded.atmospheres[0].uid,
+								duration: 1,
+								elapsed: 1,
+							},
+						},
 					},
 				},
 				{
@@ -362,6 +406,15 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						previousRuntime: initial,
 					}),
 				).toEqual(full);
+				expect(
+					yield* validation.checkFx({
+						runtime: {
+							...candidate,
+							time: 721,
+						},
+						previousRuntime: candidate,
+					}),
+				).toEqual(full);
 			}
 			const reordered = {
 				...initial,
@@ -383,7 +436,7 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 	);
 });
 
-it("rechecks changed Job ownership with an identical Item array", () => {
+it("reuses proven Job inputs while rechecking changed Jobs, identities and recipes", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareJobLineFx();
@@ -398,6 +451,18 @@ it("rechecks changed Job ownership with an identical Item array", () => {
 					runtime: initial,
 				})).issues,
 			).toEqual([]);
+			expect(
+				(yield* validation.checkFx({
+					runtime: {
+						...initial,
+						items: initial.items.map((item) => ({
+							...item,
+							revision: `${item.revision}:next`,
+						})),
+					},
+					previousRuntime: initial,
+				})).issues,
+			).toEqual([]);
 			const candidates: RuntimeSchema.Type[] = [
 				{
 					...initial,
@@ -406,9 +471,34 @@ it("rechecks changed Job ownership with an identical Item array", () => {
 						ownerItemId: "runtime:tool",
 					})),
 				},
+				{
+					...initial,
+					items: initial.items.map((item) =>
+						item.id === "runtime:forge"
+							? {
+									...item,
+									id: "runtime:forge:renamed",
+								}
+							: item,
+					),
+				},
+				{
+					...initial,
+					items: initial.items.map((item) =>
+						item.id === "runtime:forge"
+							? {
+									...item,
+									item: {
+										...item.item,
+										production: undefined,
+									},
+								}
+							: item,
+					),
+				},
 			];
+			expect(candidates[0].items).toBe(initial.items);
 			for (const candidate of candidates) {
-				expect(candidate.items).toBe(initial.items);
 				const result = yield* checkRuntimeFx({
 					runtime: candidate,
 				});
@@ -417,6 +507,15 @@ it("rechecks changed Job ownership with an identical Item array", () => {
 					yield* validation.checkFx({
 						runtime: candidate,
 						previousRuntime: initial,
+					}),
+				).toEqual(result);
+				expect(
+					yield* validation.checkFx({
+						runtime: {
+							...candidate,
+							time: candidate.time + 1,
+						},
+						previousRuntime: candidate,
 					}),
 				).toEqual(result);
 			}

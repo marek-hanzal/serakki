@@ -106,16 +106,19 @@ exact authored root may reuse a plan; another Config or unknown root compiles lo
 ordinal index shares only exact-array topology. Board actor selection reads one Space’s ordinals
 in Runtime order and resolves current values from the exact supplied Item array. An unknown
 array prepares only the requested Space cohort, without building the full identity index;
-standalone reads without the index retain their scan. Actor values are projected afresh on every read.
+standalone reads without the index retain their scan. A fresh Board read projects current actor values.
 Each admitted
 projection acquires fresh lazy Board query candidates and lighting sources
 for its one pinned Runtime, shared across Board, Detail and interaction reads. Early interaction
-capture and frame revisions precede any preparation yield. No evaluated Condition result or
-snapshot-local preparation survives into another publication; nested reads of another Runtime
-retain their existing mismatch fallback. Credit, coalescing, cadence and the value-only protocol
-are unchanged.
+capture and frame revisions precede any preparation yield. Target-only publications may reuse
+one completed Board/Detail projection only for the identical committed transition, view selection,
+Detail subject, Board epoch and navigation notice. Every accepted transition or selection clears
+that receipt; a read overtaken by another transition cannot retain it. Interaction, session values,
+hints and frame receipts remain fresh. Candidate/light preparation and standalone Condition results
+never survive a publication; nested reads of another Runtime retain their existing mismatch fallback.
+Credit, coalescing, cadence and the value-only protocol are unchanged.
 
-[readGameDetailViewFx](../game-view/fx/readGameDetailViewFx.ts) evaluates each live recipe's inputs once against that publication's Runtime. The same local result supplies new-start readiness and the [pure input projection](../item-detail-read/fn/projectItemLineInputsFn.ts). A Job proves its inputs were consumed at start; paid input presentation masks current supply, while new-start readiness remains independent. Definition and removed Detail project requirements without inventing a live origin. No evaluated input facts survive the read or cross the protocol as execution plans.
+[readGameDetailViewFx](../game-view/fx/readGameDetailViewFx.ts) evaluates material inputs once for each live recipe whose values enter Detail. Hidden Production recipes retain their ordinary visibility, availability and Run while admission order, then skip pure material planning; the sole Action recipe keeps its hidden input/control projection. The same local result supplies new-start readiness and the [pure input projection](../item-detail-read/fn/projectItemLineInputsFn.ts). A Job proves its inputs were consumed at start; paid input presentation masks current supply, while new-start readiness remains independent. Definition and removed Detail project requirements without inventing a live origin. Input plans and evaluation scratch stay local to the read; only semantic Detail DTO values may use the exact-transition reuse above, and no execution plan crosses the protocol.
 
 The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
 against the acknowledged publication, plus small replaced Detail/interaction values. They are
@@ -181,6 +184,11 @@ wire, and simulation cadence remains owned by Tick.
 bootstrap is paused and cannot write a save. Real presentation readiness activates it;
 a Studio MCP batch explicitly activates its own prepared session. Frozen sessions reject
 gameplay but permit pinned diagnostic/read operations and close/recovery.
+
+The server retains live preferences, simulation and persistence settings separately from
+the raw opening Config/State payload. Close and freeze keep the exact opening request
+available until its fiber's completion observer retires that reference, after protected
+bootstrap work and fiber-owned cleanup have settled.
 
 Automatic time is local to the Worker. Each due wake advances at most one canonical
 100 ms step. Pause/resume rebase cadence; a late wake discards every excess interval,

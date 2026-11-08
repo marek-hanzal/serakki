@@ -194,7 +194,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	let session: GameSession | null = null;
 	let shadow: createGameWorkerShadowFx.Output | null = null;
 	let config: GameConfig | null = null;
-	let opened: GameWorkerProtocolSchema.Open | null = null;
+	let opened: Pick<
+		GameWorkerProtocolSchema.Open,
+		"preferences" | "simulation" | "persistence"
+	> | null = null;
 	let openReady = false;
 	let opening: PendingRequest | null = null;
 	let publication: createGameWorkerPublicationFx.Output | null = null;
@@ -261,7 +264,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		currentSpace: runtime.currentSpace,
 		currentSpaceUid:
 			runtime.spaceUidByInstance[runtime.currentSpace] ??
-			opened?.config.start.currentSpaceUid ??
+			config?.start.currentSpaceUid ??
 			runtime.currentSpace,
 		currentPlaylistUid: runtime.currentPlaylistUid ?? null,
 		entrySeen: runtime.entrySeen ?? false,
@@ -294,7 +297,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			protocol: 1,
 			sessionId,
 			kind: "status",
-			commitSequence: sequenceFn(),
 			control: {
 				...control,
 				statusRevision,
@@ -571,7 +573,11 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 		);
 	const openFx = (payload: GameWorkerProtocolSchema.Open) =>
 		Effect.gen(function* () {
-			opened = payload;
+			opened = {
+				preferences: payload.preferences,
+				simulation: payload.simulation,
+				persistence: payload.persistence,
+			};
 			config = prepareGameConfigFn(payload.config);
 			mode = payload.simulation.mode;
 			const rustShadowModule =
@@ -1280,6 +1286,11 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					} else {
 						if (op === "session.open") opening = request;
 						request.fiber = runFn(executeFx(request));
+						if (op === "session.open")
+							// Close/freeze must retain the bootstrap join until its fiber actually exits.
+							request.fiber.addObserver(() => {
+								if (opening === request) opening = null;
+							});
 					}
 				},
 			)

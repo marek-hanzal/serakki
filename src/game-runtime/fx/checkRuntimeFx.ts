@@ -211,15 +211,22 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 	onValidItemsFn,
 }: CheckRuntimeProps) {
 	const config = yield* GameConfigFx;
-	const scope = yield* readCheckScopeFx(
-		runtime,
-		baseline?.config === config ? baseline : undefined,
-	);
+	const provenBaseline = baseline?.config === config ? baseline : undefined;
+	const scope = yield* readCheckScopeFx(runtime, provenBaseline);
+	const previous = provenBaseline?.runtime;
+	const sameAtmospheres =
+		previous !== undefined &&
+		previous.atmosphereBySpace === runtime.atmosphereBySpace &&
+		previous.spaceUidByInstance === runtime.spaceUidByInstance;
 	const itemIdIssues = scope.sameIds ? [] : checkRuntimeItemIdsFn(runtime);
-	const jobIssues = checkRuntimeJobsFn({
-		runtime,
-		owners: yield* readJobOwnersFx(runtime),
-	});
+	// Paid work stays valid only while its exact array, owner identities and recipes stay proven.
+	const jobIssues =
+		previous !== undefined && scope.sameDefinitions && previous.jobs === runtime.jobs
+			? []
+			: checkRuntimeJobsFn({
+					runtime,
+					owners: yield* readJobOwnersFx(runtime),
+				});
 	const locationIssues = scope.sameLocations ? [] : checkRuntimeLocationsFn(runtime, config);
 
 	const result = {
@@ -244,25 +251,27 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 					]),
 			...checkCounterStatesFn(runtime, config, scope.items),
 
-			...Object.entries(runtime.atmosphereBySpace ?? {})
-				.filter(([space, state]) => {
-					if (
-						!AtmosphereStateBySpaceSchema.valueType.safeParse(state).success ||
-						!Object.hasOwn(runtime.spaceUidByInstance, space) ||
-						!config.atmospheres.some((a) => a.uid === state.atmosphereUid)
-					)
-						return true;
-					return (
-						state.transition !== undefined &&
-						!config.atmospheres.some(
-							(a) => a.uid === state.transition?.fromAtmosphereUid,
-						)
-					);
-				})
-				.map(([space]) => ({
-					type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
-					space,
-				})),
+			...(sameAtmospheres
+				? []
+				: Object.entries(runtime.atmosphereBySpace ?? {})
+						.filter(([space, state]) => {
+							if (
+								!AtmosphereStateBySpaceSchema.valueType.safeParse(state).success ||
+								!Object.hasOwn(runtime.spaceUidByInstance, space) ||
+								!config.atmospheres.some((a) => a.uid === state.atmosphereUid)
+							)
+								return true;
+							return (
+								state.transition !== undefined &&
+								!config.atmospheres.some(
+									(a) => a.uid === state.transition?.fromAtmosphereUid,
+								)
+							);
+						})
+						.map(([space]) => ({
+							type: RuntimeCheckIssueEnumSchema.enum.AtmosphereState,
+							space,
+						}))),
 			...(runtime.currentPlaylistUid !== undefined &&
 			!Object.hasOwn(config.music?.playlists ?? {}, runtime.currentPlaylistUid)
 				? [

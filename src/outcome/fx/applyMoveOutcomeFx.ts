@@ -107,7 +107,9 @@ export const applyMoveOutcomeFx: (props: {
 	// A standalone Move needs only its Space's direct roots.
 	let population: Readonly<RuntimeSchema.Type["items"]>;
 	if (shared?.runtime === draft) {
-		population = yield* shared.readFx(source.location.space);
+		population = yield* targetSelector === undefined
+			? shared.readNearbyBoardFx(source.location)
+			: shared.readFx(source.location.space);
 	} else if (runtimeItemIndex === undefined) {
 		population = draft.items.filter((item) => item.location.space === source.location.space);
 	} else {
@@ -115,33 +117,30 @@ export const applyMoveOutcomeFx: (props: {
 			runtimeItemIndex.readPopulationFn(draft.items).bySpace.get(source.location.space) ?? [];
 		population = ordinals.map((index) => draft.items[index]);
 	}
+	// Wander reads only adjacent cells, including the orthogonal claims that block corner cutting.
 	const local = population.filter(
-		(item) => item.location.space === source.location.space && item.id !== source.id,
+		(item) =>
+			item.location.space === source.location.space &&
+			item.id !== source.id &&
+			(targetSelector !== undefined ||
+				(Math.abs(item.location.position.x - source.location.position.x) <= 1 &&
+					Math.abs(item.location.position.y - source.location.position.y) <= 1)),
 	);
-	const contacts: readMovePathFn.Target[] = [];
-	const targets: readMovePathFn.Target[] = [];
+	const endpoints: readMovePathFn.Target[] = [];
 	for (const target of local) {
 		if (!isItemAvailableFn(target)) continue;
-		if (targetSelector !== undefined) {
-			if (
-				matchesItemSelectorFn({
-					item: target.item,
-					selector: targetSelector,
-				})
-			)
-				targets.push({
-					itemId: target.id,
-					position: target.location.position,
-				});
-		} else if (
-			Math.abs(target.location.position.x - source.location.position.x) <= 1 &&
-			Math.abs(target.location.position.y - source.location.position.y) <= 1 &&
-			readInteractionRuleFn({
-				source: source.item,
-				target: target.item,
-			}) !== undefined
-		)
-			contacts.push({
+		const selected =
+			targetSelector === undefined
+				? readInteractionRuleFn({
+						source: source.item,
+						target: target.item,
+					}) !== undefined
+				: matchesItemSelectorFn({
+						item: target.item,
+						selector: targetSelector,
+					});
+		if (selected)
+			endpoints.push({
 				itemId: target.id,
 				position: target.location.position,
 			});
@@ -154,11 +153,11 @@ export const applyMoveOutcomeFx: (props: {
 			targetSelector === undefined
 				? {
 						type: "wander",
-						contacts,
+						contacts: endpoints,
 					}
 				: {
 						type: "nearest",
-						targets,
+						targets: endpoints,
 					},
 	});
 	const step = yield* match(plan)
@@ -244,7 +243,12 @@ export const applyMoveOutcomeFx: (props: {
 			] satisfies EngineFact[],
 		};
 	}
-	const target = local.find(({ id }) => id === step.contactItemId);
+	// A nearby endpoint can alias an earlier distant occurrence in an invalid draft.
+	// Resolve against the original Space population to preserve first-occurrence behavior.
+	const contactPopulation = targetSelector === undefined ? draft.items : local;
+	const target = contactPopulation.find(
+		({ id, location }) => id === step.contactItemId && location.space === source.location.space,
+	);
 	if (target === undefined) return yield* blockedFx("no-route");
 	const selected = readInteractionRuleFn({
 		source: source.item,

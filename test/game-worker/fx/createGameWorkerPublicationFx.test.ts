@@ -210,6 +210,46 @@ describe("Worker publication credit", () => {
 			);
 			expect(advanced.transition?.progress).toBeGreaterThan(0);
 			expect(projections).toBe(3);
+			publication.acknowledgeFn(frames[2].publicationId);
+			const unchanged = session.getTransitionSnapshotFn();
+			publication.dirtyFn();
+			await vi.waitFor(() => {
+				expect(failures).toEqual([]);
+				expect(frames).toHaveLength(4);
+			});
+			expect(frames[3].throughSequence).toBe(unchanged.sequence);
+			expect(frames[3].board).toBeUndefined();
+			publication.acknowledgeFn(frames[3].publicationId);
+			await session.runFn(
+				modifyRuntimeFx((runtime) =>
+					Effect.succeed([
+						undefined,
+						runtime,
+						[
+							{
+								type: "space:reset",
+								space,
+								spaceUid: runtime.spaceUidByInstance[space],
+							},
+						],
+					] as const),
+				),
+			);
+			expect(session.getSnapshotFn()).toBe(unchanged.runtime);
+			await vi.waitFor(() => {
+				expect(failures).toEqual([]);
+				expect(frames).toHaveLength(5);
+			});
+			expect(frames[4].throughSequence).toBeGreaterThan(unchanged.sequence);
+			expect(frames[4].board).toMatchObject({
+				kind: "replace",
+				value: {
+					boardEpoch: 1,
+					navigationNotice: {
+						reason: "rebuilt",
+					},
+				},
+			});
 		} finally {
 			publication?.stopFn();
 			await Effect.runPromise(Scope.close(scope, Exit.void));

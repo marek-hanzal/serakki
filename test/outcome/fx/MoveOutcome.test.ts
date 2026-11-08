@@ -13,6 +13,9 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
+import { createItemQueryCandidatesFx } from "~/item-query/fx/createItemQueryCandidatesFx";
 
 const locationFn = (x: number, y: number) => ({
 	space: readSpaceInstanceIdFn({
@@ -139,7 +142,13 @@ describe("Move outcome", () => {
 				yield* surroundFx([
 					"2,1",
 				]);
-				yield* runMoveFx();
+				yield* spawnItemFx({
+					id: "distant-blocker",
+					itemUid: "blocker",
+					location: locationFn(4, 4),
+				});
+				const candidates = yield* createItemQueryCandidatesFx(yield* readRuntimeFx());
+				yield* runMoveFx().pipe(Effect.provideService(ItemQueryCandidatesFx, candidates));
 				return {
 					source,
 					transition: yield* (yield* CommittedTransitionsFx).read,
@@ -148,8 +157,8 @@ describe("Move outcome", () => {
 				useGameFx({
 					config: createInteractionTestConfig({
 						board: {
-							width: 3,
-							height: 3,
+							width: 5,
+							height: 5,
 						},
 						rule: {
 							uid: "interaction:ff0dd005b78f3c92d0812611",

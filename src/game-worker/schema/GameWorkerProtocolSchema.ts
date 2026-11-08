@@ -293,7 +293,6 @@ const operationSchema = z.discriminatedUnion("op", [
 						"presentation",
 						"host",
 					]),
-					code: z.string().max(256),
 					message: z.string().max(8192),
 				})
 				.strict(),
@@ -1036,7 +1035,6 @@ export const GameWorkerProtocolSchema = z
 			.object({
 				...headerFields,
 				kind: z.literal("status"),
-				commitSequence: counterSchema,
 				control: controlSchema,
 				error: GameWorkerErrorSchema.optional(),
 			})

@@ -227,7 +227,6 @@ describe("createGameWorkerServerFx", () => {
 				op: "session.fail",
 				payload: {
 					source: "presentation",
-					code: "presentation-failed",
 					message: "The Board failed.",
 				},
 			});
@@ -382,7 +381,6 @@ describe("createGameWorkerServerFx", () => {
 					op: "session.fail",
 					payload: {
 						source: "presentation",
-						code: "presentation-failed",
 						message: "Retire the Board.",
 					},
 				});
@@ -586,7 +584,6 @@ describe("createGameWorkerServerFx", () => {
 						op: "session.fail",
 						payload: {
 							source: "presentation",
-							code: "presentation-failed",
 							message: "The Board failed.",
 						},
 					});

@@ -102,12 +102,16 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const paid = activeJob?.productionUid === line.uid;
 	// Available admits a new run; an existing paid Job depends only on Run while.
 	const enabled = (paid || availability.active) && runWhile.active;
-	const resolvedInputs = resolveQueryMaterialInputsFn({
-		inputs: line.input,
-		ownerItemId: owner.id,
-		origin,
-		runtime,
-	});
+	// Hidden Production lines publish no material values; hidden Action controls still do.
+	const resolvedInputs =
+		!visible && owner.item.ui === "production"
+			? []
+			: resolveQueryMaterialInputsFn({
+					inputs: line.input,
+					ownerItemId: owner.id,
+					origin,
+					runtime,
+				});
 	const inputReadiness = resolvedInputs.map(({ resolution }) => resolution);
 	const materialsAvailable = inputReadiness.every(({ ready }) => ready);
 	const materialVisualAvailable = materialsAvailable;

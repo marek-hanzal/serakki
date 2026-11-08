@@ -329,7 +329,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			op: "session.fail",
 			payload: {
 				source,
-				code: error.code,
 				message: error.message,
 			},
 		}).catch(() => undefined);

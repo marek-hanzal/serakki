@@ -30,6 +30,16 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
 import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
+interface ProjectedBoardAndDetail {
+	readonly transition: CommittedTransitionSchema.Type;
+	readonly selection: GameWorkerProtocolSchema.ViewSelection;
+	readonly subject: GameDetailSubject | null;
+	readonly boardEpoch: number;
+	readonly navigationNotice: GameViewSchema.NavigationNotice | null;
+	readonly board: GameViewSchema.Board | null;
+	readonly detail: GameViewSchema.Detail | null;
+}
+
 export namespace createGameWorkerPublicationFx {
 	export interface Output {
 		readonly dirtyFn: () => void;
@@ -87,6 +97,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	let publicationId = 0;
 	let previous: GameWorkerClient.View | null = null;
 	let inFlight: GameWorkerClient.View | null = null;
+	let projection: ProjectedBoardAndDetail | null = null;
 	let lastPublishedAt = Number.NEGATIVE_INFINITY;
 	let wake = Deferred.makeUnsafe<void>();
 	let advanced = Deferred.makeUnsafe<void>();
@@ -100,6 +111,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	};
 	const unsubscribeFn = session.subscribeTransitionsFn((transition) => {
 		if (transition.sequence <= current.sequence) return;
+		projection = null;
 		const runtime = transition.runtime;
 		const old = current.runtime;
 		if (
@@ -171,6 +183,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 		);
 	const setSelectionFn = (next: GameWorkerProtocolSchema.ViewSelection) => {
 		if (next.viewRevision <= selection.viewRevision) return selection.viewRevision;
+		projection = null;
 		if (next.detail?.watchId !== selection.detail?.watchId)
 			subject = next.detail?.target ?? null;
 		if (next.boardObservationRevision !== selection.boardObservationRevision) {
@@ -221,6 +234,15 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const capturedNavigationNotice = navigationNotice;
 			const liveCurrentSpaceChanged = navigationBaselinePending ? null : pendingNavigation;
 			const shouldReset = reset;
+			const reusableProjection =
+				projection !== null &&
+				projection.transition === snapshot &&
+				projection.selection === selected &&
+				projection.subject === selectedSubject &&
+				projection.boardEpoch === epoch &&
+				projection.navigationNotice === capturedNavigationNotice
+					? projection
+					: null;
 			const sessionView = readSessionFn(snapshot.runtime);
 			const interactionReader = readInteractionFn();
 			const interactionSnapshot = interactionReader?.captureViewFn() ?? null;
@@ -230,25 +252,28 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const { board, detail, interaction } = yield* Effect.gen(function* () {
 				const queryCandidates = yield* createItemQueryCandidatesFx(snapshot.runtime);
 				const lightingSources = yield* createLightingSourcesFx(snapshot.runtime);
-				// Only immutable programs and weak ordinal metadata outlive this projection.
-				// Candidate values and light sources belong to this exact snapshot.
+				// Candidate and light preparation is fresh even when target-only dirties reuse Board/Detail.
 				return yield* Effect.gen(function* () {
-					const board =
-						selected.boardObservationRevision !== null
-							? yield* readGameBoardViewFx({
-									runtime: snapshot.runtime,
-									boardEpoch: epoch,
-									navigationNotice: capturedNavigationNotice,
-								})
-							: null;
-					const detail =
-						selected.detail !== null && selectedSubject !== null
-							? yield* readGameDetailViewFx({
-									runtime: snapshot.runtime,
-									watchId: selected.detail.watchId,
-									subject: selectedSubject,
-								})
-							: null;
+					let board = reusableProjection?.board ?? null;
+					let detail = reusableProjection?.detail ?? null;
+					if (reusableProjection === null) {
+						board =
+							selected.boardObservationRevision !== null
+								? yield* readGameBoardViewFx({
+										runtime: snapshot.runtime,
+										boardEpoch: epoch,
+										navigationNotice: capturedNavigationNotice,
+									})
+								: null;
+						detail =
+							selected.detail !== null && selectedSubject !== null
+								? yield* readGameDetailViewFx({
+										runtime: snapshot.runtime,
+										watchId: selected.detail.watchId,
+										subject: selectedSubject,
+									})
+								: null;
+					}
 					return {
 						board,
 						detail,
@@ -274,8 +299,18 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 				reset = true;
 				continue;
 			}
+			// A commit during the read must not leave its retired Runtime retained by this receipt.
+			if (snapshot === current)
+				projection = {
+					transition: snapshot,
+					selection: selected,
+					subject: selectedSubject,
+					boardEpoch: epoch,
+					navigationNotice: capturedNavigationNotice,
+					board,
+					detail,
+				};
 			let hints: GameViewSchema.Hint[] = [];
-			// biome-ignore lint/plugin/review-if-heavy-block: Credit, cadence, closure and view ownership are independent guards; reset only controls cosmetic hints.
 			if (!shouldReset)
 				hints =
 					board === null
@@ -350,6 +385,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	yield* Effect.forkScoped(publishFx);
 	const stopFn = () => {
 		stopped = true;
+		projection = null;
 		inFlight = null;
 		previous = null;
 		facts = [];
