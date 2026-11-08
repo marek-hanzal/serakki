@@ -10,7 +10,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Scrollable } from "~/ui/ui/Scrollable";
@@ -66,7 +66,7 @@ const inputReachDescription = {
 	"near-close": "One or two squares away, including diagonals.",
 	near: "Exactly two squares away, including diagonals.",
 	far: "Anywhere else on the same board as this item.",
-} satisfies Record<readItemLineInputsFx.MaterialInput["distance"], string>;
+} satisfies Record<projectItemLineInputsFn.MaterialInput["distance"], string>;
 
 /** Each exact recipe owns its initial strip position; live slot changes retain the player's scroll. */
 const ItemLineInputStrip = ({
@@ -130,7 +130,7 @@ const ItemLineInputBadge = ({
 	disabled,
 }: {
 	readonly input: Pick<
-		readItemLineInputsFx.MaterialInput,
+		projectItemLineInputsFn.MaterialInput,
 		"quantity" | "availableQuantity" | "paid"
 	>;
 	readonly full: boolean;
@@ -187,7 +187,7 @@ const ItemLineInputTooltip = ({
 	title,
 	groupMembers,
 }: {
-	readonly input: readItemLineInputsFx.MaterialInput;
+	readonly input: projectItemLineInputsFn.MaterialInput;
 	readonly title: string;
 	readonly groupMembers?: ReactNode;
 }) => {
@@ -285,7 +285,7 @@ const ItemLineInputTooltip = ({
 };
 
 /** Paid work never rechecks or charges the owner’s current Counter balance. */
-const ItemCounterInput = ({ input }: { readonly input: readItemLineInputsFx.CounterInput }) => {
+const ItemCounterInput = ({ input }: { readonly input: projectItemLineInputsFn.CounterInput }) => {
 	const game = useGameEngine();
 	const { translate } = useGameTranslation();
 	const { translateCounterFn } = useGamePackTranslation();

@@ -114,6 +114,8 @@ snapshot-local preparation survives into another publication; nested reads of an
 retain their existing mismatch fallback. Credit, coalescing, cadence and the value-only protocol
 are unchanged.
 
+[readGameDetailViewFx](../game-view/fx/readGameDetailViewFx.ts) evaluates each live recipe's inputs once against that publication's Runtime. The same local result supplies new-start readiness and the [pure input projection](../item-detail-read/fn/projectItemLineInputsFn.ts). A Job proves its inputs were consumed at start; paid input presentation masks current supply, while new-start readiness remains independent. Definition and removed Detail project requirements without inventing a live origin. No evaluated input facts survive the read or cross the protocol as execution plans.
+
 The first frame is a snapshot. Continued frames carry actor-ID additions/updates/removals
 against the acknowledged publication, plus small replaced Detail/interaction values. They are
 semantic patches, not arbitrary JSON patches. Board identity has its own epoch. Current

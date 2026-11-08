@@ -5,7 +5,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startLineFx as startProductionLineFx } from "~/production-job/fx/startLineFx";
 import { resolveLineRunFx } from "~/production-job/fx/resolveLineRunFx";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -170,12 +170,11 @@ it("checks the complete Self budget again and pays every Counter cost before con
 			});
 			if (line === undefined) throw new Error("Expected Counter payment Production.");
 			expect(
-				(yield* readItemLineInputsFx({
-					ownerItemId: owner.id,
+				projectItemLineInputsFn({
 					ownerItemUid: owner.item.uid,
-					line,
-					runtime: started,
-				})).slice(1),
+					inputs: line.input,
+					paid: true,
+				}).slice(1),
 			).toMatchObject([
 				{
 					type: "counter",

@@ -1,20 +1,18 @@
-import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { Effect } from "effect";
+import type { InputSchema } from "~/production-input/schema/InputSchema";
+import type { InputRun } from "~/production-input/type/InputRun";
 import { match } from "ts-pattern";
-import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { MaterialSchema } from "~/production-input/schema/MaterialSchema";
-import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 
-export namespace readItemLineInputsFx {
+export namespace projectItemLineInputsFn {
 	export interface Props {
-		readonly ownerItemId?: IdSchema.Type;
+		readonly inputs: readonly InputSchema.Type[];
+		readonly readiness?: readonly InputRun.Resolution["resolution"][];
+		readonly paid: boolean;
 		readonly ownerItemUid?: IdSchema.Type;
-		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
-		readonly runtime: RuntimeSchema.Type;
 	}
+
 	export interface MaterialInput {
 		readonly type: "materials";
 		readonly inputIndex: number;
@@ -38,40 +36,17 @@ export namespace readItemLineInputsFx {
 	export type Input = MaterialInput | CounterInput;
 }
 
-/** A Job proves payment; otherwise the shared resolver reads one disjoint Board cohort. */
-export const readItemLineInputsFx = Effect.fnUntraced(function* ({
-	ownerItemId,
+/** Projects one read's input facts; existing work proves payment without retaining a payment ledger. */
+export const projectItemLineInputsFn = ({
+	inputs,
+	readiness,
+	paid,
 	ownerItemUid,
-	line,
-	runtime,
-}: readItemLineInputsFx.Props) {
-	const owner = runtime.items.find((item) => item.id === ownerItemId);
-	const liveLine =
-		owner === undefined
-			? undefined
-			: readProductionLineFn({
-					item: owner.item,
-					productionUid: line.uid,
-				});
-	const paid = runtime.jobs.some(
-		(job) => job.ownerItemId === ownerItemId && job.productionUid === line.uid,
-	);
-	const configuredInputs = (liveLine ?? line).input;
-	const readiness =
-		!paid && owner !== undefined && liveLine !== undefined
-			? yield* resolveLineInputsFx({
-					inputs: configuredInputs,
-					ownerItemId: owner.id,
-					productionUid: line.uid,
-					origin: owner.location,
-					subject: owner,
-					runtime,
-				})
-			: undefined;
-	return configuredInputs.map((input, inputIndex): readItemLineInputsFx.Input => {
-		const resolution = readiness?.[inputIndex]?.resolution;
+}: projectItemLineInputsFn.Props): readonly projectItemLineInputsFn.Input[] => {
+	return inputs.map((input, inputIndex): projectItemLineInputsFn.Input => {
+		const resolution = paid ? undefined : readiness?.[inputIndex];
 		return match(input)
-			.returnType<readItemLineInputsFx.Input>()
+			.returnType<projectItemLineInputsFn.Input>()
 			.with(
 				{
 					type: "materials",
@@ -95,7 +70,7 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 				(input) => ({
 					type: "counter",
 					inputIndex,
-					counterOwnerItemUid: owner?.item.uid ?? ownerItemUid,
+					counterOwnerItemUid: ownerItemUid,
 					counterUid: input.counterUid,
 					cost: input.cost,
 					available: resolution?.type === "counter" ? resolution.available : undefined,
@@ -105,4 +80,4 @@ export const readItemLineInputsFx = Effect.fnUntraced(function* ({
 			)
 			.exhaustive();
 	});
-});
+};

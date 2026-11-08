@@ -1,3 +1,4 @@
+import type { InputRun } from "~/production-input/type/InputRun";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -15,7 +16,7 @@ import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 import { readGameItemMaterialFx } from "~/game-view/fx/readGameItemMaterialFx";
 
 const readRuleHintFn = (value: evaluateConditionFx.Result): GameViewSchema.RuleHint | undefined =>
@@ -35,7 +36,7 @@ const readBlockingHintFn = ({
 }): GameViewSchema.RuleHint | undefined =>
 	!visible || gate.active ? undefined : readRuleHintFn(gate);
 
-const projectInputFn = (input: readItemLineInputsFx.Input): GameViewSchema.DetailInput =>
+const projectInputFn = (input: projectItemLineInputsFn.Input): GameViewSchema.DetailInput =>
 	match(input)
 		.with(
 			{
@@ -105,7 +106,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	});
 	const runtimeMs = line.runtimeMs;
 	const enabled = availability.active;
-	const input = yield* resolveLineInputsFx({
+	const resolvedInputs = yield* resolveLineInputsFx({
 		inputs: line.input,
 		ownerItemId: owner.id,
 		productionUid: line.uid,
@@ -113,7 +114,8 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		subject: owner,
 		runtime,
 	});
-	const materialsAvailable = input.every(({ resolution }) => resolution.ready);
+	const inputReadiness = resolvedInputs.map(({ resolution }) => resolution);
+	const materialsAvailable = inputReadiness.every(({ ready }) => ready);
 	const materialVisualAvailable = materialsAvailable;
 	const playReady =
 		visible &&
@@ -131,6 +133,7 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		enabled,
 		materialVisualAvailable,
 		playReady,
+		inputReadiness,
 	};
 });
 
@@ -142,13 +145,13 @@ interface DetailLineState {
 	readonly blockingHint?: GameViewSchema.RuleHint;
 	readonly materialVisualAvailable: boolean;
 	readonly playReady: boolean;
+	readonly inputReadiness?: readonly InputRun.Resolution["resolution"][];
 }
 
-const readDetailLinesFx = Effect.fnUntraced(function* ({
+const readDetailLinesFn = ({
 	states,
 	live,
 	item,
-	runtime,
 	statuses,
 	activeJobs,
 	defaultProductionUid,
@@ -156,11 +159,10 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 	readonly states: readonly DetailLineState[];
 	readonly live?: RuntimeItemSchema.Type;
 	readonly item: ItemSchema.Type;
-	readonly runtime: RuntimeSchema.Type;
 	readonly statuses: readonly readItemLineStatusesFn.Status[];
 	readonly activeJobs: readonly JobSchema.Type[];
 	readonly defaultProductionUid?: string;
-}) {
+}) => {
 	const ownerControllable = live?.location.scope === "board";
 	const lines: GameViewSchema.DetailLine[] = [];
 	for (const state of states) {
@@ -168,11 +170,11 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 		const status = statuses.find((candidate) => candidate.productionUid === line.uid);
 		const job = activeJobs.find((candidate) => candidate.id === status?.jobId);
 		const controllable = ownerControllable && state.visible && state.enabled;
-		const inputs = yield* readItemLineInputsFx({
-			ownerItemId: live?.id,
+		const inputs = projectItemLineInputsFn({
+			inputs: line.input,
+			readiness: state.inputReadiness,
+			paid: activeJobs.some((job) => job.productionUid === line.uid),
 			ownerItemUid: item.uid,
-			line,
-			runtime,
 		});
 		lines.push({
 			productionUid: line.uid,
@@ -196,7 +198,7 @@ const readDetailLinesFx = Effect.fnUntraced(function* ({
 		});
 	}
 	return lines;
-});
+};
 
 export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 	runtime,
@@ -328,13 +330,12 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 		const activeJobs =
 			live === undefined ? [] : runtime.jobs.filter((job) => job.ownerItemId === live.id);
 		const activeJob = activeJobs[0];
-		const lines = yield* readDetailLinesFx({
+		const lines = readDetailLinesFn({
 			states: states.filter(
 				(state) => displayed.includes(state) || state.line.uid === defaultLine?.uid,
 			),
 			live,
 			item,
-			runtime,
 			statuses,
 			activeJobs,
 			defaultProductionUid: defaultLine?.uid,

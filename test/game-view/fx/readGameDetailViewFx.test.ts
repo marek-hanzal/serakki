@@ -31,6 +31,7 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 	const detail = projectFn(fixture.accepted);
 	expect(detail.lines[0]).toMatchObject({
 		runtimeMs: 2000,
+		materialVisualAvailable: false,
 		playReady: false,
 		controls: {
 			canCancel: true,
@@ -43,15 +44,39 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		inputs: [
 			{
 				type: "materials",
+				availableQuantity: undefined,
 				paid: true,
 				ready: true,
 			},
 			{
 				type: "counter",
+				available: undefined,
+				ready: true,
 				paid: true,
 			},
 		],
 	});
+	const hiddenPaid = projectFn({
+		...fixture.accepted,
+		jobs: fixture.accepted.jobs.map((job) => ({
+			...job,
+			productionUid: "hidden-default",
+		})),
+	});
+	expect(hiddenPaid.defaultLine?.inputs).toMatchObject([
+		{
+			type: "materials",
+			paid: true,
+			ready: true,
+			availableQuantity: undefined,
+		},
+		{
+			type: "counter",
+			paid: true,
+			ready: true,
+			available: undefined,
+		},
+	]);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
 });
 

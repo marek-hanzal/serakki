@@ -12,7 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 
 const { workshop, water, stone } = inputRuntimeTestConfig.items;
 if (workshop === undefined || water === undefined || stone === undefined)
@@ -120,10 +120,17 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 			const runtime = yield* readRuntimeFx();
 			const use = (owner.production?.lines ?? [])[0];
 			if (use === undefined) throw new Error("Missing material use.");
-			const presentation = yield* readItemLineInputsFx({
-				ownerItemId: target.ownerItemId,
+			const world = yield* resolveLineInputsFx({
+				...target,
+				inputs,
+				origin: workshopLocation,
 				runtime,
-				line: use,
+			});
+			const presentation = projectItemLineInputsFn({
+				ownerItemUid: owner.uid,
+				inputs: use.input,
+				readiness: world.map(({ resolution }) => resolution),
+				paid: false,
 			});
 			expect(presentation[0]).toMatchObject({
 				type: "materials",
@@ -131,12 +138,6 @@ it("starts overlapping Group and Any/Group/Item recipes with a complete disjoint
 					type: "group",
 					group: "A",
 				},
-			});
-			const world = yield* resolveLineInputsFx({
-				...target,
-				inputs,
-				origin: workshopLocation,
-				runtime,
 			});
 			expect(
 				world.map(({ plan }) =>

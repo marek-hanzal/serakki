@@ -1,11 +1,17 @@
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { useContext } from "react";
 import { match } from "ts-pattern";
 
 import { ItemDetailProjectionContext } from "~/item-detail/context/ItemDetailProjectionContext";
-import type { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
+import type { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
 
 export namespace useItemLineInputs {
-	export interface Props extends Omit<readItemLineInputsFx.Props, "runtime"> {}
+	export interface Props {
+		readonly ownerItemId?: IdSchema.Type;
+		readonly ownerItemUid?: IdSchema.Type;
+		readonly line: Pick<ProductionLineSchema.Type, "uid" | "input">;
+	}
 }
 
 /** Adds authored labels and quantities to the exact displayed slot projection. */
@@ -13,7 +19,7 @@ export const useItemLineInputs = ({
 	ownerItemId,
 	ownerItemUid,
 	line,
-}: useItemLineInputs.Props): readonly readItemLineInputsFx.Input[] => {
+}: useItemLineInputs.Props): readonly projectItemLineInputsFn.Input[] => {
 	const detail = useContext(ItemDetailProjectionContext);
 	if (detail === undefined || detail.target.kind === "unavailable") return [];
 	if (
@@ -30,7 +36,7 @@ export const useItemLineInputs = ({
 			input,
 			authored: line.input[input.inputIndex],
 		})
-			.returnType<readItemLineInputsFx.Input>()
+			.returnType<projectItemLineInputsFn.Input>()
 			.with(
 				{
 					input: {
