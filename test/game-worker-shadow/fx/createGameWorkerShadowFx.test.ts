@@ -1,22 +1,43 @@
 import { Cause, Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { z } from "zod";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
-import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
+import type { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
 import type { RustShadowModule } from "~/game-worker-shadow/type/RustShadowModule";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const config = createJobTestConfig();
-const BootstrapSchema = z.looseObject({
-	checkpoint: RustAppliedSchema.pick({
-		sequence: true,
-		state: true,
-	}),
-});
+// These fake receipts exercise comparison and lifetime only. Native/WASM proofs own actual
+// independent initialization; the synthetic RuntimeStore here starts with no live Items.
+const initialReplyFn = (initial: CommittedTransitionSchema.Type) =>
+	({
+		sequence: initial.sequence,
+		state: fromRuntimeFn({
+			runtime: initial.runtime,
+		}),
+		events: [],
+		runtimeIdentity: {
+			revisions: {},
+			movementHolds: {},
+		},
+		identityReplay: {
+			status: "matched",
+			provided: 0,
+			consumed: 0,
+		},
+		outcome: {
+			kind: "ok",
+			result: {
+				kind: "void",
+			},
+		},
+	}) satisfies RustRecordedAppliedSchema.Type;
 
 describe("Rust Worker shadow lifetime", () => {
 	// A stopped shadow must never manufacture continuous coverage by silently rebasing.
@@ -30,15 +51,28 @@ describe("Rust Worker shadow lifetime", () => {
 			] as const) {
 				let creates = 0;
 				let frees = 0;
+				const checkpoint = initialReplyFn(initial);
+				const sessions: string[] = [];
+				const bootstrapReceipts: string[] = [];
 				const operations: string[] = [];
 				const receipts: string[] = [];
 				const reports: createGameWorkerShadowFx.Report[] = [];
 				const module: RustShadowModule = {
-					createFn: (bootstrapJson) => {
+					createSessionFn: (sessionJson, identitiesJson) => {
 						creates += 1;
-						const { checkpoint } = BootstrapSchema.parse(JSON.parse(bootstrapJson));
+						sessions.push(sessionJson);
+						bootstrapReceipts.push(identitiesJson);
 						return {
 							checkpoint_json: () => JSON.stringify(checkpoint),
+							bootstrap_json: () =>
+								JSON.stringify({
+									...checkpoint,
+									identityReplay: {
+										status: "matched",
+										provided: 1,
+										consumed: 1,
+									},
+								}),
 							apply_json: () => {
 								throw new Error("Worker replay requires identity receipts");
 							},
@@ -72,7 +106,9 @@ describe("Rust Worker shadow lifetime", () => {
 												}
 											: {
 													kind: "ok",
-													result: {},
+													result: {
+														kind: "void",
+													},
 												},
 								});
 							},
@@ -85,13 +121,35 @@ describe("Rust Worker shadow lifetime", () => {
 				const shadow = yield* createGameWorkerShadowFx({
 					module,
 					config,
+					initial: {
+						kind: "new",
+						simpleMode: false,
+					},
 					sessionId: mode,
 					reportFn: (report) => {
 						reports.push(report);
 					},
-				});
+				}).pipe(
+					Effect.provideService(RuntimeIdentityFx, Effect.succeed("hydration:fixture")),
+				);
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
-				shadow.startFn(initial);
+				expect(yield* shadow.bootstrapIdentityFx).toBe("hydration:fixture");
+				shadow.initializeFn(initial);
+				expect(sessions.map((session) => JSON.parse(session))).toEqual([
+					{
+						config,
+						initial: {
+							kind: "new",
+						},
+						seed: "serakki-worker-shadow",
+						identityNamespace: mode,
+					},
+				]);
+				expect(bootstrapReceipts.map((receipt) => JSON.parse(receipt))).toEqual([
+					[
+						"hydration:fixture",
+					],
+				]);
 				const intent = {
 					op: "game.setSimpleMode",
 					payload: {
@@ -103,16 +161,22 @@ describe("Rust Worker shadow lifetime", () => {
 					.pipe(Effect.provideService(GameWorkerShadowIntentFx, intent));
 				if (first.kind !== "active")
 					throw new Error("Started shadow must admit its first observation");
-				first.committedFn(initial);
+				first.committedFn(initial, {
+					result: undefined,
+					transition: null,
+				});
 				expect(reports.at(-1)?.reason).toBe(mode);
-				first.committedFn(initial);
+				first.committedFn(initial, {
+					result: undefined,
+					transition: null,
+				});
 				first.failedFn(
 					Cause.fail({
 						_tag: "LaterFailure",
 					}),
 				);
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
-				shadow.startFn(initial);
+				shadow.initializeFn(initial);
 				expect(creates).toBe(1);
 				expect(operations.map((operation) => JSON.parse(operation))).toEqual([
 					intent,
@@ -152,13 +216,18 @@ describe("Rust Worker shadow lifetime", () => {
 				let creates = 0;
 				let frees = 0;
 				let applies = 0;
+				const checkpoint = initialReplyFn(initial);
 				const reports: createGameWorkerShadowFx.Report[] = [];
 				const module: RustShadowModule = {
-					createFn: (bootstrapJson) => {
+					createSessionFn: () => {
 						creates += 1;
 						if (mode === "create") throw new Error("Fixture kernel creation failed");
-						const { checkpoint } = BootstrapSchema.parse(JSON.parse(bootstrapJson));
 						return {
+							bootstrap_json: () =>
+								JSON.stringify({
+									...checkpoint,
+									sequence: checkpoint.sequence + 1,
+								}),
 							checkpoint_json: () =>
 								JSON.stringify({
 									...checkpoint,
@@ -182,18 +251,22 @@ describe("Rust Worker shadow lifetime", () => {
 				const shadow = yield* createGameWorkerShadowFx({
 					module,
 					config,
+					initial: {
+						kind: "new",
+						simpleMode: false,
+					},
 					sessionId: mode,
 					reportFn: (report) => {
 						reports.push(report);
 						throw new Error("Fixture reporting failed");
 					},
 				});
-				expect(() => shadow.startFn(initial)).not.toThrow();
-				shadow.startFn(initial);
+				expect(() => shadow.initializeFn(initial)).not.toThrow();
+				shadow.initializeFn(initial);
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
 				expect(() => shadow.closeFn()).not.toThrow();
 				expect(() => shadow.closeFn()).not.toThrow();
-				shadow.startFn(initial);
+				shadow.initializeFn(initial);
 				expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
 				expect(creates).toBe(1);
 				expect(applies).toBe(0);
@@ -209,6 +282,93 @@ describe("Rust Worker shadow lifetime", () => {
 				]);
 				expect(store.readUnsafeFn()).toBe(initial);
 			}
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: prepareGameConfigFn(config),
+				}),
+			),
+		),
+	);
+
+	// Cancel's boolean receipt is absent from State. Matching world/tape/channel must never
+	// certify Rust's invented successful cancellation when the exact TS core result was false.
+	it.effect("stops when only the successful core result differs", () =>
+		Effect.gen(function* () {
+			const store = yield* RuntimeStoreFx;
+			const initial = store.readUnsafeFn();
+			const checkpoint = initialReplyFn(initial);
+			let applies = 0;
+			let frees = 0;
+			const reports: createGameWorkerShadowFx.Report[] = [];
+			const module: RustShadowModule = {
+				createSessionFn: () => ({
+					checkpoint_json: () => JSON.stringify(checkpoint),
+					bootstrap_json: () => JSON.stringify(checkpoint),
+					apply_json: () => {
+						throw new Error("Replay requires an identity receipt");
+					},
+					apply_recorded_json: () => {
+						applies += 1;
+						return JSON.stringify({
+							...checkpoint,
+							outcome: {
+								kind: "ok",
+								result: {
+									kind: "value",
+									value: true,
+								},
+							},
+						});
+					},
+					free: () => {
+						frees += 1;
+					},
+				}),
+			};
+			const shadow = yield* createGameWorkerShadowFx({
+				module,
+				config,
+				initial: {
+					kind: "new",
+					simpleMode: false,
+				},
+				sessionId: "result-mismatch",
+				reportFn: (report) => {
+					reports.push(report);
+				},
+			});
+			shadow.initializeFn(initial);
+			const attempt = yield* shadow.observation.beginFx(initial).pipe(
+				Effect.provideService(GameWorkerShadowIntentFx, {
+					op: "production.cancelJob",
+					payload: {
+						origin: {
+							kind: "tool",
+						},
+						ownerItemId: "missing-owner",
+						jobId: "missing-job",
+					},
+				}),
+			);
+			if (attempt.kind !== "active")
+				throw new Error("Initialized shadow must observe the core result");
+			attempt.committedFn(initial, {
+				result: false,
+				transition: null,
+			});
+			expect(reports.at(-1)).toMatchObject({
+				kind: "stopped",
+				reason: "mismatch",
+				detail: "result",
+				attempts: 0,
+				throughSequence: 0,
+			});
+			expect((yield* shadow.observation.beginFx(initial)).kind).toBe("inactive");
+			expect(applies).toBe(1);
+			expect(store.readUnsafeFn()).toBe(initial);
+			shadow.closeFn();
+			expect(frees).toBe(1);
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({

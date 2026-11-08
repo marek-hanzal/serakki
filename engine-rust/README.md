@@ -14,9 +14,12 @@ Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycl
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
 Time, Range, Pattern, In Space, Illumination, Light Color and Atmosphere Point.
-Bootstrap requires one normalized,
-TS-validated State, the same immutable Config, exact live Item revisions and an independent
-identity namespace. This is not yet standalone Rust Config/State admission.
+The Worker independently bootstraps from the original fresh-game request or saved State
+and the same immutable Config. Restore binds definitions, preserves saved receipts and
+issues revisions in saved Item order; a fresh world starts empty and initializes its
+authored Spaces in a separate atomic start. Native domain checks admit the resulting
+Runtime. Full authored Config validation remains TS-owned. The standalone checkpoint
+constructor remains available for isolated comparisons.
 
 ## Ownership and Rust grammar
 
@@ -29,7 +32,8 @@ generic backend framework. New independent policies belong to peer semantic doma
 | Domain | Exact entrypoint | Owns |
 | --- | --- | --- |
 | game_runtime | [Runtime](src/game_runtime/service/runtime.rs), [RuntimeItem](src/game_runtime/schema/runtime_item.rs) | One checkpoint, unpublished draft, transient revisions and atomic state/event assignment |
-| game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs) | Portable codec; unported saved fields remain opaque |
+| game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs), [from_state](src/game_persistence/service/from_state.rs) | Portable codec and original saved receipt hydration |
+| game_start | [from_config](src/game_start/service/from_config.rs), [start](src/game_start/service/start.rs) | Empty fresh Runtime and ordered atomic initial Space setup |
 | game_config | [GameConfig](src/game_config/schema/game_config.rs) | Immutable Config source and prepared Item fields |
 | counter | [CounterNumber/State](src/counter/schema/counter.rs) | Exact hundredths and fixed technical bounds |
 | condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Ordered definition/context preflight, iterative boolean evaluation and exact Rule provenance |
@@ -41,6 +45,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
 | item_apply_receive | [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | First structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
+| item_interaction | [hold](src/item_interaction/service/hold_movement.rs), [release](src/item_interaction/service/release_movement.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
 | lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [compare_light_color](src/lighting/fn/compare_light_color.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
@@ -61,6 +66,9 @@ destruction, provisional Jobs, navigation, facts and gameplay draws. Issued iden
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
 publication coalesces navigation and filters transient work/removal facts against the
 final state, then advances the sequence once. Event-free unchanged work publishes nothing.
+The canonical transaction validates the complete settled candidate before projecting
+events or assigning State and gameplay entropy. Invalid late Outcomes therefore discard
+earlier payments, destruction and work just like the TS commit boundary.
 
 Production resolves start-only Available, Run while and every input before busy-owner admission.
 Both gates use captured Condition facts for nested Order; paid work subsequently rechecks only
@@ -103,11 +111,7 @@ Table preparation keeps the author definition, exact captured Self, physical ori
 placement anchor separate. Conditions and Order populations read pinned ancestor facts;
 payment and movement read the live candidate. Interactions prepare both configured
 participant branches before applying either, then publish their state, facts, cursor and
-gameplay draws together. A rejected inner attempt discards its private candidate. All nested
-Orders and Move calls share one 128-entry causal allowance; causal
-interaction visits follow their branch, while independent siblings can contact again.
-Paid admission returns before immediate completion so its owner/input temporaries do not
-remain on the native stack throughout bounded nested Orders.
+gameplay draws together. A rejected inner attempt discards its private candidate. Nested Move calls share one 128-entry causal allowance. Orders only admit paid work and cannot recursively complete it. New work joins a later eligible Tick cohort, even when its duration is zero.
 
 Rust uses closed error and operation-result enums. Ordinary unavailable/blocked outcomes
 retain typed causes, distinct from invalid data, unported coverage and hard canonical Job
@@ -116,6 +120,12 @@ Concrete failure reasons belong to their Condition, Atmosphere, Production, inpu
 interaction domain; the runtime error channel only integrates them and projects wire tags.
 The portable checkpoint excludes transient movement holds; terminal RuntimeItem removal
 snapshots retain them exactly.
+
+A hold validates the current Board reference without publishing a revision or event.
+Release matches the exact hold token and cannot clear a successor. Drop releases the hold
+only inside its private candidate, then resolves selected Apply, Receive, Move or Swap.
+Refusal preserves the predecessor, including its hold; the Worker records the subsequent
+cleanup release separately. Successful movement preserves paid Jobs.
 
 Space initialization is lazy and identity-owned. Reset retains the addressed instance and
 creating Inventory binding, destroys interior work silently and evacuates a destroyed view.
@@ -197,7 +207,7 @@ conversion. A fixed heap-owned ISAAC state preserves the bounded native recursio
 The utility is headless. The Production request uses the shared operation vocabulary
 and an explicit recipe UID to exercise the core. The internal recorded ABI additionally
 accepts primary-admitted origins, exact cancellation, the inner single-recipe Action
-start, cheat Item commands and explicit Space reset. TS retains client admission and
+start, cheat Item commands, explicit Space reset, game start and hold/release/drop. TS retains client admission and
 publication; the native dispatcher does not reproduce UI decisions.
 
 `apply_recorded_json(operation_json, identities_json)` accepts one call's raw opaque identity
@@ -208,6 +218,18 @@ unused entropy restores this call's private Rust predecessor and permanently end
 with `IdentityReplayError`; no replacement IDs or TS checkpoint rebase conceal a mismatch.
 Complete placement capacity is admitted before origins or identities; Random then chooses a
 fresh enabled origin for each identity against the evolving draft's claims.
+
+`from_session_json(source, identities_json)` independently acquires the original new/save
+request with the actual TS hydration identity tape. Its one-shot `bootstrap_json` receipt
+compares the empty or restored sequence-zero Runtime before startup and settings calls.
+Each recorded success also distinguishes `void` from an exact returned value: full hydrated
+Items, Jobs, raw Runtime candidates, Tick work and drop receipts. The Worker compares the
+original core tuple result after canonical assignment, independently of State equality.
+This is not a comparison of outer UI projections or read-only query replies.
+
+Runtime admission composes concrete checks owned by Counter, Reaction, Item Schedule,
+Production Job, Space and Atmosphere. Those domains own their reason variants; Runtime
+owns the aggregate issue order, identity uniqueness and world occupancy checks.
 
 ## Validation scope
 
@@ -241,6 +263,10 @@ under [test/engine-rust](../test/engine-rust):
   two-branch author/Self contexts, acknowledgement rollback and mandatory subject retirement.
 - order_outcomes.rs: captured population and gates with live payments, deferred chained
   Jobs across frozen Tick cohorts, and two-dimensional material selection/cleanup.
+- bootstrap.rs: independent fresh/save acquisition, ordered atomic startup, rich receipt
+  preservation, definition binding and invalid Runtime rejection without repair.
+- item_interaction.rs: exact hold lifetime, stale intent precedence, semantic/exact Drop,
+  paid movement, Swap and nested interaction rollback.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
 current-format content used by native tests and actual WASM comparison. No fixture depends
@@ -250,13 +276,14 @@ owns the independent clock/continuation traces. [autonomy-tick.json](../test/eng
 owns the mixed-phase WASM world; intervals.json and reactions.json own the native lifecycle
 proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
 current-format worlds shared with actual WASM comparison. Worker views/explanations,
-host saves, cancellation and session close remain explicitly unported. WASM calls the same JS host's
+host saves, cancellation and session close remain TS-owned. WASM calls the same JS host's
 `String.prototype.localeCompare` for Jobs, Interval owners and Reaction owners, including
 locale-specific contractions. The native correctness model requires an explicitly declared
 English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`
 portions; unbound or other native collation ends coverage before publication. This does not
 restrict canonical IDs or the WASM host's locale.
-No performance or browser/Electron Worker execution conclusion follows from this slice.
+Native and standalone proofs establish no performance or browser/Electron Worker execution
+conclusion. The opt-in bridge additionally requires an emitted-Worker artifact smoke.
 
 The current JSON adapter has a 127-container nesting budget. Deeper TS-admitted Config
 ends coverage with a typed unsupported-operation error before the parser can classify it

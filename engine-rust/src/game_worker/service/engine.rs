@@ -6,7 +6,7 @@ use crate::cheat_item_failure::CheatCommand;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_event::GameEvent;
-use crate::game_persistence::Checkpoint;
+use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_runtime::Runtime;
 use crate::game_time::GameTime;
 use crate::identity_replay_failure::IdentityReplayFailure;
@@ -14,6 +14,7 @@ use crate::item_location::BoardLocation;
 use crate::item_reference::{BoardItemReference, ExactItemReference, ItemCommandReference};
 use crate::production_job::start_line;
 use crate::runtime_identity::{IdentityReplayReceipt, IdentityReplayStatus, RuntimeIdentity};
+use crate::start_spec::StartSpec;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -52,6 +53,22 @@ struct Bootstrap {
     revisions: BTreeMap<String, String>,
     seed: String,
     identity_namespace: String,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct SessionSource {
+    config: Value,
+    initial: SessionInitial,
+    seed: String,
+    identity_namespace: String,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+enum SessionInitial {
+    New,
+    Restore { state: Value },
 }
 
 #[derive(Deserialize)]
@@ -143,6 +160,8 @@ pub struct Engine {
     config: GameConfig,
     identity: RuntimeIdentity,
     coverage_lost: bool,
+    start: Option<StartSpec>,
+    bootstrap_receipt: Option<IdentityReplayReceipt>,
 }
 
 impl Engine {
@@ -168,6 +187,8 @@ impl Engine {
             config,
             identity,
             coverage_lost: false,
+            start: None,
+            bootstrap_receipt: None,
         })
     }
 
@@ -199,6 +220,84 @@ impl Engine {
         self.runtime.checkpoint()
     }
 
+    /// The Worker supplies original requested data, never a normalized TS checkpoint.
+    pub fn from_session_json(source: &str, identities: Vec<String>) -> Result<Self, EngineError> {
+        let source: SessionSource = decode_captured_json(source)?;
+        let start: StartSpec = decode(source.config["start"].clone())?;
+        let config = GameConfig::from_value(source.config)?;
+        let mut identity = RuntimeIdentity::new(&source.identity_namespace);
+        identity.begin_replay(identities);
+        let state = match source.initial {
+            SessionInitial::New => crate::new_game_runtime::from_config(&start),
+            SessionInitial::Restore { state } => {
+                crate::restore_state::from_state(state, &config, &mut identity)
+            }
+        };
+        let receipt = identity.finish_replay();
+        admit_replay(&receipt)?;
+        let mut engine = Self::new(
+            Checkpoint {
+                sequence: 0,
+                state: state?,
+            },
+            config,
+            &source.seed,
+            identity,
+        )?;
+        engine.start = Some(start);
+        engine.bootstrap_receipt = Some(receipt);
+        Ok(engine)
+    }
+
+    /// Initialization has one consumable receipt, before any ordinary command can advance it.
+    pub fn take_bootstrap(&mut self) -> Result<RecordedApplied<'_>, EngineError> {
+        let receipt = self.bootstrap_receipt.take().ok_or_else(|| {
+            EngineError::new(
+                ErrorKind::UnsupportedOperation,
+                "Independent initialization has no unconsumed receipt.",
+            )
+        })?;
+        if self.checkpoint().sequence != 0 {
+            return Err(EngineError::new(
+                ErrorKind::UnsupportedOperation,
+                "Initialization receipt was requested after publication.",
+            ));
+        }
+        Ok(RecordedApplied {
+            identity_replay: receipt,
+            runtime_identity: self.identity_snapshot(),
+            applied: self.applied(
+                0,
+                Outcome::Ok {
+                    result: json!({ "kind": "void" }),
+                },
+            ),
+        })
+    }
+
+    fn identity_snapshot(&self) -> RuntimeIdentitySnapshot {
+        RuntimeIdentitySnapshot {
+            revisions: self
+                .checkpoint()
+                .state
+                .items
+                .iter()
+                .map(|item| (item.id.clone(), item.revision.clone()))
+                .collect(),
+            movement_holds: self
+                .checkpoint()
+                .state
+                .items
+                .iter()
+                .filter_map(|item| {
+                    item.movement_hold_id
+                        .as_ref()
+                        .map(|hold| (item.id.clone(), hold.clone()))
+                })
+                .collect(),
+        }
+    }
+
     pub fn apply(&mut self, operation_json: &str) -> Applied<'_> {
         let sequence = self.checkpoint().sequence;
         let result = self.run(operation_json);
@@ -218,54 +317,15 @@ impl Engine {
         self.identity.begin_replay(identities);
         let result = self.run(operation_json);
         let identity_replay = self.identity.finish_replay();
-        let result = match identity_replay.status {
-            IdentityReplayStatus::Matched => result,
-            IdentityReplayStatus::Exhausted => {
+        let result = match admit_replay(&identity_replay) {
+            Ok(()) => result,
+            Err(error) => {
                 self.runtime = before;
-                Err(EngineError::domain(
-                    DomainError::IdentityReplay {
-                        reason: IdentityReplayFailure::Exhausted {
-                            consumed: identity_replay.consumed,
-                            provided: identity_replay.provided,
-                        },
-                    },
-                    "The canonical call's recorded identity entropy is exhausted.",
-                ))
-            }
-            IdentityReplayStatus::Unused => {
-                self.runtime = before;
-                Err(EngineError::domain(
-                    DomainError::IdentityReplay {
-                        reason: IdentityReplayFailure::Unused {
-                            consumed: identity_replay.consumed,
-                            provided: identity_replay.provided,
-                        },
-                    },
-                    "The Rust call left canonical identity entropy unused.",
-                ))
+                Err(error)
             }
         };
         let outcome = self.operation_outcome(result);
-        let runtime_identity = RuntimeIdentitySnapshot {
-            revisions: self
-                .checkpoint()
-                .state
-                .items
-                .iter()
-                .map(|item| (item.id.clone(), item.revision.clone()))
-                .collect(),
-            movement_holds: self
-                .checkpoint()
-                .state
-                .items
-                .iter()
-                .filter_map(|item| {
-                    item.movement_hold_id
-                        .as_ref()
-                        .map(|hold| (item.id.clone(), hold.clone()))
-                })
-                .collect(),
-        };
+        let runtime_identity = self.identity_snapshot();
         RecordedApplied {
             applied: self.applied(sequence, outcome),
             identity_replay,
@@ -312,41 +372,62 @@ impl Engine {
     }
 
     fn dispatch(&mut self, request: Request) -> Result<Value, EngineError> {
+        let recorded = self.identity.replay_active();
         let value = match request.op.as_str() {
             "game.setSimpleMode" => {
                 let payload: Enabled = decode(request.payload)?;
-                self.runtime.transact(|_, draft, _| {
+                self.runtime.transact(&self.config, |_, draft, _| {
                     draft.state.simple_mode = payload.enabled;
-                    Ok(json!({ "enabled": payload.enabled }))
-                })?
+                    Ok(())
+                })?;
+                if recorded {
+                    void_result()
+                } else {
+                    json!({ "enabled": payload.enabled })
+                }
             }
             "game.acknowledgeEntry" => {
                 let _: Empty = decode(request.payload)?;
-                self.runtime.transact(|before, draft, _| {
+                let changed = self.runtime.transact(&self.config, |before, draft, _| {
                     draft.state.entry_seen = true;
-                    Ok(json!({ "changed": !before.entry_seen }))
-                })?
+                    Ok(!before.entry_seen)
+                })?;
+                if recorded {
+                    value_result(changed)
+                } else {
+                    json!({ "changed": changed })
+                }
             }
             "cheat.setEnabled" => {
                 let payload: Enabled = decode(request.payload)?;
-                self.runtime.transact(|_, draft, _| {
+                let cheats = self.runtime.transact(&self.config, |_, draft, _| {
                     if draft.state.cheats.enabled != payload.enabled {
                         draft.state.cheats.enabled = payload.enabled;
                         draft.state.cheats.ever_enabled |= payload.enabled;
                     }
                     Ok(json!(draft.state.cheats))
-                })?
+                })?;
+                if recorded {
+                    value_result(cheats)
+                } else {
+                    cheats
+                }
             }
             "cheat.setSpeedUp" => {
                 let payload: Enabled = decode(request.payload)?;
-                self.runtime.transact(|_, draft, _| {
+                let cheats = self.runtime.transact(&self.config, |_, draft, _| {
                     draft.state.cheats.speed_up_gameplay = payload.enabled;
                     Ok(json!(draft.state.cheats))
-                })?
+                })?;
+                if recorded {
+                    value_result(cheats)
+                } else {
+                    cheats
+                }
             }
             "cheat.setWorldTime" => {
                 let payload: WorldTime = decode(request.payload)?;
-                self.runtime.transact(|before, draft, _| {
+                self.runtime.transact(&self.config, |before, draft, _| {
                     if !before.cheats.enabled {
                         return Err(EngineError::domain(
                             DomainError::CheatModeDisabled {
@@ -356,15 +437,20 @@ impl Engine {
                         ));
                     }
                     draft.state.time = GameTime::try_from(payload.time)?;
-                    Ok(json!({ "time": payload.time }))
-                })?
+                    Ok(())
+                })?;
+                if recorded {
+                    void_result()
+                } else {
+                    json!({ "time": payload.time })
+                }
             }
             "production.start" => {
                 let payload: ProductionRequest = decode(request.payload)?;
                 self.admit_origin(&payload.origin)?;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                let job = self.runtime.transact(|_, draft, _| {
+                let job = self.runtime.transact(config, |_, draft, _| {
                     start_line(
                         draft,
                         &payload.owner_item_id,
@@ -373,35 +459,48 @@ impl Engine {
                         identity,
                     )
                 })?;
-                json!({ "jobId": job.id, "ownerItemId": job.owner_item_id, "productionUid": job.production_uid })
+                if recorded {
+                    value_result(job)
+                } else {
+                    json!({ "jobId": job.id, "ownerItemId": job.owner_item_id, "productionUid": job.production_uid })
+                }
             }
             "production.cancelJob" => {
                 let payload: CancelRequest = decode(request.payload)?;
                 self.admit_origin(&payload.origin)?;
-                let cancelled = self.runtime.transact(|_, draft, _| {
+                let cancelled = self.runtime.transact(&self.config, |_, draft, _| {
                     Ok(crate::cancel_job::cancel(
                         draft,
                         &payload.owner_item_id,
                         &payload.job_id,
                     ))
                 })?;
-                json!({ "cancelled": matches!(cancelled, crate::cancel_job::Cancellation::Cancelled) })
+                let cancelled = matches!(cancelled, crate::cancel_job::Cancellation::Cancelled);
+                if recorded {
+                    value_result(cancelled)
+                } else {
+                    json!({ "cancelled": cancelled })
+                }
             }
             "item.activate" => {
                 let payload: ActivationRequest = decode(request.payload)?;
                 self.admit_origin(&payload.origin)?;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                self.runtime.transact(|_, draft, _| {
+                let job = self.runtime.transact(config, |_, draft, _| {
                     crate::start_action::start(draft, &payload.item, config, identity)
                 })?;
-                json!("accepted")
+                if recorded {
+                    value_result(job)
+                } else {
+                    json!("accepted")
+                }
             }
             "cheat.spawnItem" => {
                 let payload: CheatSpawnRequest = decode(request.payload)?;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                let item = self.runtime.transact(|_, draft, _| {
+                let item = self.runtime.transact(config, |_, draft, _| {
                     crate::cheat_spawn::spawn(
                         draft,
                         &payload.item_uid,
@@ -410,7 +509,11 @@ impl Engine {
                         identity,
                     )
                 })?;
-                json!({ "itemId": item.id, "itemUid": item.item_uid, "revision": item.revision, "location": item.location })
+                if recorded {
+                    value_result(json!({ "spawn": [item.terminal_snapshot(config)?] }))
+                } else {
+                    json!({ "itemId": item.id, "itemUid": item.item_uid, "revision": item.revision, "location": item.location })
+                }
             }
             "cheat.removeItem" => {
                 let payload: CheatRemoveRequest = decode(request.payload)?;
@@ -429,16 +532,20 @@ impl Engine {
                     }
                 };
                 let config = &self.config;
-                self.runtime.transact(|_, draft, _| {
+                let item = self.runtime.transact(config, |_, draft, _| {
                     crate::cheat_remove::remove(draft, &reference, config)
                 })?;
-                json!({ "removed": true })
+                if recorded {
+                    value_result(item.terminal_snapshot(config)?)
+                } else {
+                    json!({ "removed": true })
+                }
             }
             "studio.resetSpace" => {
                 let payload: ResetRequest = decode(request.payload)?;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                self.runtime.transact(|_, draft, _| {
+                let runtime = self.runtime.transact(config, |_, draft, _| {
                     let facts = crate::space_reset::reset(
                         draft,
                         &payload.space,
@@ -448,9 +555,13 @@ impl Engine {
                         identity,
                     )?;
                     draft.facts.extend(facts);
-                    Ok(())
+                    Ok(draft.state.clone())
                 })?;
-                json!({ "space": payload.space, "spaceUid": payload.space_uid })
+                if recorded {
+                    value_result(runtime_result(&runtime, config)?)
+                } else {
+                    json!({ "space": payload.space, "spaceUid": payload.space_uid })
+                }
             }
             "simulation.advance" => {
                 let payload: SimulationAdvance = decode(request.payload)?;
@@ -463,10 +574,55 @@ impl Engine {
                 let elapsed_ms = payload.steps * 100;
                 let config = &self.config;
                 let identity = &mut self.identity;
-                self.runtime.transact_settled(|_, draft, _| {
+                let work = self.runtime.transact_settled(config, |_, draft, _| {
                     crate::game_tick::replay(draft, elapsed_ms, config, identity)
                 })?;
-                json!({ "steps": payload.steps, "simulatedMs": elapsed_ms })
+                if recorded {
+                    value_result(work)
+                } else {
+                    json!({ "steps": payload.steps, "simulatedMs": elapsed_ms })
+                }
+            }
+            "game.start" if recorded => {
+                let _: Empty = decode(request.payload)?;
+                let start = self.start.as_ref().ok_or_else(|| {
+                    EngineError::new(
+                        ErrorKind::UnsupportedOperation,
+                        "A checkpoint-only engine has no independent startup request.",
+                    )
+                })?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                let runtime = self.runtime.transact(config, |_, draft, _| {
+                    crate::game_start::start(draft, start, config, identity)?;
+                    Ok(draft.state.clone())
+                })?;
+                value_result(runtime_result(&runtime, config)?)
+            }
+            "interaction.hold" if recorded => {
+                let reference = decode(request.payload)?;
+                let identity = &mut self.identity;
+                let held = self.runtime.transact(&self.config, |_, draft, _| {
+                    crate::hold_movement::hold(draft, &reference, identity)
+                })?;
+                value_result(held.into_wire_value())
+            }
+            "interaction.release" if recorded => {
+                let hold = decode(request.payload)?;
+                self.runtime.transact(&self.config, |_, draft, _| {
+                    let _ = crate::release_movement::release(draft, &hold);
+                    Ok(())
+                })?;
+                void_result()
+            }
+            "interaction.drop" if recorded => {
+                let command = decode(request.payload)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                let result = self.runtime.transact(config, |_, draft, _| {
+                    crate::drop_item::drop(draft, &command, config, identity)
+                })?;
+                value_result(result)
             }
             _ => {
                 return Err(EngineError::new(
@@ -475,7 +631,11 @@ impl Engine {
                 ));
             }
         };
-        Ok(json!({ "op": request.op, "value": value }))
+        Ok(if recorded {
+            value
+        } else {
+            json!({ "op": request.op, "value": value })
+        })
     }
 
     fn admit_origin(&self, origin: &Value) -> Result<(), EngineError> {
@@ -488,6 +648,46 @@ impl Engine {
             ))
         }
     }
+}
+
+fn void_result() -> Value {
+    json!({ "kind": "void" })
+}
+
+fn value_result(value: impl Serialize) -> Value {
+    json!({ "kind": "value", "value": value })
+}
+
+/// Hydrated return values retain exact definition data, revisions and transient holds.
+/// Capture the operation's own return candidate before commit navigation settlement.
+fn runtime_result(state: &CheckpointState, config: &GameConfig) -> Result<Value, EngineError> {
+    let mut value = serde_json::to_value(state).expect("Admitted Runtime fields serialize");
+    value["items"] = Value::Array(
+        state
+            .items
+            .iter()
+            .map(|item| item.terminal_snapshot(config))
+            .collect::<Result<_, _>>()?,
+    );
+    Ok(value)
+}
+
+fn admit_replay(receipt: &IdentityReplayReceipt) -> Result<(), EngineError> {
+    let reason = match receipt.status {
+        IdentityReplayStatus::Matched => return Ok(()),
+        IdentityReplayStatus::Exhausted => IdentityReplayFailure::Exhausted {
+            consumed: receipt.consumed,
+            provided: receipt.provided,
+        },
+        IdentityReplayStatus::Unused => IdentityReplayFailure::Unused {
+            consumed: receipt.consumed,
+            provided: receipt.provided,
+        },
+    };
+    Err(EngineError::domain(
+        DomainError::IdentityReplay { reason },
+        "Independent replay did not consume exactly the canonical invocation's identity entropy.",
+    ))
 }
 
 /// This partial adapter stops coverage before serde's container budget can mislabel valid Config.

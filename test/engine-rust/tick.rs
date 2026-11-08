@@ -66,7 +66,9 @@ fn advance(
     identity: &mut RuntimeIdentity,
 ) {
     runtime
-        .transact_settled(|_, draft, _| replay(draft, elapsed_ms, config, identity))
+        .transact_settled(config, |_, draft, _| {
+            replay(draft, elapsed_ms, config, identity)
+        })
         .expect("Synthetic Tick budget has no unexpected error");
 }
 
@@ -207,7 +209,9 @@ fn native_ordering_rejects_unbound_and_czech_reference_locales_atomically() {
     ] {
         let mut runtime = Runtime::new(initial.clone(), "native-locale").unwrap();
         let error = runtime
-            .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
+            .transact_settled(&config, |_, draft, _| {
+                replay(draft, 100, &config, &mut identity)
+            })
             .unwrap_err();
         assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
         assert_eq!(runtime.checkpoint(), &initial);
@@ -239,7 +243,7 @@ fn a_later_unported_ordering_cohort_rejects_the_whole_replay_budget() {
     let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
     let mut identity = RuntimeIdentity::new("tick");
     let error = runtime
-        .transact_settled(|_, draft, _| {
+        .transact_settled(&config, |_, draft, _| {
             let result = replay(draft, 200, &config, &mut identity);
             assert!(result.is_err());
             assert_eq!(f64::from(draft.state.time), 0.0375);

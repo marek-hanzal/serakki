@@ -81,7 +81,9 @@ fn settle_runtime(
 ) -> ReactionWork {
     let spaces = HashSet::from([runtime.checkpoint().state.current_space.clone()]);
     runtime
-        .transact(|_, draft, _| settle(draft, &spaces, config, identity))
+        .transact(config, |_, draft, _| {
+            settle(draft, &spaces, config, identity)
+        })
         .expect("Synthetic Reaction settlement must succeed")
 }
 
@@ -271,7 +273,7 @@ fn cascade_quarantine_preserves_prior_job_facts_and_faults_innocent_entry_window
     let (config, initial) = fixture("cycle");
     let mut runtime = Runtime::new(initial, "reaction-seed").unwrap();
     let mut identity = RuntimeIdentity::new("reaction").with_ordering_locale("en-US");
-    let work = runtime.transact(|_, draft, _| {
+    let work = runtime.transact(&config, |_, draft, _| {
         attempt_completion(draft, "prior-job", &config, &mut identity)?;
         let prefix = draft.facts.clone();
         let spaces = HashSet::from([draft.state.current_space.clone()]);

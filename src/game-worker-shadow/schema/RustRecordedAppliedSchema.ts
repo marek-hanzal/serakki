@@ -1,9 +1,21 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
+import { RustMutationResultSchema } from "~/game-worker-shadow/schema/RustMutationResultSchema";
+import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
 /** Runtime-only identity metadata is checked in addition to portable State. */
 export const RustRecordedAppliedSchema = RustAppliedSchema.extend({
+	outcome: z.discriminatedUnion("kind", [
+		z.strictObject({
+			kind: z.literal("ok"),
+			result: RustMutationResultSchema,
+		}),
+		z.strictObject({
+			kind: z.literal("error"),
+			error: GameWorkerErrorSchema,
+		}),
+	]),
 	identityReplay: z.strictObject({
 		status: z.enum([
 			"matched",

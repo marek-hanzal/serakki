@@ -79,7 +79,7 @@ fn run(
     identity: &mut RuntimeIdentity,
 ) -> AttemptStatus {
     runtime
-        .transact(|_, draft, _| {
+        .transact(config, |_, draft, _| {
             let subject = owner(&draft.state, owner_id).clone();
             attempt(
                 draft,
@@ -266,7 +266,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_co
         target: Some(Selector::Any),
     };
     assert!(
-        held.transact(|pinned, draft, _| apply_move(
+        held.transact(&config, |pinned, draft, _| apply_move(
             draft,
             &movement,
             pinned,
@@ -439,7 +439,7 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     let mut random = SeededRandom::new("occupied:0");
     let mut random_identity = RuntimeIdentity::new("random");
     random_runtime
-        .transact(|pinned, draft, _| {
+        .transact(&config, |pinned, draft, _| {
             let drop = ResolvedItemDrop {
                 item_uid: "parcel".into(),
                 quantity: 1,
@@ -481,7 +481,7 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
     let mut capacity_identity = RuntimeIdentity::new("capacity");
     assert!(
         capacity
-            .transact(|pinned, draft, _| {
+            .transact(&config, |pinned, draft, _| {
                 let drop = ResolvedItemDrop {
                     item_uid: "parcel".into(),
                     quantity: 4_294_967_296,

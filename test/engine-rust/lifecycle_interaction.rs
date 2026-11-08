@@ -103,7 +103,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     );
     let mut runtime = Runtime::new(initial.clone(), "replacement").unwrap();
     let mut identity = RuntimeIdentity::new("replacement");
-    let rejected = runtime.transact(|_, draft, _| {
+    let rejected = runtime.transact(&config, |_, draft, _| {
         assert!(matches!(
             replace_self(draft, "source", "source", &config, &mut identity)?,
             OutcomeStatus::Applied
@@ -117,7 +117,9 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
     runtime
-        .transact(|_, draft, _| replace_self(draft, "source", "source", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            replace_self(draft, "source", "source", &config, &mut identity)
+        })
         .unwrap();
     let after = &runtime.checkpoint().state;
     assert!(
@@ -198,7 +200,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     ));
     let predecessor = runtime.checkpoint().clone();
     runtime
-        .transact(|_, draft, _| remove_self(draft, "source", &config))
+        .transact(&config, |_, draft, _| remove_self(draft, "source", &config))
         .unwrap();
     assert_eq!(
         runtime.checkpoint(),

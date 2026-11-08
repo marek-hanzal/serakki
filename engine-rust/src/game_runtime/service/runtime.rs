@@ -1,7 +1,9 @@
 use crate::engine_error::{EngineError, ErrorKind};
+use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent, project_committed_facts};
 use crate::game_persistence::{Checkpoint, CheckpointState};
 use crate::game_random::SeededRandom;
+use crate::runtime_admission::assert_valid;
 
 const MAX_SEQUENCE: u64 = 9_007_199_254_740_991;
 
@@ -45,29 +47,32 @@ impl Runtime {
     /// Whole-checkpoint cloning is an initial correctness baseline, not a performance result.
     pub fn transact<T>(
         &mut self,
+        config: &GameConfig,
         operation: impl FnOnce(
             &CheckpointState,
             &mut RuntimeDraft,
             &mut SeededRandom,
         ) -> Result<T, EngineError>,
     ) -> Result<T, EngineError> {
-        self.transact_with_navigation(false, operation)
+        self.transact_with_navigation(config, false, operation)
     }
 
     /// Fixed-step replay has already settled navigation between each step under this lock.
     pub fn transact_settled<T>(
         &mut self,
+        config: &GameConfig,
         operation: impl FnOnce(
             &CheckpointState,
             &mut RuntimeDraft,
             &mut SeededRandom,
         ) -> Result<T, EngineError>,
     ) -> Result<T, EngineError> {
-        self.transact_with_navigation(true, operation)
+        self.transact_with_navigation(config, true, operation)
     }
 
     fn transact_with_navigation<T>(
         &mut self,
+        config: &GameConfig,
         navigation_settled: bool,
         operation: impl FnOnce(
             &CheckpointState,
@@ -91,6 +96,10 @@ impl Runtime {
         {
             draft.state.previous_space = Some(before.current_space.clone());
         }
+        // Fresh sequence zero is temporarily uninitialized until start. Every successful
+        // candidate, including an empty start, must pass before publication. Ordinary no-ops
+        // already begin from an admitted world; checking them avoids a second dirty protocol.
+        assert_valid(&draft.state, config)?;
         let events = project_committed_facts(before, &draft.state, draft.facts);
         let changed = draft.state != *before || !events.is_empty();
         if changed && self.checkpoint.sequence == MAX_SEQUENCE {

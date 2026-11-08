@@ -1,5 +1,5 @@
 import { Effect, FiberSet } from "effect";
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
@@ -9,6 +9,7 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
+import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 import { selectItemsFn } from "~/item-definition/fn/selectItemsFn";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
@@ -18,6 +19,7 @@ import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreview
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
+import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 
 interface Interaction {
 	readonly id: number;
@@ -72,7 +74,16 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		Effect.suspend(() => {
 			const hold = value.hold;
 			value.hold = null;
-			return hold === null ? Effect.void : session.runFx(releaseItemMovementFx(hold));
+			return hold === null
+				? Effect.void
+				: session.runFx(
+						releaseItemMovementFx(hold).pipe(
+							Effect.provideService(GameWorkerShadowIntentFx, {
+								op: "interaction.release",
+								payload: hold,
+							}),
+						),
+					);
 		});
 	const releaseFn = (value: Interaction) =>
 		runReleaseFn(
@@ -146,15 +157,18 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 					invalidated: null,
 				};
 				interaction = value;
+				const reference = {
+					itemId: payload.itemId,
+					itemUid: payload.itemUid,
+					location: payload.location,
+				};
 				const hold = yield* restoreFx(
 					session.runFx(
-						protectGameWorkerCommitFx(
-							holdItemMovementFx({
-								itemId: payload.itemId,
-								itemUid: payload.itemUid,
-								location: payload.location,
+						protectGameWorkerCommitFx(holdItemMovementFx(reference), onCommitFn).pipe(
+							Effect.provideService(GameWorkerShadowIntentFx, {
+								op: "interaction.hold",
+								payload: reference,
 							}),
-							onCommitFn,
 						),
 					),
 				).pipe(Effect.onError(() => Effect.sync(() => cancelFn(value.id))));
@@ -181,6 +195,15 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		interaction.targetRevision = payload.targetRevision;
 		dirtyFn();
 	};
+	const executeDropFx = (command: DropItemCommand, onCommitFn: () => boolean) =>
+		session.runFx(
+			protectGameWorkerCommitFx(dropItemFx(command), onCommitFn).pipe(
+				Effect.provideService(GameWorkerShadowIntentFx, {
+					op: "interaction.drop",
+					payload: command,
+				}),
+			),
+		);
 	const executeFx = (
 		payload: GameWorkerProtocolSchema.InteractionExecution,
 		onCommitFn: () => boolean,
@@ -188,10 +211,23 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		match(payload)
 			.with(
 				{
-					kind: P.union("semantic", "exact"),
+					kind: "semantic",
 				},
-				(command) =>
-					session.runFx(protectGameWorkerCommitFx(dropItemFx(command), onCommitFn)),
+				({ source, target }) =>
+					executeDropFx(
+						{
+							kind: "semantic",
+							source,
+							target,
+						},
+						onCommitFn,
+					),
+			)
+			.with(
+				{
+					kind: "exact",
+				},
+				(command) => executeDropFx(command, onCommitFn),
 			)
 			.with(
 				{
@@ -210,16 +246,18 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 								code: "interaction-retired",
 								message: "The interaction no longer owns its source.",
 							} satisfies GameWorkerErrorSchema.Type);
-						return yield* session.runFx(
-							protectGameWorkerCommitFx(
-								dropItemFx({
-									kind: "semantic",
-									source: value.source,
-									movementHoldId: value.hold.holdId,
-									target,
-								}),
-								onCommitFn,
-							),
+						return yield* executeDropFx(
+							{
+								kind: "semantic",
+								source: {
+									itemId: value.source.itemId,
+									itemUid: value.source.itemUid,
+									location: value.source.location,
+								},
+								movementHoldId: value.hold.holdId,
+								target,
+							},
+							onCommitFn,
 						);
 					}).pipe(Effect.ensuring(cancelFx(interactionId))),
 			)

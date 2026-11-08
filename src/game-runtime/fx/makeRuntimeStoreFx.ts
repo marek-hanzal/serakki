@@ -39,7 +39,8 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 							}
 							// No asynchronous boundary may separate assignment and comparison.
 							try {
-								if (attempt.kind === "active") attempt.committedFn(nextTransition);
+								if (attempt.kind === "active")
+									attempt.committedFn(nextTransition, result);
 							} catch {
 								// Experimental observers cannot revoke an assigned primary commit.
 							}

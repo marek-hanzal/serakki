@@ -336,7 +336,9 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     let mut runtime = Runtime::new(initial.clone(), "production-seed").unwrap();
     let mut identity = RuntimeIdentity::new("production");
     let open = runtime
-        .transact(|_, draft, _| start_line(draft, "minimum-owner", "open", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "minimum-owner", "open", &config, &mut identity)
+        })
         .unwrap();
     assert_eq!((open.duration_ms, open.remaining_ms), (50, 50));
     let mut expected = initial;
@@ -367,7 +369,7 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     let receipt = runtime.events().to_vec();
     let mut rejected_job = None;
     let rejection = EngineError::new(ErrorKind::UnsupportedOperation, "Rejected parent tail");
-    let failed: Result<(), EngineError> = runtime.transact(|pinned, draft, _| {
+    let failed: Result<(), EngineError> = runtime.transact(&config, |pinned, draft, _| {
         let job = start_line(draft, "producer", "paid", &config, &mut identity)?;
         assert_paid_state(pinned, &draft.state, &job);
         assert!(
@@ -395,7 +397,9 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_eq!(runtime.events(), receipt);
 
     let retry = runtime
-        .transact(|_, draft, _| start_line(draft, "producer", "paid", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "producer", "paid", &config, &mut identity)
+        })
         .unwrap();
     assert_ne!(retry.id, rejected_job.unwrap().id);
     assert_eq!(runtime.checkpoint().sequence, before.sequence + 1);
@@ -408,7 +412,9 @@ fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected
         .expect("Synthetic refused-start Runtime must initialize");
     let mut identity = RuntimeIdentity::new("production");
     let error = runtime
-        .transact(|_, draft, _| start_line(draft, "producer", line, config, &mut identity))
+        .transact(config, |_, draft, _| {
+            start_line(draft, "producer", line, config, &mut identity)
+        })
         .expect_err("Synthetic unavailable start must be refused");
     assert_eq!(error.kind, ErrorKind::Domain(Box::new(expected)));
     assert_eq!(runtime.checkpoint(), &initial);

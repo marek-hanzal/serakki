@@ -45,6 +45,15 @@ pub enum GameEvent {
         previous_location: BoardLocation,
         location: BoardLocation,
     },
+    #[serde(rename = "item:swapped")]
+    ItemSwapped {
+        source_item_id: String,
+        source_item_uid: String,
+        target_item_id: String,
+        target_item_uid: String,
+        source_location: BoardLocation,
+        target_location: BoardLocation,
+    },
     #[serde(rename = "item:interacted")]
     ItemInteracted {
         space: String,
@@ -199,6 +208,7 @@ pub fn project_committed_facts(
             | GameEvent::JobCompleted(_)
             | GameEvent::JobAborted { .. }
             | GameEvent::ItemMoved { .. }
+            | GameEvent::ItemSwapped { .. }
             | GameEvent::ItemInteracted { .. }
             | GameEvent::ItemDisappeared { .. }
             | GameEvent::SpaceReset { .. } => true,

@@ -68,7 +68,7 @@ export const rustShadowPlugin = (): Plugin => {
 				`import initialize, { WasmEngine } from ${JSON.stringify(bindingFile)};`,
 				"export const loadRustShadowFn = async () => {",
 				`  await initialize({ module_or_path: ${wasmUrl} });`,
-				"  return { createFn: (bootstrapJson) => new WasmEngine(bootstrapJson) };",
+				"  return { createSessionFn: (sessionJson, identitiesJson) => WasmEngine.from_session_json(sessionJson, identitiesJson) };",
 				"};",
 			].join("\n");
 		},

@@ -27,6 +27,22 @@ impl WasmEngine {
         })
     }
 
+    pub fn from_session_json(source: &str, identities_json: &str) -> Result<WasmEngine, JsValue> {
+        Ok(Self {
+            engine: Engine::from_session_json(source, parse_identities(identities_json)?)
+                .map_err(wire_error)?,
+        })
+    }
+
+    pub fn bootstrap_json(&mut self) -> Result<String, JsValue> {
+        self.engine
+            .take_bootstrap()
+            .map(|receipt| {
+                serde_json::to_string(&receipt).expect("Admitted initialization fields serialize")
+            })
+            .map_err(wire_error)
+    }
+
     pub fn apply_json(&mut self, operation_json: &str) -> String {
         serde_json::to_string(&self.engine.apply(operation_json))
             .expect("Admitted JSON values and finite world time serialize")
@@ -37,15 +53,7 @@ impl WasmEngine {
         operation_json: &str,
         identities_json: &str,
     ) -> Result<String, JsValue> {
-        let identities: Vec<String> = serde_json::from_str(identities_json).map_err(|error| {
-            parse_error_json(
-                &serde_json::to_string(&EngineError::new(
-                    ErrorKind::InvalidMessage,
-                    format!("Recorded identities must be a JSON array of opaque strings: {error}"),
-                ))
-                .expect("Typed Engine errors serialize"),
-            )
-        })?;
+        let identities = parse_identities(identities_json)?;
         Ok(
             serde_json::to_string(&self.engine.apply_recorded(operation_json, identities))
                 .expect("Admitted JSON values and finite world time serialize"),
@@ -56,4 +64,17 @@ impl WasmEngine {
         serde_json::to_string(self.engine.checkpoint())
             .expect("Admitted JSON values and finite world time serialize")
     }
+}
+
+fn wire_error(error: EngineError) -> JsValue {
+    parse_error_json(&serde_json::to_string(&error).expect("Typed Engine errors serialize"))
+}
+
+fn parse_identities(source: &str) -> Result<Vec<String>, JsValue> {
+    serde_json::from_str(source).map_err(|error| {
+        wire_error(EngineError::new(
+            ErrorKind::InvalidMessage,
+            format!("Recorded identities must be a JSON array of opaque strings: {error}"),
+        ))
+    })
 }

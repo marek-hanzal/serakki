@@ -1,0 +1,67 @@
+use serde_json::Value;
+
+use crate::engine_error::EngineError;
+use crate::game_runtime::RuntimeDraft;
+use crate::item_movement_hold::MovementHold;
+use crate::item_reference::BoardItemReference;
+use crate::runtime_identity::RuntimeIdentity;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HoldUnavailable {
+    SourceMissing,
+    DefinitionChanged,
+    SourceMoved,
+    AlreadyHeld { hold_id: String },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HoldResult {
+    Held(MovementHold),
+    Unavailable(HoldUnavailable),
+}
+
+impl HoldResult {
+    /// The TS operation deliberately exposes an unavailable acquisition as null.
+    pub fn into_wire_value(self) -> Value {
+        match self {
+            Self::Held(hold) => serde_json::json!({
+                "itemId": hold.item_id,
+                "holdId": hold.hold_id,
+            }),
+            Self::Unavailable(_) => Value::Null,
+        }
+    }
+}
+
+/// Acquiring control preserves the canonical location, revision and active work.
+pub fn hold(
+    draft: &mut RuntimeDraft,
+    reference: &BoardItemReference,
+    identity: &mut RuntimeIdentity,
+) -> Result<HoldResult, EngineError> {
+    let Some(item) = draft
+        .state
+        .items
+        .iter_mut()
+        .find(|item| item.id == reference.item_id)
+    else {
+        return Ok(HoldResult::Unavailable(HoldUnavailable::SourceMissing));
+    };
+    if item.item_uid != reference.item_uid {
+        return Ok(HoldResult::Unavailable(HoldUnavailable::DefinitionChanged));
+    }
+    if item.location != reference.location {
+        return Ok(HoldResult::Unavailable(HoldUnavailable::SourceMoved));
+    }
+    if let Some(hold_id) = &item.movement_hold_id {
+        return Ok(HoldResult::Unavailable(HoldUnavailable::AlreadyHeld {
+            hold_id: hold_id.clone(),
+        }));
+    }
+    let hold = MovementHold {
+        item_id: item.id.clone(),
+        hold_id: format!("movement-hold:{}", identity.issue()?),
+    };
+    item.movement_hold_id = Some(hold.hold_id.clone());
+    Ok(HoldResult::Held(hold))
+}

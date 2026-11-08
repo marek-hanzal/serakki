@@ -1,12 +1,13 @@
 import { Cause, Effect, Result } from "effect";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { CheatModeDisabledError } from "~/game-cheat/error/CheatModeDisabledError";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
-import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
+import type { RustMutationResultSchema } from "~/game-worker-shadow/schema/RustMutationResultSchema";
+import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
 import type {
 	RustShadowKernel,
 	RustShadowModule,
@@ -17,7 +18,7 @@ import { SimulationStepMs } from "~/simulation-time/constant/SimulationStepMs";
 
 export namespace createGameWorkerShadowFx {
 	export interface Report {
-		readonly kind: "ready" | "progress" | "stopped" | "closed";
+		readonly kind: "ready" | "bootstrap-rejected" | "progress" | "stopped" | "closed";
 		readonly sessionId: string;
 		readonly attempts: number;
 		readonly throughSequence: number;
@@ -37,12 +38,15 @@ export namespace createGameWorkerShadowFx {
 	export interface Props {
 		readonly module: RustShadowModule;
 		readonly config: GameWorkerProtocolSchema.Open["config"];
+		readonly initial: GameWorkerProtocolSchema.Open["initial"];
 		readonly sessionId: string;
 		readonly reportFn: (report: Report) => void;
 	}
 	export interface Output {
 		readonly observation: RuntimeStoreObservationFx.Service;
-		readonly startFn: (initial: CommittedTransitionSchema.Type) => void;
+		readonly bootstrapIdentityFx: Effect.Effect<string>;
+		readonly initializeFn: (initial: CommittedTransitionSchema.Type) => void;
+		readonly bootstrapFailedFn: (cause: Cause.Cause<unknown>) => void;
 		readonly closeFn: () => void;
 	}
 }
@@ -86,12 +90,35 @@ interface FailureIdentity {
 	readonly value: string;
 }
 
+/** The store callback carries the exact modification receipt, including results absent from State. */
+const readMutationResultFn = (receipt: unknown): RustMutationResultSchema.Type | null =>
+	match(receipt)
+		.with(
+			{
+				result: P.select(),
+				transition: P.union(null, {
+					sequence: P.number,
+				}),
+			},
+			(value) =>
+				value === undefined
+					? ({
+							kind: "void",
+						} as const)
+					: ({
+							kind: "value",
+							value,
+						} as const),
+		)
+		.otherwise(() => null);
+
 /** Compares only parsed wire data and canonical projections, never the public command receipt. */
 const readMismatchFn = (
 	before: CommittedTransitionSchema.Type,
 	next: CommittedTransitionSchema.Type,
 	observed: RustRecordedAppliedSchema.Type,
 	failure: FailureIdentity | undefined,
+	result: unknown,
 ) => {
 	const expected = {
 		sequence: next.sequence,
@@ -110,17 +137,64 @@ const readMismatchFn = (
 		if (encodeComparableFn(expected[field]) !== encodeComparableFn(observed[field]))
 			return field;
 	}
-	if (failure === undefined) return observed.outcome.kind === "ok" ? null : "outcome";
-	if (observed.outcome.kind !== "error") return "outcome";
-	const actual =
-		failure.kind === "tag" ? observed.outcome.error.domainTag : observed.outcome.error.code;
-	return actual === failure.value ? null : "outcome";
+	return match({
+		failure,
+		outcome: observed.outcome,
+	})
+		.with(
+			{
+				failure: undefined,
+				outcome: {
+					kind: "ok",
+					result: P.select(),
+				},
+			},
+			(actual) => {
+				const expected = readMutationResultFn(result);
+				return expected !== null &&
+					encodeComparableFn(expected) === encodeComparableFn(actual)
+					? null
+					: "result";
+			},
+		)
+		.with(
+			{
+				failure: {
+					kind: "tag",
+					value: P.select("expected"),
+				},
+				outcome: {
+					kind: "error",
+					error: {
+						domainTag: P.select("actual"),
+					},
+				},
+			},
+			({ expected, actual }) => (expected === actual ? null : "outcome"),
+		)
+		.with(
+			{
+				failure: {
+					kind: "code",
+					value: P.select("expected"),
+				},
+				outcome: {
+					kind: "error",
+					error: {
+						code: P.select("actual"),
+					},
+				},
+			},
+			({ expected, actual }) => (expected === actual ? null : "outcome"),
+		)
+		.otherwise(() => "outcome");
 };
 
 /** One bootstrap, independent Rust progression, terminal coverage loss; never rebase from TS. */
 export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(function* ({
 	module,
 	config,
+	initial,
 	sessionId,
 	reportFn,
 }: createGameWorkerShadowFx.Props): Effect.fn.Return<createGameWorkerShadowFx.Output> {
@@ -129,6 +203,34 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	let attempts = 0;
 	let throughSequence = 0;
 	let initialThroughSequence = 0;
+	const identityFx = yield* RuntimeIdentityFx;
+	let bootstrapIdentities: string[] | null = [];
+	const sessionJson = JSON.stringify({
+		config,
+		initial: match(initial)
+			.with(
+				{
+					kind: "new",
+				},
+				() =>
+					({
+						kind: "new",
+					}) as const,
+			)
+			.with(
+				{
+					kind: "restore",
+				},
+				({ state }) =>
+					({
+						kind: "restore",
+						state,
+					}) as const,
+			)
+			.exhaustive(),
+		seed: "serakki-worker-shadow",
+		identityNamespace: sessionId,
+	});
 	const reportSafeFn = (
 		report: Omit<
 			createGameWorkerShadowFx.Report,
@@ -164,9 +266,10 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	const replayFn = (
 		before: CommittedTransitionSchema.Type,
 		next: CommittedTransitionSchema.Type,
-		intent: GameWorkerProtocolSchema.Operation | undefined,
+		intent: GameWorkerShadowIntent | undefined,
 		identities: readonly string[],
 		failure?: FailureIdentity,
+		result?: unknown,
 	) => {
 		if (phase !== "running" || kernel === null) return;
 		const operation =
@@ -180,7 +283,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 					} as const)
 				: undefined);
 		if (operation === undefined) {
-			if (next !== before || identities.length > 0) stopFn("unlabelled-mutation");
+			stopFn("unlabelled-mutation", undefined, "The store attempt has no exact replay intent.");
 			return;
 		}
 		try {
@@ -201,13 +304,22 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				return;
 			}
 			if (
-				observed.outcome.kind === "error" &&
-				observed.outcome.error.code === "unsupported-operation"
+				isMatching(
+					{
+						outcome: {
+							kind: "error",
+							error: {
+								code: "unsupported-operation",
+							},
+						},
+					},
+					observed,
+				)
 			) {
 				stopFn("unsupported-operation", operation.op);
 				return;
 			}
-			const mismatch = readMismatchFn(before, next, observed, failure);
+			const mismatch = readMismatchFn(before, next, observed, failure, result);
 			if (mismatch !== null) {
 				stopFn("mismatch", operation.op, mismatch);
 				return;
@@ -228,6 +340,13 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 		}
 	};
 	return {
+		bootstrapIdentityFx: identityFx.pipe(
+			Effect.tap((identity) =>
+				Effect.sync(() => {
+					bootstrapIdentities?.push(identity);
+				}),
+			),
+		),
 		observation: {
 			beginFx: (before) =>
 				Effect.gen(function* () {
@@ -247,7 +366,8 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 								}),
 							),
 						),
-						committedFn: (next) => replayFn(before, next, intent, identities),
+						committedFn: (next, result) =>
+							replayFn(before, next, intent, identities, undefined, result),
 						failedFn: (cause) => {
 							if (Cause.hasInterrupts(cause))
 								return stopFn("interrupted", intent?.op);
@@ -290,47 +410,53 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 					} satisfies RuntimeStoreObservationFx.Attempt;
 				}),
 		},
-		startFn: (initial) => {
+		initializeFn: (initial) => {
 			if (phase !== "pending") return;
+			const identities = bootstrapIdentities ?? [];
+			bootstrapIdentities = null;
 			initialThroughSequence = initial.sequence;
 			throughSequence = initial.sequence;
 			try {
-				const identity = readIdentityFn(initial);
-				if (Object.keys(identity.movementHolds).length > 0) {
+				if (initial.sequence !== 0 || initial.previousRuntime !== null) {
 					stopFn(
 						"bootstrap-failed",
 						undefined,
-						"Initial movement holds are not supported.",
+						"TS initialization published before comparison began.",
 					);
 					return;
 				}
-				const checkpoint = {
-					sequence: initial.sequence,
-					state: fromRuntimeFn({
-						runtime: initial.runtime,
-					}),
-				};
-				kernel = module.createFn(
-					JSON.stringify({
-						checkpoint,
-						config,
-						revisions: identity.revisions,
-						seed: "serakki-worker-shadow",
-						identityNamespace: sessionId,
-					}),
+				kernel = module.createSessionFn(sessionJson, JSON.stringify(identities));
+				const observed = RustRecordedAppliedSchema.parse(
+					JSON.parse(kernel.bootstrap_json()),
 				);
-				const observed = RustAppliedSchema.pick({
-					sequence: true,
-					state: true,
-				}).parse(JSON.parse(kernel.checkpoint_json()));
-				if (encodeComparableFn(checkpoint) !== encodeComparableFn(observed)) {
-					stopFn("bootstrap-failed", undefined, "Initial checkpoint differs.");
+				if (
+					observed.identityReplay.status !== "matched" ||
+					observed.identityReplay.consumed !== identities.length ||
+					observed.identityReplay.provided !== identities.length
+				) {
+					stopFn(
+						"bootstrap-failed",
+						undefined,
+						"Hydration identity consumption differs.",
+					);
+					return;
+				}
+				const mismatch = readMismatchFn(initial, initial, observed, undefined, {
+					result: undefined,
+					transition: null,
+				});
+				if (mismatch !== null) {
+					stopFn(
+						"bootstrap-failed",
+						undefined,
+						`Independent initial ${mismatch} differs.`,
+					);
 					return;
 				}
 				phase = "running";
 				reportSafeFn({
 					kind: "ready",
-					detail: "Initial TS bootstrap is unobserved; subsequent replay never rebases.",
+					detail: "Independent initialization matched; start and settings replay from sequence zero.",
 				});
 			} catch (cause) {
 				stopFn(
@@ -340,9 +466,54 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 				);
 			}
 		},
+		bootstrapFailedFn: (cause) => {
+			if (phase !== "pending") return;
+			const identities = bootstrapIdentities ?? [];
+			bootstrapIdentities = null;
+			try {
+				kernel = module.createSessionFn(sessionJson, JSON.stringify(identities));
+				stopFn(
+					"bootstrap-failed",
+					undefined,
+					"TS rejected initialization but Rust accepted it.",
+				);
+			} catch (rustError) {
+				const primary = Cause.findError(cause);
+				const expectedTag = Result.isSuccess(primary)
+					? match(primary.success)
+							.with(
+								{
+									_tag: P.string,
+								},
+								({ _tag }) => _tag,
+							)
+							.otherwise(() => null)
+					: null;
+				const actualTag = match(rustError)
+					.with(
+						{
+							domainTag: P.string,
+						},
+						({ domainTag }) => domainTag,
+					)
+					.otherwise(() => null);
+				if (
+					expectedTag !== null &&
+					expectedTag === actualTag &&
+					!Cause.hasInterrupts(cause)
+				) {
+					phase = "stopped";
+					reportSafeFn({
+						kind: "bootstrap-rejected",
+						detail: expectedTag,
+					});
+				} else stopFn("bootstrap-failed", undefined, "Initialization rejection differs.");
+			}
+		},
 		closeFn: () => {
 			if (phase === "closed") return;
 			phase = "closed";
+			bootstrapIdentities = null;
 			try {
 				kernel?.free();
 			} catch {

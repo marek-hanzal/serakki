@@ -1,4 +1,4 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -13,6 +13,7 @@ pub struct GameConfig {
     pub spaces: BTreeMap<String, Value>,
     pub atmospheres: BTreeMap<String, Value>,
     pub home_instance: String,
+    pub playlist_uids: BTreeSet<String>,
 }
 
 pub struct ItemDefinition {
@@ -35,6 +36,13 @@ struct ConfigSource {
     spaces: Vec<Value>,
     #[serde(default)]
     atmospheres: Vec<Value>,
+    music: Option<MusicSource>,
+}
+
+#[derive(Deserialize)]
+struct MusicSource {
+    #[serde(default)]
+    playlists: BTreeMap<String, Value>,
 }
 
 #[derive(Deserialize)]
@@ -86,6 +94,9 @@ impl GameConfig {
             })
             .collect::<Result<_, EngineError>>()?;
         Ok(Self {
+            playlist_uids: source
+                .music
+                .map_or_else(BTreeSet::new, |music| music.playlists.into_keys().collect()),
             items,
             spaces,
             atmospheres: source

@@ -34,6 +34,12 @@ pub enum ErrorKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DomainError {
+    RuntimeInvalid {
+        result: crate::runtime_check_result::RuntimeCheckResult,
+    },
+    RuntimeNotEmpty {
+        item_count: usize,
+    },
     ActionLineUnavailable {
         owner_item_id: String,
         reason: ActionLineFailure,
@@ -165,6 +171,7 @@ impl EngineError {
             ErrorKind::CheatsDisabled => ErrorCode::CheatsDisabled,
             ErrorKind::UnsupportedOperation => ErrorCode::UnsupportedOperation,
             ErrorKind::Domain(domain) => match domain.as_ref() {
+                DomainError::RuntimeInvalid { .. } => ErrorCode::InvalidRuntime,
                 DomainError::CheatModeDisabled { .. } => ErrorCode::CheatsDisabled,
                 DomainError::BoardItemReferenceConflict { .. }
                 | DomainError::RevisionConflict { .. } => ErrorCode::StaleReference,
@@ -175,7 +182,8 @@ impl EngineError {
                 | DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid { .. }) => {
                     ErrorCode::InvalidRuntime
                 }
-                DomainError::ActionLineUnavailable { .. }
+                DomainError::RuntimeNotEmpty { .. }
+                | DomainError::ActionLineUnavailable { .. }
                 | DomainError::CheatItemPositionUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
                 | DomainError::LightingLocation { .. }
@@ -206,6 +214,8 @@ impl EngineError {
             | ErrorKind::CheatsDisabled
             | ErrorKind::UnsupportedOperation => None,
             ErrorKind::Domain(domain) => Some(match domain.as_ref() {
+                DomainError::RuntimeInvalid { .. } => "RuntimeInvalidError",
+                DomainError::RuntimeNotEmpty { .. } => "RuntimeNotEmptyError",
                 DomainError::ActionLineUnavailable { .. } => "ActionLineUnavailableError",
                 DomainError::CheatModeDisabled { .. } => "CheatModeDisabledError",
                 DomainError::CheatItemPositionUnavailable { .. } => {

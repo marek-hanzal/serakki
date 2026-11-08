@@ -56,6 +56,14 @@ path = "../test/engine-rust/order_outcomes.rs"
 name = "lighting_conditions"
 path = "../test/engine-rust/lighting_conditions.rs"
 
+[[test]]
+name = "item_interaction"
+path = "../test/engine-rust/item_interaction.rs"
+
+[[test]]
+name = "bootstrap"
+path = "../test/engine-rust/bootstrap.rs"
+
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip"] }

@@ -50,7 +50,9 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
     let mut runtime = Runtime::new(initial, "session").unwrap();
     let mut identity = RuntimeIdentity::new("instant");
     let job = runtime
-        .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "owner", "instant", &config, &mut identity)
+        })
         .unwrap();
     assert_eq!((job.duration_ms, job.remaining_ms), (0, 0));
     assert_eq!(
@@ -64,7 +66,9 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
         GameEvent::JobStarted(start), GameEvent::CounterChanged { .. },
     ] if start.job_id == job.id));
     runtime
-        .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 100, &config, &mut identity)
+        })
         .unwrap();
     assert!(runtime.checkpoint().state.jobs.is_empty());
     assert_eq!(runtime.checkpoint().sequence, 2);
@@ -90,7 +94,7 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
         .collect();
     assert_eq!(changes, [(400, 500), (500, 700), (700, 800)]);
     let draw = runtime
-        .transact(|_, _, random| Ok(random.next_u64()))
+        .transact(&config, |_, _, random| Ok(random.next_u64()))
         .unwrap();
     assert_eq!(draw, SeededRandom::new("session").next_u64());
 }
@@ -133,7 +137,9 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     let mut runtime = Runtime::new(initial, "session").unwrap();
     let mut identity = RuntimeIdentity::new("blocked");
     let job = runtime
-        .transact(|_, draft, _| start_line(draft, "owner", "blocked", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "owner", "blocked", &config, &mut identity)
+        })
         .unwrap();
     let paid = runtime.checkpoint().clone();
     let paid_events = runtime.events().to_vec();
@@ -147,7 +153,12 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     ));
     assert!(matches!(
         runtime
-            .transact(|_, draft, _| attempt_completion(draft, &job.id, &config, &mut identity))
+            .transact(&config, |_, draft, _| attempt_completion(
+                draft,
+                &job.id,
+                &config,
+                &mut identity
+            ))
             .unwrap(),
         CompletionStatus::PaidReady { .. }
     ));
@@ -156,7 +167,9 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
 
     // Another ordinary paid start opens capacity; completion never consumes its original inputs again.
     runtime
-        .transact(|_, draft, _| start_line(draft, "sweeper", "clear", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "sweeper", "clear", &config, &mut identity)
+        })
         .unwrap();
     let free = runtime.checkpoint().clone();
     let restored_state: CheckpointState =
@@ -172,7 +185,7 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     let mut restored_identity = RuntimeIdentity::new("restored");
     assert_eq!(
         restored
-            .transact(|_, draft, random| {
+            .transact(&config, |_, draft, random| {
                 for _ in 0..17 {
                     random.next_u64();
                 }
@@ -183,7 +196,12 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     );
     assert_eq!(
         runtime
-            .transact(|_, draft, _| attempt_completion(draft, &job.id, &config, &mut identity))
+            .transact(&config, |_, draft, _| attempt_completion(
+                draft,
+                &job.id,
+                &config,
+                &mut identity
+            ))
             .unwrap(),
         CompletionStatus::Completed
     );
@@ -260,14 +278,18 @@ fn invalid_output_condition_rejects_the_tick_and_preserves_the_prior_paid_job() 
     let mut runtime = Runtime::new(initial.clone(), "errors").unwrap();
     let mut identity = RuntimeIdentity::new("errors");
     let job = runtime
-        .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
+        .transact(&config, |_, draft, _| {
+            start_line(draft, "owner", "instant", &config, &mut identity)
+        })
         .unwrap();
     let paid = runtime.checkpoint().clone();
     let paid_events = runtime.events().to_vec();
     assert_eq!(paid.state.jobs, [job]);
     assert_eq!(charge(&paid.state), 400);
     let error = runtime
-        .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 100, &config, &mut identity)
+        })
         .unwrap_err();
     assert!(
         matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),

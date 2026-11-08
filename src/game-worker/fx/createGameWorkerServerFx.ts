@@ -28,6 +28,8 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { RuntimeStoreObservationFx } from "~/game-runtime/context/RuntimeStoreObservationFx";
 import { createGameWorkerShadowFx } from "~/game-worker-shadow/fx/createGameWorkerShadowFx";
 import type { RustShadowModule } from "~/game-worker-shadow/type/RustShadowModule";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import { GameWorkerShadowIntentFx } from "~/game-worker-shadow/context/GameWorkerShadowIntentFx";
 
 type Request = Extract<
 	GameWorkerProtocolSchema.Type,
@@ -109,13 +111,28 @@ const readRequestFailureFn = (request: PendingRequest, failure: Cause.Cause<unkn
 			fatal: false,
 		};
 	}
-	const parsed = GameWorkerErrorSchema.safeParse(cause);
-	const error = parsed.success ? parsed.data : normalizeGameWorkerErrorFn(cause);
-	return {
-		cause,
-		error,
-		fatal: !parsed.success || error.code === "save-failed",
-	};
+	return match(GameWorkerErrorSchema.safeParse(cause))
+		.with(
+			{
+				success: true,
+			},
+			({ data }) => ({
+				cause,
+				error: data,
+				fatal: data.code === "save-failed",
+			}),
+		)
+		.with(
+			{
+				success: false,
+			},
+			() => ({
+				cause,
+				error: normalizeGameWorkerErrorFn(cause),
+				fatal: true,
+			}),
+		)
+		.exhaustive();
 };
 
 const readLifecycleAdmissionFn = (
@@ -428,22 +445,37 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					}),
 				),
 			);
-			if (outcome.kind === "error")
-				return yield* Effect.fail({
-					...outcome.error,
-					code: "save-failed",
-				} satisfies GameWorkerErrorSchema.Type);
-			const receipt: GameWorkerProtocolSchema.SaveReceipt = {
-				...outcome.receipt,
-				status: "written",
-				coveredSequence: metadata.sequence,
-			};
-			if (slot === "current") {
-				lastCurrentReceipt = receipt;
-				lastCurrentWrite = id;
-			}
-			statusFn();
-			return receipt;
+			return yield* match(outcome)
+				.with(
+					{
+						kind: "error",
+					},
+					({ error }) =>
+						Effect.fail({
+							...error,
+							code: "save-failed",
+						} satisfies GameWorkerErrorSchema.Type),
+				)
+				.with(
+					{
+						kind: "ok",
+					},
+					({ receipt: written }) =>
+						Effect.sync(() => {
+							const receipt: GameWorkerProtocolSchema.SaveReceipt = {
+								...written,
+								status: "written",
+								coveredSequence: metadata.sequence,
+							};
+							if (slot === "current") {
+								lastCurrentReceipt = receipt;
+								lastCurrentWrite = id;
+							}
+							statusFn();
+							return receipt;
+						}),
+				)
+				.exhaustive();
 		});
 	const cancelFx = (targetRequestId: number) =>
 		Effect.gen(function* () {
@@ -554,12 +586,13 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				shadow = yield* createGameWorkerShadowFx({
 					module: rustShadowModule,
 					config: payload.config,
+					initial: payload.initial,
 					sessionId,
 					reportFn: reportRustShadowFn,
 				});
 				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
 			}
-			const created = yield* createGameSessionFx({
+			const createFx = createGameSessionFx({
 				config,
 				startPaused: true,
 				speedUpMultiplier: payload.simulation.speedUpMultiplier,
@@ -593,7 +626,21 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					)
 					.otherwise(() => ({})),
 			}).pipe(Effect.provideService(RuntimeStoreObservationFx, shadow?.observation));
+			const created = yield* (
+				shadow === null
+					? createFx
+					: createFx.pipe(
+							Effect.provideService(RuntimeIdentityFx, shadow.bootstrapIdentityFx),
+						)
+			).pipe(
+				Effect.onExit((exit) =>
+					Effect.sync(() => {
+						if (Exit.isFailure(exit)) shadow?.bootstrapFailedFn(exit.cause);
+					}),
+				),
+			);
 			session = created;
+			shadow?.initializeFn(created.getTransitionSnapshotFn());
 			const unsubscribeFatalFn = created.subscribeFatalErrorFn(() => {
 				const error = created.getFatalErrorFn();
 				if (error !== null)
@@ -666,8 +713,24 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					},
 					(initial) =>
 						Effect.gen(function* () {
-							yield* created.runFx(startFx());
-							yield* created.runFx(setSimpleModeFx(initial.simpleMode));
+							yield* created.runFx(
+								startFx().pipe(
+									Effect.provideService(GameWorkerShadowIntentFx, {
+										op: "game.start",
+										payload: {},
+									}),
+								),
+							);
+							yield* created.runFx(
+								setSimpleModeFx(initial.simpleMode).pipe(
+									Effect.provideService(GameWorkerShadowIntentFx, {
+										op: "game.setSimpleMode",
+										payload: {
+											enabled: initial.simpleMode,
+										},
+									}),
+								),
+							);
 						}),
 				)
 				.otherwise(() => Effect.void);
@@ -675,9 +738,15 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				yield* created.runFx(
 					setCheatEnabledFx({
 						enabled: true,
-					}),
+					}).pipe(
+						Effect.provideService(GameWorkerShadowIntentFx, {
+							op: "cheat.setEnabled",
+							payload: {
+								enabled: true,
+							},
+						}),
+					),
 				);
-			shadow?.startFn(created.getTransitionSnapshotFn());
 			yield* publication.throughFx(sequenceFn());
 			if (lifecycle === "frozen") return yield* Effect.fail(fatal);
 			openReady = true;
