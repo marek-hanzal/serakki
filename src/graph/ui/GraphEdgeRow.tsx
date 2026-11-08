@@ -4,7 +4,7 @@ import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { GraphEdgeKindLabels } from "~/graph/constant/GraphEdgeKindLabels";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
@@ -342,7 +342,12 @@ export const GraphEdgeRow = ({
 						{annotations.input === undefined ? null : (
 							<QueryDetail query={annotations.input.query} />
 						)}
-						{annotations.outcome?.type === "item" ? (
+						{isMatching(
+							{
+								type: "item",
+							},
+							annotations.outcome,
+						) ? (
 							<DetailFacts>
 								{annotations.outcome.destination === undefined ? null : (
 									<DetailFact
@@ -352,7 +357,12 @@ export const GraphEdgeRow = ({
 										)}
 									/>
 								)}
-								{annotations.outcome.target?.type !== "position" ? null : (
+								{!isMatching(
+									{
+										type: "position",
+									},
+									annotations.outcome.target,
+								) ? null : (
 									<DetailFact
 										label="Drop origin"
 										value={`${annotations.outcome.target.spaceUid} (${annotations.outcome.target.x}, ${annotations.outcome.target.y})`}

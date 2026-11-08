@@ -59,7 +59,7 @@ Edges reference reified operation records. Full operation data preserves complet
 | --- | --- |
 | `item-material`, `artwork-condition` | Item → alternative visual Material or local appearance Condition. Exact `artwork.alternatives[index]` paths preserve first-match priority; no operation, gameplay input/output or runtime activity. Base assignments remain in the Item catalogue. |
 | `line-material` | Consumed material → line owner. Input data keeps exact quantity and query distance. Reusable tools are ordinary Rule/Condition references, never material roles or claims. |
-| `line-item-outcome` | Line owner → outcome item; Interval-selected and manual lines share this kind and preserve their flags. |
+| `line-item-outcome` | Production owner → outcome item; Intervals use `interval-item-outcome`. |
 | `interval-item-outcome` | Interval owner → Item spawned by a direct pulse plan. |
 | `interaction-item-outcome` | Interaction author → Item spawned by a direct participant sequence. |
 | `move-target` | Line author → Item definitions expanded from the Move Outcome’s direct target selector. Exact operation, set/roll/leaf and source paths remain; reference only, with no route or reachability claim. |
@@ -124,7 +124,7 @@ Connections counts relationship occurrences in each category and shows the selec
 
 Flow never evaluates gameplay rules or availability. Disabled operations, zero-chance rolls, zero-quantity outcomes and missing referenced items remain visible. It does not track inventories, consumed states, compatible co-products or externally acquired prerequisites. A returned path demonstrates an authored connection only; readers assess feasibility using its facts and selective operation hydration.
 
-Every step includes the operation reference, entry role, participants and explicit authored facts produced by the internal Studio graph projection. Triggered Line steps also show the owner's authored Interval configuration and its exact snapshot-bound operation reference when present; manual Lines have no scheduler. Facts describe operation gates, inputs, Apply/Receive branch identity (the header direction determines owner-first execution), scheduling, selected set weight and alternative-group position, selected roll type/chance, output quantity/placement and actual use/interaction/set/leaf Condition references. Weights and chances remain authored values, never a calculated path probability. Showing a gate or rule does not claim that it passes. Other branches remain available through the operation reference rather than being combined into a synthetic result.
+Every step includes the operation reference, entry role, participants and explicit authored facts produced by the internal Studio graph projection. Each Interval step carries its own immutable UID, authored period and exact snapshot-bound operation reference. Production recipes expose their own authored duration. Facts describe operation gates, inputs, Apply/Receive branch identity (the header direction determines owner-first execution), scheduling, selected set weight and alternative-group position, selected roll type/chance, output quantity/placement and actual use/interaction/set/leaf Condition references. Weights and chances remain authored values, never a calculated path probability. Showing a gate or rule does not claim that it passes. Other branches remain available through the operation reference rather than being combined into a synthetic result.
 
 Search is breadth-first and deterministic, ordered only by number of operations and canonical occurrence order. Parallel operations and output occurrences remain separate paths. A path never repeats a node, which prevents cycles without a gameplay state machine; `from === to` is a zero-step identity, not an enumerated cycle. Optional `operationKinds`, depth, expansion, time and result limits bound exploration. There is no cursor. `no` means no simple authored path in the selected scope after complete exploration, not gameplay impossibility. A safety-limited no-match remains `unknown`; positive results can also be incomplete.
 
@@ -142,7 +142,7 @@ graph_operations({filter: {outcomeType: "move"}})
 graph_operations({operationKinds: ["interaction"], aggregate: {mode: "count"}})
 graph_operations({operationKinds: ["interaction"], aggregate: {mode: "group", by: "owner"}, limit: 10})
 graph_operations({operationKinds: ["line"], aggregate: {mode: "group", by: "lineTitle"}})
-graph_operations({search: {text: "Digest", scope: "title"}, filter: {trigger: "clock-interval", weight: {gt: 15}}})
+graph_operations({operationKinds: ["line"], search: {text: "Digest", scope: "title"}, filter: {runtimeSeconds: {gt: 15}}})
 graph_path({from: "item:A", to: "item:B", direction: "both"})
 graph_flow({from: "item:A", to: "item:B", maxDepth: 5})
 ```

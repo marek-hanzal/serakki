@@ -1,7 +1,7 @@
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readGraphOperationOutcomeFn } from "~/graph/fn/readGraphOperationOutcomeFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
-import { match, P } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { GraphEdge } from "~/graph/type/GraphEdge";
 import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphOperation } from "~/graph/type/GraphOperation";
@@ -180,12 +180,20 @@ export const readGraphFlowEvidenceFn = (
 				}),
 			)}`,
 		);
-	const setConditionUid =
-		root?.type === "roll-set" ? root.sets[setIndex ?? 0]?.available : undefined;
-	if (root?.type === "roll-set")
-		facts.push(
-			`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
-		);
+	const setConditionUid = match(root)
+		.with(
+			{
+				type: "roll-set",
+			},
+			(root) => {
+				const available = root.sets[setIndex ?? 0]?.available;
+				facts.push(
+					`Output set ${(setIndex ?? 0) + 1}/${table.length}; relative weight=${root.sets[setIndex ?? 0]?.weight ?? 1}; weighted selection of one Condition-eligible set`,
+				);
+				return available;
+			},
+		)
+		.otherwise(() => undefined);
 	if (setConditionUid !== undefined) {
 		facts.push(
 			`Output set ${(setIndex ?? 0) + 1} available Condition: ${labelFn(
@@ -292,7 +300,16 @@ export const readGraphFlowEvidenceFn = (
 						subject: "item",
 					},
 					(value) =>
-						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${value.target?.type === "position" ? `; target=${value.target.spaceUid} (${value.target.x}, ${value.target.y})` : ""}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
+						`Output: ${labelFn(nodes, output.to)} ${quantityFn(value.quantity)}; placement=${value.placement}${
+							isMatching(
+								{
+									type: "position",
+								},
+								value.target,
+							)
+								? `; target=${value.target.spaceUid} (${value.target.x}, ${value.target.y})`
+								: ""
+						}${value.destination === undefined ? "" : `; destination=${JSON.stringify(value.destination)}`}${value.quantity.min === value.quantity.max ? "" : "; quantity is randomly selected within the inclusive range"}`,
 				)
 				.with(
 					{

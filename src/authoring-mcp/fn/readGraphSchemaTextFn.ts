@@ -25,12 +25,12 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"line-material":
 		"Each concrete consumed material definition → line owner; compact metadata identifies quantity, distance and authored group when selected. Reusable tools are ordinary Condition references, not material inputs. Group membership expands participants, never operation/output counts or runtime availability.",
 
-	"line-item-outcome": "Line owner → item outcome; includes outcomes of Interval-selected lines.",
+	"line-item-outcome": "Production owner → item outcome; Intervals own interval-item-outcome.",
 	"interval-item-outcome": "Interval owner → Item spawned by a direct pulse plan.",
 	"interaction-item-outcome":
 		"Interaction author → Item spawned by a direct Dragged or Target Outcome plan.",
 	"line-condition":
-		"Line owner → its referenced Condition. Production owns optional available for start, runWhile for start and continuation, and visible for presentation. Weighted candidates own optional available. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",
+		"Line owner → its referenced Condition. Production owns optional available for start, runWhile for start and continuation, and visible for presentation. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",
 	"interaction-condition":
 		"Interaction author → the optional Condition gating the selected whole interaction with author Self. Exact header source paths remain separate from branch Outcome availability.",
 	"outcome-set-condition":
