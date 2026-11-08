@@ -332,7 +332,7 @@ export const useStudioSearchComboboxController = ({
 		],
 	);
 	const keyDownFn = (event: KeyboardEvent<HTMLInputElement>) => {
-		if (disabled) return;
+		if (disabled || event.nativeEvent.isComposing) return;
 		match(event.key)
 			.with("Escape", () => {
 				// Native search clearing would emit another input and reopen the draft.

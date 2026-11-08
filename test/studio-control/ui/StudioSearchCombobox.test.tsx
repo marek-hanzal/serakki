@@ -72,11 +72,12 @@ it("rejects stale keyboard and pointer selection while the new query is pending"
 		Array.from(
 			document.querySelectorAll<HTMLButtonElement>('[data-ui="StudioSearchComboboxOption"]'),
 		);
-	const keyFn = async (key: string) => {
+	const keyFn = async (key: string, isComposing = false) => {
 		await act(async () =>
 			input.dispatchEvent(
 				new KeyboardEvent("keydown", {
 					key,
+					isComposing,
 					bubbles: true,
 					cancelable: true,
 				}),
@@ -92,6 +93,8 @@ it("rejects stale keyboard and pointer selection while the new query is pending"
 	await act(async () => optionsFn()[0]?.click());
 	expect(onChangeFn).not.toHaveBeenCalled();
 	await advanceFn(300);
+	await keyFn("Enter", true);
+	expect(onChangeFn).not.toHaveBeenCalled();
 	await keyFn("Enter");
 	expect(onChangeFn).toHaveBeenCalledExactlyOnceWith("beta");
 });
