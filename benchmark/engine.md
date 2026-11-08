@@ -268,3 +268,50 @@ At the exact candidate source, Windows format/lint, 21 focused tests in 11 files
 This slice adds 12 production TypeScript lines to remove repeated full Map allocation/traversal; accepted audit changes now total −39 production lines relative to the fixed audit baseline. It does not remove the remaining per-completion immutable filtering or ID lookup. No production Worker/bundle-size measurement was made for this slice. Raw results, all emitted artifacts, semantic/source receipts and comparison are under `.out/wasm-volume-audit/work/.out/core04/`; archived methods and independent reviews remain under `.out/wasm-volume-audit/`.
 
 The explicit product priority for subsequent fixed-audit work is absolute latency in heavy worlds, including dense-64/192. Cheap small-world regressions may be accepted in exchange for material heavy-world gains; relative percentage increases alone are not a rejection criterion. The ordinary-cohort measurements above do not establish such a whole-world gain.
+
+## Current-source Rust validation follow-up
+
+This independently completed Mac matrix measures only the nine-file Rust validation/Move/publication delta committed as `5e6d091091fb1373db60cf67ed07e098159c5dc4`. The common TS cut is `ffebc241bd99cbbb171300e56b75c2f9b3e95c0c`, after the illumination Rule retirement. Both Rust packages include the same seven-file saved-Atmosphere intrinsic fix later committed as `d949427b0f23985b8c70db03e773d4ef7ff4dbbd`. Before is isolated ffeb plus that fix; after is 5e6d plus the same fix. The later TS core-04 change, activation protocol cleanup and unbuilt Item/Job-vector COW candidates are outside these timings.
+
+The changes reuse admitted Atmosphere/Job inputs, narrow Wander occupancy and target copies, and prepare publication membership only for receipt participants and possible Job starts. No validation proof enters portable State or events; cold/standalone/changed-input checks retain the complete fallback.
+
+All six opposite-order triplets were accepted from six attempts; 18 fresh timing processes, 350 warmup + 700 measured steps each, yield 1,400 measured samples per case/backend. All three final-WASM preflights passed full State/sequence/ordered-event comparison at every one of 1,050 steps each (3,150 in total). Timing children also match all world/final-State/work hashes and fourteen cohorts. Percentiles are nearest rank.
+
+| Scenario | TS core mean | Rust before | Rust after | After/before | After/TS | After core P95 | After >100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 27.715 | 17.030 | 16.795 | 0.986× | 0.606× | 37.699 | 1/1400 (0.07%) |
+| dense-192 | 146.046 | 104.654 | 100.499 | 0.960× | 0.688× | 234.439 | 470/1400 (33.57%) |
+| small-world | 6.510 | 3.163 | 2.957 | 0.935× | 0.454× | 5.258 | 0/1400 (0.00%) |
+
+Pooled core mean decreased by 1.4% / 4.0% / 6.5% respectively. This is a modest result, with material process variation. Dense-192 before means were 100.927/108.381 ms and after 103.628/97.371 ms: the after/before direction changes between repeats. These two correlated process repeats do not establish a narrow confidence interval or a causal per-change speedup. Dense-192 still fails the step budget in 470/1400 steps (33.57%), with mean 100.499 ms, P95 234.439 ms and P99 400.006 ms.
+
+| Scenario | TS snapshot mean | Rust before | Rust after | After/before |
+| --- | ---: | ---: | ---: | ---: |
+| dense-64 | 47.919 | 29.617 | 29.372 | 0.992× |
+| dense-192 | 205.631 | 147.776 | 143.456 | 0.971× |
+| small-world | 9.898 | 5.408 | 5.153 | 0.953× |
+
+The snapshot timer has the same projection/serialization/parse boundary and excluded-reader limitations as the initial Mac matrix above. Worker/browser/rendering performance is not measured.
+
+Strict Clippy and 52 native scenarios passed for both selected sources. Actual after shadow passed 577 operations plus 18 raw restore cases; before passed 575 plus 18 (the difference is two forced Wander operations added to the existing trace). Frozen artifacts, inputs and completed execution receipts were rebound independently. The isolated prepared manifest initially omitted 343 realpathed shared dependency inputs: its 430 entries are supplemented to 773; all 381 embedded sources and the entire TS bundle/input bytes match across both packages. The compiled-input supplement is required for the complete closure claim.
+
+During untimed preflights, isolated count diagnostics and a bounded TS UI check batch used CPU concurrently. Their latency is excluded. Every accepted timing triplet has its own quiet proof and no observed qualifying foreign heavy process; maximum observed gap was 15.008 seconds. Sampling still does not prove host exclusivity.
+
+A separate instrumented diagnostic, derived from the after source, passed another 3,150 full coupled steps and counted exactly one nonempty-Job validity guard per Tick. It observed zero hits in all three worlds. All 1,145,254 Job pointer comparisons and 564,690 owner UID comparisons are logical-operation counts, never latency or machine-instruction estimates. This bounds the claim: this guard skipped no Job check in these active workloads. The separate COW candidate refines it to whole-vector Rc identity and skips owner-proof preparation when the vector changed; adoption and speed remain pending execution.
+
+| Diagnostic, 1050 Tick/case | Guard hits | Job pointer comparisons | Owner UID comparisons |
+| --- | ---: | ---: | ---: |
+| dense-64 | 0 | 458970 | 152661 |
+| dense-192 | 0 | 612077 | 321506 |
+| small-world | 0 | 74207 | 90523 |
+
+Release-WASM diagnostic profiles have matching world/State/work/cohorts. Weighted sampled transaction time was 111.393371 s before and 128.270546 s after; after includes 24.886744 s in disjoint checkpoint clone/drop owners (19.40%), 28.247404 s in hash-named leaf classifications (22.02%, including HashMap operations), and 5.071421 s in full Job validation (3.95%). Unchanged owners also grew; one profile pair is not an unprofiled latency comparison or attribution to a particular patch. The Job guard has no separately emitted frame.
+
+Evidence:
+
+- Completed matrix: `.out/engine-rust/validation-matched/2026-11-08T22-45-34.258Z/`; source-reference hash `6152da7dd910f61af042b41447e4f0d29e935c2f759d555ac4084d205467de5c`.
+- Source, native, shadow and prepare receipts: `.out/engine-rust/ts-port-round2/validation/`; source/execution reviews `.out/rust-review/ts-port-round2-review.json` and `ts-port-round2-execution-review.json`.
+- Before prepared: `.out/engine-rust/ts-port-round2/performance-before/.out/engine-rust/benchmark/2026-11-08T22-24-19.051Z/`; after prepared: `.out/engine-rust/benchmark/2026-11-08T22-25-00.161Z/`.
+- Independent prepared closure: `.out/rust-review/ts-port-round2-prepared-binding.json` and its complete-input supplement.
+- Job-guard diagnostic source/execution/raw archive: `.out/engine-rust/ts-port-round2/job-proof-probe/`; actual counts `execution/analysis.json`. The instrumented module is separate from every timing package.
+- Before/after profiles: `.out/engine-rust/profile/2026-11-08T22-31-29Z-dense-192-rust/` and `2026-11-08T22-26-02Z-dense-192-rust/`; independent paired audit `.out/rust-review/ts-port-round2-profile-comparison.json`.
