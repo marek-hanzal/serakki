@@ -131,7 +131,7 @@ export const RuleSchema = z
 	.meta({
 		id: "RuleSchema",
 		description:
-			"One anonymous boolean primitive with optional negation and hints for the observed fact before negation.",
+			"One anonymous boolean primitive with optional negation and one optional blocking hint for a failed enclosing Condition after negation and group evaluation.",
 	});
 
 export type RuleSchema = typeof RuleSchema;

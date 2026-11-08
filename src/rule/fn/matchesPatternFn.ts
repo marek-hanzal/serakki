@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import type { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
@@ -31,14 +30,12 @@ export const matchesPatternFn = ({
 		const expected = remaining.get(key);
 		if (expected === undefined) continue;
 		if (expected === "empty") return false;
-		const matches = match(expected)
-			.with("occupied", () => true)
-			.otherwise((selector) =>
-				matchesItemSelectorFn({
-					item: item.item,
-					selector,
-				}),
-			);
+		const matches =
+			expected === "occupied" ||
+			matchesItemSelectorFn({
+				item: item.item,
+				selector: expected,
+			});
 		if (matches) remaining.delete(key);
 		// biome-ignore lint/plugin/review-if-heavy-block: The loop filters each candidate, consumes exact required positions, and can return as soon as the last requirement is matched.
 		if (remaining.size === 0) return true;

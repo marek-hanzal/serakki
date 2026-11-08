@@ -750,8 +750,10 @@
 					"type": "object",
 					"properties": {
 						"duration": {
-							"description": "Game minutes leading up to this point. Zero applies the appearance at its time.",
-							"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
+							"type": "number",
+							"minimum": 0,
+							"exclusiveMaximum": 1440,
+							"description": "Game minutes leading up to this point. Zero applies the appearance at its time."
 						}
 					},
 					"required": [
@@ -774,8 +776,7 @@
 			"type": "number",
 			"minimum": 0,
 			"exclusiveMaximum": 1440,
-			"multipleOf": 0.0001,
-			"description": "Game minutes since midnight, from 0 inclusive to 1440 exclusive, with four decimal places."
+			"description": "Game minutes in [0,1440), rounded to four decimal places on admission. Rounding to midnight wraps to zero."
 		},
 		"AtmosphereLightingFrameSchema": {
 			"type": "object",
@@ -1672,8 +1673,7 @@
 			"type": "number",
 			"minimum": -1000000,
 			"maximum": 1000000,
-			"multipleOf": 0.01,
-			"description": "A finite Counter value in whole hundredths, from -1,000,000 to 1,000,000. The technical guard is not an authored minimum or maximum."
+			"description": "A finite Counter value from -1,000,000 to 1,000,000, rounded to whole hundredths on admission. The technical guard is not an authored minimum or maximum."
 		},
 		"ConditionSchema": {
 			"type": "object",
@@ -1731,7 +1731,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
 				}
 			],
-			"description": "One anonymous boolean primitive with optional negation and hints for the observed fact before negation."
+			"description": "One anonymous boolean primitive with optional negation and one optional blocking hint for a failed enclosing Condition after negation and group evaluation."
 		},
 		"rule.InSpaceSchema": {
 			"type": "object",
