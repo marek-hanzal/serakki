@@ -248,10 +248,6 @@ const ownerFields = {
 	origin: originSchema,
 	ownerItemId: IdSchema,
 };
-const lineFields = {
-	...ownerFields,
-	productionUid: IdSchema,
-};
 const enabledSchema = z
 	.object({
 		enabled: z.boolean(),
@@ -357,30 +353,7 @@ const operationSchema = z.discriminatedUnion("op", [
 			payload: z
 				.object({
 					...ownerFields,
-					selection: z.discriminatedUnion("kind", [
-						z
-							.object({
-								kind: z.literal("production"),
-								productionUid: IdSchema,
-							})
-							.strict(),
-						z
-							.object({
-								kind: z.literal("default"),
-							})
-							.strict(),
-					]),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.setDefault"),
-			payload: z
-				.object({
-					...lineFields,
-					selected: z.boolean(),
+					productionUid: IdSchema,
 				})
 				.strict(),
 		})
@@ -751,16 +724,6 @@ const resultSchema = z.discriminatedUnion("op", [
 					jobId: IdSchema,
 					ownerItemId: IdSchema,
 					productionUid: IdSchema,
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
-			op: z.literal("production.setDefault"),
-			value: z
-				.object({
-					selectedProductionUid: IdSchema.nullable(),
 				})
 				.strict(),
 		})

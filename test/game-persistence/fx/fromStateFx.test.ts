@@ -58,7 +58,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		tree: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "tree",

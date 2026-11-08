@@ -19,11 +19,11 @@ export const ItemInterfaceField = () => {
 								description: "Show Item information without Production controls.",
 							},
 							{
-								label: "Simple Production",
+								label: "Action",
 								icon: Play,
-								value: "simple-production",
+								value: "action",
 								description:
-									"Show the visible effective Default Line as a single action.",
+									"Show the Item’s single Production recipe as one action. Requires exactly one recipe.",
 							},
 							{
 								label: "Production",
@@ -40,7 +40,7 @@ export const ItemInterfaceField = () => {
 				{(field) => (
 					<field.ChoiceField
 						label="Primary activation"
-						description="Open shows the selected interface. Default Production immediately starts its current Default when the owner is idle and every requirement is ready; otherwise it opens the interface. References always open the interface."
+						description="Open shows the selected interface. Action starts the Item’s single recipe when the owner is idle and every requirement is ready; otherwise it opens the interface. References always open the interface."
 						options={[
 							{
 								label: "Open",
@@ -49,11 +49,11 @@ export const ItemInterfaceField = () => {
 								description: "Open the selected Item interface when clicked.",
 							},
 							{
-								label: "Default Production",
+								label: "Action",
 								icon: Play,
-								value: "default-production",
+								value: "action",
 								description:
-									"Start the effective Default Line on click, or open the interface when it cannot start.",
+									"Start the Item’s single recipe on click, or open the interface when it cannot start. Requires exactly one recipe.",
 							},
 						]}
 					/>

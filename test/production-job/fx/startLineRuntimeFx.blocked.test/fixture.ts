@@ -145,7 +145,6 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 				spaceUid: "home",
 			})]: "home",
 		},
-		defaultProductionByOwnerItemId: {},
 		jobs: [],
 		items: [
 			{

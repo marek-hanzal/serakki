@@ -51,9 +51,7 @@ it("coalesces live navigation cues and notices across held ACKs while silencing 
 					kind: "tool",
 				},
 				ownerItemId,
-				selection: {
-					kind: "default",
-				},
+				productionUid: "enter",
 			},
 		});
 		await fixture.requestFn({

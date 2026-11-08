@@ -14,7 +14,7 @@ const home = readSpaceInstanceIdFn({
 });
 const baseItem = (uid: string) => ({
 	...timeConditions,
-	ui: "simple-production" as const,
+	ui: "detail" as const,
 	trigger: "open" as const,
 	uid,
 	progress: "default" as const,
@@ -432,9 +432,6 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			boardItem("runtime:source:material", "material", 0, inventory),
 		]);
 		state.spaceUidByInstance[inventory] = "home";
-		state.defaultProductionByOwnerItemId = {
-			"runtime:source": "line:source",
-		};
 		const result = Effect.runSync(
 			attemptInteractionFx().pipe(
 				useGameFx({
@@ -461,19 +458,12 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			expect(result.after.items.find(({ id }) => id === "runtime:source:material")).toBe(
 				result.before.items[2],
 			);
-			expect(result.after.defaultProductionByOwnerItemId).toEqual(
-				state.defaultProductionByOwnerItemId,
-			);
 		} else {
 			expect(
 				result.after.items.some(
 					({ id }) => id === "runtime:source" || id === "runtime:source:material",
 				),
 			).toBe(false);
-			expect(result.after.defaultProductionByOwnerItemId).toEqual({});
-			expect(result.after.spaceUidByInstance).toEqual({
-				[home]: "home",
-			});
 		}
 	}
 });

@@ -28,10 +28,7 @@ const startFn = (ownerItemId: string, productionUid: string) =>
 				kind: "tool",
 			},
 			ownerItemId,
-			selection: {
-				kind: "production",
-				productionUid,
-			},
+			productionUid,
 		},
 	}) as const satisfies GameWorkerProtocolSchema.Operation;
 const advanceFn = (steps: number) =>
@@ -342,7 +339,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 							({ payload }) =>
 								startLineFx({
 									ownerItemId: payload.ownerItemId,
-									productionUid: payload.selection.productionUid,
+									productionUid: payload.productionUid,
 								}).pipe(
 									Effect.map((job) => ({
 										jobId: job.id,

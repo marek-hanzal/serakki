@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { readActionLineFn } from "~/production/fn/readActionLineFn";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 
@@ -12,8 +12,6 @@ export namespace readItemLinePresentationFx {
 		readonly productionUid: IdSchema.Type;
 		/** Stop addresses the exact active Job of this Production. */
 		readonly jobId?: IdSchema.Type;
-		/** Controls bound to the effective Default cannot submit a peer Line. */
-		readonly defaultOnly?: boolean;
 	}
 }
 
@@ -22,14 +20,13 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	productionUid,
 	jobId,
-	defaultOnly = false,
 }: readItemLinePresentationFx.Props) {
 	const runtime = yield* readRuntimeFx();
 	const owner = runtime.items.find((item) => item.id === ownerItemId);
 	if (owner === undefined || owner.location.scope !== "board") return false;
 	if (owner.item.ui === "detail") return false;
 	if (jobId !== undefined) {
-		if (owner.item.ui !== "production" || defaultOnly) return false;
+		if (owner.item.ui !== "production") return false;
 		const job = runtime.jobs.find(
 			(candidate) =>
 				candidate.id === jobId &&
@@ -44,11 +41,9 @@ export const readItemLinePresentationFx = Effect.fnUntraced(function* ({
 	});
 	if (line === undefined) return false;
 	if (
-		(defaultOnly || owner.item.ui !== "production") &&
-		readEffectiveLineFn({
-			ownerItemId,
-			ownerItem: owner.item,
-			runtime,
+		owner.item.ui === "action" &&
+		readActionLineFn({
+			item: owner.item,
 		})?.uid !== productionUid
 	)
 		return false;

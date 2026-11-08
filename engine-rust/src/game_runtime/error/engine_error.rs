@@ -1,9 +1,9 @@
 use serde::Serialize;
 
+use crate::action_line_failure::ActionLineFailure;
 use crate::atmosphere_failure::AtmosphereFailure;
 use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
 use crate::condition_failure::ConditionFailure;
-use crate::default_line_failure::DefaultLineFailure;
 use crate::identity_replay_failure::IdentityReplayFailure;
 use crate::item_location::BoardLocation;
 use crate::line_run_failure::LineRunFailure;
@@ -34,9 +34,9 @@ pub enum ErrorKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DomainError {
-    DefaultLineUnavailable {
+    ActionLineUnavailable {
         owner_item_id: String,
-        reason: DefaultLineFailure,
+        reason: ActionLineFailure,
     },
     CheatModeDisabled {
         command: CheatCommand,
@@ -175,7 +175,7 @@ impl EngineError {
                 | DomainError::Blocked(OutcomeBlockReason::InputRunPlanInvalid { .. }) => {
                     ErrorCode::InvalidRuntime
                 }
-                DomainError::DefaultLineUnavailable { .. }
+                DomainError::ActionLineUnavailable { .. }
                 | DomainError::CheatItemPositionUnavailable { .. }
                 | DomainError::ConditionEvaluation { .. }
                 | DomainError::LightingLocation { .. }
@@ -207,7 +207,7 @@ impl EngineError {
             | ErrorKind::CheatsDisabled
             | ErrorKind::UnsupportedOperation => None,
             ErrorKind::Domain(domain) => Some(match domain.as_ref() {
-                DomainError::DefaultLineUnavailable { .. } => "DefaultLineUnavailableError",
+                DomainError::ActionLineUnavailable { .. } => "ActionLineUnavailableError",
                 DomainError::CheatModeDisabled { .. } => "CheatModeDisabledError",
                 DomainError::CheatItemPositionUnavailable { .. } => {
                     "CheatItemPositionUnavailableError"

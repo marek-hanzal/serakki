@@ -14,7 +14,6 @@ interface ItemProductionRowProps {
 	>;
 	readonly colorAvailable: boolean;
 	readonly actions: ReactNode;
-	readonly leadingControl?: ReactNode;
 	readonly inputs: ReactNode;
 	readonly backdrop?: ReactNode;
 	readonly overlay?: ReactNode;
@@ -29,7 +28,6 @@ export const ItemProductionRow = ({
 	disabled,
 	pending,
 	actions,
-	leadingControl,
 	inputs,
 	backdrop,
 	overlay,
@@ -73,7 +71,6 @@ export const ItemProductionRow = ({
 			>
 				{line.ui === "simple" ? backdrop : null}
 				<div className="flex items-center gap-3 self-start">
-					{leadingControl}
 					<h3 className="min-w-0 text-xl font-semibold transition-colors duration-300 ease-out group-hover/production-row:group-data-[ui-color-available=true]/production-row:text-accent">
 						{translateLineFn(line.uid, "title", line.title)}
 					</h3>

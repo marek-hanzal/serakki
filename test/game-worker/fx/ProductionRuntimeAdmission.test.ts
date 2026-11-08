@@ -15,10 +15,9 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			owner: {
 				...owner,
 				ui: "production",
-				trigger: "default-production",
+				trigger: "action",
 				production: {
 					...owner.production,
-					defaultLineUid: "line:bounded",
 				},
 			},
 		},
@@ -70,10 +69,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 					payload: {
 						origin,
 						ownerItemId: actor.id,
-						selection: {
-							kind: "production",
-							productionUid,
-						},
+						productionUid,
 					},
 				}),
 			).rejects.toMatchObject(
@@ -139,10 +135,7 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 						kind: "tool",
 					},
 					ownerItemId: actor.id,
-					selection: {
-						kind: "production",
-						productionUid,
-					},
+					productionUid,
 				},
 			}),
 		).resolves.toMatchObject({

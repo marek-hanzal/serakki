@@ -95,7 +95,6 @@ export const readGameDiagnosticRecordFn = (
 		events: [],
 		jobsAdded: [],
 		jobsRemoved: [],
-		defaultProductionsChanged: [],
 		truncated: false,
 	};
 	const data = {
@@ -128,10 +127,7 @@ export const readGameDiagnosticRecordFn = (
 	history.events = readCollectionFn(props.history.events, budget);
 	history.jobsAdded = readCollectionFn(props.history.jobsAdded, budget);
 	history.jobsRemoved = readCollectionFn(props.history.jobsRemoved, budget);
-	history.defaultProductionsChanged = readCollectionFn(
-		props.history.defaultProductionsChanged,
-		budget,
-	);
+
 	history.truncated = budget.truncated;
 	data.historyTruncated = budget.truncated;
 	return record;

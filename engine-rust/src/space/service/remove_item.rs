@@ -8,15 +8,6 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::runtime_item::RuntimeItem;
 
-fn clear_defaults(state: &mut CheckpointState, ids: &HashSet<String>) {
-    if let Some(defaults) = &mut state.default_production_by_owner_item_id {
-        defaults.retain(|id, _| !ids.contains(id));
-        if defaults.is_empty() {
-            state.default_production_by_owner_item_id = None;
-        }
-    }
-}
-
 /// Identity cleanup requires an idle root; destructive callers abort its work first.
 pub fn remove_item(
     state: &mut CheckpointState,
@@ -54,7 +45,6 @@ pub fn remove_item(
             )
         })?;
     let root = state.items.remove(index);
-    clear_defaults(state, &HashSet::from([root.id.clone()]));
     let mut spaces: HashSet<String> = root
         .inventories
         .as_ref()
@@ -90,7 +80,6 @@ pub fn remove_item(
     state
         .jobs
         .retain(|job| !discarded.contains(&job.owner_item_id));
-    clear_defaults(state, &discarded);
     if state
         .previous_space
         .as_ref()

@@ -359,7 +359,6 @@ describe("completed config reference validation", () => {
 				},
 			],
 			production: {
-				defaultLineUid: "line:test",
 				lines: [
 					{
 						...createLine({

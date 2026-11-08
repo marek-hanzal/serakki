@@ -7,7 +7,6 @@ import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationC
 import { CheatStateSchema } from "~/game-runtime/schema/CheatStateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { JobSchema } from "~/production-job/schema/JobSchema";
-import { DefaultProductionByOwnerItemIdSchema } from "~/production-job/schema/DefaultProductionByOwnerItemIdSchema";
 import { RuntimeItemSchema } from "./RuntimeItemSchema";
 
 /** Canonical loaded gameplay state for one exact persisted Game. */
@@ -45,10 +44,6 @@ export const RuntimeSchema = z
 		jobs: z
 			.array(JobSchema)
 			.describe("Every active product-line run currently owned by the runtime."),
-
-		defaultProductionByOwnerItemId: DefaultProductionByOwnerItemIdSchema.describe(
-			"Save-backed default product line selected for exact live owner identities.",
-		),
 	})
 	.strict()
 	.meta({

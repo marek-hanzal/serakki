@@ -353,30 +353,4 @@ describe("diagnostic history delta boundaries", () => {
 		expect(entry.jobsRemoved[0]?.owner.definition?.itemUid).toBe("forge");
 		expect(entry.truncated).toBe(count > 100);
 	});
-
-	it("bounds default changes with exact overflow marking", () => {
-		const count = 101;
-		const ids = idsFn(count).sort((left, right) => left.localeCompare(right));
-		const items = ids.map((id) => itemFn(id));
-		const entry = readGameDiagnosticHistoryEntryFn(
-			historyPropsFn(
-				runtimeFn({
-					items,
-					defaultProductionByOwnerItemId: Object.fromEntries(
-						ids
-							.slice()
-							.reverse()
-							.map((id) => [
-								id,
-								"line:new",
-							]),
-					),
-				}),
-			),
-		);
-		expect(entry.defaultProductionsChanged.map(({ owner }) => owner.runtimeItemId)).toEqual(
-			ids.slice(0, 100),
-		);
-		expect(entry.truncated).toBe(count > 100);
-	});
 });

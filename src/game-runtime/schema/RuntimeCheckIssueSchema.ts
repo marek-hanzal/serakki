@@ -14,7 +14,6 @@ import { JobTimeInvalidIssueSchema } from "~/production-job/schema/JobTimeInvali
 import { DuplicateItemIdIssueSchema } from "./DuplicateItemIdIssueSchema";
 import { LocationOccupiedIssueSchema } from "./LocationOccupiedIssueSchema";
 import { LocationUnavailableIssueSchema } from "./LocationUnavailableIssueSchema";
-import { DefaultLineIssueSchema } from "~/production-job/schema/DefaultLineIssueSchema";
 import { CurrentPlaylistMissingIssueSchema } from "./CurrentPlaylistMissingIssueSchema";
 
 /**
@@ -34,7 +33,6 @@ export const RuntimeCheckIssueSchema = z
 		JobTimeInvalidIssueSchema,
 		DuplicateItemIdIssueSchema,
 		ItemScheduleIssueSchema,
-		DefaultLineIssueSchema,
 		LocationOccupiedIssueSchema,
 		LocationUnavailableIssueSchema,
 		CurrentPlaylistMissingIssueSchema,

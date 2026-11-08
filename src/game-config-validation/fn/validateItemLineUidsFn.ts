@@ -6,7 +6,6 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
-import { readMissingDefaultProductionDiagnosticsFn } from "~/game-config-diagnostic/fn/readMissingDefaultProductionDiagnosticsFn";
 
 export namespace validateItemLineUidsFn {
 	export interface Props {
@@ -21,7 +20,6 @@ export const validateItemLineUidsFn = ({ config, provenance }: validateItemLineU
 	const firstLineByUid = new Map<IdSchema.Type, DiagnosticPathSchema.Type>();
 	for (const [ownerItemUid, item] of config.itemById) {
 		const source = provenance.itemSourceById.get(ownerItemUid);
-		diagnostics.push(...readMissingDefaultProductionDiagnosticsFn(ownerItemUid, item, source));
 		for (const entry of readItemLineEntriesFn({
 			itemUid: ownerItemUid,
 			item,

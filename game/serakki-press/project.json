@@ -21421,16 +21421,15 @@
 				"title": "Passage To The Survey Chamber",
 				"description": "The boulders are cleared and the brace holds. Continue to the Survey Chamber. Drag the recovered trilobite and equipment onto the opening to send them through first.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6377c768-ce96-4d8b-b050-212422bfda82"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "mqgcvosooi3r25emrlsv3sdp",
 					"lines": [
 						{
 							"uid": "mqgcvosooi3r25emrlsv3sdp",
@@ -21860,7 +21859,7 @@
 				"uid": "a5pemll0gcik11sixcqtegs2",
 				"title": "Awakened Yellow Pedestal",
 				"description": "The yellow orb has found its place.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -21897,7 +21896,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "widmfjl74z43l0htkihgsxpn",
 					"lines": [
 						{
 							"uid": "widmfjl74z43l0htkihgsxpn",
@@ -21982,7 +21980,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "u0agu6u6v1i501a2rct7h3mh",
 					"lines": [
 						{
 							"uid": "u0agu6u6v1i501a2rct7h3mh",
@@ -22797,16 +22794,15 @@
 				"uid": "afx3fekuzqjcsdgd31ze4q0j",
 				"title": "Stair Down To Vestibule",
 				"description": "Return one chamber down. The shy spirit cannot cross this threshold.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a8d704a5-420e-43c7-9be6-12bebf24af89"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "wfpcq0uyh8jtvrmw629hajq0",
 					"lines": [
 						{
 							"uid": "wfpcq0uyh8jtvrmw629hajq0",
@@ -23009,7 +23005,7 @@
 				"uid": "ajzb7ihve9l95rel2mtnkpsa",
 				"title": "Open Supply Valve",
 				"description": "The supply is open. Pumps on this board can draw water. Turn the lever again to shut the supply.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -23046,7 +23042,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "egkz0u8le9xwbyrsj6id8ztb",
 					"lines": [
 						{
 							"uid": "egkz0u8le9xwbyrsj6id8ztb",
@@ -24800,7 +24795,7 @@
 				"uid": "atnsimb4lfgfj5jx1buf3i1t",
 				"title": "Shrine Courtyard Exit",
 				"description": "The heart chamber has a quiet side exit to the courtyard. Send the crystal heart and garden token through before leaving.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -24823,9 +24818,8 @@
 						}
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "x7lbpsiogvotvbjqf1073ii4",
 					"lines": [
 						{
 							"uid": "x7lbpsiogvotvbjqf1073ii4",
@@ -24952,16 +24946,15 @@
 				"uid": "azmpkp73cenxbd99mk0ti31s",
 				"title": "Back To The Workroom",
 				"description": "Return to the binding workroom. To leave the library with your finds, use the courtyard portal on the opposite side of this room.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "c066b8f9-1c0d-417c-816a-32d35a31f454"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "kyswgoxgxjsk341309kzvrij",
 					"lines": [
 						{
 							"uid": "kyswgoxgxjsk341309kzvrij",
@@ -25397,7 +25390,7 @@
 				"title": "Celestial Dust Catcher",
 				"description": "A broad brass bowl draws stardust from a golden star. Each gathering uses up one star. Even after the sky has been charted, another star may still be hiding in the observatory. Sweep the loose dust into an empty glass jar.",
 				"keywords": "observatory astronomy celestial stardust",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -25406,7 +25399,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "zdavrwze3dglcdc4ggdbqe9l",
 					"lines": [
 						{
 							"uid": "zdavrwze3dglcdc4ggdbqe9l",
@@ -25645,7 +25637,7 @@
 				"title": "Urn With Cream And Purple Socks",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -25682,7 +25674,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "pzfmty9men2zqoxjkqyep125",
 					"lines": [
 						{
 							"uid": "pzfmty9men2zqoxjkqyep125",
@@ -26116,7 +26107,7 @@
 				"uid": "bm58jst70kkbs7zjs5h0e784",
 				"title": "Copyists' Workroom",
 				"description": "The workroom is open. Write at the desk in the entrance hall, then bring the folded sheets through for binding. A spare quill and inkwell wait inside for your archive record. The little clock with a loose pendulum is beside the archive passage.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -26139,9 +26130,8 @@
 						}
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "na2kzh2thpxpe6d0fwvpafni",
 					"lines": [
 						{
 							"uid": "na2kzh2thpxpe6d0fwvpafni",
@@ -26753,7 +26743,7 @@
 				"title": "Indignant Castle Porter",
 				"description": "Offended by a feather, the porter throws up both hands for a moment before floating on. His dropped bouquet stays fresh.",
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -26886,7 +26876,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "s2x5l7cr8rv0ph2fw8sxxopd",
 					"lines": [
 						{
 							"uid": "s2x5l7cr8rv0ph2fw8sxxopd",
@@ -27048,7 +27037,7 @@
 				"uid": "brhrdheaul5rg6kcp2lmtxd6",
 				"title": "Ember Root Gate",
 				"description": "The burned altar has become a passage. Step through, and its fire will follow the roots into the heart chamber. What burns there will not grow back.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27085,7 +27074,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "spjdwar6cb4bo9zsi46x1ldg",
 					"lines": [
 						{
 							"uid": "spjdwar6cb4bo9zsi46x1ldg",
@@ -27187,7 +27175,7 @@
 				"uid": "bsic4vwrfzhab97bthhsq13m",
 				"title": "Awakened Blue Pedestal",
 				"description": "The blue orb has found its place.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27224,7 +27212,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "arnan9valwcs7widse1jmexx",
 					"lines": [
 						{
 							"uid": "arnan9valwcs7widse1jmexx",
@@ -27285,7 +27272,7 @@
 				"title": "Urn With Mustard And Purple Socks",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27322,7 +27309,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "o2qp2bbkbvtiazcwt56ecacw",
 					"lines": [
 						{
 							"uid": "o2qp2bbkbvtiazcwt56ecacw",
@@ -27390,16 +27376,15 @@
 				"uid": "bv3u53bvqn41d9idttjtjl6a",
 				"title": "Living Root Arch",
 				"description": "The roots bend aside. A first bloom remembers the way back to the shrine heart.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "33520b66-b046-4bf1-894c-ee0e9422061b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "aeqfc7s3crixsvjtm5y86m38",
 					"lines": [
 						{
 							"uid": "aeqfc7s3crixsvjtm5y86m38",
@@ -27593,7 +27578,7 @@
 				"uid": "c3e2lonxl906qrcf1s19o35u",
 				"title": "Shy Royal Spirit",
 				"description": "A familiar moonstitched blanket will make the shy royal spirit feel safe. Wrap him up, put him in the rocking cradle, and let the nursery grow dark.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27630,7 +27615,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "d19ldt8s7zkphnq1hb069frg",
 					"lines": [
 						{
 							"uid": "d19ldt8s7zkphnq1hb069frg",
@@ -27849,7 +27833,7 @@
 				"title": "Quill Inlay Parquet Tile",
 				"description": "A pale feather lies in the walnut parquet. Its edge lifts under a fingernail.",
 				"keywords": "library parquet quill inlay floor intarzie brk parkety",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27886,7 +27870,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "izihz76nfdupjcfx52zjzt6q",
 					"lines": [
 						{
 							"uid": "izihz76nfdupjcfx52zjzt6q",
@@ -30823,7 +30806,7 @@
 				"uid": "cgmj1aeeufe4l2a4o7zsm40z",
 				"title": "Restless Castle Porter",
 				"description": "Wanders in darkness and blows out nightlights he bumps into. Bring one close before asking for the key. He also looks desperately sleepy. He picks fresh bouquets from the floor or a painted vase, then hops about to give them to a knight. A feather persuades him to drop a carried bouquet. Without a bouquet, he can slip inside a suit of armour for a playful boo.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -30911,7 +30894,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "opdaiygl2ghgfu9fu5g5bfff",
 					"lines": [
 						{
 							"uid": "opdaiygl2ghgfu9fu5g5bfff",
@@ -31191,7 +31173,7 @@
 				"uid": "ci5ksjwmemsprkjymxpshcpp",
 				"title": "Miner's Forgotten Lunchbox",
 				"description": "The lid is loose. A label promises a fresh sandwich. The label is several centuries optimistic.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -31228,7 +31210,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "bxvh7qqo9px3ses32s7hmr6p",
 					"lines": [
 						{
 							"uid": "bxvh7qqo9px3ses32s7hmr6p",
@@ -31323,7 +31304,7 @@
 				"title": "Mine Passage — Armed Charge",
 				"description": "The assembled charge is set against the loose boulders. The timber brace carries the roof. Push the plunger when ready; the blast may shake soot into the chamber beyond.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -31360,7 +31341,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "uclr3e0ew3a16u0j5r8esgjs",
 					"lines": [
 						{
 							"uid": "uclr3e0ew3a16u0j5r8esgjs",
@@ -31421,16 +31401,15 @@
 				"uid": "clbgw2l30pu62mysfvfu1qud",
 				"title": "Open Portal",
 				"description": "The barricade is gone. Step through to Homeland, or toss something through first. This clearing will still be here when you return.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9a422924-2884-45a2-aecc-00363924128c"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "zxweqiuj75fmbtuofjr0ctri",
 					"lines": [
 						{
 							"uid": "zxweqiuj75fmbtuofjr0ctri",
@@ -31518,7 +31497,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "iqrax7wcpm34he57x77rrpk6",
 					"lines": [
 						{
 							"uid": "iqrax7wcpm34he57x77rrpk6",
@@ -31649,16 +31627,15 @@
 				"uid": "cvvrhmlb921bo6oglyru8eis",
 				"title": "Scorched Return To The Ritual Garden",
 				"description": "The scorched arch still leads back to the ritual garden. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e246529e-bb33-424a-b878-1473300432e2"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "x5h29eeh0kat9zae4boil281",
 					"lines": [
 						{
 							"uid": "x5h29eeh0kat9zae4boil281",
@@ -33001,7 +32978,7 @@
 				"uid": "dl4o22gwdx9x8w1p272zk262",
 				"title": "Closed Supply Valve",
 				"description": "The supply is closed. Turn the lever to let water reach a pump on this board.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -33038,7 +33015,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hm3lzcnmy9bhpc6q2kz995qn",
 					"lines": [
 						{
 							"uid": "hm3lzcnmy9bhpc6q2kz995qn",
@@ -33141,16 +33117,15 @@
 				"uid": "dqtrtx2cbjqub56fwnxwx4uw",
 				"title": "Stairs To The Mirror Archive",
 				"description": "Stardust has released the gate to the mirror archive. Bring the chart upstairs; the telescope's lens can be removed if you need it. Drop items here to send them ahead.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "01f32b43-3370-4ebc-896c-2387d6332136"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "b2vdq1e80hmf24n0xczaud51",
 					"lines": [
 						{
 							"uid": "b2vdq1e80hmf24n0xczaud51",
@@ -33342,7 +33317,7 @@
 				"uid": "dww7h9jvdwn95z95zdqo8kqa",
 				"title": "Surveyed Brass Telescope",
 				"description": "The night sky has been recorded. The telescope remains assembled. Remove its lens if you need it in the mirror archive; the observation cannot be repeated.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -33379,7 +33354,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "arhjmx6ftvzxrb0ql8l7smdp",
 					"lines": [
 						{
 							"uid": "arhjmx6ftvzxrb0ql8l7smdp",
@@ -34171,7 +34145,7 @@
 				"uid": "e561ojnt8g2abwxplurhnjxb",
 				"title": "Sealed Survey Archive",
 				"description": "Unlock the chest with the key hidden in the future ledger. Your copied record explains the lock and is returned after use.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -34236,7 +34210,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "chry5vvgqohle9j7d5kc4j63",
 					"lines": [
 						{
 							"uid": "chry5vvgqohle9j7d5kc4j63",
@@ -34330,16 +34303,15 @@
 				"uid": "e5q441m1zarxzufguenz2tzk",
 				"title": "Return Portal",
 				"description": "A familiar clearing lies on the other side. Step back whenever you like, or toss an item through. Everything you left there is still there.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9a422924-2884-45a2-aecc-00363924128c"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "an3tna646y7u2e8yvt04lmwm",
 					"lines": [
 						{
 							"uid": "an3tna646y7u2e8yvt04lmwm",
@@ -36096,16 +36068,15 @@
 				"uid": "eh8yucuunc4175bhh4sd04oe",
 				"title": "Back To The Reading Hall",
 				"description": "Carry your binding, tools and clock parts back through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "c066b8f9-1c0d-417c-816a-32d35a31f454"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "nb2t344kojjxmeiflid53i9f",
 					"lines": [
 						{
 							"uid": "nb2t344kojjxmeiflid53i9f",
@@ -36157,16 +36128,15 @@
 				"uid": "ei0hrunlod4sq3a6rvwdyoxq",
 				"title": "Scorched Shrine Courtyard Exit",
 				"description": "The scorched side exit still leads to the courtyard. Send the crystal heart and garden token through before leaving.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e246529e-bb33-424a-b878-1473300432e2"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "pjgfwnt44o0v7lgcrv6kyygo",
 					"lines": [
 						{
 							"uid": "pjgfwnt44o0v7lgcrv6kyygo",
@@ -36295,7 +36265,7 @@
 				"uid": "ekz3t89fqtln86ib1q6rwxxr",
 				"title": "Chromatic Scriptorium Blueprint",
 				"description": "A plan from the restored Ancient Architect. Build a Chromatic Scriptorium with one plank and one stone block. The plan is used up in construction.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -36332,7 +36302,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "uebsw7w2ik9hacgkdklhhg8b",
 					"lines": [
 						{
 							"uid": "uebsw7w2ik9hacgkdklhhg8b",
@@ -36705,16 +36674,15 @@
 				"uid": "ew6w5wyygh95u8520d25vv0v",
 				"title": "Back To Perfectly Ordinary Problems",
 				"description": "Leave the Underworld for the main workshop. The tutorial remains reachable from there. Drag belongings here to send them home.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9a422924-2884-45a2-aecc-00363924128c"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "gnngd1fpoj6bq69rwehrk4wz",
 					"lines": [
 						{
 							"uid": "gnngd1fpoj6bq69rwehrk4wz",
@@ -37001,7 +36969,7 @@
 				"uid": "f5w2n7a8dtdui2vbl4otj4gi",
 				"title": "Blue Pigment Jar",
 				"description": "A sealed glass jar of dry blue powder. Pour it into an empty cauldron or water; the dirty jar remains. Mix another RGB pigment before or after adding water. You can also empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -37038,7 +37006,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "spo83jh2h5watxerix7l7kcl",
 					"lines": [
 						{
 							"uid": "spo83jh2h5watxerix7l7kcl",
@@ -37579,7 +37546,7 @@
 				"uid": "fc55fgiljkszes9orf2yvqin",
 				"title": "Purple Pigment Jar",
 				"description": "A sealed glass jar of dry purple pigment. Pour it into a cauldron or empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -37616,7 +37583,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hfhutp7eoanv5dl4x60f485r",
 					"lines": [
 						{
 							"uid": "hfhutp7eoanv5dl4x60f485r",
@@ -38228,7 +38194,7 @@
 				"uid": "feqctfdabkhffi5kl4whr1pv",
 				"title": "Hand Water Pump",
 				"description": "Open a water valve on this board, then use the pump to fill an empty bucket. The bucket remains yours; return whenever you need more water.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -38254,7 +38220,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "bjniv3k333nlfadx2jkdzpe0",
 					"lines": [
 						{
 							"uid": "bjniv3k333nlfadx2jkdzpe0",
@@ -38300,16 +38265,15 @@
 				"uid": "fgiqj2lpusuajmymdanyree3",
 				"title": "Inventory Door",
 				"description": "Drop something onto the door to put it back on the board you entered from. Step through to return yourself.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "3e314ba4-12dd-4df6-b2ce-854301ed574c"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "sy7godv7tz9e6esv25j699o6",
 					"lines": [
 						{
 							"uid": "sy7godv7tz9e6esv25j699o6",
@@ -38356,7 +38320,7 @@
 				"title": "Miniature Orrery",
 				"description": "A brass model of the wandering planets. Its golden sun looks suspiciously easy to borrow. Take it to uncover a little star, or put the star back to restore the sun.",
 				"keywords": "observatory astronomy celestial stardust",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -38393,7 +38357,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "42460d8a4f591b1d7bf305da",
 					"lines": [
 						{
 							"uid": "42460d8a4f591b1d7bf305da",
@@ -38828,16 +38791,15 @@
 				"uid": "ft2ckp86ge2ovoiq2ungof86",
 				"title": "Back To The Waiting Room",
 				"description": "Return to the pumpkin waiting room. Drag belongings here to send them to the same place.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "8a34382f-098c-4a27-81ff-e258bfd90e8f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "etfabcl4qv81v2ywohpn69xy",
 					"lines": [
 						{
 							"uid": "etfabcl4qv81v2ywohpn69xy",
@@ -38904,7 +38866,7 @@
 				"title": "Green Glass Reading Lamp — Future Unlit",
 				"description": "The weathered lamp stays dark in the future. Its switch is off; clicking it on cannot bring the light back.",
 				"keywords": "library clock archive temporal lampOff future",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -38941,7 +38903,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "w82czfk0wyx5h0cimv44c1m7",
 					"lines": [
 						{
 							"uid": "w82czfk0wyx5h0cimv44c1m7",
@@ -39517,7 +39478,7 @@
 				"uid": "g3uab16p1vf8fuutq1xgbo3k",
 				"title": "Green Pigment Jar",
 				"description": "A sealed glass jar of dry green powder. Pour it into an empty cauldron or water; the dirty jar remains. Mix another RGB pigment before or after adding water. You can also empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -39554,7 +39515,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sposm8nxbrkjbevmu15zi50i",
 					"lines": [
 						{
 							"uid": "sposm8nxbrkjbevmu15zi50i",
@@ -40316,7 +40276,7 @@
 				"uid": "gkblgoz7p443n3tocm8j8fl9",
 				"title": "Red Pigment Jar",
 				"description": "A sealed glass jar of dry red powder. Pour it into an empty cauldron or water; the dirty jar remains. Mix another RGB pigment before or after adding water. You can also empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -40353,7 +40313,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "gwpjvo7jp1yxyjai4qxz5n1h",
 					"lines": [
 						{
 							"uid": "gwpjvo7jp1yxyjai4qxz5n1h",
@@ -40638,7 +40597,7 @@
 				"uid": "glpewnsqqy0osxts2j75quvu",
 				"title": "Awakened Green Pedestal",
 				"description": "The green orb is seated. Its light stirs something in the old doorway.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -40675,7 +40634,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "i6p821xknkmjrv47c0y8x2uf",
 					"lines": [
 						{
 							"uid": "i6p821xknkmjrv47c0y8x2uf",
@@ -40762,7 +40720,7 @@
 				"title": "Eclipse Lantern",
 				"description": "An amber pendant lantern hangs inside a brass crescent. Take the little lamp out and keep its warm light for a while. Return either the glowing or unlit lamp to the crescent to recharge it.",
 				"keywords": "observatory astronomy celestial decoration",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -40799,7 +40757,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ec1ca032aab6bcc3048d8143",
 					"lines": [
 						{
 							"uid": "ec1ca032aab6bcc3048d8143",
@@ -40858,7 +40815,7 @@
 				"title": "Urn With Mustard Sock",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -40895,7 +40852,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "om0dxp2h6be4rogkxvqqrbym",
 					"lines": [
 						{
 							"uid": "om0dxp2h6be4rogkxvqqrbym",
@@ -43275,16 +43231,15 @@
 				"uid": "h2ah3zogepoazd3snjagmprf",
 				"title": "Return To The Courtyard",
 				"description": "Leave the gallery whenever you like. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9ad74536-e4db-4690-8bb4-6a3c5eab2b6b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "xcw0ll1y7299q654n47rh7c6",
 					"lines": [
 						{
 							"uid": "xcw0ll1y7299q654n47rh7c6",
@@ -44860,16 +44815,15 @@
 				"uid": "h4po6mra8eairpng5bqj2wan",
 				"title": "Active Gallery Portal",
 				"description": "The ancient arch is awake. The way to the next chamber is open.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "65005245-12f5-43e3-a485-ef606abe69cb"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "bsdudghap8y1xf8805uedc2z",
 					"lines": [
 						{
 							"uid": "bsdudghap8y1xf8805uedc2z",
@@ -44930,7 +44884,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "l3hx5x6ipc48ork1feqjiueb",
 					"lines": [
 						{
 							"uid": "l3hx5x6ipc48ork1feqjiueb",
@@ -44974,7 +44927,7 @@
 				"uid": "h617a3axy9idgi61vbnjuq9n",
 				"title": "Magpie In Wooden Crate",
 				"description": "The magpie has found a surprisingly comfortable seat. It will hop out in five seconds, or you can let it out sooner.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -45011,7 +44964,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "b5wtt7d6vowwqpsmcmkbqnxd",
 					"lines": [
 						{
 							"uid": "b5wtt7d6vowwqpsmcmkbqnxd",
@@ -45156,7 +45108,7 @@
 				"uid": "h9nkjztr1jotyzllejlmv60i",
 				"title": "Focused Brass Telescope",
 				"description": "The lens is seated. Give the telescope one blank star chart, then observe the night sky once to uncover a star and record the chart. Afterwards the telescope remains assembled; its lens can be removed for the mirror archive.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -45193,7 +45145,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "xd29v1srnwwyzyd06j17cbjs",
 					"lines": [
 						{
 							"uid": "xd29v1srnwwyzyd06j17cbjs",
@@ -45551,7 +45502,7 @@
 				"uid": "hchh565wla14yssiw20kzji6",
 				"title": "Altar With First Flowers",
 				"description": "Fresh flowers rest in the altar bowl. Complete the living rite by hand to open a flowering gateway and receive its offering. A burning torch will instead destroy the flowers and scorch the altar; that choice cannot be undone.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -45588,7 +45539,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vypsw9wpnhrrnalsjt8phwl3",
 					"lines": [
 						{
 							"uid": "vypsw9wpnhrrnalsjt8phwl3",
@@ -45647,7 +45597,7 @@
 				"uid": "hhmbprkof27g0iffvy83vvnj",
 				"title": "Floating Stoppered Jar",
 				"description": "The stoppered jar floats within reach at the rim. Lift it out and open it to recover the bronze valve handle.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -45684,7 +45634,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "k0drnr1wpaa3uw4heyiuxpkv",
 					"lines": [
 						{
 							"uid": "k0drnr1wpaa3uw4heyiuxpkv",
@@ -45806,16 +45755,15 @@
 				"uid": "hr8p0fx87k74vpru36vb5re3",
 				"title": "Magpie",
 				"description": "A cheeky magpie with an eye for shiny things.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9e173fea-7fa8-40e5-9b79-cace09273e1e"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
 					"lines": [
 						{
 							"uid": "31add2cd-e0d8-438c-8500-3bb0c636833b",
@@ -46974,16 +46922,15 @@
 				"uid": "htk8xica59w90amiec3mfbwh",
 				"title": "Royal Nursery Stair",
 				"description": "Upstairs: the family nursery. Send your nightlight ahead, then follow.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a8d704a5-420e-43c7-9be6-12bebf24af89"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "gusrm1h3rxlvsyjtuvldpkim",
 					"lines": [
 						{
 							"uid": "gusrm1h3rxlvsyjtuvldpkim",
@@ -47035,16 +46982,15 @@
 				"uid": "hufyv1275mulor3w4f2fevop",
 				"title": "Servants' Stair To Homeland",
 				"description": "A narrow servants' stair leads safely home. Send the family seal ahead, then follow.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a8d704a5-420e-43c7-9be6-12bebf24af89"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "uwn81294lu57eu5whhqemjm3",
 					"lines": [
 						{
 							"uid": "uwn81294lu57eu5whhqemjm3",
@@ -47463,7 +47409,7 @@
 				"title": "Laughing Castle Porter With Flowers",
 				"description": "The porter hops about with a fresh bouquet and gives it to the first unoccupied suit of armour he bumps into. A feather makes him drop it.",
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -47564,7 +47510,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ad5nvobg5cn6bqez2fm90z0o",
 					"lines": [
 						{
 							"uid": "ad5nvobg5cn6bqez2fm90z0o",
@@ -47810,7 +47755,7 @@
 				"uid": "ic7wolywej890rccqr55s1k4",
 				"title": "Terracotta Flowerpot With Flowers",
 				"description": "Fresh cut flowers rest in a reusable terracotta pot and wither after ten minutes. Take them out by hand to recover the pot and a bouquet with a new ten-minute timer. Withered flowers can also be removed, but stay withered.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -47862,7 +47807,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "x21leusrubgkpj4ln0fvr6f2",
 					"lines": [
 						{
 							"uid": "x21leusrubgkpj4ln0fvr6f2",
@@ -47965,7 +47909,7 @@
 				"uid": "iccd80sqdxg9fifm8lwprdfn",
 				"title": "Green Glass Reading Lamp — Unlit",
 				"description": "The green glass shade rests dark and cool. Its little switch brings the warm reading light back.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -48002,7 +47946,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hwq7nic65hd6bg6ubfo9dad5",
 					"lines": [
 						{
 							"uid": "hwq7nic65hd6bg6ubfo9dad5",
@@ -48063,7 +48006,7 @@
 				"uid": "if8kl5l9twa2hxs40afxeqb9",
 				"title": "Repaired Mine Support",
 				"description": "A preserved passage. Send your equipment through by dragging it onto the opening.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -48078,9 +48021,8 @@
 					"occlusionColor": "#05000F"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "zsx9ypezmrj7aode5pgd1szk",
 					"lines": [
 						{
 							"uid": "zsx9ypezmrj7aode5pgd1szk",
@@ -48146,7 +48088,7 @@
 				"title": "Linen Coffer",
 				"description": "Two moonstitched blankets wait inside: one for the porter and one for the royal spirit. Take both; the coffer then stays empty.",
 				"keywords": "castle ancestral nursery decor hrad výzdoba",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -48183,7 +48125,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "by31ubv5tp7dbbze3nqpqv08",
 					"lines": [
 						{
 							"uid": "by31ubv5tp7dbbze3nqpqv08",
@@ -49675,7 +49616,7 @@
 				"title": "Sun Oculus",
 				"description": "Honey-coloured glass catches the light inside a deep stone sun window. Its golden sun can be borrowed as a little star and returned to the empty socket.",
 				"keywords": "observatory astronomy celestial decoration",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -49712,7 +49653,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mil2bd7811ciufy4a2dxb0kg",
 					"lines": [
 						{
 							"uid": "mil2bd7811ciufy4a2dxb0kg",
@@ -49770,16 +49710,15 @@
 				"uid": "ij5brdu61npdgux8z8zfyyj3",
 				"title": "Castle Gate To Homeland",
 				"description": "Return to Homeland. The porter cannot cross this threshold.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e94d711e-2341-4ecb-b848-90028299642f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "tpdrokb0zm6p1is9mdv41p3n",
 					"lines": [
 						{
 							"uid": "tpdrokb0zm6p1is9mdv41p3n",
@@ -50638,7 +50577,7 @@
 				"uid": "irtun70tbr5jgjtmwx41vzem",
 				"title": "Homeward Bridge — Stone Span",
 				"description": "Fit mica to catch the light, gold around the sockets, pigment crust for the coloured inlay, and the brass shim beneath the uneven footing. The seven sockets will be ready for their tokens.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -50675,7 +50614,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sn4ntf2o8z4io50mdcucx9kd",
 					"lines": [
 						{
 							"uid": "sn4ntf2o8z4io50mdcucx9kd",
@@ -50874,7 +50812,7 @@
 				"uid": "iszn1fip4o7hp3555zedw80g",
 				"title": "Archaeologist",
 				"description": "Bring discovery tokens and recovered relics here to reveal the next forgotten place. Expeditions take three seconds. Check each survey: some records are used up, while discovery tokens stay with you. After the Haunted Castle, lend the family seal here to mark the Homeward Crossing and receive its material guide.",
-				"ui": "simple-production",
+				"ui": "production",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -51473,9 +51411,8 @@
 						}
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "open",
 				"production": {
-					"defaultLineUid": "u168q7j5ihmoc6k1odui3gdf",
 					"lines": [
 						{
 							"uid": "u168q7j5ihmoc6k1odui3gdf",
@@ -52097,16 +52034,15 @@
 				"title": "Inventory",
 				"description": "Your axe, hand saw, pickaxe and chisel are packed inside. The note beside this backpack explains how to get started.\n\nClick the **backpack** to look inside. Drag an item onto the **Inventory Door** to put it on the board you came from, then click the **Inventory Door** to follow it.\n\nDrop items onto this backpack to pack them again. Toss the backpack through a doorway before stepping through yourself — everything inside travels with it.",
 				"keywords": "backpack bag travel storage batoh inventar",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "494fbb46-b727-4d35-92d1-c9d29f97fb2d"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "pzet77ngmqc052tgyjdtc9e1",
 					"lines": [
 						{
 							"uid": "pzet77ngmqc052tgyjdtc9e1",
@@ -52217,7 +52153,7 @@
 				"uid": "j2s3ybtzeu7i52ol04odok5r",
 				"title": "Green Glass Reading Lamp",
 				"description": "A warm reading light rests beneath a green glass shade. Its little switch turns the light off and on.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -52254,7 +52190,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "a0fw0nc3rylnjbfu545ntytj",
 					"lines": [
 						{
 							"uid": "a0fw0nc3rylnjbfu545ntytj",
@@ -52302,7 +52237,7 @@
 				"uid": "j6x8r7cushrnahda471lqx8t",
 				"title": "Yellow Pigment Jar",
 				"description": "A sealed glass jar of dry yellow pigment. Pour it into a cauldron or empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -52339,7 +52274,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "b659e9mitquvsi2x2a2junfg",
 					"lines": [
 						{
 							"uid": "b659e9mitquvsi2x2a2junfg",
@@ -54541,7 +54475,7 @@
 				"title": "Urn With Three Socks",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -54578,7 +54512,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "f5a5jq25rmbwdpcsideiuz1l",
 					"lines": [
 						{
 							"uid": "f5a5jq25rmbwdpcsideiuz1l",
@@ -54657,7 +54590,7 @@
 				"title": "Green Glass Reading Lamp — Future",
 				"description": "Tarnished brass and cracked green glass shelter a dead light. The switch is on, but the lamp no longer shines in the future.",
 				"keywords": "library clock archive temporal lamp future",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -54694,7 +54627,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ecchlaurcd3vuwxm7mdbyrab",
 					"lines": [
 						{
 							"uid": "ecchlaurcd3vuwxm7mdbyrab",
@@ -54782,7 +54714,7 @@
 				"uid": "k4pfrsd53n7ahm70ksyeyjrk",
 				"title": "Sealed Mirror Archive Stairs",
 				"description": "A low star-shaped gate seals the staircase. Use a jar of stardust to open it; the empty jar will be returned.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -54838,7 +54770,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "e6mc4rl7ffww2lywwjyi600g",
 					"lines": [
 						{
 							"uid": "e6mc4rl7ffww2lywwjyi600g",
@@ -55927,7 +55858,7 @@
 				"uid": "kbk1quratx065an13a72320a",
 				"title": "Low Shelf With Handbound Journal",
 				"description": "The journal fits. Something behind the row has shifted; pull the book back out to look.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -55964,7 +55895,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "fzn1hfn7snktz9rm537rvah0",
 					"lines": [
 						{
 							"uid": "fzn1hfn7snktz9rm537rvah0",
@@ -56832,7 +56762,7 @@
 				"title": "Green Glass Reading Lamp — Past",
 				"description": "Polished brass and pristine green glass hold a warm reading light. Its little switch still works.",
 				"keywords": "library clock archive temporal lamp past",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -56869,7 +56799,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dc9ctizr32xrpfan9e1bc6r2",
 					"lines": [
 						{
 							"uid": "dc9ctizr32xrpfan9e1bc6r2",
@@ -56917,16 +56846,15 @@
 				"uid": "kqvmlurf1rvr5s476uwa1jma",
 				"title": "The Courtyard Cistern",
 				"description": "A stone stair descends beneath the old reservoir. Send supplies ahead by dropping them onto the entrance.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "efeb1b32-a5ce-4550-829b-0ea670f418fe"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "k1nwpdtr8nvsbiy4u9vdgury",
 					"lines": [
 						{
 							"uid": "k1nwpdtr8nvsbiy4u9vdgury",
@@ -57039,7 +56967,7 @@
 				"uid": "kth1b16f860h9tkx6lf3z2tc",
 				"title": "Cyan Pigment Jar",
 				"description": "A sealed glass jar of dry cyan pigment. Pour it into a cauldron or empty it into a loose pile; the dirty jar remains for washing.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -57076,7 +57004,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c8c19iaps1zoqzl4bq7z2p47",
 					"lines": [
 						{
 							"uid": "c8c19iaps1zoqzl4bq7z2p47",
@@ -57208,7 +57135,7 @@
 				"uid": "kv9lbk9asv5p8hiy9fsl99f5",
 				"title": "Surveyed Dirty Brass Telescope",
 				"description": "The night sky has been recorded through dirty glass. Both the lens and the resulting star are still dirty. Polish the telescope with cotton fabric, or remove the dirty lens and clean it separately. This telescope cannot observe the sky again.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -57245,7 +57172,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dunef55kmzvrmwvu5rnipw0s",
 					"lines": [
 						{
 							"uid": "dunef55kmzvrmwvu5rnipw0s",
@@ -57343,7 +57269,7 @@
 				"uid": "kyp9usamqq2rmwqboium41je",
 				"title": "Homeward Bridge — Foundation",
 				"description": "A few patient stones mark the beginning of a way home. One Stone Block and one Marble Block will make the pale stone span.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -57380,7 +57306,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "nxphtjk042dwo6z087iypfw2",
 					"lines": [
 						{
 							"uid": "nxphtjk042dwo6z087iypfw2",
@@ -58211,7 +58136,7 @@
 				"uid": "l4v5r63nu240njmzn21rqf97",
 				"title": "Nightlight — Unlit",
 				"description": "Its flame does not burn away. Light it, carry it, or put it out.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -58246,9 +58171,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "d0fnxt474k7ffygfhar7w26d",
 					"lines": [
 						{
 							"uid": "d0fnxt474k7ffygfhar7w26d",
@@ -58389,7 +58313,7 @@
 				"title": "Shutter Lantern — Closed",
 				"description": "Three brass stops set the shutter: closed, diffuse, narrow. Turn the lever to change the light. The brass rays on the Survey Desk suggest where to place it.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -58426,7 +58350,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vgueki5zgf863v0kpbgdv04i",
 					"lines": [
 						{
 							"uid": "vgueki5zgf863v0kpbgdv04i",
@@ -58804,7 +58727,7 @@
 				"uid": "l9b6n26whko2swcas1dv8spt",
 				"title": "Living Shrine Offering",
 				"description": "A bowl of blessed fresh flowers. The stone cradle accepts this memory of renewal. The flowers wither after ten minutes. Take them out by hand to recover the reusable bowl and a fresh bouquet with a new ten-minute timer, or replace any withered flowers with a new bouquet.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -58841,7 +58764,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ot43m6op9r1oittf6nuurpym",
 					"lines": [
 						{
 							"uid": "ot43m6op9r1oittf6nuurpym",
@@ -58970,7 +58892,7 @@
 				"uid": "l9wf9q08pddhdwaxnnf0rc4e",
 				"title": "Handbound Journal",
 				"description": "Your own leather binding holds practice sheets and clean pages. Try the gap in the low shelf, then keep the book for a proper record.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -59086,7 +59008,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hshljfg9az658yn5sfoqi1o7",
 					"lines": [
 						{
 							"uid": "hshljfg9az658yn5sfoqi1o7",
@@ -59197,16 +59118,15 @@
 				"uid": "ldx2konnq24dppoa4ky20nyv",
 				"title": "Return To The Lens Workshop",
 				"description": "Return to the previous chamber. Items follow this same fixed route.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "01f32b43-3370-4ebc-896c-2387d6332136"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "izj8iyh219vs854brhv9zauq",
 					"lines": [
 						{
 							"uid": "izj8iyh219vs854brhv9zauq",
@@ -59284,16 +59204,15 @@
 				"uid": "lk88j58zk31n8pyty3k9rpv8",
 				"title": "Return To The Previous Chamber",
 				"description": "Step back into the second gallery chamber. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "dd41deca-5455-55a7-a6d3-4980151940e8"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "ev310bo7qe1emwa79usb5ufm",
 					"lines": [
 						{
 							"uid": "ev310bo7qe1emwa79usb5ufm",
@@ -59345,7 +59264,7 @@
 				"uid": "llqh0vrlcjio1kd80lqcyy13",
 				"title": "Oven With Ash",
 				"description": "The fire has burned out. Empty the cold ash before loading fresh firewood. The ash stays on the floor until you tidy it up.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -59382,7 +59301,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "xvb4kpcnh4bor0m2os4clho8",
 					"lines": [
 						{
 							"uid": "xvb4kpcnh4bor0m2os4clho8",
@@ -59634,16 +59552,15 @@
 				"uid": "lnlmfg4l71xyu09fksbmd6mq",
 				"title": "Return To The Previous Chamber",
 				"description": "Step back into the first gallery chamber. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9ad74536-e4db-4690-8bb4-6a3c5eab2b6b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "mp3aj0er8ztn44481i3iy16g",
 					"lines": [
 						{
 							"uid": "mp3aj0er8ztn44481i3iy16g",
@@ -59755,16 +59672,15 @@
 				"uid": "lqnvzfelxc1cbnc7h7a4noce",
 				"title": "Scorched Root Gate",
 				"description": "The passage remains open. The fire you carried through it has already reached the heart chamber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "0727cb85-c869-4fb5-8954-8ed65afe0b43"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "g84yn8yoqi732j598xqu7yhd",
 					"lines": [
 						{
 							"uid": "g84yn8yoqi732j598xqu7yhd",
@@ -59816,16 +59732,15 @@
 				"uid": "lw6nmpv0fi4o4hdc7k7zmwh9",
 				"title": "Observatory Courtyard Exit",
 				"description": "Carry your recovered instruments back to the ancient workshop in the courtyard.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "51617c77-630c-4f84-b771-5f95e9c46660"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "pq5vafb2ycj993szejj0m1b4",
 					"lines": [
 						{
 							"uid": "pq5vafb2ycj993szejj0m1b4",
@@ -60029,7 +59944,7 @@
 				"uid": "lzi5ek8wgrhdq3afq0g78yva",
 				"title": "Sawmill Blueprint",
 				"description": "A recovered drawing for your first workshop. Build it with two planks and one stone block.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -60066,7 +59981,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "x8ckfbqhf4ogdxkbp8velje5",
 					"lines": [
 						{
 							"uid": "x8ckfbqhf4ogdxkbp8velje5",
@@ -60454,16 +60368,15 @@
 				"uid": "md50gvczxy3so5mb1a7b3gl1",
 				"title": "Old Maintenance Stair",
 				"description": "The keeper's dry maintenance stair returns to the Homeland. Drop recovered objects here before leaving.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "98d51331-245f-4828-b772-1a5ff77ab939"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "ncy70b5s6m97pdf0n5t63o7v",
 					"lines": [
 						{
 							"uid": "ncy70b5s6m97pdf0n5t63o7v",
@@ -60629,7 +60542,7 @@
 				"uid": "mh457jyo36vsdtfckao95cis",
 				"title": "Hand Winch",
 				"description": "The rope leads into the nearby siding. Light the lamp rack to reveal the loaded cart before hauling it out.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -60723,7 +60636,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "aa6nrslfr3b7f4ephscaos50",
 					"lines": [
 						{
 							"uid": "aa6nrslfr3b7f4ephscaos50",
@@ -60837,7 +60749,7 @@
 				"title": "Castle Porter With Flowers",
 				"description": "The porter hops about with a fresh bouquet and gives it to the first unoccupied suit of armour he bumps into. A feather makes him drop it.",
 				"keywords": "castle ghost porter flowers bouquet feather hrad duch kytka pírko",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -60938,7 +60850,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vp1y1xy35xzufka09br3hfoh",
 					"lines": [
 						{
 							"uid": "vp1y1xy35xzufka09br3hfoh",
@@ -61289,16 +61200,15 @@
 				"uid": "mmo87xbzcpkn15vsxmpqapqi",
 				"title": "The Living Shrine",
 				"description": "Living roots cradle the awakened shrine. Its heart has already been claimed.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d0090a6d-d40e-4d3d-9c7c-a2cc5048600e"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "wx2v1fdm0vy2loh1w6zylq4j",
 					"lines": [
 						{
 							"uid": "wx2v1fdm0vy2loh1w6zylq4j",
@@ -61924,16 +61834,15 @@
 				"uid": "mtyuq85i17t0shg3p933mt63",
 				"title": "Return To The Root Antechamber",
 				"description": "Return one chamber, with a separate route for loose supplies.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "33520b66-b046-4bf1-894c-ee0e9422061b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "xuo103hi16zeveab92c6na6i",
 					"lines": [
 						{
 							"uid": "xuo103hi16zeveab92c6na6i",
@@ -61985,7 +61894,7 @@
 				"uid": "mubq02i7itvxunpbymc2kosm",
 				"title": "Workroom Lever — Off",
 				"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -62022,7 +61931,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c086vclki7ysiws7ghjmy9sn",
 					"lines": [
 						{
 							"uid": "c086vclki7ysiws7ghjmy9sn",
@@ -62070,16 +61978,15 @@
 				"uid": "my0wlzwwkva8v7gpqraeho0e",
 				"title": "Return From The Mine",
 				"description": "The boulders are cleared and the timber brace keeps the passage open. Return to the courtyard. Drag equipment onto the opening to send it out first.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6377c768-ce96-4d8b-b050-212422bfda82"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "lnqvljsrjasne3f4ko4ky8pa",
 					"lines": [
 						{
 							"uid": "lnqvljsrjasne3f4ko4ky8pa",
@@ -62157,16 +62064,15 @@
 				"uid": "n0e8pyna7d5t6weve4gd8ces",
 				"title": "Tess's Colour Galleries",
 				"description": "Three small chambers guard a piece of the ancient workshop.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "ef9c5570-16d3-4ee2-a1c9-c4303d723d7d"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "rgcip1d96crh1g4yglazagoh",
 					"lines": [
 						{
 							"uid": "rgcip1d96crh1g4yglazagoh",
@@ -62358,7 +62264,7 @@
 				"title": "Ripe Pumpkin Field",
 				"description": "Your pumpkin is ready. Harvest it, then plant seeds in the empty patch again.",
 				"keywords": "underworld ripe pumpkin harvest dýně sklizeň",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -62395,7 +62301,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "u18gh0gy7y5oh7n2b46tn1ml",
 					"lines": [
 						{
 							"uid": "u18gh0gy7y5oh7n2b46tn1ml",
@@ -62453,16 +62358,15 @@
 				"uid": "n6ipdpcoz3wsze9ksjjgr9im",
 				"title": "Flowering Root Gate",
 				"description": "The altar has unfolded into a flowering stone gateway. Step through the open arch to reach the heart chamber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a8261f09-807a-42b2-828d-836447762a7f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "s3wrj2yyzh0kpg82yg3beymh",
 					"lines": [
 						{
 							"uid": "s3wrj2yyzh0kpg82yg3beymh",
@@ -62569,7 +62473,7 @@
 				"uid": "nd5otcl5eix5knznicuq48fg",
 				"title": "Lamp Rack",
 				"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -62606,7 +62510,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "njjdmkm3vnidjgqcrsrrcj7z",
 					"lines": [
 						{
 							"uid": "njjdmkm3vnidjgqcrsrrcj7z",
@@ -62708,7 +62611,7 @@
 				"uid": "ne8x68xsxv4ioy613xnhhg8p",
 				"title": "Magpie With Key",
 				"description": "A cheeky magpie guarding something shiny. Perhaps it is hungry.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -62733,7 +62636,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c273423a-a253-4f41-bc76-9720c802356a",
 					"lines": [
 						{
 							"uid": "c273423a-a253-4f41-bc76-9720c802356a",
@@ -63759,7 +63661,7 @@
 				"title": "Urn With Purple Sock",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -63796,7 +63698,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vddxgrvpusawngjlhyb24w0m",
 					"lines": [
 						{
 							"uid": "vddxgrvpusawngjlhyb24w0m",
@@ -63939,16 +63840,15 @@
 				"uid": "njlpjy4rrbdxi07ersu508b0",
 				"title": "Haunted Castle",
 				"description": "The porter dislikes darkness. The family upstairs dislikes an audience.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e94d711e-2341-4ecb-b848-90028299642f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "tiiowm9l9zoerd7z3y4bd871",
 					"lines": [
 						{
 							"uid": "tiiowm9l9zoerd7z3y4bd871",
@@ -64109,7 +64009,7 @@
 				"uid": "nky5jpiph8yf7skjqssgojuw",
 				"title": "Return To The Ritual Garden",
 				"description": "Return one chamber. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -64132,9 +64032,8 @@
 						}
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "lhvffnvz5lmaruao3l0an17s",
 					"lines": [
 						{
 							"uid": "lhvffnvz5lmaruao3l0an17s",
@@ -66910,16 +66809,15 @@
 				"uid": "np2t7p9gytmwfdw0hn4kow2u",
 				"title": "Reservoir Stair",
 				"description": "Return to the Homeland. Drop items here to carry them out.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "98d51331-245f-4828-b772-1a5ff77ab939"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "j21rxtxfxehdiue96ukyndoh",
 					"lines": [
 						{
 							"uid": "j21rxtxfxehdiue96ukyndoh",
@@ -67055,7 +66953,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vce6u8am66bldsedxpghidum",
 					"lines": [
 						{
 							"uid": "vce6u8am66bldsedxpghidum",
@@ -68579,16 +68476,15 @@
 				"uid": "nunmdj48qdgpvzi7cz6076l6",
 				"title": "Return From The Shrine",
 				"description": "Return to the courtyard. Loose items can be sent through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "33520b66-b046-4bf1-894c-ee0e9422061b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "awhom8p74fr1xjj1cyamvxk0",
 					"lines": [
 						{
 							"uid": "awhom8p74fr1xjj1cyamvxk0",
@@ -68694,7 +68590,7 @@
 				"title": "Green Glass Reading Lamp — Past Unlit",
 				"description": "A pristine green-glass reading lamp with its light switched off.",
 				"keywords": "library clock archive temporal lampOff past",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -68731,7 +68627,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hbcsyhqxeukt76314ixx8amh",
 					"lines": [
 						{
 							"uid": "hbcsyhqxeukt76314ixx8amh",
@@ -68801,7 +68696,7 @@
 				"uid": "ob5zobfjgwm9tzytcqa02hoi",
 				"title": "Copyist’s Writing Desk",
 				"description": "Write on loose paper with the quill and a full inkwell. The quill returns with the written sheets and an empty bottle.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -68826,7 +68721,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "m0l8eyk9w67kkxuabylhxt1h",
 					"lines": [
 						{
 							"uid": "m0l8eyk9w67kkxuabylhxt1h",
@@ -69225,7 +69119,7 @@
 				"uid": "okypy6z7wlzlellzumzepqj3",
 				"title": "Withered Shrine Offering",
 				"description": "The flowers have withered and the heart cradle will not accept them. Take them out by hand to recover the painted bowl and the withered bouquet, or replace them with fresh flowers; the withered bouquet drops beside the container. Water alone will not help.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -69262,7 +69156,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ayfbad9eqqnid839q980qqm6",
 					"lines": [
 						{
 							"uid": "ayfbad9eqqnid839q980qqm6",
@@ -69321,7 +69214,7 @@
 				"uid": "ol0z54c4gc9mbbyznh5x5i7t",
 				"title": "Time Selector — Present",
 				"description": "Choose another time only when the whole archive matches its current age: repaired clock, old ledger, fern, note, hourglass, armchair, book pile and reading lamp. Bring every missing piece back before the space-time continuum notices. The lamp keeps its switch position but no longer shines in the future; your own belongings keep their time.",
-				"ui": "simple-production",
+				"ui": "production",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -69830,9 +69723,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dx8ulkzio1o8ki5b6gqxx59k",
 					"lines": [
 						{
 							"uid": "dx8ulkzio1o8ki5b6gqxx59k",
@@ -70881,7 +70773,7 @@
 				"title": "Jar of Stardust",
 				"description": "Golden-white stardust shines through the glass. Pour it onto a campfire, oven, prepared torch, nightlight, carved jack-o-lantern or unlit astral lantern to kindle a clean flame. Each ignition uses the stardust and returns one empty jar. It clears cold ash inside an oven without scattering it, but cannot set ordinary belongings or living things on fire. Offer the filled jar to the sealed archive stairs to open them and recover the empty jar, or pour it out to recover the powder and jar.\n\nA Homeward Bridge with all seven tokens can be kindled with this jar too.",
 				"keywords": "observatory astronomy celestial stardust",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -70918,7 +70810,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mctskk9gwtmyz505u9o5l20k",
 					"lines": [
 						{
 							"uid": "mctskk9gwtmyz505u9o5l20k",
@@ -71342,7 +71233,7 @@
 				"title": "Shutter Lantern — Narrow",
 				"description": "The final stop casts a narrow grazing beam. Move the lantern beside the Survey Desk to reveal fine incisions. Turn the lever again to close it.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -71379,7 +71270,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "z64nctvvvuad964b0sjq608c",
 					"lines": [
 						{
 							"uid": "z64nctvvvuad964b0sjq608c",
@@ -71499,7 +71389,7 @@
 				"uid": "osv82tutlknkkx1xa3hcs840",
 				"title": "Awakened Purple Pedestal",
 				"description": "The purple orb is seated. Its light stirs the final doorway.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -71536,7 +71426,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "i999ma83avv48dgjwtk3q1ad",
 					"lines": [
 						{
 							"uid": "i999ma83avv48dgjwtk3q1ad",
@@ -71679,7 +71568,7 @@
 				"title": "Shutter Lantern — Diffuse",
 				"description": "The middle stop spreads a broad wash of light. It lights the room, but shallow specimen marks need grazing light. Turn the lever to the final stop.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -71716,7 +71605,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "que022k9cu837u0cccm6eyoo",
 					"lines": [
 						{
 							"uid": "que022k9cu837u0cccm6eyoo",
@@ -73176,16 +73064,15 @@
 				"uid": "pajqk8h3a7ormf8no4dnie3d",
 				"title": "The Western Observatory",
 				"description": "A broken dome hides two chambers: a lens workshop and a mirror archive. Follow the sky's image through glass and silver, then recover the astronomer's compass.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "7ffb6505-3467-442c-b7a5-2ceb9fdedff6"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "ihd30bqooyyla5f61vnszgjd",
 					"lines": [
 						{
 							"uid": "ihd30bqooyyla5f61vnszgjd",
@@ -73237,16 +73124,15 @@
 				"title": "Blast-Cleared Passage To The Survey Chamber",
 				"description": "The charge has cleared the rocks. Dust drifts into the Survey Chamber beyond. Drag the recovered trilobite and equipment onto the opening before following them.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6377c768-ce96-4d8b-b050-212422bfda82"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "so5oxbqljacozcuqptskhbgt",
 					"lines": [
 						{
 							"uid": "so5oxbqljacozcuqptskhbgt",
@@ -73378,16 +73264,15 @@
 				"uid": "pd6f6wfsd9z4zw0g1ozfxmp2",
 				"title": "Cleared Sluice",
 				"description": "The maintenance walk is clear. Take your bucket to the chamber below.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "52fbe8af-0e6b-451a-86f4-770f77796576"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "sksp4p880ka308ehdjimf878",
 					"lines": [
 						{
 							"uid": "sksp4p880ka308ehdjimf878",
@@ -73835,16 +73720,15 @@
 				"uid": "plgjni83gnqer2cq08obhj0k",
 				"title": "Back To The Courtyard",
 				"description": "Send your finds through, then follow. The library keeps the rooms you leave behind.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "01d63e79-53aa-43d9-8435-5db47d38de5a"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "bd27vfynuglnfal965x76icb",
 					"lines": [
 						{
 							"uid": "bd27vfynuglnfal965x76icb",
@@ -73952,16 +73836,15 @@
 				"uid": "pnwcu8v3xilh1eajdyeehr4t",
 				"title": "The Slightly Inconvenient Underworld",
 				"description": "A ghost and a magpie have opened a very small administrative inconvenience. Enter the waiting room; dragged items follow the same route.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "8a34382f-098c-4a27-81ff-e258bfd90e8f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "z9nlaohzbwcqepx4bp6y47pr",
 					"lines": [
 						{
 							"uid": "z9nlaohzbwcqepx4bp6y47pr",
@@ -74262,7 +74145,7 @@
 				"uid": "q0lku9x86y32q801n8cm8mwj",
 				"title": "The Overgrown Shrine",
 				"description": "A forgotten shrine waits beneath tangled roots. Send supplies through before stepping inside.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -74297,9 +74180,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "n98xwzd3c7fnxunqjzide0mh",
 					"lines": [
 						{
 							"uid": "n98xwzd3c7fnxunqjzide0mh",
@@ -75485,7 +75367,7 @@
 				"uid": "qmg3duw8mmpf7ntpxo4uh376",
 				"title": "Clay Vase With Flowers",
 				"description": "A cheerful bouquet in a painted clay vase. Take the flowers out by hand, return them to the vase, or offer them to a knight.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -75522,7 +75404,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "me06yk6auuouvjy5xpcyz38g",
 					"lines": [
 						{
 							"uid": "me06yk6auuouvjy5xpcyz38g",
@@ -76197,7 +76078,7 @@
 				"uid": "r0kr1gkb79j844cx9em8006l",
 				"title": "Altar With Shrine Ash",
 				"description": "The flowers and roots have burned. Cold ash fills the bowl and soot scars the stone. Complete the fire rite by hand to open the scorched gateway and gather a bowl of ash. Water cannot restore what was burned.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -76234,7 +76115,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dhicyb0ttouxp660xsnpf4dk",
 					"lines": [
 						{
 							"uid": "dhicyb0ttouxp660xsnpf4dk",
@@ -77272,16 +77152,15 @@
 				"title": "Return To The Fossil Gallery",
 				"description": "The way back to the Fossil Gallery remains open. Drag equipment onto the passage to send it back first.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "583b8b8c-4848-48a0-ac84-a6f89ff63c73"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "xayl3n35tnqhgaz7w9wbhcnx",
 					"lines": [
 						{
 							"uid": "xayl3n35tnqhgaz7w9wbhcnx",
@@ -77436,7 +77315,7 @@
 				"uid": "rdk5d34iivopm4mrbn2ixbz0",
 				"title": "Terracotta Flowerpot With Withered Flowers",
 				"description": "The cut flowers have withered. Take them out by hand to recover both the reusable pot and the withered bouquet, or replace them with fresh flowers; the withered bouquet drops beside the container. Withered flowers stay withered; water cannot revive them.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -77488,7 +77367,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j982g8bvdq2g18ydjdtrwqdc",
 					"lines": [
 						{
 							"uid": "j982g8bvdq2g18ydjdtrwqdc",
@@ -77582,7 +77460,7 @@
 				"title": "Urn With Mustard And Cream Socks",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -77619,7 +77497,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "s6bgy5n1cnakzchql6ack2mn",
 					"lines": [
 						{
 							"uid": "s6bgy5n1cnakzchql6ack2mn",
@@ -78128,16 +78005,15 @@
 				"uid": "rx4x9yzqe5tnzjj2wfuqsz8z",
 				"title": "Active Gallery Portal",
 				"description": "The gallery has yielded its secret. This arch leads back to the courtyard.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "65005245-12f5-43e3-a485-ef606abe69cb"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "gg9bmby2nlp8xqf8io0pp1oe",
 					"lines": [
 						{
 							"uid": "gg9bmby2nlp8xqf8io0pp1oe",
@@ -78391,7 +78267,7 @@
 				"uid": "rxy73azhl5r8fsw2tdtndc06",
 				"title": "Open Sliding Bookcase",
 				"description": "The bookcase has slid aside. Bring the clock parts, handbound journal, quill and inkwell through separately.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -78414,9 +78290,8 @@
 						}
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "sh16sxp5b2emwarqopsg021z",
 					"lines": [
 						{
 							"uid": "sh16sxp5b2emwarqopsg021z",
@@ -78602,16 +78477,15 @@
 				"uid": "s6u1jukw513u6xkdtb243y2e",
 				"title": "Lit Enchanted Jack-o-Lantern",
 				"description": "At last, a light at the end of the paperwork. This pumpkin opens the souvenir lounge. It also carries dragged items there.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d681a49e-e842-4f8a-bfdc-03c80a27c191"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "j9i8orcxhy0ipp6v3qscppbu",
 					"lines": [
 						{
 							"uid": "j9i8orcxhy0ipp6v3qscppbu",
@@ -78716,16 +78590,15 @@
 				"uid": "setbrvbon1or2va5on3fnbzq",
 				"title": "Scorched Root Arch",
 				"description": "The dead roots are gone. Ash carries the memory of the fire rite.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "bf734052-a76a-4c0a-8c1b-037d003d1d32"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "e2u7l0oa2asu8i3qwjqwy4pa",
 					"lines": [
 						{
 							"uid": "e2u7l0oa2asu8i3qwjqwy4pa",
@@ -79774,7 +79647,7 @@
 				"uid": "sw3mzrix6hutszu2hgvioo62",
 				"title": "Carpenter's Workbench",
 				"description": "A sturdy bench with a wooden vise and a worn cutting surface. Bring timber and a Hand Saw to cut one fitted brace; the saw is returned after the cut.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -79799,7 +79672,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "gbhqxm4z2c6pa2kxmeh4t3cn",
 					"lines": [
 						{
 							"uid": "gbhqxm4z2c6pa2kxmeh4t3cn",
@@ -79994,16 +79866,15 @@
 				"uid": "t9qj3bg2aky76vrg6lcg84nn",
 				"title": "The Ember Shrine",
 				"description": "The fire rite has opened the shrine. Its heart has already been claimed.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "3c7a5a00-f082-4445-9319-74162377b52f"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "hxlez8jzmbcrpgilpk6m6p6f",
 					"lines": [
 						{
 							"uid": "hxlez8jzmbcrpgilpk6m6p6f",
@@ -80127,7 +79998,7 @@
 				"uid": "th2wgmfeysiiw1us7m501bhl",
 				"title": "Supply Cart",
 				"description": "A bundle of sound timber and a strange fossil slab survived in the dark. Unload both; the empty cart will stay on its wheels.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -80164,7 +80035,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ontkgst0sww9ykn3lwcpf0kv",
 					"lines": [
 						{
 							"uid": "ontkgst0sww9ykn3lwcpf0kv",
@@ -83148,7 +83018,7 @@
 				"title": "Occupied Canary Cage",
 				"description": "The stone canary sits beside the little lantern. The cage shines more warmly now. Lift the canary out whenever you like. Still no song.",
 				"keywords": "Abandoned Mine Stone Canary Cage Lantern",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -83185,7 +83055,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "srl7mi97okph2d6v1eixambn",
 					"lines": [
 						{
 							"uid": "srl7mi97okph2d6v1eixambn",
@@ -83257,7 +83126,7 @@
 				"title": "Survey Desk With Cracked Trilobite",
 				"description": "The blast has dusted the specimen with soot and opened fine cracks. Its incisions remain readable under a nearby narrow grazing beam; recording them will take longer.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -83316,7 +83185,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ry7pgvju6mv4fzcqmklq2ruy",
 					"lines": [
 						{
 							"uid": "ry7pgvju6mv4fzcqmklq2ruy",
@@ -83518,16 +83386,15 @@
 				"uid": "u3m5n0fo0s8cs0jintsn1t34",
 				"title": "Gardeners Root Passage",
 				"description": "Apparently roots do not require a completed ritual form. The passage leads straight to the heart chamber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "33520b66-b046-4bf1-894c-ee0e9422061b"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "rujhfsihn7jpf1kia7w7jofn",
 					"lines": [
 						{
 							"uid": "rujhfsihn7jpf1kia7w7jofn",
@@ -83924,7 +83791,7 @@
 				"title": "Urn With Cream Sock",
 				"description": "A lost-sock hideout. Shake it to send its occupants wandering again.",
 				"keywords": "underworld urn socks vase ponožky váza",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -83961,7 +83828,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j7he9velkl9q6n7q5qwt1rc3",
 					"lines": [
 						{
 							"uid": "j7he9velkl9q6n7q5qwt1rc3",
@@ -87273,16 +87139,15 @@
 				"uid": "v1zbov0a9j5nyaslk3o7tkb4",
 				"title": "Breach In The Wall",
 				"description": "A passage through the old wall. It leads to another chamber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "86333c17-0680-4ba0-a907-3ea715fa9dd9"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "equz903v0yhki2gvj6tiz7xo",
 					"lines": [
 						{
 							"uid": "equz903v0yhki2gvj6tiz7xo",
@@ -88644,7 +88509,7 @@
 				"uid": "vcivubq9aqitet35qge1dje4",
 				"title": "Tree",
 				"description": "A healthy tree with a limited supply of timber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -88672,7 +88537,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tiorqjtidzo57ekzochizrsc",
 					"lines": [
 						{
 							"uid": "tiorqjtidzo57ekzochizrsc",
@@ -88755,7 +88619,7 @@
 				"uid": "vhue4sj67wlczds0zze5x4mu",
 				"title": "Nightlight — Lit",
 				"description": "The porter holds still within one tile of this light. An old confession needs darkness instead.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -88792,7 +88656,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "aavgdt3n5gcgb60o6r1iiznx",
 					"lines": [
 						{
 							"uid": "aavgdt3n5gcgb60o6r1iiznx",
@@ -88854,16 +88717,15 @@
 				"uid": "vjqeyewbljsxrjutdia90lor",
 				"title": "Breach In The Wall",
 				"description": "A passage through the old wall. It leads to another chamber.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "86333c17-0680-4ba0-a907-3ea715fa9dd9"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "p7ckg5gppsoetzr4sqlbfk18",
 					"lines": [
 						{
 							"uid": "p7ckg5gppsoetzr4sqlbfk18",
@@ -89986,7 +89848,7 @@
 				"uid": "w4mzyjy195fve425a0oni17m",
 				"title": "Lamp Rack — Dim",
 				"description": "Three lamps wait for a shift that ended long ago. One still gives a small, stubborn light.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -90023,7 +89885,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ir7tc28qubf3v1bthaexp34t",
 					"lines": [
 						{
 							"uid": "ir7tc28qubf3v1bthaexp34t",
@@ -90378,7 +90239,7 @@
 				"uid": "wrpozk2wucwi7kge6hx78p5u",
 				"title": "Bookcase Lever — Off",
 				"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -90415,7 +90276,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "zuxe0n650l8n7u68ixt22pmj",
 					"lines": [
 						{
 							"uid": "zuxe0n650l8n7u68ixt22pmj",
@@ -90562,7 +90422,7 @@
 				"uid": "wybd7krdpbkl7jymdczotkmx",
 				"title": "The Old Ledger — Crumbled",
 				"description": "The crumbled pages have exposed a small key in the split spine. Pry it free for the archive chest; the old ledger can stay here for the clock.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -90619,7 +90479,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "qyomf1zuyof9mjttcx47vqd8",
 					"lines": [
 						{
 							"uid": "qyomf1zuyof9mjttcx47vqd8",
@@ -91045,16 +90904,15 @@
 				"uid": "x275aan79uwga3rdknvyo044",
 				"title": "Observatory Courtyard Return",
 				"description": "Leave the lens workshop for the courtyard. Drop an item here to send it to the courtyard; it will wait there.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "51617c77-630c-4f84-b771-5f95e9c46660"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "olozuwo1af3cm8j9vil69ueq",
 					"lines": [
 						{
 							"uid": "olozuwo1af3cm8j9vil69ueq",
@@ -91453,7 +91311,7 @@
 				"uid": "xlrs1ydj0c01xmg3a1ikzmjc",
 				"title": "Laughing Castle Porter",
 				"description": "The grumpy gargoyle is far too funny to ignore. He still has the nursery key. He picks fresh bouquets from the floor or a painted vase, then hops about to give them to a knight. A feather persuades him to drop a carried bouquet. Without a bouquet, he can slip inside a suit of armour for a playful boo.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -91542,7 +91400,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "edd93d32-7d0e-4e21-a1c3-629dee01c6ec",
 					"lines": [
 						{
 							"uid": "edd93d32-7d0e-4e21-a1c3-629dee01c6ec",
@@ -91822,7 +91679,7 @@
 				"uid": "xm569hznkb5sfikreur3s2be",
 				"title": "Bookcase Lever — On",
 				"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -91859,7 +91716,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vl9h6y7x19vpd1kzarygebkb",
 					"lines": [
 						{
 							"uid": "vl9h6y7x19vpd1kzarygebkb",
@@ -91935,16 +91791,15 @@
 				"uid": "xpyhxvuzl9qydi2aebpnldw8",
 				"title": "The Forgotten Library",
 				"description": "Bring things through one at a time. The copyists left more than books to be mended.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "01d63e79-53aa-43d9-8435-5db47d38de5a"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "ol8pvoph5y8zdhr1r3sy530b",
 					"lines": [
 						{
 							"uid": "ol8pvoph5y8zdhr1r3sy530b",
@@ -94110,16 +93965,15 @@
 				"uid": "xt0kdq8l14ychslboxgxwtvf",
 				"title": "Active Gallery Portal",
 				"description": "The ancient arch is awake. The way to the next chamber is open.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "65005245-12f5-43e3-a485-ef606abe69cb"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "hir305xj12us2x6egex4u5v5",
 					"lines": [
 						{
 							"uid": "hir305xj12us2x6egex4u5v5",
@@ -95188,16 +95042,15 @@
 				"uid": "ycuqaf293iv6qwew6uvap9hw",
 				"title": "Upper Sluice Stair",
 				"description": "Return to the inlet chamber. Drop items here to send them upstairs.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "98d51331-245f-4828-b772-1a5ff77ab939"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "o9f5i0ny4y72kpgd47j6uhun",
 					"lines": [
 						{
 							"uid": "o9f5i0ny4y72kpgd47j6uhun",
@@ -95636,16 +95489,15 @@
 				"uid": "yiajypo51akghh2ju6f3cjqf",
 				"title": "Homeward Bridge — A Way Home",
 				"description": "A warm path leads to a small fire and familiar company. Step across when you are ready, or send your belongings ahead. The courtyard will still be here when you return.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d0517aac-2fb2-46a0-9972-73ef90d49ec0"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "f21g133pcu17ygh28bj17vxd",
 					"lines": [
 						{
 							"uid": "f21g133pcu17ygh28bj17vxd",
@@ -95744,16 +95596,15 @@
 				"uid": "yjldbs3rmls7dm0zc22qg0tl",
 				"title": "Homeward Bridge — Return To The Courtyard",
 				"description": "The same warm crossing leads back to the courtyard. You can return without putting out the fire or leaving your belongings behind.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d0517aac-2fb2-46a0-9972-73ef90d49ec0"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "zn22uoq7ixw0bg4fj45plvzp",
 					"lines": [
 						{
 							"uid": "zn22uoq7ixw0bg4fj45plvzp",
@@ -96096,16 +95947,15 @@
 				"uid": "ymow8emor1k0x0ch1pknoaz8",
 				"title": "Library Courtyard Portal",
 				"description": "This portal leads straight from the clock archive to the courtyard. Send your journal, library token and belongings through, then follow whenever you like.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9a422924-2884-45a2-aecc-00363924128c"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "oqr6lpwqmg1933ozqwiqfhel",
 					"lines": [
 						{
 							"uid": "oqr6lpwqmg1933ozqwiqfhel",
@@ -96536,7 +96386,7 @@
 				"title": "Survey Desk With Trilobite",
 				"description": "The trilobite is seated in the cradle. Its shallow incisions need a narrow grazing beam from a nearby shutter lantern before they can be recorded.",
 				"keywords": "Abandoned Mine Survey Chamber",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -96595,7 +96445,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "k30b4a0erd07a58j6u6vs20h",
 					"lines": [
 						{
 							"uid": "k30b4a0erd07a58j6u6vs20h",
@@ -98722,16 +98571,15 @@
 				"uid": "ywziiy4sh7ip9z6mili7phqt",
 				"title": "Return To The Pithead",
 				"description": "A preserved passage. Send your equipment through by dragging it onto the opening.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "583b8b8c-4848-48a0-ac84-a6f89ff63c73"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "bydq6nb82odvr1at2e0k0um1",
 					"lines": [
 						{
 							"uid": "bydq6nb82odvr1at2e0k0um1",
@@ -98994,7 +98842,7 @@
 				"uid": "z5folgv59db1c220hyeu7tse",
 				"title": "Stopped Pendulum Case",
 				"description": "The small clock no longer runs. Its loose brass pendulum may still fit a larger mechanism.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -99031,7 +98879,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "nnvxlkopkvcgptv03wz52ngh",
 					"lines": [
 						{
 							"uid": "nnvxlkopkvcgptv03wz52ngh",
@@ -99285,7 +99132,7 @@
 				"uid": "z9i33cpmry9ggs6m43r35enr",
 				"title": "Well Fed Magpie",
 				"description": "An apple well spent. This magpie has a very full belly.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -99294,7 +99141,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
 					"lines": [
 						{
 							"uid": "4c95314c-6dee-4f54-8757-664f740ce2d2",
@@ -99391,7 +99237,7 @@
 				"uid": "z9r7uuxvqirg607dgfhjx0hf",
 				"title": "Workroom Lever — On",
 				"description": "Switch the lever on or off. The matching bookcase in this room slides in place to follow it.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -99428,7 +99274,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ax49tnoeycclucz6xgaap98v",
 					"lines": [
 						{
 							"uid": "ax49tnoeycclucz6xgaap98v",
@@ -99485,7 +99330,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j35to8h28stwvajozaycg7o0",
 					"lines": [
 						{
 							"uid": "j35to8h28stwvajozaycg7o0",
@@ -100028,7 +99872,7 @@
 				"uid": "zha0cnqeh5pdjiug7bccmzw7",
 				"title": "Dirty Brass Telescope",
 				"description": "The dirty lens is fitted, fingerprints and all. Polish the telescope with cotton fabric for a clean observation, or use one blank star chart and observe for a dirty surprise. Observing it will not clean the lens.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -100063,9 +99907,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "wc3whztfnnzck9pr4njdttu7",
 					"lines": [
 						{
 							"uid": "wc3whztfnnzck9pr4njdttu7",
@@ -100145,7 +99988,7 @@
 				"uid": "zhg9sl74arw89bpnhnr4rr52",
 				"title": "Awakened Red Pedestal",
 				"description": "The red orb is seated. Its light stirs something in the old doorway.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -100182,7 +100025,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "q5mlkctest2v6azm0ruz5h4o",
 					"lines": [
 						{
 							"uid": "q5mlkctest2v6azm0ruz5h4o",
@@ -100946,16 +100788,15 @@
 				"uid": "zsphlpeasn7zdjijechhq66l",
 				"title": "Abandoned Mine",
 				"description": "Repair the timber before you touch the rock. An abandoned seam hides something older than the mine.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "090cc361-8d04-4d80-bcd0-661b283f9499"
 				},
 				"conditions": [],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "ln7rtmb4t8nz2xdbekc9wn7z",
 					"lines": [
 						{
 							"uid": "ln7rtmb4t8nz2xdbekc9wn7z",
@@ -101736,7 +101577,7 @@
 				"uid": "press-library-present-time-selector",
 				"title": "Time Selector — Present",
 				"description": "Choose another time only when the whole archive matches its current age: repaired clock, old ledger, fern, note, hourglass, armchair, book pile and reading lamp. Bring every missing piece back before the space-time continuum notices. The lamp keeps its switch position but no longer shines in the future; your own belongings keep their time.",
-				"ui": "simple-production",
+				"ui": "production",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -102245,9 +102086,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "open",
 				"production": {
-					"defaultLineUid": "press-library-present-line-dx8ulkzio1o8ki5b6gqxx59k",
 					"lines": [
 						{
 							"uid": "press-library-present-line-dx8ulkzio1o8ki5b6gqxx59k",

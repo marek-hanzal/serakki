@@ -286,8 +286,7 @@
 						"runtimeMs": 0,
 						"ui": "default"
 					}
-				],
-				"defaultLineUid": "stress:courier:0:use"
+				]
 			}
 		},
 		"stress:fuel": {
@@ -385,8 +384,7 @@
 						"runtimeMs": 300,
 						"ui": "default"
 					}
-				],
-				"defaultLineUid": "stress:job:0:use"
+				]
 			}
 		},
 		"stress:lifetime:0": {

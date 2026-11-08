@@ -88,12 +88,5 @@ export const fromRuntimeFn = ({ runtime }: Props) => {
 		spaceUidByInstance: runtime.spaceUidByInstance,
 		items,
 		jobs: runtime.jobs,
-		...(Object.keys(runtime.defaultProductionByOwnerItemId).length === 0
-			? {}
-			: {
-					defaultProductionByOwnerItemId: {
-						...runtime.defaultProductionByOwnerItemId,
-					},
-				}),
 	} satisfies StateSchema.Type;
 };

@@ -1,11 +1,7 @@
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DefaultLineFailure {
+pub enum ActionLineFailure {
     NoProduction,
-    Unconfigured,
-    Disabled,
-    StaleRecipe {
-        production_uid: String,
-    },
+    AmbiguousProduction,
     Hidden {
         production_uid: String,
         condition_uid: String,

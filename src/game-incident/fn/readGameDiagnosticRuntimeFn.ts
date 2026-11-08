@@ -36,11 +36,5 @@ export const readGameDiagnosticRuntimeFn = ({
 			durationMs: job.durationMs,
 			remainingMs: job.remainingMs,
 		})),
-		defaultProductions: Object.entries(runtime.defaultProductionByOwnerItemId)
-			.sort(([left], [right]) => left.localeCompare(right))
-			.map(([runtimeItemId, productionUid]) => ({
-				owner: readOwnerFn(runtimeItemId),
-				productionUid,
-			})),
 	};
 };

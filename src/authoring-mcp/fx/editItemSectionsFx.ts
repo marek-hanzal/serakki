@@ -173,22 +173,13 @@ const editDefinitionsFn = (
 							message:
 								"Production is absent; add it with edit_item before editing its Lines.",
 						}
-					: updateFn(production.lines, op, readUidFn, (lines) => {
-							const { defaultLineUid, ...settings } = production;
-							return {
-								...item,
-								production: {
-									...settings,
-									lines,
-									...(defaultLineUid === undefined ||
-									(op.operation === "delete" && op.uid === defaultLineUid)
-										? {}
-										: {
-												defaultLineUid,
-											}),
-								},
-							};
-						});
+					: updateFn(production.lines, op, readUidFn, (lines) => ({
+							...item,
+							production: {
+								...production,
+								lines,
+							},
+						}));
 			},
 		)
 		.with(

@@ -248,7 +248,6 @@ it("retains line hydration identity without replaying operation details for ever
 					owner,
 					lineUid,
 					runtimeSeconds: 0.005,
-					default: true,
 					visibleConditionUid: "always",
 					availableConditionUid: "always",
 					runWhileConditionUid: "ongoing",

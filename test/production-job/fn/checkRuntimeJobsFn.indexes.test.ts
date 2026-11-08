@@ -46,7 +46,6 @@ const runtimeFn = (overrides: Partial<RuntimeSchema.Type>): RuntimeSchema.Type =
 			spaceUid: "home",
 		})]: "home",
 	},
-	defaultProductionByOwnerItemId: {},
 	items: [
 		owner,
 	],

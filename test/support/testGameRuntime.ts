@@ -19,5 +19,4 @@ export const testGameRuntime: RuntimeSchema.Type = {
 	},
 	items: [],
 	jobs: [],
-	defaultProductionByOwnerItemId: {},
 };

@@ -60,12 +60,25 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 	});
 	const hiddenPaid = projectFn({
 		...fixture.accepted,
+		items: fixture.accepted.items.map((item) => ({
+			...item,
+			item: {
+				...item.item,
+				ui: "action" as const,
+				production: {
+					lines:
+						item.item.production?.lines.filter(
+							(line) => line.uid === "hidden-action",
+						) ?? [],
+				},
+			},
+		})),
 		jobs: fixture.accepted.jobs.map((job) => ({
 			...job,
-			productionUid: "hidden-default",
+			productionUid: "hidden-action",
 		})),
 	});
-	expect(hiddenPaid.defaultLine?.inputs).toMatchObject([
+	expect(hiddenPaid.actionLine?.inputs).toMatchObject([
 		{
 			type: "materials",
 			paid: true,
@@ -179,7 +192,7 @@ it("keeps the watch on a same-identity transformation and projects its new defin
 	expect(detail.counters).toEqual([]);
 });
 
-it("projects independently owned recipes, a hidden Default and paid material from one snapshot", () => {
+it("projects independently owned recipes and paid material from one snapshot", () => {
 	const detail = Effect.runSync(
 		readGameDetailViewFx({
 			runtime,
@@ -213,15 +226,7 @@ it("projects independently owned recipes, a hidden Default and paid material fro
 		ready: true,
 		paid: false,
 	});
-	expect(detail.defaultLine).toMatchObject({
-		productionUid: "hidden-default",
-		enabled: false,
-		playReady: false,
-		controls: {
-			canSelectDefault: false,
-			canCancel: false,
-		},
-	});
+	expect(detail.actionLine).toBeNull();
 	expect(detail.lines[0]?.work).toMatchObject({
 		jobId: "accepted-job",
 		remainingMs: 1200,

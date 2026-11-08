@@ -30,7 +30,6 @@ it("Board consumption destroys the container and interior work while an independ
 		},
 	];
 	config.items.token!.production = {
-		defaultLineUid: "consume-container",
 		lines: [
 			{
 				uid: "consume-container",

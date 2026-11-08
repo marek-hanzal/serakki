@@ -57,19 +57,19 @@ export const ItemSchema = z
 		ui: z
 			.enum([
 				"detail",
-				"simple-production",
+				"action",
 				"production",
 			])
 			.describe(
-				"Required authored presentation: detail shows Item information; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation.",
+				"Required authored presentation: detail shows Item information; action shows the sole owned Production recipe; production shows all visible recipes for explicit selection. Action requires exactly one recipe. Presentation and primary activation are independent.",
 			),
 		trigger: z
 			.enum([
 				"open",
-				"default-production",
+				"action",
 			])
 			.describe(
-				"Required primary Board activation: open displays the authored Item UI; default-production attempts an immediate canonical effective Default Production start and opens that UI when no Default exists or admission is unavailable. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
+				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay.",
 			),
 		progress: ItemProgressEnumSchema.describe(
 			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
@@ -153,6 +153,18 @@ export const ItemSchema = z
 	})
 	.strict()
 	.superRefine((item, context) => {
+		if (
+			(item.ui === "action" || item.trigger === "action") &&
+			item.production?.lines.length !== 1
+		)
+			context.addIssue({
+				code: "custom",
+				path: [
+					"production",
+					"lines",
+				],
+				message: "Action requires exactly one Production recipe.",
+			});
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
 			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
@@ -173,6 +185,9 @@ export const ItemSchema = z
 	})
 	.meta({
 		id: "ItemSchema",
+		"x-serakki-canonical-validation": [
+			"action-has-one-production-recipe",
+		],
 		description: "An ordinary Item with Production, Intervals and Reactions.",
 	});
 

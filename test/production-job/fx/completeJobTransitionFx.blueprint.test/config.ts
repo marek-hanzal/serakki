@@ -13,7 +13,7 @@ const simpleItem = ({ id }: { id: string }) =>
 		uid: id,
 		title: id,
 		description: id,
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {

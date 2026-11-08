@@ -49,13 +49,6 @@ const formatRuntimeFn = (report: GameIncidentReport) => {
 			`- ${job.jobId} · line ${job.productionUid} · owner ${formatGameDiagnosticItemPointerTextFn(job.owner)} · ${job.remainingMs}/${job.durationMs} ms remaining`,
 		);
 	}
-	lines.push("", "## Default Productions", "");
-	if (runtime.defaultProductions.length === 0) lines.push("No explicit Default Productions.");
-	for (const entry of runtime.defaultProductions) {
-		lines.push(
-			`- ${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.productionUid ?? "disabled"}`,
-		);
-	}
 	return lines.join("\n");
 };
 

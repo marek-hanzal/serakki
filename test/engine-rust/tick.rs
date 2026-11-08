@@ -139,7 +139,7 @@ fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
     for (uid, time) in [("first", 720), ("second", 900)] {
         let mut definition = source["items"]["tool"].clone();
         definition["uid"] = json!(uid);
-        definition["production"] = json!({ "defaultLineUid": format!("{uid}-work"), "lines": [{
+        definition["production"] = json!({ "lines": [{
             "uid": format!("{uid}-work"), "title": uid, "input": [], "runtimeMs": 100,
             "ui": "default", "outcome": { "type": "sequence", "outcome": [{ "type": "time", "time": time }] }
         }] });

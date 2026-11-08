@@ -36,5 +36,4 @@ pub struct ProductionLine {
 #[serde(rename_all = "camelCase")]
 pub struct Production {
     pub lines: Vec<ProductionLine>,
-    pub default_line_uid: Option<String>,
 }

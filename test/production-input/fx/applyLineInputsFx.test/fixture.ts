@@ -76,12 +76,6 @@ export const createConsumeFixtureFn = () => {
 			unrelated,
 		],
 		jobs: [],
-		defaultProductionByOwnerItemId: {
-			"material:0": null,
-			"material:1": null,
-			"material:2": null,
-			owner: "line:workshop:build",
-		},
 	} satisfies RuntimeSchema.Type;
 	const job = {
 		id: "job",

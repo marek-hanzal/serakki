@@ -102,7 +102,7 @@ export const readGraphSchemaTextFn = () =>
 		},
 		edgeKinds,
 		operationKinds: {
-			line: "One recipe embedded in Production. Carries owner, immutable lineUid and title. Bound uses include consumer and productionUid. A Production Line contributes its work duration, visibility and a Default flag derived from the owning Production’s defaultLineUid. selfItemUids are actual static Self namespaces. Conditions belong to the author. Intervals are separate direct-plan operations with their own UID and period.",
+			line: "One recipe embedded in Production. Carries owner, immutable lineUid and title. Bound uses include consumer and productionUid. A Production Line contributes its work duration and visibility. selfItemUids are actual static Self namespaces. Conditions belong to the author. Intervals are separate direct-plan operations with their own UID and period.",
 			interaction:
 				"One authored participant-binding header. Carries the rule author as owner, its role as ownership, on, selectorType and the authored Outcome counts for Dragged and Target. The optional target or targetGroup describes the selected counterpart: the receiving Item for Apply or the incoming Item for Receive. Conditions resolve on the author. Exact effects belong to direct branch operations.",
 			"interaction-branch":

@@ -818,7 +818,6 @@ it("scopes punctuation-containing identities and keeps line relation identity ac
 		},
 	];
 	config.items[a]!.production = {
-		defaultLineUid: boundUid,
 		lines: [
 			{
 				...lineFn(l, {

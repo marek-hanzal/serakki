@@ -29,7 +29,7 @@ export const useItemLineInputs = ({
 		return [];
 	const projected =
 		detail.lines.find((candidate) => candidate.productionUid === line.uid) ??
-		(detail.defaultLine?.productionUid === line.uid ? detail.defaultLine : undefined);
+		(detail.actionLine?.productionUid === line.uid ? detail.actionLine : undefined);
 	if (projected === undefined) return [];
 	return projected.inputs.map((input) =>
 		match({

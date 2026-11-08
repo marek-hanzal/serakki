@@ -106,17 +106,7 @@ export const ProductionBindingsControl = () => {
 						)
 					}
 					onMoveFn={(from, to) => field.moveValue(from, to)}
-					onRemoveFn={(index) => {
-						const uid = form.getFieldValue("production.lines")?.[index]?.uid;
-						if (
-							uid !== undefined &&
-							form.getFieldValue("production.defaultLineUid") === uid
-						)
-							form.setFieldValue("production.defaultLineUid", undefined, {
-								dontValidate: true,
-							});
-						field.removeValue(index);
-					}}
+					onRemoveFn={field.removeValue}
 				>
 					{(index) => {
 						const line = productions[index];
@@ -126,7 +116,6 @@ export const ProductionBindingsControl = () => {
 								fields={`production.lines[${index}]`}
 								line={line}
 								initialOutcomesOpen={line.uid === initialOutcomesUid}
-								isDefault={ownerItem.production?.defaultLineUid === line.uid}
 								onLineChangeFn={(change) =>
 									form.setFieldValue(`production.lines[${index}]`, (current) =>
 										current?.uid === line.uid
@@ -136,12 +125,6 @@ export const ProductionBindingsControl = () => {
 												}
 											: current,
 									)
-								}
-								onDefaultChangeFn={(value) =>
-									form.setFieldValue("production.defaultLineUid", (current) => {
-										if (value) return line.uid;
-										return current === line.uid ? undefined : current;
-									})
 								}
 							/>
 						);

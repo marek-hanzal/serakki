@@ -75,9 +75,9 @@ export const readGraphFlowEvidenceFn = (
 			{
 				kind: "line",
 			},
-			({ data, default: isDefault }) => [
+			({ data }) => [
 				`Line ${textFn(data.title)}; uid=${data.uid}`,
-				`Production; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}; default=${isDefault}`,
+				`Production; uid=${data.uid}; runtimeSeconds=${data.runtimeMs / 1000}`,
 				...(data.available === undefined
 					? []
 					: [

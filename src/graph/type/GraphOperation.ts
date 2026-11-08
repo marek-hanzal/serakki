@@ -14,7 +14,6 @@ export type GraphOperation = {
 			readonly kind: "line";
 			readonly data: ProductionLineSchema.Type;
 
-			readonly default: boolean;
 			/** Possible authored Self namespaces selected by the concrete use, independently of the author. */
 			readonly selfItemUids?: readonly string[];
 	  }

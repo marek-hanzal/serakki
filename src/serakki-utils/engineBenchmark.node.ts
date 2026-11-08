@@ -59,7 +59,7 @@ const runFx = Effect.gen(function* () {
 				let draft = runtime;
 				const facts: EngineFact[] = [];
 				for (const item of runtime.items) {
-					const productionUid = item.item.production?.defaultLineUid;
+					const productionUid = item.item.production?.lines[0]?.uid;
 					if (productionUid === undefined) continue;
 					const started = yield* startLineRuntimeFx({
 						ownerItemId: item.id,

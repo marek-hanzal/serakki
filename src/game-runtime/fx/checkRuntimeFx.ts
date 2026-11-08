@@ -21,7 +21,6 @@ import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckI
 import type { RuntimeCheckResultSchema } from "~/game-runtime/schema/RuntimeCheckResultSchema";
 import { readGridLocationKeyFn } from "~/item-location/fn/readGridLocationKeyFn";
 import { checkRuntimeJobsFn } from "~/production-job/fn/checkRuntimeJobsFn";
-import { checkRuntimeDefaultLinesFn } from "~/production-job/fn/checkRuntimeDefaultLinesFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 export namespace checkRuntimeFx {
@@ -211,13 +210,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 		baseline?.config === config ? baseline : undefined,
 	);
 	const itemIdIssues = scope.sameIds ? [] : checkRuntimeItemIdsFn(runtime);
-	const defaultLineIssues =
-		scope.sameDefinitions &&
-		baseline?.runtime.defaultProductionByOwnerItemId === runtime.defaultProductionByOwnerItemId
-			? []
-			: checkRuntimeDefaultLinesFn({
-					runtime,
-				});
 	const jobIssues = checkRuntimeJobsFn({
 		runtime,
 		owners: yield* readJobOwnersFx(runtime),
@@ -273,7 +265,6 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 					})),
 			...itemIdIssues,
 			...checkRuntimeItemSchedulesFn(runtime, scope.items),
-			...defaultLineIssues,
 			...jobIssues,
 			...locationIssues,
 		],

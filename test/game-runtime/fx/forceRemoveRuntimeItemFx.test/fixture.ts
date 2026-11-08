@@ -73,10 +73,6 @@ export const fixtureFn = () => {
 				remainingMs: 500,
 			},
 		],
-		defaultProductionByOwnerItemId: {
-			[owner.id]: "line:forge:run",
-			[survivor.id]: "line:forge:run",
-		},
 	};
 	return {
 		config,

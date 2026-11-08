@@ -92,12 +92,6 @@ pub fn reset(
         .state
         .jobs
         .retain(|job| !discarded.contains(job.owner_item_id.as_str()));
-    if let Some(defaults) = &mut draft.state.default_production_by_owner_item_id {
-        defaults.retain(|id, _| !discarded.contains(id.as_str()));
-        if defaults.is_empty() {
-            draft.state.default_production_by_owner_item_id = None;
-        }
-    }
     if let Some(atmospheres) = &mut draft.state.atmosphere_by_space {
         atmospheres.remove(space);
     }

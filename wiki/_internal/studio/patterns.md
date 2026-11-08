@@ -28,9 +28,9 @@ These patterns use ordinary Item states and recipes. They are inspired by Serakk
 
 ### A lever opens a secret door
 
-Create separate Off/On lever Items. Each offers a zero-duration Default Production recipe with a direct Replace Outcome selecting the other form.
+Create separate Off/On lever Items. Each offers a zero-duration Production recipe with Action activation with a direct Replace Outcome selecting the other form.
 
-Give each Closed/Open Bookcase variant a Reaction whose Condition detects the opposite lever state. Its direct Replace Outcome selects the other Bookcase form. The Open Bookcase can also offer a zero-duration Default Production recipe with a Space Outcome entering the archive. The current Item form carries the switch and doorway state.
+Give each Closed/Open Bookcase variant a Reaction whose Condition detects the opposite lever state. Its direct Replace Outcome selects the other Bookcase form. The Open Bookcase can also offer a zero-duration Production recipe with Action activation with a Space Outcome entering the archive. The current Item form carries the switch and doorway state.
 
 ### A time lever transforms selected room objects
 
@@ -62,8 +62,8 @@ A Gateway can offer portals to farms, mines, shops, or tents. For a variable far
 
 Hint: Inventory and Previous Space outcomes, Receive rule, Board Space, Move Outcome
 
-1. Give the container a zero-duration Default Production recipe with an Inventory Space Outcome; this opens its own room.
-2. Put an exit Item in that Space with a zero-duration Default Production recipe using `space: "previous"` to return the player.
+1. Give the container a zero-duration Production recipe with Action activation with an Inventory Space Outcome; this opens its own room.
+2. Put an exit Item in that Space with a zero-duration Production recipe with Action activation using `space: "previous"` to return the player.
 3. Give the container a Receive rule with an explicit Item/Group/Any incoming selector. Its Dragged branch directly owns Drop Self into the target-owned Inventory using the same Space.
 4. Give the exit Item a Receive rule with the intended incoming selector and a Dragged Drop Self to Previous Space. Without previous navigation, player return does nothing and Item transport rejects the drop.
 
@@ -193,7 +193,7 @@ Give a hazard an Interval plan that creates more of itself; weights or chance ro
 
 Hint: graph_search, graph_connections, graph_operations, graph_path, graph_flow, graph_traverse, graph_batch, graph_schema_json
 
-Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Production recipes have `kind: "line"` and their authored `lineUid`, with optional availability, visibility, Default and fixed duration metadata. Direct Reactions have `kind: "reaction"`, `reactionUid`, `reactionConditionUid` and `outcomeForm`. Intervals have `kind: "interval"`, `intervalUid`, `intervalSeconds` and `outcomeForm`. Operation references remain opaque and snapshot-bound. Follow the returned `reaction-condition`, `line-condition` and Outcome availability references to the owner-local Condition. A primitive root links directly to its referenced definition; groups add `condition-ruleset` edges. Graph describes authored relationships and never evaluates requirements.
+Start with `graph_search` to find titled node IDs by name or exact identity. Item search also matches descriptions and keywords. Use `graph_connections` for direct relationships, `graph_operations` to list/filter/count/group authored operations, and `graph_traverse` for a broader structural neighborhood. Traversal beyond one hop requires explicit nonempty edge kinds. Production recipes have `kind: "line"` and their authored `lineUid`, with optional availability, visibility and fixed duration metadata. Direct Reactions have `kind: "reaction"`, `reactionUid`, `reactionConditionUid` and `outcomeForm`. Intervals have `kind: "interval"`, `intervalUid`, `intervalSeconds` and `outcomeForm`. Operation references remain opaque and snapshot-bound. Follow the returned `reaction-condition`, `line-condition` and Outcome availability references to the owner-local Condition. A primitive root links directly to its referenced definition; groups add `condition-ruleset` edges. Graph describes authored relationships and never evaluates requirements.
 
 Outcome sets and leaves may each bind one `available` Condition UID; omitted gates produce no Condition references. `outcome-set-condition` and `outcome-condition` keep these as separate reference occurrences under the owning Line or Apply/Receive interaction, including Interval actions and chance-zero rolls. Compact metadata exposes `outcomeConditionField`; full operation hydration retains exact set/roll/outcome positions and gate values. Pass the complete owner-qualified Condition node ID returned by discovery as `participant`, with `role: "reference"`, to discover owners, then follow the Condition and its group or Rule-reference edges for Item queries. These references never become flow inputs or outputs, and no direct owner-to-Item relationship is invented from a shared query. Timer scheduling retains period, UID and direct Outcome plan, without inline rules.
 

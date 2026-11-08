@@ -13,7 +13,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resolveLineInputsFx } from "~/production-input/fx/resolveLineInputsFx";
-import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { readActionLineFn } from "~/production/fn/readActionLineFn";
 import { readItemDetailJobsFx } from "~/item-detail-read/fx/readItemDetailJobsFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 import { projectItemLineInputsFn } from "~/item-detail-read/fn/projectItemLineInputsFn";
@@ -167,14 +167,12 @@ const readDetailLinesFn = ({
 	item,
 	statuses,
 	activeJobs,
-	defaultProductionUid,
 }: {
 	readonly states: readonly DetailLineState[];
 	readonly live?: RuntimeItemSchema.Type;
 	readonly item: ItemSchema.Type;
 	readonly statuses: readonly readItemLineStatusesFn.Status[];
 	readonly activeJobs: readonly JobSchema.Type[];
-	readonly defaultProductionUid?: string;
 }) => {
 	const ownerControllable = live?.location.scope === "board";
 	const lines: GameViewSchema.DetailLine[] = [];
@@ -194,11 +192,9 @@ const readDetailLinesFn = ({
 			enabled: state.visible && state.enabled,
 			blockingHint: state.blockingHint,
 			runtimeMs: state.runtimeMs,
-			selectedDefault: line.uid === defaultProductionUid,
 			materialVisualAvailable: state.materialVisualAvailable,
 			playReady: state.playReady && activeJobs.length === 0,
 			controls: {
-				canSelectDefault: controllable && item.ui === "production",
 				canCancel: controllable && item.ui === "production" && job !== undefined,
 			},
 			work: {
@@ -301,14 +297,13 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				},
 				materialUid: null,
 				counters: [],
-				defaultProductionUid: null,
-				defaultLine: null,
+				actionLine: null,
 				canMake: false,
 				lines: [],
 			} satisfies GameViewSchema.Detail;
 		const { live, retained, item, target } = resolved;
 		const productionLines = (item.production?.lines ?? []).filter(
-			() => item.ui === "production" || item.ui === "simple-production",
+			() => item.ui === "production" || item.ui === "action",
 		);
 		const states = yield* Effect.forEach(productionLines, (line) =>
 			readDetailLineStateFx({
@@ -317,19 +312,17 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 				owner: live,
 			}),
 		);
-		const defaultLine =
-			retained === undefined
-				? productionLines.find((line) => line.uid === item.production?.defaultLineUid)
-				: readEffectiveLineFn({
-						ownerItemId: retained.id,
-						ownerItem: item,
-						runtime,
-					});
+		const actionLine =
+			item.ui === "action"
+				? readActionLineFn({
+						item,
+					})
+				: undefined;
 		const displayed = states
 			.filter(
 				(state) =>
 					state.visible &&
-					(item.ui === "production" || state.line.uid === defaultLine?.uid),
+					(item.ui === "production" || state.line.uid === actionLine?.uid),
 			)
 			.sort((a, b) => Number(b.enabled) - Number(a.enabled));
 		const work =
@@ -345,13 +338,12 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 		const activeJob = activeJobs[0];
 		const lines = readDetailLinesFn({
 			states: states.filter(
-				(state) => displayed.includes(state) || state.line.uid === defaultLine?.uid,
+				(state) => displayed.includes(state) || state.line.uid === actionLine?.uid,
 			),
 			live,
 			item,
 			statuses,
 			activeJobs,
-			defaultProductionUid: defaultLine?.uid,
 		});
 
 		const canMake =
@@ -397,8 +389,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							remainingMs: activeJob.remainingMs,
 							durationMs: activeJob.durationMs,
 						},
-			defaultProductionUid: defaultLine?.uid ?? null,
-			defaultLine: lines.find((line) => line.productionUid === defaultLine?.uid) ?? null,
+			actionLine: lines.find((line) => line.productionUid === actionLine?.uid) ?? null,
 			canMake,
 			lines: displayed.flatMap((state) =>
 				lines.filter((line) => line.productionUid === state.line.uid),

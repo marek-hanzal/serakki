@@ -12,9 +12,8 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 
 const ownerItemId = "runtime:forge";
 const lineUid = "line:selected";
@@ -26,37 +25,29 @@ const config = GameConfigSchema.parse({
 		forge: {
 			...timeConditions,
 			...base.items.forge,
-			trigger: "default-production",
+			trigger: "action",
 
 			production: {
-				defaultLineUid: "line:fallback",
 				lines: [
-					{
-						uid: "line:fallback",
-						title: "Fallback",
-						input: [],
-						runtimeMs: 1_000,
-						ui: "default",
-					},
 					{
 						uid: lineUid,
 						title: "Selected",
 						input: [],
 						runtimeMs: 1_000,
 						ui: "default",
-						visible: "condition:fixture:defaultLineVisibility:0:visible",
+						visible: "condition:fixture:actionLineVisibility:0:visible",
 					},
 				],
 			},
 			conditions: [
 				...timeConditions.conditions,
 				{
-					uid: "condition:fixture:defaultLineVisibility:0:visible",
+					uid: "condition:fixture:actionLineVisibility:0:visible",
 					title: "Visibility gate",
 					root: {
 						type: "group" as const,
 						operator: "and" as const,
-						uid: "ruleset:fixture:defaultLineVisibility:0:visible",
+						uid: "ruleset:fixture:actionLineVisibility:0:visible",
 						title: "Visibility gate",
 						children: [
 							{
@@ -80,8 +71,8 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-describe("Default line visibility", () => {
-	it("blocks a hidden selected Default without losing selection or accepted work", () => {
+describe("Action recipe visibility", () => {
+	it("blocks a hidden Action without losing accepted work", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnItemFx({
@@ -98,16 +89,11 @@ describe("Default line visibility", () => {
 						},
 					},
 				});
-				yield* setLineSelectionFx({
-					selection: "default",
-					productionUid: lineUid,
-					ownerItemId,
-				});
 				const visibleAction = yield* readRuntimeItemPrimaryActionFx({
 					item: owner,
 					runtime: yield* readRuntimeFx(),
 				});
-				const accepted = yield* startDefaultLineFx({
+				const accepted = yield* startActionLineFx({
 					ownerItemId,
 				});
 				const blocker = yield* spawnItemFx({
@@ -130,7 +116,7 @@ describe("Default line visibility", () => {
 					runtime: before.runtime,
 				});
 				const enqueue = yield* Effect.result(
-					startDefaultLineFx({
+					startActionLineFx({
 						ownerItemId,
 					}),
 				);
@@ -156,7 +142,7 @@ describe("Default line visibility", () => {
 					item: owner,
 					runtime: yield* readRuntimeFx(),
 				});
-				const restarted = yield* startDefaultLineFx({
+				const restarted = yield* startActionLineFx({
 					ownerItemId,
 				});
 				return {
@@ -177,12 +163,12 @@ describe("Default line visibility", () => {
 		);
 
 		expect(result.visibleAction).toMatchObject({
-			kind: "start-default-line",
+			kind: "start-action-line",
 			productionUid: lineUid,
 			canStart: true,
 		});
 		expect(result.hiddenAction).toEqual({
-			kind: "start-default-line",
+			kind: "start-action-line",
 			productionUid: lineUid,
 			canStart: false,
 		});
@@ -192,19 +178,18 @@ describe("Default line visibility", () => {
 			expect(attempt._tag).toBe("Failure");
 			if (attempt._tag === "Failure") {
 				expect(attempt.failure).toMatchObject({
-					_tag: "DefaultLineUnavailableError",
+					_tag: "ActionLineUnavailableError",
 					ownerItemId,
 				});
 			}
 		}
 		expect(result.after).toBe(result.before);
-		expect(result.after.runtime.defaultProductionByOwnerItemId[ownerItemId]).toBe(lineUid);
 		expect(result.after.runtime.jobs).toEqual([
 			result.accepted,
 		]);
 		expect(result.restarted.productionUid).toBe(lineUid);
 		expect(result.restoredAction).toMatchObject({
-			kind: "start-default-line",
+			kind: "start-action-line",
 			productionUid: lineUid,
 			canStart: true,
 		});

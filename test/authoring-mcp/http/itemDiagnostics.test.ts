@@ -16,6 +16,41 @@ afterEach(cleanupMcpHarnesses);
 it("continues the shared text report on one snapshot and refreshes after an accepted Item edit", async () => {
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise);
 	const config = createJobTestConfig();
+	const line = config.items.forge.production!.lines[0]!;
+	config.items.forge.counters = [
+		{
+			uid: "energy",
+			title: "Energy",
+			min: 0,
+			max: 10,
+			initial: 5,
+		},
+	];
+	config.items.forge.conditions.push({
+		uid: "condition:energy",
+		title: "Energy present",
+		root: {
+			type: "counter",
+			not: false,
+			counterUid: "energy",
+			min: 1,
+			minInclusive: true,
+			maxInclusive: true,
+		},
+	});
+	line.runWhile = "condition:energy";
+	line.input = [
+		{
+			type: "counter",
+			counterUid: "energy",
+			cost: 1,
+		},
+		{
+			type: "counter",
+			counterUid: "energy",
+			cost: 1,
+		},
+	];
 	const project = await Effect.runPromise(
 		repository.createProjectFx({
 			version: {
@@ -29,18 +64,8 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 					...config.items,
 					forge: {
 						...config.items.forge,
-						ui: "simple-production",
-						trigger: "default-production",
-						production: undefined,
-						counters: [
-							{
-								uid: "energy",
-								title: "Energy",
-								min: 0,
-								max: 10,
-								initial: 0,
-							},
-						],
+						ui: "production",
+						trigger: "open",
 					},
 				},
 			},
@@ -111,7 +136,14 @@ it("continues the shared text report on one snapshot and refreshes after an acce
 			patch: {
 				ui: "production",
 				trigger: "open",
-				counters: [],
+				production: {
+					lines: [
+						{
+							...line,
+							input: [],
+						},
+					],
+				},
 			},
 		}),
 	});

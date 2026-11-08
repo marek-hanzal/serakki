@@ -130,7 +130,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 					"receiver",
 				])
 				.optional(),
-			default: z.boolean().optional(),
 			visibleConditionUid: IdSchema.optional(),
 			availableConditionUid: IdSchema.optional(),
 			runWhileConditionUid: IdSchema.optional(),

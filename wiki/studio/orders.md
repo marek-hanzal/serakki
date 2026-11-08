@@ -10,7 +10,7 @@ In a recipe, add **Outcomes → Direct outcomes → Order**:
 | --- | --- |
 | **Target → Self** | Start work on this branch's actual Item. |
 | **Target → Selected Item** | Find a Board instance of the chosen Item in **Search area**. |
-| **Production Line** | Select an exact timed Line independently of Default or its interface. |
+| **Production Line** | Select an exact timed Line by its UID, independently of its interface. |
 
 The recipient must be idle, satisfy its Production Available and have every material and Counter input ready. Success pays the complete recipe atomically and captures its fixed duration. Groups cannot select a shared Production action.
 

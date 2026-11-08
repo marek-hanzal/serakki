@@ -48,7 +48,7 @@ export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type 
 	space,
 });
 const definitionFn = (id: string) => ({
-	ui: "simple-production",
+	ui: "detail",
 	trigger: "open",
 	...timeConditions,
 	uid: id,
@@ -181,7 +181,6 @@ export const configFn = (
 				...definitionFn("owner"),
 
 				production: {
-					defaultLineUid: "run",
 					lines: [
 						{
 							uid: "run",

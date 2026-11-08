@@ -162,7 +162,7 @@ export const createRuntimeItem = (
 ): RuntimeItemSchema.Type => ({
 	id: item.id,
 	item: ItemSchema.parse({
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		...timeConditions,
 		uid: item.itemUid,
@@ -615,7 +615,6 @@ const committedTransition = (
 			currentSpace: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
-			defaultProductionByOwnerItemId: {},
 			items:
 				runtimes?.previousItems ??
 				Array.from(visibleItems.values(), (item) => createRuntimeItem(item)),
@@ -636,7 +635,6 @@ const committedTransition = (
 			currentSpace: readSpaceInstanceIdFn({
 				spaceUid: "home",
 			}),
-			defaultProductionByOwnerItemId: {},
 			items: runtimes?.items ?? [],
 			jobs: [],
 			spaceUidByInstance: {

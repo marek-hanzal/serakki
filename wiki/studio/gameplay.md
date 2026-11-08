@@ -48,10 +48,10 @@ In the Item’s **Item** section, choose **Item interface**:
 | Interface | What the player opens |
 | --- | --- |
 | **Detail** | Information about the Item. |
-| **Simple Production** | The visible **Default** Production action. |
+| **Action** | The Item’s single Production recipe. Requires exactly one recipe. |
 | **Production** | The full visible set of Production choices. |
 
-**Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production; use the full Production interface when players need several choices.
+**Primary activation → Open** opens that interface. **Action** tries the Item’s single recipe directly and opens the interface if it cannot start. Either Action setting requires exactly one Production recipe. Choose the **Production** interface and **Open** activation when players need several explicit recipe choices. New Items start with **Detail** and **Open**.
 
 Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** permits start and **Run while** also controls continued work. The Item’s progress setting controls the Board indicator, not its timers.
 

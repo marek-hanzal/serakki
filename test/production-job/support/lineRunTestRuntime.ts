@@ -280,6 +280,5 @@ export const lineRunRuntime = ({
 		},
 		items,
 		jobs: [],
-		defaultProductionByOwnerItemId: {},
 	} satisfies RuntimeSchema.Type;
 };

@@ -58,26 +58,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	const jobsAdded =
 		previous === null ? [] : runtime.jobs.filter(({ id }) => !previousJobIds.has(id));
 	const jobsRemoved = previous?.jobs.filter(({ id }) => !currentJobIds.has(id)) ?? [];
-	const previousDefaultProductions = previous?.defaultProductionByOwnerItemId ?? {};
-	const defaultLineOwnerIds = new Set([
-		...Object.keys(previousDefaultProductions),
-		...Object.keys(runtime.defaultProductionByOwnerItemId),
-	]);
-	const defaultLineChanges = (previous === null ? [] : Array.from(defaultLineOwnerIds))
-		.sort((left, right) => left.localeCompare(right))
-		.flatMap((runtimeItemId) => {
-			const previousProductionUid = previousDefaultProductions[runtimeItemId] ?? null;
-			const productionUid = runtime.defaultProductionByOwnerItemId[runtimeItemId] ?? null;
-			return previousProductionUid === productionUid
-				? []
-				: [
-						{
-							runtimeItemId,
-							previousProductionUid,
-							productionUid,
-						},
-					];
-		});
 	const runtimeItemsById = readGameDiagnosticItemIndexFn([
 		runtime,
 		...(previous === null
@@ -86,17 +66,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 					previous,
 				]),
 	]);
-	const defaultProductionsChanged = defaultLineChanges
-		.slice(0, GameDiagnosticCollectionLimit)
-		.map(({ runtimeItemId, previousProductionUid, productionUid }) => ({
-			owner: readGameDiagnosticItemReferenceFn({
-				config,
-				runtimeItemId,
-				runtimeItemsById,
-			}),
-			previousProductionUid,
-			productionUid,
-		}));
 	const eventResults = transition.events.slice(0, GameDiagnosticCollectionLimit).map((event) => {
 		const { type, ...rawDetails } = event;
 		const related = readGameDiagnosticRelatedItemsResultFn.withIndexFn({
@@ -124,7 +93,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			transition.events,
 			jobsAdded,
 			jobsRemoved,
-			defaultLineChanges,
 		].some((collection) => collection.length > GameDiagnosticCollectionLimit) ||
 		eventResults.some((result) => result.truncated);
 	return {
@@ -137,7 +105,6 @@ export const readGameDiagnosticHistoryEntryFn = ({
 		jobCount: transition.runtime.jobs.length,
 		jobsAdded: readJobsFn(config, jobsAdded, runtimeItemsById),
 		jobsRemoved: readJobsFn(config, jobsRemoved, runtimeItemsById),
-		defaultProductionsChanged,
 		truncated,
 	};
 };

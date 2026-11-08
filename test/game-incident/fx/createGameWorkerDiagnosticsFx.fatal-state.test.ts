@@ -85,9 +85,6 @@ describe("Game fatal-state diagnostics", () => {
 						remainingMs: 100,
 					},
 				],
-				defaultProductionByOwnerItemId: {
-					[ownerItemId]: "line:finite:work",
-				},
 			},
 		} satisfies CommittedTransitionSchema.Type;
 		const fatal = new GameSessionFatalError({

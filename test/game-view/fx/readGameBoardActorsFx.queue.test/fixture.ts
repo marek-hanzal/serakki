@@ -46,7 +46,7 @@ export const queueConfig = prepareGameConfigFn(
 		},
 		items: {
 			producer: {
-				ui: "simple-production",
+				ui: "detail",
 				trigger: "open",
 				uid: "producer",
 				progress: "default",
@@ -57,7 +57,6 @@ export const queueConfig = prepareGameConfigFn(
 				},
 
 				production: {
-					defaultLineUid: "timed",
 					lines: [
 						{
 							uid: "timed",
@@ -137,7 +136,7 @@ export const queueConfig = prepareGameConfigFn(
 				],
 			},
 			supply: {
-				ui: "simple-production",
+				ui: "detail",
 				trigger: "open",
 				...timeConditions,
 				uid: "supply",
@@ -149,7 +148,7 @@ export const queueConfig = prepareGameConfigFn(
 				},
 			},
 			blocker: {
-				ui: "simple-production",
+				ui: "detail",
 				trigger: "open",
 				...timeConditions,
 				uid: "blocker",
@@ -223,7 +222,6 @@ export const queueRuntimeFn = () =>
 				spaceUid: "remote",
 			})]: "remote",
 		},
-		defaultProductionByOwnerItemId: {},
 		items: [
 			runtimeItemFn("a"),
 			runtimeItemFn(

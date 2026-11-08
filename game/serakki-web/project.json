@@ -2519,7 +2519,7 @@
 				"title": "Innkeeper's Scissors",
 				"description": "Drop onto a woolly sheep to shear it. Drop onto cloth to cut two candle wicks. The scissors stay yours.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2607,7 +2607,7 @@
 				"uid": "ash",
 				"title": "Loose Ash",
 				"description": "Loose ash scattered around after burning. Collect it into a sack before using it for anything civilized.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2621,7 +2621,7 @@
 				"title": "Illuminated Treasury Chest",
 				"description": "Open with the Inn Treasury Key for enchanted Loom plans, coins and a surprise.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2634,7 +2634,7 @@
 				"uid": "bristles",
 				"title": "Boar Bristles",
 				"description": "Core item for making other things clean",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2674,7 +2674,7 @@
 				"uid": "brush",
 				"title": "Scrubbing Brush",
 				"description": "A sturdy brush waiting for some soapy water before it can do the serious cleaning.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2687,7 +2687,7 @@
 				"uid": "burning-campfire",
 				"title": "Campfire Burning",
 				"description": "Warm, bright, and temporary. Good for cooking and morale; less good for nearby things with ambitious flammability.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2739,7 +2739,7 @@
 			"burning-paper": {
 				"uid": "burning-paper",
 				"title": "Burning Paper",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2774,7 +2774,7 @@
 				"uid": "campfire",
 				"title": "Campfire",
 				"description": "A pile of stone and firewood waiting for a spark. Useful for warmth, cooking, and several bad ideas.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2788,7 +2788,7 @@
 				"title": "Shorn Woodland Sheep",
 				"description": "Fresh wool grows back in 12 seconds. This sheep belongs in the woodland.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2824,7 +2824,7 @@
 				"title": "Soft Wool",
 				"description": "The Loom spins wool into yarn. Drop a bundle onto cloth to sew a teddy bear.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2865,7 +2865,7 @@
 				"title": "Guest Bed with Teddy",
 				"description": "Drop a ghost here to settle it comfortably and earn a small key.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2877,7 +2877,7 @@
 			"cotton-fabric": {
 				"uid": "cotton-fabric",
 				"title": "Cotton Fabric",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -2969,8 +2969,7 @@
 							"runtimeMs": 5000,
 							"ui": "default"
 						}
-					],
-					"defaultLineUid": "f7b46c60-f586-45de-8ae1-0521b0cb3470"
+					]
 				},
 				"conditions": [
 					{
@@ -3077,7 +3076,7 @@
 				"title": "Enchanted Loom Plans",
 				"description": "Drop onto an idle Inn Loom to upgrade it. Finish its current job first. The enchantment doubles yarn output.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3117,7 +3116,7 @@
 				"uid": "dirty-brush",
 				"title": "Dirty Scrubbing Brush",
 				"description": "A dirty brush. It cannot clean anything, but it can absolutely make other brushes share the problem.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3129,7 +3128,7 @@
 			"dirty-scissors": {
 				"uid": "dirty-scissors",
 				"title": "Dirty Scissors",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3142,7 +3141,7 @@
 				"uid": "discovery-grow",
 				"title": "discovery-01",
 				"description": "Grow it.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3155,7 +3154,7 @@
 				"uid": "discovery-magic",
 				"title": "discovery-02",
 				"description": "Mill it.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3168,7 +3167,7 @@
 				"uid": "discovery-meal",
 				"title": "discovery-03",
 				"description": "Bake it.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3181,7 +3180,7 @@
 				"uid": "discovery-trade",
 				"title": "discovery-04",
 				"description": "Dig in.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3195,7 +3194,7 @@
 				"title": "Camp Log",
 				"description": "A log for the fire. First, split it with the axe.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3311,8 +3310,7 @@
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
-					],
-					"defaultLineUid": "6dfebcad-7ddf-4784-8f61-e8df4f78fd63"
+					]
 				},
 				"conditions": []
 			},
@@ -3320,7 +3318,7 @@
 				"uid": "embers",
 				"title": "Campfire Extinguished",
 				"description": "No more light here",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3333,7 +3331,7 @@
 				"uid": "empty-bucket",
 				"title": "Empty Bucket",
 				"description": "A bucket containing absolutely nothing, which is what makes it useful. Water is the obvious idea. The game is under no obligation to stop you there.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3360,7 +3358,7 @@
 				"title": "Camp Axe",
 				"description": "Drop onto the log to split it into firewood. The axe stays yours.",
 				"keywords": "homepage home demo campfire",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3403,7 +3401,7 @@
 				"title": "Inn Treasury Key",
 				"description": "Drop onto the illuminated treasury chest to claim the inn's opening gift.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3472,7 +3470,7 @@
 				"uid": "fawn",
 				"title": "Fawn",
 				"description": "It's cute, isn't it?",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3485,7 +3483,7 @@
 				"uid": "firewood",
 				"title": "Firewood",
 				"description": "Wood with a much clearer career plan: burn. Keeps camps warm, fires alive, and eyebrows occasionally negotiable.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3535,7 +3533,7 @@
 				"uid": "flint-and-steel",
 				"title": "Flint And Steel",
 				"description": "A tiny machine for turning friction into poor decisions. Makes fire. Keep it away from anything you would prefer to remain unburned.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3549,7 +3547,7 @@
 				"title": "Woolly Sheep",
 				"description": "Shear with scissors for two bundles of wool. Its coat regrows after a short rest.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3563,7 +3561,7 @@
 				"title": "Carpenter Plans",
 				"description": "Click with two logs nearby to build the Carpenter. Building consumes these plans.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3577,7 +3575,7 @@
 				"title": "Woodland Portal",
 				"description": "Click to visit the woodland. Drop tools or supplies onto this portal to send them there.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3630,8 +3628,7 @@
 							"ui": "default",
 							"artwork": "uxaz9eg7nvckhiyqmwbip29g"
 						}
-					],
-					"defaultLineUid": "68ed17b7-e348-4da1-aaeb-f8948da5f988"
+					]
 				},
 				"conditions": []
 			},
@@ -3640,7 +3637,7 @@
 				"title": "Woodland Log",
 				"description": "Two logs build the Carpenter. The Carpenter turns each log into two planks.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3652,7 +3649,7 @@
 			"healing-complete": {
 				"uid": "healing-complete",
 				"title": "Bear healed",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3664,7 +3661,7 @@
 			"healing-kit": {
 				"uid": "healing-kit",
 				"title": "Healing Kit",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3676,7 +3673,7 @@
 			"healing-unlocked": {
 				"uid": "healing-unlocked",
 				"title": "Cure unlocked",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3689,7 +3686,7 @@
 				"uid": "house-plan",
 				"title": "House - Tier 1 Blueprint",
 				"description": "Proof on paper that four walls and a roof are somehow a major technological milestone.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3735,8 +3732,7 @@
 							"ui": "default",
 							"artwork": "paper"
 						}
-					],
-					"defaultLineUid": "a809fe5e-b436-45fa-8244-acd5fd7e272a"
+					]
 				},
 				"conditions": []
 			},
@@ -3745,7 +3741,7 @@
 				"title": "Candle Wick",
 				"description": "Drop onto beeswax to make a candle.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3786,7 +3782,7 @@
 				"title": "Sewing Needle",
 				"description": "Drop onto the pillow with coins to sew it shut. The needle stays yours.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3829,7 +3825,7 @@
 				"title": "Guest's Small Key",
 				"description": "Combine two small keys to make the Inn Treasury Key.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3870,7 +3866,7 @@
 				"title": "Ghost Inn",
 				"description": "Two ghosts need beds and teddy bears. Click to visit; drop furniture or a lantern here to deliver it.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3923,8 +3919,7 @@
 							"ui": "default",
 							"artwork": "svdp9jh1bebxypwt1zty9447"
 						}
-					],
-					"defaultLineUid": "ef8fa508-8d73-4c9b-84ee-a6687bda26d3"
+					]
 				},
 				"conditions": []
 			},
@@ -3933,7 +3928,7 @@
 				"title": "Homeward Portal",
 				"description": "Click to return home. Drop cargo onto the portal to send it home before you follow.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -3985,8 +3980,7 @@
 							"ui": "default",
 							"artwork": "f6we97er19p92doqfom7j3ao"
 						}
-					],
-					"defaultLineUid": "7ef5626c-476c-4696-96ed-28a649911a2e"
+					]
 				},
 				"conditions": []
 			},
@@ -3995,7 +3989,7 @@
 				"title": "Innkeeper's Flint and Steel",
 				"description": "Drop onto an unlit candle to light it. This tool is reusable.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4038,7 +4032,7 @@
 				"title": "Unlit Guest Candle",
 				"description": "Light with flint and steel, then put the burning candle into the lantern.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4052,7 +4046,7 @@
 				"title": "Inn Opening Coin",
 				"description": "Drop onto the woodland beehive to order a gift parcel. Spend the opening gift on supplies or toys.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4141,7 +4135,7 @@
 				"title": "Pocket Change",
 				"description": "Try hiding this loose change in the pillow.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4449,7 +4443,7 @@
 				"title": "Bed Planks",
 				"description": "Drop onto another plank to build a guest bed. Two planks also build the Loom.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4522,8 +4516,7 @@
 							"ui": "default",
 							"artwork": "wood"
 						}
-					],
-					"defaultLineUid": "1e1d61d8-6cc8-4511-b6ed-aabab6818331"
+					]
 				},
 				"conditions": []
 			},
@@ -4531,7 +4524,7 @@
 				"uid": "lumber-plan",
 				"title": "Lumber Camp Blueprint",
 				"description": "Plans for a camp dedicated to turning nearby trees into a reliable supply of wood. Forestry, with fewer meetings.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4545,7 +4538,7 @@
 				"title": "Pillow with a Secret",
 				"description": "The coins are inside. A needle could sew the pillow shut.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4559,7 +4552,7 @@
 				"title": "Woodland Tree",
 				"description": "Click to gather two logs. The woodland grows back; take only what your workshops need.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4592,8 +4585,7 @@
 							"artwork": "hzgy418nxmqmapwtgw8yfit9",
 							"runWhile": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
 						}
-					],
-					"defaultLineUid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7"
+					]
 				},
 				"conditions": [
 					{
@@ -4636,7 +4628,7 @@
 				"title": "Extinguished Fire Ring",
 				"description": "The campfire has burned out. The stones stay; the firewood is gone.",
 				"keywords": "homepage home demo campfire",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4648,7 +4640,7 @@
 			"medicine-jar": {
 				"uid": "medicine-jar",
 				"title": "Medicine Jar",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4662,7 +4654,7 @@
 				"title": "Prepared Campfire",
 				"description": "The wood is ready. Drop Flint and Steel onto it to start the fire.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4676,7 +4668,7 @@
 				"title": "Safely Sewn Pillow",
 				"description": "Perfectly secure. Give it to the puppy for a second opinion.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4717,7 +4709,7 @@
 				"title": "Candle Wax",
 				"description": "Drop a wick onto this wax to make an unlit candle.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4730,7 +4722,7 @@
 				"uid": "paper",
 				"title": "Paper - Tier 1",
 				"description": "Civilization runs on wood, stone, and paperwork. Mostly paperwork. Blueprints, notes, and better ideas all need somewhere to be written.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4777,7 +4769,7 @@
 				"title": "Woodland Beehive",
 				"description": "Click to collect beeswax for candles. Please leave the bees their house.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4810,8 +4802,7 @@
 							"artwork": "z1pya02t17lubxl4q8uvdjca",
 							"runWhile": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
 						}
-					],
-					"defaultLineUid": "414db96f-d5df-4832-bbbb-ce858683a131"
+					]
 				},
 				"conditions": [
 					{
@@ -4852,7 +4843,7 @@
 			"puppy-with-fawn": {
 				"uid": "puppy-with-fawn",
 				"title": "Beagle Puppy With Fawn",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4864,7 +4855,7 @@
 			"puppy": {
 				"uid": "puppy",
 				"title": "Beagle Puppy",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4905,7 +4896,7 @@
 				"title": "Restless Guest",
 				"description": "Drop onto a guest bed. A teddy bear makes all the difference. This guest sometimes wanders.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -4993,7 +4984,7 @@
 				"title": "Curious Puppy",
 				"description": "Looks trustworthy. Probably likes pillows.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5007,7 +4998,7 @@
 				"title": "Empty Guest Bed",
 				"description": "A ghost without a teddy bear gets restless and escapes after 18 seconds. Add a teddy first.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5021,7 +5012,7 @@
 				"title": "Soft Yarn",
 				"description": "Drop onto another ball of yarn to weave cloth. Use cloth for teddy bears or candle wicks.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5062,7 +5053,7 @@
 				"title": "Warm Campfire",
 				"description": "A warm campfire. Burns for three seconds, then leaves ash and an extinguished fire ring.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5126,7 +5117,7 @@
 				"title": "Restless Guest in Bed",
 				"description": "This guest will escape in 18 seconds. Bring a teddy bear before it wakes up.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5172,7 +5163,7 @@
 				"title": "Woodland Toy Sheep",
 				"description": "A tiny sheep from the opening gift. Drop it onto a happy guest to trade it for wool.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5218,7 +5209,7 @@
 				"uid": "scissors",
 				"title": "Scissors",
 				"description": "For wool, paper, bristles, and several things that absolutely did not ask for a haircut.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5269,7 +5260,7 @@
 				"title": "Guestroom Cloth",
 				"description": "Drop wool here to sew a teddy bear. Scissors turn this cloth into two wicks.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5282,7 +5273,7 @@
 				"uid": "stone-plan",
 				"title": "Stonemason Camp Blueprint",
 				"description": "Plans for making stone somebody's full-time problem. Heavy work, solid results.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5295,7 +5286,7 @@
 				"uid": "stone",
 				"title": "Stone - Tier 1",
 				"description": "Heavy, stubborn, useful. Civilization likes to pretend stone becomes architecture through planning rather than lifting.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5341,8 +5332,7 @@
 							"ui": "default",
 							"artwork": "stone"
 						}
-					],
-					"defaultLineUid": "4e904418-b1c7-476e-845f-529c8c4ead68"
+					]
 				},
 				"conditions": []
 			},
@@ -5351,7 +5341,7 @@
 				"title": "Puppy Tearing a Pillow",
 				"description": "Two seconds of enthusiastic destruction. Then a perfectly innocent puppy, cotton wool and two coins.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5407,7 +5397,7 @@
 				"title": "Empty Guest Lantern",
 				"description": "Drop a burning candle here. Send the finished lantern to the Ghost Inn.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5419,7 +5409,7 @@
 			"trimmed-dirty-brush": {
 				"uid": "trimmed-dirty-brush",
 				"title": "Trimmed Dirty Scrubbing Brush",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5433,7 +5423,7 @@
 				"title": "Loom Plans",
 				"description": "Click with two planks nearby to build the Loom. Building consumes these plans.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5447,7 +5437,7 @@
 				"title": "Campfire Ash",
 				"description": "The fire is out. Ash is all that is left of the wood.",
 				"keywords": "homepage home demo campfire",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5461,7 +5451,7 @@
 				"title": "Guest Lantern",
 				"description": "Drop onto the dark treasury chest to reveal its lock. The lantern survives.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5504,7 +5494,7 @@
 				"title": "Enchanted Inn Loom",
 				"description": "Click with wool nearby to spin four balls of yarn in three seconds. Cloth, toys and candles become much easier.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5549,8 +5539,7 @@
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"runWhile": "984fcfc7-41db-520d-a12b-2f94d364580c"
 						}
-					],
-					"defaultLineUid": "16daaf17-c3c1-445b-bc13-b5e8026a1322"
+					]
 				},
 				"conditions": [
 					{
@@ -5592,7 +5581,7 @@
 				"uid": "water-bucket",
 				"title": "Bucket with Water",
 				"description": "Everybody needs to drink.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5643,7 +5632,7 @@
 				"title": "Inn Loom",
 				"description": "Click with wool nearby to spin two balls of yarn. Combine two balls to make cloth.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "action",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5688,8 +5677,7 @@
 							"artwork": "lve385wg0a74ayd5278jlwre",
 							"runWhile": "6007fb56-75f5-5855-abfd-8b60421a265d"
 						}
-					],
-					"defaultLineUid": "1b233525-3ff2-441c-ba07-2efef347662e"
+					]
 				},
 				"conditions": [
 					{
@@ -5730,7 +5718,7 @@
 			"well-with-water-bucket": {
 				"uid": "well-with-water-bucket",
 				"title": "Empty Well With Water Bucket",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5743,7 +5731,7 @@
 				"uid": "wood",
 				"title": "Wood - Tier 1",
 				"description": "Freshly liberated from a tree. Basic, versatile, and destined to become almost everything before metal starts showing off.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5859,8 +5847,7 @@
 							"ui": "default",
 							"artwork": "stonemason-camp"
 						}
-					],
-					"defaultLineUid": "864e162a-687c-41b3-b48c-9fbf084e942a"
+					]
 				},
 				"conditions": []
 			},
@@ -5869,7 +5856,7 @@
 				"title": "Dark Treasury Chest",
 				"description": "Illuminate with a lantern before using the Inn Treasury Key. Its opening gift is guaranteed.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5883,7 +5870,7 @@
 				"title": "Empty Fire Ring",
 				"description": "This stone circle needs chopped firewood before it can be lit.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5897,7 +5884,7 @@
 				"title": "Guest Teddy Bear",
 				"description": "Drop onto an empty guest bed. A ghost with a teddy bear stays for the night.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -5973,7 +5960,7 @@
 				"title": "Burning Guest Candle",
 				"description": "Drop into an empty lantern. Keep the flame away from your guests' bedding.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6032,7 +6019,7 @@
 				"title": "Pillow Fluff",
 				"description": "The pillow has been professionally dismantled. By a puppy.",
 				"keywords": "homepage home demo puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6046,7 +6033,7 @@
 				"title": "Camp Flint and Steel",
 				"description": "Drop onto a prepared campfire to light it. The flint stays yours.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6089,7 +6076,7 @@
 				"title": "Chopped Firewood",
 				"description": "Drop onto the empty stone fire ring to prepare a campfire.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6130,7 +6117,7 @@
 				"title": "Secret Pillow",
 				"description": "A soft place to hide some loose change.",
 				"keywords": "homepage home demo campfire puppy secret",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6144,7 +6131,7 @@
 				"title": "Happy Overnight Guest",
 				"description": "A book, a bed and a teddy bear. This guest is staying, and has left you a small key.",
 				"keywords": "ghost inn gameplay",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6157,8 +6144,8 @@
 				"uid": "evspala2zraae3pkvcxyxg49",
 				"title": "Forest",
 				"description": "A renewable source of timber. Click to gather wood.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "action",
+				"trigger": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -6189,8 +6176,7 @@
 							"ui": "default",
 							"runWhile": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
 						}
-					],
-					"defaultLineUid": "932c6cbf-076d-4138-b640-05cd41bb317c"
+					]
 				},
 				"conditions": [
 					{
@@ -6238,7 +6224,7 @@
 				"uid": "vx30zo9tn3xq258f2ota02m2",
 				"title": "Wood",
 				"description": "Timber for the mint and the shipyard. Drag it onto foundations or a shipyard.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6303,8 +6289,8 @@
 				"uid": "kjtc423gk7luxgj3vj19n25j",
 				"title": "Stone Deposit",
 				"description": "A renewable source of stone. Click to gather building stone.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "action",
+				"trigger": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -6335,8 +6321,7 @@
 							"ui": "default",
 							"runWhile": "f22172f1-e6ba-5855-86e8-72ab0869c549"
 						}
-					],
-					"defaultLineUid": "fe06032b-f032-4af6-9589-4462a972fd5a"
+					]
 				},
 				"conditions": [
 					{
@@ -6384,7 +6369,7 @@
 				"uid": "hw8np1ssdcbeotg4d2adm06a",
 				"title": "Stone",
 				"description": "Building stone. A timber frame needs solid walls.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6424,8 +6409,8 @@
 				"uid": "rhgop3z9we0xkflhclq9jmig",
 				"title": "Krušné hory",
 				"description": "A quiet forested valley in the Ore Mountains. Click to look for something valuable.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "action",
+				"trigger": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -6466,8 +6451,7 @@
 							"ui": "default",
 							"runWhile": "834d9956-68ce-5021-b734-b28ce04586d0"
 						}
-					],
-					"defaultLineUid": "178bfe48-2683-44ef-a8c8-145e519d9b01"
+					]
 				},
 				"conditions": [
 					{
@@ -6514,7 +6498,7 @@
 				"uid": "bicib6p7s0zeovwyp5ogmqtb",
 				"title": "Village",
 				"description": "A small unnamed settlement. A silver discovery could bring someone with bigger plans.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6527,7 +6511,7 @@
 				"uid": "hj6quq65z4hqngyciqowyt7g",
 				"title": "Štěpán Šlik",
 				"description": "Silver has attracted a founder. Drag Štěpán onto the village to establish the mining town.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6567,7 +6551,7 @@
 				"uid": "sr2x2xttp2e9wbxkodwsn957",
 				"title": "Joachimsthal",
 				"description": "The valley of Saint Joachim has a name. Drag the town onto the mountains to open its silver mines.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6623,8 +6607,8 @@
 				"uid": "vuwo8nhlf0z53nofbd8usxmi",
 				"title": "Joachimsthal Silver Mines",
 				"description": "A town has grown around the silver seams. Click to mine another piece of silver ore.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "action",
+				"trigger": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -6655,8 +6639,7 @@
 							"ui": "default",
 							"runWhile": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
 						}
-					],
-					"defaultLineUid": "61bbceda-98c2-461c-a84b-31e97222aaaa"
+					]
 				},
 				"conditions": [
 					{
@@ -6682,7 +6665,7 @@
 				"uid": "dsxhi03t9worja0cneczpf29",
 				"title": "Silver Ore",
 				"description": "Silver still locked in stone. A completed mint can smelt it.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6695,7 +6678,7 @@
 				"uid": "inid28dy9jvxhabt910clc03",
 				"title": "Silver Ingot",
 				"description": "Silver ready for the coin press. Drag it onto the mint to strike a Joachimsthaler.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6763,7 +6746,7 @@
 				"uid": "tmh5e9x414mts48wb9xbt29u",
 				"title": "Mint Foundations",
 				"description": "The new mining town needs a mint. Drag Wood onto these foundations.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6776,7 +6759,7 @@
 				"uid": "aegjbjttr0h2gylp6l52lowu",
 				"title": "Mint Timber Frame",
 				"description": "The timber is ready. Drag Stone onto the frame to finish the mint.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6789,8 +6772,8 @@
 				"uid": "ycl5tl7hroo0nqmyy5owevsz",
 				"title": "Mint",
 				"description": "Click to smelt nearby Silver Ore into an ingot. Drag the ingot back onto the mint to strike a coin.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "action",
+				"trigger": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -6833,8 +6816,7 @@
 							"ui": "default",
 							"runWhile": "e7efa191-a2be-5133-85db-789386b071ef"
 						}
-					],
-					"defaultLineUid": "c3d536d9-ddaf-4032-a0d4-11786727df04"
+					]
 				},
 				"conditions": [
 					{
@@ -6946,7 +6928,7 @@
 				"uid": "b3jjfitl405m7l1wtwoxju4t",
 				"title": "Joachimsthaler",
 				"description": "A silver coin named after Joachimsthal, often shortened to Thaler. A merchant ship can carry it farther.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6986,7 +6968,7 @@
 				"uid": "tqpznayz7wxhikc5ktn3woj8",
 				"title": "Thaler",
 				"description": "Joachimsthaler became Thaler. Its name travelled through Europe and eventually into English as dollar.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -6999,7 +6981,7 @@
 				"uid": "vv8x88ahiux2uq0mvkhd1chz",
 				"title": "Shipyard",
 				"description": "Silver attracts trade. Drag Wood onto the shipyard to prepare a merchant ship.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7012,7 +6994,7 @@
 				"uid": "g18kbci7lcixpzoe42rmczxf",
 				"title": "Merchant Ship",
 				"description": "A ship ready for trade. Drag a Joachimsthaler onto it to load the silver cargo.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7025,7 +7007,7 @@
 				"uid": "y7ewsb47rx0i4xjqd826oocw",
 				"title": "Silver-Laden Ship",
 				"description": "The silver cargo is aboard. Drag this ship onto the Atlantic to set sail.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7065,7 +7047,7 @@
 				"uid": "hcv9m0kr675npgyrtoi71yl0",
 				"title": "Uncharted Atlantic",
 				"description": "A very large ocean represented by a very small patch of water. A loaded merchant ship can cross it.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7078,7 +7060,7 @@
 				"uid": "d0r61m5nhqt4g4zgna2xww18",
 				"title": "Across the Atlantic",
 				"description": "The cargo is on its way. The miniature crossing compresses several centuries of trade.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7151,7 +7133,7 @@
 				"uid": "mdknfes2en5a2ajatbfs8atz",
 				"title": "Atlantic Trade Route",
 				"description": "The valley and the far shore are connected by trade. The ocean remains open between them.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7164,7 +7146,7 @@
 				"uid": "p33k2uyh7x18nnc9z876ofys",
 				"title": "American Harbor",
 				"description": "The far shore is ready to trade. Drag the arriving merchant ship onto this harbor.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7177,7 +7159,7 @@
 				"uid": "qvshp0ar5y9jfqw6rgosvftb",
 				"title": "Arriving Merchant Ship",
 				"description": "The silver has reached another shore. Drag this ship onto the American Harbor to trade.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7218,7 +7200,7 @@
 				"uid": "lteeqsxh4ner37d6wu10hj1g",
 				"title": "Dollar",
 				"description": "You have your dollar! Your journey is complete. Joachimsthal → Joachimsthaler → Thaler → Dollar: a name from this Bohemian valley travelled around the world. The later US dollar followed the widely traded Spanish silver dollar.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7231,7 +7213,7 @@
 				"uid": "pau2i4qsecpourc1e1n01j6k",
 				"title": "Jáchymov",
 				"description": "Your dollar is here, and your journey is complete. Joachimsthal is now Jáchymov: a later chapter of the same town whose name travelled around the world.",
-				"ui": "simple-production",
+				"ui": "detail",
 				"trigger": "open",
 				"progress": "default",
 				"artwork": {
@@ -7244,8 +7226,8 @@
 				"uid": "kt68v6q4t3a8ovu0esges43f",
 				"title": "Quiet Foothills",
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "detail",
+				"trigger": "open",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -7257,8 +7239,8 @@
 				"uid": "g88enaubut44rnb5tjg0pikw",
 				"title": "Distant Ridge",
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "detail",
+				"trigger": "open",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -7270,8 +7252,8 @@
 				"uid": "fumg6x0z163qut7oi67n8f0n",
 				"title": "Meadow",
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
-				"ui": "simple-production",
-				"trigger": "default-production",
+				"ui": "detail",
+				"trigger": "open",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,

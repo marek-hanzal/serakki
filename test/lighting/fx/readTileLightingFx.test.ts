@@ -145,7 +145,7 @@ const config = GameConfigSchema.parse({
 	],
 	items: {
 		lamp: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "lamp",

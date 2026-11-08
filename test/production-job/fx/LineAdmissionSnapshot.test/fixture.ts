@@ -13,7 +13,7 @@ export const line = ProductionLineSchema.parse({
 	input: [],
 });
 export const definition = ItemSchema.parse({
-	ui: "simple-production",
+	ui: "detail",
 	trigger: "open",
 	...timeConditions,
 	uid: "owner",
@@ -25,7 +25,6 @@ export const definition = ItemSchema.parse({
 	},
 
 	production: {
-		defaultLineUid: "line",
 		lines: [
 			{
 				...line,
@@ -73,5 +72,4 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 	},
 	items,
 	jobs: [],
-	defaultProductionByOwnerItemId: {},
 });

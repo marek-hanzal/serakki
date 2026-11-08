@@ -53,12 +53,12 @@ const steps = [
 		expected: "JobOwnerBusyError",
 	},
 	{
-		ownerItemId: "default-min-owner",
+		ownerItemId: "minimum-owner",
 		productionUid: "open",
 		expected: "ok",
 	},
 	{
-		ownerItemId: "default-min-owner",
+		ownerItemId: "minimum-owner",
 		productionUid: "open",
 		expected: "JobOwnerBusyError",
 	},
@@ -195,10 +195,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 							kind: "tool",
 						},
 						ownerItemId: step.ownerItemId,
-						selection: {
-							kind: "production",
-							productionUid: step.productionUid,
-						},
+						productionUid: step.productionUid,
 					},
 				} as const satisfies GameWorkerProtocolSchema.Operation;
 				const observed = RustAppliedSchema.parse(

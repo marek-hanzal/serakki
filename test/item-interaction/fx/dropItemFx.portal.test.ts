@@ -98,7 +98,6 @@ const portalConfig = GameConfigSchema.parse({
 			],
 
 			production: {
-				defaultLineUid: "travel",
 				lines: [
 					{
 						uid: "travel",

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntimeItemPrimaryActionFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
@@ -70,8 +70,8 @@ const config = GameConfigSchema.parse({
 			...timeConditions,
 			uid: "producer",
 			title: "Producer",
-			ui: "simple-production",
-			trigger: "default-production",
+			ui: "action",
+			trigger: "action",
 			progress: "default",
 			description: "Produces resources.",
 			artwork: {
@@ -80,7 +80,6 @@ const config = GameConfigSchema.parse({
 			},
 
 			production: {
-				defaultLineUid: "line:produce",
 				lines: [
 					{
 						uid: "line:produce",
@@ -94,7 +93,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		resource: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "resource",
@@ -110,7 +109,7 @@ const config = GameConfigSchema.parse({
 });
 
 describe("readRuntimeItemPrimaryActionFx", () => {
-	it("admits default production only when the Common item owns Production", () => {
+	it("admits the sole Action recipe and leaves a non-producing Item unchanged", () => {
 		const item = config.items.producer;
 		if (item === undefined) throw new Error("Expected Common fixture.");
 		for (const active of [
@@ -127,7 +126,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 						runtime: started,
 					});
 					const admission = yield* Effect.result(
-						startDefaultLineFx({
+						startActionLineFx({
 							ownerItemId: owner.id,
 						}),
 					);
@@ -146,6 +145,8 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 								producer: {
 									...timeConditions,
 									...item,
+									trigger: active ? "action" : "open",
+									ui: active ? "action" : "detail",
 									production: active ? item.production : undefined,
 								},
 							},
@@ -155,7 +156,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			);
 			if (active) {
 				expect(result.action).toEqual({
-					kind: "start-default-line",
+					kind: "start-action-line",
 					productionUid: "line:produce",
 					canStart: true,
 				});
@@ -168,7 +169,7 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 				expect(Result.isFailure(result.admission)).toBe(true);
 				if (Result.isFailure(result.admission))
 					expect(result.admission.failure).toMatchObject({
-						_tag: "DefaultLineUnavailableError",
+						_tag: "ActionLineUnavailableError",
 					});
 				expect(result.after).toEqual(result.before);
 			}

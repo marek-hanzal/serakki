@@ -289,7 +289,6 @@ it("admits forward local references and removes bindings plus definitions in one
 	expect(receipt.token).not.toBe(beforeToken);
 	expect(after.config.itemById.get("forge")).toMatchObject({
 		production: {
-			defaultLineUid: production.uid,
 			lines: [
 				{
 					...production,
@@ -428,9 +427,9 @@ it("admits forward local references and removes bindings plus definitions in one
 		receiptFn(removal).token,
 	);
 	expect(deleteDefault.isError, textFn(deleteDefault)).not.toBe(true);
-	const withoutDefault = await readFn();
-	expect(withoutDefault.revision).toBeGreaterThan(removed.revision);
-	expect(withoutDefault.config.itemById.get("forge")?.production).toStrictEqual({
+	const withoutProductionRecipe = await readFn();
+	expect(withoutProductionRecipe.revision).toBeGreaterThan(removed.revision);
+	expect(withoutProductionRecipe.config.itemById.get("forge")?.production).toStrictEqual({
 		lines: [],
 	});
 	expect(writeSpy).toHaveBeenCalledTimes(3);

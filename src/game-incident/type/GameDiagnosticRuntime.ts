@@ -1,6 +1,5 @@
 import { type GameDiagnosticRuntimeItem } from "~/game-incident/type/GameDiagnosticRuntimeItem";
 import { type GameDiagnosticRuntimeJob } from "~/game-incident/type/GameDiagnosticRuntimeJob";
-import { type GameDiagnosticRuntimeDefaultProduction } from "~/game-incident/type/GameDiagnosticRuntimeDefaultProduction";
 export interface GameDiagnosticRuntime {
 	readonly currentSpace: string;
 	readonly previousSpace?: string;
@@ -11,5 +10,4 @@ export interface GameDiagnosticRuntime {
 	};
 	readonly items: readonly GameDiagnosticRuntimeItem[];
 	readonly jobs: readonly GameDiagnosticRuntimeJob[];
-	readonly defaultProductions: readonly GameDiagnosticRuntimeDefaultProduction[];
 }

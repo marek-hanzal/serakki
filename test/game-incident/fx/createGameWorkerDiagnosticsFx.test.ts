@@ -34,7 +34,6 @@ const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 			},
 			items: [],
 			jobs: [],
-			defaultProductionByOwnerItemId: {},
 		},
 	}) satisfies CommittedTransitionSchema.Type;
 
@@ -114,28 +113,15 @@ describe("Game diagnostics", () => {
 		transitionListener?.(workTransition);
 		expect(diagnostics.captureFn().text.history).toContain("job:water:1");
 
-		const defaultProductionTransition = {
-			...workTransition,
-			sequence: 3,
-			previousRuntime: workTransition.runtime,
-			runtime: {
-				...workTransition.runtime,
-				defaultProductionByOwnerItemId: {
-					"runtime:item:well": "line:water",
-				},
-			},
-		} satisfies CommittedTransitionSchema.Type;
-		transitionListener?.(defaultProductionTransition);
-		expect(diagnostics.captureFn().text.history).toContain("line:water");
 		const semanticHistory = diagnostics.captureFn().text.history;
 		transitionListener?.({
-			...defaultProductionTransition,
+			...workTransition,
 			sequence: 4,
 		});
 		expect(diagnostics.captureFn().text.history).toBe(semanticHistory);
 
 		transitionListener?.({
-			...defaultProductionTransition,
+			...workTransition,
 			sequence: 5,
 			events: [
 				{

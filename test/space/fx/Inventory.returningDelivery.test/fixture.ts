@@ -67,9 +67,6 @@ export const returningInventoryStateFn = () => {
 	state.items[2]!.inventories = {
 		room,
 	};
-	state.defaultProductionByOwnerItemId = {
-		material: "hold",
-	};
 	state.spaceUidByInstance = {
 		...state.spaceUidByInstance,
 		[room]: "room",

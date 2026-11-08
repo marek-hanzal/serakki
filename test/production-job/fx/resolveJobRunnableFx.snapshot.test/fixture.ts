@@ -176,7 +176,6 @@ export const runtimeFn = (
 	},
 	items,
 	jobs,
-	defaultProductionByOwnerItemId: {},
 });
 
 export const runRunnablePathsFn = (

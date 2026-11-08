@@ -95,7 +95,7 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 						}),
 				shortcutAvailable: isMatching(
 					{
-						kind: "start-default-line",
+						kind: "start-action-line",
 						canStart: true,
 					},
 					primaryAction,

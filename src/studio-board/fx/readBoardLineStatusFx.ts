@@ -6,7 +6,6 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatusSchema";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readProductionLineRuleBlockersFn } from "~/production/fn/readProductionLineRuleBlockersFn";
-import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
 import { isLineAdmissionOpenFn } from "~/production-job/fn/isLineAdmissionOpenFn";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
@@ -26,11 +25,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		runtime,
 	});
 	const productionLines = owner.item.production?.lines ?? [];
-	const selected = readEffectiveLineFn({
-		ownerItemId,
-		ownerItem: owner.item,
-		runtime,
-	});
 	const jobs = yield* Effect.forEach(
 		runtime.jobs.filter((job) => job.ownerItemId === owner.id),
 		(job) =>
@@ -174,7 +168,6 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 		itemUid: owner.item.uid,
 		title: owner.item.title,
 		location: owner.location,
-		defaultProductionUid: selected?.uid ?? null,
 		jobs,
 		lines,
 	} satisfies BoardLineStatusSchema.Type;

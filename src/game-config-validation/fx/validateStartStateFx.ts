@@ -43,7 +43,6 @@ export const validateStartStateFx = Effect.fn("validateStartStateFx")(function* 
 				spaceUidByInstance: {},
 				items: [],
 				jobs: [],
-				defaultProductionByOwnerItemId: {},
 			},
 			start: config.start,
 		}).pipe(Effect.provideService(GameConfigFx, config)),

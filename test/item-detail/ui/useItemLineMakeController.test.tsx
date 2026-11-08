@@ -157,10 +157,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 			kind: "detail",
 			watchId: 1,
 		},
-		selection: {
-			kind: "production",
-			productionUid: base.productionUid,
-		},
+		productionUid: base.productionUid,
 	});
 	const lastFn = readFn().makeFn;
 	await unmountFn();
@@ -227,9 +224,6 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 			watchId: 1,
 		},
 		ownerItemId: "owner:a",
-		selection: {
-			kind: "production",
-			productionUid: "production:b",
-		},
+		productionUid: "production:b",
 	});
 });

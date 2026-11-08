@@ -24,7 +24,7 @@ export const readGraphOperationSummaryFn = (
 			{
 				kind: "line",
 			},
-			({ data, default: isDefault, selfItemUids }) => ({
+			({ data, selfItemUids }) => ({
 				...base,
 				kind: "line",
 				title: data.title,
@@ -33,7 +33,6 @@ export const readGraphOperationSummaryFn = (
 				selfItemUids,
 				artworkUid: data.artwork,
 				runtimeSeconds: data.runtimeMs / 1000,
-				default: isDefault,
 				visibleConditionUid: data.visible,
 				runWhileConditionUid: data.runWhile,
 				availableConditionUid: data.available,

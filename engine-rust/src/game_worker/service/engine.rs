@@ -59,16 +59,7 @@ struct Bootstrap {
 struct ProductionRequest {
     origin: Value,
     owner_item_id: String,
-    selection: Value,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct DefaultRequest {
-    origin: Value,
-    owner_item_id: String,
     production_uid: String,
-    selected: bool,
 }
 
 #[derive(Deserialize)]
@@ -113,18 +104,6 @@ struct ActivationRequest {
     item: BoardItemReference,
     #[serde(rename = "intent")]
     _intent: ActivationIntent,
-}
-
-#[derive(Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "kebab-case",
-    rename_all_fields = "camelCase",
-    deny_unknown_fields
-)]
-enum Selection {
-    Production { production_uid: String },
-    Default,
 }
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -383,60 +362,18 @@ impl Engine {
             "production.start" => {
                 let payload: ProductionRequest = decode(request.payload)?;
                 self.admit_origin(&payload.origin)?;
-                let production_uid = match decode(payload.selection)? {
-                    Selection::Production { production_uid } => production_uid,
-                    Selection::Default => {
-                        let owner = self
-                            .checkpoint()
-                            .state
-                            .items
-                            .iter()
-                            .find(|item| item.id == payload.owner_item_id)
-                            .ok_or_else(|| {
-                                EngineError::domain(
-                                    DomainError::ItemNotFound {
-                                        item_id: Some(payload.owner_item_id.clone()),
-                                        item_uid: None,
-                                    },
-                                    "Production owner is missing.",
-                                )
-                            })?;
-                        crate::default_line::read_default(
-                            &self.config,
-                            &self.checkpoint().state,
-                            owner,
-                        )?
-                        .uid
-                        .clone()
-                    }
-                };
                 let config = &self.config;
                 let identity = &mut self.identity;
                 let job = self.runtime.transact(|_, draft, _| {
                     start_line(
                         draft,
                         &payload.owner_item_id,
-                        &production_uid,
+                        &payload.production_uid,
                         config,
                         identity,
                     )
                 })?;
                 json!({ "jobId": job.id, "ownerItemId": job.owner_item_id, "productionUid": job.production_uid })
-            }
-            "production.setDefault" => {
-                let payload: DefaultRequest = decode(request.payload)?;
-                self.admit_origin(&payload.origin)?;
-                let config = &self.config;
-                let selection = self.runtime.transact(|_, draft, _| {
-                    crate::default_line::set_default(
-                        draft,
-                        &payload.owner_item_id,
-                        &payload.production_uid,
-                        payload.selected,
-                        config,
-                    )
-                })?;
-                json!({ "selectedProductionUid": selection.production_uid })
             }
             "production.cancelJob" => {
                 let payload: CancelRequest = decode(request.payload)?;
@@ -456,7 +393,7 @@ impl Engine {
                 let config = &self.config;
                 let identity = &mut self.identity;
                 self.runtime.transact(|_, draft, _| {
-                    crate::start_default::start(draft, &payload.item, config, identity)
+                    crate::start_action::start(draft, &payload.item, config, identity)
                 })?;
                 json!("accepted")
             }

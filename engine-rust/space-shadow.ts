@@ -120,11 +120,6 @@ const ownedFixtureFn = (source: OutcomeFixture): OutcomeFixture => {
 			remainingMs: 700,
 		},
 	);
-	fixture.state.defaultProductionByOwnerItemId = {
-		...fixture.state.defaultProductionByOwnerItemId,
-		"in-room": "carrier-idle",
-		"deep-worker": "seed-idle",
-	};
 	fixture.state.atmosphereBySpace = {
 		[home]: {
 			atmosphereUid: "warm",
@@ -496,10 +491,6 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					source.state.items.find((item) => item.id === "peer"),
 				);
 				assert.deepEqual(state.jobs, source.state.jobs);
-				assert.deepEqual(
-					state.defaultProductionByOwnerItemId,
-					source.state.defaultProductionByOwnerItemId,
-				);
 				assert.deepEqual(state.atmosphereBySpace, {
 					[remote]: {
 						atmosphereUid: "warm",

@@ -79,7 +79,6 @@ export const configFn = (material = false) => {
 					},
 				],
 				production: {
-					defaultLineUid: "recipe:fast",
 					lines: [
 						{
 							...forge.production?.lines[0],

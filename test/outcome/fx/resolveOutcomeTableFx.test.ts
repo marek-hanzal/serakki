@@ -91,7 +91,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		permit: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "permit",
@@ -103,7 +103,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		source: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "source",

@@ -1,16 +1,6 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticEventSchema } from "~/game-incident/schema/GameDiagnosticEventSchema";
-import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
 import { GameDiagnosticJobReferenceSchema } from "~/game-incident/schema/GameDiagnosticJobReferenceSchema";
-const GameDiagnosticDefaultProductionChangeSchema = z
-	.object({
-		owner: GameDiagnosticItemReferenceSchema,
-		previousProductionUid: IdSchema.nullable(),
-		productionUid: IdSchema.nullable(),
-	})
-	.strict();
-
 export const GameDiagnosticHistoryEntrySchema = z
 	.object({
 		sequence: z.number().int().nonnegative(),
@@ -22,7 +12,6 @@ export const GameDiagnosticHistoryEntrySchema = z
 		jobCount: z.number().int().nonnegative(),
 		jobsAdded: z.array(GameDiagnosticJobReferenceSchema).max(100),
 		jobsRemoved: z.array(GameDiagnosticJobReferenceSchema).max(100),
-		defaultProductionsChanged: z.array(GameDiagnosticDefaultProductionChangeSchema).max(100),
 		truncated: z.boolean(),
 	})
 	.strict();

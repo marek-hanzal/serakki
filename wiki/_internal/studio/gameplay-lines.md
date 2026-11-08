@@ -2,21 +2,21 @@
 
 ## Lines
 
-Hint: Line Definition, Production Binding, Default Production, Immediate Start
+Hint: Line Definition, Production Binding, Action Production, Immediate Start
 
-A Line defines a name, description, inputs and Outcomes. The Production capability owns its timed Production Lines and optional authored Default. Each Production Line carries its recipe, UID, work duration, optional Artwork, interface, availability and visibility. Intervals each own a duration and direct Outcome plans.
+A Line defines a name, description, inputs and Outcomes. The Production capability owns its timed Production Lines. Each Production Line carries its recipe, UID, work duration, optional Artwork, interface, availability and visibility. Intervals each own a duration and direct Outcome plans.
 
 An optional Reaction binds an Item-local Condition to direct Outcomes in `sequence`, `roll` or `roll-set` form. For example, a lever can watch for a nearby marker and change the room. A true Condition opens an armed activation. The optional plan Available Condition must pass, and all selected Outcomes settle atomically. An unavailable plan or blocked Outcome leaves it waiting for a later fixed step. Success or no-op completes the activation. False cancels/rearms it; a completed activation stays settled while true. Fresh instances start armed, and saved activation state resumes without dispatch during load. Each Reaction retains its own identity and activation state. Reactions have no Lines, Material/Counter inputs or Lock; reusable requirements use ordinary Available Conditions.
 
 A Production Line can select Artwork for its visual backdrop in Item Detail. This Artwork assignment belongs to the timed Line.
 
-A Production Line’s `ui` is independent of the Item interface. The **Default** interface shows inputs. **Simple** hides that panel while retaining the requirements and normal work controls.
+A Production Line’s `ui` is independent of the Item interface. The **Detailed** interface (`ui: "default"`) shows inputs. **Simple** hides that panel while retaining the requirements and normal work controls.
 
-Select **Default** on the intended Production Line. Studio sets `production.defaultLineUid` to that row’s UID and clears it if the row is removed. The Default Production trigger follows the effective selection. A player can override it for one live Item. That choice belongs to Runtime and saves.
+Choose **Item interface → Action** to show the Item’s single recipe as one action, or **Primary activation → Action** to start it directly on click. Either choice requires exactly one Production recipe. For multiple recipes, choose **Production** interface and **Open** activation; the player selects an exact recipe. No recipe is a fallback or favorite.
 
 Only Production owns paid Jobs. A manual action or Order starts immediately when the owner is idle, Available and Run while pass and the complete recipe is ready. It atomically pays Counter costs and consumes materials, or refuses without retaining a request. Zero-duration work attempts its Outcomes immediately; blocked output retains the paid Job. Interval outcomes remain atomic; a refused start consumes that pulse and retries only at the next period.
 
-Order is `{ type: "order", target: { type: "query", itemUid: targetItemUid, distance: "near-close" }, productionUid, available? }`, or `target: { type: "self" }` for the actual Item subject. Choose an exact Production Line UID from that target's `production.lines`. Order addresses a specific Production Line independently of Default selection. Self belongs to the actual Apply/Receive participant, not the author; every possible subject must own the selected Production.
+Order is `{ type: "order", target: { type: "query", itemUid: targetItemUid, distance: "near-close" }, productionUid, available? }`, or `target: { type: "self" }` for the actual Item subject. Choose an exact Production Line UID from that target's `production.lines`. Order addresses a specific Production Line by its exact identity. Self belongs to the actual Apply/Receive participant, not the author; every possible subject must own the selected Production.
 
 One Order tries current Board candidates in reach from the captured physical origin, nearest first with deterministic ties. It immediately starts the first idle candidate with passing Available and Run while and complete material/Counter inputs. Nobody ready blocks the whole owning attempt. Start and sibling Outcomes commit atomically; a later blocked sibling rolls payment and work back. Waiting Reactions retry under their existing activation policy; Intervals try again at their next pulse. Zero-duration completion runs synchronously under the shared finite Outcome cascade allowance. Invalid references and defects retain their error channel. Graph order-outcome is a command reference, not an Item-producing relationship.
 

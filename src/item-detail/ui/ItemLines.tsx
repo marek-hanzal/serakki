@@ -4,7 +4,7 @@ import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { Info, Star } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
@@ -12,12 +12,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
 import { ItemLineBackdrop } from "~/item-detail/ui/ItemLineBackdrop";
-import { useItemLineDefaultController } from "~/item-detail/ui/useItemLineDefaultController";
 import { useItemLinesStatus } from "~/item-detail/ui/useItemLinesStatus";
 import type { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { Tooltip } from "~/ui/ui/Tooltip";
-import { LinkButton } from "~/ui/ui/LinkButton";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
 import { useItemLineProgress } from "~/item-detail/ui/useItemLineProgress";
@@ -45,7 +41,6 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly ownerItemUid: IdSchema.Type;
 	readonly line: ProductionLineSchema.Type;
 	readonly runtimeMs: number;
-	readonly allowDefaultSelection: boolean;
 	readonly makeDisabled: boolean;
 	readonly materialVisualAvailable: boolean;
 	readonly playReady: boolean;
@@ -86,7 +81,6 @@ const ItemLineProgressBackdrop = ({
 const ItemLine = ({
 	line,
 	runtimeMs,
-	allowDefaultSelection,
 	makeDisabled,
 	materialVisualAvailable,
 	playReady,
@@ -95,8 +89,6 @@ const ItemLine = ({
 	status,
 	...props
 }: ItemLineProps) => {
-	const game = useGameEngine();
-	const { translate } = useGameTranslation();
 	const { translateHintFn } = useGamePackTranslation();
 
 	const present = useIsPresent();
@@ -105,13 +97,6 @@ const ItemLine = ({
 		ownerItemId: props.ownerItemId,
 		productionUid: props.productionUid,
 		disabled: disabled || makeDisabled,
-	});
-	const defaultController = useItemLineDefaultController({
-		ownerItemId: props.ownerItemId,
-		productionUid: props.productionUid,
-		authoredDefault:
-			game.config.itemById.get(props.ownerItemUid)?.production?.defaultLineUid === line.uid,
-		disabled,
 	});
 	const state = status?.state ?? "idle";
 	const canActivate =
@@ -149,34 +134,6 @@ const ItemLine = ({
 							ruleDisabled={ruleDisabled}
 						/>
 					)
-				}
-				leadingControl={
-					allowDefaultSelection ? (
-						<Tooltip
-							disabled={ruleDisabled}
-							content={
-								defaultController.selected
-									? translate("Stop using this as the item's default recipe.")
-									: translate("Make this the item's default recipe.")
-							}
-						>
-							<LinkButton
-								data-action="toggle default production line"
-								className="grid size-14 shrink-0 place-items-center rounded-lg text-muted transition-[color,background-color,opacity] duration-300 hover:bg-surface-raised/50 data-[ui-selected=false]:opacity-60 data-[ui-selected=true]:text-accent"
-								disabled={defaultController.disabled}
-								cursorIntent={defaultController.pending ? "wait" : undefined}
-								onClick={defaultController.toggleFn}
-								{...readDataUiFn({
-									dataUi: "ItemLineDefault",
-									state: {
-										selected: defaultController.selected,
-									},
-								})}
-							>
-								<Star className="size-8" />
-							</LinkButton>
-						</Tooltip>
-					) : null
 				}
 				actions={
 					<ItemLineWorkControls
@@ -247,7 +204,6 @@ const ItemLine = ({
 
 export const ItemLines = ({
 	lines,
-	allowDefaultSelection,
 	disabledLineUids,
 	lineBlockingHints,
 	materialVisualAvailableLineUids,
@@ -258,7 +214,6 @@ export const ItemLines = ({
 	makeDisabled,
 }: {
 	readonly lines: useItemDetailSceneController.Detail["lines"];
-	readonly allowDefaultSelection: boolean;
 	readonly disabledLineUids: readonly string[];
 	readonly lineBlockingHints: Readonly<Record<string, readLineBlockingHintFn.Result | undefined>>;
 	readonly materialVisualAvailableLineUids: readonly string[];
@@ -280,7 +235,6 @@ export const ItemLines = ({
 						line={line}
 						ownerItemUid={ownerItemUid}
 						runtimeMs={line.runtimeMs}
-						allowDefaultSelection={allowDefaultSelection}
 						ruleDisabled={disabledLineUids.includes(line.uid)}
 						materialVisualAvailable={materialVisualAvailableLineUids.includes(line.uid)}
 						playReady={playReadyLineUids.includes(line.uid)}

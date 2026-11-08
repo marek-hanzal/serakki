@@ -1,9 +1,8 @@
-import { Effect, Option } from "effect";
+import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { DefaultLineUnavailableError } from "~/production-job/error/DefaultLineUnavailableError";
-import { narrowLineOwnerItemFn } from "~/production-job/fn/narrowLineOwnerItemFn";
-import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
+import { ActionLineUnavailableError } from "~/production-job/error/ActionLineUnavailableError";
+import { readActionLineFn } from "~/production/fn/readActionLineFn";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -11,7 +10,7 @@ import type { BoardItemReference } from "~/item-interaction/type/BoardItemRefere
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import { BoardItemReferenceConflictError } from "~/item-interaction/error/BoardItemReferenceConflictError";
 
-export namespace readDefaultLineStartTargetFx {
+export namespace readActionLineStartTargetFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
@@ -19,12 +18,12 @@ export namespace readDefaultLineStartTargetFx {
 	}
 }
 
-/** Resolves the current visible Default for a player start action without changing its selection. */
-export const readDefaultLineStartTargetFx = Effect.fnUntraced(function* ({
+/** Resolves the exact live owner’s sole visible recipe for an Action. */
+export const readActionLineStartTargetFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	runtime,
 	ownerIdentity,
-}: readDefaultLineStartTargetFx.Props) {
+}: readActionLineStartTargetFx.Props) {
 	const owner =
 		ownerIdentity === undefined
 			? yield* readRuntimeItemByIdFx({
@@ -44,22 +43,12 @@ export const readDefaultLineStartTargetFx = Effect.fnUntraced(function* ({
 				itemId: ownerItemId,
 			}),
 		);
-	const ownerItem = Option.getOrUndefined(narrowLineOwnerItemFn(owner.item));
-	if (ownerItem === undefined) {
-		return yield* Effect.fail(
-			new DefaultLineUnavailableError({
-				ownerItemId,
-			}),
-		);
-	}
-	const line = readEffectiveLineFn({
-		ownerItemId,
-		ownerItem,
-		runtime,
+	const line = readActionLineFn({
+		item: owner.item,
 	});
 	if (line === undefined) {
 		return yield* Effect.fail(
-			new DefaultLineUnavailableError({
+			new ActionLineUnavailableError({
 				ownerItemId,
 			}),
 		);
@@ -75,7 +64,7 @@ export const readDefaultLineStartTargetFx = Effect.fnUntraced(function* ({
 	});
 	if (!gate.active) {
 		return yield* Effect.fail(
-			new DefaultLineUnavailableError({
+			new ActionLineUnavailableError({
 				ownerItemId,
 			}),
 		);

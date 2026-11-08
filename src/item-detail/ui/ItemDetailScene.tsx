@@ -1,7 +1,7 @@
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
-import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
-import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
+import { ItemDetailProduction } from "~/item-detail/ui/ItemDetailProduction";
+import { ItemDetailAction } from "~/item-detail/ui/ItemDetailAction";
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
@@ -75,7 +75,7 @@ const ItemDetailContent = ({
 				ui: "production",
 			},
 			(detail) => (
-				<ItemDetailDefault
+				<ItemDetailProduction
 					detail={detail}
 					disabled={controller.disabled}
 					stale={stale}
@@ -85,10 +85,10 @@ const ItemDetailContent = ({
 		)
 		.with(
 			{
-				ui: "simple-production",
+				ui: "action",
 			},
 			(detail) => (
-				<ItemDetailSimple
+				<ItemDetailAction
 					detail={detail}
 					disabled={controller.disabled}
 					stale={stale}

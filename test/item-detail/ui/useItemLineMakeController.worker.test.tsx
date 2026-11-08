@@ -192,10 +192,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 						watchId,
 					},
 					ownerItemId: owner.itemId,
-					selection: {
-						kind: "production",
-						productionUid: line.productionUid,
-					},
+					productionUid: line.productionUid,
 				},
 			}),
 		).rejects.toMatchObject({

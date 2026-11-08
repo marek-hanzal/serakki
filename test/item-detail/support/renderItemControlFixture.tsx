@@ -22,11 +22,9 @@ export const line: GameViewSchema.DetailLine = {
 	productionUid: "production:a",
 	enabled: true,
 	runtimeMs: 100,
-	selectedDefault: true,
 	materialVisualAvailable: true,
 	playReady: false,
 	controls: {
-		canSelectDefault: true,
 		canCancel: true,
 	},
 	work: {
@@ -39,8 +37,7 @@ export const line: GameViewSchema.DetailLine = {
 };
 export const detail: GameViewSchema.Detail = {
 	...createDetailProjectionFn("owner-definition", "owner:a"),
-	defaultProductionUid: line.productionUid,
-	defaultLine: line,
+	actionLine: null,
 	canMake: true,
 	lines: [
 		line,

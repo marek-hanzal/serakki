@@ -44,7 +44,7 @@ export const configInput = {
 	},
 	items: {
 		water: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "water",
@@ -57,7 +57,7 @@ export const configInput = {
 			},
 		},
 		stone: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "stone",

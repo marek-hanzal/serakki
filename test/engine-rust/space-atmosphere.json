@@ -1,54 +1,259 @@
 {
-  "config": {
-    "meta": { "id": "space-atmosphere", "title": "Space and Atmosphere", "defaultSpaceSize": { "width": 3, "height": 1 } },
-    "resources": { "hero": "image:fixture" }, "cursors": {},
-    "materials": [{ "uid": "material:fixture", "title": "Fixture", "artworkUid": "artwork:fixture" }],
-    "atmospheres": [
-      { "uid": "clear", "title": "Clear", "lighting": { "shadowCapacity": 1, "frames": [] } },
-      { "uid": "warm", "title": "Warm", "lighting": { "shadowCapacity": 1, "frames": [] } },
-      { "uid": "cold", "title": "Cold", "lighting": { "shadowCapacity": 1, "frames": [] } }
-    ],
-    "spaces": [
-      { "uid": "home", "title": "Home", "atmosphereUid": "clear", "width": 3, "height": 1, "mask": [], "board": [] },
-      { "uid": "remote", "title": "Remote", "atmosphereUid": "clear", "width": 2, "height": 1, "mask": [], "board": [] },
-      { "uid": "room", "title": "Room", "atmosphereUid": "clear", "width": 2, "height": 1, "mask": [],
-        "board": [{ "itemUid": "token", "x": 1, "y": 0 }, { "itemUid": "seed", "x": 0, "y": 0 }] },
-      { "uid": "replacement", "title": "Replacement", "atmosphereUid": "cold", "width": 1, "height": 1, "mask": [],
-        "board": [{ "itemUid": "seed", "x": 0, "y": 0 }] }
-    ],
-    "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["home", "remote"] },
-    "items": {
-      "carrier": {
-        "uid": "carrier", "title": "Carrier", "ui": "detail", "trigger": "open", "progress": "default",
-        "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": [],
-        "counters": [{ "uid": "charge", "title": "Charge", "initial": 5, "min": 0, "max": 10 }],
-        "production": { "lines": [{ "uid": "carrier-idle", "title": "Idle", "runtimeMs": 1000, "ui": "default", "input": [] }] }
-      },
-      "seed": {
-        "uid": "seed", "title": "Seed", "ui": "detail", "trigger": "open", "progress": "default",
-        "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": [],
-        "counters": [{ "uid": "quality", "title": "Quality", "initial": 0.25, "min": 0, "max": 1 }],
-        "interval": [{ "uid": "phase", "intervalMs": 1000, "type": "sequence", "outcome": [] }],
-        "production": { "lines": [{ "uid": "seed-idle", "title": "Idle", "runtimeMs": 1000, "ui": "default", "input": [] }] }
-      },
-      "token": {
-        "uid": "token", "title": "Token", "ui": "detail", "trigger": "open", "progress": "default",
-        "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": []
-      }
-    }
-  },
-  "state": {
-    "time": 720, "simpleMode": false, "entrySeen": false,
-    "cheats": { "enabled": false, "everEnabled": false, "speedUpGameplay": false },
-    "currentSpace": "[\"global\",\"home\"]", "previousSpace": "[\"global\",\"remote\"]",
-    "spaceUidByInstance": { "[\"global\",\"home\"]": "home", "[\"global\",\"remote\"]": "remote" },
-    "items": [
-      { "id": "owner", "itemUid": "carrier", "counters": { "charge": { "value": 5 } },
-        "location": { "scope": "board", "space": "[\"global\",\"home\"]", "position": { "x": 0, "y": 0 } } },
-      { "id": "peer", "itemUid": "carrier", "counters": { "charge": { "value": 5 } },
-        "location": { "scope": "board", "space": "[\"global\",\"remote\"]", "position": { "x": 0, "y": 0 } } }
-    ],
-    "jobs": [{ "id": "peer-job", "ownerItemId": "peer", "productionUid": "carrier-idle", "durationMs": 1000, "remainingMs": 600 }],
-    "defaultProductionByOwnerItemId": { "peer": "carrier-idle" }
-  }
+	"config": {
+		"meta": {
+			"id": "space-atmosphere",
+			"title": "Space and Atmosphere",
+			"defaultSpaceSize": {
+				"width": 3,
+				"height": 1
+			}
+		},
+		"resources": {
+			"hero": "image:fixture"
+		},
+		"cursors": {},
+		"materials": [
+			{
+				"uid": "material:fixture",
+				"title": "Fixture",
+				"artworkUid": "artwork:fixture"
+			}
+		],
+		"atmospheres": [
+			{
+				"uid": "clear",
+				"title": "Clear",
+				"lighting": {
+					"shadowCapacity": 1,
+					"frames": []
+				}
+			},
+			{
+				"uid": "warm",
+				"title": "Warm",
+				"lighting": {
+					"shadowCapacity": 1,
+					"frames": []
+				}
+			},
+			{
+				"uid": "cold",
+				"title": "Cold",
+				"lighting": {
+					"shadowCapacity": 1,
+					"frames": []
+				}
+			}
+		],
+		"spaces": [
+			{
+				"uid": "home",
+				"title": "Home",
+				"atmosphereUid": "clear",
+				"width": 3,
+				"height": 1,
+				"mask": [],
+				"board": []
+			},
+			{
+				"uid": "remote",
+				"title": "Remote",
+				"atmosphereUid": "clear",
+				"width": 2,
+				"height": 1,
+				"mask": [],
+				"board": []
+			},
+			{
+				"uid": "room",
+				"title": "Room",
+				"atmosphereUid": "clear",
+				"width": 2,
+				"height": 1,
+				"mask": [],
+				"board": [
+					{
+						"itemUid": "token",
+						"x": 1,
+						"y": 0
+					},
+					{
+						"itemUid": "seed",
+						"x": 0,
+						"y": 0
+					}
+				]
+			},
+			{
+				"uid": "replacement",
+				"title": "Replacement",
+				"atmosphereUid": "cold",
+				"width": 1,
+				"height": 1,
+				"mask": [],
+				"board": [
+					{
+						"itemUid": "seed",
+						"x": 0,
+						"y": 0
+					}
+				]
+			}
+		],
+		"start": {
+			"time": 720,
+			"currentSpaceUid": "home",
+			"initialSpaceUids": [
+				"home",
+				"remote"
+			]
+		},
+		"items": {
+			"carrier": {
+				"uid": "carrier",
+				"title": "Carrier",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"scale": 1,
+					"materialUid": "material:fixture"
+				},
+				"conditions": [],
+				"counters": [
+					{
+						"uid": "charge",
+						"title": "Charge",
+						"initial": 5,
+						"min": 0,
+						"max": 10
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"uid": "carrier-idle",
+							"title": "Idle",
+							"runtimeMs": 1000,
+							"ui": "default",
+							"input": []
+						}
+					]
+				}
+			},
+			"seed": {
+				"uid": "seed",
+				"title": "Seed",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"scale": 1,
+					"materialUid": "material:fixture"
+				},
+				"conditions": [],
+				"counters": [
+					{
+						"uid": "quality",
+						"title": "Quality",
+						"initial": 0.25,
+						"min": 0,
+						"max": 1
+					}
+				],
+				"interval": [
+					{
+						"uid": "phase",
+						"intervalMs": 1000,
+						"type": "sequence",
+						"outcome": []
+					}
+				],
+				"production": {
+					"lines": [
+						{
+							"uid": "seed-idle",
+							"title": "Idle",
+							"runtimeMs": 1000,
+							"ui": "default",
+							"input": []
+						}
+					]
+				}
+			},
+			"token": {
+				"uid": "token",
+				"title": "Token",
+				"ui": "detail",
+				"trigger": "open",
+				"progress": "default",
+				"artwork": {
+					"scale": 1,
+					"materialUid": "material:fixture"
+				},
+				"conditions": []
+			}
+		}
+	},
+	"state": {
+		"time": 720,
+		"simpleMode": false,
+		"entrySeen": false,
+		"cheats": {
+			"enabled": false,
+			"everEnabled": false,
+			"speedUpGameplay": false
+		},
+		"currentSpace": "[\"global\",\"home\"]",
+		"previousSpace": "[\"global\",\"remote\"]",
+		"spaceUidByInstance": {
+			"[\"global\",\"home\"]": "home",
+			"[\"global\",\"remote\"]": "remote"
+		},
+		"items": [
+			{
+				"id": "owner",
+				"itemUid": "carrier",
+				"counters": {
+					"charge": {
+						"value": 5
+					}
+				},
+				"location": {
+					"scope": "board",
+					"space": "[\"global\",\"home\"]",
+					"position": {
+						"x": 0,
+						"y": 0
+					}
+				}
+			},
+			{
+				"id": "peer",
+				"itemUid": "carrier",
+				"counters": {
+					"charge": {
+						"value": 5
+					}
+				},
+				"location": {
+					"scope": "board",
+					"space": "[\"global\",\"remote\"]",
+					"position": {
+						"x": 0,
+						"y": 0
+					}
+				}
+			}
+		],
+		"jobs": [
+			{
+				"id": "peer-job",
+				"ownerItemId": "peer",
+				"productionUid": "carrier-idle",
+				"durationMs": 1000,
+				"remainingMs": 600
+			}
+		]
+	}
 }

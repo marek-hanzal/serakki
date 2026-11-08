@@ -8,7 +8,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { sampleAtmosphereEnvironmentFn } from "~/atmosphere/fn/sampleAtmosphereEnvironmentFn";
@@ -58,7 +58,7 @@ it("changes three independent room instances through an ordinary Item Line and r
 						location.scope === "board" &&
 						location.space === space,
 				)!;
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: actor.id,
 				});
 				yield* advanceRuntimeElapsedFx({

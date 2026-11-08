@@ -64,7 +64,7 @@ const GraphOperationDetails = ({
 			{
 				kind: "line",
 			},
-			({ data, default: isDefault }) => (
+			({ data }) => (
 				<DetailFacts columns={3}>
 					<DetailFact
 						label="Base duration"
@@ -73,10 +73,6 @@ const GraphOperationDetails = ({
 					<DetailFact
 						label="When it runs"
 						value="Manually"
-					/>
-					<DetailFact
-						label="Default"
-						value={isDefault ? "Yes" : "No"}
 					/>
 					<ConditionFact
 						field="visible"

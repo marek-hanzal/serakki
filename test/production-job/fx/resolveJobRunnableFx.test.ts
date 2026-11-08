@@ -79,7 +79,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		owner: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			uid: "owner",
 			progress: "default",

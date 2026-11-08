@@ -64,7 +64,7 @@ export const projectFn = (
 				return [
 					uid,
 					{
-						ui: "simple-production",
+						ui: "detail",
 						trigger: "open",
 						uid,
 						progress: "default",

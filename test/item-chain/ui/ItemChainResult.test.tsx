@@ -272,7 +272,6 @@ it("retains parallel outcomes, alternatives and return cycles under their source
 					runtimeMs: 1000,
 					visible: "condition:daytime",
 				},
-				default: false,
 			},
 			{
 				id: "interaction",
@@ -494,7 +493,6 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 					"lines",
 					0,
 				],
-				default: false,
 				selfItemUids: [
 					owner.logic.ownerItemUid,
 				],

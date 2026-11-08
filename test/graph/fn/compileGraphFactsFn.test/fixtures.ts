@@ -13,7 +13,7 @@ export const queryFn = (itemUid: string, distance = "far") => ({
 	distance,
 });
 export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
-	ui: "simple-production",
+	ui: "detail",
 	trigger: "open",
 	...timeConditions,
 	uid,

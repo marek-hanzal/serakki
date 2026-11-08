@@ -12,7 +12,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import {
 	itemOutcome,
 	tableFn,
@@ -259,7 +259,7 @@ describe("Previous Space", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: "owner-live",
 				});
 				yield* advanceRuntimeElapsedFx({

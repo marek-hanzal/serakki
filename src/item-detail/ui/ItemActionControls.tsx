@@ -3,12 +3,12 @@ import { LoaderCircle, Play } from "lucide-react";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
-import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
+import { useItemActionController } from "~/item-detail/ui/useItemActionController";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
-interface ItemSimpleDefaultControlsProps {
+interface ItemActionControlsProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
@@ -16,7 +16,7 @@ interface ItemSimpleDefaultControlsProps {
 	readonly line?: ProductionLineSchema.Type;
 }
 
-const SimpleDefaultAction = ({
+const ActionButton = ({
 	detail,
 	line,
 	ownerItemId,
@@ -31,22 +31,22 @@ const SimpleDefaultAction = ({
 	const unavailable =
 		disabled ||
 		ownerItemId === undefined ||
-		detail.defaultLineDisabled ||
+		detail.actionLineDisabled ||
 		!detail.canMake ||
 		detail.activeJob !== undefined;
-	const controller = useItemSimpleDefaultController({
+	const controller = useItemActionController({
 		ownerItemId,
 		productionUid: line.uid,
 		disabled: unavailable,
-		ready: detail.defaultLinePlayReady,
+		ready: detail.actionLinePlayReady,
 	});
 	return (
 		<PrimaryButton
 			data-action={`start production ${line.title}`}
-			data-ui="ItemSimpleDefaultAction"
+			data-ui="ItemActionButton"
 			className="min-h-14 w-full gap-3 px-6 py-3 text-xl whitespace-normal"
-			disabled={unavailable || !detail.defaultLinePlayReady || controller.pending}
-			cursorIntent={controller.pending && !detail.defaultLineDisabled ? "wait" : undefined}
+			disabled={unavailable || !detail.actionLinePlayReady || controller.pending}
+			cursorIntent={controller.pending && !detail.actionLineDisabled ? "wait" : undefined}
 			onClick={controller.startFn}
 		>
 			{controller.pending ? (
@@ -59,23 +59,23 @@ const SimpleDefaultAction = ({
 	);
 };
 
-/** Simple presentations share one start action and the winning rule's explanation. */
-export const ItemSimpleDefaultControls = ({
+/** Action presents its exact recipe and the winning rule's explanation. */
+export const ItemActionControls = ({
 	detail,
 	line,
 	disabled,
 	stale,
 	target,
-}: ItemSimpleDefaultControlsProps) => {
+}: ItemActionControlsProps) => {
 	const { translateHintFn } = useGamePackTranslation();
 	const hint =
-		detail.defaultLineDisabled &&
-		detail.defaultLine !== undefined &&
-		detail.defaultLineBlockingHint !== undefined
+		detail.actionLineDisabled &&
+		detail.actionLine !== undefined &&
+		detail.actionLineBlockingHint !== undefined
 			? translateHintFn(
 					detail.itemUid,
-					detail.defaultLineBlockingHint.conditionUid,
-					detail.defaultLineBlockingHint.hint,
+					detail.actionLineBlockingHint.conditionUid,
+					detail.actionLineBlockingHint.hint,
 				)
 			: undefined;
 	if (stale || (line === undefined && hint === undefined)) return null;
@@ -83,15 +83,15 @@ export const ItemSimpleDefaultControls = ({
 		<div
 			className="grid shrink-0 gap-3"
 			{...readDataUiFn({
-				dataUi: "ItemSimpleDefaultLine",
+				dataUi: "ItemActionLine",
 				state: {
-					cursor: detail.defaultLineDisabled ? "not-allowed" : undefined,
+					cursor: detail.actionLineDisabled ? "not-allowed" : undefined,
 				},
 			})}
 			data-line-uid={line?.uid}
 		>
 			{line === undefined ? null : (
-				<SimpleDefaultAction
+				<ActionButton
 					detail={detail}
 					line={line}
 					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
@@ -101,7 +101,7 @@ export const ItemSimpleDefaultControls = ({
 			{hint === undefined ? null : (
 				<p
 					className="border-t border-line pt-4 text-sm whitespace-pre-wrap text-muted"
-					data-ui="ItemSimpleDefaultBlockingHint"
+					data-ui="ItemActionBlockingHint"
 				>
 					{hint}
 				</p>

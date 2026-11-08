@@ -4,15 +4,9 @@ import type { BoardLineStatusSchema } from "~/studio-board/schema/BoardLineStatu
 
 /** Human and machine status share one projection; text adds no admission decisions. */
 export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): string => {
-	const selected = status.lines.find(
-		(line) =>
-			status.defaultProductionUid !== null &&
-			line.productionUid === status.defaultProductionUid,
-	);
 	const output = [
 		`Item: ${readSingleLineValueFn(status.title)} [definition:${readSingleLineValueFn(status.itemUid)}; instance:${readSingleLineValueFn(status.ownerItemId)}]`,
 		`Board: Space ${readSingleLineValueFn(status.location.space)} (${status.location.position.x}, ${status.location.position.y})`,
-		`Default manual line: ${selected === undefined ? "none" : `${readSingleLineValueFn(selected.title)} [${readSingleLineValueFn(selected.productionUid)}]`}`,
 	];
 	output.push("Active jobs:");
 	if (status.jobs.length === 0) output.push("  none.");
@@ -28,7 +22,7 @@ export const formatBoardLineStatusFn = (status: BoardLineStatusSchema.Type): str
 	if (status.lines.length === 0) output.push("  No manual production lines.");
 	for (const line of status.lines) {
 		output.push(
-			`  - ${readSingleLineValueFn(line.title)} [${readSingleLineValueFn(line.productionUid)}]${selected?.productionUid === line.productionUid ? " (Default)" : ""}`,
+			`  - ${readSingleLineValueFn(line.title)} [${readSingleLineValueFn(line.productionUid)}]`,
 			`    Shown: ${line.shown}; enabled: ${line.enabled}; inputs ready for a new start: ${line.inputsReady}.`,
 			`    New start allowed: ${line.start.allowed}; blockers: ${escapeJsonLineSeparatorsFn(JSON.stringify(line.start.blockers))}.`,
 			`    Inputs by zero-based index: ${line.inputs.length === 0 ? "none" : escapeJsonLineSeparatorsFn(JSON.stringify(line.inputs))}.`,

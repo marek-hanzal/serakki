@@ -4,7 +4,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
+
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { completeJobTransitionFx } from "~/production-job/fx/completeJobTransitionFx";
 
@@ -36,11 +36,6 @@ it("keeps two owned recipes isolated through explicit atomic starts and completi
 	Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareJobLineFx();
-			yield* setLineSelectionFx({
-				ownerItemId: "runtime:forge",
-				selection: "default",
-				productionUid: slow.uid,
-			});
 			const before = yield* readRuntimeFx();
 			const { job, runtime, facts } = yield* startLineRuntimeFx({
 				ownerItemId: "runtime:forge",
@@ -48,7 +43,6 @@ it("keeps two owned recipes isolated through explicit atomic starts and completi
 				runtime: before,
 			});
 			expect(job.durationMs).toBe(1000);
-			expect(runtime.defaultProductionByOwnerItemId["runtime:forge"]).toBe(slow.uid);
 			expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(3);
 			expect(facts.filter(({ type }) => type === "item:consumed")).toHaveLength(3);
 			for (const tool of before.items.filter(({ item }) => item.uid === "tool"))

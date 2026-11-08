@@ -50,7 +50,7 @@ const items = {
 		uid: ItemUid.axe,
 		title: "Axe",
 		description: "Drag the axe onto the log. You keep the axe.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -84,7 +84,7 @@ const items = {
 		uid: ItemUid.log,
 		title: "Log",
 		description: "Wood for the fire. Split it with the axe first.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -97,7 +97,7 @@ const items = {
 		uid: ItemUid.wood,
 		title: "Firewood",
 		description: "Much more willing to burn now.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -110,7 +110,7 @@ const items = {
 		uid: ItemUid.flint,
 		title: "Fire starter",
 		description: "Drag the fire starter onto the prepared firepit.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -144,7 +144,7 @@ const items = {
 		uid: ItemUid.camp,
 		title: "Prepared firepit",
 		description: "The wood is ready. All it needs is a spark.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -157,7 +157,7 @@ const items = {
 		uid: ItemUid.fire,
 		title: "Campfire",
 		description: "Some warmth. And your first discovery.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -170,7 +170,7 @@ const items = {
 		uid: ItemUid.puppy,
 		title: "Curious puppy",
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -195,7 +195,7 @@ const items = {
 		uid: ItemUid.pillow,
 		title: "Pillow",
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -236,7 +236,7 @@ const items = {
 		uid: ItemUid.playfulPuppy,
 		title: "Puppy with a pillow",
 		description: "Well, that took all of two seconds.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -272,7 +272,7 @@ const items = {
 		uid: ItemUid.fluff,
 		title: "Pillow stuffing",
 		description: "The pillow had a rich inner life. Now it's outside.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -285,7 +285,7 @@ const items = {
 		uid: ItemUid.stone,
 		title: "Stone",
 		description: "A pile of wood alone does not make a proper firepit.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {
@@ -361,15 +361,14 @@ const items = {
 		uid: ItemUid.woodlandPortal,
 		title: "Portal to the clearing",
 		description: "There is more to explore beyond this portal.",
-		ui: "simple-production",
-		trigger: "default-production",
+		ui: "action",
+		trigger: "action",
 		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "woodland-portal-art",
 		},
 		production: {
-			defaultLineUid: "production:visit-woodland",
 			lines: [
 				{
 					uid: "production:visit-woodland",
@@ -398,15 +397,14 @@ const items = {
 		uid: ItemUid.returnPortal,
 		title: "Portal to the campfire",
 		description: "The way back. The campfire will wait for you.",
-		ui: "simple-production",
-		trigger: "default-production",
+		ui: "action",
+		trigger: "action",
 		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "return-portal-art",
 		},
 		production: {
-			defaultLineUid: "production:return-to-campfire",
 			lines: [
 				{
 					uid: "production:return-to-campfire",
@@ -435,7 +433,7 @@ const items = {
 		uid: ItemUid.fawn,
 		title: "Fawn",
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		artwork: {

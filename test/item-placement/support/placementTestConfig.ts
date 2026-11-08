@@ -7,7 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const simpleItem = ({ id }: { id: string }) => {
 	return {
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		...timeConditions,
 		uid: id,

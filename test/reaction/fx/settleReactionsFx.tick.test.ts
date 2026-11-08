@@ -10,7 +10,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
@@ -43,7 +43,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 					itemUid,
 					location: locationFn(x),
 				});
-			yield* startDefaultLineFx({
+			yield* startActionLineFx({
 				ownerItemId: "z:source",
 			});
 			const store = yield* RuntimeStoreFx;

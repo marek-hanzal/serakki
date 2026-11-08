@@ -141,7 +141,6 @@ export const configFn = () => {
 				...base.items.tool,
 
 				production: {
-					defaultLineUid: "switch",
 					lines: [
 						{
 							...line,

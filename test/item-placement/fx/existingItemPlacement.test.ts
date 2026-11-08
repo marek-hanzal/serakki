@@ -69,9 +69,6 @@ const fixtureFn = (): RuntimeSchema.Type => {
 			[inventory]: "home",
 		},
 		jobs: [],
-		defaultProductionByOwnerItemId: {
-			source: null,
-		},
 		items: [
 			itemFn("owner", "origin", boardFn(1, 1)),
 			{
@@ -124,9 +121,6 @@ it("relocates Board identities in draft order without losing passive state or In
 			]);
 			expect(first.runtime.items[3]).toBe(runtime.items[3]);
 			expect(first.runtime.items[4]).toBe(runtime.items[4]);
-			expect(first.runtime.defaultProductionByOwnerItemId).toBe(
-				runtime.defaultProductionByOwnerItemId,
-			);
 			const second = yield* relocateBoardItemFx({
 				itemId: "other",
 				origin: boardFn(1, 1),

@@ -28,7 +28,6 @@ export const createStaticCounterConfigFn = () => {
 					},
 				],
 				production: {
-					defaultLineUid: "charge",
 					lines: [
 						{
 							uid: "charge",

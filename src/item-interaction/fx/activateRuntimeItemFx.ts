@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 
 export namespace activateRuntimeItemFx {
 	export interface Props {
@@ -24,7 +24,7 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 	if (owner === undefined || owner.location.space !== runtime.currentSpace)
 		return "stale" satisfies activateRuntimeItemFx.Result;
 	if (owner.item.trigger === "open") return "open" satisfies activateRuntimeItemFx.Result;
-	return yield* startDefaultLineFx({
+	return yield* startActionLineFx({
 		ownerItemId,
 		ownerIdentity: {
 			itemUid: reference.itemUid,
@@ -33,7 +33,7 @@ export const activateRuntimeItemFx = Effect.fnUntraced(function* ({
 	}).pipe(
 		Effect.as("accepted" as const),
 		Effect.catchTags({
-			DefaultLineUnavailableError: () => Effect.succeed("open" as const),
+			ActionLineUnavailableError: () => Effect.succeed("open" as const),
 			JobOwnerBusyError: () => Effect.succeed("open" as const),
 			LineRunUnavailableError: () => Effect.succeed("open" as const),
 			BoardItemReferenceConflictError: (error) =>

@@ -10,7 +10,7 @@ import { useItemDetailLayoutController } from "~/item-detail/ui/useItemDetailLay
 import { ItemDetailArtwork } from "~/item-detail/ui/ItemDetailArtwork";
 import { match } from "ts-pattern";
 
-interface ItemDetailDefaultProps {
+interface ItemDetailProductionProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
@@ -18,7 +18,12 @@ interface ItemDetailDefaultProps {
 }
 
 /** Derive the intro budget beside its measured row reserve; inherited variables would freeze it. */
-export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetailDefaultProps) => {
+export const ItemDetailProduction = ({
+	detail,
+	disabled,
+	stale,
+	target,
+}: ItemDetailProductionProps) => {
 	const header = useItemDetailLayoutController({
 		firstLineUid: stale ? undefined : detail.lines[0]?.uid,
 	});
@@ -51,7 +56,7 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 			ref={header.hostRef}
 			className="group/item-detail-layout [--ak-item-detail-info-width:min(var(--ak-item-detail-info-max-width),calc(100cqw-2.5rem))] [--ak-item-detail-intro-height:max(6rem,calc(100cqh-var(--ak-item-detail-line-space)-2.5rem))] [--ak-item-detail-artwork-size:min(var(--ak-item-detail-intro-height),calc((var(--ak-item-detail-info-width)-3rem)/2))] relative flex min-h-full flex-col before:grow-0 before:transition-[flex-grow] before:duration-300 before:ease-in-out after:grow-0 after:transition-[flex-grow] after:duration-300 after:ease-in-out data-[ui-has-lines=false]:before:grow-[0.5] data-[ui-has-lines=false]:after:grow-[0.5]"
 			{...readDataUiFn({
-				dataUi: "ItemDetailDefault",
+				dataUi: "ItemDetailProduction",
 				state: {
 					hasLines: !stale && detail.lines.length > 0,
 					measured: header.measured,
@@ -86,7 +91,6 @@ export const ItemDetailDefault = ({ detail, disabled, stale, target }: ItemDetai
 					key={lineIdentity.key}
 					lines={detail.lines}
 					ownerItemUid={detail.itemUid}
-					allowDefaultSelection={detail.ui === "production"}
 					disabledLineUids={detail.disabledLineUids}
 					lineBlockingHints={detail.lineBlockingHints}
 					materialVisualAvailableLineUids={detail.materialVisualAvailableLineUids}

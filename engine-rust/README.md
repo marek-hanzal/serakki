@@ -70,7 +70,7 @@ Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-firs
 alternating paths across overlapping selectors. Self and other Spaces cannot supply
 material. Consuming another Item aborts its paid Job without refund or output. A provisional
 Job precedes payment, every Counter pays before material destruction, and nested Inventories
-lose contents, work, Defaults and Atmospheres
+lose contents, work and Atmospheres
 without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
 input buffer, reservation or payment journal enters State.
 
@@ -130,7 +130,7 @@ Each step earns 0.0375 game minutes, freezes all selected Job continuation decis
 the complete cohort, then attempts ready outputs by stable ID. The current room runs every
 step; background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
 saved cursor survives hydration. Each step settles navigation before the next one, while
-only the final State and coalesced events publish. No Default automatically restarts work.
+only the final State and coalesced events publish. Paid work never automatically restarts.
 
 Intervals follow Jobs using the step-start identity/physical-space cohort. All clocks on one
 owner advance before its authored attempts; an unavailable or blocked pulse is consumed.
@@ -195,8 +195,8 @@ and exact 53-bit draws. Nested numeric seed tickets use the actual WASM host's S
 conversion. A fixed heap-owned ISAAC state preserves the bounded native recursion stack.
 
 The utility is headless. The Production request uses the shared operation vocabulary
-and a tool-shaped selection to exercise the core. The internal recorded ABI additionally
-accepts primary-admitted origins, Default selection, exact cancellation, the inner activation
+and an explicit recipe UID to exercise the core. The internal recorded ABI additionally
+accepts primary-admitted origins, exact cancellation, the inner single-recipe Action
 start, cheat Item commands and explicit Space reset. TS retains client admission and
 publication; the native dispatcher does not reproduce UI decisions.
 

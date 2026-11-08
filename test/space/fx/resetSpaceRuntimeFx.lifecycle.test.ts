@@ -98,10 +98,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 						},
 					},
 				],
-
-				defaultProductionByOwnerItemId: {
-					"runtime:forge": "line:forge:run",
-				},
 			};
 			const other = {
 				items: paid.items.map((item) => ({
@@ -117,10 +113,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					id: `other:${job.id}`,
 					ownerItemId: `other:${job.ownerItemId}`,
 				})),
-
-				defaultProductionByOwnerItemId: {
-					"other:runtime:forge": "line:forge:run",
-				},
 			};
 			const before = {
 				...source,
@@ -132,11 +124,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 					...source.jobs,
 					...other.jobs,
 				],
-
-				defaultProductionByOwnerItemId: {
-					...source.defaultProductionByOwnerItemId,
-					...other.defaultProductionByOwnerItemId,
-				},
 			};
 			yield* assertRuntimeFx({
 				runtime: before,
@@ -154,9 +141,6 @@ it("replaces one Board and its Inventory tree while retaining another Space's ex
 			expect(before.jobs).toHaveLength(2);
 			expect(after.items.filter(({ id }) => id.startsWith("other:"))).toEqual(other.items);
 			expect(after.jobs).toEqual(other.jobs);
-			expect(after.defaultProductionByOwnerItemId).toEqual(
-				other.defaultProductionByOwnerItemId,
-			);
 			expect(after.items.some(({ id }) => source.items.some((item) => item.id === id))).toBe(
 				false,
 			);

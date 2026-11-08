@@ -4,20 +4,20 @@ import { Effect } from "effect";
 import { act } from "react";
 import { expect, it } from "vitest";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
-import { alternateLine, board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
+import { board, mainLine, setup } from "./ItemLineControlAdmission.test/fixture";
 
 it.each([
 	"unavailable",
 	"hidden",
 ] as const)(
-	"retires a connected Simple action when the Worker projects %s and shows only the supplied hint",
+	"retires a connected Action when the Worker projects %s and shows only the supplied hint",
 	async (blocker) => {
 		const f = await setup({
-			ui: "simple-production",
+			ui: "action",
 			lineUi: "simple",
 		});
 		await f.renderFn();
-		const action = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
+		const action = f.buttonFn('[data-ui="ItemActionButton"]');
 		const disabled = {
 			...mainLine,
 			enabled: false,
@@ -33,7 +33,7 @@ it.each([
 		await act(async () => {
 			f.publishDetailFn({
 				...f.readDetailFn(),
-				defaultLine: disabled,
+				actionLine: disabled,
 				lines:
 					blocker === "hidden"
 						? []
@@ -46,62 +46,44 @@ it.each([
 		});
 		expect(f.requestFn).not.toHaveBeenCalled();
 		const current = f.container.querySelector<HTMLButtonElement>(
-			'[data-ui="ItemSimpleDefaultAction"]',
+			'[data-ui="ItemActionButton"]',
 		);
 		if (blocker === "hidden") expect(current).toBeNull();
 		else expect(current?.disabled).toBe(true);
-		expect(
-			f.container.querySelector('[data-ui="ItemSimpleDefaultBlockingHint"]')?.textContent,
-		).toBe(blocker === "hidden" ? undefined : "Find the missing flag first.");
+		expect(f.container.querySelector('[data-ui="ItemActionBlockingHint"]')?.textContent).toBe(
+			blocker === "hidden" ? undefined : "Find the missing flag first.",
+		);
 	},
 );
 
-it.each([
-	"default",
-	"job",
-] as const)(
-	"rejects a retained Simple start after projected %s changes before React publication",
-	async (supersession) => {
-		const f = await setup({
-			ui: "simple-production",
-			lineUi: "simple",
+it("rejects a retained Action start after a projected Job appears before React publication", async () => {
+	const f = await setup({
+		ui: "action",
+		lineUi: "simple",
+	});
+	await f.renderFn();
+	const action = f.buttonFn('[data-ui="ItemActionButton"]');
+	await act(async () => {
+		f.publishDetailFn({
+			...f.readDetailFn(),
+			activeJob: {
+				jobId: "job:new",
+				remainingMs: 800,
+				durationMs: 1000,
+			},
 		});
-		await f.renderFn();
-		const action = f.buttonFn('[data-ui="ItemSimpleDefaultAction"]');
-		await act(async () => {
-			const detail = f.readDetailFn();
-			f.publishDetailFn(
-				supersession === "default"
-					? {
-							...detail,
-							defaultProductionUid: alternateLine.productionUid,
-							defaultLine: alternateLine,
-							lines: [
-								alternateLine,
-							],
-						}
-					: {
-							...detail,
-							activeJob: {
-								jobId: "job:new",
-								remainingMs: 800,
-								durationMs: 1000,
-							},
-						},
-			);
-			expect(action.disabled).toBe(false);
-			action.click();
-		});
-		expect(f.requestFn).not.toHaveBeenCalled();
-	},
-);
+		expect(action.disabled).toBe(false);
+		action.click();
+	});
+	expect(f.requestFn).not.toHaveBeenCalled();
+});
 
 it.each([
 	"unavailable",
 	"hidden",
 	"watch",
 ] as const)(
-	"rejects connected Make and Default after %s supersedes their displayed projection",
+	"rejects connected Make after %s supersedes their displayed projection",
 	async (supersession) => {
 		const ready = {
 			...mainLine,
@@ -117,15 +99,12 @@ it.each([
 				...createDetailProjectionFn("owner", "owner:1"),
 				materialUid: "asset-water",
 				canMake: true,
-				defaultProductionUid: ready.productionUid,
-				defaultLine: ready,
 				lines: [
 					ready,
 				],
 			},
 		});
 		await f.renderFn();
-		const select = f.buttonFn('[data-action="toggle default production line"]');
 		const row = f.container.querySelector<HTMLElement>('[data-ui="ItemProductionRow"]');
 		await act(async () => {
 			const detail = f.readDetailFn();
@@ -142,7 +121,6 @@ it.each([
 								},
 							],
 			});
-			select.click();
 			row?.click();
 		});
 		expect(f.requestFn).not.toHaveBeenCalled();
@@ -172,8 +150,6 @@ it("rejects Stop for a replaced Job or Board before React removes the still conn
 				...createDetailProjectionFn("owner", "owner:1"),
 				materialUid: "asset-water",
 				canMake: true,
-				defaultProductionUid: running.productionUid,
-				defaultLine: running,
 				lines: [
 					running,
 				],
@@ -227,8 +203,6 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 			...createDetailProjectionFn("owner", "owner:1"),
 			materialUid: "asset-water",
 			canMake: true,
-			defaultProductionUid: running.productionUid,
-			defaultLine: running,
 			lines: [
 				running,
 			],
@@ -254,8 +228,10 @@ it("keeps accepted Stop available when a new start is not ready", async () => {
 	]);
 });
 
-it("opens live and definition observations without submitting an authored Default trigger", async () => {
-	const f = await setup();
+it("opens live and definition observations without submitting an authored Action trigger", async () => {
+	const f = await setup({
+		ui: "action",
+	});
 	await f.renderFn();
 	await act(async () =>
 		Effect.runPromise(

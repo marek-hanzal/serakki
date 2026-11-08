@@ -11,7 +11,7 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
+import { useItemActionController } from "~/item-detail/ui/useItemActionController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => ({
@@ -68,9 +68,9 @@ const renderController = async (initial = base) => {
 		scheduleTask,
 	});
 	const root = createRoot(document.createElement("div"));
-	let output: useItemSimpleDefaultController.Output | undefined;
-	const Probe = (props: useItemSimpleDefaultController.Props) => {
-		output = useItemSimpleDefaultController(props);
+	let output: useItemActionController.Output | undefined;
+	const Probe = (props: useItemActionController.Props) => {
+		output = useItemActionController(props);
 		return null;
 	};
 	const renderFn = (props = initial) =>
@@ -107,7 +107,7 @@ const renderController = async (initial = base) => {
 	};
 };
 
-it("admits a newly ready Default immediately and blocks a same-tick double start from canonical waiting", async () => {
+it("admits a newly ready Action immediately and blocks a same-tick double start from canonical waiting", async () => {
 	const ready = Effect.runSync(Deferred.make<void>());
 	state.enqueueFx.mockReturnValue(Deferred.await(ready));
 	const { readFn, renderFn } = await renderController({
@@ -128,9 +128,7 @@ it("admits a newly ready Default immediately and blocks a same-tick double start
 			kind: "detail",
 			watchId: 1,
 		},
-		selection: {
-			kind: "default",
-		},
+		productionUid: "production:a",
 	});
 	expect(readFn().pending).toBe(true);
 	await act(async () => {
@@ -145,7 +143,7 @@ it("admits a newly ready Default immediately and blocks a same-tick double start
 	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
 });
 
-it("retires old start callbacks on Default, owner, disabled state, Game replacement and unmount", async () => {
+it("retires old start callbacks on recipe, owner, disabled state, Game replacement and unmount", async () => {
 	const { readFn, renderFn, unmountFn } = await renderController();
 	for (const props of [
 		{
@@ -182,9 +180,7 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 			kind: "detail",
 			watchId: 1,
 		},
-		selection: {
-			kind: "default",
-		},
+		productionUid: "production:a",
 	});
 	const lastFn = readFn().startFn;
 	await unmountFn();
@@ -192,7 +188,7 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
 });
 
-it("retains accepted settlement across metadata, Default and readiness changes", async () => {
+it("retains accepted settlement across metadata and readiness changes", async () => {
 	const ready = Effect.runSync(Deferred.make<void>());
 	const interruptedFn = vi.fn();
 	state.enqueueFx.mockReturnValue(
@@ -206,7 +202,6 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	};
 	await renderFn({
 		...base,
-		productionUid: "production:b",
 		ready: false,
 	});
 	expect(readFn().pending).toBe(true);
@@ -221,7 +216,6 @@ it("retains accepted settlement across metadata, Default and readiness changes",
 	state.enqueueFx.mockReturnValue(Effect.void);
 	await renderFn({
 		...base,
-		productionUid: "production:b",
 	});
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledTimes(2);

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
-import { toolTextFn, toolJsonFn } from "./graphQuery.test/fixture";
+import { toolTextFn } from "./graphQuery.test/fixture";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,
@@ -29,7 +29,7 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 					[ownerUid]: {
 						...forge,
 						uid: ownerUid,
-						ui: "simple-production",
+						ui: "action",
 						production: {
 							...production,
 							lines: production.lines.map((line) => ({
@@ -97,6 +97,25 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		},
 	]);
 
+	expect(toolTextFn(result)).toContain("Action requires exactly one Production recipe.");
+	const rejectedDelete = await client.callTool({
+		name: "delete_item",
+		arguments: {
+			itemUid: "water",
+			force: true,
+			token: await readMcpProjectTokenFn(client),
+		},
+	});
+	expect(rejectedDelete.isError).toBe(true);
+	expect(rejectedDelete.content).toContainEqual({
+		type: "text",
+		text: expect.stringContaining("Action requires exactly one Production recipe."),
+	});
+	const retained = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	expect(retained?.revision).toBe(project.revision);
+	expect(retained?.config.itemById.has("water")).toBe(true);
+	expect(retained?.config.itemById.get(ownerUid)?.ui).toBe("action");
+
 	const unreferenced = await client.callTool({
 		name: "item_delete_impact",
 		arguments: {
@@ -108,40 +127,6 @@ it("preserves an exact Item UID and numeric path segments across MCP diagnostics
 		token: await readMcpProjectTokenFn(client),
 		references: [],
 	});
-	const warningPath = [
-		"items",
-		ownerUid,
-		"ui",
-	];
-	const validation = await client.callTool({
-		name: "validate_project",
-		arguments: {
-			includeWarnings: true,
-		},
-	});
-	expect(toolTextFn(validation)).toContain(`Path: ${JSON.stringify(warningPath)}`);
-	const jsonValidation = await client.callTool({
-		name: "validate_project",
-		arguments: {
-			includeWarnings: true,
-			format: "json",
-		},
-	});
-	expect(toolJsonFn(jsonValidation)).toMatchObject({
-		diagnostics: expect.arrayContaining([
-			expect.objectContaining({
-				path: warningPath,
-			}),
-		]),
-	});
-	const advisories = await client.callTool({
-		name: "item_diagnostics",
-		arguments: {
-			itemUid: ownerUid,
-		},
-	});
-	expect(toolTextFn(advisories)).toContain(JSON.stringify(warningPath));
-
 	const spacePath = [
 		"items",
 		ownerUid,

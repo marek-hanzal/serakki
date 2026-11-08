@@ -15,9 +15,7 @@ export const CreateItemInputSchema = z
 		),
 		ui: ItemSchema.shape.ui
 			.optional()
-			.describe(
-				"New Item presentation; the draft seeds explicit simple-production when omitted.",
-			),
+			.describe("New Item presentation; the draft seeds explicit detail when omitted."),
 		trigger: ItemSchema.shape.trigger
 			.optional()
 			.describe("New Item primary activation; the draft seeds explicit open when omitted."),
@@ -33,7 +31,11 @@ export const CreateItemInputSchema = z
 		id: "urn:serakki:schema:mcp:create-item-input",
 		$id: "urn:serakki:schema:mcp:create-item-input",
 		title: "Create item tool input",
-		description: "Authoring fields and snapshot token for creating one Item.",
+		"x-serakki-canonical-validation": [
+			"action-has-one-production-recipe",
+		],
+		description:
+			"Authoring fields and snapshot token for creating one Item. Final canonical admission requires exactly one Production recipe when UI or trigger is action.",
 	});
 export type CreateItemInputSchema = typeof CreateItemInputSchema;
 export namespace CreateItemInputSchema {

@@ -19,7 +19,7 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 
 const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 	ItemSchema.parse({
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		...timeConditions,
 		uid,

@@ -6,7 +6,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 import { fixtureFn } from "./itemOutcomeSpace.test/fixture";
@@ -108,7 +108,7 @@ it.each([
 		});
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: "first",
 				});
 				yield* advanceRuntimeElapsedFx({
@@ -209,7 +209,7 @@ it("uses ordinary placement when an earlier Space outcome shrinks the target pas
 	});
 	const runtime = Effect.runSync(
 		Effect.gen(function* () {
-			yield* startDefaultLineFx({
+			yield* startActionLineFx({
 				ownerItemId: "first",
 			});
 			yield* advanceRuntimeElapsedFx({

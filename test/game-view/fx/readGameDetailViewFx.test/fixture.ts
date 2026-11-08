@@ -27,11 +27,10 @@ export const producer = ItemSchema.parse({
 	...queueConfig.itemById.get("producer"),
 	ui: "production",
 	production: {
-		defaultLineUid: "hidden-default",
 		lines: [
 			{
-				...materialLineFn("material:hidden-default"),
-				uid: "hidden-default",
+				...materialLineFn("material:hidden-action"),
+				uid: "hidden-action",
 				runtimeMs: 1000,
 				ui: "simple",
 				visible: "condition:nighttime",

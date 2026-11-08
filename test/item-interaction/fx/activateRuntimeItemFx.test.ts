@@ -23,10 +23,9 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 			forge: {
 				...forge,
 				ui: "detail",
-				trigger: "default-production",
+				trigger: "action",
 				production: {
 					...forge.production,
-					defaultLineUid: forge.production?.lines[0]?.uid,
 					lines: forge.production!.lines.map((line) => ({
 						...line,
 						runWhile: undefined,
@@ -158,15 +157,16 @@ describe("activateRuntimeItemFx", () => {
 		expect(result.after).toBe(result.before);
 	});
 
-	it("opens the authored UI on absent, hidden, disabled or busy Default without changing canonical state", () => {
+	it("opens the authored UI on absent, hidden, disabled or busy Action without changing canonical state", () => {
 		const production = configFn().items.forge.production;
-		if (production?.defaultLineUid === undefined)
-			throw new Error("Expected an authored Default Production fixture.");
-		const productionUid = production.defaultLineUid;
+		if (production?.lines[0] === undefined)
+			throw new Error("Expected a sole Action recipe fixture.");
+		const productionUid = production.lines[0].uid;
 		for (const [scenario, patch] of [
 			[
 				"absent",
 				{
+					trigger: "open",
 					production: undefined,
 				},
 			],
@@ -253,7 +253,7 @@ describe("activateRuntimeItemFx", () => {
 							kind: "none",
 						}
 					: {
-							kind: "start-default-line",
+							kind: "start-action-line",
 							productionUid,
 							canStart: false,
 						},

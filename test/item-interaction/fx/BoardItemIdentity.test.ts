@@ -28,7 +28,7 @@ const config = GameConfigSchema.parse({
 			uid,
 			{
 				...item,
-				trigger: uid === "forge" ? "default-production" : item.trigger,
+				trigger: uid === "forge" ? "action" : item.trigger,
 				counters: [
 					{
 						uid: "charge",
@@ -43,7 +43,6 @@ const config = GameConfigSchema.parse({
 					: {
 							production: {
 								...item.production,
-								defaultLineUid: item.production.lines[0]?.uid,
 								lines: item.production.lines.map((line) => ({
 									...line,
 									input: [],

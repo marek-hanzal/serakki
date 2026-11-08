@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 
@@ -18,7 +18,6 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 	source.reactions = undefined;
 
 	source.production = {
-		defaultLineUid: "source:order",
 		lines: [
 			{
 				uid: "source:order",
@@ -37,7 +36,7 @@ it("keeps a zero-duration Production ready when nobody accepts Order, then retri
 				itemUid: "water",
 				location: locationFn(0),
 			});
-			yield* startDefaultLineFx({
+			yield* startActionLineFx({
 				ownerItemId: "source",
 			});
 			yield* advanceRuntimeElapsedFx({

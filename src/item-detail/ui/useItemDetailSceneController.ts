@@ -29,10 +29,10 @@ export namespace useItemDetailSceneController {
 		readonly lineBlockingHints: Readonly<Record<string, GameViewSchema.RuleHint | undefined>>;
 		readonly materialVisualAvailableLineUids: readonly string[];
 		readonly playReadyLineUids: readonly string[];
-		readonly defaultLine?: ProductionLineSchema.Type;
-		readonly defaultLineDisabled: boolean;
-		readonly defaultLineBlockingHint?: GameViewSchema.RuleHint;
-		readonly defaultLinePlayReady: boolean;
+		readonly actionLine?: ProductionLineSchema.Type;
+		readonly actionLineDisabled: boolean;
+		readonly actionLineBlockingHint?: GameViewSchema.RuleHint;
+		readonly actionLinePlayReady: boolean;
 		readonly title: string;
 		readonly activeJob?: GameViewSchema.Detail["activeJob"];
 	}
@@ -86,7 +86,7 @@ export const useItemDetailSceneController = ({
 	const item = game.config.itemById.get(projection.target.itemUid);
 	if (item === undefined)
 		throw new Error("Detail projection references an unavailable Item definition.");
-	const defaultLine = projection.defaultLine;
+	const actionLine = projection.actionLine;
 	return {
 		stale: projection.target.kind === "removed",
 		detail: {
@@ -123,11 +123,11 @@ export const useItemDetailSceneController = ({
 			playReadyLineUids: projection.lines
 				.filter((line) => line.playReady)
 				.map((line) => line.productionUid),
-			defaultLine:
-				defaultLine === null ? undefined : Effect.runSync(readLineFx(item, defaultLine)),
-			defaultLineDisabled: defaultLine === null || !defaultLine.enabled,
-			defaultLineBlockingHint: defaultLine?.blockingHint,
-			defaultLinePlayReady: defaultLine?.playReady ?? false,
+			actionLine:
+				actionLine === null ? undefined : Effect.runSync(readLineFx(item, actionLine)),
+			actionLineDisabled: actionLine === null || !actionLine.enabled,
+			actionLineBlockingHint: actionLine?.blockingHint,
+			actionLinePlayReady: actionLine?.playReady ?? false,
 			activeJob: projection.activeJob,
 		},
 	};

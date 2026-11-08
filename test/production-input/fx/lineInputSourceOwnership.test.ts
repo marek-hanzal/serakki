@@ -13,7 +13,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
-import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
+
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -253,11 +253,6 @@ describe("line input source ownership", () => {
 	it("consumes a paid producer atomically and never refunds or completes its aborted work after hydration", () => {
 		Effect.runSync(
 			Effect.gen(function* () {
-				yield* setLineSelectionFx({
-					ownerItemId: workerOwnerItemId,
-					selection: "default",
-					productionUid: null,
-				});
 				const sourceJob = yield* startProductionLineFx({
 					ownerItemId: workerOwnerItemId,
 					productionUid: workerFuelLineUid,
@@ -326,9 +321,6 @@ describe("line input source ownership", () => {
 				expect(consumed.runtime.jobs).toEqual([
 					consumed.job,
 				]);
-				expect(
-					consumed.runtime.defaultProductionByOwnerItemId?.[workerOwnerItemId],
-				).toBeUndefined();
 				expect(consumed.facts).toContainEqual({
 					type: "job:aborted",
 					space: before.currentSpace,

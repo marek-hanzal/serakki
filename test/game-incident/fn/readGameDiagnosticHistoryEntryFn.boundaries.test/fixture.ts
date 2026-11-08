@@ -46,7 +46,6 @@ export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchem
 		itemFn("owner"),
 	],
 	jobs: [],
-	defaultProductionByOwnerItemId: {},
 	...patch,
 });
 

@@ -36,7 +36,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		...entry.events.flatMap((event) => event.relatedItems),
 		...entry.jobsAdded.map((job) => job.owner),
 		...entry.jobsRemoved.map((job) => job.owner),
-		...entry.defaultProductionsChanged.map((change) => change.owner),
 	]);
 	const seenItemReferences = new Set<string>();
 	const uniqueItemReferences = itemReferences.filter((reference) => {
@@ -89,14 +88,6 @@ export const formatGameDiagnosticHistoryTextFn = (history: GameDiagnosticHistory
 		};
 		appendJobsFn("Jobs added", entry.jobsAdded);
 		appendJobsFn("Jobs removed", entry.jobsRemoved);
-		if (entry.defaultProductionsChanged.length > 0) {
-			lines.push("", "Default Productions changed:");
-			for (const change of entry.defaultProductionsChanged) {
-				lines.push(
-					`- ${formatGameDiagnosticItemPointerTextFn(change.owner)} · ${change.previousProductionUid ?? "none"} → ${change.productionUid ?? "none"}`,
-				);
-			}
-		}
 	}
 	return lines.join("\n");
 };

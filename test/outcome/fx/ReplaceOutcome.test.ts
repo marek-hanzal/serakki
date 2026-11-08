@@ -27,9 +27,6 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 					undefined,
 					{
 						...runtime,
-						defaultProductionByOwnerItemId: {
-							near: "recipe:slow",
-						},
 						items: runtime.items.map((item) =>
 							item.id === "near"
 								? {
@@ -92,7 +89,6 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 	expect(successor?.reactionSequence).toBeUndefined();
 	expect(successor?.movementHoldId).toBeUndefined();
 	expect(successor?.inventories).toBeUndefined();
-	expect(result.after.runtime.defaultProductionByOwnerItemId).toEqual({});
 
 	expect(result.after.events.map(({ type }) => type)).toEqual([
 		"item:removed",

@@ -10,7 +10,7 @@ use serakki_engine_experiment::line_run_failure::LineRunFailure;
 use serakki_engine_experiment::outcome_result::OutcomeBlockReason;
 use serakki_engine_experiment::production_job::start_line;
 use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 const HOME: &str = r#"["global","home"]"#;
 const ROOM: &str = r#"["inventory","material:a","room"]"#;
@@ -46,7 +46,7 @@ fn fixture() -> (GameConfig, Checkpoint) {
 // while a short or surplus tape must roll back the independent Rust call and stop coverage.
 #[test]
 fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
-    let operation = r#"{"op":"production.start","payload":{"origin":{"kind":"detail","watchId":7},"ownerItemId":"producer","selection":{"kind":"production","productionUid":"paid"}}}"#;
+    let operation = r#"{"op":"production.start","payload":{"origin":{"kind":"detail","watchId":7},"ownerItemId":"producer","productionUid":"paid"}}"#;
     let (config, mut initial) = fixture();
     initial
         .state
@@ -183,13 +183,62 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
             .expect("Synthetic paid-start State must have Atmosphere bindings")
             .remove(space);
     }
-    expected
-        .default_production_by_owner_item_id
-        .as_mut()
-        .expect("Synthetic paid-start State must have Default selections")
-        .retain(|id, _| !REMOVED.contains(&id.as_str()));
     expected.current_space = HOME.into();
     assert_eq!(after, &expected);
+}
+
+// The recorded ABI must bind Action to the sole authored recipe, with the same paid
+// State, exact issued identities and event order as an explicit start of that recipe.
+#[test]
+fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
+    let (config, mut initial) = fixture();
+    initial.state.current_space = HOME.into();
+    let owner = initial
+        .state
+        .items
+        .iter()
+        .find(|item| item.id == "minimum-owner")
+        .unwrap();
+    let activation = json!({"op":"item.activate","payload":{
+        "origin":{"kind":"board"}, "intent":"primary",
+        "item":{"itemId":owner.id,"itemUid":owner.item_uid,"location":owner.location}
+    }})
+    .to_string();
+    let mut action = Engine::new(
+        initial.clone(),
+        config,
+        "action",
+        RuntimeIdentity::new("paid"),
+    )
+    .unwrap();
+    let (config, _) = fixture();
+    let mut explicit =
+        Engine::new(initial, config, "action", RuntimeIdentity::new("paid")).unwrap();
+    let identities = vec!["job".into(), "payment".into()];
+    let action_reply = action.apply_recorded(&activation, identities.clone());
+    let explicit_reply = explicit.apply_recorded(
+        &json!({"op":"production.start","payload":{
+            "origin":{"kind":"detail","watchId":7},
+            "ownerItemId":"minimum-owner","productionUid":"open"
+        }})
+        .to_string(),
+        identities,
+    );
+    assert!(matches!(action_reply.applied.outcome, Outcome::Ok { .. }));
+    assert!(matches!(explicit_reply.applied.outcome, Outcome::Ok { .. }));
+    assert_eq!(
+        action_reply.identity_replay.status,
+        IdentityReplayStatus::Matched
+    );
+    assert_eq!(
+        action_reply.applied.checkpoint,
+        explicit_reply.applied.checkpoint
+    );
+    assert_eq!(action_reply.applied.events, explicit_reply.applied.events);
+    assert_eq!(
+        action_reply.runtime_identity.revisions,
+        explicit_reply.runtime_identity.revisions
+    );
 }
 
 fn assert_start_events(events: &[GameEvent], job: &Job) {
@@ -287,9 +336,7 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     let mut runtime = Runtime::new(initial.clone(), "production-seed").unwrap();
     let mut identity = RuntimeIdentity::new("production");
     let open = runtime
-        .transact(|_, draft, _| {
-            start_line(draft, "default-min-owner", "open", &config, &mut identity)
-        })
+        .transact(|_, draft, _| start_line(draft, "minimum-owner", "open", &config, &mut identity))
         .unwrap();
     assert_eq!((open.duration_ms, open.remaining_ms), (50, 50));
     let mut expected = initial;
@@ -298,7 +345,7 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
         .state
         .items
         .iter_mut()
-        .find(|item| item.id == "default-min-owner")
+        .find(|item| item.id == "minimum-owner")
         .unwrap();
     payer
         .counters
@@ -402,12 +449,6 @@ fn unavailable_starts_preserve_payment_materials_and_work() {
     );
     let mut short = initial;
     short.state.items.retain(|item| item.id != "material:b");
-    short
-        .state
-        .default_production_by_owner_item_id
-        .as_mut()
-        .unwrap()
-        .remove("material:b");
     assert_refused(
         &config,
         short,

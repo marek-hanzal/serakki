@@ -50,7 +50,7 @@ const config = GameConfigSchema.parse({
 	},
 	items: {
 		source: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 
 			uid: "source",
@@ -63,7 +63,7 @@ const config = GameConfigSchema.parse({
 			},
 		},
 		tree: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 
 			uid: "tree",

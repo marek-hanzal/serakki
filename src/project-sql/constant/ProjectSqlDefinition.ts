@@ -46,7 +46,6 @@ CREATE TABLE line_uses AS SELECT id AS operation_id, owner_id, CAST(substr(CAST(
  json_extract(json,'$.data.uid') AS source_uid,
  json_extract(json,'$.data.artwork') AS artwork_uid,
  json_extract(json,'$.data.runtimeMs') AS runtime_ms,
- json_extract(json,'$.default') AS is_default,
  json_extract(json,'$.data.visible') AS visible_condition_uid,
  json_extract(json,'$.data.runWhile') AS run_while_condition_uid,
  json_extract(json,'$.data.available') AS available_condition_uid,
@@ -189,7 +188,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 			"One authored Item definition owning local behavior. owner_id is the exact namespaced graph node; owner_item_uid identifies the authored Item. source_json is the exact canonical owner path. Join shared local logic on owner_id plus local UID; no runtime owner or execution is projected.",
 		lines: "One recipe embedded in Production. uid is project-unique; item_uid joins items.uid and production_uid is the exact Production UID. source_json identifies the actual nested body; owner_id qualifies its local Conditions. Execution availability and duration live in line_uses.",
 		line_uses:
-			"One exact Production execution. line_uid -> lines.uid; operation_id -> graph_operations.id. owner_item_uid -> items.uid qualifies its local gates. source_uid is the Production UID. runtime_ms preserves fixed duration, is_default preserves the authored Default, available_condition_uid gates start only; run_while_condition_uid gates start and continuation. visible_condition_uid independently controls presentation. All Condition joins require owner_id plus local UID.",
+			"One exact Production execution. line_uid -> lines.uid; operation_id -> graph_operations.id. owner_item_uid -> items.uid qualifies its local gates. source_uid is the Production UID. runtime_ms preserves fixed duration, available_condition_uid gates start only; run_while_condition_uid gates start and continuation. visible_condition_uid independently controls presentation. All Condition joins require owner_id plus local UID.",
 		intervals:
 			"One periodic action per authored Item, keyed by (owner_id,uid). interval_index is authored execution order; interval_ms is its period. source_json includes that array index. Each plan joins graph_operations(kind=interval, data.uid) on its exact owner and UID. An unavailable or blocked attempt waits until the next pulse. No runtime phase is projected.",
 		reactions:
@@ -226,7 +225,7 @@ CREATE INDEX graph_operations_owner ON graph_operations(owner_id,kind);
 		graph_nodes:
 			"One existing graph node. id is namespaced (item:<UID>, space:<UID>, etc.); use id verbatim, never split IDs on punctuation. missing=1 preserves an absent authored target. source_json is an exact canonical config path array. Logic-node json.ownerItemUid plus localUid identifies the exact authored local definition.",
 		graph_operations:
-			"One existing reified authored operation, including owned Lines, interactions and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves the complete recipe in data, its Default flag and exact source. An interval record is a schedule, not an additional Line execution.",
+			"One existing reified authored operation, including owned Lines, interactions and scheduling records. id is opaque; owner_id -> graph_nodes.id. line_uid -> lines.uid when present. json preserves the complete recipe in data, its exact source. An interval record is a schedule, not an additional Line execution.",
 		graph_edges:
 			"One relationship occurrence. from_id/to_id -> graph_nodes.id; operation_id -> graph_operations.id when present. id,set_id,roll_id are opaque identities. source_json is the exact config path; json.annotations retains roles, gates and branch metadata. Multiple edges can describe ONE leaf Outcome: never count edges as output quantities. Read distinct kind values to discover relationship vocabulary.",
 	},

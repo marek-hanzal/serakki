@@ -465,7 +465,6 @@ export const createTickReactionConfigFn = () => {
 				]),
 			})),
 			production: {
-				defaultLineUid: "charge",
 				lines: [
 					{
 						uid: "charge",

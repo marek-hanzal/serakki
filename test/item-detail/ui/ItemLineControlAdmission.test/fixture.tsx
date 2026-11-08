@@ -41,11 +41,9 @@ export const mainLine: GameViewSchema.DetailLine = {
 	productionUid: "production:main",
 	enabled: true,
 	runtimeMs: 1000,
-	selectedDefault: true,
 	materialVisualAvailable: true,
 	playReady: true,
 	controls: {
-		canSelectDefault: true,
 		canCancel: false,
 	},
 	work: {
@@ -62,19 +60,6 @@ export const mainLine: GameViewSchema.DetailLine = {
 		{
 			type: "counter",
 			inputIndex: 1,
-			available: 18,
-			ready: true,
-			paid: false,
-		},
-	],
-};
-export const alternateLine: GameViewSchema.DetailLine = {
-	...mainLine,
-	productionUid: "production:alternate",
-	inputs: [
-		{
-			type: "counter",
-			inputIndex: 0,
 			available: 18,
 			ready: true,
 			paid: false,
@@ -98,7 +83,7 @@ export const setup = async ({
 	lineUi = "default",
 	detail: initialDetail,
 }: {
-	readonly ui?: "simple-production" | "production";
+	readonly ui?: "action" | "production";
 	readonly lineUi?: "default" | "simple";
 	readonly detail?: GameViewSchema.Detail;
 } = {}) => {
@@ -112,7 +97,7 @@ export const setup = async ({
 					uid: "owner",
 					title: "Owner",
 					ui,
-					trigger: "default-production",
+					trigger: ui === "action" ? "action" : "open",
 					counters: [
 						{
 							uid: "charge",
@@ -122,7 +107,6 @@ export const setup = async ({
 						},
 					],
 					production: {
-						defaultLineUid: "production:main",
 						lines: [
 							{
 								uid: "production:main",
@@ -148,19 +132,6 @@ export const setup = async ({
 								ui: lineUi,
 								runtimeMs: 1000,
 							},
-							{
-								uid: "production:alternate",
-								title: "Alternate",
-								input: [
-									{
-										type: "counter",
-										counterUid: "charge",
-										cost: 7,
-									},
-								],
-								ui: lineUi,
-								runtimeMs: 1000,
-							},
 						],
 					},
 				},
@@ -173,8 +144,7 @@ export const setup = async ({
 		...createDetailProjectionFn("owner", "owner:1"),
 		materialUid: "asset-water",
 		canMake: true,
-		defaultProductionUid: mainLine.productionUid,
-		defaultLine: mainLine,
+		actionLine: ui === "action" ? mainLine : null,
 		lines: [
 			mainLine,
 		],

@@ -150,7 +150,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				production:
 					path === "job"
 						? {
-								defaultLineUid: "set-time",
 								lines: [
 									{
 										...clockLine,
@@ -224,7 +223,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 			tool: {
 				...base.items.tool,
 				production: {
-					defaultLineUid: "work",
 					lines: [
 						{
 							uid: "work",

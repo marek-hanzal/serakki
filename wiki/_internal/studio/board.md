@@ -14,7 +14,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Spawning, immediate Production starts and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and optionally a `productionUid` copied from `line_status.lines`; omission uses the current Default. The owner must be idle, Available and Run while must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. A zero-duration start attempts its result synchronously. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and a required `productionUid` copied from `line_status.lines`. The owner must be idle, Available and Run while must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. A zero-duration start attempts its result synchronously. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Commands after `reset` use the fresh Board. A failed step stops the batch withou
 
 For production, use read-only `line_status({ ownerItemId })` with an exact live Board owner. It returns readable text and compact `structuredContent` matching `BoardLineStatusSchema`, without Item definitions. The same projection is the `result` of an ordered `line_status` step in `board_command`. Read `schema({ format: "json", id: "BoardLineStatusSchema" })` for the exact shape.
 
-- `defaultProductionUid` is the effective Default recipe UID, or null. Commands, Jobs and status rows use that same raw authored UID as `productionUid`, qualified by the runtime owner.
+- Commands, Jobs and status rows use the exact authored recipe UID as `productionUid`, qualified by the runtime owner. Every start names it explicitly.
 - `lines` evaluates Production recipes, including hidden ones: `productionUid`, `shown`, `enabled`, fixed `runtimeMs`, `inputsReady`, zero-based input summaries, `ruleBlockers`, and a `start` object with `allowed` and typed `blockers`. A failed Available or Run while Condition reports `availability-unmet` with `conditionUid`, `ruleSetUid` and the selected zero-based `ruleIndex`, even without a hint. An omitted Condition produces no rule blocker.
 - `start.allowed` describes a new immediate start, accounting for Available and Run while, complete inputs and a busy owner. Material input summaries expose availableQuantity from current Board supply without claiming it.
 - `jobs` contains already-paid active work: `jobId`, `productionUid`, captured `durationMs`, `remainingMs`, canonical `status: running | paused | awaiting-outcome`, `canContinue` and continuation `blockers`. Live Run while controls ongoing work; spent material and Counter costs are not rechecked. Tool Conditions can pause and resume with any matching replacement. Zero remaining time still owns a Job until successful settlement; blocked output does not refund or charge again.
@@ -68,7 +68,7 @@ Input schema: `urn:serakki:schema:mcp:board-command-input`, published directly a
 
 Schemas: `BoardCommandStepSchema` (per-step result), `BoardCommandRequestFailureSchema` (request failure), read through `schema({ format: "json" })`. MCP `structuredContent` includes `executionStatus` and `screenshotPublicationErrors` alongside those steps. Tool arguments are direct objects, not serialized `input`. Bind definition UIDs from project reads and live instance IDs from successful steps. Cookbook resets are deliberate fresh-start tests: coordinate with anyone sharing this Board before running them.
 
-## Activate a container's Default Production and observe completion
+## Activate a container's Action recipe and observe completion
 
 Read `knowledge({ topic: 'gameplay-spaces' })` for the container authoring values. This helper requires a fully successful batch; when it throws, inspect the original structured response before deciding what to retry.
 
@@ -93,14 +93,14 @@ if (bags?.status !== 'success' || bags.type !== 'instances'
     || bags.result.instances.length !== 1) throw new Error('Select one exact bag instance');
 const ownerItemId = bags.result.instances[0].itemId;
 const observed = settled(await board_command({ commands: [
-  { id: 'open-bag', type: 'start_line', data: { ownerItemId } },
+  { id: 'open-bag', type: 'start_line', data: { ownerItemId, productionUid: enterBagProduction.uid } },
   { id: 'read-board', type: 'board', data: {} },
   { id: 'read-items', type: 'instances', data: {} },
   { id: 'capture', type: 'screenshot' }
 ] }));
 ```
 
-**Pitfall:** omitting `productionUid` uses the live owner's effective Default, which must exist and satisfy immediate start readiness. `start_line.result.jobId` proves accepted paid start, not completed output. Zero-duration work attempts completion before the command returns; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
+**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Zero-duration work attempts completion before the command returns; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
 
 ## Spawn an adaptive fixture, then use its returned identity
 

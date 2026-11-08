@@ -14,7 +14,6 @@ export type GraphDiscoveryOperation = {
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly runtimeSeconds?: number;
-			readonly default?: boolean;
 			readonly visibleConditionUid?: string;
 			readonly runWhileConditionUid?: string;
 			readonly availableConditionUid?: string;

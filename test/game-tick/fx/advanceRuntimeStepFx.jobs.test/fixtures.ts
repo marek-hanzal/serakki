@@ -62,7 +62,6 @@ export const runtimeFn = (count: number): RuntimeSchema.Type => ({
 			spaceUid: "home",
 		})]: "home",
 	},
-	defaultProductionByOwnerItemId: {},
 	items: Array.from(
 		{
 			length: count,

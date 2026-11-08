@@ -16729,7 +16729,7 @@
 				"uid": "a1uvhs9kpbrn27746u03t6u8",
 				"title": "Workshop Portal",
 				"description": "Where raw materials become useful objects, strange contraptions, and occasionally a much more complicated problem.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -16738,7 +16738,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "o8fgbbruna1fk3fpqkl7ijpb",
 					"lines": [
 						{
 							"uid": "o8fgbbruna1fk3fpqkl7ijpb",
@@ -16861,7 +16860,7 @@
 			"a41p89q81k2xnaw2q9xc9zi2": {
 				"uid": "a41p89q81k2xnaw2q9xc9zi2",
 				"title": "Paper - Tier 3",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -16898,7 +16897,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j7h523g5wdwnmz1h96t4woj3",
 					"lines": [
 						{
 							"uid": "j7h523g5wdwnmz1h96t4woj3",
@@ -16984,7 +16982,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tu25c9y5n44nphir5ctffeua",
 					"lines": [
 						{
 							"uid": "tu25c9y5n44nphir5ctffeua",
@@ -17595,7 +17592,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "b1zopn1x0bo5bcskqpwh75fz",
 					"lines": [
 						{
 							"uid": "b1zopn1x0bo5bcskqpwh75fz",
@@ -17716,7 +17712,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ri0t4rtfp0tesc79r5o3ok98",
 					"lines": [
 						{
 							"uid": "ri0t4rtfp0tesc79r5o3ok98",
@@ -17958,7 +17953,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "b51p3uake0s423x7383mhnc9",
 					"lines": [
 						{
 							"uid": "b51p3uake0s423x7383mhnc9",
@@ -18274,7 +18268,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "zocbmibmussqwfix45p5za1q",
 					"lines": [
 						{
 							"uid": "zocbmibmussqwfix45p5za1q",
@@ -18791,7 +18784,7 @@
 			"akl7uuna3f34qeg245ggnx8p": {
 				"uid": "akl7uuna3f34qeg245ggnx8p",
 				"title": "Stone - Tier 3",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -18828,7 +18821,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "h64onvm9c6ots276fktcliee",
 					"lines": [
 						{
 							"uid": "h64onvm9c6ots276fktcliee",
@@ -18939,7 +18931,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "wkb0gai6ifkningb7ccu7scb",
 					"lines": [
 						{
 							"uid": "wkb0gai6ifkningb7ccu7scb",
@@ -19058,7 +19049,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "zdcc07q8phmdyur4i8anzy53",
 					"lines": [
 						{
 							"uid": "zdcc07q8phmdyur4i8anzy53",
@@ -19160,7 +19150,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rvh8o7allmezwkqdfzxbljqg",
 					"lines": [
 						{
 							"uid": "rvh8o7allmezwkqdfzxbljqg",
@@ -19747,7 +19736,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mcfxmk4d1atp5lz5ndq94m7l",
 					"lines": [
 						{
 							"uid": "mcfxmk4d1atp5lz5ndq94m7l",
@@ -19859,7 +19847,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "djevnl1eu6r1usq3txnbx8w5",
 					"lines": [
 						{
 							"uid": "djevnl1eu6r1usq3txnbx8w5",
@@ -21666,7 +21653,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "cl8d30tvsx7cb06vuw2sa2qy",
 					"lines": [
 						{
 							"uid": "cl8d30tvsx7cb06vuw2sa2qy",
@@ -22590,7 +22576,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j5j0l8hks749qpsyjp77uife",
 					"lines": [
 						{
 							"uid": "j5j0l8hks749qpsyjp77uife",
@@ -22689,7 +22674,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tyhdydcbmk5q4hat0647a04b",
 					"lines": [
 						{
 							"uid": "tyhdydcbmk5q4hat0647a04b",
@@ -22876,7 +22860,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "bj4nqz0c8oksew96f708clc6",
 					"lines": [
 						{
 							"uid": "bj4nqz0c8oksew96f708clc6",
@@ -23290,7 +23273,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "wpdf5x5v58cqpm708n98jt05",
 					"lines": [
 						{
 							"uid": "wpdf5x5v58cqpm708n98jt05",
@@ -23916,7 +23898,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "o8f09ijndynqrsop76z1npqe",
 					"lines": [
 						{
 							"uid": "o8f09ijndynqrsop76z1npqe",
@@ -24092,7 +24073,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "knhrlr2p2sf7shedy2gq4fja",
 					"lines": [
 						{
 							"uid": "knhrlr2p2sf7shedy2gq4fja",
@@ -24251,7 +24231,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "pritp5btvt1i28xe6s2ndoja",
 					"lines": [
 						{
 							"uid": "pritp5btvt1i28xe6s2ndoja",
@@ -24699,7 +24678,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j8ixmrcbitjtryqpa777vdcp",
 					"lines": [
 						{
 							"uid": "j8ixmrcbitjtryqpa777vdcp",
@@ -25326,7 +25304,7 @@
 			"cqrox9wwfhqhvlkxvc7vi505": {
 				"uid": "cqrox9wwfhqhvlkxvc7vi505",
 				"title": "Arrows - Tier 2",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -25363,7 +25341,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "lb1zvkupa5jm2y2q5pbswxtz",
 					"lines": [
 						{
 							"uid": "lb1zvkupa5jm2y2q5pbswxtz",
@@ -25439,7 +25416,7 @@
 				"uid": "cqwmnos0386zfehpbx8iibfy",
 				"title": "House - Tier 1 Blueprint",
 				"description": "Proof on paper that four walls and a roof are somehow a major technological milestone.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -25476,7 +25453,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "fqyjgfhzyvqqcbdjtn3e76si",
 					"lines": [
 						{
 							"uid": "fqyjgfhzyvqqcbdjtn3e76si",
@@ -25706,7 +25682,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "f8skwodvgus8ljkl66dovay5",
 					"lines": [
 						{
 							"uid": "f8skwodvgus8ljkl66dovay5",
@@ -26042,7 +26017,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tzhi1knou27ulfcgwx12q7sw",
 					"lines": [
 						{
 							"uid": "tzhi1knou27ulfcgwx12q7sw",
@@ -26175,7 +26149,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "onkhutusmkee47unwz6y4iy9",
 					"lines": [
 						{
 							"uid": "onkhutusmkee47unwz6y4iy9",
@@ -26636,7 +26609,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "spt0coweip3eelfveoj9rv8a",
 					"lines": [
 						{
 							"uid": "spt0coweip3eelfveoj9rv8a",
@@ -27024,7 +26996,7 @@
 				"uid": "dmuw8kdzv7f6jz94yret4jhe",
 				"title": "Stonemason Camp Blueprint",
 				"description": "Plans for making stone somebody's full-time problem. Heavy work, solid results.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27061,7 +27033,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "p8l2246llzdktdxh0vfie2ak",
 					"lines": [
 						{
 							"uid": "p8l2246llzdktdxh0vfie2ak",
@@ -27180,7 +27151,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "pjecaejpwxdl3dv2m0tozvvs",
 					"lines": [
 						{
 							"uid": "pjecaejpwxdl3dv2m0tozvvs",
@@ -27271,7 +27241,7 @@
 				"uid": "dozpezjluikpw1porqik415r",
 				"title": "Forest Portal",
 				"description": "A shortcut to the greener, wilder part of the world. Trees are guaranteed. Everything else is negotiable.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -27280,7 +27250,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mvwspxfz1nmwcvjm2tyb0oim",
 					"lines": [
 						{
 							"uid": "mvwspxfz1nmwcvjm2tyb0oim",
@@ -27508,7 +27477,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "nsik23a2awkrqfcgxve4a22s",
 					"lines": [
 						{
 							"uid": "nsik23a2awkrqfcgxve4a22s",
@@ -28333,7 +28301,7 @@
 				"uid": "eheyi27mvxb5ggoh90s3nyjm",
 				"title": "Townhall I blueprint",
 				"description": "The plan that turns a campsite into something suspiciously close to a settlement. More structure, more options, more paperwork.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -28390,7 +28358,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rx3aqdpopr9p2oezz3f26888",
 					"lines": [
 						{
 							"uid": "rx3aqdpopr9p2oezz3f26888",
@@ -29033,7 +29000,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "w3no0lkiww9ld72y47uqyojj",
 					"lines": [
 						{
 							"uid": "w3no0lkiww9ld72y47uqyojj",
@@ -29143,7 +29109,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ca84ye5yxo1vyfkmwad44gpz",
 					"lines": [
 						{
 							"uid": "ca84ye5yxo1vyfkmwad44gpz",
@@ -29396,7 +29361,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "x43vbbkoqufxufd9g5ibybag",
 					"lines": [
 						{
 							"uid": "x43vbbkoqufxufd9g5ibybag",
@@ -29876,7 +29840,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "inxyhimnprlkqp7kfegao1qb",
 					"lines": [
 						{
 							"uid": "inxyhimnprlkqp7kfegao1qb",
@@ -30166,7 +30129,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hae0k15x74ylm0zub19aosmt",
 					"lines": [
 						{
 							"uid": "hae0k15x74ylm0zub19aosmt",
@@ -30307,7 +30269,7 @@
 				"uid": "f0n6txxbaj0v38ydczyzjd36",
 				"title": "Food Portal",
 				"description": "Food stuff",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -30316,7 +30278,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "utozqho0sa8jns80ypytb1wr",
 					"lines": [
 						{
 							"uid": "utozqho0sa8jns80ypytb1wr",
@@ -30637,7 +30598,7 @@
 				"uid": "f65ywbu3hbvt6027wrh4pr6l",
 				"title": "Industrial Portal",
 				"description": "Smoke, machinery, heat, and the comforting sound of progress damaging something.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -30646,7 +30607,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sn8hetx5e99qqf0g9ic1pgmm",
 					"lines": [
 						{
 							"uid": "sn8hetx5e99qqf0g9ic1pgmm",
@@ -30900,7 +30860,7 @@
 				"uid": "fd26fuvxrqjzoib5sy4lo04u",
 				"title": "Mining Portal",
 				"description": "Down toward stone, ore, darkness, and all the sensible reasons to bring a light.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -30909,7 +30869,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c4t66ds9dnou1j450qeseg1w",
 					"lines": [
 						{
 							"uid": "c4t66ds9dnou1j450qeseg1w",
@@ -31400,7 +31359,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "f2cdehdi9e8751hul2czjsnq",
 					"lines": [
 						{
 							"uid": "f2cdehdi9e8751hul2czjsnq",
@@ -31521,7 +31479,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tnp0mjohf6hk5apyzcex1o1s",
 					"lines": [
 						{
 							"uid": "tnp0mjohf6hk5apyzcex1o1s",
@@ -31631,7 +31588,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "e9ig71hwjumq5xnbyi4je76b",
 					"lines": [
 						{
 							"uid": "e9ig71hwjumq5xnbyi4je76b",
@@ -31802,7 +31758,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "knd8ryn9lxktkn16yk6q3a51",
 					"lines": [
 						{
 							"uid": "knd8ryn9lxktkn16yk6q3a51",
@@ -32426,7 +32381,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ypytm7lvsoea71sq7jn1nstw",
 					"lines": [
 						{
 							"uid": "ypytm7lvsoea71sq7jn1nstw",
@@ -32721,7 +32675,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mhup0vxqko5gp86qpqkonzrf",
 					"lines": [
 						{
 							"uid": "mhup0vxqko5gp86qpqkonzrf",
@@ -33318,7 +33271,7 @@
 				"uid": "gceb366arcv1jsgql1wcuvzx",
 				"title": "Homeland Portal - Tutorial",
 				"description": "Skip the tutorial right now!",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -33327,7 +33280,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "lrkyhyzry3wqsygtlau7cpqf",
 					"lines": [
 						{
 							"uid": "lrkyhyzry3wqsygtlau7cpqf",
@@ -34095,7 +34047,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "plsvuevngkkvvt68m582jv0n",
 					"lines": [
 						{
 							"uid": "plsvuevngkkvvt68m582jv0n",
@@ -34293,7 +34244,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "eucyk0q4dnq5yl2kmhmo7y4u",
 					"lines": [
 						{
 							"uid": "eucyk0q4dnq5yl2kmhmo7y4u",
@@ -34438,7 +34388,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "a9xclxwzmvfhs0grqybpffde",
 					"lines": [
 						{
 							"uid": "a9xclxwzmvfhs0grqybpffde",
@@ -34682,7 +34631,7 @@
 				"uid": "gr30098zsatmrlc4vorfmjgm",
 				"title": "Grain Farm Blueprint",
 				"description": "Blueprint for Grain Farm. Usual boring stuff.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -34719,7 +34668,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mfmhij5e8khofh800r4w5omz",
 					"lines": [
 						{
 							"uid": "mfmhij5e8khofh800r4w5omz",
@@ -35268,7 +35216,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ftgsc32veupcuyupzv44xag7",
 					"lines": [
 						{
 							"uid": "ftgsc32veupcuyupzv44xag7",
@@ -35596,7 +35543,7 @@
 			"h2i1wxm48vhp1jwgeydaezeg": {
 				"uid": "h2i1wxm48vhp1jwgeydaezeg",
 				"title": "Atomic Rocket",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -35605,7 +35552,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "pc7aopcgelvphxsatis54kak",
 					"lines": [
 						{
 							"uid": "pc7aopcgelvphxsatis54kak",
@@ -35787,7 +35733,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j40a2xnyho371g4hc54vl9sp",
 					"lines": [
 						{
 							"uid": "j40a2xnyho371g4hc54vl9sp",
@@ -36636,7 +36581,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hgh4aqt28tw34ynsagszvp5s",
 					"lines": [
 						{
 							"uid": "hgh4aqt28tw34ynsagszvp5s",
@@ -36877,7 +36821,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "u81pzw1c7guiqn6dsc2cmatw",
 					"lines": [
 						{
 							"uid": "u81pzw1c7guiqn6dsc2cmatw",
@@ -38071,7 +38014,7 @@
 				"uid": "i4hjvnsdb2vgk8n6fi0p2grz",
 				"title": "Lumber Camp Blueprint",
 				"description": "Plans for a camp dedicated to turning nearby trees into a reliable supply of wood. Forestry, with fewer meetings.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -38108,7 +38051,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c126hy1a4b1u2xcpxjpljkyj",
 					"lines": [
 						{
 							"uid": "c126hy1a4b1u2xcpxjpljkyj",
@@ -38749,7 +38691,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mx7h08q5etmw85n14qodnei5",
 					"lines": [
 						{
 							"uid": "mx7h08q5etmw85n14qodnei5",
@@ -39094,7 +39035,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "i4gb2px542myg457d0johekc",
 					"lines": [
 						{
 							"uid": "i4gb2px542myg457d0johekc",
@@ -39219,7 +39159,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "el6tgmt57bibfh3x5i1amj5u",
 					"lines": [
 						{
 							"uid": "el6tgmt57bibfh3x5i1amj5u",
@@ -39371,7 +39310,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "at6dhta0dui6vvuc2ddifrz8",
 					"lines": [
 						{
 							"uid": "at6dhta0dui6vvuc2ddifrz8",
@@ -39455,7 +39393,7 @@
 				"uid": "ilbwt5g7ougy6iu73pgiw7py",
 				"title": "Homeland Portal",
 				"description": "Back to the place where this whole questionable enterprise began. Civilization, clutter, and unfinished projects included.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -39464,7 +39402,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "yd62xqvull1lkprzflah5brb",
 					"lines": [
 						{
 							"uid": "yd62xqvull1lkprzflah5brb",
@@ -39924,7 +39861,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dmhtf6nk43omk6bj16pmgnlg",
 					"lines": [
 						{
 							"uid": "dmhtf6nk43omk6bj16pmgnlg",
@@ -40307,7 +40243,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "i9qk4l5he004l8jpij9fqeue",
 					"lines": [
 						{
 							"uid": "i9qk4l5he004l8jpij9fqeue",
@@ -40606,7 +40541,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "myrf4d4l9n0ffy23y5iumh9g",
 					"lines": [
 						{
 							"uid": "myrf4d4l9n0ffy23y5iumh9g",
@@ -40755,7 +40689,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "paehzkgjfp76g858zxrcill0",
 					"lines": [
 						{
 							"uid": "paehzkgjfp76g858zxrcill0",
@@ -41083,7 +41016,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "jwhtbdsbn744befnz2ypc77m",
 					"lines": [
 						{
 							"uid": "jwhtbdsbn744befnz2ypc77m",
@@ -41210,7 +41142,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ghznip8tv7x716i0zkbq0jqu",
 					"lines": [
 						{
 							"uid": "ghznip8tv7x716i0zkbq0jqu",
@@ -41399,7 +41330,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hb74pvla1vccqh0l7m1cssmo",
 					"lines": [
 						{
 							"uid": "hb74pvla1vccqh0l7m1cssmo",
@@ -41843,7 +41773,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "k2tsy9dwbmpwwj0u8egw98ek",
 					"lines": [
 						{
 							"uid": "k2tsy9dwbmpwwj0u8egw98ek",
@@ -44531,7 +44460,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rdp1zhyqtwr3mfc0hfnqz2ak",
 					"lines": [
 						{
 							"uid": "rdp1zhyqtwr3mfc0hfnqz2ak",
@@ -44671,7 +44599,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "601f88d7ad914891aa5dc676",
 					"lines": [
 						{
 							"uid": "601f88d7ad914891aa5dc676",
@@ -45081,7 +45008,7 @@
 			"kcvboi9av84x20m0butjrmtx": {
 				"uid": "kcvboi9av84x20m0butjrmtx",
 				"title": "Arrows - Tier 3",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -45118,7 +45045,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "c8nm869lok9ka8frxldx4dqq",
 					"lines": [
 						{
 							"uid": "c8nm869lok9ka8frxldx4dqq",
@@ -45233,7 +45159,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "niulz9ont96dfvj6jhtdyxgk",
 					"lines": [
 						{
 							"uid": "niulz9ont96dfvj6jhtdyxgk",
@@ -45385,7 +45310,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "szcrmcdove0ooocfg5hj1bjm",
 					"lines": [
 						{
 							"uid": "szcrmcdove0ooocfg5hj1bjm",
@@ -46200,7 +46124,7 @@
 			"ks8nux30bplu55zxfv9voz41": {
 				"uid": "ks8nux30bplu55zxfv9voz41",
 				"title": "Paper - Tier 2",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -46237,7 +46161,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "d6ru9xv46u0g0bbosqo2utgy",
 					"lines": [
 						{
 							"uid": "d6ru9xv46u0g0bbosqo2utgy",
@@ -46718,7 +46641,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "o5el023ny7a1e5r483t3su21",
 					"lines": [
 						{
 							"uid": "o5el023ny7a1e5r483t3su21",
@@ -52101,7 +52023,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ufobueyrz5yuui54rk6vp4qn",
 					"lines": [
 						{
 							"uid": "ufobueyrz5yuui54rk6vp4qn",
@@ -52668,7 +52589,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "e34wxw4pl81s5dn98m1q6v38",
 					"lines": [
 						{
 							"uid": "e34wxw4pl81s5dn98m1q6v38",
@@ -53589,7 +53509,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "wxar2d5kuzn6nzf9qyc76a8r",
 					"lines": [
 						{
 							"uid": "wxar2d5kuzn6nzf9qyc76a8r",
@@ -54531,7 +54450,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hfvdpt69lotowi2kemzqyhp1",
 					"lines": [
 						{
 							"uid": "hfvdpt69lotowi2kemzqyhp1",
@@ -55854,7 +55772,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "nasdupnwjhfhiawvkv7oq10s",
 					"lines": [
 						{
 							"uid": "nasdupnwjhfhiawvkv7oq10s",
@@ -56308,7 +56225,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "be1450c917fb46a9a57574be",
 					"lines": [
 						{
 							"uid": "be1450c917fb46a9a57574be",
@@ -56844,7 +56760,7 @@
 				"uid": "nw61q7vfe9qpdh58ocjp0gpx",
 				"title": "Foundation Chest",
 				"description": "A suspiciously convenient box of everything a fledgling settlement needs to make its first mistakes. Open carefully; some of this stuff is harder to replace than it looks.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -56879,9 +56795,8 @@
 						"max": 1
 					}
 				],
-				"trigger": "default-production",
+				"trigger": "action",
 				"production": {
-					"defaultLineUid": "c5bow8jepsqk1ox8hvqjovic",
 					"lines": [
 						{
 							"uid": "c5bow8jepsqk1ox8hvqjovic",
@@ -57291,7 +57206,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "fuc9r95s3xalq9woeol6uwyr",
 					"lines": [
 						{
 							"uid": "fuc9r95s3xalq9woeol6uwyr",
@@ -58100,7 +58014,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "h4byzf3ddag10uggca2n5vne",
 					"lines": [
 						{
 							"uid": "h4byzf3ddag10uggca2n5vne",
@@ -58236,7 +58149,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sohkkvpfm80fww6idd766dhq",
 					"lines": [
 						{
 							"uid": "sohkkvpfm80fww6idd766dhq",
@@ -58654,7 +58566,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "luiduas2hni3puhlrah0f3xo",
 					"lines": [
 						{
 							"uid": "luiduas2hni3puhlrah0f3xo",
@@ -60148,7 +60059,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tl3rnoi24qsr3l5wfze6nt36",
 					"lines": [
 						{
 							"uid": "tl3rnoi24qsr3l5wfze6nt36",
@@ -60651,7 +60561,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rkv1jydtytqafbcno7uqaya6",
 					"lines": [
 						{
 							"uid": "rkv1jydtytqafbcno7uqaya6",
@@ -61255,7 +61164,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "td2lyhr75e5xamshdw0mor4x",
 					"lines": [
 						{
 							"uid": "td2lyhr75e5xamshdw0mor4x",
@@ -61949,7 +61857,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "kqtivdfm357i5nyklu1dk0n5",
 					"lines": [
 						{
 							"uid": "kqtivdfm357i5nyklu1dk0n5",
@@ -63479,7 +63386,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rsnskn5hwoe633je67vs21vg",
 					"lines": [
 						{
 							"uid": "rsnskn5hwoe633je67vs21vg",
@@ -63611,7 +63517,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ed6ho664wr48ru93rk0cqekc",
 					"lines": [
 						{
 							"uid": "ed6ho664wr48ru93rk0cqekc",
@@ -63915,7 +63820,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "epxxv4s1uv5r71lvddox8o6j",
 					"lines": [
 						{
 							"uid": "epxxv4s1uv5r71lvddox8o6j",
@@ -64101,7 +64005,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "g9dszsp6i86uh15gnse6p97q",
 					"lines": [
 						{
 							"uid": "g9dszsp6i86uh15gnse6p97q",
@@ -64261,7 +64164,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "isxqcb9ejdyjvplf9mwf10ti",
 					"lines": [
 						{
 							"uid": "isxqcb9ejdyjvplf9mwf10ti",
@@ -64738,7 +64640,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "dgmmm7pu0grlyo8fniu2tkq4",
 					"lines": [
 						{
 							"uid": "dgmmm7pu0grlyo8fniu2tkq4",
@@ -65286,7 +65187,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "h7wgmicovugi292ri849ntcm",
 					"lines": [
 						{
 							"uid": "h7wgmicovugi292ri849ntcm",
@@ -65312,7 +65212,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "vb4ej7dljo099x97osptwhur",
 					"lines": [
 						{
 							"uid": "vb4ej7dljo099x97osptwhur",
@@ -65844,7 +65743,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "afq3mmaegq3zh0z15a9ghk6l",
 					"lines": [
 						{
 							"uid": "afq3mmaegq3zh0z15a9ghk6l",
@@ -67888,7 +67786,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "d4gsvzuybuugfq7oyg5w63wo",
 					"lines": [
 						{
 							"uid": "d4gsvzuybuugfq7oyg5w63wo",
@@ -68123,7 +68020,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "jzuz9k5rp9oybx1kho4i7oi2",
 					"lines": [
 						{
 							"uid": "jzuz9k5rp9oybx1kho4i7oi2",
@@ -68300,7 +68196,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "xj0o70pikrc9nfdirdb0goil",
 					"lines": [
 						{
 							"uid": "xj0o70pikrc9nfdirdb0goil",
@@ -68792,7 +68687,7 @@
 			"t39jwpoa9w53pbwcn1jfppyp": {
 				"uid": "t39jwpoa9w53pbwcn1jfppyp",
 				"title": "Stone - Tier 2",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -68829,7 +68724,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ald4c52b8vi0hvhqac2a7azk",
 					"lines": [
 						{
 							"uid": "ald4c52b8vi0hvhqac2a7azk",
@@ -68917,7 +68811,7 @@
 				"uid": "t3pxaejvpchlcp9mgmtjlza2",
 				"title": "House - Tier 2 Blueprint",
 				"description": "Plans for a larger household capable of organizing Tier 2 labor.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -68954,7 +68848,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "w6bmb6redqrinakekzfm1jgo",
 					"lines": [
 						{
 							"uid": "w6bmb6redqrinakekzfm1jgo",
@@ -69131,7 +69024,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "xqh4ai4m8tt7jebs2sjp7p55",
 					"lines": [
 						{
 							"uid": "xqh4ai4m8tt7jebs2sjp7p55",
@@ -69353,7 +69245,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "i7q31qgck7oh1ou74hqnpi3t",
 					"lines": [
 						{
 							"uid": "i7q31qgck7oh1ou74hqnpi3t",
@@ -69480,7 +69371,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "aqc5j3kr4rbw369r2f2x9wn1",
 					"lines": [
 						{
 							"uid": "aqc5j3kr4rbw369r2f2x9wn1",
@@ -70131,7 +70021,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "gcnx4gylhst1naaahwkapji4",
 					"lines": [
 						{
 							"uid": "gcnx4gylhst1naaahwkapji4",
@@ -70240,7 +70129,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "mlsw4j4579s56p12jtwt4q00",
 					"lines": [
 						{
 							"uid": "mlsw4j4579s56p12jtwt4q00",
@@ -70834,7 +70722,7 @@
 				"uid": "u3rae7whzo3to29mylyewg8v",
 				"title": "Farmland Portal",
 				"description": "Fields, animals, mud, food, and the recurring discovery that everything needs feeding.",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -70843,7 +70731,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "iv25k9f3yskpvjdgyl8u4u8c",
 					"lines": [
 						{
 							"uid": "iv25k9f3yskpvjdgyl8u4u8c",
@@ -71000,7 +70887,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sqhf0ev9izlaa4cb6bvd4bm2",
 					"lines": [
 						{
 							"uid": "sqhf0ev9izlaa4cb6bvd4bm2",
@@ -71333,7 +71219,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "k2tirpnfat5mgqrqvche82ir",
 					"lines": [
 						{
 							"uid": "k2tirpnfat5mgqrqvche82ir",
@@ -72701,7 +72586,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hcmstwpyjypjetzux4up5m3n",
 					"lines": [
 						{
 							"uid": "hcmstwpyjypjetzux4up5m3n",
@@ -72822,7 +72706,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "twf1rvwuedr31einnwvri95c",
 					"lines": [
 						{
 							"uid": "twf1rvwuedr31einnwvri95c",
@@ -73239,7 +73122,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "oa7yznriytj6lkq9n5z5jc0m",
 					"lines": [
 						{
 							"uid": "oa7yznriytj6lkq9n5z5jc0m",
@@ -74290,7 +74172,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "pvjhrdn252tdhtmt9go4t4py",
 					"lines": [
 						{
 							"uid": "pvjhrdn252tdhtmt9go4t4py",
@@ -74338,7 +74219,7 @@
 			"uwa68bnfs02vfmssz9sy7y1q": {
 				"uid": "uwa68bnfs02vfmssz9sy7y1q",
 				"title": "Animal Bones - Tier 3",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -74375,7 +74256,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "k6pdumhxn8n5794frvfzly5i",
 					"lines": [
 						{
 							"uid": "k6pdumhxn8n5794frvfzly5i",
@@ -74433,7 +74313,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "a7l4i7wr4rvts106vwnsrtmq",
 					"lines": [
 						{
 							"uid": "a7l4i7wr4rvts106vwnsrtmq",
@@ -74500,7 +74379,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "jrbtctkx8yoyc0jlhqd1sxii",
 					"lines": [
 						{
 							"uid": "jrbtctkx8yoyc0jlhqd1sxii",
@@ -74647,7 +74525,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "xomsgmpe7frpiiz4bjhde4rb",
 					"lines": [
 						{
 							"uid": "xomsgmpe7frpiiz4bjhde4rb",
@@ -75188,7 +75065,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "llx6bq74wovp60k36v27181v",
 					"lines": [
 						{
 							"uid": "llx6bq74wovp60k36v27181v",
@@ -75410,7 +75286,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "a5ghm4oj0p35mnd8k4u0ijgi",
 					"lines": [
 						{
 							"uid": "a5ghm4oj0p35mnd8k4u0ijgi",
@@ -75728,7 +75603,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "tk2ihw9gom3t46i6k9gwmuj3",
 					"lines": [
 						{
 							"uid": "tk2ihw9gom3t46i6k9gwmuj3",
@@ -76062,7 +75936,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "assqhy3g8djuhm6nf6jy3cr5",
 					"lines": [
 						{
 							"uid": "assqhy3g8djuhm6nf6jy3cr5",
@@ -76242,7 +76115,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "qw8qjg26yvmzzli0w0jq5dis",
 					"lines": [
 						{
 							"uid": "qw8qjg26yvmzzli0w0jq5dis",
@@ -76325,7 +76197,7 @@
 			"w2dirwgv1mpbylv15bptu8nl": {
 				"uid": "w2dirwgv1mpbylv15bptu8nl",
 				"title": "Wood - Tier 3",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -76362,7 +76234,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "sjk9ixohdaibu9sx7aphs4vp",
 					"lines": [
 						{
 							"uid": "sjk9ixohdaibu9sx7aphs4vp",
@@ -76798,7 +76669,7 @@
 			"wc4n1z8e45jtsfpsojtu06n3": {
 				"uid": "wc4n1z8e45jtsfpsojtu06n3",
 				"title": "Animal Bones - Tier 2",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -76835,7 +76706,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "yq16s2o3295g346vhgqkv3l5",
 					"lines": [
 						{
 							"uid": "yq16s2o3295g346vhgqkv3l5",
@@ -78490,7 +78360,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "g9zltad1os02ljc7skb1cgz1",
 					"lines": [
 						{
 							"uid": "g9zltad1os02ljc7skb1cgz1",
@@ -78635,7 +78504,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "iloiifmxb5a2gkrx31s3zpj0",
 					"lines": [
 						{
 							"uid": "iloiifmxb5a2gkrx31s3zpj0",
@@ -78728,7 +78596,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "zrcebp50rw69cthhoupgspfo",
 					"lines": [
 						{
 							"uid": "zrcebp50rw69cthhoupgspfo",
@@ -79506,7 +79373,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "adpwcwn9cft6wo6vn9gfogml",
 					"lines": [
 						{
 							"uid": "adpwcwn9cft6wo6vn9gfogml",
@@ -80804,7 +80670,7 @@
 				"uid": "xaijv8bc7ljbonqgp1vzcxcc",
 				"title": "Hunted Game",
 				"description": "Some raw hunted stuff you shall process",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -80857,7 +80723,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "odt3k6pnuvjl8tk4oahruao8",
 					"lines": [
 						{
 							"uid": "odt3k6pnuvjl8tk4oahruao8",
@@ -81062,7 +80927,7 @@
 				"uid": "xe74iqtksvx9rc11dtz0w7qw",
 				"title": "Trade Portal",
 				"description": "Trader's land",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -81071,7 +80936,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "ve78nlvjsvhkeyfcvqpx4py8",
 					"lines": [
 						{
 							"uid": "ve78nlvjsvhkeyfcvqpx4py8",
@@ -81148,7 +81012,7 @@
 			"xkbphl0biiu4d5ar1s6hecvn": {
 				"uid": "xkbphl0biiu4d5ar1s6hecvn",
 				"title": "Basecamp on Fire",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -81192,7 +81056,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "5cef2dfe411b4de290a039a2",
 					"lines": [
 						{
 							"uid": "5cef2dfe411b4de290a039a2",
@@ -81701,7 +81564,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "f8zn5mcwlmcjelnsst9mqzku",
 					"lines": [
 						{
 							"uid": "f8zn5mcwlmcjelnsst9mqzku",
@@ -81800,7 +81662,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "anmk1kp2ng1nav8plkhipn9l",
 					"lines": [
 						{
 							"uid": "anmk1kp2ng1nav8plkhipn9l",
@@ -81953,7 +81814,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "t9br3r8xjv09owvcoc3mo7i2",
 					"lines": [
 						{
 							"uid": "t9br3r8xjv09owvcoc3mo7i2",
@@ -82101,7 +81961,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "rmh09bsrdky6y36h0pn8o0pe",
 					"lines": [
 						{
 							"uid": "rmh09bsrdky6y36h0pn8o0pe",
@@ -83309,7 +83168,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "owfrrsndc7kytnao54yy45c6",
 					"lines": [
 						{
 							"uid": "owfrrsndc7kytnao54yy45c6",
@@ -83907,7 +83765,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "wxu700l5aycpvygvxnkq4jot",
 					"lines": [
 						{
 							"uid": "wxu700l5aycpvygvxnkq4jot",
@@ -83984,7 +83841,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "kz9mlfjdwtdafkzm1coal05w",
 					"lines": [
 						{
 							"uid": "kz9mlfjdwtdafkzm1coal05w",
@@ -84705,7 +84561,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "z8tp0mhycdxp6da9xvhyqwse",
 					"lines": [
 						{
 							"uid": "z8tp0mhycdxp6da9xvhyqwse",
@@ -85031,7 +84886,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "eiteiv859wc1golmt6uqdqos",
 					"lines": [
 						{
 							"uid": "eiteiv859wc1golmt6uqdqos",
@@ -85293,7 +85147,6 @@
 				"conditions": [],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "q5fapewdv1zek2easikfe031",
 					"lines": [
 						{
 							"uid": "q5fapewdv1zek2easikfe031",
@@ -85613,7 +85466,7 @@
 			"zblgatsfi13wi1v8wboffcc6": {
 				"uid": "zblgatsfi13wi1v8wboffcc6",
 				"title": "Wood - Tier 2",
-				"ui": "simple-production",
+				"ui": "action",
 				"progress": "default",
 				"artwork": {
 					"scale": 1,
@@ -85650,7 +85503,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "j01czal6rb9wuh3crh0vvod7",
 					"lines": [
 						{
 							"uid": "j01czal6rb9wuh3crh0vvod7",
@@ -85798,7 +85650,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "hc50tvfpuvd5eu3r7tynfrw1",
 					"lines": [
 						{
 							"uid": "hc50tvfpuvd5eu3r7tynfrw1",
@@ -86243,7 +86094,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "v5w55b8l1zh6scx0n4li3hyc",
 					"lines": [
 						{
 							"uid": "v5w55b8l1zh6scx0n4li3hyc",
@@ -87523,7 +87373,6 @@
 				],
 				"trigger": "open",
 				"production": {
-					"defaultLineUid": "g28udi7x9ni4rqi8tthbxqeo",
 					"lines": [
 						{
 							"uid": "g28udi7x9ni4rqi8tthbxqeo",

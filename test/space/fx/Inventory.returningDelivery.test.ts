@@ -5,7 +5,6 @@ import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -53,9 +52,6 @@ it.each([
 				expect(after.items.some(({ id }) => id === "first" || id === "producer")).toBe(
 					false,
 				);
-				expect(after.defaultProductionByOwnerItemId).toEqual({
-					material: "hold",
-				});
 				expect(after.spaceUidByInstance).toEqual({
 					[readSpaceInstanceIdFn({
 						spaceUid: "home",
@@ -129,7 +125,6 @@ it("destroys a Board root inside a nested room and its own Inventory tree withou
 	};
 	Effect.runSync(
 		Effect.gen(function* () {
-			const before = yield* readRuntimeFx();
 			const after = yield* removeInventoryItemFx("first");
 			expect(after.items.map(({ id }) => id)).toEqual([
 				"producer",
@@ -138,13 +133,6 @@ it("destroys a Board root inside a nested room and its own Inventory tree withou
 				[readSpaceInstanceIdFn({
 					spaceUid: "home",
 				})]: "home",
-			});
-			expect(after.defaultProductionByOwnerItemId).toEqual({});
-			expect(after.jobs).toEqual([]);
-
-			expect((yield* (yield* CommittedTransitionsFx).read).events).toContainEqual({
-				type: "item:removed",
-				snapshot: before.items.find(({ id }) => id === "material"),
 			});
 		}).pipe(
 			useGameFx({

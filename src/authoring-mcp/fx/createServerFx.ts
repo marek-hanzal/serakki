@@ -1398,7 +1398,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"create_item",
 									{
 										annotations: StudioToolAnnotations.create,
-										description: `Create a saved Item with generated Item UID and Studio defaults. Supply an explicit UID for every owned Line. The optional production.defaultLineUid must select one Line in that Production. Input schema: ${JSON.stringify(schemaId)}.`,
+										description: `Create a saved Item with generated Item UID and Studio defaults. Supply an explicit UID for every owned Line. Action interface or activation requires exactly one Production recipe. Input schema: ${JSON.stringify(schemaId)}.`,
 										inputSchema:
 											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 									},

@@ -18,7 +18,6 @@ const space = readSpaceInstanceIdFn({
 	spaceUid: "home",
 });
 const first = "line:forge:run";
-const second = "production:second";
 const hidden = "production:hidden";
 const disabled = "production:disabled";
 type RequestContext = runGameWorkerOperationFx.Context & readGameWorkerOriginErrorFn.Context;
@@ -47,9 +46,8 @@ const config = GameConfigSchema.parse({
 		...base.items,
 		forge: {
 			...base.items.forge,
-			trigger: "default-production",
+			trigger: "open",
 			production: {
-				defaultLineUid: "line:forge:run",
 				lines: [
 					{
 						...originalLine,
@@ -157,9 +155,7 @@ describe("runGameWorkerOperationFx", () => {
 							kind: "board",
 							boardEpoch: 6,
 						},
-						selection: {
-							kind: "default",
-						},
+						productionUid: first,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -171,10 +167,7 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						ownerItemId: "another-owner",
 						origin: detail,
-						selection: {
-							kind: "production",
-							productionUid: first,
-						},
+						productionUid: first,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -186,10 +179,7 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						ownerItemId,
 						origin: detail,
-						selection: {
-							kind: "production",
-							productionUid: hidden,
-						},
+						productionUid: hidden,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -202,10 +192,7 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						ownerItemId,
 						origin: tool,
-						selection: {
-							kind: "production",
-							productionUid: disabled,
-						},
+						productionUid: disabled,
 					},
 				}),
 			).rejects.toMatchObject({
@@ -218,10 +205,7 @@ describe("runGameWorkerOperationFx", () => {
 					payload: {
 						ownerItemId,
 						origin: tool,
-						selection: {
-							kind: "production",
-							productionUid: hidden,
-						},
+						productionUid: hidden,
 					},
 				}),
 			).resolves.toMatchObject({
@@ -235,61 +219,6 @@ describe("runGameWorkerOperationFx", () => {
 			expect(session.getFatalErrorFn()).toBeNull();
 		});
 	});
-	it("maps Production identity and clears only the specifically selected Default", async () => {
-		await withSessionFn(async (session, requestFn) => {
-			await session.runFn(spawnOwnerFx);
-			await expect(
-				requestFn({
-					op: "production.setDefault",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						productionUid: second,
-						selected: true,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					selectedProductionUid: second,
-				},
-			});
-			const selected = session.getTransitionSnapshotFn();
-			await expect(
-				requestFn({
-					op: "production.setDefault",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						productionUid: first,
-						selected: false,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					selectedProductionUid: second,
-				},
-			});
-			expect(session.getTransitionSnapshotFn()).toBe(selected);
-			expect(session.getSnapshotFn().defaultProductionByOwnerItemId[ownerItemId]).toBe(
-				"production:second",
-			);
-			await expect(
-				requestFn({
-					op: "production.setDefault",
-					payload: {
-						origin: detail,
-						ownerItemId,
-						productionUid: second,
-						selected: false,
-					},
-				}),
-			).resolves.toMatchObject({
-				value: {
-					selectedProductionUid: null,
-				},
-			});
-		});
-	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await session.runFn(spawnOwnerFx);
@@ -298,10 +227,7 @@ describe("runGameWorkerOperationFx", () => {
 				payload: {
 					origin: detail,
 					ownerItemId,
-					selection: {
-						kind: "production",
-						productionUid: first,
-					},
+					productionUid: first,
 				},
 			});
 			if (started.op !== "production.start") throw new Error("Expected start receipt.");

@@ -989,7 +989,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				kind: "line",
 				source,
 				data: line,
-				default: line.uid === item.production?.defaultLineUid,
 				selfItemUids: [
 					item.uid,
 				],

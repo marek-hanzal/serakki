@@ -281,18 +281,13 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 			removedReactions.push(...pruned.removedReactions);
 		}
 		if (owner.production !== undefined && cleanup.productionIndexes.size > 0) {
-			const { defaultLineUid, ...production } = owner.production;
+			const production = owner.production;
 			const lines = production.lines.filter(
 				(_production, index) => !cleanup.productionIndexes.has(index),
 			);
 			candidate.production = {
 				...production,
 				lines,
-				...(lines.some(({ uid }) => uid === defaultLineUid)
-					? {
-							defaultLineUid,
-						}
-					: {}),
 			};
 			for (const index of cleanup.productionIndexes) {
 				const line = owner.production.lines[index];
@@ -313,17 +308,24 @@ export const forceDeleteFx = Effect.fn("forceDeleteStudioItemFx")(function* ({
 		items.set(ownerItemUid, candidate);
 	}
 
-	return {
-		config: prepareGameConfigFn(
-			GameConfigSchema.parse({
-				...serializeGameConfigFn(config),
-				spaces: config.spaces?.map((space) => ({
-					...space,
-					board: space.board.filter((cell) => cell.itemUid !== itemUid),
-				})),
-				items: Object.fromEntries(items),
+	const parsed = GameConfigSchema.safeParse({
+		...serializeGameConfigFn(config),
+		spaces: config.spaces?.map((space) => ({
+			...space,
+			board: space.board.filter((cell) => cell.itemUid !== itemUid),
+		})),
+		items: Object.fromEntries(items),
+	});
+	if (!parsed.success)
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "delete-item",
+				message: `Force cleanup would leave invalid Item configuration. Update the affected Item before deleting: ${parsed.error.message}`,
+				cause: parsed.error,
 			}),
-		),
+		);
+	return {
+		config: prepareGameConfigFn(parsed.data),
 		impact: {
 			removedSpaceEntries: (config.spaces ?? []).flatMap((space) => {
 				const count = space.board.filter((cell) => cell.itemUid === itemUid).length;

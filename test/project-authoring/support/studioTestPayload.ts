@@ -106,7 +106,7 @@ export const studioTestConfig = GameConfigSchema.parse({
 
 	items: {
 		water: {
-			ui: "simple-production",
+			ui: "detail",
 			trigger: "open",
 			...timeConditions,
 			uid: "water",

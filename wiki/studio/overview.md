@@ -8,8 +8,8 @@
 2. Create a second Item named **Tree** and choose its picture.
 3. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production action → Outcomes**.
 4. Choose **Create outcome → Drop - Local** and select **Fruit**.
-5. Return to **Production Line**, name it **Grow fruit**, and set **Default → Yes**.
-6. Under **Item**, set **Primary activation → Default Production**. **Save**, paint Tree onto a Space’s Board, then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
+5. Return to **Production Line**, name it **Grow fruit**, and keep it as Tree’s only Production recipe.
+6. Under **Item**, set **Primary activation → Action**. **Save**, paint Tree onto a Space’s Board, then [open the live Board and click Tree](board.md). Fruit appears in a free cell.
 
 Leave Available unset and Inputs empty for this first test.
 

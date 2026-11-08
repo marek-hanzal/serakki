@@ -45,10 +45,7 @@ export const startFn = (ownerItemId: string, productionUid: string) =>
 				kind: "tool",
 			},
 			ownerItemId,
-			selection: {
-				kind: "production",
-				productionUid,
-			},
+			productionUid,
 		},
 	}) as const satisfies OutcomeOperation;
 export const advanceFn = (steps: number) =>
@@ -95,10 +92,9 @@ const referenceOperationFx = Effect.fn("referenceOutcomeOperationFx")(function* 
 				op: "production.start",
 			},
 			({ payload }) => {
-				assert.equal(payload.selection.kind, "production");
 				return startLineFx({
 					ownerItemId: payload.ownerItemId,
-					productionUid: payload.selection.productionUid,
+					productionUid: payload.productionUid,
 				}).pipe(
 					Effect.map((job) => ({
 						jobId: job.id,

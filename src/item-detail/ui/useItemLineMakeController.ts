@@ -25,10 +25,7 @@ export const useItemLineMakeController = ({
 	const intent = useContext(ItemDetailIntentContext);
 	const { startFn, pending } = useItemProductionStart({
 		ownerItemId,
-		selection: {
-			kind: "production",
-			productionUid,
-		},
+		productionUid,
 	});
 	// Input retirement never changes the accepted exact-line command's settlement owner.
 	const admission = useMemo(

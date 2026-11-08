@@ -5,7 +5,6 @@ export namespace canSubmitItemDetailLineFn {
 	export interface Props {
 		readonly detail: GameViewSchema.Detail;
 		readonly productionUid: IdSchema.Type;
-		readonly defaultOnly?: boolean;
 		readonly jobId?: IdSchema.Type;
 	}
 }
@@ -14,10 +13,8 @@ export namespace canSubmitItemDetailLineFn {
 export const canSubmitItemDetailLineFn = ({
 	detail,
 	productionUid,
-	defaultOnly,
 	jobId,
 }: canSubmitItemDetailLineFn.Props): boolean => {
-	if (defaultOnly && detail.defaultProductionUid !== productionUid) return false;
 	const line = detail.lines.find((line) => line.productionUid === productionUid);
 	return line !== undefined && line.enabled && (jobId === undefined || line.work.jobId === jobId);
 };

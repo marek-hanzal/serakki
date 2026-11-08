@@ -14,18 +14,11 @@ const diagnosticTitles = {
 	"outcome:position-invalid": "Invalid outcome drop origin",
 	"config:schema": "Invalid project value",
 	"line:duplicate-uid": "Duplicate Line UID",
-	"item:missing-default-production": "Missing Default Production",
 	"config:key-uid-mismatch": "Item key and UID differ",
 } satisfies Record<DiagnosticCodeEnumSchema.Type, string>;
 
 const readDiagnosticContextFn = (diagnostic: GameDiagnosticSchema.Type): string | undefined => {
 	return match(diagnostic)
-		.with(
-			{
-				code: "item:missing-default-production",
-			},
-			(diagnostic) => diagnostic.ownerItemUid,
-		)
 		.with(
 			{
 				code: "line:duplicate-uid",

@@ -13,8 +13,8 @@
 
 1. Create a **Chest room** Space and a **Chest** Item.
 2. On Chest, choose **Behavior → Production → Enable → View Production Lines → Create Production action → Outcomes**. Add an **Inventory** Outcome and select Chest room as its Space. Return to **Production Line** and name it **Open chest**.
-3. Set Open chest’s **Duration (mm:ss) → 0** and **Default → Yes**. Under **Item**, set **Primary activation → Default Production**, then save.
-4. Add an **Exit** Item to Chest room. Give it the same kind of zero-duration default Production, using **Previous Space** instead of Inventory.
+3. Set Open chest’s **Duration (mm:ss) → 0**. Under **Item**, set **Primary activation → Action**, then save.
+4. Add an **Exit** Item to Chest room. Give it the same kind of zero-duration Action recipe, using **Previous Space** instead of Inventory.
 
 Place two chests on a test Board. Open each: they use the same layout but have independent contents. Returning to a chest preserves its room and work.
 

@@ -32,23 +32,15 @@ export const removeRuntimeItemIdentityFx = Effect.fnUntraced(function* ({
 		);
 	}
 
-	const defaultProductionByOwnerItemId = {
-		...runtime.defaultProductionByOwnerItemId,
-	};
-	delete defaultProductionByOwnerItemId[item.id];
-	const withoutIdentityState = {
-		...runtime,
-		defaultProductionByOwnerItemId,
-	};
 	const removedRuntime = {
-		...withoutIdentityState,
-		items: withoutIdentityState.items.filter((candidate) => candidate.id !== item.id),
+		...runtime,
+		items: runtime.items.filter((candidate) => candidate.id !== item.id),
 	} satisfies RuntimeSchema.Type;
 	// Aliased IDs still remove every occurrence; only an exact single removal carries ordinals.
-	if (removedRuntime.items.length === withoutIdentityState.items.length - 1)
-		index?.shareRemovalFn(withoutIdentityState.items, removedRuntime.items, ordinal);
-	else if (removedRuntime.items.length === withoutIdentityState.items.length)
-		index?.shareTopologyFn(withoutIdentityState.items, removedRuntime.items);
+	if (removedRuntime.items.length === runtime.items.length - 1)
+		index?.shareRemovalFn(runtime.items, removedRuntime.items, ordinal);
+	else if (removedRuntime.items.length === runtime.items.length)
+		index?.shareTopologyFn(runtime.items, removedRuntime.items);
 	const destroyed = yield* destroyInventoriesFx({
 		removedItems: [
 			liveItem,

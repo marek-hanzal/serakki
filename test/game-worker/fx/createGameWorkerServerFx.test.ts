@@ -346,10 +346,7 @@ describe("createGameWorkerServerFx", () => {
 						kind: "tool",
 					},
 					ownerItemId: owner.value.itemId,
-					selection: {
-						kind: "production",
-						productionUid: "line:forge:run",
-					},
+					productionUid: "line:forge:run",
 				},
 			});
 			blocked = true;

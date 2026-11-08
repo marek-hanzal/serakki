@@ -77,132 +77,101 @@ describe("validateItemLineUidsFn", () => {
 	});
 });
 
-it("rejects an authored Default UID that belongs to another Production", async () => {
+it("blocks ambiguous or missing Action recipes at compiler admission while retaining explicit Production choice", async () => {
 	const owner = createProducerItem({
 		id: "owner",
 	});
-	const other = createProducerItem({
-		id: "other",
-		lines: [
-			createLine({
-				uid: "line:other",
-			}),
-		],
+	const secondLine = createLine({
+		uid: "line:second",
 	});
 	const source = createRootSource({
 		items: {
 			owner,
-			other,
 		},
 	});
-	const result = await Effect.runPromise(
+	const invalid = await Effect.runPromise(
 		compileGameSourceFx({
 			...source,
 			value: {
 				...source.value,
 				items: {
-					...source.value.items,
-					owner: {
+					missing: {
 						...owner,
+						uid: "missing",
+						ui: "action",
+						production: undefined,
+					},
+					ambiguous: {
+						...owner,
+						uid: "ambiguous",
+						trigger: "action",
 						production: {
-							lines: owner.production?.lines ?? [],
-							defaultLineUid: "line:other",
+							lines: [
+								...owner.production!.lines,
+								secondLine,
+							],
 						},
 					},
 				},
 			},
 		}),
 	);
-	expect(result.config).toBeUndefined();
-	expect(result.diagnostics).toEqual([
+	expect(invalid.config).toBeUndefined();
+	expect(invalid.diagnostics).toEqual([
 		expect.objectContaining({
 			code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 			severity: "error",
 			path: [
 				"items",
-				"owner",
+				"missing",
 				"production",
-				"defaultLineUid",
+				"lines",
+			],
+		}),
+		expect.objectContaining({
+			code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+			severity: "error",
+			path: [
+				"items",
+				"ambiguous",
+				"production",
+				"lines",
 			],
 		}),
 	]);
-});
-
-it("warns only for structural Default dependencies and keeps missing-Default Item configurations buildable", async () => {
-	const owner = createProducerItem({
-		id: "owner",
-	});
-	const result = await Effect.runPromise(
+	const admitted = await Effect.runPromise(
 		compileGameSourceFx(
 			createRootSource({
 				items: {
 					owner: {
 						...owner,
-						ui: "simple-production",
-						trigger: "default-production",
-						production: undefined,
-					},
-					full: {
-						...owner,
-						uid: "full",
-						ui: "production",
-						trigger: "open",
-						production: undefined,
-					},
-				},
-			}),
-		),
-	);
-	const warnings = result.diagnostics.filter(
-		({ code }) => code === DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
-	);
-	expect(result.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
-	expect(warnings).toMatchObject([
-		{
-			severity: "warning",
-			ownerItemUid: "owner",
-			purpose: "ui",
-			path: [
-				"items",
-				"owner",
-				"ui",
-			],
-		},
-		{
-			severity: "warning",
-			ownerItemUid: "owner",
-			purpose: "trigger",
-			path: [
-				"items",
-				"owner",
-				"trigger",
-			],
-		},
-	]);
-	const configured = await Effect.runPromise(
-		compileGameSourceFx(
-			createRootSource({
-				items: {
-					owner: {
-						...owner,
-						ui: "simple-production",
-						trigger: "default-production",
+						ui: "action",
+						trigger: "action",
 						production: {
-							...owner.production,
-							defaultLineUid: owner.production?.lines[0]?.uid,
-							lines: owner.production?.lines.map((line) => ({
+							lines: owner.production!.lines.map((line) => ({
 								...line,
-								available: "condition:daytime",
+								available: "condition:nighttime",
+								visible: "condition:nighttime",
 							})),
+						},
+					},
+					explicit: {
+						...owner,
+						uid: "explicit",
+						production: {
+							lines: [
+								secondLine,
+								createLine({
+									uid: "line:third",
+								}),
+							],
 						},
 					},
 				},
 			}),
 		),
 	);
-	expect(
-		configured.diagnostics.some(
-			({ code }) => code === DiagnosticCodeEnumSchema.enum.ItemMissingDefaultProduction,
-		),
-	).toBe(false);
+	expect(admitted.diagnostics.filter(({ severity }) => severity === "error")).toEqual([]);
+	expect(admitted.config?.items.owner?.production?.lines).toHaveLength(1);
+	expect(admitted.config?.items.explicit?.production?.lines).toHaveLength(2);
 });

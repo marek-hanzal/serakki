@@ -308,7 +308,10 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 	},
 	itemUid: string,
 ) {
-	const { blockers, impact, item } = yield* readItemDeleteImpactFx(project, itemUid);
+	const { blockers, impact, item, forceDeleteError } = yield* readItemDeleteImpactFx(
+		project,
+		itemUid,
+	);
 	const lines = [
 		"Item delete impact",
 		`UID: ${readSingleLineValueFn(item.uid)}`,
@@ -325,10 +328,8 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 		}
 	}
 	if (impact === null) {
-		const protectedCount = blockers.filter(({ forceDeletable }) => !forceDeletable).length;
-		const references = protectedCount === 1 ? "reference" : "references";
 		lines.push(
-			`Force delete unavailable. Resolve the ${protectedCount} ${references} marked [blocks force delete], then preview again.`,
+			`Force delete unavailable: ${readSingleLineValueFn(forceDeleteError ?? "Resolve references before deleting.")}`,
 		);
 	} else {
 		lines.push(

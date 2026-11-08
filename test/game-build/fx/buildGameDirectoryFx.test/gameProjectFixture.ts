@@ -101,7 +101,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		},
 		items: {
 			water: {
-				ui: "simple-production",
+				ui: "detail",
 				trigger: "open",
 				...timeConditions,
 				uid: "water",

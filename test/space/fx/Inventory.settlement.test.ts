@@ -10,7 +10,7 @@ import {
 	removeInventoryItemFx,
 } from "~test/space/support/inventoryTestConfig";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 describe("Inventory settlement", () => {
@@ -18,7 +18,6 @@ describe("Inventory settlement", () => {
 		const config = inventoryTestConfigFn();
 
 		config.items.token!.production = {
-			defaultLineUid: "work",
 			lines: [
 				{
 					...ProductionLineSchema.parse({
@@ -67,7 +66,7 @@ describe("Inventory settlement", () => {
 						item.location.scope === "board" &&
 						item.location.space === entered.currentSpace,
 				)!;
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: worker.id,
 				});
 				yield* advanceRuntimeElapsedFx({

@@ -58,11 +58,6 @@ export const readRuntimeSnapshotFn = (
 					activeSpaceUid: runtime.spaceUidByInstance[space] ?? null,
 				})),
 			),
-		defaultProductionByOwnerItemId: Object.fromEntries(
-			Object.entries(runtime.defaultProductionByOwnerItemId).filter(([ownerItemId]) =>
-				rootItemIds.has(ownerItemId),
-			),
-		),
 	};
 	return {
 		...snapshot,

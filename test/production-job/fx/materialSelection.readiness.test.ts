@@ -76,7 +76,6 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 					runtime: reactionOnly,
 				}),
 			).toMatchObject({
-				defaultProductionUid: null,
 				jobs: [],
 				lines: [],
 			});

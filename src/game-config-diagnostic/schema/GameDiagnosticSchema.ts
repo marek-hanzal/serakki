@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { MissingDefaultProductionDiagnosticSchema } from "./MissingDefaultProductionDiagnosticSchema";
 
 import { ConfigSchemaDiagnosticSchema } from "./ConfigSchemaDiagnosticSchema";
 import { DuplicateLineUidDiagnosticSchema } from "./DuplicateLineUidDiagnosticSchema";
@@ -16,7 +15,6 @@ import { ResourceTypeMismatchDiagnosticSchema } from "./ResourceTypeMismatchDiag
 
 export const GameDiagnosticSchema = z
 	.discriminatedUnion("code", [
-		MissingDefaultProductionDiagnosticSchema,
 		DuplicateResourceDiagnosticSchema,
 		MissingResourceDiagnosticSchema,
 		ResourceTypeMismatchDiagnosticSchema,

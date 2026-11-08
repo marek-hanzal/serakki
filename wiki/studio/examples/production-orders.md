@@ -9,7 +9,7 @@ Create **Log**, **Plank**, **Sawmill**, **Plank order** and **Automation module*
 1. On **Sawmill**, open **Behavior → Production → Enable → View Production Lines → Create Production action → Line**. Name it **Saw plank**.
 2. In **View inputs → Create input → Materials**, select **Log**, **Quantity → 1**, **Search area → Close**.
 3. Choose **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Select **Plank** and set both quantity bounds to **1**.
-4. Set **Duration (mm:ss) → 2** and **Default → Yes**. In **Item**, set **Primary activation → Default Production**, then save.
+4. Set **Duration (mm:ss) → 2**. In **Item**, set **Primary activation → Action**, then save.
 
 Place the sawmill beside three Logs. Click once. One Log is spent immediately and a Plank appears after two seconds. Click again after it finishes. A busy sawmill or missing Log refuses the attempt; adding a Log later makes a new click possible.
 

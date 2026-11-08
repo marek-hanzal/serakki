@@ -35,7 +35,6 @@ Space definitions project geometry, initial placements and Atmosphere assignment
 
 The `outcomes` table exposes signed `counter_delta` on exact Self. Positioned Item Drops expose `drop_target_type`, `drop_target_space_uid`, and `drop_target_x` and `drop_target_y` for exact coordinates. Move targets live directly on `outcomes`: `move_selector_type`, `move_item_uid` and `move_group_name` retain the optional Item/Group/Any selector. NULL selector means Wander. The operation's `selfItemUids` identifies actual Self independently of the Move target. Move has no catalogue table. These projections contain no route or concrete runtime target.
 
-`line_uses.is_default` projects whether the owning Production’s `defaultLineUid` equals that Line’s UID.
 
 Order leaves expose `production_uid`, `order_target_type`, `order_owner_item_uid` and `order_distance`. Query targets join `line_uses` with `use_type = 'production'`, the exact `owner_item_uid = order_owner_item_uid` and `source_uid = production_uid`; Self binds through the concrete Line use's actual subject, never the authored owner. The full strict target remains in `json`. These authored references express one immediate Production start attempt, without current candidates, admission, Jobs or acquisition outputs.
 
@@ -47,4 +46,4 @@ Production, interaction headers, direct plans, weighted sets and Outcome leaves 
 
 `intervals` materializes each Item-local periodic action with `(owner_id,uid)`, authored `interval_index`, `interval_ms`, action form and exact `source_json`. Item rows have no singular timer duration. Each direct plan uses its distinct interval operation; interval UIDs never identify a Production recipe.
 
-`line_uses` is the analytical ownership/timing view of Production recipes. It reads the canonical operation `data`, `default` and `source` fields. Its `line_uid`, `source_uid` and `production_uid` columns refer to the same authored recipe UID; no encoded execution UID or independent consumer choice exists.
+`line_uses` is the analytical ownership/timing view of Production recipes. It reads the canonical operation `data` and `source` fields. Its `line_uid`, `source_uid` and `production_uid` columns refer to the same authored recipe UID; no encoded execution UID or independent consumer choice exists.

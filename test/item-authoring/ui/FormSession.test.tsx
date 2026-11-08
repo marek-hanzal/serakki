@@ -1118,7 +1118,6 @@ it("keeps unsaved local references together through Save", async () => {
 			},
 		],
 		production: {
-			defaultLineUid: "production:original",
 			lines: [
 				{
 					uid: "production:original",
@@ -1446,7 +1445,6 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(session?.form.state.values.production?.lines[1]).toMatchObject({
 		title: "Original",
 	});
-	expect(session?.form.state.values.production?.defaultLineUid).toBe("production:original");
 	const recipeTitle = container.querySelector<HTMLInputElement>('input[name="production.title"]');
 	if (recipeTitle === null) throw new Error("Missing Production Line editor.");
 	await changeInput(recipeTitle, "Copied recipe");
@@ -1457,17 +1455,6 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(session?.form.state.values.production?.lines[0].runtimeMs).toBe(1000);
 	expect(session?.form.state.values.production?.lines[1].runtimeMs).toBe(2500);
 	expect(session?.form.state.values.production?.lines[0].title).toBe("Original");
-	const setDefault = container.querySelector<HTMLButtonElement>(
-		'button[data-action="choose default"]',
-	);
-	if (setDefault === null) throw new Error("Missing Production Default control.");
-	await act(async () => setDefault.click());
-	const defaultYes = document.querySelector<HTMLButtonElement>(
-		'[data-action="select default yes"]',
-	);
-	if (defaultYes === null) throw new Error("Missing Default Yes option.");
-	await act(async () => defaultYes.click());
-	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
@@ -1481,7 +1468,6 @@ it("keeps unsaved local references together through Save", async () => {
 		title: "Copied recipe",
 		runtimeMs: 2500,
 	});
-	expect(saved.production.defaultLineUid).toBe(productionUid);
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
@@ -1509,7 +1495,6 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(session.form.state.values.reactions).toEqual(saved.reactions);
 
 	await renderSection(<Probe section="production" />, "production");
-	expect(session?.form.state.values.production?.defaultLineUid).toBe(productionUid);
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
 	);
@@ -1521,11 +1506,9 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(session?.form.state.values.production?.lines.map(({ uid }) => uid)).toEqual([
 		"production:original",
 	]);
-	expect(session?.form.state.values.production?.defaultLineUid).toBeUndefined();
 	await act(async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
-	expect(state.saveItem.mock.lastCall?.[0].item.production.defaultLineUid).toBeUndefined();
 });
 
 beforeAll(() => {

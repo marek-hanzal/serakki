@@ -150,7 +150,7 @@ const OperationSummary = ({
 			{
 				kind: "line",
 			},
-			({ data, default: isDefault, selfItemUids }) => {
+			({ data, selfItemUids }) => {
 				const conditions = (
 					[
 						[
@@ -186,7 +186,7 @@ const OperationSummary = ({
 							{data.title || "Untitled Line"}
 						</h4>
 						<p className="text-xs leading-5 text-muted">
-							{`Manual · Base time ${formatDurationFn(data.runtimeMs)}${isDefault ? " · Default" : ""}`}
+							{`Manual · Base time ${formatDurationFn(data.runtimeMs)}`}
 						</p>
 						<dl className="grid gap-1 text-xs">
 							{conditions.map(({ field, label, uid }) => (

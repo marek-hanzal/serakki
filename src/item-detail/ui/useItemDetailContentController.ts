@@ -54,7 +54,6 @@ export const useItemDetailContentController = ({
 			return canSubmitItemDetailLineFn({
 				detail,
 				productionUid: props.productionUid,
-				defaultOnly: props.defaultOnly,
 				jobId: props.jobId,
 			});
 		},
@@ -83,7 +82,7 @@ export const useItemDetailContentController = ({
 		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
 		if (!panel || !lines?.querySelector('[data-ui="ItemProductionRow"]')) return;
 		const header = content.querySelector<HTMLElement>('[data-ui="ItemDetailHeader"]');
-		// Lines share the positioned Default host; native offsets exclude transient row layout transforms.
+		// Lines share the positioned Production host; native offsets exclude transient row layout transforms.
 		panel.scrollTop = lines.offsetTop - (header?.offsetHeight ?? 0);
 	}, [
 		active,

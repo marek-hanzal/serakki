@@ -50,7 +50,7 @@ operation discriminator; no result is inferred from arrival order.
 | `playback.set`, `simulation.advance` | Revisioned desired pause/mode; explicit bounded manual advancement |
 | `view.set` | Select the current Board and at most one exact Detail watch |
 | `item.activate` | Domain activation |
-| `production.start`, `production.setDefault` | Immediate paid Production start and default choice |
+| `production.start` | Immediate paid Production start of an explicit `productionUid` |
 | `production.cancelJob` | Exact active paid Job cancellation |
 | `game.setSimpleMode`, `game.acknowledgeEntry` | Saved assistance choice and monotonic entry acknowledgement |
 | `cheat.setEnabled`, `cheat.setSpeedUp`, `cheat.spawnItem`, `cheat.removeItem`, `cheat.setWorldTime` | Explicit cheat operations with Worker admission |

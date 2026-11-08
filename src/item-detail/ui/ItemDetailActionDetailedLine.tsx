@@ -3,11 +3,11 @@ import type { ProductionLineSchema } from "~/production/schema/ProductionLineSch
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
-import { ItemSimpleDefaultControls } from "~/item-detail/ui/ItemSimpleDefaultControls";
+import { ItemActionControls } from "~/item-detail/ui/ItemActionControls";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 
-interface ItemDetailSimpleDefaultLineProps {
+interface ItemDetailActionDetailedLineProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
@@ -16,18 +16,18 @@ interface ItemDetailSimpleDefaultLineProps {
 }
 
 /** A detailed Line adds its cost and description to Simple facts, without full-view job controls. */
-export const ItemDetailSimpleDefaultLine = ({
+export const ItemDetailActionDetailedLine = ({
 	detail,
 	line,
 	disabled,
 	stale,
 	target,
-}: ItemDetailSimpleDefaultLineProps) => {
+}: ItemDetailActionDetailedLineProps) => {
 	const { translateLineFn } = useGamePackTranslation();
 	return (
 		<div
 			className="grid min-h-full items-center"
-			data-ui="ItemDetailSimpleDefaultLine"
+			data-ui="ItemDetailActionDetailedLine"
 		>
 			<ItemInfo
 				detail={detail}
@@ -49,7 +49,7 @@ export const ItemDetailSimpleDefaultLine = ({
 							ownerItemUid={detail.itemUid}
 							line={line}
 							disabled={disabled}
-							ruleDisabled={detail.defaultLineDisabled}
+							ruleDisabled={detail.actionLineDisabled}
 						/>
 					)
 				}
@@ -64,7 +64,7 @@ export const ItemDetailSimpleDefaultLine = ({
 					)
 				}
 			>
-				<ItemSimpleDefaultControls
+				<ItemActionControls
 					detail={detail}
 					line={line}
 					target={target}

@@ -159,7 +159,6 @@ export const useProductionDemoController = ({
 			return canSubmitItemDetailLineFn({
 				detail,
 				productionUid: props.productionUid,
-				defaultOnly: props.defaultOnly,
 				jobId: props.jobId,
 			});
 		},

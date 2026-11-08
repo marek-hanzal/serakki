@@ -1,7 +1,7 @@
+use crate::action_line::read_action;
+use crate::action_line_failure::ActionLineFailure;
 use crate::command_reference::read_semantic;
 use crate::condition::evaluate_condition;
-use crate::default_line::read_default;
-use crate::default_line_failure::DefaultLineFailure;
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_runtime::RuntimeDraft;
@@ -10,7 +10,7 @@ use crate::job::Job;
 use crate::production_job::start_line;
 use crate::runtime_identity::RuntimeIdentity;
 
-/// This is the inner Default-start mutation. The TS activation owner retains open/stale UI policy.
+/// This is the inner Action-start mutation. The TS activation owner retains open/stale UI policy.
 pub fn start(
     draft: &mut RuntimeDraft,
     reference: &BoardItemReference,
@@ -26,19 +26,19 @@ pub fn start(
             "The Item is no longer in the active Space.",
         ));
     }
-    let line = read_default(config, &draft.state, &owner)?;
+    let line = read_action(config, &owner)?;
     if let Some(condition_uid) = &line.visible
         && !evaluate_condition(config, &draft.state, &owner, condition_uid)?
     {
         return Err(EngineError::domain(
-            DomainError::DefaultLineUnavailable {
+            DomainError::ActionLineUnavailable {
                 owner_item_id: owner.id,
-                reason: DefaultLineFailure::Hidden {
+                reason: ActionLineFailure::Hidden {
                     production_uid: line.uid.clone(),
                     condition_uid: condition_uid.clone(),
                 },
             },
-            "The effective Default Production is hidden.",
+            "The Action recipe is hidden.",
         ));
     }
     start_line(draft, &owner.id, &line.uid, config, identity)

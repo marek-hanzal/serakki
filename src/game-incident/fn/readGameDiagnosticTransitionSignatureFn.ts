@@ -8,7 +8,4 @@ export const readGameDiagnosticTransitionSignatureFn = (
 			productionUid,
 			ownerItemId,
 		})),
-		defaultProductions: Object.entries(transition.runtime.defaultProductionByOwnerItemId).sort(
-			([left], [right]) => left.localeCompare(right),
-		),
 	});

@@ -116,7 +116,6 @@ describe("forceDeleteFx", () => {
 				},
 			],
 			production: {
-				defaultLineUid: "production:clock",
 				lines: [
 					{
 						...createExpiryLine(waterOutput, "production:clock:recipe"),
@@ -174,7 +173,6 @@ describe("forceDeleteFx", () => {
 				lines: [],
 			},
 		});
-		expect(result.config.itemById.get("clock")?.production?.defaultLineUid).toBeUndefined();
 		expect(result.impact.removedReactions).toEqual([
 			{
 				ownerItemUid: "clock",

@@ -6,7 +6,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 | Owner | Responsibility | Exact entrypoints |
 | --- | --- | --- |
-| `production` | Complete owned recipes, exact UID lookup, availability/input evaluation and authored Default | [ProductionSchema](schema/ProductionSchema.ts), [ProductionLineSchema](schema/ProductionLineSchema.ts), [readProductionLineFn](fn/readProductionLineFn.ts), [evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) |
+| `production` | Complete owned recipes, exact UID lookup, availability/input evaluation and sole Action lookup | [ProductionSchema](schema/ProductionSchema.ts), [ProductionLineSchema](schema/ProductionLineSchema.ts), [readProductionLineFn](fn/readProductionLineFn.ts), [evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) |
 | `production-job` | Immediate Production admission, input commitment, timed work, completion and cancellation | [resolveLineRunFx](../production-job/fx/resolveLineRunFx.ts), [startLineRuntimeFx](../production-job/fx/startLineRuntimeFx.ts) |
 | `condition` | Pinned optional Condition evaluation and exact blocking-hint provenance | [evaluateConditionGateFx](../condition/fx/evaluateConditionGateFx.ts) |
 | `production-input` | Complete disjoint Board material planning and Counter-first atomic payment | [resolveLineInputsFx](../production-input/fx/resolveLineInputsFx.ts), [applyLineInputsFx](../production-input/fx/applyLineInputsFx.ts) |
@@ -19,7 +19,7 @@ This map connects peer owners. [GAME.MD](../../wiki/_internal/engine/game.md) ow
 
 ## Definitions and identity
 
-Optional `Item.production` is a `ProductionSchema` with ordered `ProductionLineSchema` rows. Each row carries the Line fields and its timing and presentation settings directly. Copying a row assigns one fresh UID. The optional `defaultLineUid` selects a row in that Production. Copies get fresh UIDs and the selection follows the original row. Engine and player controls use that selection.
+Optional `Item.production` is a `ProductionSchema` with ordered `ProductionLineSchema` rows. Each row carries the Line fields and its timing and presentation settings directly. Copying a row assigns one fresh UID. Action presentation or activation requires exactly one row, resolved by [readActionLineFn](fn/readActionLineFn.ts). Production controls explicitly address a recipe UID. Copies get fresh UIDs; there is no favorite or save-backed selection.
 
 Each Item interval owns an immutable local UID, period and direct sequence, ordered rolls or weighted Outcome sets. Intervals always repeat; phase transitions use explicit owner-changing Outcomes. Conditions remain owner-local. Lines belong only to Production.
 
@@ -27,7 +27,7 @@ Item Reactions own a local UID, title, trigger Condition and a direct sequence, 
 
 The Item owns its local Condition trees, each rooted at a Rule or an ordered AND/OR group. Production durations and Counter bounds are fixed numbers on the exact Item definition. Runtime callers supply the authored Item for Condition and Outcome resolution, independently of the physical origin or subject. Apply/Receive uses that same authored owner through replacement. Studio opens Rules directly from the field using the Condition. Editing a shared Condition retains its UID and updates every use in the same draft.
 
-[readProductionLineFn](fn/readProductionLineFn.ts) returns the exact authored recipe from `Item.production.lines`. Its `uid` is the only recipe identity: commands, Jobs, facts and Worker detail use that same value as `productionUid`, qualified by the exact runtime owner. The authored Default and runtime override also store this plain UID; a missing override uses the authored Default and explicit `null` disables it. A Job keeps its own independent runtime ID.
+[readProductionLineFn](fn/readProductionLineFn.ts) returns the exact authored recipe from `Item.production.lines`. Its `uid` is the only recipe identity: commands, Jobs, facts and Worker detail use that same value as `productionUid`, qualified by the exact runtime owner. A Job keeps its own independent runtime ID.
 
 There is no generic Line-use projection, encoded execution namespace or separate recipe catalogue. Reactions, Intervals and interactions resolve their own direct Outcome plans. Their owner-qualified Graph operations preserve exact local UIDs and Outcome occurrences.
 

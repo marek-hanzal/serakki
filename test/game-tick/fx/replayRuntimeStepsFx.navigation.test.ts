@@ -16,7 +16,7 @@ import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameCo
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
 const base = (uid: string) => ({
-	ui: "simple-production",
+	ui: "detail",
 	trigger: "open",
 	uid,
 	progress: "default",

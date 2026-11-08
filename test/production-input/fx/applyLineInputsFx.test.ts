@@ -36,9 +36,6 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 	expect(result).toEqual({
 		runtime: {
 			...fixture.runtime,
-			defaultProductionByOwnerItemId: {
-				owner: "line:workshop:build",
-			},
 			items: [
 				fixture.owner,
 				fixture.unrelated,

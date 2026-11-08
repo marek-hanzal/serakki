@@ -119,17 +119,6 @@ export const formatGameRuntimeDiffTextFn = ({
 					: `remaining ${previous.remainingMs} → ${job.remainingMs} ms`,
 			]),
 	});
-	const defaultLineLines = formatCollectionDiffFn({
-		initial: initial.defaultProductions,
-		latest: latest.defaultProductions,
-		readIdFn: (entry) => readItemReferenceIdFn(entry.owner),
-		formatFn: (entry) =>
-			`${formatGameDiagnosticItemPointerTextFn(entry.owner)} · ${entry.productionUid ?? "disabled"}`,
-		formatChangeFn: (previous, entry) =>
-			previous.productionUid === entry.productionUid
-				? null
-				: `production ${previous.productionUid ?? "disabled"} → ${entry.productionUid ?? "disabled"}`,
-	});
 	const sections = [
 		{
 			heading: "Cheats",
@@ -143,17 +132,12 @@ export const formatGameRuntimeDiffTextFn = ({
 			heading: "Jobs",
 			lines: jobLines,
 		},
-		{
-			heading: "Default Productions",
-			lines: defaultLineLines,
-		},
 	].filter((section) => section.lines.length > 0);
 	const lines = [
 		"## Initial → final runtime changes",
 		"",
 		`- Items: ${initial.items.length} → ${latest.items.length}`,
 		`- Jobs: ${initial.jobs.length} → ${latest.jobs.length}`,
-		`- Default Productions: ${initial.defaultProductions.length} → ${latest.defaultProductions.length}`,
 		`- Current space: ${initial.currentSpace} → ${latest.currentSpace}`,
 		`- Previous space: ${initial.previousSpace ?? "none"} → ${latest.previousSpace ?? "none"}`,
 	];

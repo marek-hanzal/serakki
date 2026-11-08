@@ -13,7 +13,7 @@ import type { DistanceSchema } from "~/item-location/schema/DistanceSchema";
 
 const definitionFn = (uid: string) =>
 	ItemSchema.parse({
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		...timeConditions,
 		uid,
@@ -55,7 +55,6 @@ export const runtimeFn = (items: RuntimeItemSchema.Type[]): RuntimeSchema.Type =
 	},
 	items,
 	jobs: [],
-	defaultProductionByOwnerItemId: {},
 });
 export const query = {
 	distance: "any",

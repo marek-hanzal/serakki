@@ -1383,18 +1383,18 @@
 					"type": "string",
 					"enum": [
 						"detail",
-						"simple-production",
+						"action",
 						"production"
 					],
-					"description": "Required authored presentation: detail shows Item information; simple-production shows the visible effective Default Production; production shows all visible Productions. Presentation never selects gameplay capabilities or primary activation."
+					"description": "Required authored presentation: detail shows Item information; action shows the sole owned Production recipe; production shows all visible recipes for explicit selection. Action requires exactly one recipe. Presentation and primary activation are independent."
 				},
 				"trigger": {
 					"type": "string",
 					"enum": [
 						"open",
-						"default-production"
+						"action"
 					],
-					"description": "Required primary Board activation: open displays the authored Item UI; default-production attempts an immediate canonical effective Default Production start and opens that UI when no Default exists or admission is unavailable. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay."
+					"description": "Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes Reactions, timers or other gameplay."
 				},
 				"progress": {
 					"type": "string",
@@ -1481,6 +1481,9 @@
 				"artwork"
 			],
 			"additionalProperties": false,
+			"x-serakki-canonical-validation": [
+				"action-has-one-production-recipe"
+			],
 			"description": "An ordinary Item with Production, Intervals and Reactions."
 		},
 		"GroupNameSchema": {
@@ -3475,10 +3478,6 @@
 		"ProductionSchema": {
 			"type": "object",
 			"properties": {
-				"defaultLineUid": {
-					"description": "UID of the authored default Production Line. It must identify a Line in this Production. Omission leaves the authored selection unset. A player selection may override the authored default at runtime.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"lines": {
 					"default": [],
 					"description": "Timed Production Lines that start only with an idle owner and complete inputs.",
@@ -3489,10 +3488,7 @@
 				}
 			},
 			"additionalProperties": false,
-			"x-serakki-canonical-validation": [
-				"default-line-owned-by-production"
-			],
-			"description": "An Item capability that owns timed Production Lines and an optional authored default."
+			"description": "An Item capability that owns explicitly addressed timed Production recipes."
 		},
 		"ProductionLineSchema": {
 			"type": "object",

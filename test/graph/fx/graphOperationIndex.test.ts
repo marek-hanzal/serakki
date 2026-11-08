@@ -168,7 +168,6 @@ it("combines scalar filters without treating missing fields as false and applies
 							lte: 2,
 						},
 						hasOutcomes: true,
-						default: false,
 					},
 				}),
 			),

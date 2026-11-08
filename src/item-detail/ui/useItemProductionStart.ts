@@ -2,7 +2,6 @@ import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useMemo } from "react";
-import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -20,7 +19,7 @@ type StartPayload = Extract<
 export namespace useItemProductionStart {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
-		readonly selection: StartPayload["selection"];
+		readonly productionUid?: IdSchema.Type;
 	}
 
 	export interface Output {
@@ -32,19 +31,10 @@ export namespace useItemProductionStart {
 /** Owns one start settlement; presentation retirement cannot cancel an admitted mutation. */
 export const useItemProductionStart = ({
 	ownerItemId,
-	selection,
+	productionUid,
 }: useItemProductionStart.Props): useItemProductionStart.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
-	// Default retains one owner-level settlement when its projected execution changes.
-	const productionUid = match(selection)
-		.with(
-			{
-				kind: "production",
-			},
-			(selection) => selection.productionUid,
-		)
-		.otherwise(() => undefined);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((payload: StartPayload) =>
@@ -59,7 +49,6 @@ export const useItemProductionStart = ({
 		[
 			game.sessionId,
 			ownerItemId,
-			selection.kind,
 			productionUid,
 		],
 	);
@@ -69,11 +58,16 @@ export const useItemProductionStart = ({
 	const startFn = useCallback(
 		(origin: StartPayload["origin"]) => {
 			// Read the Atom before React publishes the first click's waiting result.
-			if (ownerItemId === undefined || registry.get(commandAtom).waiting) return;
+			if (
+				ownerItemId === undefined ||
+				productionUid === undefined ||
+				registry.get(commandAtom).waiting
+			)
+				return;
 			submitFn({
 				origin,
 				ownerItemId,
-				selection,
+				productionUid,
 			});
 		},
 		[
@@ -81,7 +75,6 @@ export const useItemProductionStart = ({
 			registry,
 			submitFn,
 			ownerItemId,
-			selection.kind,
 			productionUid,
 		],
 	);

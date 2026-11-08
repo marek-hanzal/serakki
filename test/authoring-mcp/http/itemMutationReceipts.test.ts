@@ -49,8 +49,8 @@ it("chains Item writes using only committed receipts and canonical generated ide
 		...timeConditions,
 		conditions: config.items.forge.conditions,
 		title: "Receipt fixture",
-		ui: "simple-production",
-		trigger: "default-production",
+		ui: "action",
+		trigger: "action",
 		production: {
 			lines: [
 				{
@@ -79,7 +79,6 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			ui: "detail",
 			production: {
 				...createdProduction,
-				defaultLineUid: firstLineUid,
 			},
 		},
 	});
@@ -92,9 +91,7 @@ it("chains Item writes using only committed receipts and canonical generated ide
 			itemUid,
 		),
 	).toMatchObject({
-		production: {
-			defaultLineUid: firstLineUid,
-		},
+		production: createdProduction,
 	});
 	receipt = await callFn("edit_items", {
 		token: receipt.token,
@@ -103,8 +100,8 @@ it("chains Item writes using only committed receipts and canonical generated ide
 				itemUid,
 				patch: {
 					description: "Batch change",
-					ui: "simple-production",
-					trigger: "default-production",
+					ui: "action",
+					trigger: "action",
 				},
 			},
 			{

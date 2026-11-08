@@ -11,11 +11,8 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
-import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
-import { readEffectiveLineFn } from "~/production-job/fn/readEffectiveLineFn";
-import { setLineSelectionFx } from "~/production-job/fx/setLineSelectionFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { setSimpleModeFx } from "~/game-runtime/fx/setSimpleModeFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
@@ -246,103 +243,22 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					const owner = runtime.items.find(({ id }) => id === payload.ownerItemId);
-					const productionUid = match(payload.selection)
-						.with(
-							{
-								kind: "production",
-							},
-							({ productionUid }) => productionUid,
-						)
-						.with(
-							{
-								kind: "default",
-							},
-							() =>
-								owner === undefined
-									? undefined
-									: readEffectiveLineFn({
-											ownerItemId: owner.id,
-											ownerItem: owner.item,
-											runtime,
-										})?.uid,
-						)
-						.exhaustive();
-					if (productionUid === undefined)
-						return yield* Effect.fail({
-							code: "control-unavailable",
-							message: "No effective Default Production is available.",
-							itemId: payload.ownerItemId,
-						} satisfies GameWorkerErrorSchema.Type);
+					const productionUid = payload.productionUid;
 					yield* assertLineControlFx({
 						origin: payload.origin,
 						ownerItemId: payload.ownerItemId,
 						productionUid,
-						defaultOnly: payload.selection.kind === "default",
 					});
 					const request = yield* startLineFx({
 						ownerItemId: payload.ownerItemId,
 						productionUid,
-					}).pipe(
-						// Default was resolved against the admitted command's pinned Runtime.
-						Effect.provideService(GameWorkerShadowIntentFx, {
-							op,
-							payload: {
-								...payload,
-								selection: {
-									kind: "production",
-									productionUid,
-								},
-							},
-						}),
-					);
+					});
 					return {
 						op,
 						value: {
 							jobId: request.id,
 							ownerItemId: request.ownerItemId,
 							productionUid: request.productionUid,
-						},
-					};
-				}),
-		)
-		.with(
-			{
-				op: "production.setDefault",
-			},
-			({ op, payload }) =>
-				Effect.gen(function* () {
-					yield* assertLineControlFx(payload);
-					const owner = runtime.items.find(({ id }) => id === payload.ownerItemId);
-					const line =
-						owner === undefined
-							? undefined
-							: readProductionLineFn({
-									item: owner.item,
-									productionUid: payload.productionUid,
-								});
-					if (line === undefined)
-						return yield* Effect.fail({
-							code: "control-unavailable",
-							message: "The selected execution is not a Production.",
-							itemId: payload.ownerItemId,
-							productionUid: payload.productionUid,
-						} satisfies GameWorkerErrorSchema.Type);
-					const selected = yield* setLineSelectionFx({
-						ownerItemId: payload.ownerItemId,
-						selection: "default",
-						productionUid: payload.selected ? line.uid : null,
-						...(payload.selected
-							? {}
-							: {
-									expectedProductionUid: line.uid,
-								}),
-					});
-					return {
-						op,
-						value: {
-							selectedProductionUid:
-								selected.productionUid === null ? null : selected.productionUid,
 						},
 					};
 				}),

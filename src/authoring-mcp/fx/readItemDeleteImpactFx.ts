@@ -18,16 +18,24 @@ export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(functi
 		config: project.config,
 		itemUid,
 	});
-	const impact = yield* forceDeleteFx({
+	const cleanup = yield* forceDeleteFx({
 		config: project.config,
 		itemUid,
 	}).pipe(
-		Effect.map(({ impact }) => impact),
-		Effect.catchTag("StudioProjectRepositoryError", () => Effect.succeed(null)),
+		Effect.map(({ impact }) => ({
+			impact,
+			forceDeleteError: undefined,
+		})),
+		Effect.catchTag("StudioProjectRepositoryError", ({ message }) =>
+			Effect.succeed({
+				impact: null,
+				forceDeleteError: message,
+			}),
+		),
 	);
 	return {
 		blockers,
-		impact,
+		...cleanup,
 		item,
 	};
 });

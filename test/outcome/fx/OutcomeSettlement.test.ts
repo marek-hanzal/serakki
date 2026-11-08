@@ -21,7 +21,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -317,7 +317,7 @@ describe("Outcome settlement", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: "owner-live",
 				});
 				const queued = yield* readRuntimeFx();
@@ -411,7 +411,7 @@ describe("Outcome settlement", () => {
 						},
 					},
 				});
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: "owner-live",
 				});
 				const transitions = yield* CommittedTransitionsFx;

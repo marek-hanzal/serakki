@@ -10,7 +10,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { applyItemOutcomeFx } from "~/outcome/fx/applyItemOutcomeFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 import {
@@ -38,7 +38,7 @@ describe("random Item outcome capacity", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
-				yield* startDefaultLineFx({
+				yield* startActionLineFx({
 					ownerItemId: "owner-live",
 				});
 				yield* advanceRuntimeElapsedFx({

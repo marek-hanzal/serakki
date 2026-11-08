@@ -21,7 +21,7 @@ const simpleItem = ({
 		...InteractionSchema.Type[],
 	];
 }) => ({
-	ui: "simple-production",
+	ui: "detail",
 	trigger: "open",
 	...timeConditions,
 	uid: id,

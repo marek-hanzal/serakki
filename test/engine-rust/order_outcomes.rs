@@ -41,7 +41,7 @@ fn engine(source: Value) -> Engine {
 fn start(owner_id: &str, uid: &str) -> String {
     json!({"op":"production.start","payload":{
         "origin":{"kind":"tool"},"ownerItemId":owner_id,
-        "selection":{"kind":"production","productionUid":uid}
+        "productionUid":uid
     }})
     .to_string()
 }

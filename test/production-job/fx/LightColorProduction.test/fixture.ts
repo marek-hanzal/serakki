@@ -167,7 +167,6 @@ export const config = GameConfigSchema.parse({
 			],
 
 			production: {
-				defaultLineUid: "work",
 				lines: [
 					{
 						uid: "work",

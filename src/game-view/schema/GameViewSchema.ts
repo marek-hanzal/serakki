@@ -131,12 +131,10 @@ const lineSchema = z
 		enabled: z.boolean(),
 		blockingHint: ruleHintSchema.optional(),
 		runtimeMs: TimeSchema,
-		selectedDefault: z.boolean(),
 		materialVisualAvailable: z.boolean(),
 		playReady: z.boolean(),
 		controls: z
 			.object({
-				canSelectDefault: z.boolean(),
 				canCancel: z.boolean(),
 			})
 			.strict(),
@@ -175,8 +173,7 @@ const detailSchema = z
 			})
 			.strict()
 			.optional(),
-		defaultProductionUid: IdSchema.nullable(),
-		defaultLine: lineSchema.nullable(),
+		actionLine: lineSchema.nullable(),
 		canMake: z.boolean(),
 		lines: z.array(lineSchema),
 	})

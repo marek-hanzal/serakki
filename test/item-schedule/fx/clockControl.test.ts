@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { startLineFx } from "~/production-job/fx/startLineFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import {
@@ -15,7 +15,6 @@ import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedul
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
 		production: {
-			defaultLineUid: "a",
 			lines: [
 				{
 					...createLine({
@@ -44,7 +43,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			const original = yield* spawnClockItemFx();
-			yield* startDefaultLineFx({
+			yield* startActionLineFx({
 				ownerItemId: original.id,
 			});
 			return yield* tickClockFx(100);

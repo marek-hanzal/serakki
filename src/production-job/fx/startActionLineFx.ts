@@ -1,25 +1,25 @@
 import { Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
-import { readDefaultLineStartTargetFx } from "~/production-job/fx/readDefaultLineStartTargetFx";
+import { readActionLineStartTargetFx } from "~/production-job/fx/readActionLineStartTargetFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 
-export namespace startDefaultLineFx {
+export namespace startActionLineFx {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
 		readonly ownerIdentity?: Omit<BoardItemReference, "itemId">;
 	}
 }
 
-/** Starts the exact live owner's visible effective Default without changing its selection. */
-export const startDefaultLineFx = Effect.fnUntraced(function* ({
+/** Starts the exact live owner's sole visible Action recipe. */
+export const startActionLineFx = Effect.fnUntraced(function* ({
 	ownerItemId,
 	ownerIdentity,
-}: startDefaultLineFx.Props) {
+}: startActionLineFx.Props) {
 	return yield* modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
-			const line = yield* readDefaultLineStartTargetFx({
+			const line = yield* readActionLineStartTargetFx({
 				ownerItemId,
 				ownerIdentity,
 				runtime,

@@ -61,12 +61,6 @@ pub fn destroy(
     state
         .jobs
         .retain(|job| !ids.contains(job.owner_item_id.as_str()));
-    if let Some(defaults) = &mut state.default_production_by_owner_item_id {
-        defaults.retain(|id, _| !ids.contains(id.as_str()));
-        if defaults.is_empty() {
-            state.default_production_by_owner_item_id = None;
-        }
-    }
     if state
         .previous_space
         .as_ref()

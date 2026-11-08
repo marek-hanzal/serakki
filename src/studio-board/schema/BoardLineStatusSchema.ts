@@ -37,7 +37,6 @@ export const BoardLineStatusSchema = z
 		itemUid: IdSchema,
 		title: z.string(),
 		location: BoardLocationSchema,
-		defaultProductionUid: IdSchema.nullable(),
 		jobs: z.array(
 			z.strictObject({
 				jobId: IdSchema,

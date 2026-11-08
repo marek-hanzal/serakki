@@ -142,7 +142,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 	});
 	for (const [index, command] of commands.entries()) {
 		yield* recordStepFx(command, index, "started");
-		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One ordered dispatcher keeps each Board operation, typed result and human summary beside the shared stop/skip boundary.
 		const step = Effect.gen(function* () {
 			// biome-ignore lint/plugin/no-switch: Commands execute distinct Effect programs with yield and session mutation; a switch keeps their ordering and narrowed payloads local.
 			switch (command.type) {
@@ -249,15 +248,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 								kind: "tool",
 							},
 							ownerItemId,
-							selection:
-								productionUid === undefined
-									? {
-											kind: "default",
-										}
-									: {
-											kind: "production",
-											productionUid,
-										},
+							productionUid,
 						},
 					});
 					return {

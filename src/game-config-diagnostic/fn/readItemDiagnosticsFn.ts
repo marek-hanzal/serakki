@@ -1,6 +1,5 @@
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
-import { match } from "ts-pattern";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -10,7 +9,6 @@ import type { CounterInputSchema } from "~/production-input/schema/CounterInputS
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { DiagnosticPathSchema } from "~/game-config-diagnostic/schema/DiagnosticPathSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { readMissingDefaultProductionDiagnosticsFn } from "./readMissingDefaultProductionDiagnosticsFn";
 
 export namespace readItemDiagnosticsFn {
 	export interface Props {
@@ -30,7 +28,7 @@ export namespace readItemDiagnosticsFn {
 
 	export interface Finding {
 		readonly id: string;
-		readonly code: "item:missing-default-production" | "production:payment-live-gate";
+		readonly code: "production:payment-live-gate";
 		readonly severity: typeof DiagnosticSeverityEnumSchema.enum.Warning;
 		readonly title: string;
 		readonly detail: string;
@@ -219,53 +217,8 @@ export const readItemDiagnosticsFn = ({
 }: readItemDiagnosticsFn.Props): readItemDiagnosticsFn.Report | undefined => {
 	const item = config.itemById.get(itemUid);
 	if (item === undefined) return undefined;
-	const missingDefault = readMissingDefaultProductionDiagnosticsFn(itemUid, item).map(
-		(diagnostic): readItemDiagnosticsFn.Finding => {
-			const metadata = match(diagnostic)
-				.with(
-					{
-						purpose: "ui",
-					},
-					() => ({
-						recommendation:
-							"Select the intended Default in Production, or choose Detail or full Production UI in Item settings.",
-						sourceLabel: "Item UI",
-					}),
-				)
-				.with(
-					{
-						purpose: "trigger",
-					},
-					() => ({
-						recommendation:
-							"Select the intended Default in Production, or choose the Open trigger in Item settings.",
-						sourceLabel: "Item trigger",
-					}),
-				)
-				.exhaustive();
-			return {
-				id: readFindingIdFn(diagnostic.code, item.uid, diagnostic.purpose),
-				code: diagnostic.code,
-				severity: diagnostic.severity,
-				title: "Missing Default Production",
-				detail: diagnostic.message,
-				evidence:
-					"Authored structural absence. Hidden, running, unaffordable or unavailable Defaults are still configured and do not produce this advisory.",
-				recommendation: metadata.recommendation,
-				sources: [
-					readSourceFn(item, "identity", metadata.sourceLabel, [
-						diagnostic.purpose,
-					]),
-					readSourceFn(item, "production", "Default selection", [
-						"production",
-					]),
-				],
-			};
-		},
-	);
 	const findings = new Map(
 		[
-			...missingDefault,
 			...readPaymentFindingsFn(item),
 		].map((finding) => [
 			finding.id,
@@ -286,7 +239,7 @@ export const readItemDiagnosticsFn = ({
 			return left.id < right.id ? -1 : 1;
 		}),
 		coverage: [
-			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus Run while Counter Rules.",
+			"Checks: Production Counter payment versus Run while Counter Rules.",
 			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining authored OR/AND/NOT expressions. They exclude start-only Available, Visible, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate.",
 			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content or advance a Board.",
 		],

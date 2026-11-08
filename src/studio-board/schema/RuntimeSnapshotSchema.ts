@@ -32,7 +32,6 @@ export const RuntimeSnapshotSchema = z
 						})
 						.strict(),
 				),
-				defaultProductionByOwnerItemId: StateSchema.shape.defaultProductionByOwnerItemId,
 			})
 			.strict(),
 	])

@@ -143,7 +143,6 @@ export const createClockConfig = (
 				ui: "production",
 
 				production: {
-					defaultLineUid: "b",
 					lines: [
 						{
 							...createLine({

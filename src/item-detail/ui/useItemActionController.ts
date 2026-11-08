@@ -5,7 +5,7 @@ import { ItemDetailIntentContext } from "~/item-detail/context/ItemDetailIntentC
 import { useItemProductionStart } from "~/item-detail/ui/useItemProductionStart";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 
-export namespace useItemSimpleDefaultController {
+export namespace useItemActionController {
 	export interface Props {
 		readonly ownerItemId?: IdSchema.Type;
 		readonly productionUid?: IdSchema.Type;
@@ -19,22 +19,20 @@ export namespace useItemSimpleDefaultController {
 	}
 }
 
-/** Submits the current effective Default line; engine admission resolves it again on click. */
-export const useItemSimpleDefaultController = ({
+/** Submits the sole Action recipe by its exact identity. */
+export const useItemActionController = ({
 	ownerItemId,
 	productionUid,
 	disabled,
 	ready,
-}: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
+}: useItemActionController.Props): useItemActionController.Output => {
 	const game = useGameEngine();
 	const intent = useContext(ItemDetailIntentContext);
 	const { startFn, pending } = useItemProductionStart({
 		ownerItemId,
-		selection: {
-			kind: "default",
-		},
+		productionUid,
 	});
-	// Retire old input callbacks without replacing the accepted command's settlement owner.
+	// Retire stale input callbacks independently of an already-admitted Worker mutation.
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -63,7 +61,6 @@ export const useItemSimpleDefaultController = ({
 				!intent?.canSubmitFn({
 					ownerItemId,
 					productionUid,
-					defaultOnly: true,
 				})
 			)
 				return;

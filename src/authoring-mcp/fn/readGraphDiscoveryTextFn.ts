@@ -74,11 +74,6 @@ const operationDetailsFn = (
 					: [
 							`runtimeSeconds=${line.runtimeSeconds}`,
 						]),
-				...(line.default === undefined
-					? []
-					: [
-							`default=${line.default}`,
-						]),
 				...(line.visibleConditionUid === undefined
 					? []
 					: [

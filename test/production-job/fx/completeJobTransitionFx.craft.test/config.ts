@@ -155,7 +155,7 @@ const simpleItem = (id: string) =>
 			materialUid: `artwork:${id}`,
 		},
 		description: id,
-		ui: "simple-production",
+		ui: "detail",
 		trigger: "open",
 		progress: "default",
 		title: id,

@@ -40,7 +40,6 @@ const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchema.Type 
 	spaceUidByInstance: {
 		[owner.location.space]: "home",
 	},
-	defaultProductionByOwnerItemId: {},
 	items: [
 		owner,
 	],

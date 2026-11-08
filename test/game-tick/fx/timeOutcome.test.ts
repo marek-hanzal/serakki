@@ -9,7 +9,7 @@ import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
-import { startDefaultLineFx } from "~/production-job/fx/startDefaultLineFx";
+import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
@@ -60,7 +60,7 @@ it.each<TimeOutcomePath>([
 					productionUid: "work",
 				});
 				if (path === "job")
-					yield* startDefaultLineFx({
+					yield* startActionLineFx({
 						ownerItemId: "forge",
 					});
 				const remote = readSpaceInstanceIdFn({

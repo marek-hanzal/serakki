@@ -23,7 +23,7 @@ A named Condition stores one `root` Rule or a group `{ type: "group", uid, title
 
 ## Focused Item sections and atomic bindings
 
-Hint: item_section_read edit_item_sections Counter RuleSet Condition Reaction Production Interval Default atomic batch ordering clear preserve
+Hint: item_section_read edit_item_sections Counter RuleSet Condition Reaction Production Interval Action atomic batch ordering clear preserve
 
 Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before writing. Both tools require exact `itemUid`. Read sections are `counters`, `conditions`, `reactions`, `production`, `production.lines`, and `interval`. `uid` selects one collection definition. An Interval record owns its period and complete direct Outcome plan; create/replace/delete/order use the Interval UID. Production alone is a singleton. Missing optional sections return null or an empty index; unknown UIDs reject.
 
@@ -62,7 +62,7 @@ await edit_item_sections({ input: JSON.stringify({ itemUid, token, operations: [
 ] }) });
 ```
 
-Operations build one final candidate. Use `edit_item` with the complete `patch.production` to set or clear `defaultLineUid`. A focused deletion of the selected Production Line clears the selection in the same write. A focused batch can update one Interval or remove a gate and its now-unused Condition. Final Item schemas, local references/deletion checks, Counter constraints and consumer capabilities remain authoritative. The repository checks the token under its existing lock and publishes once, followed by one Studio invalidation/Board reset and normal autosave. Invalid/stale input publishes nothing. Reads use accepted state, never an unsaved draft; a concurrent writer can overtake a receipt.
+Operations build one final candidate. Action UI or activation requires exactly one Production recipe in the completed candidate. Use `edit_item` to change the interface or trigger when a recipe change requires it. A focused batch can update one Interval or remove a gate and its now-unused Condition. Final Item schemas, local references/deletion checks, Counter constraints and consumer capabilities remain authoritative. The repository checks the token under its existing lock and publishes once, followed by one Studio invalidation/Board reset and normal autosave. Invalid/stale input publishes nothing. Reads use accepted state, never an unsaved draft; a concurrent writer can overtake a receipt.
 
 Success is readable text plus `structuredContent: { status: "success", token, itemUids, changes }`. Each `changes` row contains `operation`, `section`, and exact addressed `uids` in operation order (empty for singleton capability changes); deleted identities remain included. This describes accepted request targets, not a net-diff or full Item dump. Errors have no success receipt. See `urn:serakki:schema:mcp:item-section-mutation-receipt`. Use `edit_items` for a multi-Item change.
 

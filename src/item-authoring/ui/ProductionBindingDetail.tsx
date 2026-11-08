@@ -4,7 +4,6 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
-import { ProductionBadges } from "~/production-authoring/ui/ProductionBadges";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
@@ -41,9 +40,6 @@ export const ProductionBindingDetail = ({
 						{line.title}
 						<ArrowUpRight className="size-4 shrink-0 text-muted" />
 					</LineEditLink>
-					<ProductionBadges
-						isDefault={item.production?.defaultLineUid === production.uid}
-					/>
 				</div>
 				<FactList>
 					<Fact
@@ -52,7 +48,7 @@ export const ProductionBindingDetail = ({
 					/>
 					<Fact
 						label="Interface"
-						value={production.ui === "simple" ? "Simple" : "Default"}
+						value={production.ui === "simple" ? "Simple" : "Detailed"}
 					/>
 					<Fact
 						label="Available"

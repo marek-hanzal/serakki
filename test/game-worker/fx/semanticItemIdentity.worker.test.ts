@@ -18,7 +18,7 @@ const configFn = () => {
 			...base.items,
 			water: {
 				...base.items.water,
-				trigger: "default-production",
+				trigger: "action",
 				counters: [
 					{
 						uid: "charge",
@@ -29,7 +29,6 @@ const configFn = () => {
 					},
 				],
 				production: {
-					defaultLineUid: "make",
 					lines: [
 						{
 							uid: "make",

@@ -32,7 +32,6 @@ export const fixtureFn = () => {
 	});
 	config.spaces![0]!.width = 3;
 	config.items.warehouse!.production = {
-		defaultLineUid: "produce",
 		lines: [
 			{
 				...ProductionLineSchema.parse({

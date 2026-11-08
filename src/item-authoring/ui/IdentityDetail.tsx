@@ -64,14 +64,14 @@ export const IdentityDetail = ({
 								description="Authored presentation, independent of primary activation and gameplay capabilities."
 								value={match(item.ui)
 									.with("detail", () => "Detail")
-									.with("simple-production", () => "Simple Production")
+									.with("action", () => "Action")
 									.with("production", () => "Production")
 									.exhaustive()}
 							/>
 							<DetailFact
 								label="Primary activation"
-								description="Default Production starts the effective Default when the owner is idle and all requirements pass, falling back to the selected interface otherwise. References always open the interface."
-								value={item.trigger === "open" ? "Open" : "Default Production"}
+								description="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise. References always open the interface."
+								value={item.trigger === "open" ? "Open" : "Action"}
 							/>
 							<DetailFact
 								label="Board progress"

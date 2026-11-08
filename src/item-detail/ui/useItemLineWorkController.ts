@@ -19,7 +19,6 @@ export namespace useItemLineWorkController {
 		readonly productionUid: IdSchema.Type;
 		readonly jobId?: IdSchema.Type;
 		readonly disabled: boolean;
-		readonly defaultOnly?: boolean;
 	}
 	export interface Output {
 		readonly pending: boolean;
@@ -41,7 +40,6 @@ export const useItemLineWorkController = ({
 	productionUid,
 	jobId,
 	disabled,
-	defaultOnly = false,
 }: useItemLineWorkController.Props): useItemLineWorkController.Output => {
 	const game = useGameEngine();
 	const registry = useContext(RegistryContext);
@@ -69,7 +67,6 @@ export const useItemLineWorkController = ({
 		}),
 		[
 			commandAtom,
-			defaultOnly,
 			jobId,
 			disabled,
 		],
@@ -111,7 +108,6 @@ export const useItemLineWorkController = ({
 				!intent?.canSubmitFn({
 					ownerItemId,
 					productionUid,
-					defaultOnly,
 					jobId,
 				}) ||
 				registry.get(commandAtom).waiting

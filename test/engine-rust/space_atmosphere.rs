@@ -221,12 +221,6 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
             duration_ms: 1000,
             remaining_ms: 400,
         });
-        draft
-            .state
-            .default_production_by_owner_item_id
-            .as_mut()
-            .unwrap()
-            .insert(id.into(), Some(recipe.into()));
     }
     for space in [HOME, room.as_str(), nested.as_str(), REMOTE] {
         transition(&mut draft.state, space, "warm", 1.0, &config).unwrap();
@@ -261,17 +255,7 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
     assert_eq!(draft.state.space_uid_by_instance[HOME], "replacement");
     assert_eq!(draft.state.space_uid_by_instance.len(), 2);
     assert_eq!(draft.state.jobs, [peer_job]);
-    assert_eq!(
-        draft
-            .state
-            .default_production_by_owner_item_id
-            .as_ref()
-            .unwrap()
-            .keys()
-            .map(String::as_str)
-            .collect::<Vec<_>>(),
-        ["peer"]
-    );
+
     assert_eq!(
         draft
             .state

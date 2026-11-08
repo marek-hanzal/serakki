@@ -357,12 +357,6 @@ it("rechecks cross-Item geometry, ownership, registry, navigation and Space stat
 						second,
 					],
 				},
-				{
-					...initial,
-					defaultProductionByOwnerItemId: {
-						[first.id]: "missing",
-					},
-				},
 				replaceFirstFn(initial, {
 					inventories: {
 						remote: "missing",

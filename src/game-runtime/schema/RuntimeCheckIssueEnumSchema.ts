@@ -15,7 +15,6 @@ export const RuntimeCheckIssueEnumSchema = z
 		ItemSchedule: "item:schedule",
 		CounterState: "item:counter",
 		ReactionState: "item:reaction",
-		DefaultLine: "line:default",
 		LocationOccupied: "location:occupied",
 		LocationUnavailable: "location:unavailable",
 		CurrentPlaylistMissing: "music:playlist-missing",
