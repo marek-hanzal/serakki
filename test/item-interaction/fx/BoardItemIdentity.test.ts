@@ -1,7 +1,7 @@
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
+import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 import { markCheatsEnabledFx } from "~/game-cheat/fx/markCheatsEnabledFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -88,18 +88,20 @@ const holdCounterWriteFx = (items: readonly BoardItemReference[]) =>
 				let draft = runtime;
 				const facts: EngineFact[] = [];
 				for (const item of items) {
-					const changed = yield* applyCounterChangeFx({
+					const changed = yield* applyCounterChangesFx({
 						runtime: draft,
-						outcome: {
-							type: "counter",
-							counterUid: "charge",
-							delta: 1,
-							itemId: item.itemId,
-							itemUid: item.itemUid,
-						},
+						outcome: [
+							{
+								type: "counter",
+								counterUid: "charge",
+								delta: 1,
+								itemId: item.itemId,
+								itemUid: item.itemUid,
+							},
+						],
 					});
 					draft = changed.runtime;
-					facts.push(...changed.facts);
+					for (const effect of changed.effects) facts.push(...effect.facts);
 				}
 				return [
 					undefined,

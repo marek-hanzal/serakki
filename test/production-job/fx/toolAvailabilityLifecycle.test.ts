@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
+import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 import { expect, it } from "vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
@@ -186,22 +186,24 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				"owner:b",
 			])
 				yield* modifyRuntimeFx((runtime) =>
-					applyCounterChangeFx({
+					applyCounterChangesFx({
 						runtime,
-						outcome: {
-							type: "counter",
-							itemId,
-							itemUid: "forge",
-							counterUid: "energy",
-							delta: -1,
-						},
+						outcome: [
+							{
+								type: "counter",
+								itemId,
+								itemUid: "forge",
+								counterUid: "energy",
+								delta: -1,
+							},
+						],
 					}).pipe(
 						Effect.map(
 							(changed) =>
 								[
 									undefined,
 									changed.runtime,
-									changed.facts,
+									changed.effects.flatMap(({ facts }) => facts),
 								] as const,
 						),
 					),

@@ -3,7 +3,7 @@ import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
-import { applyCounterChangeFx } from "~/counter/fx/applyCounterChangeFx";
+import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
@@ -141,16 +141,14 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			}
 			case "counter": {
 				yield* Effect.gen(function* () {
-					const applied = yield* applyCounterChangeFx({
-						outcome,
+					const applied = yield* applyCounterChangesFx({
+						outcome: [
+							outcome,
+						],
 						runtime: draft,
 					});
 					draft = applied.runtime;
-					if (applied.facts.length > 0)
-						effects.push({
-							type: "counter",
-							facts: applied.facts,
-						});
+					effects.push(...applied.effects);
 				});
 				break;
 			}

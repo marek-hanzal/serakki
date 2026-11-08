@@ -24,6 +24,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 	type: "counter",
@@ -71,13 +72,68 @@ describe("Outcome settlement", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
+				const before = yield* readRuntimeFx();
+				const original = structuredClone(before);
+				Object.freeze(before.items);
 				const resolved = yield* resolveOutcomeTableFx({
 					definitions: config.items.owner,
 					ownerItemId: "owner-live",
 					origin,
 					outcome,
 				});
-				yield* settleFx(outcome);
+				let identity = 0;
+				const settled = yield* settleFx(outcome).pipe(
+					Effect.provideService(
+						RuntimeIdentityFx,
+						Effect.sync(() => `settlement:${++identity}`),
+					),
+				);
+				if (settled.type !== "success") throw new Error("Expected mixed settlement.");
+				expect(before).toEqual(original);
+				expect(settled.effects.filter(({ type }) => type === "counter")).toEqual(
+					[
+						[
+							8,
+							10,
+						],
+						[
+							10,
+							0,
+						],
+						[
+							0,
+							0.1,
+						],
+						[
+							0.1,
+							0.3,
+						],
+					].map(([previous, value]) => ({
+						type: "counter",
+						facts: [
+							{
+								type: "counter:changed",
+								itemId: "owner-live",
+								itemUid: "owner",
+								counterUid: "charge",
+								previous: {
+									min: 0,
+									max: 10,
+									value: previous,
+								},
+								state: {
+									min: 0,
+									max: 10,
+									value,
+								},
+							},
+						],
+					})),
+				);
+				// The earlier birth takes an ID and revision; each effective Counter keeps its own revision.
+				expect(settled.runtime.items.find(({ id }) => id === "owner-live")?.revision).toBe(
+					"revision:settlement:6",
+				);
 				const transition = yield* (yield* CommittedTransitionsFx).read;
 				const repeatedOutcome = yield* settleFx(
 					tableFn([
@@ -233,6 +289,7 @@ describe("Outcome settlement", () => {
 	it("rolls navigation back with failed item placement, including repeated retries", () => {
 		const first = tableFn([
 			counterChangeFn(5),
+			counterChangeFn(-10.25),
 			{
 				type: "playlist",
 				playlistUid: "ambient",

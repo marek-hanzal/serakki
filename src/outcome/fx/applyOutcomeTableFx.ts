@@ -5,6 +5,8 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { ReplacementCounterSource } from "~/outcome/type/ReplacementCounterSource";
+import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
+import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 
 export namespace applyOutcomeTableFx {
 	export interface Props {
@@ -29,15 +31,51 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		return true;
 	});
 
-	for (const outcome of table.outcome) {
+	for (let cursor = 0; cursor < table.outcome.length; ) {
 		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
-		const result = yield* applyOutcomeFx({
-			outcome,
-			origin: table.placementOrigin,
-			runtime: draft,
-			admitMoveFx,
-			replacement,
-		});
+		const outcome = table.outcome[cursor++];
+		let result: applyOutcomeFx.Result;
+		if (
+			outcome.type === "counter" &&
+			Object.hasOwn(draft.spaceUidByInstance, table.placementOrigin.space)
+		) {
+			const counters: ResolvedOutcome.Counter[] = [
+				outcome,
+			];
+			while (cursor < table.outcome.length) {
+				const next = table.outcome[cursor];
+				if (next.type !== "counter") break;
+				counters.push(next);
+				cursor++;
+			}
+			result = yield* applyCounterChangesFx({
+				outcome: counters,
+				runtime: draft,
+			}).pipe(
+				Effect.map(
+					({ runtime, effects }) =>
+						({
+							type: "success",
+							runtime,
+							effects,
+						}) satisfies applyOutcomeFx.Result,
+				),
+				Effect.catchTag("ItemHeldError", (error) =>
+					Effect.succeed({
+						type: "block",
+						error,
+					} satisfies applyOutcomeFx.Result),
+				),
+			);
+		} else {
+			result = yield* applyOutcomeFx({
+				outcome,
+				origin: table.placementOrigin,
+				runtime: draft,
+				admitMoveFx,
+				replacement,
+			});
+		}
 		switch (result.type) {
 			case "block":
 				return result;
