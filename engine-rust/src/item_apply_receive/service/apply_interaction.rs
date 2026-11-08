@@ -29,28 +29,6 @@ struct PreparedBranch {
     table: PreparedTable,
 }
 
-fn available(
-    condition_uid: Option<&str>,
-    snapshot: &CheckpointState,
-    definition_uid: &str,
-    subject: &RuntimeItem,
-    config: &GameConfig,
-    context_runtime: &CheckpointState,
-) -> Result<bool, EngineError> {
-    match condition_uid {
-        None => Ok(true),
-        Some(uid) => crate::condition::evaluate_condition_context(
-            config,
-            snapshot,
-            definition_uid,
-            subject,
-            uid,
-            context_runtime,
-            &subject.location,
-        ),
-    }
-}
-
 /// Both participant plans resolve before mutation. A rejected selected interaction exposes
 /// neither branch, cursor nor facts; its caller decides only whether that whole attempt blocks.
 pub fn apply(
@@ -117,21 +95,22 @@ pub fn apply(
         ),
     };
     let interaction_snapshot = draft.state.clone();
-    if !available(
-        rule.available.as_deref(),
-        condition_snapshot,
-        &owner.item_uid,
-        owner,
-        config,
-        &interaction_snapshot,
-    )? {
-        return Ok(reject(InteractionFailure::AvailabilityUnmet {
-            branch: None,
-            condition_uid: rule
-                .available
-                .clone()
-                .expect("Only an authored Condition can reject availability"),
-        }));
+    if let Some(condition_uid) = rule.available.as_deref() {
+        let condition = crate::condition::explain_condition_context(
+            config,
+            condition_snapshot,
+            &owner.item_uid,
+            owner,
+            condition_uid,
+            &interaction_snapshot,
+            &owner.location,
+        )?;
+        if !condition.active {
+            return Ok(reject(InteractionFailure::AvailabilityUnmet {
+                branch: None,
+                condition,
+            }));
+        }
     }
     let seed = format!(
         "serakki:apply-receive:v9:{}:{}:{}:{}:{}:{}:{}:{}",
@@ -160,20 +139,22 @@ pub fn apply(
                 ));
             }
         };
-        if !available(
-            condition_uid,
-            condition_snapshot,
-            &owner.item_uid,
-            subject,
-            config,
-            &interaction_snapshot,
-        )? {
-            return Ok(reject(InteractionFailure::AvailabilityUnmet {
-                branch: Some(branch_id),
-                condition_uid: condition_uid
-                    .expect("Only an authored Condition can reject availability")
-                    .to_owned(),
-            }));
+        if let Some(condition_uid) = condition_uid {
+            let condition = crate::condition::explain_condition_context(
+                config,
+                condition_snapshot,
+                &owner.item_uid,
+                subject,
+                condition_uid,
+                &interaction_snapshot,
+                &subject.location,
+            )?;
+            if !condition.active {
+                return Ok(reject(InteractionFailure::AvailabilityUnmet {
+                    branch: Some(branch_id),
+                    condition,
+                }));
+            }
         }
         let context = TableContext {
             definition_uid: &owner.item_uid,

@@ -3,6 +3,7 @@ use serde::Deserialize;
 use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
+use crate::game_time::GameTime;
 use crate::light_numeric::pow;
 use crate::light_radiance::LightRadiance;
 
@@ -16,7 +17,7 @@ struct Lighting {
 #[derive(Deserialize)]
 struct Point {
     uid: String,
-    time: f64,
+    time: GameTime,
     blend: Blend,
     frame: Frame,
 }
@@ -95,7 +96,7 @@ fn segment(lighting: Option<&Lighting>, time: f64) -> TimelineSegment<'_> {
         [point] => return TimelineSegment::Settled(point),
         _ => (),
     }
-    let next = frames.iter().position(|point| point.time > time);
+    let next = frames.iter().position(|point| f64::from(point.time) > time);
     let target = &frames[next.unwrap_or(0)];
     let point = &frames[match next {
         Some(index) if index > 0 => index - 1,
@@ -103,8 +104,16 @@ fn segment(lighting: Option<&Lighting>, time: f64) -> TimelineSegment<'_> {
     }];
     let duration = target.blend.duration;
     let wrap = if next.is_none() { 1440.0 } else { 0.0 };
-    // Authored times/durations have four decimal places; round before the wrap comparison.
-    let start = ((target.time + wrap - duration) * 10_000.0).round() / 10_000.0;
+    let scaled = (f64::from(target.time) + wrap - duration) * 10_000.0;
+    let lower = scaled.floor();
+    // Point times are canonical clock values; duration retains its finite authored fraction.
+    // This signed opening is not a cyclic clock. Match JS half ties toward +infinity.
+    let rounded = if scaled - lower < 0.5 {
+        lower
+    } else {
+        lower + 1.0
+    };
+    let start = rounded / 10_000.0;
     if time < start {
         TimelineSegment::Settled(point)
     } else {

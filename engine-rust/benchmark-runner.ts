@@ -1,0 +1,407 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { cpus, totalmem, platform, arch, release } from "node:os";
+import { cp, mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { resolve } from "node:path";
+import { build } from "vite";
+import { z } from "zod";
+import { StandaloneNodeViteConfig } from "~/application-build/config/StandaloneNodeViteConfig";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { EngineBenchmarkScenarios } from "~/serakki-utils/constant/EngineBenchmarkScenarios";
+import { createEngineBenchmarkConfigFn } from "~/serakki-utils/fn/createEngineBenchmarkConfigFn";
+import { EngineBenchmarkResultSchema } from "~/serakki-utils/schema/EngineBenchmarkResultSchema";
+
+const root = resolve(import.meta.dirname, "..");
+const output = resolve(
+	root,
+	".out/engine-rust/benchmark",
+	new Date().toISOString().replaceAll(":", "-"),
+);
+await mkdir(output, {
+	recursive: true,
+});
+const hashFn = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const fingerprintFn = async () => {
+	const files = execFileSync(
+		"git",
+		[
+			"ls-files",
+			"-co",
+			"--exclude-standard",
+			"-z",
+			"--",
+			"src",
+			"engine-rust",
+			"Argcfile.sh",
+			"mise.toml",
+			"package.json",
+			"package-lock.json",
+			"tsconfig.json",
+			"benchmark/engine-template.json",
+		],
+		{
+			cwd: root,
+			encoding: "utf8",
+		},
+	)
+		.split("\0")
+		.filter(Boolean);
+	files.push(
+		".out/engine-rust/wasm-node/serakki_engine_experiment.js",
+		".out/engine-rust/wasm-node/serakki_engine_experiment_bg.wasm",
+	);
+	const hashes: Record<string, string> = {};
+	for (const file of [
+		...new Set(files),
+	].sort())
+		hashes[file] = hashFn(await readFile(resolve(root, file)));
+	return {
+		hash: hashFn(JSON.stringify(hashes)),
+		inputs: hashes,
+	};
+};
+const before = await fingerprintFn();
+const head = execFileSync(
+	"git",
+	[
+		"rev-parse",
+		"HEAD",
+	],
+	{
+		cwd: root,
+		encoding: "utf8",
+	},
+).trim();
+const dirty = execFileSync(
+	"git",
+	[
+		"status",
+		"--porcelain",
+	],
+	{
+		cwd: root,
+		encoding: "utf8",
+	},
+);
+const selected = process.argv.slice(2);
+const powerBefore =
+	platform() === "darwin"
+		? execFileSync(
+				"pmset",
+				[
+					"-g",
+					"batt",
+				],
+				{
+					encoding: "utf8",
+				},
+			).trim()
+		: "not collected";
+const cases =
+	selected.length === 0
+		? EngineBenchmarkScenarios
+		: EngineBenchmarkScenarios.filter(({ name }) => selected.includes(name));
+assert.equal(
+	cases.length,
+	selected.length === 0 ? EngineBenchmarkScenarios.length : selected.length,
+	"Unknown or duplicate benchmark case",
+);
+const template = GameConfigSchema.parse(
+	JSON.parse(await readFile(resolve(root, "benchmark/engine-template.json"), "utf8")),
+);
+await build({
+	...StandaloneNodeViteConfig,
+	configFile: false,
+	root,
+	logLevel: "warn",
+	build: {
+		...StandaloneNodeViteConfig.build,
+		ssr: resolve(root, "engine-rust/benchmark-kernel.ts"),
+		outDir: resolve(output, "build"),
+		minify: true,
+	},
+});
+const runner = resolve(output, "build/benchmark-kernel.mjs");
+await cp(resolve(root, ".out/engine-rust/wasm-node"), resolve(output, "wasm"), {
+	recursive: true,
+});
+const modulePath = resolve(output, "wasm/serakki_engine_experiment.js");
+const bundleHash = hashFn(await readFile(runner));
+const runFn = async (mode: string, input: string, target: string) => {
+	const log = `${target}.log`;
+	const started = performance.now();
+	await new Promise<void>((resolveFn, rejectFn) => {
+		const child = spawn(
+			process.execPath,
+			[
+				runner,
+				mode,
+				input,
+				target,
+				modulePath,
+			],
+			{
+				cwd: root,
+				env: {
+					...process.env,
+					NODE_ENV: "production",
+				},
+				stdio: [
+					"ignore",
+					"pipe",
+					"pipe",
+				],
+			},
+		);
+		let captured = "";
+		let expired = false;
+		const timer = setTimeout(() => {
+			expired = true;
+			child.kill("SIGTERM");
+		}, 30 * 60_000);
+		child.stdout.on("data", (bytes) => {
+			captured += String(bytes);
+		});
+		child.stderr.on("data", (bytes) => {
+			captured += String(bytes);
+			process.stderr.write(bytes);
+		});
+		child.once("error", rejectFn);
+		child.once("close", (code) => {
+			clearTimeout(timer);
+			void writeFile(log, captured).then(
+				() =>
+					code === 0 && !expired
+						? resolveFn()
+						: rejectFn(
+								new Error(`${mode} failed (${code}, timeout=${expired}): ${log}`),
+							),
+				rejectFn,
+			);
+		});
+	});
+	return performance.now() - started;
+};
+const inputs: {
+	name: string;
+	path: string;
+	hash: string;
+}[] = [];
+const worlds = new Map<string, string>();
+for (const scenario of cases) {
+	const config = GameConfigSchema.parse(createEngineBenchmarkConfigFn(template, scenario).config);
+	const authored = resolve(output, `${scenario.name}.authored.json`);
+	const prepared = resolve(output, `${scenario.name}.input.json`);
+	await writeFile(
+		authored,
+		JSON.stringify({
+			name: scenario.name,
+			description: scenario.description,
+			current: scenario.current,
+			hubUids: config.spaces
+				.filter(
+					(_, index) =>
+						scenario.rooms[index].fill >= 0.75 && scenario.rooms[index].activity >= 0.5,
+				)
+				.map(({ uid }) => uid),
+			collidingHubs: scenario.collidingHubs ?? false,
+			config,
+		}),
+	);
+	console.error(`Preparing common checkpoint: ${scenario.name}`);
+	await runFn("prepare", authored, prepared);
+	const preparedBytes = await readFile(prepared, "utf8");
+	const world = z
+		.object({
+			metadata: EngineBenchmarkResultSchema.pick({
+				worldHash: true,
+			}),
+		})
+		.parse(JSON.parse(preparedBytes));
+	worlds.set(scenario.name, world.metadata.worldHash);
+	inputs.push({
+		name: scenario.name,
+		path: prepared,
+		hash: hashFn(preparedBytes),
+	});
+}
+for (const [home, away] of [
+	[
+		"eight-hubs",
+		"eight-hubs-away",
+	],
+	[
+		"small-world",
+		"small-world-away",
+	],
+])
+	if (worlds.has(home) && worlds.has(away))
+		assert.equal(
+			worlds.get(home),
+			worlds.get(away),
+			`Paired authored worlds differ: ${home}/${away}`,
+		);
+const resultSchema = z.strictObject({
+	backend: z.enum([
+		"ts",
+		"rust",
+		"parity",
+	]),
+	core: EngineBenchmarkResultSchema,
+	adapter: z.strictObject({
+		mean: z.number(),
+		p50: z.number(),
+		p95: z.number(),
+		p99: z.number(),
+		max: z.number(),
+		overBudget: z.number(),
+		samples: z.array(z.number()),
+		bytes: z.number(),
+	}),
+});
+type Result = z.infer<typeof resultSchema>;
+const parity = new Map<string, Result>();
+for (const input of inputs) {
+	console.error(`Full checkpoint/event parity before timing: ${input.name}`);
+	const target = resolve(output, `${input.name}.parity.json`);
+	await runFn("parity", input.path, target);
+	const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+	parity.set(input.name, result);
+}
+const results: {
+	repeat: number;
+	totalMs: number;
+	result: Result;
+}[] = [];
+// Both orders occur in fresh processes. No test, build or other timing runs alongside this loop.
+for (const repeat of [
+	0,
+	1,
+]) {
+	for (const input of inputs) {
+		for (const backend of repeat === 0
+			? [
+					"ts",
+					"rust",
+				]
+			: [
+					"rust",
+					"ts",
+				]) {
+			console.error(`Timing ${input.name}/${backend}, repeat ${repeat + 1}/2`);
+			const target = resolve(output, `${input.name}.${backend}.${repeat + 1}.json`);
+			const totalMs = await runFn(backend, input.path, target);
+			const result = resultSchema.parse(JSON.parse(await readFile(target, "utf8")));
+			const expected = parity.get(input.name);
+			assert.ok(expected);
+			assert.equal(
+				result.core.finalStateHash,
+				expected.core.finalStateHash,
+				"Measured continuation differs from preflight parity",
+			);
+			assert.deepEqual(
+				result.core.work,
+				expected.core.work,
+				"Measured work differs from preflight parity",
+			);
+			assert.deepEqual(
+				result.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
+					work,
+					items,
+					jobs,
+					batchSizes,
+					hubBatches,
+				})),
+				expected.core.blocks.map(({ work, items, jobs, batchSizes, hubBatches }) => ({
+					work,
+					items,
+					jobs,
+					batchSizes,
+					hubBatches,
+				})),
+				"Measured work/cadence cohorts differ from preflight parity",
+			);
+			results.push({
+				repeat: repeat + 1,
+				totalMs,
+				result,
+			});
+		}
+	}
+}
+for (const input of inputs)
+	assert.equal(hashFn(await readFile(input.path)), input.hash, `Changed fixture ${input.name}`);
+const after = await fingerprintFn();
+assert.equal(
+	after.hash,
+	before.hash,
+	"Source/WASM inputs changed during the benchmark; previous report retained",
+);
+assert.equal(hashFn(await readFile(runner)), bundleHash, "Benchmark bundle changed");
+for (const name of [
+	"serakki_engine_experiment.js",
+	"serakki_engine_experiment_bg.wasm",
+])
+	assert.equal(
+		hashFn(await readFile(resolve(output, "wasm", name))),
+		before.inputs[`.out/engine-rust/wasm-node/${name}`],
+		"Frozen WASM artifact changed",
+	);
+const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
+const manifest = {
+	recordedAt: new Date().toISOString(),
+	head,
+	dirty,
+	machine,
+	node: process.version,
+	locale: new Intl.Collator().resolvedOptions().locale,
+	powerBefore,
+	power:
+		platform() === "darwin"
+			? execFileSync(
+					"pmset",
+					[
+						"-g",
+						"batt",
+					],
+					{
+						encoding: "utf8",
+					},
+				).trim()
+			: "not collected",
+	sourceHash: before.hash,
+	inputs: before.inputs,
+	cases: inputs,
+	bundleHash,
+	parity: Object.fromEntries(parity),
+	results,
+};
+await writeFile(resolve(output, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+const numberFn = (value: number) => value.toFixed(2);
+const report = [
+	`# Engine benchmark — ${machine}`,
+	"",
+	`TS ↔ Rust release WASM; Node ${process.version}; ${manifest.locale}. Two fresh-process repeats in TS/Rust then Rust/TS order.`,
+	"",
+	"Both kernels resume the same post-setup checkpoint with identical revisions, a fresh common identity namespace and a reset common gameplay seed. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
+	"",
+	"Core is TS advanceRuntimeElapsedFx versus Rust Engine.apply (including its request decode and event cloning). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on both sides. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Full schema validation and comparisons are outside the timed interval. This is a headless continuation experiment; it excludes Worker/client queries, rendering and host saves.",
+	"",
+	"| Scenario | Engine | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Snapshot mean ms | Snapshot P95 ms | Snapshot P99 ms | Total s |",
+	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+	...results.map(
+		({ repeat, totalMs, result: r }) =>
+			`| ${r.core.name} | ${r.backend} | ${repeat} | ${r.core.items} | ${numberFn(r.core.mean)} | ${numberFn(r.core.p95)} | ${numberFn(r.core.p99)} | ${numberFn(r.core.max)} | ${numberFn(r.core.overBudget)} | ${numberFn(r.adapter.mean)} | ${numberFn(r.adapter.p95)} | ${numberFn(r.adapter.p99)} | ${numberFn(totalMs / 1000)} |`,
+	),
+	"",
+	`Source: ${head}; input hash: ${before.hash}; raw results and frozen bundle: \`.out/engine-rust/benchmark/\`.`,
+	"",
+].join("\n");
+await writeFile(resolve(output, "report.md"), report);
+if (selected.length === 0) {
+	const pending = resolve(output, "report.pending.md");
+	await writeFile(pending, report);
+	await rename(pending, resolve(root, "benchmark/engine.md"));
+}
+console.error(`Paired benchmark complete: ${resolve(output, "report.md")}`);

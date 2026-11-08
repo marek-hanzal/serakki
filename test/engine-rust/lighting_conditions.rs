@@ -181,4 +181,47 @@ fn point_conditions_use_the_pinned_clock_and_exclude_daily_blends_and_handoffs()
             blue: 0.6
         }
     );
+
+    // The actual TS/WASM counterexample has scaled opening -2.5. Rounding it away from
+    // zero moves the front enough to reject a paid start that TS admits at midnight.
+    let mut source = source();
+    source["state"]["time"] = json!(0);
+    source["state"]["items"]
+        .as_array_mut()
+        .expect("Saved Items exist")
+        .retain(|item| item["id"] == "observer");
+    source["state"]["atmosphereBySpace"] = json!({ (HOME): { "atmosphereUid": "cycle" } });
+    let cycle = source["config"]["atmospheres"]
+        .as_array_mut()
+        .expect("Atmospheres exist")
+        .iter_mut()
+        .find(|atmosphere| atmosphere["uid"] == "cycle")
+        .expect("Cycle exists");
+    let mut edge = cycle["lighting"]["frames"][0].clone();
+    edge["time"] = json!(0.0001);
+    edge["blend"]["duration"] = json!(0.00035);
+    edge["frame"]["board"] = json!({ "color": "#000000", "intensity": 1 });
+    let mut previous = cycle["lighting"]["frames"][1].clone();
+    previous["blend"]["duration"] = json!(0);
+    previous["frame"]["board"] = json!({ "color": "#FFFFFF", "intensity": 1 });
+    cycle["lighting"]["frames"] = json!([edge, previous]);
+    source["config"]["items"]["observer"]["conditions"].as_array_mut().expect("Observer Conditions exist")
+        .push(json!({ "uid": "fractional-opening", "title": "Fractional opening", "root": { "type": "illumination", "min": 0.1 } }));
+    let (config, facts) = fixture(source.clone());
+    assert!(evaluate(&config, &facts, &facts, "fractional-opening"));
+
+    // Raw authored point precision belongs to GameTime admission, unlike the duration.
+    // A point that normalizes to 0.0001 is already settled at that exact pinned time.
+    source["config"]["atmospheres"]
+        .as_array_mut()
+        .expect("Atmospheres exist")
+        .iter_mut()
+        .find(|atmosphere| atmosphere["uid"] == "cycle")
+        .expect("Cycle exists")["lighting"]["frames"][0]["time"] = json!(0.000149);
+    let (config, mut facts) = fixture(source);
+    facts.time = GameTime::try_from(0.0001).expect("Pinned clock is admitted");
+    assert!(
+        matches_point(&config, &facts, &facts, HOME, "cycle", "night")
+            .expect("Point time normalizes before sampling")
+    );
 }

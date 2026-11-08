@@ -87,6 +87,16 @@ with Rust/WASM over shared synthetic content. It does not launch or alter
 the active Game. Standalone replay does not establish browser/Electron Worker execution
 or performance. The ordinary application check does not require Rust yet.
 
+`argc rust-benchmark` compares the current TS reference and release WASM on the fixed
+synthetic engine matrix. It builds a dedicated Node runner, verifies every preflight
+State/event step, then times both kernels sequentially in fresh processes with reversed
+backend order. The complete matrix atomically replaces `benchmark/engine.md`; optional
+case names (for example `argc rust-benchmark eight-hubs`) keep a focused report only under
+`.out/engine-rust/benchmark/`. It measures continuation from one shared post-setup
+checkpoint, separately recording core apply and full snapshot JSON costs. See the
+[experiment contract](../../../engine-rust/README.md#paired-performance-experiment)
+for initialization, validation and timing limits. Stop other CPU work before measuring.
+
 To load the Rust shadow beside the authoritative TS engine in the application's actual Worker:
 
 ```bash
@@ -521,7 +531,9 @@ separate; application identity and data-directory ownership are unchanged.
 
 ### Engine benchmark
 
-Run `argc benchmark` without arguments. This source-only utility builds its own
+Run `argc benchmark` without arguments for the TS reference series, or
+`argc rust-benchmark` for the paired TS/Rust continuation experiment. Both own the single
+tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
 minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
 matrix sequentially in fresh processes, and atomically replaces
 [`benchmark/engine.md`](../../../benchmark/engine.md) only after every case passes.

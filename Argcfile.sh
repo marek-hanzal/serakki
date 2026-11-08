@@ -480,6 +480,18 @@ rust-shadow() {
 	tsx engine-rust/shadow-runner.ts
 }
 
+# @cmd Compare current TS and release Rust/WASM on the fixed engine benchmark matrix
+# @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
+rust-benchmark() {
+	rust-build
+	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	if [[ -n "${argc_cases+x}" ]]; then
+		tsx engine-rust/benchmark-runner.ts "${argc_cases[@]}"
+	else
+		tsx engine-rust/benchmark-runner.ts
+	fi
+}
+
 # @cmd Regenerate the portable game-project JSON Schema
 # @option --project! <PATH> Portable project directory
 game-schema() {

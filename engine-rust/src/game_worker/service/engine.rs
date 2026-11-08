@@ -624,6 +624,15 @@ impl Engine {
                 })?;
                 value_result(result)
             }
+            "internal.applyReceive" if recorded => {
+                let command = decode(request.payload)?;
+                let config = &self.config;
+                let identity = &mut self.identity;
+                let result = self.runtime.transact(config, |before, draft, _| {
+                    crate::apply_receive::apply_receive(draft, before, &command, config, identity)
+                })?;
+                value_result(result.into_wire_value(config)?)
+            }
             _ => {
                 return Err(EngineError::new(
                     ErrorKind::UnsupportedOperation,
@@ -690,42 +699,16 @@ fn admit_replay(receipt: &IdentityReplayReceipt) -> Result<(), EngineError> {
     ))
 }
 
-/// This partial adapter stops coverage before serde's container budget can mislabel valid Config.
-/// Quoted/escaped delimiters are data; this scan does not replace JSON syntax validation.
+/// TS admits authored Condition depth; serde's default transport budget is not a game rule.
+/// Keep its complete syntax/trailing-data checks without introducing a second authored limit.
 fn decode_captured_json<T: DeserializeOwned>(source: &str) -> Result<T, EngineError> {
-    let mut depth = 0usize;
-    let mut quoted = false;
-    let mut escaped = false;
-    for byte in source.bytes() {
-        if quoted {
-            if escaped {
-                escaped = false;
-            } else {
-                match byte {
-                    b'\\' => escaped = true,
-                    b'"' => quoted = false,
-                    _ => {}
-                }
-            }
-            continue;
-        }
-        match byte {
-            b'"' => quoted = true,
-            b'{' | b'[' => {
-                depth += 1;
-                if depth >= 128 {
-                    return Err(EngineError::new(
-                        ErrorKind::UnsupportedOperation,
-                        "The experimental JSON adapter supports at most 127 nested containers; deeper admitted content is not yet ported.",
-                    ));
-                }
-            }
-            b'}' | b']' => depth = depth.saturating_sub(1),
-            _ => {}
-        }
-    }
-    serde_json::from_str(source)
-        .map_err(|error| EngineError::new(ErrorKind::InvalidMessage, error.to_string()))
+    let invalid =
+        |error: serde_json::Error| EngineError::new(ErrorKind::InvalidMessage, error.to_string());
+    let mut reader = serde_json::Deserializer::from_str(source);
+    reader.disable_recursion_limit();
+    let decoded = T::deserialize(&mut reader).map_err(invalid)?;
+    reader.end().map_err(invalid)?;
+    Ok(decoded)
 }
 
 fn decode<T: DeserializeOwned>(payload: Value) -> Result<T, EngineError> {

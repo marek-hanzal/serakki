@@ -1,12 +1,23 @@
+use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
 use crate::engine_error::{EngineError, ErrorKind};
-use crate::game_worker::Engine;
+use crate::game_worker::{Applied, Engine};
 
 #[wasm_bindgen]
 extern "C" {
     #[wasm_bindgen(js_namespace = JSON, js_name = parse)]
     fn parse_error_json(source: &str) -> JsValue;
+
+    #[wasm_bindgen(js_namespace = performance, js_name = now)]
+    fn benchmark_now() -> f64;
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MeasuredApplied<'a> {
+    core_ms: f64,
+    applied: Applied<'a>,
 }
 
 #[wasm_bindgen]
@@ -45,6 +56,16 @@ impl WasmEngine {
 
     pub fn apply_json(&mut self, operation_json: &str) -> String {
         serde_json::to_string(&self.engine.apply(operation_json))
+            .expect("Admitted JSON values and finite world time serialize")
+    }
+
+    /// Repository diagnostics time the ordinary dispatcher before snapshot serialization.
+    /// The result still carries the complete Applied value; no benchmark shortcut changes work.
+    pub fn apply_measured_json(&mut self, operation_json: &str) -> String {
+        let started = benchmark_now();
+        let applied = self.engine.apply(operation_json);
+        let core_ms = benchmark_now() - started;
+        serde_json::to_string(&MeasuredApplied { core_ms, applied })
             .expect("Admitted JSON values and finite world time serialize")
     }
 

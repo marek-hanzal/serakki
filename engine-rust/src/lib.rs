@@ -21,6 +21,8 @@ pub mod action_line;
 pub mod action_line_failure;
 #[path = "production_input/fn/allocate_materials.rs"]
 pub mod allocate_materials;
+#[path = "item_apply_receive/service/apply_receive.rs"]
+pub mod apply_receive;
 #[path = "atmosphere/service/runtime.rs"]
 pub mod atmosphere;
 #[path = "atmosphere/error/atmosphere_failure.rs"]
@@ -45,6 +47,8 @@ pub mod command_reference;
 pub mod condition;
 #[path = "condition/error/condition_failure.rs"]
 pub mod condition_failure;
+#[path = "condition/type/condition_result.rs"]
+pub mod condition_result;
 #[path = "counter/schema/counter.rs"]
 pub mod counter;
 #[path = "game_runtime/service/create_runtime_item.rs"]

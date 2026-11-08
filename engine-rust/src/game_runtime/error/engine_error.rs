@@ -93,9 +93,15 @@ fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
                 "reason": "subject-changed",
                 "branch": branch_name(*branch),
             }),
-            // TS also returns the deciding Condition Rule and authored hint here.
-            // The current boolean evaluator does not own that complete observation yet.
-            InteractionFailure::AvailabilityUnmet { .. } => return None,
+            InteractionFailure::AvailabilityUnmet { branch, condition } => json!({
+                "interactionUid": interaction_uid,
+                "reason": "availability-unmet",
+                "branch": branch.map(branch_name),
+                "conditionUid": condition.condition_uid,
+                "ruleSetUid": condition.rule_set_uid,
+                "ruleIndex": condition.rule_index,
+                "hint": condition.hint,
+            }),
         },
         OutcomeBlockReason::InputRunPlanInvalid {
             owner_item_id,

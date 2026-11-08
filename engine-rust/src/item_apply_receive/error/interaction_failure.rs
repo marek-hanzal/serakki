@@ -1,3 +1,5 @@
+use crate::condition_result::ConditionResult;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InteractionBranch {
     Dragged,
@@ -8,7 +10,7 @@ pub enum InteractionBranch {
 pub enum InteractionFailure {
     AvailabilityUnmet {
         branch: Option<InteractionBranch>,
-        condition_uid: String,
+        condition: ConditionResult,
     },
     SubjectChanged {
         branch: InteractionBranch,

@@ -3,6 +3,7 @@ use serde_json::Value;
 
 use crate::board_geometry::read_geometry;
 use crate::condition_failure::ConditionFailure;
+use crate::condition_result::ConditionResult;
 use crate::counter::CounterNumber;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
@@ -28,11 +29,13 @@ enum Step<'a> {
     Group {
         operator: Operator,
         end: usize,
+        last_hint: Option<usize>,
     },
     Rule {
         rule: Rule,
         inverted: bool,
         provenance: Provenance<'a>,
+        hint: Option<&'a str>,
     },
 }
 
@@ -410,31 +413,77 @@ pub fn evaluate_condition_context(
         context_runtime,
         origin,
     };
-    let definition = config.items.get(definition_uid).ok_or_else(|| {
-        EngineError::domain(
-            DomainError::ItemNotFound {
-                item_id: None,
-                item_uid: Some(definition_uid.to_owned()),
-            },
-            "Condition owner definition is missing.",
-        )
-    })?;
+    Ok(evaluate(&context, false)?.active)
+}
+
+/// Interaction refusal carries the first relevant authored blocking hint and its exact
+/// primitive position. Boolean gameplay checks use the same evaluator without hint search.
+pub fn explain_condition_context(
+    config: &GameConfig,
+    facts: &CheckpointState,
+    definition_uid: &str,
+    subject: &RuntimeItem,
+    condition_uid: &str,
+    context_runtime: &CheckpointState,
+    origin: &BoardLocation,
+) -> Result<ConditionResult, EngineError> {
+    let context = Evaluation {
+        config,
+        facts,
+        definition_uid,
+        subject,
+        condition_uid,
+        context_runtime,
+        origin,
+    };
+    let result = evaluate(&context, true)?;
+    Ok(ConditionResult {
+        active: result.active,
+        condition_uid: condition_uid.to_owned(),
+        rule_set_uid: result.witness.provenance.rule_set_uid.map(str::to_owned),
+        rule_index: result
+            .witness
+            .provenance
+            .rule_index
+            .expect("Only a primitive decides an admitted Condition"),
+        hint: if result.active {
+            None
+        } else {
+            result.witness.hint.map(str::to_owned)
+        },
+    })
+}
+
+fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'a>, EngineError> {
+    let definition = context
+        .config
+        .items
+        .get(context.definition_uid)
+        .ok_or_else(|| {
+            EngineError::domain(
+                DomainError::ItemNotFound {
+                    item_id: None,
+                    item_uid: Some(context.definition_uid.to_owned()),
+                },
+                "Condition owner definition is missing.",
+            )
+        })?;
     let condition = definition.source["conditions"]
         .as_array()
         .and_then(|conditions| {
             conditions
                 .iter()
-                .find(|condition| condition["uid"].as_str() == Some(condition_uid))
+                .find(|condition| condition["uid"].as_str() == Some(context.condition_uid))
         })
         .ok_or_else(|| {
             condition_error(
-                &context,
+                context,
                 Provenance::default(),
                 ConditionFailure::MissingCondition,
             )
         })?;
-    let steps = admit_condition(&condition["root"], &context)?;
-    evaluate_steps(&steps, &context)
+    let steps = admit_condition(&condition["root"], context)?;
+    evaluate_steps(&steps, context, explain)
 }
 
 fn admit_condition<'a>(
@@ -458,15 +507,22 @@ fn admit_condition<'a>(
         },
     }];
     let mut steps = Vec::new();
+    let mut last_hint = None;
     let mut origin_prepared = false;
     while let Some(entry) = pending.pop() {
         let (node, inherited_not, provenance) = match entry {
             Pending::Close(index) => {
                 let end = steps.len();
-                let Step::Group { end: group_end, .. } = &mut steps[index] else {
+                let Step::Group {
+                    end: group_end,
+                    last_hint: group_hint,
+                    ..
+                } = &mut steps[index]
+                else {
                     unreachable!("Close entries address their own Group step");
                 };
                 *group_end = end;
+                *group_hint = last_hint.filter(|last| *last > index);
                 continue;
             }
             Pending::Visit {
@@ -514,6 +570,7 @@ fn admit_condition<'a>(
                     Operator::Or
                 },
                 end: 0,
+                last_hint: None,
             });
             pending.push(Pending::Close(index));
             pending.extend(children.iter().enumerate().rev().map(|(index, child)| {
@@ -529,10 +586,19 @@ fn admit_condition<'a>(
         } else {
             let rule: Rule = serde_json::from_value(node.clone()).map_err(invalid_condition)?;
             admit_rule(&rule, context, provenance, &mut origin_prepared)?;
+            let hint = match node.get("hint") {
+                None => None,
+                Some(Value::String(hint)) => {
+                    last_hint = Some(steps.len());
+                    Some(hint.as_str())
+                }
+                _ => return Err(invalid_condition("Rule hint is invalid")),
+            };
             steps.push(Step::Rule {
                 rule,
                 inverted,
                 provenance,
+                hint,
             });
         }
     }
@@ -733,37 +799,103 @@ fn evaluate_rule(
     })
 }
 
-fn evaluate_steps(steps: &[Step<'_>], context: &Evaluation<'_>) -> Result<bool, EngineError> {
+#[derive(Clone, Copy)]
+struct Witness<'a> {
+    provenance: Provenance<'a>,
+    hint: Option<&'a str>,
+}
+
+struct Observation<'a> {
+    active: bool,
+    witness: Witness<'a>,
+}
+
+struct Frame<'a> {
+    operator: Operator,
+    end: usize,
+    last_hint: Option<usize>,
+    first: Option<Witness<'a>>,
+    failure: Option<Witness<'a>>,
+}
+
+/// One cursor owns boolean short-circuiting and the authored witness through nested NOT.
+/// Explanation may cross a silent AND blocker, but never a decided passing OR branch.
+fn evaluate_steps<'a>(
+    steps: &[Step<'a>],
+    context: &Evaluation<'_>,
+    explain: bool,
+) -> Result<Observation<'a>, EngineError> {
     let mut groups = Vec::new();
     let mut cursor = 0;
     while let Some(step) = steps.get(cursor) {
         cursor += 1;
-        let active = match step {
-            Step::Group { operator, end } => {
-                groups.push((*operator, *end));
+        let (mut active, mut witness) = match step {
+            Step::Group {
+                operator,
+                end,
+                last_hint,
+            } => {
+                groups.push(Frame {
+                    operator: *operator,
+                    end: *end,
+                    last_hint: *last_hint,
+                    first: None,
+                    failure: None,
+                });
                 continue;
             }
             Step::Rule {
                 rule,
                 inverted,
                 provenance,
-            } => evaluate_rule(rule, *provenance, context)? != *inverted,
+                hint,
+            } => (
+                evaluate_rule(rule, *provenance, context)? != *inverted,
+                Witness {
+                    provenance: *provenance,
+                    hint: *hint,
+                },
+            ),
         };
-        while let Some(&(operator, end)) = groups.last() {
-            let decided = match operator {
-                Operator::And => !active,
+        while let Some(frame) = groups.last_mut() {
+            frame.first.get_or_insert(witness);
+            if !active
+                && frame
+                    .failure
+                    .is_none_or(|failure| failure.hint.is_none() && witness.hint.is_some())
+            {
+                frame.failure = Some(witness);
+            }
+            let decided = match frame.operator {
+                Operator::And => frame.failure.is_some_and(|failure| {
+                    !explain
+                        || failure.hint.is_some()
+                        || frame.last_hint.is_none_or(|last| cursor > last)
+                }),
                 Operator::Or => active,
             };
-            if !decided && cursor < end {
+            if !decided && cursor < frame.end {
                 break;
             }
             if decided {
-                cursor = end;
+                cursor = frame.end;
+            }
+            if matches!(frame.operator, Operator::And) {
+                active = frame.failure.is_none();
+                witness = frame
+                    .failure
+                    .or(frame.first)
+                    .expect("A nonempty Group has evaluated its first primitive");
+            } else if !active {
+                witness = frame
+                    .failure
+                    .or(frame.first)
+                    .expect("A nonempty Group has evaluated its first primitive");
             }
             groups.pop();
         }
         if groups.is_empty() {
-            return Ok(active);
+            return Ok(Observation { active, witness });
         }
     }
     Err(condition_error(

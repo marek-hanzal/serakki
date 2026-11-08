@@ -238,16 +238,19 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     );
     let before = draft.state.clone();
     let facts = draft.facts.len();
-    assert!(matches!(
-        interact(&mut draft, &initial.state, &config, &mut identity),
-        OutcomeStatus::Blocked(OutcomeBlock {
-            reason: OutcomeBlockReason::InteractionUnavailable {
-                reason: InteractionFailure::AvailabilityUnmet { branch: None, .. },
-                ..
-            },
-            ..
+    let OutcomeStatus::Blocked(block) =
+        interact(&mut draft, &initial.state, &config, &mut identity)
+    else {
+        panic!("The selected author gate must reject");
+    };
+    let error = serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
+    assert_eq!(error["domainTag"], "InteractionUnavailableError");
+    assert_eq!(
+        error["domainData"],
+        json!({
+            "interactionUid": "selected", "reason": "availability-unmet", "conditionUid": "ready", "ruleIndex": 0
         })
-    ));
+    );
     assert_eq!(draft.state, before);
     assert_eq!(
         draft.facts.len(),
@@ -271,6 +274,105 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     assert_eq!(terminal["interactionSequence"], json!(10));
     assert_eq!(terminal["counters"]["charge"]["value"].as_f64(), Some(3.0));
     assert_eq!(terminal["revision"], json!("revision:interaction:2"));
+}
+
+// A generic block tag cannot prove which authored Rule explains an interaction refusal.
+// Author and both participant gates must preserve the deciding hint/provenance and reject
+// before either prepared branch or the interaction acknowledgement reaches the draft.
+#[test]
+fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
+    for (on, gate, root, expected) in [
+        (
+            "apply",
+            "author",
+            json!({
+                "type": "group", "uid": "outer", "title": "Outer", "operator": "and", "children": [
+                    { "type": "time", "min": 0, "max": 0 },
+                    { "type": "group", "uid": "alternatives", "title": "Alternatives", "operator": "or", "children": [
+                        { "type": "time", "min": 1, "max": 1 },
+                        { "type": "time", "min": 2, "max": 2, "hint": "First relevant alternative." },
+                        { "type": "time", "min": 3, "max": 3, "hint": "Later alternative." }
+                    ] }
+                ]
+            }),
+            json!({
+                "interactionUid": "selected", "reason": "availability-unmet", "conditionUid": "explanation",
+                "ruleSetUid": "alternatives", "ruleIndex": 1, "hint": "First relevant alternative."
+            }),
+        ),
+        (
+            "apply",
+            "target",
+            json!({
+                "type": "group", "uid": "negated", "title": "Negated", "operator": "or", "not": true, "children": [
+                    { "type": "time", "min": 720, "max": 720 },
+                    { "type": "time", "min": 0, "max": 0, "hint": "Passing negated Rule is irrelevant." },
+                    { "type": "time", "min": 720, "max": 720, "hint": "Negated target blocks." }
+                ]
+            }),
+            json!({
+                "interactionUid": "selected", "reason": "availability-unmet", "branch": "target", "conditionUid": "explanation",
+                "ruleSetUid": "negated", "ruleIndex": 2, "hint": "Negated target blocks."
+            }),
+        ),
+        (
+            "receive",
+            "dragged",
+            json!({ "type": "time", "min": 0, "max": 0 }),
+            json!({
+                "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "explanation", "ruleIndex": 0
+            }),
+        ),
+    ] {
+        let mut source = source();
+        let owner_uid = if on == "apply" { "source" } else { "target" };
+        source["config"]["items"]["source"]
+            .as_object_mut()
+            .expect("Source definition exists")
+            .remove("interactions")
+            .expect("Source previously owns Apply rules");
+        source["config"]["items"][owner_uid]["conditions"]
+            .as_array_mut()
+            .expect("Owner Conditions exist")
+            .push(json!({
+            "uid": "explanation", "title": "Explanation", "root": root
+            }));
+        let mut rule = json!({
+            "uid": "selected", "on": on, "selector": { "type": "any" },
+            "dragged": { "type": "sequence", "outcome": [{ "type": "time", "time": 900 }] },
+            "receiver": { "type": "sequence", "outcome": [{ "type": "time", "time": 1000 }] }
+        });
+        match gate {
+            "author" => rule["available"] = json!("explanation"),
+            "dragged" => rule["dragged"]["available"] = json!("explanation"),
+            "target" => rule["receiver"]["available"] = json!("explanation"),
+            _ => unreachable!("Scenario declares one exact gate"),
+        }
+        source["config"]["items"][owner_uid]["interactions"] = json!([rule]);
+        let (config, initial) = fixture(source);
+        let mut draft = RuntimeDraft {
+            state: initial.state.clone(),
+            facts: Vec::new(),
+        };
+        let mut identity = RuntimeIdentity::new("unavailable");
+        identity.begin_replay(Vec::new());
+        let OutcomeStatus::Blocked(block) =
+            interact(&mut draft, &initial.state, &config, &mut identity)
+        else {
+            panic!("Authored unavailable interaction must reject");
+        };
+        let error =
+            serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
+        assert_eq!(error["domainData"], expected);
+        assert_eq!(draft.state, initial.state);
+        assert!(draft.facts.is_empty());
+        let replay = identity.finish_replay();
+        assert_eq!(
+            replay.status,
+            serakki_engine_experiment::runtime_identity::IdentityReplayStatus::Matched
+        );
+        assert_eq!(replay.consumed, 0);
+    }
 }
 
 // Receive owns the opposite branch order and cursor, and deliberately admits a busy source.

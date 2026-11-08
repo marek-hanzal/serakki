@@ -499,6 +499,64 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			mark,
 		],
 	);
+	// A raw five-decimal duration makes the signed opening exactly -2.5 clock units.
+	// JS rounds toward +infinity; rounding away from zero incorrectly refuses this start.
+	const fractional = OutcomeFixtureSchema.parse(lightingInput);
+	const fractionalCycle = fractional.config.atmospheres.find(({ uid }) => uid === "cycle");
+	assert.ok(fractionalCycle);
+	const [edge, previous] = fractionalCycle.lighting.frames;
+	assert.ok(edge && previous);
+	fractionalCycle.lighting.frames = [
+		{
+			...structuredClone(edge),
+			time: 0.0001,
+			blend: {
+				duration: 0.00035,
+			},
+			frame: {
+				...structuredClone(edge.frame),
+				board: {
+					color: "#000000",
+					intensity: 1,
+				},
+			},
+		},
+		{
+			...structuredClone(previous),
+			time: 720,
+			blend: {
+				duration: 0,
+			},
+			frame: {
+				...structuredClone(previous.frame),
+				board: {
+					color: "#FFFFFF",
+					intensity: 1,
+				},
+			},
+		},
+	];
+	fractional.state.time = 0;
+	fractional.state.items = fractional.state.items.filter(({ id }) => id === "observer");
+	fractional.state.atmosphereBySpace = {
+		[home]: {
+			atmosphereUid: "cycle",
+		},
+	};
+	const fractionalSample = yield* sampleFixtureFx(fractional);
+	assert.ok(fractionalSample.illuminance > 0.1);
+	addGateFn(
+		fractional,
+		"observer",
+		"fractional-opening",
+		{
+			type: "illumination",
+			min: 0.1,
+		},
+		[
+			mark,
+		],
+	);
 	addGateFn(
 		numeric,
 		"observer",
@@ -608,6 +666,19 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		},
 	]);
 	const traces: OutcomeTrace[] = [
+		{
+			name: "fractional-atmosphere-negative-half-opening-admits-production",
+			fixture: fractional,
+			operations: [
+				startFn("observer", "fractional-opening"),
+				advanceFn(1),
+			],
+			assertFinal: (state) =>
+				assert.equal(
+					state.items.find(({ id }) => id === "observer")?.counters?.marks?.value,
+					1,
+				),
+		},
 		{
 			name: "spatial-busy-self-global-inventory-and-edge-pattern",
 			fixture: spatial,

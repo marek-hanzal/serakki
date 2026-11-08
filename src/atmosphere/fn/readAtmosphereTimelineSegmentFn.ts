@@ -17,7 +17,7 @@ export const readAtmosphereTimelineSegmentFn = (
 	const target = frames[next < 0 ? 0 : next]!;
 	const point = frames.at(next <= 0 ? -1 : next - 1)!;
 	const duration = target.blend.duration;
-	// Authored values share the clock's decimal precision; a wrap cannot shift the opening instant.
+	// Align a fractional duration's opening to the canonical clock before testing its inclusive boundary.
 	const start = Math.round((target.time + (next < 0 ? 1440 : 0) - duration) * 10000) / 10000;
 	return {
 		point,

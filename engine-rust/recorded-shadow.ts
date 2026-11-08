@@ -28,32 +28,44 @@ import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
+import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 import type { GameWorkerShadowIntent } from "~/game-worker-shadow/type/GameWorkerShadowIntent";
 import { OutcomeFixtureSchema } from "./outcomes-shadow";
 
-type Operation = Extract<
-	GameWorkerShadowIntent,
-	{
-		op:
-			| "game.start"
-			| "game.setSimpleMode"
-			| "game.acknowledgeEntry"
-			| "cheat.setEnabled"
-			| "cheat.setSpeedUp"
-			| "cheat.setWorldTime"
-			| "cheat.spawnItem"
-			| "cheat.removeItem"
-			| "production.start"
-			| "production.cancelJob"
-			| "simulation.advance"
-			| "studio.resetSpace"
-			| "interaction.hold"
-			| "interaction.release"
-			| "interaction.drop";
-	}
->;
+type Operation =
+	| Extract<
+			GameWorkerShadowIntent,
+			{
+				op:
+					| "game.start"
+					| "game.setSimpleMode"
+					| "game.acknowledgeEntry"
+					| "cheat.setEnabled"
+					| "cheat.setSpeedUp"
+					| "cheat.setWorldTime"
+					| "cheat.spawnItem"
+					| "cheat.removeItem"
+					| "production.start"
+					| "production.cancelJob"
+					| "simulation.advance"
+					| "studio.resetSpace"
+					| "interaction.hold"
+					| "interaction.release"
+					| "interaction.drop";
+			}
+	  >
+	| {
+			readonly op: "internal.applyReceive";
+			readonly payload: {
+				readonly sourceItemId: string;
+				readonly sourceRevision: string;
+				readonly targetItemId: string;
+				readonly targetRevision: string;
+			};
+	  };
 type Step = {
 	readonly errorTag?: string;
 	readonly checkFn?: (value: unknown, runtime: RuntimeSchema.Type) => void;
@@ -280,6 +292,12 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (ope
 				op: "interaction.drop",
 			},
 			({ payload }) => dropItemFx(payload),
+		)
+		.with(
+			{
+				op: "internal.applyReceive",
+			},
+			({ payload }) => applyReceiveItemsFx(payload),
 		)
 		.exhaustive();
 });
@@ -1227,6 +1245,226 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 							assert.equal(runtime.jobs.length, 0);
 						} else
 							assert.notDeepEqual(itemFn(runtime, sourceId).location, moved.location);
+					},
+				},
+				...(sourceId === "mover"
+					? [
+							{
+								commandFn: (runtime: RuntimeSchema.Type): Operation => ({
+									op: "internal.applyReceive",
+									payload: {
+										sourceItemId: sourceId,
+										sourceRevision: itemFn(runtime, sourceId).revision,
+										targetItemId: "goal",
+										targetRevision: itemFn(runtime, "goal").revision,
+									},
+								}),
+								checkFn: (value: unknown) =>
+									assert.ok(
+										isMatching(
+											{
+												event: {
+													type: "item:interacted",
+													interactionUid: "first",
+												},
+												sourceBefore: {
+													id: sourceId,
+												},
+												targetBefore: {
+													id: "goal",
+												},
+												sourceAfter: {
+													id: sourceId,
+												},
+												targetAfter: {
+													id: "goal",
+												},
+											},
+											value,
+										),
+									),
+							},
+						]
+					: []),
+			],
+		});
+	}
+	// A blocked drag hides its Condition error. The direct internal core call must compare
+	// the actual authored witness instead, including silent blockers and negated hints.
+	for (const scenario of [
+		{
+			name: "author-first-relevant-hint",
+			on: "apply",
+			gate: "author",
+			condition: ConditionSchema.parse({
+				uid: "explanation",
+				title: "Explanation",
+				root: {
+					type: "group",
+					uid: "outer",
+					title: "Outer",
+					operator: "and",
+					children: [
+						{
+							type: "time",
+							min: 0,
+							max: 0,
+						},
+						{
+							type: "group",
+							uid: "alternatives",
+							title: "Alternatives",
+							operator: "or",
+							children: [
+								{
+									type: "time",
+									min: 1,
+									max: 1,
+								},
+								{
+									type: "time",
+									min: 2,
+									max: 2,
+									hint: "First relevant alternative.",
+								},
+								{
+									type: "time",
+									min: 3,
+									max: 3,
+									hint: "Later alternative.",
+								},
+							],
+						},
+					],
+				},
+			}),
+		},
+		{
+			name: "target-negated-hint",
+			on: "apply",
+			gate: "target",
+			condition: ConditionSchema.parse({
+				uid: "explanation",
+				title: "Explanation",
+				root: {
+					type: "group",
+					uid: "negated",
+					title: "Negated",
+					operator: "or",
+					not: true,
+					children: [
+						{
+							type: "time",
+							min: 720,
+							max: 720,
+						},
+						{
+							type: "time",
+							min: 0,
+							max: 0,
+							hint: "Passing negated Rule is irrelevant.",
+						},
+						{
+							type: "time",
+							min: 720,
+							max: 720,
+							hint: "Negated target blocks.",
+						},
+					],
+				},
+			}),
+		},
+		{
+			name: "dragged-primitive-without-hint",
+			on: "receive",
+			gate: "dragged",
+			condition: ConditionSchema.parse({
+				uid: "explanation",
+				title: "Explanation",
+				root: {
+					type: "time",
+					min: 0,
+					max: 0,
+				},
+			}),
+		},
+	] as const) {
+		const world = structuredClone(movement);
+		const source = world.config.items.mover;
+		const target = world.config.items.contact;
+		assert.ok(source && target);
+		const owner = scenario.on === "apply" ? source : target;
+		owner.conditions.push(scenario.condition);
+		delete source.interactions;
+		owner.interactions = [
+			{
+				uid: "explained",
+				on: scenario.on,
+				selector: {
+					type: "item",
+					itemUid: scenario.on === "apply" ? "contact" : "mover",
+				},
+				...(scenario.gate === "author"
+					? {
+							available: "explanation",
+						}
+					: {}),
+				dragged: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "time",
+							time: 900,
+						},
+					],
+					...(scenario.gate === "dragged"
+						? {
+								available: "explanation",
+							}
+						: {}),
+				},
+				receiver: {
+					type: "sequence",
+					outcome: [
+						{
+							type: "time",
+							time: 1000,
+						},
+					],
+					...(scenario.gate === "target"
+						? {
+								available: "explanation",
+							}
+						: {}),
+				},
+			},
+		];
+		traces.push({
+			name: `interaction-unavailable-${scenario.name}`,
+			config: world.config,
+			initial: {
+				kind: "restore",
+				state: world.state,
+			},
+			steps: [
+				{
+					commandFn: (runtime) => ({
+						op: "internal.applyReceive",
+						payload: {
+							sourceItemId: "mover",
+							sourceRevision: itemFn(runtime, "mover").revision,
+							targetItemId: "goal",
+							targetRevision: itemFn(runtime, "goal").revision,
+						},
+					}),
+					errorTag: "InteractionUnavailableError",
+				},
+				{
+					command: {
+						op: "game.setSimpleMode",
+						payload: {
+							enabled: true,
+						},
 					},
 				},
 			],

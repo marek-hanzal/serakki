@@ -40,13 +40,9 @@ export const RustErrorSchema = z.union([
 			"InputRunPlanInvalidError",
 			"JobOwnerBusyError",
 			"DropDestinationUnavailableError",
+			"InteractionUnavailableError",
 		]),
 		domainData: domainDataSchema,
-	}),
-	envelopeSchema.extend({
-		domainTag: z.literal("InteractionUnavailableError"),
-		// SubjectChanged is complete; unavailable gates still lack the deciding Rule/hint.
-		domainData: domainDataSchema.optional(),
 	}),
 	envelopeSchema.extend({
 		domainTag: z.undefined().optional(),

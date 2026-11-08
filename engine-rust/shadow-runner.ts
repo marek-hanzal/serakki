@@ -177,6 +177,7 @@ const report = JSON.stringify(
 			"remaining-outcomes-and-nested-interactions",
 			"spatial-and-lighting-condition-observations",
 			"independent-bootstrap-and-exact-recorded-core-results",
+			"deeply-nested-admitted-configurations",
 		],
 		operations: rows,
 		production,
@@ -201,5 +202,5 @@ console.log(
 	].reduce(
 		(sum, trace) => sum + trace.operations,
 		0,
-	)} remaining-Outcome, ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/lighting and ${recorded.traces.reduce((sum, trace) => sum + trace.operations, 0)} exact recorded core operations matched. Worker lifecycle and performance are not covered.`,
+	)} remaining-Outcome, ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/lighting, ${production.deepConfigTrace.traces.reduce((sum, trace) => sum + trace.operations, 0)} deep-input and ${recorded.traces.reduce((sum, trace) => sum + trace.operations, 0)} exact recorded core operations matched. Worker lifecycle and performance are not covered.`,
 );

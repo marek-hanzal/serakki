@@ -44,7 +44,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [Order](src/outcome/service/order_outcome.rs), [Drop](src/outcome/service/apply_drop.rs), [lifecycle](src/outcome/service/apply_lifecycle.rs), [execution](src/outcome/service/execution.rs) | Pinned tables, ordered domain dispatch, paid Orders, explicit destinations, identity retirement and bounded causal execution |
 | item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
-| item_apply_receive | [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | First structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
+| item_apply_receive | [apply_receive](src/item_apply_receive/service/apply_receive.rs), [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | Exact direct admission/receipt, first structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
 | item_interaction | [hold](src/item_interaction/service/hold_movement.rs), [release](src/item_interaction/service/release_movement.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
 | atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
@@ -246,9 +246,13 @@ owns the aggregate issue order, identity uniqueness and world occupancy checks.
 The internal [RustErrorSchema](../src/game-worker-shadow/schema/RustErrorSchema.ts)
 retains complete supported domain failure data separately from diagnostic messages and
 the unchanged client error protocol. Recorded failures compare actual TS fields, including
-RuntimeInvalid issues and nested placement causes. Interaction availability failures still
-lack the deciding Rule/provenance/hint payload; this is an explicit unported error-data
-boundary. The new recorded trace requires complete payloads for every failure it invokes.
+RuntimeInvalid issues, nested placement causes and Interaction availability's exact deciding
+Rule/provenance/hint. Boolean checks and explanations share one Condition evaluator;
+explanation follows the same ordered witness search as TS without reevaluating the tree.
+The standalone recorded `internal.applyReceive` probe reaches that core refusal directly;
+it accepts distinct selected same-Board participants with exact references, without a
+movement-hold argument. It is absent from the Worker client protocol. Same-Item, cross-Space
+and missing-rule admission remain explicitly unsupported by this diagnostic operation.
 
 ## Validation scope
 
@@ -265,7 +269,7 @@ under [test/engine-rust](../test/engine-rust):
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
   membership/context geometry and ordered reference/origin admission with Rule provenance.
 - lighting_conditions.rs: pinned sources/time versus context environment, HDR illuminance
-  thresholds and exact daily/midnight/handoff point windows.
+  thresholds, exact daily/midnight/handoff point windows and signed fractional blend openings.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   deferred zero-duration payment and pinned completion gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
@@ -301,14 +305,41 @@ locale-specific contractions. The native correctness model requires an explicitl
 English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`
 portions; unbound or other native collation ends coverage before publication. This does not
 restrict canonical IDs or the WASM host's locale.
-Native and standalone proofs establish no performance or browser/Electron Worker execution
-conclusion. The opt-in bridge additionally requires an emitted-Worker artifact smoke.
+Native and standalone parity proofs establish no performance or browser/Electron Worker
+execution conclusion. The opt-in bridge additionally requires an emitted-Worker artifact smoke.
 
-The current JSON adapter has a 127-container nesting budget. Deeper TS-admitted Config
-ends coverage with a typed unsupported-operation error before the parser can classify it
-as invalid data. This is an explicit unported transport boundary, not a gameplay/authoring
-limit. The WASM comparison proves that TS accepts an 80-group time Condition while this
-adapter reports unsupported; its evaluator itself remains iterative.
+The JSON reader has no separate 127-container cap. Its serde reader retains complete syntax
+and trailing-data checks; the shared deep trace admits an 80-group Condition and executes
+actual Production and Tick. Focused diagnostics additionally exercised TS-admitted depths
+through 512 groups on release WASM and the native default stack, including engine drop.
+This is finite resource evidence, not a promise of unlimited host stack or memory. A lone
+UTF-16 surrogate still passes TS strings but cannot be represented by Rust String; the
+adapter returns `invalid-message` for JSON that TS admits. This affects TS-admitted Config,
+identities, saves and identity tapes, not merely presentation titles. It remains an explicit
+transport parity gap alongside the separate TS-owned full Config validation boundary.
+
+## Paired performance experiment
+
+`argc rust-benchmark` builds release WASM and a frozen minified Node runner, then exercises
+the existing eight authored synthetic benchmark scenarios. Optional case names run a focused
+diagnostic without replacing the tracked report. Raw inputs, source/bundle/WASM hashes,
+per-step samples, logs and results live under `.out/engine-rust/benchmark/`; only a successful
+complete matrix atomically replaces [`benchmark/engine.md`](../benchmark/engine.md).
+
+The existing TS batched paid setup produces one shared checkpoint. Both measured kernels
+resume its exact State and revisions once, with a fresh common identity namespace and
+reset common gameplay seed. A separate 1,050-step preflight compares full State, sequences
+and ordered events before timing. Two fresh-process repeats reverse TS/Rust order and each
+use 350 warmup plus 700 measured steps; final hashes and per-rotation work/cadence must match.
+
+The TS core timer wraps `advanceRuntimeElapsedFx` with its production MessageChannel
+scheduler. WASM `apply_measured_json` times the unchanged `Engine.apply` before serializing
+the complete Applied snapshot. The full adapter time includes snapshot projection, JSON
+serialization and parsing on both sides. Schema checks and diagnostics occur outside the
+timer but still allocate and influence later samples; these are core parts of a snapshot
+loop, not an isolated Tick algorithm measurement. Processes also acquire the common TS
+hydration, so total process times include setup/validation and do not compare backend memory.
+Worker/client transport, read-only projections, rendering and host saves are excluded.
 
 Commands live in [Argcfile.sh](../Argcfile.sh); see
 [development](../wiki/_internal/engineering/development.md#experimental-rust-engine).

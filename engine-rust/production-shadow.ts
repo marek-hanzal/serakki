@@ -14,8 +14,8 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
-import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
-import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
+import { advanceFn, runOutcomeTracesFx, startFn } from "./outcomes-shadow";
 
 const FixtureSchema = z.strictObject({
 	config: GameConfigSchema,
@@ -283,7 +283,7 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 				};
 			}
 			const currentForge = fixture.config.items.forge;
-			assert.ok(currentForge);
+			assert.ok(currentForge?.production);
 			const deepConfig = GameConfigSchema.parse({
 				...fixture.config,
 				items: {
@@ -298,59 +298,83 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 								root: nestedRoot,
 							},
 						],
+						production: {
+							...currentForge.production,
+							lines: [
+								...currentForge.production.lines,
+								{
+									uid: "deep-start",
+									title: "Deep admitted Condition",
+									ui: "default",
+									runtimeMs: 0,
+									available: "deep-adapter-probe",
+									input: [],
+									outcome: {
+										type: "sequence",
+										outcome: [
+											{
+												type: "time",
+												time: 333,
+											},
+										],
+									},
+								},
+							],
+						},
 					},
 				},
 			});
-			yield* Effect.gen(function* () {
-				const deepRuntime = yield* fromStateFx({
-					state: saved.state,
-				});
-				const owner = deepRuntime.items.find((item) => item.id === "producer");
-				assert.ok(owner);
-				const gate = yield* evaluateConditionGateFx({
-					definitions: owner.item,
-					conditionUid: "deep-adapter-probe",
-					runtime: deepRuntime,
-					subject: owner,
-					subjectItemId: owner.id,
-					origin: owner.location,
-					explain: false,
-				});
-				assert.equal(gate.active, true, "Current TS must admit this nested Condition");
-				assert.throws(
-					() => {
-						const unexpected = new WasmEngine(
-							JSON.stringify({
-								config: deepConfig,
-								checkpoint: saved,
-								revisions: Object.fromEntries(
-									deepRuntime.items.map((item) => [
-										item.id,
-										item.revision,
-									]),
-								),
-								seed: "deep-probe",
-								identityNamespace: "deep-probe",
-							}),
+			const deepConfigTrace = yield* runOutcomeTracesFx([
+				{
+					name: "deep-json-condition-admission",
+					fixture: {
+						config: deepConfig,
+						state: {
+							...saved.state,
+							jobs: [],
+						},
+					},
+					operations: [
+						startFn("producer", "deep-start"),
+						advanceFn(1),
+					],
+					assertFinal: (state) => {
+						assert.equal(
+							state.time,
+							333,
+							"Deep Condition start/completion did not execute",
 						);
-						unexpected.free();
+						assert.equal(state.jobs.length, 0);
 					},
-					(cause: unknown) => {
-						const error = GameWorkerErrorSchema.safeParse(cause);
-						return error.success && error.data.code === "unsupported-operation";
-					},
-					"A deep valid Config must end adapter coverage, not become invalid game data",
-				);
-			}).pipe(
-				Effect.provide(
-					GameRuntimeLayerFx({
-						config: prepareGameConfigFn(deepConfig),
-					}),
+				},
+			]);
+			const current = yield* store.read;
+			const deepBootstrapJson = JSON.stringify({
+				config: deepConfig,
+				checkpoint: saved,
+				revisions: Object.fromEntries(
+					current.runtime.items.map((item) => [
+						item.id,
+						item.revision,
+					]),
 				),
+				seed: "deep-probe",
+				identityNamespace: "deep-probe",
+			});
+			assert.throws(
+				() => {
+					const unexpected = new WasmEngine(`${deepBootstrapJson} false`);
+					unexpected.free();
+				},
+				(cause: unknown) => {
+					const error = RustErrorSchema.safeParse(cause);
+					return error.success && error.data.code === "invalid-message";
+				},
+				"Deep JSON admission must still reject trailing input",
 			);
 			return {
 				operations: rows,
-				deepConfigUnsupported: true,
+				deepConfigTrace,
 				saveRoundtrip: true,
 			};
 		}).pipe(
