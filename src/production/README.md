@@ -37,6 +37,8 @@ Each Apply/Receive branch owns a direct sequence, Chance rolls or weighted Outco
 
 [evaluateProductionLineFx](fx/evaluateProductionLineFx.ts) evaluates the recipe’s own Available Condition and complete input readiness against one explicit Runtime snapshot. It exposes the concrete input plan without moving material, creating a Job or deciding lifecycle policy.
 
+[createLineAdmissionSnapshotFx](../production-job/fx/createLineAdmissionSnapshotFx.ts) pins structural reads to one exact Runtime. Item reads reuse the supplied [RuntimeItemIndexFx](../game-runtime/context/RuntimeItemIndexFx.ts) and read values from that exact Item array; indexless callers retain their first-occurrence Map. Preparation stays lazy, every read rejects a different Runtime, and live rules and input plans are never cached.
+
 Every trigger composes the same `OutcomePlanSchema` and `OutcomeSchema` operations. Interval, Reaction and interaction-branch headers own their whole-attempt Available; Production retains recipe admission and continuation gating without a second result-plan gate. Studio authors the same flat sequence, roll and weighted-set fields.
 
 Immediate consumers resolve and apply Outcomes directly against one pinned snapshot. A blocked Outcome discards the complete unpublished candidate. Outcome execution owns no timer, Job or lifecycle policy.

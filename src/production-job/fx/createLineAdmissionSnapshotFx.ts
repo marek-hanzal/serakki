@@ -1,4 +1,5 @@
-import { Effect } from "effect";
+import { Effect, Option } from "effect";
+import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
@@ -31,6 +32,8 @@ export namespace createLineAdmissionSnapshotFx {
 export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 	runtime: RuntimeSchema.Type,
 ) {
+	const itemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
+	let itemsPrepared = false;
 	let itemsById: Map<IdSchema.Type, RuntimeItemSchema.Type> | undefined;
 	let jobsByOwner: Map<IdSchema.Type, readonly JobSchema.Type[]> | undefined;
 	const emptyJobs: readonly JobSchema.Type[] = [];
@@ -51,14 +54,23 @@ export const createLineAdmissionSnapshotFx = Effect.fnUntraced(function* (
 		readonly runtime: RuntimeSchema.Type;
 	}) {
 		yield* assertRuntimeFx(candidate);
-		if (itemsById === undefined) {
-			itemsById = new Map();
-			for (const item of runtime.items) {
-				// The ordinary reader chooses the first occurrence, including malformed snapshots.
-				if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+		let item: RuntimeItemSchema.Type | undefined;
+		if (itemIndex === undefined) {
+			if (itemsById === undefined) {
+				itemsById = new Map();
+				for (const item of runtime.items) {
+					// The ordinary reader chooses the first occurrence, including malformed snapshots.
+					if (!itemsById.has(item.id)) itemsById.set(item.id, item);
+				}
 			}
+			item = itemsById.get(itemId);
+		} else {
+			if (!itemsPrepared) {
+				itemIndex.readPopulationFn(runtime.items);
+				itemsPrepared = true;
+			}
+			item = runtime.items[itemIndex.findSlotFn(runtime.items, itemId)];
 		}
-		const item = itemsById.get(itemId);
 		if (item === undefined)
 			return yield* Effect.fail(
 				new ItemNotFoundError({
