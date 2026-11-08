@@ -32,13 +32,7 @@ fn fixture(source: &Value) -> (GameConfig, RuntimeDraft) {
     for item in &mut state.items {
         item.revision = format!("revision:{}", item.id);
     }
-    (
-        config,
-        RuntimeDraft {
-            state,
-            facts: Vec::new(),
-        },
-    )
+    (config, RuntimeDraft::new(state))
 }
 
 fn owner<'a>(state: &'a CheckpointState, id: &str) -> &'a RuntimeItem {
@@ -261,10 +255,7 @@ fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
     );
     let restored_state: CheckpointState =
         serde_json::from_value(serde_json::to_value(&original.state).unwrap()).unwrap();
-    let mut restored = RuntimeDraft {
-        state: restored_state,
-        facts: Vec::new(),
-    };
+    let mut restored = RuntimeDraft::new(restored_state);
     source["config"]["items"]["clock"]["interval"]
         .as_array_mut()
         .unwrap()
@@ -374,4 +365,62 @@ fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final
             .expect("Failed budget cannot recycle issued revisions"),
         "surviving:4"
     );
+
+    // The singleton path must clamp once and retain later consumed phases without
+    // issuing another revision/fact, while an older snapshot keeps its original value.
+    let mut saturating = checkpoint.clone();
+    let clock = &mut saturating.state.items[0];
+    clock
+        .counters
+        .as_mut()
+        .unwrap()
+        .get_mut("pulses")
+        .unwrap()
+        .value = CounterNumber::from_hundredths(9_950).unwrap();
+    clock
+        .schedule
+        .as_mut()
+        .unwrap()
+        .get_mut("probe")
+        .unwrap()
+        .pulse_sequence = 0;
+    let mut runtime = Runtime::new(saturating.clone(), "saturation").unwrap();
+    let mut identity = RuntimeIdentity::new("saturation");
+    runtime
+        .transact_settled(&surviving, |_, draft, _| {
+            replay(draft, 300, &surviving, &mut identity)
+        })
+        .unwrap();
+    let clock = owner(&runtime.checkpoint().state, "a-clock");
+    assert_eq!(
+        clock.counters.as_ref().unwrap()["pulses"]
+            .value
+            .hundredths(),
+        10_000
+    );
+    assert_eq!(clock.revision, "revision:saturation:1");
+    let receipt = &clock.schedule.as_ref().unwrap()["probe"];
+    assert_eq!((receipt.remaining_ms, receipt.pulse_sequence), (100, 3));
+    let [
+        GameEvent::CounterChanged {
+            previous, state, ..
+        },
+    ] = runtime.events()
+    else {
+        panic!("Only the first clamped pulse changes the Counter");
+    };
+    assert_eq!(
+        (previous.value.hundredths(), state.value.hundredths()),
+        (9_950, 10_000)
+    );
+    assert_eq!(identity.issue().unwrap(), "saturation:2");
+    let pinned = owner(&saturating.state, "a-clock");
+    assert_eq!(
+        pinned.counters.as_ref().unwrap()["pulses"]
+            .value
+            .hundredths(),
+        9_950
+    );
+    assert_eq!(pinned.schedule.as_ref().unwrap()["probe"].pulse_sequence, 0);
+    assert_eq!(pinned.revision, "revision:a-clock");
 }

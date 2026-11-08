@@ -43,17 +43,13 @@ pub fn apply(
         selected,
     } = props;
     draft
-        .state
-        .items
-        .iter()
-        .find(|item| item.id == source.id)
+        .find_item_slot(&source.id, None)
+        .map(|index| &draft.state.items[index])
         .unwrap_or(source)
         .assert_available()?;
     draft
-        .state
-        .items
-        .iter()
-        .find(|item| item.id == target.id)
+        .find_item_slot(&target.id, None)
+        .map(|index| &draft.state.items[index])
         .unwrap_or(target)
         .assert_available()?;
     let rule = &selected.rule;
@@ -145,16 +141,9 @@ pub fn apply(
             table: prepare_table(condition_snapshot, &context, plan, config, &mut random)?,
         });
     }
-    let mut candidate = RuntimeDraft {
-        state: draft.state.clone(),
-        facts: Vec::new(),
-    };
-    if let Some(live) = candidate
-        .state
-        .items
-        .iter_mut()
-        .find(|item| item.id == owner.id)
-    {
+    let mut candidate = draft.fork();
+    if let Some(index) = candidate.find_item_slot(&owner.id, None) {
+        let live = &mut candidate.state.items[index];
         live.interaction_sequence = Some(
             live.interaction_sequence
                 .unwrap_or(0)
@@ -171,11 +160,9 @@ pub fn apply(
         live.revision = format!("revision:{}", identity.issue()?);
     }
     for branch in prepared {
-        if !candidate
-            .state
-            .items
-            .iter()
-            .any(|item| item.id == branch.subject.id && item.item_uid == branch.subject.item_uid)
+        if candidate
+            .find_item_slot(&branch.subject.id, Some(&branch.subject.item_uid))
+            .is_none()
         {
             return Ok(reject(InteractionFailure::SubjectChanged {
                 branch: branch.branch,
@@ -187,7 +174,6 @@ pub fn apply(
             OutcomeStatus::Accepted => (),
         }
     }
-    draft.state = candidate.state;
-    draft.facts.extend(candidate.facts);
+    draft.adopt(candidate);
     Ok(OutcomeStatus::Accepted)
 }

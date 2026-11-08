@@ -27,13 +27,7 @@ fn fixture() -> (GameConfig, RuntimeDraft) {
     for item in &mut state.items {
         item.revision = format!("revision:{}", item.id);
     }
-    (
-        config,
-        RuntimeDraft {
-            state,
-            facts: Vec::new(),
-        },
-    )
+    (config, RuntimeDraft::new(state))
 }
 
 fn resolved(result: Result<SpaceResolution, EngineError>) -> ResolvedSpace {

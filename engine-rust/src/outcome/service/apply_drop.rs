@@ -313,6 +313,7 @@ pub fn apply_item(
         &occupied,
         random,
     )?;
+    draft.invalidate_item_population();
     for position in positions {
         let item = create(
             &drop.item_uid,
@@ -409,6 +410,9 @@ pub fn apply_self(
         space: origin.space,
         position,
     };
+    if owner.location.space != location.space {
+        draft.invalidate_item_population();
+    }
     let live = draft
         .state
         .items

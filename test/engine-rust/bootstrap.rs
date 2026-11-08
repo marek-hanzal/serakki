@@ -265,8 +265,7 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
     let before = runtime.checkpoint().clone();
     identity.begin_replay(Vec::new());
     runtime.transact(&config, |_, draft, _| {
-        let subject = draft.state.items[0].clone();
-        attempt(draft, &subject, &json!({ "type": "sequence", "outcome": [{ "type": "counter", "counterUid": "fuel", "delta": 0 }] }), None, "normalize", &config, &mut identity)
+        attempt(draft, 0, &json!({ "type": "sequence", "outcome": [{ "type": "counter", "counterUid": "fuel", "delta": 0 }] }), None, "normalize", &config, &mut identity)
     }).expect("A zero delta over an admitted Counter must remain unchanged");
     let receipt = identity.finish_replay();
     assert_eq!(receipt.status, IdentityReplayStatus::Matched);

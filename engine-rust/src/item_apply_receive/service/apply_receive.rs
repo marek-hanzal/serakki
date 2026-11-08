@@ -67,11 +67,8 @@ pub fn apply_receive(
     }
     let participant = |id: &str| {
         draft
-            .state
-            .items
-            .iter()
-            .find(|item| item.id == id)
-            .cloned()
+            .find_item_slot(id, None)
+            .map(|index| draft.state.items[index].clone())
             .ok_or_else(|| {
                 EngineError::domain(
                     DomainError::ItemNotFound {
@@ -145,17 +142,11 @@ pub fn apply_receive(
     Ok(ApplyReceiveResult {
         event,
         source_after: draft
-            .state
-            .items
-            .iter()
-            .find(|item| item.id == source.id)
-            .cloned(),
+            .find_item_slot(&source.id, None)
+            .map(|index| draft.state.items[index].clone()),
         target_after: draft
-            .state
-            .items
-            .iter()
-            .find(|item| item.id == target.id)
-            .cloned(),
+            .find_item_slot(&target.id, None)
+            .map(|index| draft.state.items[index].clone()),
         source_before: source,
         target_before: target,
     })

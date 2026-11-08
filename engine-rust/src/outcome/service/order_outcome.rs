@@ -95,16 +95,14 @@ pub fn apply(
     if outcome
         .self_item_id
         .as_ref()
-        .is_some_and(|id| !draft.state.items.iter().any(|item| item.id == *id))
+        .is_some_and(|id| draft.find_item_slot(id, None).is_none())
     {
         return Ok(OutcomeStatus::Accepted);
     }
     for candidate in &outcome.candidates {
-        if !draft
-            .state
-            .items
-            .iter()
-            .any(|item| item.id == candidate.id && item.item_uid == candidate.item_uid)
+        if draft
+            .find_item_slot(&candidate.id, Some(&candidate.item_uid))
+            .is_none()
         {
             continue;
         }

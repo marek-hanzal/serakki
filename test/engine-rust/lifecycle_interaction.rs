@@ -209,10 +209,7 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
         "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":600
     }));
     let (config, initial) = fixture(source);
-    let mut draft = RuntimeDraft {
-        state: initial.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state.clone());
     draft.state.time = serde_json::from_value(json!(800)).unwrap();
     let mut identity = RuntimeIdentity::new("interaction");
     assert!(matches!(
@@ -361,10 +358,7 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
         }
         source["config"]["items"][owner_uid]["interactions"] = json!([rule]);
         let (config, initial) = fixture(source);
-        let mut draft = RuntimeDraft {
-            state: initial.state.clone(),
-            facts: Vec::new(),
-        };
+        let mut draft = RuntimeDraft::new(initial.state.clone());
         let mut identity = RuntimeIdentity::new("unavailable");
         identity.begin_replay(Vec::new());
         let OutcomeStatus::Blocked(block) =
@@ -401,10 +395,7 @@ fn receive_runs_target_first_and_preserves_busy_source_work() {
         "id":"source-job","ownerItemId":"source","productionUid":"source-idle","durationMs":1000,"remainingMs":100
     }));
     let (config, initial) = fixture(source);
-    let mut draft = RuntimeDraft {
-        state: initial.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state.clone());
     let mut identity = RuntimeIdentity::new("receive");
     assert!(matches!(
         interact(&mut draft, &initial.state, &config, &mut identity),
@@ -441,10 +432,7 @@ fn blocked_counter_branch_retries_the_same_stream_after_capacity_release_and_res
         "type":"sequence","outcome":[{"type":"item","subject":"item","placement":"drop","itemUid":"bar","quantity":{"min":1,"max":1}}]
     });
     let (config, initial) = fixture(source);
-    let mut draft = RuntimeDraft {
-        state: initial.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state.clone());
     let mut identity = RuntimeIdentity::new("blocked");
     assert!(matches!(
         interact(&mut draft, &initial.state, &config, &mut identity),
@@ -462,10 +450,7 @@ fn blocked_counter_branch_retries_the_same_stream_after_capacity_release_and_res
     let mut restored: CheckpointState =
         serde_json::from_value(serde_json::to_value(&draft.state).unwrap()).unwrap();
     revisions(&mut restored);
-    let mut restored = RuntimeDraft {
-        state: restored,
-        facts: Vec::new(),
-    };
+    let mut restored = RuntimeDraft::new(restored);
     let mut restored_identity = RuntimeIdentity::new("restored");
     for (candidate, entropy) in [
         (&mut draft, &mut identity),
@@ -529,10 +514,7 @@ fn a_consumed_later_subject_rolls_back_the_accepted_first_branch() {
     source["config"]["items"]["source"]["interactions"][0]["receiver"] =
         json!({"type":"sequence","outcome":[]});
     let (config, initial) = fixture(source);
-    let mut draft = RuntimeDraft {
-        state: initial.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state.clone());
     let mut identity = RuntimeIdentity::new("consumed-subject");
     assert!(matches!(
         interact(&mut draft, &initial.state, &config, &mut identity),

@@ -38,9 +38,12 @@ pub fn apply(
     random: &mut SeededRandom,
     remaining_moves: &mut u16,
 ) -> Result<OutcomeStatus, EngineError> {
-    let Some(owner_index) = draft.state.items.iter().position(|item| {
-        item.id == movement.owner_item_id && item.item_uid == movement.owner_item_uid
-    }) else {
+    let population = draft.item_population();
+    let Some(owner_index) = population.find_slot(
+        &draft.state.items,
+        &movement.owner_item_id,
+        Some(&movement.owner_item_uid),
+    ) else {
         return Ok(OutcomeStatus::Accepted);
     };
     let source = draft.state.items[owner_index].clone();
@@ -51,11 +54,11 @@ pub fn apply(
     *remaining_moves -= 1;
     let ticket = random.next_f64();
     let geometry = read_geometry(&draft.state, &source.location.space, config)?;
-    let local: Vec<_> = draft
-        .state
-        .items
+    let local: Vec<_> = population
+        .ordinals_in_space(&source.location.space)
         .iter()
-        .filter(|item| item.id != source.id && item.location.space == source.location.space)
+        .map(|&ordinal| &draft.state.items[ordinal])
+        .filter(|item| item.id != source.id)
         .collect();
     let mut targets = Vec::new();
     let mut contacts = Vec::new();

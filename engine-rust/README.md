@@ -35,7 +35,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs), [from_state](src/game_persistence/service/from_state.rs) | Portable codec and original saved receipt hydration |
 | game_start | [from_config](src/game_start/service/from_config.rs), [start](src/game_start/service/start.rs) | Empty fresh Runtime and ordered atomic initial Space setup |
 | game_config | [GameConfig](src/game_config/schema/game_config.rs) | Immutable Config source and prepared Item fields |
-| counter | [CounterNumber/State](src/counter/schema/counter.rs) | Canonical integer hundredths and fixed technical bounds |
+| counter | [CounterNumber/State](src/counter/schema/counter.rs), [apply_change](src/counter/service/apply_change.rs) | Canonical integer hundredths, fixed technical bounds and an atomic Item/fact change |
 | condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Ordered definition/context preflight, iterative boolean evaluation and exact Rule provenance |
 | item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
@@ -64,6 +64,13 @@ receive the immutable predecessor separately. Checkpoint Item/Job vectors copy h
 their immutable fields and the Space-instance binding map use single-threaded Rc ownership.
 Rc::make_mut detaches an addressed Item, Job or binding map before its first shared write.
 No interior mutable payload is shared.
+Runtime retains lazily prepared ID slots and ordered Space membership for its checkpoint.
+Drafts and savepoints share that immutable preparation and adopt it with their State; every lookup reads current
+Item values. Drop, force removal, Space reset and cheat spawn invalidate it before changing
+membership or physical Space. Counter, clock, hold and same-Space position writes preserve
+it. This preparation is transient and proves neither Conditions nor Runtime validity.
+Scalar ID reads reuse an existing preparation and otherwise keep their exact linear search;
+they never prepare a population for one lookup.
 A rejected parent discards all payments,
 destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
@@ -157,8 +164,9 @@ not restart the front; retargeting starts from the previous target.
 Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
 Each step earns 0.0375 game minutes, freezes all selected Job continuation decisions, credits
 the complete cohort, then attempts ready outputs by stable ID. The current room runs every
-step. The invocation-local owner lookup borrows that frozen State and ends before credit or
-completion can mutate it. Background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
+step. Frozen continuation and later live operations share topology ordinals; actual Item
+values are borrowed only during the runnable prepass, before credit or completion.
+Background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
 saved cursor survives hydration. Each step settles navigation before the next one, while
 only the final State and coalesced events publish. Paid work never automatically restarts.
 
@@ -169,6 +177,9 @@ full Interval periods. New identities wait for a later eligible step; successful
 no-op and blocked pulses all consume their ordinal and keep repeating. Available is evaluated
 once per pulse against its pinned attempt snapshot. Each attempt is atomic; no observation
 waves or fixed-step world-settling pass follows the normal phases.
+An unconditional sequence containing exactly one unconditional Counter applies the same
+atomic Counter Item/fact change directly, without a whole-world savepoint or unused random
+stream. Every larger or conditional plan retains its ordinary pinned candidate.
 Ordinal advancement follows JS Number behavior inside the unpublished candidate, including
 saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner removed
 by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
@@ -335,10 +346,13 @@ transport parity gap alongside the separate TS-owned full Config validation boun
 
 ## Paired performance experiment
 
-`argc rust-benchmark` builds release WASM and a frozen minified Node runner, then exercises
+`argc rust-benchmark` builds release WASM and a frozen minified Node runner with its source
+map for JS profile attribution, then exercises
 the existing eight authored synthetic benchmark scenarios. Optional case names write a focused
 diagnostic under `.out/engine-rust/benchmark/`. The command automatically replaces
 [`benchmark/engine.md`](../benchmark/engine.md) only after a successful complete matrix.
+`argc rust-benchmark --prepare-only <cases...>` freezes the same current inputs and
+artifacts without preflight or timings, writing `prepared.json` instead of a completed report.
 The explicitly requested first-results report records the completed subset separately from
 incomplete cases, retaining the measured snapshot's hashes. Raw inputs, source/bundle/WASM
 hashes, per-step samples, logs and results stay under `.out/engine-rust/benchmark/`.
@@ -361,8 +375,9 @@ loop, not an isolated Tick algorithm measurement. Processes also acquire the com
 hydration, so total process times include setup/validation and do not compare backend memory.
 Worker/client transport, read-only projections, rendering and host saves are excluded.
 
-`argc rust-profile <run-directory> <scenario>` samples the frozen release WASM and input
-from a completed paired run with V8's CPU profiler. It retains pre/post artifact hashes,
+`argc rust-profile <run-directory> <scenario> [rust|ts|parity]` samples a frozen backend and
+input from a prepared or completed paired run with V8's CPU profiler (Rust by default).
+It retains pre/post artifact hashes,
 the raw profile and result under `.out/engine-rust/profile/`. The profile includes setup,
 warmup, simulation and snapshot processing; interpret named self/inclusive stacks and
 unattributed samples separately. Profiled times do not replace an unprofiled paired run.

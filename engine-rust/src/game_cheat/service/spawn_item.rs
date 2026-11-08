@@ -118,6 +118,7 @@ pub fn spawn(
         config,
         identity,
     )?;
+    draft.invalidate_item_population();
     draft.state.items.push(item.clone());
     Ok(item)
 }

@@ -36,10 +36,7 @@ pub fn remove(
         return Ok(OutcomeStatus::Accepted);
     };
     owner.assert_available()?;
-    let mut candidate = RuntimeDraft {
-        state: draft.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut candidate = draft.fork();
     for job in &candidate.state.jobs {
         if job.owner_item_id == owner.id {
             candidate
@@ -60,6 +57,7 @@ pub fn remove(
         .state
         .jobs
         .retain(|job| job.owner_item_id != owner.id);
+    candidate.invalidate_item_population();
     candidate.facts.extend(crate::space::remove_item(
         &mut candidate.state,
         &owner.id,
@@ -88,7 +86,7 @@ pub fn remove(
                 "Replacement origin definition is missing.",
             )
         })?;
-        let geometry: Geometry = serde_json::from_value(source.clone())
+        let geometry = Geometry::deserialize(source)
             .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
         let position = &owner.location.position;
         if replacement.location != owner.location
@@ -122,7 +120,6 @@ pub fn remove(
             }));
         candidate.state.items.push(replacement);
     }
-    draft.state = candidate.state;
-    draft.facts.extend(candidate.facts);
+    draft.adopt(candidate);
     Ok(OutcomeStatus::Accepted)
 }

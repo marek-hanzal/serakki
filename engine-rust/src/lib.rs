@@ -51,6 +51,8 @@ pub mod condition_failure;
 pub mod condition_result;
 #[path = "counter/schema/counter.rs"]
 pub mod counter;
+#[path = "counter/service/apply_change.rs"]
+pub mod counter_change;
 #[path = "game_runtime/service/create_runtime_item.rs"]
 pub mod create_runtime_item;
 #[path = "space/service/destroy_inventories.rs"]

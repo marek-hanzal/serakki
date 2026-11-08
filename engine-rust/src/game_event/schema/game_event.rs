@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use serde::Serialize;
 use serde_json::Value;
 
@@ -127,26 +129,67 @@ pub fn project_committed_facts(
     after: &CheckpointState,
     facts: Vec<EngineFact>,
 ) -> Vec<GameEvent> {
-    let candidates: Vec<_> = facts
-        .into_iter()
-        .map(|fact| match fact {
-            EngineFact::JobAdmitted(job) => EngineFact::Event(GameEvent::JobStarted(job)),
-            fact @ (EngineFact::Event(_) | EngineFact::LifecycleSettled { .. }) => fact,
-        })
-        .collect();
-    let mut live_or_settled_jobs: std::collections::HashSet<_> =
-        after.jobs.iter().map(|job| job.id.as_str()).collect();
-    for fact in &candidates {
+    let live_jobs: HashSet<_> = after.jobs.iter().map(|job| job.id.as_str()).collect();
+    let mut settled_jobs = HashSet::new();
+    for fact in &facts {
         if let EngineFact::Event(GameEvent::JobCompleted(job) | GameEvent::JobAborted { job, .. }) =
             fact
         {
-            live_or_settled_jobs.insert(job.job_id.as_str());
+            settled_jobs.insert(job.job_id.clone());
         }
     }
-    let mut captured = std::collections::HashSet::new();
+    let destroyed_space_uid = if before.current_space != after.current_space
+        && !after
+            .space_uid_by_instance
+            .contains_key(&before.current_space)
+    {
+        facts.iter().find_map(|fact| {
+            if let EngineFact::Event(GameEvent::CurrentSpaceChanged {
+                previous_space,
+                destroyed_space_uid,
+                ..
+            }) = fact
+                && *previous_space == before.current_space
+            {
+                destroyed_space_uid.clone()
+            } else {
+                None
+            }
+        })
+    } else {
+        None
+    };
+    // Immutable endpoint indexes are prepared only when a receipt needs that membership.
+    let mut previous_ids = None;
+    let mut previous_member = |id: &str| {
+        previous_ids
+            .get_or_insert_with(|| {
+                before
+                    .items
+                    .iter()
+                    .map(|item| item.id.as_str())
+                    .collect::<HashSet<_>>()
+            })
+            .contains(id)
+    };
+    let mut final_ids = None;
+    let mut final_member = |id: &str| {
+        final_ids
+            .get_or_insert_with(|| {
+                after
+                    .items
+                    .iter()
+                    .map(|item| item.id.as_str())
+                    .collect::<HashSet<_>>()
+            })
+            .contains(id)
+    };
+    let mut final_placements = None;
+    let mut captured = HashSet::new();
     let mut events = Vec::new();
-    for fact in candidates.iter().rev() {
+    for fact in facts.into_iter().rev() {
         let event = match fact {
+            EngineFact::JobAdmitted(job) => GameEvent::JobStarted(job),
             EngineFact::Event(event) => event,
             EngineFact::LifecycleSettled {
                 item_id,
@@ -155,39 +198,33 @@ pub fn project_committed_facts(
                 visible,
                 replacement_item_ids,
             } => {
-                let previous_member = before.items.iter().any(|item| item.id == *item_id);
-                let live_member = after.items.iter().any(|item| item.id == *item_id);
-                if previous_member
-                    && *visible
-                    && !live_member
-                    && !replacement_item_ids
-                        .iter()
-                        .any(|id| after.items.iter().any(|item| item.id == *id))
+                if previous_member(&item_id)
+                    && visible
+                    && !final_member(&item_id)
+                    && !replacement_item_ids.iter().any(|id| final_member(id))
                 {
                     events.push(GameEvent::ItemDisappeared {
                         space: location.space.clone(),
-                        item_id: item_id.clone(),
-                        item_uid: item_uid.clone(),
-                        location: location.clone(),
+                        item_id,
+                        item_uid,
+                        location,
                     });
                 }
                 continue;
             }
-            EngineFact::JobAdmitted(_) => unreachable!("Admission facts were expanded"),
         };
-        let keep = match event {
-            GameEvent::JobStarted(job) => live_or_settled_jobs.contains(job.job_id.as_str()),
+        let keep = match &event {
+            GameEvent::JobStarted(job) => {
+                live_jobs.contains(job.job_id.as_str()) || settled_jobs.contains(&job.job_id)
+            }
             GameEvent::CounterChanged { item_id, .. } => {
-                before.items.iter().any(|item| item.id == *item_id)
-                    || after.items.iter().any(|item| item.id == *item_id)
+                previous_member(item_id) || final_member(item_id)
             }
             GameEvent::ItemRemoved { snapshot } => {
                 let id = snapshot["id"]
                     .as_str()
                     .expect("Terminal snapshot owns an Item ID");
-                before.items.iter().any(|item| item.id == id)
-                    && !after.items.iter().any(|item| item.id == id)
-                    && captured.insert(id.to_owned())
+                previous_member(id) && !final_member(id) && captured.insert(id.to_owned())
             }
             GameEvent::ItemSpawned {
                 item_id,
@@ -200,9 +237,32 @@ pub fn project_committed_facts(
                 item_uid,
                 location,
                 ..
-            } => after.items.iter().any(|item| {
-                item.id == *item_id && item.item_uid == *item_uid && item.location == *location
-            }),
+            } => {
+                // Exact tuples preserve `any` semantics even when an ID has several occurrences.
+                final_placements
+                    .get_or_insert_with(|| {
+                        after
+                            .items
+                            .iter()
+                            .map(|item| {
+                                (
+                                    item.id.as_str(),
+                                    item.item_uid.as_str(),
+                                    item.location.space.as_str(),
+                                    item.location.position.x,
+                                    item.location.position.y,
+                                )
+                            })
+                            .collect::<HashSet<_>>()
+                    })
+                    .contains(&(
+                        item_id.as_str(),
+                        item_uid.as_str(),
+                        location.space.as_str(),
+                        location.position.x,
+                        location.position.y,
+                    ))
+            }
             GameEvent::CurrentSpaceChanged { .. } => false,
             GameEvent::ItemConsumed { .. }
             | GameEvent::JobCompleted(_)
@@ -214,31 +274,11 @@ pub fn project_committed_facts(
             | GameEvent::SpaceReset { .. } => true,
         };
         if keep {
-            events.push(event.clone());
+            events.push(event);
         }
     }
     events.reverse();
     if before.current_space != after.current_space {
-        let destroyed_space_uid = if after
-            .space_uid_by_instance
-            .contains_key(&before.current_space)
-        {
-            None
-        } else {
-            candidates.iter().find_map(|fact| {
-                if let EngineFact::Event(GameEvent::CurrentSpaceChanged {
-                    previous_space,
-                    destroyed_space_uid,
-                    ..
-                }) = fact
-                    && *previous_space == before.current_space
-                {
-                    destroyed_space_uid.clone()
-                } else {
-                    None
-                }
-            })
-        };
         events.push(GameEvent::CurrentSpaceChanged {
             previous_space: before.current_space.clone(),
             current_space: after.current_space.clone(),

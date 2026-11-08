@@ -481,36 +481,40 @@ rust-shadow() {
 }
 
 # @cmd Compare current TS and release Rust/WASM on the fixed engine benchmark matrix
+# @flag --prepare-only Freeze current paired inputs and artifacts for profiling without running timings
 # @arg cases~ Optional named scenarios; the full matrix replaces benchmark/engine.md
 rust-benchmark() {
 	rust-build
 	tsc -p engine-rust/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	if [[ -n "${argc_cases+x}" ]]; then
-		tsx engine-rust/benchmark-runner.ts "${argc_cases[@]}"
-	else
-		tsx engine-rust/benchmark-runner.ts
-	fi
+	local -a args=()
+	if [[ -n "${argc_prepare_only:-}" ]]; then args+=(--prepare-only); fi
+	if [[ -n "${argc_cases+x}" ]]; then args+=("${argc_cases[@]}"); fi
+	tsx engine-rust/benchmark-runner.ts "${args[@]}"
 }
 
-# @cmd Sample the release WASM in one frozen paired-benchmark scenario
-# @arg run! <PATH> Completed paired-benchmark directory
+# @cmd Sample one backend in a frozen paired-benchmark scenario
+# @arg run! <PATH> Prepared or completed paired-benchmark directory
 # @arg scenario! Scenario from that run
+# @arg backend[rust|ts|parity] Backend to profile (default rust)
 rust-profile() {
 	local run_dir
 	run_dir=$(cd "$argc_run" && pwd) || return $?
-	local output=".out/engine-rust/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario"
+	local backend="${argc_backend:-rust}"
+	local output=".out/engine-rust/profile/$(date -u +%Y-%m-%dT%H-%M-%SZ)-$argc_scenario-$backend"
 	mkdir -p "$output" || return $?
 	local input="$run_dir/$argc_scenario.input.json"
 	local runner="$run_dir/build/benchmark-kernel.mjs"
 	local wasm="$run_dir/wasm/serakki_engine_experiment"
-	shasum -a 256 "$input" "$runner" "$wasm.js" "${wasm}_bg.wasm" "$run_dir/wasm/package.json" >"$output/before.sha256" || return $?
+	local -a artifacts=("$input" "$runner" "$wasm.js" "${wasm}_bg.wasm" "$run_dir/wasm/package.json")
+	if [[ -f "$runner.map" ]]; then artifacts+=("$runner.map"); fi
+	shasum -a 256 "${artifacts[@]}" >"$output/before.sha256" || return $?
 	git rev-parse HEAD >"$output/head.txt" || return $?
 	git status --short >"$output/dirty.txt" || return $?
 	printf '%s\n' "$run_dir" >"$output/source-run.txt" || return $?
-	printf 'Release WASM CPU profile: %s\n' "$output" >&2
+	printf 'Engine CPU profile (%s): %s\n' "$backend" "$output" >&2
 	NODE_ENV=production node --cpu-prof --cpu-prof-interval=1000 --cpu-prof-dir="$output" --cpu-prof-name=profile.cpuprofile \
-		"$runner" rust "$input" "$output/result.json" "$wasm.js" || return $?
-	shasum -a 256 "$input" "$runner" "$wasm.js" "${wasm}_bg.wasm" "$run_dir/wasm/package.json" >"$output/after.sha256" || return $?
+		"$runner" "$backend" "$input" "$output/result.json" "$wasm.js" || return $?
+	shasum -a 256 "${artifacts[@]}" >"$output/after.sha256" || return $?
 	cmp "$output/before.sha256" "$output/after.sha256"
 }
 

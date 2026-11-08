@@ -291,10 +291,7 @@ pub fn drop(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<DropResult, EngineError> {
-    let mut candidate = RuntimeDraft {
-        state: draft.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut candidate = draft.fork();
     if let Some(hold_id) = command.item_hold_id()
         && let ReleaseResult::Noop(_) = release(
             &mut candidate,
@@ -323,10 +320,10 @@ pub fn drop(
     };
     match &result {
         DropResult::Move { .. } | DropResult::Swap { .. } | DropResult::Interaction { .. } => {
-            draft.state = candidate.state;
-            draft.facts.extend(candidate.facts);
+            draft.adopt(candidate);
         }
         DropResult::Ignored { .. } | DropResult::Reject { .. } => {
+            // Releasing a hold preserves the parent's topology; attempted gameplay does not.
             draft.state = released;
         }
     }

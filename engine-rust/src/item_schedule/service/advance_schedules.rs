@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::Value;
 
@@ -9,6 +9,7 @@ use crate::game_runtime::RuntimeDraft;
 use crate::identity_order::compare;
 use crate::outcome_attempt::attempt;
 use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_item::RuntimeItem;
 use crate::schedule_state::IntervalState;
 
 const STEP_MS: u64 = 100;
@@ -63,6 +64,44 @@ fn read_intervals(source: &Value) -> Result<Vec<Interval<'_>>, EngineError> {
         .collect()
 }
 
+fn refresh_owner_slots(slots: &mut HashMap<&str, Option<usize>>, items: &[RuntimeItem]) -> bool {
+    for slot in slots.values_mut() {
+        *slot = None;
+    }
+    let mut duplicate_owners = false;
+    for (index, item) in items.iter().enumerate() {
+        if let Some(slot) = slots.get_mut(item.id.as_str()) {
+            if slot.is_some() {
+                duplicate_owners = true;
+            } else {
+                *slot = Some(index);
+            }
+        }
+    }
+    duplicate_owners
+}
+
+fn read_owner_slot(
+    slots: &mut HashMap<&str, Option<usize>>,
+    duplicate_owners: &mut bool,
+    items: &[RuntimeItem],
+    item_id: &str,
+) -> Option<usize> {
+    if *duplicate_owners {
+        return items.iter().position(|item| item.id == item_id);
+    }
+    // Fresh identities never re-enter this frozen cohort after its old ID disappears.
+    let index = slots.get(item_id).copied().flatten()?;
+    if items.get(index).is_some_and(|item| item.id == item_id) {
+        return Some(index);
+    }
+    *duplicate_owners = refresh_owner_slots(slots, items);
+    if *duplicate_owners {
+        return items.iter().position(|item| item.id == item_id);
+    }
+    slots.get(item_id).copied().flatten()
+}
+
 /// Age only step-start identities in their selected physical scope. Each owner's complete
 /// phase update consumes due ordinals before its ordered atomic attempts, regardless of result.
 pub fn advance(
@@ -78,13 +117,23 @@ pub fn advance(
         .filter(|item| item.schedule.is_some() && spaces.contains(&item.location.space))
         .collect();
     owners.sort_by(|first, second| compare(&first.id, &second.id));
+    if owners.is_empty() {
+        return Ok(());
+    }
+    // Only frozen IDs are indexed. Verify every live slot; a shifted layout rebuilds its
+    // first occurrences, while duplicate owner IDs retain ordinary linear first-match reads.
+    let mut slots: HashMap<_, _> = owners
+        .iter()
+        .map(|&owner| (owner.id.as_str(), None))
+        .collect();
+    let mut duplicate_owners = refresh_owner_slots(&mut slots, &draft.state.items);
     for snapshot in owners {
-        let Some(index) = draft
-            .state
-            .items
-            .iter()
-            .position(|item| item.id == snapshot.id)
-        else {
+        let Some(index) = read_owner_slot(
+            &mut slots,
+            &mut duplicate_owners,
+            &draft.state.items,
+            &snapshot.id,
+        ) else {
             continue;
         };
         let item = &draft.state.items[index];
@@ -151,15 +200,15 @@ pub fn advance(
         // first due attempt, while later owners have not earned their step yet.
         draft.state.items[index].schedule = Some(schedule.clone());
         for (timer_index, pulse_sequence) in due {
-            let Some(current) = draft
-                .state
-                .items
-                .iter()
-                .find(|item| item.id == snapshot.id)
-                .cloned()
-            else {
+            let Some(current_index) = read_owner_slot(
+                &mut slots,
+                &mut duplicate_owners,
+                &draft.state.items,
+                &snapshot.id,
+            ) else {
                 break;
             };
+            let current = &draft.state.items[current_index];
             if current.item_uid != snapshot.item_uid || current.schedule.as_ref() != Some(&schedule)
             {
                 break;
@@ -179,7 +228,7 @@ pub fn advance(
             // propagate so the owning Tick transaction discards every earlier phase/effect.
             attempt(
                 draft,
-                &current,
+                current_index,
                 timer.plan,
                 timer.available,
                 &seed,

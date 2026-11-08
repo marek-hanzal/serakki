@@ -79,10 +79,15 @@ fn run(
 ) {
     runtime
         .transact(config, |_, draft, _| {
-            let subject = owner(&draft.state, owner_id).clone();
+            let owner_index = draft
+                .state
+                .items
+                .iter()
+                .position(|item| item.id == owner_id)
+                .expect("Synthetic Move/Drop owner must exist");
             attempt(
                 draft,
-                &subject,
+                owner_index,
                 &json!({ "type": "sequence", "outcome": outcomes }),
                 None,
                 "move-drop-proof",
@@ -336,6 +341,72 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     assert_eq!(
         owner(&accepted.checkpoint().state, "mover").interaction_sequence,
         Some(130)
+    );
+
+    // A rejected inner topology must not replace the warm parent's live population.
+    let population_move = ResolvedMove {
+        owner_item_id: "mover".into(),
+        owner_item_uid: "mover".into(),
+        target: Some(Selector::Item {
+            item_uid: "contact".into(),
+        }),
+    };
+    let mut rollback_random = SeededRandom::new("population-rollback");
+    accepted
+        .transact(&config, |pinned, draft, _| {
+            apply_move(
+                draft,
+                &population_move,
+                pinned,
+                &config,
+                &mut identity,
+                &mut rollback_random,
+                &mut 128,
+            )?;
+            let warm = draft.state.clone();
+            let warm_facts = draft.facts.len();
+            let owner_index = draft
+                .state
+                .items
+                .iter()
+                .position(|item| item.id == "mover")
+                .expect("Accepted Move keeps its actor");
+            attempt(
+                draft,
+                owner_index,
+                &json!({ "type": "sequence", "outcome": [
+                    drop_parcel(1), move_to("contact"), drop_parcel(4_294_967_296)
+                ] }),
+                None,
+                "population-block",
+                &config,
+                &mut identity,
+            )?;
+            assert_eq!(draft.state, warm);
+            assert_eq!(draft.facts.len(), warm_facts);
+            apply_move(
+                draft,
+                &population_move,
+                pinned,
+                &config,
+                &mut identity,
+                &mut rollback_random,
+                &mut 128,
+            )?;
+            Ok(())
+        })
+        .expect("Blocked inner topology must preserve the next live Move");
+    assert_eq!(
+        owner(&accepted.checkpoint().state, "mover").interaction_sequence,
+        Some(132)
+    );
+    assert_eq!(
+        accepted
+            .events()
+            .iter()
+            .filter(|event| matches!(event, GameEvent::ItemInteracted { .. }))
+            .count(),
+        2
     );
 }
 

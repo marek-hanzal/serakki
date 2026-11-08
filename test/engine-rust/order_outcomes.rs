@@ -88,10 +88,7 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
     let mut engine = engine(source);
     let started = engine.apply(&start("controller", "twice"));
     assert!(matches!(started.outcome, Outcome::Ok { .. }));
-    assert!(matches!(
-        started.events.as_slice(),
-        [GameEvent::JobStarted(_)]
-    ));
+    assert!(matches!(started.events, [GameEvent::JobStarted(_)]));
     let applied = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
     assert!(matches!(applied.outcome, Outcome::Ok { .. }));
     assert_eq!(
@@ -177,10 +174,7 @@ fn zero_duration_order_chains_advance_one_job_per_tick_without_recursive_admissi
     let mut engine = engine(source);
     let applied = engine.apply(&start("controller", "cycle"));
     assert!(matches!(applied.outcome, Outcome::Ok { .. }));
-    assert!(matches!(
-        applied.events.as_slice(),
-        [GameEvent::JobStarted(_)]
-    ));
+    assert!(matches!(applied.events, [GameEvent::JobStarted(_)]));
     let ready = engine
         .checkpoint()
         .state

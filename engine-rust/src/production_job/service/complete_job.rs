@@ -45,12 +45,10 @@ pub fn attempt_completion(
             format!("Job {job_id} still has work."),
         ));
     }
-    let owner = draft
-        .state
-        .items
-        .iter()
-        .find(|item| item.id == job.owner_item_id)
+    let owner_index = draft
+        .find_item_slot(&job.owner_item_id, None)
         .expect("A canonical paid Job must retain its exact live owner");
+    let owner = &draft.state.items[owner_index];
     if let Err(error) = owner.assert_available() {
         return Ok(CompletionStatus::PaidReady {
             cause: error
@@ -68,10 +66,7 @@ pub fn attempt_completion(
                 .find(|line| line["uid"].as_str() == Some(job.production_uid.as_str()))
         })
         .expect("A canonical paid Job must retain its authored Production recipe");
-    let mut candidate = RuntimeDraft {
-        state: draft.state.clone(),
-        facts: Vec::new(),
-    };
+    let mut candidate = draft.fork();
     candidate
         .state
         .jobs
@@ -114,7 +109,6 @@ pub fn attempt_completion(
             production_uid: job.production_uid.clone(),
         })),
     );
-    draft.state = candidate.state;
-    draft.facts.extend(candidate.facts);
+    draft.adopt(candidate);
     Ok(CompletionStatus::Completed)
 }

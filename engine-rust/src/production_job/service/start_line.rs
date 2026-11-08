@@ -39,11 +39,8 @@ pub fn start_line_in(
     conditions: Option<&LineConditionContext<'_>>,
 ) -> Result<Job, EngineError> {
     let owner = draft
-        .state
-        .items
-        .iter()
-        .find(|item| item.id == owner_id)
-        .cloned()
+        .find_item_slot(owner_id, None)
+        .map(|index| draft.state.items[index].clone())
         .ok_or_else(|| {
             EngineError::domain(
                 DomainError::ItemNotFound {

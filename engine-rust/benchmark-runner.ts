@@ -88,7 +88,8 @@ const dirty = execFileSync(
 		encoding: "utf8",
 	},
 );
-const selected = process.argv.slice(2);
+const prepareOnly = process.argv.includes("--prepare-only");
+const selected = process.argv.slice(2).filter((argument) => argument !== "--prepare-only");
 const powerBefore =
 	platform() === "darwin"
 		? execFileSync(
@@ -138,6 +139,7 @@ await build({
 		ssr: resolve(root, "engine-rust/benchmark-kernel.ts"),
 		outDir: resolve(output, "build"),
 		minify: true,
+		sourcemap: true,
 	},
 });
 const runner = resolve(output, "build/benchmark-kernel.mjs");
@@ -146,6 +148,7 @@ await cp(resolve(root, ".out/engine-rust/wasm-node"), resolve(output, "wasm"), {
 });
 const modulePath = resolve(output, "wasm/serakki_engine_experiment.js");
 const bundleHash = hashFn(await readFile(runner));
+const sourceMapHash = hashFn(await readFile(`${runner}.map`));
 assert.equal(
 	(await fingerprintFn()).hash,
 	before.hash,
@@ -180,6 +183,7 @@ await writeFile(
 			sourceHash,
 			inputs: sourceInputs,
 			bundleHash,
+			sourceMapHash,
 		},
 		null,
 		2,
@@ -300,6 +304,69 @@ for (const [home, away] of [
 			worlds.get(away),
 			`Paired authored worlds differ: ${home}/${away}`,
 		);
+const verifyInputsFn = async () => {
+	for (const input of inputs)
+		assert.equal(
+			hashFn(await readFile(input.path)),
+			input.hash,
+			`Changed fixture ${input.name}`,
+		);
+	const after = await fingerprintFn();
+	assert.equal(
+		after.hash,
+		before.hash,
+		"Source/WASM inputs changed during the benchmark; previous report retained",
+	);
+	assert.equal(hashFn(await readFile(runner)), bundleHash, "Benchmark bundle changed");
+	assert.equal(
+		hashFn(await readFile(`${runner}.map`)),
+		sourceMapHash,
+		"Benchmark source map changed",
+	);
+	for (const [path, expected] of builtInputs)
+		assert.equal(
+			hashFn(await readFile(resolve(root, path))),
+			expected,
+			`Measured build input changed: ${path}`,
+		);
+	for (const name of [
+		"serakki_engine_experiment.js",
+		"serakki_engine_experiment_bg.wasm",
+		"package.json",
+	])
+		assert.equal(
+			hashFn(await readFile(resolve(output, "wasm", name))),
+			before.inputs[`.out/engine-rust/wasm-node/${name}`],
+			"Frozen WASM artifact changed",
+		);
+};
+const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
+if (prepareOnly) {
+	await verifyInputsFn();
+	await writeFile(
+		resolve(output, "prepared.json"),
+		JSON.stringify(
+			{
+				preparedOnly: true,
+				recordedAt: new Date().toISOString(),
+				head,
+				dirty,
+				machine,
+				node: process.version,
+				powerBefore,
+				sourceHash,
+				inputs: sourceInputs,
+				cases: inputs,
+				bundleHash,
+				sourceMapHash,
+			},
+			null,
+			2,
+		),
+	);
+	console.error(`Prepared paired inputs without timings: ${output}`);
+	process.exit(0);
+}
 const resultSchema = z.strictObject({
 	backend: z.enum([
 		"ts",
@@ -388,32 +455,7 @@ for (const repeat of [
 		}
 	}
 }
-for (const input of inputs)
-	assert.equal(hashFn(await readFile(input.path)), input.hash, `Changed fixture ${input.name}`);
-const after = await fingerprintFn();
-assert.equal(
-	after.hash,
-	before.hash,
-	"Source/WASM inputs changed during the benchmark; previous report retained",
-);
-assert.equal(hashFn(await readFile(runner)), bundleHash, "Benchmark bundle changed");
-for (const [path, expected] of builtInputs)
-	assert.equal(
-		hashFn(await readFile(resolve(root, path))),
-		expected,
-		`Measured build input changed: ${path}`,
-	);
-for (const name of [
-	"serakki_engine_experiment.js",
-	"serakki_engine_experiment_bg.wasm",
-	"package.json",
-])
-	assert.equal(
-		hashFn(await readFile(resolve(output, "wasm", name))),
-		before.inputs[`.out/engine-rust/wasm-node/${name}`],
-		"Frozen WASM artifact changed",
-	);
-const machine = `${cpus()[0]?.model}; ${cpus().length} CPUs; ${(totalmem() / 1024 ** 3).toFixed(0)} GiB; ${platform()} ${arch()} ${release()}`;
+await verifyInputsFn();
 const manifest = {
 	recordedAt: new Date().toISOString(),
 	head,
@@ -439,6 +481,7 @@ const manifest = {
 	inputs: sourceInputs,
 	cases: inputs,
 	bundleHash,
+	sourceMapHash,
 	parity: Object.fromEntries(parity),
 	results,
 };
@@ -451,7 +494,7 @@ const report = [
 	"",
 	"Both kernels resume the same post-setup checkpoint with identical revisions, a fresh common identity namespace and a reset common gameplay seed. Each run uses 350 warmup and 700 measured fixed steps. A separate 1,050-step preflight per scenario compares every complete State, commit sequence and ordered event before timing. Measured final hashes and two renewal cycles of Moves, interactions, Jobs and hits must match.",
 	"",
-	"Core is TS advanceRuntimeElapsedFx versus Rust Engine.apply (including its request decode and event cloning). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on both sides. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Full schema validation and comparisons are outside the timed interval. This is a headless continuation experiment; it excludes Worker/client queries, rendering and host saves.",
+	"Core is TS advanceRuntimeElapsedFx versus Rust Engine.apply (including its request decode and candidate validation). Snapshot adapter additionally includes complete State projection/serialization and JSON.parse on both sides. Timings share that snapshot-processing loop: later serialization can affect the next core sample. Snapshot-reader schema checks and differential comparisons are outside the timed interval. This is a headless continuation experiment; it excludes Worker/client queries, rendering and host saves.",
 	"",
 	"| Scenario | Engine | Repeat | Items | Core mean ms | Core P95 ms | Core P99 ms | Core max ms | Core >100 ms % | Snapshot mean ms | Snapshot P95 ms | Snapshot P99 ms | Total s |",
 	"| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",

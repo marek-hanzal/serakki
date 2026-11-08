@@ -304,10 +304,7 @@ fn invalid_output_condition_rejects_the_tick_and_preserves_the_prior_paid_job() 
 #[should_panic(expected = "A canonical paid Job must retain its exact live owner")]
 fn a_paid_job_without_its_exact_owner_is_a_hard_invariant_failure() {
     let (config, initial) = fixture(source());
-    let mut draft = RuntimeDraft {
-        state: initial.state,
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state);
     draft.state.jobs = serde_json::from_value(json!([{
         "id":"corrupt","ownerItemId":"retired","productionUid":"instant",
         "durationMs":0,"remainingMs":0
@@ -326,10 +323,7 @@ fn a_paid_job_without_its_exact_owner_is_a_hard_invariant_failure() {
 #[should_panic(expected = "A canonical paid Job must retain its authored Production recipe")]
 fn a_paid_job_without_its_authored_recipe_is_a_hard_invariant_failure() {
     let (config, initial) = fixture(source());
-    let mut draft = RuntimeDraft {
-        state: initial.state,
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state);
     draft.state.jobs = serde_json::from_value(json!([{
         "id":"corrupt","ownerItemId":"owner","productionUid":"missing",
         "durationMs":0,"remainingMs":0
@@ -353,10 +347,7 @@ fn valid_large_output_quantity_remains_a_paid_capacity_block() {
         [2]["quantity"] = json!({ "min": 4_294_967_296_u64, "max": 4_294_967_296_u64 });
     let (config, initial) = fixture(source);
     let mut identity = RuntimeIdentity::new("large-quantity");
-    let mut draft = RuntimeDraft {
-        state: initial.state,
-        facts: Vec::new(),
-    };
+    let mut draft = RuntimeDraft::new(initial.state);
     let job = start_line(&mut draft, "owner", "blocked", &config, &mut identity).unwrap();
     assert_eq!(draft.state.jobs, [job]);
     assert_eq!(charge(&draft.state), 500);

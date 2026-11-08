@@ -2,10 +2,10 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::condition::evaluate_condition_context;
-use crate::counter::{CounterNumber, CounterState};
+use crate::counter::CounterNumber;
+use crate::counter_change::apply_change;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
-use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
@@ -179,6 +179,34 @@ fn quantity(value: &Value, random: &mut SeededRandom) -> Result<u64, EngineError
     let offset = (random.next_f64() * width as f64).floor() as u64;
     Ok(value.min + offset.min(width - 1))
 }
+fn read_counter_change<'a>(
+    value: &'a Value,
+    subject: &RuntimeItem,
+    config: &GameConfig,
+) -> Result<(&'a str, CounterNumber), EngineError> {
+    let counter_uid = text(value, "counterUid")?;
+    if config.items.get(&subject.item_uid).is_none_or(|item| {
+        !item
+            .counters
+            .iter()
+            .any(|counter| counter.uid == counter_uid)
+    }) || subject
+        .counters
+        .as_ref()
+        .is_none_or(|counters| !counters.contains_key(counter_uid))
+    {
+        return Err(EngineError::domain(
+            DomainError::CounterMissing {
+                item_id: subject.id.clone(),
+                counter_uid: counter_uid.to_owned(),
+            },
+            format!("Self Counter {counter_uid} is missing."),
+        ));
+    }
+    let delta = serde_json::from_value(value["delta"].clone()).map_err(invalid)?;
+    Ok((counter_uid, delta))
+}
+
 fn resolve_group(
     values: &Value,
     resolved: &mut Vec<ResolvedOutcome>,
@@ -197,30 +225,12 @@ fn resolve_group(
         let subject = context.subject;
         let outcome = match text(value, "type")? {
             "counter" => {
-                let counter_uid = text(value, "counterUid")?;
-                if config.items.get(&subject.item_uid).is_none_or(|item| {
-                    !item
-                        .counters
-                        .iter()
-                        .any(|counter| counter.uid == counter_uid)
-                }) || subject
-                    .counters
-                    .as_ref()
-                    .is_none_or(|counters| !counters.contains_key(counter_uid))
-                {
-                    return Err(EngineError::domain(
-                        DomainError::CounterMissing {
-                            item_id: subject.id.clone(),
-                            counter_uid: counter_uid.to_owned(),
-                        },
-                        format!("Self Counter {counter_uid} is missing."),
-                    ));
-                }
+                let (counter_uid, delta) = read_counter_change(value, subject, config)?;
                 ResolvedOutcome::Counter {
                     item_id: subject.id.clone(),
                     item_uid: subject.item_uid.clone(),
                     counter_uid: counter_uid.to_owned(),
-                    delta: serde_json::from_value(value["delta"].clone()).map_err(invalid)?,
+                    delta,
                 }
             }
             "time" => ResolvedOutcome::Time(
@@ -391,63 +401,60 @@ fn apply_counter(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<OutcomeStatus, EngineError> {
-    let Some(item) = draft
-        .state
-        .items
-        .iter_mut()
-        .find(|item| item.id == item_id && item.item_uid == item_uid)
-    else {
+    let Some(index) = draft.find_item_slot(item_id, Some(item_uid)) else {
         return Ok(OutcomeStatus::Accepted);
     };
-    item.assert_available()?;
-    let definition = config.items.get(item_uid).and_then(|item| {
-        item.counters
-            .iter()
-            .find(|counter| counter.uid == counter_uid)
-    });
-    let previous = item
-        .counters
-        .as_ref()
-        .and_then(|values| values.get(counter_uid));
-    let (Some(definition), Some(previous)) = (definition, previous) else {
-        return Err(EngineError::domain(
-            DomainError::CounterMissing {
-                item_id: item_id.to_owned(),
-                counter_uid: counter_uid.to_owned(),
-            },
-            "Self Counter is missing.",
-        ));
-    };
-    let value = (previous.value.hundredths() + delta.hundredths()).clamp(
-        definition
-            .min
-            .map_or(-100_000_000, CounterNumber::hundredths),
-        definition
-            .max
-            .map_or(100_000_000, CounterNumber::hundredths),
-    );
-    if value == previous.value.hundredths() {
-        return Ok(OutcomeStatus::Accepted);
+    if let Some(fact) = apply_change(
+        &mut draft.state.items[index],
+        counter_uid,
+        delta,
+        config,
+        identity,
+    )? {
+        draft.facts.push(fact);
     }
-    let previous = previous.clone();
-    let state = CounterState {
-        value: CounterNumber::from_hundredths(value)?,
-    };
-    item.counters
-        .as_mut()
-        .expect("Counter map admitted")
-        .insert(counter_uid.to_owned(), state.clone());
-    item.revision = format!("revision:{}", identity.issue()?);
-    draft
-        .facts
-        .push(EngineFact::Event(GameEvent::CounterChanged {
-            item_id: item_id.to_owned(),
-            item_uid: item_uid.to_owned(),
-            counter_uid: counter_uid.to_owned(),
-            previous,
-            state,
-        }));
     Ok(OutcomeStatus::Accepted)
+}
+
+/// An unconditional one-leaf Counter has no sibling writes, Conditions or draws to pin.
+/// The same Counter owner completes admission before its write; larger tables keep their savepoint.
+pub(crate) fn try_apply_counter_pulse(
+    draft: &mut RuntimeDraft,
+    owner_index: usize,
+    plan: &Value,
+    config: &GameConfig,
+    identity: &mut RuntimeIdentity,
+) -> Result<bool, EngineError> {
+    if plan["type"].as_str() != Some("sequence") || plan.get("available").is_some() {
+        return Ok(false);
+    }
+    let Some(outcomes) = plan["outcome"].as_array() else {
+        return Ok(false);
+    };
+    let [outcome] = outcomes.as_slice() else {
+        return Ok(false);
+    };
+    if outcome["type"].as_str() != Some("counter") || outcome.get("available").is_some() {
+        return Ok(false);
+    }
+    let owner = &draft.state.items[owner_index];
+    // Table preparation admits the captured Self Counter before checking the live origin.
+    let (counter_uid, delta) = read_counter_change(outcome, owner, config)?;
+    if draft
+        .state
+        .space_uid_by_instance
+        .contains_key(&owner.location.space)
+        && let Some(fact) = apply_change(
+            &mut draft.state.items[owner_index],
+            counter_uid,
+            delta,
+            config,
+            identity,
+        )?
+    {
+        draft.facts.push(fact);
+    }
+    Ok(true)
 }
 /// One table bounds its direct Move evaluations; contact branches contain no Move.
 pub fn execute_table(

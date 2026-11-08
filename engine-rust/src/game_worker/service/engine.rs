@@ -144,7 +144,7 @@ pub struct Applied<'a> {
     #[serde(flatten)]
     pub checkpoint: &'a Checkpoint,
     pub outcome: Outcome,
-    pub events: Vec<GameEvent>,
+    pub events: &'a [GameEvent],
 }
 
 #[derive(Serialize)]
@@ -364,9 +364,9 @@ impl Engine {
     fn applied(&self, sequence: u64, outcome: Outcome) -> Applied<'_> {
         Applied {
             events: if self.checkpoint().sequence == sequence {
-                Vec::new()
+                &[]
             } else {
-                self.runtime.events().to_vec()
+                self.runtime.events()
             },
             checkpoint: self.checkpoint(),
             outcome,

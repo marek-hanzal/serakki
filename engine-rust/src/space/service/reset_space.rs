@@ -63,6 +63,7 @@ pub fn reset(
     let board: Vec<BoardCell> = serde_json::from_value(definition["board"].clone())
         .map_err(|error| EngineError::new(ErrorKind::InvalidRuntime, error.to_string()))?;
     let mut removed = Vec::new();
+    draft.invalidate_item_population();
     draft.state.items.retain(|item| {
         if item.location.space == space {
             removed.push(item.clone());
