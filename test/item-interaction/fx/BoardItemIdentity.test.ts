@@ -23,6 +23,12 @@ import { useGameFx } from "~test/support/useGameFx";
 const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
+	counters: [
+		{
+			uid: "charge",
+			title: "Charge",
+		},
+	],
 	items: Object.fromEntries(
 		Object.entries(base.items).map(([uid, item]) => [
 			uid,
@@ -32,7 +38,6 @@ const config = GameConfigSchema.parse({
 				counters: [
 					{
 						uid: "charge",
-						title: "Charge",
 						initial: 0,
 						min: 0,
 						max: 10,
@@ -261,6 +266,8 @@ describe("Board Item semantic identity", () => {
 					itemHoldId: undefined,
 					counters: {
 						charge: {
+							min: 0,
+							max: 10,
 							value: 1,
 						},
 					},
@@ -269,6 +276,8 @@ describe("Board Item semantic identity", () => {
 					location: sourceReference.location,
 					counters: {
 						charge: {
+							min: 0,
+							max: 10,
 							value: 1,
 						},
 					},

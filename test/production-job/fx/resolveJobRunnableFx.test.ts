@@ -35,6 +35,7 @@ const facts = [
 	},
 ];
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"owner-art",
 	].map((uid) => createTestMaterial(uid, uid)),

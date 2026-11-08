@@ -55,7 +55,6 @@ describe("parseGameSourceFileFx", () => {
 			counters: [
 				{
 					uid: "__proto__",
-					title: "Energy",
 					initial: 1,
 					min: 0,
 				},

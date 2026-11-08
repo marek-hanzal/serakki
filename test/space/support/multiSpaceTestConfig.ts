@@ -6,7 +6,6 @@ const baseItem = ({ id }: { id: string }) => ({
 	ui: "detail",
 	trigger: "open",
 	uid: id,
-
 	title: id,
 	description: id,
 	artwork: {
@@ -42,6 +41,7 @@ const guaranteedOutput = (itemId: string) => ({
 });
 
 export const multiSpaceTestConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"log",
 		"blocker",

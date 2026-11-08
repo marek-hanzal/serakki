@@ -82,6 +82,12 @@ export const setup = async ({
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...testGameDirectoryConfig,
+			counters: [
+				{
+					uid: "charge",
+					title: "Charge",
+				},
+			],
 			items: {
 				...testGameDirectoryConfig.items,
 				owner: {
@@ -93,7 +99,6 @@ export const setup = async ({
 					counters: [
 						{
 							uid: "charge",
-							title: "Charge",
 							initial: 20,
 							min: 0,
 						},
@@ -129,6 +134,12 @@ export const setup = async ({
 			},
 		}),
 	);
+	config.counters = [
+		{
+			uid: "charge",
+			title: "Charge",
+		},
+	];
 	const fixture = createGameEngineFixture(config);
 	const { game } = fixture;
 	const base: GameViewSchema.Detail = initialDetail ?? {

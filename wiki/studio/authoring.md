@@ -6,7 +6,7 @@ An **[Item](../glossary.md#item)** is a reusable design. Each copy you place on 
 
 1. Open **[Items](../glossary.md#item)**, create an Item, and enter its **Title**.
 2. Choose a picture in **Visuals → [Artwork](../glossary.md#artwork)**.
-3. Use **View counters** in **Item** for values. Open **[Available](../glossary.md#available)**, **[Condition](../glossary.md#condition)** or **[Visible](../glossary.md#visible)** where a behavior needs a requirement.
+3. Create identities in **Counters**, then use **View initial counters** in **Item** for starting values and limits. Open **[Available](../glossary.md#available)**, **[Condition](../glossary.md#condition)** or **[Visible](../glossary.md#visible)** where a behavior needs a requirement.
 4. Use **Behavior** for [Apply](../glossary.md#apply) / [Receive](../glossary.md#receive) rules, [Production](../glossary.md#production) and timers.
 5. **Save** before testing.
 

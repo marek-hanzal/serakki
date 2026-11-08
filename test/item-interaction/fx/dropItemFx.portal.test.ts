@@ -21,6 +21,7 @@ const board = (x: number, y: number, space: string) =>
 
 const portalConfig = GameConfigSchema.parse({
 	...configInput,
+	counters: [],
 	meta: {
 		...configInput.meta,
 		id: "game:portal-drop",

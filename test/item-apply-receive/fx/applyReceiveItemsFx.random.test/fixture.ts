@@ -50,10 +50,15 @@ export const createConfigFn = (small = false) => {
 			}),
 		},
 	});
-	config.items.target.counters = [
+	config.counters = [
 		{
 			uid: "life",
 			title: "Life",
+		},
+	];
+	config.items.target.counters = [
+		{
+			uid: "life",
 			initial: 32,
 			min: 0,
 		},
@@ -117,6 +122,7 @@ export const initialState = StateSchema.parse({
 			itemUid: "target",
 			counters: {
 				life: {
+					min: 0,
 					value: 32,
 				},
 			},

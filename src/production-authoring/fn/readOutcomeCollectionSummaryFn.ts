@@ -11,6 +11,7 @@ export const readOutcomeCollectionSummaryFn = ({
 	spaces,
 	playlists,
 	atmospheres,
+	counters,
 	readItemLabelFn,
 }: Omit<readOutcomePresentationFn.Props, "outcome" | "selfItemUid"> & {
 	readonly outcomes: readonly OutcomeSchema.Type[];
@@ -25,6 +26,7 @@ export const readOutcomeCollectionSummaryFn = ({
 			spaces,
 			playlists,
 			atmospheres,
+			counters,
 			readItemLabelFn,
 		}),
 	);

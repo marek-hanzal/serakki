@@ -7,7 +7,6 @@ export const CounterStateIssueSchema = z
 		itemId: IdSchema,
 		counterUid: IdSchema,
 		reason: z.enum([
-			"missing",
 			"unexpected",
 			"invalid",
 		]),

@@ -272,6 +272,12 @@ describe("applyProjectFormDraftFn", () => {
 			config: prepareGameConfigFn(canonical),
 		});
 		canonical.resources.hero = "external-hero";
+		canonical.counters = [
+			{
+				uid: "health",
+				title: "External Health",
+			},
+		];
 		const result = applyProjectFormDraftFn(
 			{
 				config: prepareGameConfigFn(canonical),
@@ -282,6 +288,7 @@ describe("applyProjectFormDraftFn", () => {
 			},
 			baseline,
 		);
+		expect(result.config.counters).toEqual(canonical.counters);
 		expect(result.config.resources).toEqual({
 			hero: "external-hero",
 		});

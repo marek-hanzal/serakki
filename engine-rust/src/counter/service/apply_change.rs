@@ -15,31 +15,25 @@ pub fn apply_change(
     identity: &mut RuntimeIdentity,
 ) -> Result<Option<EngineFact>, EngineError> {
     item.assert_available()?;
-    let definition = config.items.get(&item.item_uid).and_then(|item| {
-        item.counters
-            .iter()
-            .find(|counter| counter.uid == counter_uid)
-    });
-    let previous = item
-        .counters
-        .as_ref()
-        .and_then(|values| values.get(counter_uid));
-    let (Some(definition), Some(previous)) = (definition, previous) else {
+    if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
             DomainError::CounterMissing {
                 item_id: item.id.clone(),
                 counter_uid: counter_uid.to_owned(),
             },
-            "Self Counter is missing.",
+            "Counter identity is missing from the project catalog.",
         ));
+    }
+    let previous = item
+        .counters
+        .as_ref()
+        .and_then(|values| values.get(counter_uid));
+    let Some(previous) = previous else {
+        return Ok(None);
     };
     let value = (previous.value.hundredths() + delta.hundredths()).clamp(
-        definition
-            .min
-            .map_or(-100_000_000, CounterNumber::hundredths),
-        definition
-            .max
-            .map_or(100_000_000, CounterNumber::hundredths),
+        previous.min.map_or(-100_000_000, CounterNumber::hundredths),
+        previous.max.map_or(100_000_000, CounterNumber::hundredths),
     );
     if value == previous.value.hundredths() {
         return Ok(None);
@@ -47,6 +41,8 @@ pub fn apply_change(
     let previous = previous.clone();
     let state = CounterState {
         value: CounterNumber::from_hundredths(value)?,
+        min: previous.min,
+        max: previous.max,
     };
     let revision = format!("revision:{}", identity.issue()?);
     let fact = EngineFact::Event(GameEvent::CounterChanged {

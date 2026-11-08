@@ -276,6 +276,10 @@ export const GraphEdgeRow = ({
 					</span>
 				)}
 				{quantity === undefined ? null : <span>×{quantity}</span>}
+				{annotations.counterPresence ? <span>Has Counter</span> : null}
+				{annotations.outcome?.type === "counter-transfer" ? (
+					<span>Transfer to Replace successor</span>
+				) : null}
 				{annotations.counterRule?.min === undefined ? null : (
 					<span>
 						{annotations.counterRule.minInclusive ? "≥" : ">"}{" "}

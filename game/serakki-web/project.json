@@ -3042,14 +3042,12 @@
 				"counters": [
 					{
 						"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
-						"title": "Focus",
 						"initial": 8,
 						"min": 0,
 						"max": 10
 					},
 					{
 						"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
-						"title": "Fatigue",
 						"initial": 0,
 						"min": 0,
 						"max": 10
@@ -7169,7 +7167,6 @@
 				{
 					"target": {
 						"type": "counter",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
 						"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 						"field": "title"
 					},
@@ -7179,7 +7176,6 @@
 				{
 					"target": {
 						"type": "counter",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
 						"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 						"field": "title"
 					},
@@ -7236,7 +7232,6 @@
 				{
 					"target": {
 						"type": "counter",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
 						"counterUid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
 						"field": "title"
 					},
@@ -7246,7 +7241,6 @@
 				{
 					"target": {
 						"type": "counter",
-						"ownerItemUid": "cxr5908p5glxohe514ftoloo",
 						"counterUid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
 						"field": "title"
 					},
@@ -7290,7 +7284,17 @@
 					"translation": "休息片刻，恢复专注并减轻疲劳。"
 				}
 			]
-		}
+		},
+		"counters": [
+			{
+				"uid": "f0a58c46-7a6d-53df-bff7-5a26bcdd29a4",
+				"title": "Focus"
+			},
+			{
+				"uid": "4622373e-ccfb-554b-9f63-f5fe279b23c7",
+				"title": "Fatigue"
+			}
+		]
 	},
 	"resources": [
 		{

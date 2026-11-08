@@ -92,6 +92,11 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					operationId: edge.operationId,
 				}),
 		metadata: {
+			...(annotations.counterPresence === undefined
+				? {}
+				: {
+						counterPresence: annotations.counterPresence,
+					}),
 			...(annotations.patternCell === undefined
 				? {}
 				: {
@@ -170,6 +175,14 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					},
 					(outcome) => ({
 						counterDelta: outcome.delta,
+					}),
+				)
+				.with(
+					{
+						type: "counter-transfer",
+					},
+					() => ({
+						counterTransfer: true,
 					}),
 				)
 				.otherwise(() => ({})),

@@ -44,7 +44,6 @@ export const producer = ItemSchema.parse({
 	counters: [
 		{
 			uid: "energy",
-			title: "Energy",
 			initial: 10,
 			min: 0,
 			max: 10,
@@ -62,6 +61,12 @@ export const producer = ItemSchema.parse({
 const { itemById, ...configFields } = queueConfig;
 export const config = prepareGameConfigFn({
 	...configFields,
+	counters: [
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+	],
 	items: {
 		...Object.fromEntries(itemById),
 		producer,
@@ -72,6 +77,8 @@ export const owner = RuntimeItemSchema.parse({
 	item: producer,
 	counters: {
 		energy: {
+			min: 0,
+			max: 10,
 			value: 3.25,
 		},
 	},

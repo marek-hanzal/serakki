@@ -33,6 +33,7 @@ it("keeps authored names and IDs from adding fake Token or Continue rows to MCP 
 		repository.createProjectFx({
 			config: {
 				...config,
+				counters: [],
 				meta: {
 					...config.meta,
 					title: projectTitle,

@@ -53,6 +53,7 @@ describe("resource reference admission", () => {
 		const diagnostics = validateGameResourcesFn({
 			config: prepareGameConfigFn({
 				...studioTestConfig,
+				counters: [],
 				meta: {
 					...studioTestConfig.meta,
 					introduction:

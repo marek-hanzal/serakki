@@ -135,20 +135,17 @@
 					"min": 0,
 					"max": 1,
 					"uid": "gate",
-					"title": "gate",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"uid": "hits",
-					"title": "hits",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
 					"uid": "energy",
-					"title": "energy",
 					"initial": 5
 				}
 			],
@@ -221,7 +218,6 @@
 				{
 					"min": 0,
 					"uid": "hits",
-					"title": "hits",
 					"initial": 0
 				}
 			],
@@ -311,14 +307,12 @@
 				{
 					"min": 0,
 					"uid": "hits",
-					"title": "hits",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
 					"uid": "energy",
-					"title": "energy",
 					"initial": 5
 				}
 			],
@@ -434,13 +428,11 @@
 					"min": 0,
 					"max": 1,
 					"uid": "direction",
-					"title": "direction",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"uid": "contacts",
-					"title": "contacts",
 					"initial": 0
 				}
 			],
@@ -587,20 +579,17 @@
 					"min": 0,
 					"max": 1,
 					"uid": "gate",
-					"title": "gate",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"uid": "hits",
-					"title": "hits",
 					"initial": 0
 				},
 				{
 					"min": 0,
 					"max": 10,
 					"uid": "energy",
-					"title": "energy",
 					"initial": 5
 				}
 			],
@@ -714,5 +703,27 @@
 				}
 			]
 		}
-	}
+	},
+	"counters": [
+		{
+			"uid": "gate",
+			"title": "gate"
+		},
+		{
+			"uid": "hits",
+			"title": "hits"
+		},
+		{
+			"uid": "energy",
+			"title": "energy"
+		},
+		{
+			"uid": "direction",
+			"title": "direction"
+		},
+		{
+			"uid": "contacts",
+			"title": "contacts"
+		}
+	]
 }

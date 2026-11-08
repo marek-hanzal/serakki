@@ -13,7 +13,7 @@ import { StudioTimeInput } from "~/studio-control/ui/StudioTimeInput";
 import { StudioValueField } from "~/studio-control/ui/StudioValueField";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
-import { SelfCounterPicker } from "~/counter/ui/SelfCounterPicker";
+import { CounterPicker } from "~/counter/ui/CounterPicker";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import { match, P } from "ts-pattern";
 import { StudioItemReferenceControl } from "~/authoring-form/ui/StudioItemReferenceControl";
@@ -576,7 +576,7 @@ const CounterOutcomeFields = ({
 	const validationIssues = useFormValidationIssues(value);
 	return (
 		<>
-			<SelfCounterPicker
+			<CounterPicker
 				value={value.counterUid}
 				error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 				description="Change the Counter on this action's Self. In Apply/Receive, Self is the participant running this branch."
@@ -594,7 +594,7 @@ const CounterOutcomeFields = ({
 				min={-1_000_000}
 				max={1_000_000}
 				step={0.01}
-				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. Self is clipped to its definition's fixed bounds before the next Outcome."
+				description="A positive value adds to the Counter, a negative value subtracts, and zero leaves it unchanged. A present Counter is clipped to its own current bounds. A missing Counter does nothing."
 				error={readStudioFormValidationErrorFn(validationIssues, "delta")}
 				onChangeFn={(delta) =>
 					onChangeFn({
@@ -851,6 +851,25 @@ export const OutcomeFields = ({
 						/>
 					),
 				)
+				.with(
+					{
+						type: "counter-transfer",
+					},
+					(outcome) => (
+						<CounterPicker
+							value={outcome.counterUid}
+							description="After Replace in this same plan, copy the old Self Counter's value and bounds to its exact successor. A missing source Counter does nothing."
+							error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
+							onChangeFn={(counterUid) =>
+								changeOperationFn({
+									...outcome,
+									counterUid,
+								})
+							}
+						/>
+					),
+				)
+
 				.with(
 					{
 						type: "replace",

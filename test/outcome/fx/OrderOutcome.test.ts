@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Result } from "effect";
 import {
 	order,
 	productionUid,
@@ -147,7 +147,7 @@ describe("Order Outcome transaction", () => {
 		expect(result.refused.runtime.items.some(({ id }) => id === "ticket")).toBe(true);
 	});
 
-	it("uses Chebyshev distance, stable slot ties and range without hiding invalid candidates", () => {
+	it("uses Chebyshev ties and reach, skips absent Counter candidates and rejects invalid recipes", () => {
 		const config = configFn();
 		config.spaces[0].height = 3;
 		const result = Effect.runSync(
@@ -201,7 +201,7 @@ describe("Order Outcome transaction", () => {
 						},
 					],
 				);
-				const invalid = {
+				const absentCounter = {
 					...before,
 					items: before.items.map((item) =>
 						item.id === "near"
@@ -212,7 +212,7 @@ describe("Order Outcome transaction", () => {
 							: item,
 					),
 				};
-				const strict = yield* Effect.result(attemptFx(config, invalid));
+				const skippedMissing = yield* Effect.result(attemptFx(config, absentCounter));
 				const wrongUse = yield* Effect.result(
 					attemptFx(config, before, [
 						{
@@ -225,7 +225,7 @@ describe("Order Outcome transaction", () => {
 					diagonal,
 					tie,
 					range,
-					strict,
+					skippedMissing,
 					wrongUse,
 				};
 			}).pipe(
@@ -238,12 +238,14 @@ describe("Order Outcome transaction", () => {
 		expect(result.tie.runtime.jobs[0]?.ownerItemId).toBe("near");
 		expect(result.range.runtime.jobs).toEqual([]);
 		expect(result.range.facts).toEqual([]);
-		expect(result.strict).toMatchObject({
-			_tag: "Failure",
-			failure: {
-				_tag: "ConditionEvaluationError",
-			},
-		});
+		expect(Result.isSuccess(result.skippedMissing)).toBe(true);
+		if (Result.isSuccess(result.skippedMissing))
+			expect(
+				result.skippedMissing.success.runtime.jobs.map(({ ownerItemId }) => ownerItemId),
+			).toEqual([
+				"far",
+			]);
+
 		expect(result.wrongUse).toMatchObject({
 			_tag: "Failure",
 			failure: {

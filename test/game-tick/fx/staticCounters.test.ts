@@ -52,11 +52,15 @@ it("keeps definition-bounded Counter values across ordered Outcomes, save and re
 			const expected = {
 				source: {
 					energy: {
+						min: 0,
+						max: 10,
 						value: 7,
 					},
 				},
 				target: {
 					energy: {
+						min: -5,
+						max: 4,
 						value: 0,
 					},
 				},

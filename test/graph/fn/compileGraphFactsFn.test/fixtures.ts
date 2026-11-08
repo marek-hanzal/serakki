@@ -115,6 +115,7 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 			],
 		},
 		items,
+		counters: [],
 		...extra,
 	});
 

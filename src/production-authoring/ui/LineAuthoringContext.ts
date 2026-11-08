@@ -1,5 +1,5 @@
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { createContext, type ReactNode } from "react";
+import { createContext } from "react";
 import type { FormSelection } from "~/item-authoring/type/FormSelection";
 import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
@@ -17,10 +17,6 @@ export namespace LineAuthoringContext {
 		};
 		readonly definitions: Pick<ItemSchema.Type, "uid" | "conditions">;
 		readonly selfItem?: FormValues;
-		readonly renderCounterPickerFn?: (
-			counterUid: string,
-			onSelectFn: (uid: string) => void,
-		) => ReactNode;
 		readonly onConditionChangeFn?: (condition: ConditionSchema.Type) => void;
 		readonly onConditionClearFn?: (uid: string) => void;
 		/** A Rule can be edited in more than one panel over the same Item draft. */

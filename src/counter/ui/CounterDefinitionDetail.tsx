@@ -1,27 +1,37 @@
-import type { CounterSchema } from "~/counter/schema/CounterSchema";
+import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
+import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 
-export const CounterDefinitionDetail = ({ counter }: { readonly counter: CounterSchema.Type }) => (
-	<StudioFormCard>
-		<FactList>
-			<Fact
-				label="Name"
-				value={counter.title}
-			/>
-			<Fact
-				label="Initial value"
-				value={String(counter.initial)}
-			/>
-			<Fact
-				label="Minimum"
-				value={counter.min === undefined ? "No lower bound" : String(counter.min)}
-			/>
-			<Fact
-				label="Maximum"
-				value={counter.max === undefined ? "No upper bound" : String(counter.max)}
-			/>
-		</FactList>
-	</StudioFormCard>
-);
+export const CounterDefinitionDetail = ({
+	counter,
+}: {
+	readonly counter: InitialCounterSchema.Type;
+}) => {
+	const { config } = useStudioProject();
+	return (
+		<StudioFormCard>
+			<FactList>
+				<Fact
+					label="Name"
+					value={
+						config.counters.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid
+					}
+				/>
+				<Fact
+					label="Initial value"
+					value={String(counter.initial)}
+				/>
+				<Fact
+					label="Minimum"
+					value={counter.min === undefined ? "No lower bound" : String(counter.min)}
+				/>
+				<Fact
+					label="Maximum"
+					value={counter.max === undefined ? "No upper bound" : String(counter.max)}
+				/>
+			</FactList>
+		</StudioFormCard>
+	);
+};

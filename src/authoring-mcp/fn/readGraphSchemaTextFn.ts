@@ -51,11 +51,11 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"condition-ruleset":
 		"Condition → each embedded group, with its whole-group negation and exact nested source path.",
 	"item-counter":
-		"Item → its local Counter definition, including unused Counters. Counter identity includes the owning Item UID.",
+		"Item → a catalog Counter in its initial equipment. The symbol has project-wide identity; these edges do not restrict inherited runtime Counter sets.",
 	"rule-counter":
-		"Group or primitive-root Condition → the Counter definition of each bound Self. The edge retains the comparison, NOT and source path. Dormant Conditions have no Counter edge. Counterparty references require an explicit Item interaction selector; own Counters remain available with Group/Any.",
+		"Group or primitive-root Condition → one project Counter symbol per authored occurrence, including dormant Conditions. Numeric comparison and presence retain distinct annotations, NOT and source path. Item/Group/Any use exact branch Self.",
 	"counter-outcome":
-		"Outcome owner → the Counter modified on exact Self, including the actual Apply/Receive participant. Counterparty changes require an explicit Item selector; own Counters remain available with Group/Any. Compact metadata retains the signed counterDelta. This changes existing state and never produces an Item or an acquisition-flow output.",
+		"Outcome owner → a project Counter symbol. Counter delta modifies exact Self when present; Counter Transfer copies full state to the exact preceding Replace successor in this plan. Metadata distinguishes signed counterDelta and counterTransfer. Neither is an Item acquisition output.",
 	"space-outcome": "Outcome owner → affected space.",
 	"space-reset-outcome": "Outcome owner → definition used to rebuild the exact target instance.",
 	"space-reset-target":
@@ -87,7 +87,7 @@ export const readGraphSchemaTextFn = () =>
 			playlist: "playlist:<exact Playlist UID>",
 			ruleset: "ruleset:[owner Item UID,local Group UID] (JSON tuple)",
 			condition: "condition:[owner Item UID,local Condition UID] (JSON tuple)",
-			counter: "counter:[owner Item UID,local Counter UID] (JSON tuple)",
+			counter: "counter:<project Counter UID>",
 			destination:
 				"destination:previous or destination:inventory:<exact Space UID>; authored recipes, never exact runtime instances",
 			start: "start",

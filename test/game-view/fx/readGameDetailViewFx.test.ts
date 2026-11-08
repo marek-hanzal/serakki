@@ -311,6 +311,8 @@ it("follows replacements between publications and keeps the exact terminal subje
 		},
 		counters: {
 			energy: {
+				min: 0,
+				max: 10,
 				value: 1.5,
 			},
 		},

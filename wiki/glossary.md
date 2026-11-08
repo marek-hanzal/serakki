@@ -94,9 +94,9 @@ In Studio, open **Item → Explore → Connections, Chain or Paths**. [Guide](st
 
 ## Counter
 
-A number stored independently on each live Item, such as Health or remaining Units. Its Item definition sets the initial value and fixed limits. A Counter Outcome changes the acting participant's value.
+A project-wide named identity such as Health or remaining Units. Each live Item independently owns its present Counter values and effective limits. Item Initial Counters supply starting equipment; explicit Transfer Counter Outcomes may carry values and limits through Replace.
 
-In Studio, open **Item → View counters** or the **Counter** picker in a Rule or Outcome. [Guide](studio/counters.md).
+In Studio, open **Counters** for identities and **Item → Initial Counters** for starting equipment. Rule and Outcome pickers select the catalogue. [Guide](studio/counters.md).
 
 ## Cursor
 
@@ -292,7 +292,7 @@ In Studio, choose **Create outcome → Remove**. [Guide](studio/item-lifecycle.m
 
 ## Replace
 
-An Outcome that retires exact Self and creates a fresh copy of the selected Item in the same cell. The new copy starts with its own initial Counter values and timers.
+An Outcome that retires exact Self and creates a fresh copy of the selected Item in the same cell. The new copy starts with its own initial Counter values and timers. Subsequent explicit Transfer Counter Outcomes in that same plan may copy selected Counter values and bounds from the retired Self.
 
 In Studio, choose **Create outcome → Replace** and select the new Item. [Guide](studio/item-lifecycle.md).
 

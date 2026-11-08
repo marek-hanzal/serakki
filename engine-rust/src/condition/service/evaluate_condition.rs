@@ -46,9 +46,14 @@ enum Step<'a> {
     rename_all_fields = "camelCase"
 )]
 enum Rule {
+    HasCounter {
+        counter_uid: String,
+    },
     Counter {
         counter_uid: String,
+        #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
         min: Option<CounterNumber>,
+        #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
         max: Option<CounterNumber>,
         #[serde(default = "inclusive")]
         min_inclusive: bool,
@@ -296,7 +301,7 @@ fn admit_rule(
     origin_prepared: &mut bool,
 ) -> Result<(), EngineError> {
     let spatial = match rule {
-        Rule::Counter { .. } | Rule::Time { .. } => false,
+        Rule::Counter { .. } | Rule::HasCounter { .. } | Rule::Time { .. } => false,
         Rule::Range { query, .. } => {
             admit_selector(&query.selector, context, provenance)?;
             true
@@ -359,27 +364,16 @@ fn admit_rule(
         }
         *origin_prepared = true;
     }
-    if let Rule::Counter { counter_uid, .. } = rule {
-        let definition = context.config.items.get(&context.subject.item_uid);
-        if definition.is_none_or(|item| {
-            !item
-                .counters
-                .iter()
-                .any(|counter| counter.uid == *counter_uid)
-        }) || context
-            .subject
-            .counters
-            .as_ref()
-            .is_none_or(|counters| !counters.contains_key(counter_uid))
-        {
-            return Err(condition_error(
-                context,
-                provenance,
-                ConditionFailure::MissingCounter {
-                    counter_uid: counter_uid.clone(),
-                },
-            ));
-        }
+    if let Rule::Counter { counter_uid, .. } | Rule::HasCounter { counter_uid } = rule
+        && !context.config.counter_uids.contains(counter_uid)
+    {
+        return Err(condition_error(
+            context,
+            provenance,
+            ConditionFailure::MissingCounter {
+                counter_uid: counter_uid.clone(),
+            },
+        ));
     }
     Ok(())
 }
@@ -492,6 +486,30 @@ fn evaluate<'a>(context: &Evaluation<'a>, explain: bool) -> Result<Observation<'
             )
         })?;
     let steps = admit_condition(&condition["root"], context)?;
+    // Numeric availability belongs to the complete Condition, before every AND/OR/NOT.
+    // Presence tests remain ordinary booleans and never require the Counter to exist.
+    for step in &steps {
+        if let Step::Rule {
+            rule: Rule::Counter { counter_uid, .. },
+            provenance,
+            hint,
+            ..
+        } = step
+            && context
+                .subject
+                .counters
+                .as_ref()
+                .is_none_or(|counters| !counters.contains_key(counter_uid))
+        {
+            return Ok(Observation {
+                active: false,
+                witness: Witness {
+                    provenance: *provenance,
+                    hint: *hint,
+                },
+            });
+        }
+    }
     evaluate_steps(&steps, context, explain)
 }
 
@@ -730,6 +748,11 @@ fn evaluate_rule(
     context: &Evaluation<'_>,
 ) -> Result<bool, EngineError> {
     Ok(match rule {
+        Rule::HasCounter { counter_uid } => context
+            .subject
+            .counters
+            .as_ref()
+            .is_some_and(|counters| counters.contains_key(counter_uid)),
         Rule::Counter {
             counter_uid,
             min,
@@ -742,7 +765,7 @@ fn evaluate_rule(
                 .counters
                 .as_ref()
                 .and_then(|counters| counters.get(counter_uid))
-                .expect("Counter definition/state were admitted on this exact immutable Self")
+                .expect("Numeric Counter availability was checked for this complete Condition")
                 .value
                 .hundredths();
             min.is_none_or(|min| {

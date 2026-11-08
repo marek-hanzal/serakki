@@ -52,6 +52,7 @@ const line = (uid: string, space: SpaceDestinationSchema.Type) => ({
 });
 const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 	GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			"outward",
 			"inward",

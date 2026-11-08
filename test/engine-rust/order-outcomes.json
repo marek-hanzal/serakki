@@ -61,7 +61,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 3,
 						"min": 0,
 						"max": 10
@@ -108,14 +107,12 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 2,
 						"min": 0,
 						"max": 10
 					},
 					{
 						"uid": "marks",
-						"title": "Marks",
 						"initial": 0,
 						"min": 0,
 						"max": 10
@@ -183,7 +180,17 @@
 				},
 				"conditions": []
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "charge",
+				"title": "Charge"
+			},
+			{
+				"uid": "marks",
+				"title": "Marks"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -209,7 +216,9 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 3
+						"value": 3,
+						"min": 0,
+						"max": 10
 					}
 				}
 			},
@@ -225,10 +234,14 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 2
+						"value": 2,
+						"min": 0,
+						"max": 10
 					},
 					"marks": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10
 					}
 				}
 			},
@@ -244,10 +257,14 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 2
+						"value": 2,
+						"min": 0,
+						"max": 10
 					},
 					"marks": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10
 					}
 				}
 			},
@@ -263,10 +280,14 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 2
+						"value": 2,
+						"min": 0,
+						"max": 10
 					},
 					"marks": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10
 					}
 				}
 			}

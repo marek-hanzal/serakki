@@ -135,6 +135,7 @@ export const createOutput = (
 	});
 
 export const createRootSource = ({
+	counters = [],
 	path = "/game/project.json",
 	items = {},
 	materials = Object.keys(items).map((uid) =>
@@ -160,6 +161,7 @@ export const createRootSource = ({
 	},
 }: {
 	path?: string;
+	counters?: GameConfigSchema.Type["counters"];
 	items?: Record<string, unknown>;
 	materials?: MaterialSchema.Type[];
 	start?: StartSchema.Type;
@@ -167,6 +169,7 @@ export const createRootSource = ({
 } = {}) => ({
 	path,
 	value: GameConfigSchema.parse({
+		counters,
 		materials,
 		atmospheres: [
 			{

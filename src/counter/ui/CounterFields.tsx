@@ -1,9 +1,9 @@
-import type { CounterSchema } from "~/counter/schema/CounterSchema";
+import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 import { StudioFormCard } from "~/studio-control/ui/StudioFormCard";
 import { StudioNumberControl } from "~/studio-control/ui/StudioNumberControl";
-import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
+import { CounterPicker } from "~/counter/ui/CounterPicker";
 
 /** One local definition participates in the surrounding Item's Save and Discard. */
 export const CounterFields = ({
@@ -11,26 +11,23 @@ export const CounterFields = ({
 	validationIssues,
 	onChangeFn,
 }: {
-	readonly value: CounterSchema.Type;
+	readonly value: InitialCounterSchema.Type;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
-	readonly onChangeFn: (value: CounterSchema.Type) => void;
+	readonly onChangeFn: (value: InitialCounterSchema.Type) => void;
 }) => (
 	<div
 		className="grid min-w-0 gap-4"
 		data-ui="CounterFields"
 	>
 		<StudioFormCard>
-			<StudioTextControl
-				label="Name"
-				name={`counter-${value.uid}-title`}
-				value={value.title}
-				clearLabel="Clear"
-				description="The English name shown in Studio and to players. Pack translations can give it a name in each supported language. Renaming keeps its references."
-				error={readStudioFormValidationErrorFn(validationIssues, "title")}
-				onChangeFn={(title) =>
+			<CounterPicker
+				value={value.uid}
+				description="Choose a catalogue Counter for this Item's initial equipment."
+				error={readStudioFormValidationErrorFn(validationIssues, "uid")}
+				onChangeFn={(uid) =>
 					onChangeFn({
 						...value,
-						title,
+						uid,
 					})
 				}
 			/>

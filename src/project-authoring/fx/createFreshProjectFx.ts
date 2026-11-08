@@ -38,6 +38,7 @@ export const createFreshProjectFx = Effect.fn("createFreshStudioProjectFx")(func
 	const atmosphereUid = yield* identityFx;
 	const spaceUid = yield* identityFx;
 	const config = GameConfigSchema.parse({
+		counters: [],
 		cursors: {},
 		materials: [],
 		atmospheres: [

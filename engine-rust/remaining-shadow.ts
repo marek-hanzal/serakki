@@ -168,6 +168,127 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			time: 850,
 		},
 	]);
+	const transferred = OutcomeFixtureSchema.parse(lifecycleInput);
+	transferred.state.currentSpace = '["global","home"]';
+	const transferSource = transferred.state.items.find(({ id }) => id === "source");
+	assert.ok(transferSource?.counters?.charge);
+	transferSource.counters.charge.max = 80;
+	addOutcomeLineFn(transferred, "source", "transfer", [
+		{
+			type: "counter-transfer",
+			counterUid: "charge",
+		},
+		{
+			type: "counter",
+			counterUid: "charge",
+			delta: -1,
+		},
+		{
+			type: "replace",
+			itemUid: "stock",
+		},
+		{
+			type: "replace",
+			itemUid: "source",
+		},
+		{
+			type: "counter-transfer",
+			counterUid: "charge",
+		},
+		{
+			type: "counter",
+			counterUid: "charge",
+			delta: 99,
+		},
+	]);
+	const absence = OutcomeFixtureSchema.parse(lifecycleInput);
+	absence.state.currentSpace = '["global","home"]';
+	absence.config.counters.push({
+		uid: "optional",
+		title: "Optional",
+	});
+	const absenceOwner = absence.config.items.source;
+	assert.ok(absenceOwner);
+	absenceOwner.conditions.push(
+		{
+			uid: "numeric-or",
+			title: "Numeric OR",
+			root: {
+				type: "group",
+				uid: "numeric-or-root",
+				title: "",
+				operator: "or",
+				not: false,
+				children: [
+					{
+						type: "time",
+						min: 0,
+						max: 1439,
+						not: false,
+					},
+					{
+						type: "counter",
+						counterUid: "optional",
+						min: 0,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
+					},
+				],
+			},
+		},
+		{
+			uid: "numeric-not",
+			title: "Numeric NOT",
+			root: {
+				type: "group",
+				uid: "numeric-not-root",
+				title: "",
+				operator: "and",
+				not: true,
+				children: [
+					{
+						type: "counter",
+						counterUid: "optional",
+						min: 0,
+						minInclusive: true,
+						maxInclusive: true,
+						not: false,
+					},
+				],
+			},
+		},
+		{
+			uid: "presence-not",
+			title: "Presence NOT",
+			root: {
+				type: "has-counter",
+				counterUid: "optional",
+				not: true,
+			},
+		},
+	);
+	for (const uid of [
+		"numeric-or",
+		"numeric-not",
+		"presence-not",
+	]) {
+		addOutcomeLineFn(absence, "source", uid, [
+			{
+				type: "counter",
+				counterUid: "optional",
+				delta: 1,
+			},
+			{
+				type: "counter",
+				counterUid: "charge",
+				delta: 1,
+			},
+		]);
+		const line = absenceOwner.production?.lines.at(-1);
+		assert.ok(line);
+		line.available = uid;
+	}
 	const removal = OutcomeFixtureSchema.parse(lifecycleInput);
 	removal.state.currentSpace = '["global","home"]';
 	const removeRule = removal.config.items.source?.interactions?.[0];
@@ -216,6 +337,49 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	assert.ok(materialRequirement?.type === "materials");
 	materialRequirement.quantity = 4_294_967_296;
 	const traces = [
+		{
+			name: "explicit-counter-transfer-carries-live-bounds-without-rebinding-self",
+			fixture: transferred,
+			operations: [
+				startFn("source", "transfer"),
+				advanceFn(1),
+			],
+			assertFinal: (state) => {
+				const successor = state.items.find(
+					({ id, itemUid }) => itemUid === "stock" && id !== "peer" && id !== "stock",
+				);
+				assert.deepEqual(successor?.counters?.charge, {
+					value: 3,
+					min: 0,
+					max: 80,
+				});
+				assert.ok(state.items.every(({ id }) => id !== "source" && id !== "interior"));
+			},
+		},
+		{
+			name: "numeric-counter-absence-precedes-or-not-and-soft-effects",
+			fixture: absence,
+			operations: [
+				startFn("source", "numeric-or"),
+				startFn("source", "numeric-not"),
+				startFn("source", "presence-not"),
+				advanceFn(1),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find(({ id }) => id === "source")?.counters?.charge?.value,
+					5,
+				);
+				assert.equal(
+					state.items.find(({ id }) => id === "source")?.counters?.optional,
+					undefined,
+				);
+				assert.equal(
+					state.jobs.some(({ ownerItemId }) => ownerItemId === "source"),
+					false,
+				);
+			},
+		},
 		{
 			name: "order-captured-candidates-and-conditions-live-payment",
 			fixture: orders,

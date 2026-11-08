@@ -230,7 +230,6 @@
 				"counters": [
 					{
 						"uid": "marks",
-						"title": "Marks",
 						"initial": 0,
 						"min": 0,
 						"max": 100
@@ -295,7 +294,13 @@
 					}
 				}
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "marks",
+				"title": "Marks"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -323,7 +328,9 @@
 				},
 				"counters": {
 					"marks": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 100
 					}
 				}
 			},
@@ -361,7 +368,9 @@
 				},
 				"counters": {
 					"marks": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 100
 					}
 				}
 			}

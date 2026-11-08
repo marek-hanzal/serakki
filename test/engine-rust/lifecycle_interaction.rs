@@ -78,6 +78,115 @@ fn interact(
     .expect("Synthetic interaction execution has no unexpected error")
 }
 
+// Replacing a phase must preserve only explicitly transferred live receipts, with atomic
+// rollback and no successor binding leaking into a separate table or ordinary Self leaf.
+#[test]
+fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_self() {
+    let mut source = source();
+    source["config"]["counters"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"uid":"absent","title":"Absent"}));
+    source["config"]["items"]["target"]["counters"] = json!([
+        {"uid":"charge","initial":100,"min":0,"max":100},
+        {"uid":"absent","initial":7,"min":0,"max":9}
+    ]);
+    source["state"]["items"][0]["counters"]["charge"] = json!({"value":10,"min":0,"max":80});
+    let (config, initial) = fixture(source);
+    let old_self = owner(&initial.state, "source").clone();
+    let plan = json!({"type":"sequence","outcome":[
+        {"type":"counter-transfer","counterUid":"charge"},
+        {"type":"counter","counterUid":"charge","delta":-5},
+        {"type":"replace","itemUid":"target"},
+        {"type":"replace","itemUid":"source"},
+        {"type":"counter-transfer","counterUid":"charge"},
+        {"type":"counter-transfer","counterUid":"absent"},
+        {"type":"counter","counterUid":"charge","delta":99}
+    ]});
+    let mut blocked = plan.clone();
+    blocked["outcome"].as_array_mut().unwrap().push(json!({
+        "type":"item","subject":"item","itemUid":"stock","quantity":{"min":100,"max":100},"placement":"drop"
+    }));
+    let mut identity = RuntimeIdentity::new("transfer");
+    let mut runtime = Runtime::new(initial.clone(), "transfer").unwrap();
+    runtime
+        .transact(&config, |_, draft, _| {
+            serakki_engine_experiment::outcome_attempt::attempt(
+                draft,
+                0,
+                &blocked,
+                None,
+                "transfer",
+                &config,
+                &mut identity,
+            )
+        })
+        .unwrap();
+    assert_eq!(runtime.checkpoint(), &initial);
+    assert!(runtime.events().is_empty());
+    runtime
+        .transact(&config, |_, draft, _| {
+            serakki_engine_experiment::outcome_attempt::attempt(
+                draft,
+                0,
+                &plan,
+                None,
+                "transfer",
+                &config,
+                &mut identity,
+            )
+        })
+        .unwrap();
+    let after = runtime.checkpoint().clone();
+    let successor = after
+        .state
+        .items
+        .iter()
+        .find(|item| item.item_uid == "target" && item.id != "target")
+        .unwrap();
+    let transferred = &successor.counters.as_ref().unwrap()["charge"];
+    assert_eq!(transferred.value.hundredths(), 500);
+    assert_eq!(transferred.max.unwrap().hundredths(), 8000);
+    assert_eq!(
+        successor.counters.as_ref().unwrap()["absent"]
+            .value
+            .hundredths(),
+        700
+    );
+    assert!(successor.inventories.is_none());
+    assert!(successor.interaction_sequence.is_none());
+    assert!(
+        after
+            .state
+            .items
+            .iter()
+            .all(|item| item.id != "source" && item.id != "interior")
+    );
+    let restored = serakki_engine_experiment::restore_state::from_state(
+        serde_json::to_value(&after.state).unwrap(),
+        &config,
+        &mut identity,
+    )
+    .unwrap();
+    assert_eq!(
+        restored
+            .items
+            .iter()
+            .find(|item| item.id == successor.id)
+            .unwrap()
+            .counters,
+        successor.counters
+    );
+    runtime.transact(&config, |_, draft, random| {
+        serakki_engine_experiment::outcome::apply_outcome_plan(
+            draft, &after.state, &old_self,
+            &json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":"charge"}]}),
+            &config, &mut identity, random
+        )
+    }).unwrap();
+    assert_eq!(runtime.checkpoint(), &after);
+}
+
 // TS ReplaceOutcome proves its own identity retirement. Rust must initialize a fresh same-cell
 // successor on a full Board, abort root work, silently discard interiors and preserve its peer.
 #[test]
@@ -98,7 +207,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     let mut identity = RuntimeIdentity::new("replacement");
     let rejected = runtime.transact(&config, |_, draft, _| {
         assert!(matches!(
-            replace_self(draft, "source", "source", &config, &mut identity)?,
+            replace_self(draft, "source", "source", &config, &mut identity)?.0,
             OutcomeStatus::Accepted
         ));
         Err::<(), _>(EngineError::new(
@@ -112,6 +221,7 @@ fn full_board_replacement_retires_old_self_without_transferring_lifetime_state()
     runtime
         .transact(&config, |_, draft, _| {
             replace_self(draft, "source", "source", &config, &mut identity)
+                .map(|(status, _)| status)
         })
         .unwrap();
     let after = &runtime.checkpoint().state;

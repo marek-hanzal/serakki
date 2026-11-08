@@ -4,7 +4,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = ({ id }: { id: string }) => ({
 	uid: id,
-
 	title: id,
 	description: id,
 	ui: "production" as const,
@@ -51,6 +50,7 @@ const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>)
 
 export const createTemporaryLifetimeTestConfig = () =>
 	GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			"blocker",
 			"result",

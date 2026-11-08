@@ -20,10 +20,15 @@ import { useGameFx } from "~test/support/useGameFx";
 
 it("Board consumption destroys the container and interior work while an independent Inventory survives save and completion", () => {
 	const config = inventoryTestConfigFn();
-	config.items.token!.counters = [
+	config.counters = [
 		{
 			uid: "energy",
 			title: "Energy",
+		},
+	];
+	config.items.token!.counters = [
+		{
+			uid: "energy",
 			initial: 2,
 			min: 0,
 			max: 10,
@@ -116,6 +121,8 @@ it("Board consumption destroys the container and interior work while an independ
 	};
 	state.items[1]!.counters = {
 		energy: {
+			min: 0,
+			max: 10,
 			value: 2,
 		},
 	};
@@ -128,6 +135,8 @@ it("Board consumption destroys the container and interior work while an independ
 			itemUid: "token",
 			counters: {
 				energy: {
+					min: 0,
+					max: 10,
 					value: 2,
 				},
 			},
@@ -144,6 +153,8 @@ it("Board consumption destroys the container and interior work while an independ
 			itemUid: "token",
 			counters: {
 				energy: {
+					min: 0,
+					max: 10,
 					value: 2,
 				},
 			},
@@ -295,6 +306,12 @@ it("Board consumption destroys the container and interior work while an independ
 
 it("removing both interaction participants destroys their Inventory but preserves an independent Board peer", () => {
 	const config = inventoryTestConfigFn();
+	config.counters = [
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+	];
 	config.items.upgrade!.interactions = [
 		{
 			uid: "remove-both",

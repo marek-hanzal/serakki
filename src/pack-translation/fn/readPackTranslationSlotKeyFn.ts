@@ -44,10 +44,9 @@ export const readPackTranslationSlotKeyFn = (
 			{
 				type: "counter",
 			},
-			({ ownerItemUid, counterUid }) =>
+			({ counterUid }) =>
 				JSON.stringify([
 					"counter",
-					ownerItemUid,
 					counterUid,
 					"title",
 				]),

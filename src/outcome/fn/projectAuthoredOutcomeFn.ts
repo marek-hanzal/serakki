@@ -1,3 +1,4 @@
+import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { readSelectorLabelFn } from "~/item-definition/fn/readSelectorLabelFn";
 import { readDropTargetLabelFn } from "~/outcome/fn/readDropTargetLabelFn";
@@ -11,7 +12,7 @@ import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
-type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "counters" | "production">>;
+type ItemTitles = ReadonlyMap<string, Pick<ItemSchema.Type, "title" | "production">>;
 
 const projectOutcomeFn = (
 	outcome: OutcomeSchema.Type,
@@ -23,6 +24,7 @@ const projectOutcomeFn = (
 		readonly uid: string;
 		readonly title: string;
 	}[],
+	counters: readonly CounterSchema.Type[] = [],
 ):
 	| OutcomeProjection.AuthoredItem
 	| OutcomeProjection.Move
@@ -32,6 +34,7 @@ const projectOutcomeFn = (
 	| OutcomeProjection.SelfDrop
 	| OutcomeProjection.Remove
 	| OutcomeProjection.Counter
+	| OutcomeProjection.CounterTransfer
 	| OutcomeProjection.Order
 	| OutcomeProjection.Time
 	| OutcomeProjection.Atmosphere
@@ -46,6 +49,7 @@ const projectOutcomeFn = (
 			| OutcomeProjection.SelfDrop
 			| OutcomeProjection.Remove
 			| OutcomeProjection.Counter
+			| OutcomeProjection.CounterTransfer
 			| OutcomeProjection.Order
 			| OutcomeProjection.Time
 			| OutcomeProjection.Atmosphere
@@ -115,20 +119,15 @@ const projectOutcomeFn = (
 		)
 		.with(
 			{
-				type: "counter",
+				type: P.union("counter", "counter-transfer"),
 			},
-			(outcome) => {
-				const counterOwnerItemUid = ownerItemUid;
-				const owner =
-					counterOwnerItemUid === undefined ? undefined : items.get(counterOwnerItemUid);
-				return {
-					...outcome,
-					counterOwnerItemUid,
-					title: owner?.counters?.find(({ uid }) => uid === outcome.counterUid)?.title,
-					activeRuleHints: [],
-				};
-			},
+			(outcome) => ({
+				...outcome,
+				title: counters.find(({ uid }) => uid === outcome.counterUid)?.title,
+				activeRuleHints: [],
+			}),
 		)
+
 		.with(
 			{
 				type: "replace",
@@ -280,6 +279,7 @@ export const projectAuthoredOutcomeFn = (
 		readonly uid: string;
 		readonly title: string;
 	}[],
+	counters: readonly CounterSchema.Type[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	readOutcomeSetsFn(table).map((set) => ({
 		activeRuleHints: [],
@@ -318,6 +318,7 @@ export const projectAuthoredOutcomeFn = (
 							playlists,
 							ownerItemUid,
 							atmospheres,
+							counters,
 						),
 					),
 				}),
@@ -338,6 +339,7 @@ export const projectAuthoredOutcomeFn = (
 								playlists,
 								ownerItemUid,
 								atmospheres,
+								counters,
 							),
 						),
 					})),

@@ -73,6 +73,10 @@ pub struct ResolvedOrder {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ResolvedOutcome {
+    CounterTransfer {
+        owner_item_id: String,
+        counter_uid: String,
+    },
     Counter {
         item_id: String,
         item_uid: String,

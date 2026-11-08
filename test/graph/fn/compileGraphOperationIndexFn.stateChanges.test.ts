@@ -9,63 +9,68 @@ import { configFn, itemFn, lineFn } from "./compileGraphFactsFn.test/fixtures";
 it("preserves state-changing roles and Condition provenance without inventing Remove or Counter producers", () => {
 	const facts = compileGraphFactsFn(
 		prepareGameConfigFn(
-			configFn({
-				wolf: itemFn("wolf", {
+			configFn(
+				{
+					wolf: itemFn("wolf", {
+						counters: [
+							{
+								uid: "energy",
+								initial: 2,
+								max: 10,
+							},
+						],
+						production: {
+							lines: [
+								lineFn("act", {
+									outcome: {
+										type: "roll-set",
+										sets: [
+											{
+												type: "roll",
+												available: "guard",
+												roll: [
+													{
+														chance: 1,
+														outcome: [
+															{
+																type: "remove",
+															},
+															{
+																type: "counter",
+																counterUid: "energy",
+																delta: -0.5,
+															},
+														],
+													},
+												],
+											},
+										],
+									},
+								}),
+							].map((line) => ({
+								...line,
+								uid: line.uid,
+								runtimeMs: 0,
+								ui: "default",
+							})),
+						},
+					}),
+				},
+				{
 					counters: [
 						{
 							uid: "energy",
 							title: "Energy",
-							initial: 2,
-							max: 10,
 						},
 					],
-					production: {
-						lines: [
-							lineFn("act", {
-								outcome: {
-									type: "roll-set",
-									sets: [
-										{
-											type: "roll",
-											available: "guard",
-											roll: [
-												{
-													chance: 1,
-													outcome: [
-														{
-															type: "remove",
-														},
-														{
-															type: "counter",
-															counterUid: "energy",
-															delta: -0.5,
-														},
-													],
-												},
-											],
-										},
-									],
-								},
-							}),
-						].map((line) => ({
-							...line,
-							uid: line.uid,
-							runtimeMs: 0,
-							ui: "default",
-						})),
-					},
-				}),
-			}),
+				},
+			),
 		),
 	);
 	const index = compileGraphOperationIndexFn(facts);
 	const line = index.operations.find(({ operation }) => operation.kind === "line");
 	if (line === undefined) throw new Error("Missing Line operation.");
-	const counterNode = readGraphLogicIdFn({
-		kind: "counter",
-		ownerItemUid: "wolf",
-		uid: "energy",
-	});
+	const counterNode = `counter:${"energy"}`;
 	expect(line.sources).toEqual([
 		{
 			node: "item:wolf",

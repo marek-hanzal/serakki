@@ -19,6 +19,7 @@ export const createConfigFn = () => {
 	const source = createRootSource().value;
 	return GameConfigSchema.parse({
 		...source,
+		counters: [],
 		meta: {
 			id: "pack",
 			title: "Shared",

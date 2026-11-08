@@ -129,6 +129,7 @@ export const OutcomeDetail = ({
 					project.config.music?.playlists,
 					selfItemUid ?? undefined,
 					project.config.atmospheres,
+					project.config.counters,
 				)}
 				renderItemDetailFn={(outputItem) => (
 					<div className="ml-24">

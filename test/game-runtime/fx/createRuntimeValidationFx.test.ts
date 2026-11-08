@@ -151,6 +151,8 @@ const invalidLocalStates: readonly [
 		{
 			counters: {
 				energy: {
+					min: 0,
+					max: 10,
 					value: 11,
 				},
 			},

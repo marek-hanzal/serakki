@@ -57,6 +57,7 @@ const definitions = {
 } satisfies Pick<ItemSchema.Type, "uid" | "conditions">;
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"artwork:source",
 	].map((uid) => createTestMaterial(uid, uid)),

@@ -37,6 +37,7 @@ export namespace readOutcomePresentationFn {
 		readonly spaces: readonly SpaceSchema.Type[] | undefined;
 		readonly atmospheres?: GameConfig["atmospheres"];
 		readonly playlists?: MusicSchema.Type["playlists"];
+		readonly counters: GameConfig["counters"];
 		readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 	}
 	export interface Output {
@@ -57,6 +58,7 @@ export const readOutcomePresentationFn = ({
 	spaces,
 	playlists,
 	atmospheres,
+	counters,
 	readItemLabelFn,
 }: readOutcomePresentationFn.Props): readOutcomePresentationFn.Output => {
 	const presentation = match(outcome)
@@ -153,18 +155,13 @@ export const readOutcomePresentationFn = ({
 				type: "counter",
 			},
 			(value) => {
-				const selectedItemUid = selfItemUid ?? undefined;
-				const selectedItem = match(selectedItemUid)
-					.with(undefined, () => undefined)
-					.otherwise((uid) => (uid === ownerItem?.uid ? ownerItem : items?.get(uid)));
-				const counter = selectedItem?.counters?.find(({ uid }) => uid === value.counterUid);
+				const counter = counters.find(({ uid }) => uid === value.counterUid);
 
 				const delta = Number.isFinite(value.delta)
 					? `${value.delta > 0 ? "+" : ""}${value.delta}`
 					: "—";
 				const counterLabel = match({
 					counter,
-					selectedItem,
 					counterUid: value.counterUid,
 				})
 					.with(
@@ -178,12 +175,6 @@ export const readOutcomePresentationFn = ({
 							counterUid: "",
 						},
 						() => "Choose a Counter",
-					)
-					.with(
-						{
-							selectedItem: undefined,
-						},
-						() => "Unresolved Counter",
 					)
 					.otherwise(() => "Missing Counter");
 				const label = `${counterLabel} ${delta}`;
@@ -199,6 +190,21 @@ export const readOutcomePresentationFn = ({
 				};
 			},
 		)
+		.with(
+			{
+				type: "counter-transfer",
+			},
+			({ counterUid }) => ({
+				label: `Transfer ${counters.find(({ uid }) => uid === counterUid)?.title ?? (counterUid || "Choose a Counter")}`,
+				searchTerms: [
+					"transfer",
+					counterUid,
+					counters.find(({ uid }) => uid === counterUid)?.title ?? "",
+				],
+				summary: "Copy the Counter captured by this plan's Replace to its exact successor",
+			}),
+		)
+
 		.with(
 			{
 				type: "replace",

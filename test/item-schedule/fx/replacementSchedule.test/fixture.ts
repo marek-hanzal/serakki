@@ -74,6 +74,7 @@ export const createConfigFn = (
 		...timer,
 	});
 	return GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			"mover",
 			"old",

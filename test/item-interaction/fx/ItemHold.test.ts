@@ -26,11 +26,16 @@ import { locationFn, moveFx, configFn, acquireFx } from "./ItemHold.test/fixture
 describe("player Item hold", () => {
 	it("credits paid work and consumes Interval pulses without executing held actions or catching up", () => {
 		const config = configFn();
+		config.counters = [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		];
 		config.items.source.ui = "production";
 		config.items.source.counters = [
 			{
 				uid: "charge",
-				title: "Charge",
 				initial: 0,
 				max: 100,
 			},
@@ -96,6 +101,7 @@ describe("player Item hold", () => {
 					itemHoldId: hold.holdId,
 					counters: {
 						charge: {
+							max: 100,
 							value: 0,
 						},
 					},
@@ -167,6 +173,12 @@ describe("player Item hold", () => {
 
 	it("keeps held targets as obstacles, rejects both interaction participants and restores availability after release", () => {
 		const config = configFn();
+		config.counters = [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		];
 		for (const space of config.spaces)
 			Object.assign(space, {
 				width: 2,
@@ -304,6 +316,12 @@ describe("player Item hold", () => {
 
 	it("preserves Range and Pattern witnesses while excluding held material from readiness and payment", () => {
 		const config = configFn();
+		config.counters = [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		];
 		config.items.source.conditions = [
 			{
 				uid: "presence",
@@ -429,10 +447,15 @@ describe("player Item hold", () => {
 
 	it("keeps owned room work independent and lets ancestor cleanup retire a held descendant", () => {
 		const config = configFn();
-		config.items.target.counters = [
+		config.counters = [
 			{
 				uid: "charge",
 				title: "Charge",
+			},
+		];
+		config.items.target.counters = [
+			{
+				uid: "charge",
 				initial: 0,
 				max: 10,
 			},

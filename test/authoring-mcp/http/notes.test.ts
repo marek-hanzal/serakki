@@ -35,6 +35,7 @@ describe("Studio MCP project notes", () => {
 			repository.createProjectFx({
 				config: {
 					...config,
+					counters: [],
 					meta: {
 						...config.meta,
 						title: projectTitle,

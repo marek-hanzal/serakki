@@ -34,6 +34,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 										interactionSequence: 19,
 										counters: {
 											coins: {
+												min: 0,
 												value: 1,
 											},
 										},
@@ -76,6 +77,7 @@ it("hard-replaces even the same definition on a full Board and keeps dead Self f
 		location: locationFn(1),
 		counters: {
 			coins: {
+				min: 0,
 				value: 5,
 			},
 		},
@@ -194,4 +196,152 @@ it("replaces on a full Board while preserving an independent peer beside the fre
 	expect(
 		result.after.items.find(({ id, item }) => item.uid === "forge" && id !== "far")?.location,
 	).toEqual(locationFn(1));
+});
+
+// Destructive transfer must preserve the live value/bounds, rollback, and table isolation.
+it("transfers only explicit Counter receipts from live pre-Replace Self and preserves them through restore", () => {
+	const transferConfig = structuredClone(config);
+	transferConfig.counters.push({
+		uid: "new",
+		title: "New",
+	});
+	transferConfig.items.tool.counters = [
+		{
+			uid: "coins",
+			initial: 100,
+			min: 0,
+			max: 100,
+		},
+		{
+			uid: "new",
+			initial: 9,
+			min: 0,
+			max: 10,
+		},
+	];
+	const transfer = {
+		type: "counter-transfer",
+		counterUid: "coins",
+	} as const;
+	const sequence = [
+		{
+			type: "counter",
+			counterUid: "coins",
+			delta: -5,
+		} as const,
+		{
+			...replacement,
+			itemUid: "tool",
+		},
+		transfer,
+		{
+			type: "counter-transfer",
+			counterUid: "new",
+		} as const,
+		{
+			type: "counter",
+			counterUid: "coins",
+			delta: 50,
+		} as const,
+	];
+	const result = Effect.runSync(
+		Effect.gen(function* () {
+			yield* prepareFx();
+			yield* modifyRuntimeFx((runtime) =>
+				Effect.succeed([
+					undefined,
+					{
+						...runtime,
+						items: runtime.items.map((item) =>
+							item.id === "near"
+								? {
+										...item,
+										counters: {
+											coins: {
+												value: 10,
+												min: 0,
+												max: 80,
+											},
+										},
+									}
+								: item,
+						),
+					},
+				] as const),
+			);
+			const before = yield* readRuntimeFx();
+			const blocked = yield* Effect.result(
+				applyFx([
+					[
+						...sequence,
+						{
+							type: "item",
+							subject: "item",
+							itemUid: "tool",
+							quantity: {
+								min: 20,
+								max: 20,
+							},
+							placement: "drop",
+						},
+					],
+				]),
+			);
+			const rolledBack = yield* readRuntimeFx();
+			yield* applyFx([
+				sequence,
+			]);
+			const after = yield* readRuntimeFx();
+			yield* applyFx([
+				[
+					transfer,
+				],
+			]);
+			const isolated = yield* readRuntimeFx();
+			const restored = yield* fromStateFx({
+				state: fromRuntimeFn({
+					runtime: after,
+				}),
+			});
+			return {
+				before,
+				blocked,
+				rolledBack,
+				after,
+				isolated,
+				restored,
+			};
+		}).pipe(
+			useGameFx({
+				config: transferConfig,
+			}),
+		),
+	);
+	expect(Result.isFailure(result.blocked)).toBe(true);
+	expect(result.rolledBack).toBe(result.before);
+	const successor = result.after.items.find(
+		({ item, id }) => item.uid === "tool" && !result.before.items.some((old) => old.id === id),
+	);
+	expect(successor?.counters).toEqual({
+		coins: {
+			value: 5,
+			min: 0,
+			max: 80,
+		},
+		new: {
+			value: 9,
+			min: 0,
+			max: 10,
+		},
+	});
+	expect(result.isolated).toBe(result.after);
+	expect(
+		fromRuntimeFn({
+			runtime: result.restored,
+		}),
+	).toEqual(
+		fromRuntimeFn({
+			runtime: result.after,
+		}),
+	);
 });

@@ -70,7 +70,6 @@
 				"counters": [
 					{
 						"uid": "pulses",
-						"title": "Pulses",
 						"initial": 0,
 						"min": 0,
 						"max": 100
@@ -192,7 +191,13 @@
 					}
 				]
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "pulses",
+				"title": "Pulses"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -212,7 +217,9 @@
 				"itemUid": "clock",
 				"counters": {
 					"pulses": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 100
 					}
 				},
 				"location": {
@@ -242,7 +249,9 @@
 				"itemUid": "clock",
 				"counters": {
 					"pulses": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 100
 					}
 				},
 				"location": {

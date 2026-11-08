@@ -9,6 +9,7 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 export const configInput = {
+	counters: [],
 	materials: [
 		"artwork:water",
 		"artwork:stone",
@@ -92,6 +93,7 @@ export const config = GameConfigSchema.parse(configInput);
 
 export const interactionConfig = GameConfigSchema.parse({
 	...configInput,
+	counters: [],
 	meta: {
 		...configInput.meta,
 		id: "game:drop-item-apply-receive",

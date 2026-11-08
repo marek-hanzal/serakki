@@ -208,8 +208,12 @@ fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() 
     let mut source = config_source();
     source["spaces"][0]["width"] = json!(ids.len());
     source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
+    source["counters"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"uid":"marker","title":"Marker"}));
     source["items"]["tool"]["counters"] = json!([{
-        "uid": "marker", "title": "Marker", "initial": 0, "min": 0, "max": 1
+        "uid": "marker", "initial": 0, "min": 0, "max": 1
     }]);
     source["items"]["tool"]["interval"] = json!([{
         "uid": "pulse", "intervalMs": 100, "type": "sequence", "outcome": [
@@ -223,7 +227,7 @@ fn jobs_and_intervals_use_exact_utf16_identity_order_without_locale_admission() 
         .zip(0_u64..)
         .map(|(id, x)| {
             let mut current = item(id, "tool", HOME, x);
-            current["counters"] = json!({ "marker": { "value": 0 } });
+            current["counters"] = json!({ "marker": { "value": 0, "min": 0, "max": 1 } });
             current["schedule"] = json!({ "pulse": { "remainingMs": 100, "pulseSequence": 0 } });
             current
         })

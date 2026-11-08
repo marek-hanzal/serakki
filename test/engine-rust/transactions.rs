@@ -15,6 +15,7 @@ const HOME: &str = r#"["global","home"]"#;
 
 fn config() -> GameConfig {
     GameConfig::from_value(json!({
+        "counters": [{"uid":"units", "title":"Units"}],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{ "uid": "home", "width": 1, "height": 1, "board": [] }],
         "items": { "tool": {
@@ -37,7 +38,7 @@ fn checkpoint() -> Checkpoint {
             "items": [{
                 "id": "opaque-item", "itemUid": "tool",
                 "location": { "space": HOME, "position": { "x": 0, "y": 0 } },
-                "counters": { "units": { "value": 3 } }
+                "counters": { "units": { "value": 3, "min": 0, "max": 10 } }
             }],
             "jobs": [{ "id": "opaque-job", "ownerItemId": "opaque-item", "productionUid": "line", "durationMs": 123, "remainingMs": 123 }]
         }

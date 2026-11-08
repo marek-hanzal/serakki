@@ -88,6 +88,12 @@ it.each([
 						},
 					],
 				});
+				config.counters = [
+					{
+						uid: "charge",
+						title: "Charge",
+					},
+				];
 				config.items.target.groups = [
 					"targets",
 				];
@@ -105,7 +111,6 @@ it.each([
 					item.counters = [
 						{
 							uid: "charge",
-							title: "Charge",
 							initial,
 							min: 0,
 						},

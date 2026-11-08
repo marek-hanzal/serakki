@@ -3,6 +3,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const testGameDirectoryConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		createTestMaterial("asset-water", "asset-water"),
 	],

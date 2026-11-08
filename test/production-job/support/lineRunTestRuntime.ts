@@ -93,6 +93,7 @@ const localLogic = {
 } satisfies Pick<ItemSchema.Type, "conditions">;
 
 export const lineRunTestConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"workshop",
 		"water",

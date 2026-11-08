@@ -19,6 +19,7 @@ import {
 
 const interactionBeforeInputConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
+	counters: [],
 	meta: {
 		...inputRuntimeTestConfig.meta,
 		id: "game:drop-input-interaction-precedence",
@@ -68,6 +69,7 @@ if (workshopDefinition === undefined) {
 
 const authoredDefaultConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
+	counters: [],
 	meta: {
 		...inputRuntimeTestConfig.meta,
 		id: "game:drop-input-authored-default",

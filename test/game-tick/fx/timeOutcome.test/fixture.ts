@@ -95,6 +95,12 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 	};
 	return GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "seen",
+				title: "Seen",
+			},
+		],
 		start: {
 			...base.start,
 			initialSpaceUids: [
@@ -187,7 +193,6 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				counters: [
 					{
 						uid: "seen",
-						title: "Seen",
 						initial: 0,
 						min: 0,
 						max: 10,

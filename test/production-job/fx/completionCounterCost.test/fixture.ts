@@ -19,6 +19,12 @@ export const createCounterCompletionConfigFn = () => {
 	const base = createJobTestConfig(100);
 	return GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "energy",
+				title: "Energy",
+			},
+		],
 		meta: {
 			...base.meta,
 			defaultSpaceSize: {
@@ -38,7 +44,6 @@ export const createCounterCompletionConfigFn = () => {
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						initial: 1,
 						min: 0,
 						max: 5,

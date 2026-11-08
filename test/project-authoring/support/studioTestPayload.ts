@@ -9,6 +9,7 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 
 export const studioTestConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		createTestMaterial("item-water", "item-water"),
 	],

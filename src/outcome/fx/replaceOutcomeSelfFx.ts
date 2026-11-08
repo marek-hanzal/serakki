@@ -5,6 +5,7 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { createRuntimeItemFx } from "~/game-runtime/fx/createRuntimeItemFx";
 import { createRuntimeItemIdFx } from "~/game-runtime/fx/createRuntimeItemIdFx";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
+import type { ReplacementCounterSource } from "~/outcome/type/ReplacementCounterSource";
 
 /** Retires exact Board Self and initializes an independent identity at its released cell. */
 export const replaceOutcomeSelfFx = Effect.fnUntraced(function* ({
@@ -21,6 +22,7 @@ export const replaceOutcomeSelfFx = Effect.fnUntraced(function* ({
 		return {
 			runtime,
 			facts: [],
+			replacement: undefined,
 		};
 	const replacement = yield* createRuntimeItemFx({
 		id: yield* createRuntimeItemIdFx(),
@@ -37,6 +39,10 @@ export const replaceOutcomeSelfFx = Effect.fnUntraced(function* ({
 	});
 	return {
 		runtime: removed.runtime,
+		replacement: {
+			source: owner,
+			successorId: replacement.id,
+		} satisfies ReplacementCounterSource,
 		facts: [
 			...removed.facts,
 			{

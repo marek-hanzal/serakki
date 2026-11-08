@@ -20,7 +20,6 @@ describe("weighted Clock admission", () => {
 			counters: [
 				{
 					uid: "pulses",
-					title: "Pulses",
 					initial: 0,
 					min: 0,
 				},
@@ -93,6 +92,12 @@ describe("weighted Clock admission", () => {
 				},
 			],
 		});
+		config.counters = [
+			{
+				uid: "pulses",
+				title: "Pulses",
+			},
+		];
 		const optimized = optimizeGameConfigFn(config);
 		expect(optimized.items.clock.interval?.[0]).toMatchObject({
 			type: "roll-set",

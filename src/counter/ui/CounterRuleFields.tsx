@@ -1,5 +1,4 @@
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
-import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import { CounterPicker } from "~/counter/ui/CounterPicker";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
@@ -10,12 +9,10 @@ import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-rea
 /** Counter comparisons retain the ordinary Rule hint and inversion owner. */
 export const CounterRuleFields = ({
 	value,
-	selfCounters,
 	validationIssues,
 	onChangeFn,
 }: {
 	readonly value: CounterRuleSchema.Type;
-	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly validationIssues: readonly StudioFormValidationIssue[];
 	readonly onChangeFn: (value: CounterRuleSchema.Type) => void;
 }) => (
@@ -25,10 +22,7 @@ export const CounterRuleFields = ({
 	>
 		<CounterPicker
 			value={value.counterUid}
-			itemUid={selfCounters?.itemUid}
-			commonCounters={selfCounters?.counters}
-			description="Choose the Counter to check on the Item running this action."
-			emptyLabel="No Counters available."
+			description="Check the actual Counter on Self. If it is absent, the whole Condition is unavailable, including under NOT."
 			error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
 			onChangeFn={(counterUid) =>
 				onChangeFn({

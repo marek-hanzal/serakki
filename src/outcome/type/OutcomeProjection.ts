@@ -46,11 +46,18 @@ export namespace OutcomeProjection {
 
 	export interface Counter
 		extends Pick<CounterOutcomeSchema.Type, "type" | "counterUid" | "delta"> {
-		readonly counterOwnerItemUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
 	}
+	export interface CounterTransfer {
+		readonly type: "counter-transfer";
+		readonly counterUid: IdSchema.Type;
+		readonly title?: string;
+		readonly activeRuleHints: readonly string[];
+		readonly available?: IdSchema.Type;
+	}
+
 	export interface Remove {
 		readonly type: "remove";
 		readonly activeRuleHints: readonly string[];
@@ -130,6 +137,7 @@ export namespace OutcomeProjection {
 			| SelfDrop
 			| Remove
 			| Counter
+			| CounterTransfer
 			| Order
 		)[];
 	}

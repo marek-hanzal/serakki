@@ -13,6 +13,12 @@ it("cancels exact paid work without refunding consumed material or applying comp
 	const base = createJobTestConfig();
 	const config = GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "energy",
+				title: "Energy",
+			},
+		],
 		items: {
 			...base.items,
 			forge: {
@@ -20,7 +26,6 @@ it("cancels exact paid work without refunding consumed material or applying comp
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						initial: 2,
 						min: 0,
 						max: 2,

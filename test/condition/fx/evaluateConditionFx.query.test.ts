@@ -15,6 +15,7 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import type { z } from "zod";
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"artwork:source",
 		"artwork:tree",

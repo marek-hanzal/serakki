@@ -123,6 +123,7 @@ const producer = ({
 });
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"producerA",
 		"producerB",

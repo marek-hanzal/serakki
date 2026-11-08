@@ -258,6 +258,13 @@ export const readGraphFlowEvidenceFn = (
 				)
 				.with(
 					{
+						type: "counter-transfer",
+					},
+					() =>
+						`Outcome: transfer ${labelFn(nodes, output.to)} with its live bounds to the exact Replace successor`,
+				)
+				.with(
+					{
 						type: "remove",
 					},
 					() => "Outcome: remove exact Self; no Item is produced",

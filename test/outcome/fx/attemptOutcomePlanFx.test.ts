@@ -72,21 +72,28 @@ it("admits against the supplied snapshot and rejects the outer gate before an in
 			expect(yield* readRuntimeFx()).toBe(day);
 		}).pipe(
 			useGameFx({
-				config: createClockConfig({
-					ui: "detail",
-					trigger: "open",
-					production: undefined,
-					interval: undefined,
-					counters: [
+				config: createClockConfig(
+					{
+						ui: "detail",
+						trigger: "open",
+						production: undefined,
+						interval: undefined,
+						counters: [
+							{
+								uid: "hits",
+								initial: 0,
+								min: 0,
+								max: 10,
+							},
+						],
+					},
+					[
 						{
 							uid: "hits",
 							title: "Hits",
-							initial: 0,
-							min: 0,
-							max: 10,
 						},
 					],
-				}),
+				),
 			}),
 		),
 	);

@@ -30,6 +30,7 @@ export interface GraphEdge {
 		>;
 		readonly patternCell?: PatternRuleSchema.Type["cells"][number];
 		readonly counterRule?: CounterRuleSchema.Type;
+		readonly counterPresence?: boolean;
 		readonly outcome?: OutcomeSchema.Type;
 		readonly setId?: string;
 		readonly outcomeForm?: OutcomePlanSchema.Type["type"];

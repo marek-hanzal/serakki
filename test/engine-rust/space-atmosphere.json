@@ -122,7 +122,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 5,
 						"min": 0,
 						"max": 10
@@ -157,7 +156,6 @@
 				"counters": [
 					{
 						"uid": "quality",
-						"title": "Quality",
 						"initial": 0.25,
 						"min": 0,
 						"max": 1
@@ -198,7 +196,17 @@
 				},
 				"conditions": []
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "charge",
+				"title": "Charge"
+			},
+			{
+				"uid": "quality",
+				"title": "Quality"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -219,7 +227,9 @@
 				"itemUid": "carrier",
 				"counters": {
 					"charge": {
-						"value": 5
+						"value": 5,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"location": {
@@ -235,7 +245,9 @@
 				"itemUid": "carrier",
 				"counters": {
 					"charge": {
-						"value": 5
+						"value": 5,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"location": {

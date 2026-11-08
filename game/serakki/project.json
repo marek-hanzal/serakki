@@ -16886,7 +16886,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -16970,7 +16969,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -17578,7 +17576,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -17697,7 +17694,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -17936,7 +17932,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -18245,7 +18240,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -18789,7 +18783,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -18896,7 +18889,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -19111,7 +19103,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -19511,7 +19502,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -19687,7 +19677,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -20040,7 +20029,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -20833,7 +20821,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -21238,7 +21225,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -21521,7 +21507,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -21865,7 +21850,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -22424,7 +22408,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -22487,7 +22470,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -22768,7 +22750,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -22946,7 +22927,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -23173,7 +23153,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -23493,7 +23472,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -23656,7 +23634,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 20,
 						"min": 0,
 						"max": 20
@@ -24347,7 +24324,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -25204,7 +25180,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -25315,7 +25290,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -25478,7 +25452,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 20,
 						"min": 0,
 						"max": 20
@@ -25541,7 +25514,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -25797,7 +25769,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 10,
 						"min": 0,
 						"max": 10
@@ -25871,7 +25842,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -26001,7 +25971,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -26258,7 +26227,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -26862,7 +26830,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 2,
 						"min": 0,
 						"max": 2
@@ -27604,7 +27571,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -28004,7 +27970,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 16,
 						"min": 0,
 						"max": 16
@@ -28157,7 +28122,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -28363,7 +28327,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -28528,7 +28491,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -28639,7 +28601,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 6,
 						"min": 0,
 						"max": 6
@@ -28788,7 +28749,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -29499,7 +29459,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -29619,7 +29578,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -29839,7 +29797,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -30248,7 +30205,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -30452,7 +30408,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -30751,7 +30706,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -31108,7 +31062,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -31261,7 +31214,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 50,
 						"min": 0,
 						"max": 50
@@ -31374,7 +31326,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -31542,7 +31493,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -31871,7 +31821,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -32071,7 +32020,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 12,
 						"min": 0,
 						"max": 12
@@ -32314,7 +32262,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -32817,7 +32764,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -33800,7 +33746,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -33996,7 +33941,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -34137,7 +34081,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -34415,7 +34358,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -34950,7 +34892,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -35113,7 +35054,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -35458,7 +35398,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -35688,7 +35627,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -35856,7 +35794,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -36138,7 +36075,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -36288,7 +36224,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -36940,7 +36875,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -37199,7 +37133,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -37370,7 +37303,7 @@
 						"title": "Life available",
 						"root": {
 							"type": "counter",
-							"counterUid": "uses",
+							"counterUid": "life",
 							"min": 1
 						}
 					}
@@ -37426,7 +37359,7 @@
 									"outcome": [
 										{
 											"type": "counter",
-											"counterUid": "uses",
+											"counterUid": "life",
 											"delta": -1
 										}
 									]
@@ -37742,7 +37675,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -37864,7 +37796,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -37927,7 +37858,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -38168,7 +38098,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -38371,7 +38300,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -38711,7 +38639,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -38982,7 +38909,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -39306,7 +39232,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 16,
 						"min": 0,
 						"max": 16
@@ -39423,7 +39348,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -39896,7 +39820,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -40126,7 +40049,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 16,
 						"min": 0,
 						"max": 16
@@ -40189,7 +40111,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -40335,7 +40256,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -40964,7 +40884,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -41155,7 +41074,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 4,
 						"min": 0,
 						"max": 4
@@ -41479,7 +41397,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 6,
 						"min": 0,
 						"max": 6
@@ -41953,7 +41870,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -42236,7 +42152,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -42757,7 +42672,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -44645,7 +44559,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -44907,7 +44820,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -45744,7 +45656,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -46053,7 +45964,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -50017,7 +49927,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -50796,7 +50705,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -51769,7 +51677,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -51905,7 +51812,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -52370,7 +52276,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -52798,7 +52703,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -53029,7 +52933,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -53268,7 +53171,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 20,
 						"min": 0,
 						"max": 20
@@ -53678,7 +53580,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -53956,7 +53857,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -55211,7 +55111,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -55477,7 +55376,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -56277,7 +56175,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -56567,7 +56464,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -56820,7 +56716,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -56865,15 +56760,14 @@
 						"title": "Life exhausted",
 						"root": {
 							"type": "counter",
-							"counterUid": "uses",
+							"counterUid": "life",
 							"max": 0
 						}
 					}
 				],
 				"counters": [
 					{
-						"uid": "uses",
-						"title": "Life",
+						"uid": "life",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -57476,7 +57370,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -57759,7 +57652,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -57916,7 +57808,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 12,
 						"min": 0,
 						"max": 12
@@ -58410,7 +58301,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 12,
 						"min": 0,
 						"max": 12
@@ -58892,7 +58782,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -59169,7 +59058,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -59666,7 +59554,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 32,
 						"min": 0,
 						"max": 32
@@ -59944,7 +59831,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -60467,7 +60353,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -62317,7 +62202,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -62483,7 +62367,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 16,
 						"min": 0,
 						"max": 16
@@ -62656,7 +62539,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 6,
 						"min": 0,
 						"max": 6
@@ -62887,7 +62769,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -62986,7 +62867,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -63364,7 +63244,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -63519,7 +63398,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -63693,7 +63571,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -63988,7 +63865,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -64151,7 +64027,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -65073,7 +64948,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -66032,7 +65906,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -66315,7 +66188,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -66712,7 +66584,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -66977,7 +66848,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -67141,7 +67011,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -67542,7 +67411,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -67865,7 +67733,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -68060,7 +67927,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -68182,7 +68048,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -68695,7 +68560,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -68881,7 +68745,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -69336,7 +69199,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -69685,7 +69547,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -69937,7 +69798,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -70112,7 +69972,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -70455,7 +70314,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 12,
 						"min": 0,
 						"max": 12
@@ -70508,7 +70366,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -70726,7 +70583,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -71719,7 +71575,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -71866,7 +71721,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -71985,7 +71839,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -72084,7 +71937,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 12,
 						"min": 0,
 						"max": 12
@@ -72397,7 +72249,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -72635,7 +72486,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -73022,7 +72872,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -73437,7 +73286,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -73520,7 +73368,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -73644,7 +73491,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -73787,7 +73633,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -74172,7 +74017,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -74321,7 +74165,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -74537,7 +74380,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -74978,7 +74820,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -75344,7 +75185,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -75462,7 +75302,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -75926,7 +75765,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -76093,7 +75931,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -76341,7 +76178,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -77033,7 +76869,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -77265,7 +77100,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -77563,7 +77397,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -77704,7 +77537,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -78500,7 +78332,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 16,
 						"min": 0,
 						"max": 16
@@ -78563,7 +78394,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -79903,7 +79733,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -80227,7 +80056,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 3,
 						"min": 0,
 						"max": 3
@@ -80721,7 +80549,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -80966,7 +80793,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -81112,7 +80938,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -81552,7 +81377,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -82245,7 +82069,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -82934,7 +82757,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 24,
 						"min": 0,
 						"max": 24
@@ -83325,7 +83147,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 10,
 						"min": 0,
 						"max": 10
@@ -83985,7 +83806,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -84384,7 +84204,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 8,
 						"min": 0,
 						"max": 8
@@ -84641,7 +84460,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -84786,7 +84604,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -84916,7 +84733,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -85580,7 +85396,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -85992,7 +85807,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -86337,7 +86151,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -86480,7 +86293,6 @@
 				"counters": [
 					{
 						"uid": "uses",
-						"title": "Uses",
 						"initial": 1,
 						"min": 0,
 						"max": 1
@@ -86533,7 +86345,17 @@
 					}
 				]
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "uses",
+				"title": "Uses"
+			},
+			{
+				"uid": "life",
+				"title": "Life"
+			}
+		]
 	},
 	"resources": [
 		{

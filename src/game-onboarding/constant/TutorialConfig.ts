@@ -429,6 +429,7 @@ const items = {
 } satisfies Record<(typeof ItemUid)[keyof typeof ItemUid], ItemSchema.Type>;
 
 const config = {
+	counters: [],
 	meta: {
 		id: "tutorial-sketch",
 		title: "First discoveries",

@@ -14,6 +14,12 @@ export const createStaticCounterConfigFn = () => {
 	});
 	return GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "energy",
+				title: "Energy",
+			},
+		],
 		items: {
 			...base.items,
 			source: {
@@ -21,7 +27,6 @@ export const createStaticCounterConfigFn = () => {
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						min: 0,
 						max: 10,
 						initial: 8,
@@ -59,7 +64,6 @@ export const createStaticCounterConfigFn = () => {
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						min: -5,
 						max: 4,
 						initial: 0,

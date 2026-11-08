@@ -81,14 +81,12 @@
 				"counters": [
 					{
 						"uid": "energy",
-						"title": "energy",
 						"initial": 0,
 						"min": 0,
 						"max": 10000
 					},
 					{
 						"uid": "hits",
-						"title": "hits",
 						"initial": 0,
 						"min": 0,
 						"max": 10000
@@ -163,14 +161,12 @@
 				"counters": [
 					{
 						"uid": "energy",
-						"title": "energy",
 						"initial": 0,
 						"min": 0,
 						"max": 10000
 					},
 					{
 						"uid": "hits",
-						"title": "hits",
 						"initial": 0,
 						"min": 0,
 						"max": 10000
@@ -236,7 +232,6 @@
 				"counters": [
 					{
 						"uid": "hits",
-						"title": "hits",
 						"initial": 0,
 						"min": 0,
 						"max": 10000
@@ -295,7 +290,17 @@
 					]
 				}
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "energy",
+				"title": "energy"
+			},
+			{
+				"uid": "hits",
+				"title": "hits"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -323,10 +328,14 @@
 				},
 				"counters": {
 					"energy": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					},
 					"hits": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					}
 				},
 				"schedule": {
@@ -356,10 +365,14 @@
 				},
 				"counters": {
 					"energy": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					},
 					"hits": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					}
 				},
 				"schedule": {
@@ -392,10 +405,14 @@
 				},
 				"counters": {
 					"energy": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					},
 					"hits": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 10000
 					}
 				},
 				"schedule": {

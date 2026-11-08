@@ -65,6 +65,7 @@ export const OutcomeSetsControl = ({ onChangeFn, value }: OutcomeSetsControlProp
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			atmospheres: project.config.atmospheres,
+			counters: project.config.counters,
 			readItemLabelFn,
 		}),
 	);

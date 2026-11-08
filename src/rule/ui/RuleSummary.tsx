@@ -1,4 +1,3 @@
-import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import { Fragment, type ReactNode } from "react";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -16,7 +15,6 @@ import { PatternCellPositions } from "~/rule/constant/PatternCellPositions";
 interface Props {
 	readonly condition: ConditionSchema.Type;
 	readonly wrap?: boolean;
-	readonly selfCounters?: readonly readSelfCounterChoicesFn.Choice[];
 }
 
 interface SentenceFragment {
@@ -57,11 +55,7 @@ const negateFn = (content: ReactNode, not: boolean): ReactNode =>
 		content
 	);
 
-const ruleBodyFn = (
-	rule: RuleSchema.Type,
-	config: GameConfig,
-	selfCounters?: readonly readSelfCounterChoicesFn.Choice[],
-): readonly SentenceFragment[] => {
+const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly SentenceFragment[] => {
 	const valueFn = (text: string): SentenceFragment => ({
 		text,
 		emphasis: "value",
@@ -87,10 +81,25 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
+				type: "has-counter",
+			},
+			({ counterUid }) => [
+				{
+					text: "this Item has Counter ",
+				},
+				valueFn(
+					config.counters.find(({ uid }) => uid === counterUid)?.title ??
+						(counterUid || "Choose a Counter"),
+				),
+			],
+		)
+
+		.with(
+			{
 				type: "counter",
 			},
 			(current) => {
-				const counter = selfCounters?.find(({ uid }) => uid === current.counterUid);
+				const counter = config.counters.find(({ uid }) => uid === current.counterUid);
 				const comparison: SentenceFragment[] = [];
 				if (current.min !== undefined)
 					comparison.push(
@@ -312,12 +321,11 @@ const ruleBodyFn = (
 export const readRuleSentenceFn = (
 	rule: RuleSchema.Type,
 	config: GameConfig,
-	selfCounters?: readonly readSelfCounterChoicesFn.Choice[],
 ): {
 	readonly text: string;
 	readonly content: ReactNode;
 } => {
-	const body = ruleBodyFn(rule, config, selfCounters);
+	const body = ruleBodyFn(rule, config);
 	const fragments: readonly SentenceFragment[] = rule.not
 		? [
 				{
@@ -370,26 +378,25 @@ export const readRuleSentenceFn = (
 const conditionBodyFn = (
 	node: ConditionSchema.Node,
 	config: GameConfig,
-	selfCounters: Props["selfCounters"],
 	nested = false,
 ): ReactNode => {
-	if (node.type !== "group") return readRuleSentenceFn(node, config, selfCounters).content;
+	if (node.type !== "group") return readRuleSentenceFn(node, config).content;
 	if (node.children.length === 0) return undefined;
 	const body = node.children.map((child, index) => (
 		<Fragment key={child.type === "group" ? child.uid : index}>
 			{index === 0 ? null : (
 				<span className="font-medium text-foreground"> {node.operator} </span>
 			)}
-			{conditionBodyFn(child, config, selfCounters, true)}
+			{conditionBodyFn(child, config, true)}
 		</Fragment>
 	));
 	return negateFn(nested && !node.not ? <>({body})</> : body, node.not === true);
 };
 
 /** Prose describes the editable draft; Save owns validation feedback. */
-export const RuleSummary = ({ condition, selfCounters, wrap }: Props) => {
+export const RuleSummary = ({ condition, wrap }: Props) => {
 	const { config } = useStudioProject();
-	const body = conditionBodyFn(condition.root, config, selfCounters);
+	const body = conditionBodyFn(condition.root, config);
 	const sentence =
 		body === undefined ? (
 			"—"

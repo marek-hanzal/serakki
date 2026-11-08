@@ -23,8 +23,14 @@ export type ResolvedOutcome =
 	| ResolvedOutcome.Time
 	| ResolvedOutcome.Remove
 	| ResolvedOutcome.Counter
+	| ResolvedOutcome.CounterTransfer
 	| ResolvedOutcome.Order;
 export namespace ResolvedOutcome {
+	export interface CounterTransfer {
+		readonly type: "counter-transfer";
+		readonly ownerItemId: IdSchema.Type;
+		readonly counterUid: IdSchema.Type;
+	}
 	export interface Order {
 		readonly type: "order";
 		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */

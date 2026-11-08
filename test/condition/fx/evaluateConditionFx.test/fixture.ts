@@ -29,7 +29,6 @@ const litWater = ItemSchema.parse({
 	counters: [
 		{
 			uid: "charge",
-			title: "Charge",
 			min: 0,
 			initial: 1,
 		},
@@ -54,6 +53,12 @@ const litWater = ItemSchema.parse({
 	},
 });
 const config = GameConfigSchema.parse({
+	counters: [
+		{
+			uid: "charge",
+			title: "Charge",
+		},
+	],
 	meta: {
 		id: "condition-test",
 		title: "Conditions",
@@ -141,6 +146,7 @@ export const snapshot = {
 			...itemFn("visible", origin, litWater),
 			counters: {
 				charge: {
+					min: 0,
 					value: 1,
 				},
 			},

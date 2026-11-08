@@ -4,6 +4,13 @@ use crate::game_event::EngineFact;
 use crate::game_runtime::RuntimeDraft;
 use crate::outcome_result::OutcomeStatus;
 use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_item::RuntimeItem;
+
+/// A successful Replace receipt belongs only to its caller's exact Outcome table.
+pub struct Replacement {
+    pub source: RuntimeItem,
+    pub successor_id: String,
+}
 
 /// Explicit Self removal records visible lifecycle separately from material cleanup.
 pub fn remove_self(
@@ -41,7 +48,7 @@ pub fn replace_self(
     item_uid: &str,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-) -> Result<OutcomeStatus, EngineError> {
+) -> Result<(OutcomeStatus, Option<Replacement>), EngineError> {
     let Some(owner) = draft
         .state
         .items
@@ -49,7 +56,7 @@ pub fn replace_self(
         .find(|item| item.id == owner_id)
         .cloned()
     else {
-        return Ok(OutcomeStatus::Accepted);
+        return Ok((OutcomeStatus::Accepted, None));
     };
     owner.assert_available()?;
     let replacement =
@@ -62,8 +69,15 @@ pub fn replace_self(
             item_uid: owner.item_uid.clone(),
             location: owner.location.clone(),
             visible: true,
-            replacement_item_ids: vec![replacement_id],
+            replacement_item_ids: vec![replacement_id.clone()],
         });
+        return Ok((
+            status,
+            Some(Replacement {
+                source: owner,
+                successor_id: replacement_id,
+            }),
+        ));
     }
-    Ok(status)
+    Ok((status, None))
 }

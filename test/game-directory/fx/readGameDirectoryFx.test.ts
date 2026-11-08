@@ -10,6 +10,7 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [],
 	atmospheres: [
 		{

@@ -90,7 +90,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 5.4,
 						"min": 5.2,
 						"max": 10
@@ -193,7 +192,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": -999999.9,
 						"max": 0
 					}
@@ -306,7 +304,13 @@
 					]
 				}
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "charge",
+				"title": "Charge"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -359,7 +363,9 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 5.4
+						"value": 5.4,
+						"min": 5.2,
+						"max": 10
 					}
 				}
 			},
@@ -436,7 +442,8 @@
 				},
 				"counters": {
 					"charge": {
-						"value": -999999.9
+						"value": -999999.9,
+						"max": 0
 					}
 				}
 			},

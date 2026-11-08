@@ -470,7 +470,6 @@ describe("completed config reference validation", () => {
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						initial: 1,
 						max: 10,
 					},

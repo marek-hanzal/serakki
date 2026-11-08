@@ -30,7 +30,7 @@ Use **Preview language** to inspect translated content. It changes this Board pr
 | Is there room? | [Item](../glossary.md#item) drops need free cells. |
 | Has the [Interval](../glossary.md#interval) reached its next pulse? | Its period must pass in the owner’s local simulation scope. |
 | Did an Interval pulse pass? | A blocked action waits for the next period. Use [Remove](../glossary.md#remove) or [Replace](../glossary.md#replace) to end its phase. |
-| Did a [Counter](../glossary.md#counter) reach its limit? | Check its value, costs and fixed limits on the Item definition. Zero has no implicit consequence. |
+| Did a [Counter](../glossary.md#counter) reach its limit? | Check its actual value and effective limits in the live Item Detail. Zero has no implicit consequence. |
 
 Use the Item’s **Explore → Diagnostics** for additional authoring checks.
 

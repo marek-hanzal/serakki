@@ -21,7 +21,6 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 const baseItem = (id: string) =>
 	({
 		uid: id,
-
 		title: id,
 		description: id,
 		ui: "production" as const,
@@ -43,6 +42,7 @@ const workerFuelLineUid = "line:worker:fuel";
 const upgradeLineUid = "line:upgrade:construct";
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		workerItemId,
 		upgradeItemId,

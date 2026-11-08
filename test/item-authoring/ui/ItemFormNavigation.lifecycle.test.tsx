@@ -5,9 +5,6 @@ import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
-import { useFormController } from "~/item-authoring/ui/useFormController";
-import { FormProvider } from "~/item-authoring/ui/FormProvider";
-import { CounterOwnerEditLink } from "~/item-authoring/ui/CounterOwnerEditLink";
 
 let current: useItemFormNavigation.Output;
 const Probe = () => {
@@ -99,68 +96,4 @@ it("preserves an own-publication Saved return and rejects held history return af
 	});
 	expect(f.router.state.location.pathname).toBe(pathFn("view-b"));
 	releaseFn();
-});
-
-it("keeps a pending destination when a Counter edit link remains in the old Item form", async () => {
-	const gate = Promise.withResolvers<void>();
-	const LinkProbe = () => {
-		const project = useStudioProject();
-		const item = project.config.itemById.get("water");
-		if (item === undefined) throw new Error("Missing Item.");
-		const controller = useFormController({
-			initialItem: item,
-			isNew: false,
-			onInvalidSectionFn: () => undefined,
-		});
-		return (
-			<FormProvider
-				value={{
-					...controller,
-					isNew: false,
-				}}
-			>
-				<CounterOwnerEditLink
-					itemUid={item.uid}
-					counterUid="energy"
-				/>
-			</FormProvider>
-		);
-	};
-	fixture = await createFixtureFn({
-		initialPath: pathFn().replace("/identity", "/production"),
-		formViewFn: () => <LinkProbe />,
-		outsideLoaderFn: () => gate.promise,
-	});
-	const f = fixture;
-	const linkFn = () => {
-		const link = f.host.querySelector<HTMLAnchorElement>(
-			'[data-action="edit counter energy on item water"]',
-		);
-		if (link === null) throw new Error("Missing Counter edit link.");
-		return link;
-	};
-	await act(async () => linkFn().click());
-	expect(f.router.state.location.pathname).toBe(
-		"/desktop/studio/view-a/items/water/form/identity",
-	);
-	expect(f.router.state.location.search).toMatchObject({
-		counterUid: "energy",
-	});
-	await f.navigateFn(pathFn().replace("/identity", "/production"));
-	let pending!: Promise<void>;
-	await act(async () => {
-		pending = f.router.navigate({
-			href: "/outside",
-		});
-	});
-	try {
-		await vi.waitFor(() => expect(f.router.state.location.pathname).toBe("/outside"));
-		expect(linkFn().isConnected).toBe(true);
-		await act(async () => linkFn().click());
-		expect(f.router.state.location.pathname).toBe("/outside");
-	} finally {
-		gate.resolve();
-		await act(async () => pending);
-	}
-	expect(f.router.state.location.pathname).toBe("/outside");
 });

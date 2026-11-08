@@ -113,10 +113,19 @@ bounds and deltas round to hundredths; GameTime rounds to ten-thousandths of a m
 Rounding follows JS Math.round (half ties toward positive infinity), with positive zero.
 Admission checks finite raw input and the technical range before rounding: Counter is
 within ±1,000,000 and time is in [0,1440). A time rounding to midnight wraps to zero.
-Config and save admission normalize before Conditions or gameplay reads; authored Counter
-bounds still validate the resulting value without clamping or reinitializing it. Rust
+Config and save admission normalize before Conditions or gameplay reads; saved Counter
+bounds validate the resulting value without clamping or reinitializing it. Rust
 stores only the canonical integer units. TS candidate validation verifies canonical values
 without rewriting the Runtime. A zero Counter delta issues no Counter revision or fact.
+
+The project Counter catalogue owns identity and Name only. Item Counter entries seed fresh
+instances; each Runtime/Saved Counter owns its value and fixed min/max independently of
+those defaults. Admission checks catalogue membership and each receipt's own bounds.
+Only an omitted Counter endpoint is open; explicit null is rejected for initial equipment,
+saved receipts and numeric Rules. A missing numeric Counter disables its complete Condition
+before boolean AND/OR/NOT;
+`has-counter` remains a normal presence boolean. Missing Counter deltas are successful
+no-ops, while held Item admission and malformed catalogue references retain rejection.
 
 Illumination Conditions compare relative luminance derived from the ambient and local
 incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
@@ -157,7 +166,12 @@ Refusal discards attempted gameplay and releases the exact owned hold. Successfu
 Space initialization is lazy and identity-owned. Reset retains the addressed instance and
 creating Inventory binding, destroys interior work silently and evacuates a destroyed view.
 Explicit Remove/Replace instead abort root work and retire exact Self; replacement creates a
-fresh identity at the released cell. Atmosphere progress runs after Intervals for the selected
+fresh identity at the released cell. An explicit `counter-transfer` leaf copies one live
+Counter receipt captured immediately before that table's successful Replace into its exact
+newborn successor. The receipt never crosses table, branch, nested operation or pulse
+boundaries. Transfer without a successful Replace, an absent source Counter or a retired
+successor is a no-op. Other Self leaves remain tied to the retired original identity.
+Atmosphere progress runs after Intervals for the selected
 physical instances. Duration retains authored precision; each 100 ms visit earns 0.0375 game minutes rounded to four decimals. Same-target selection does
 not restart the front; retargeting starts from the previous target.
 
@@ -308,7 +322,8 @@ under [test/engine-rust](../test/engine-rust):
 - move_drop.rs: pure route geometry, transactional contacts, exact Self relocation,
   destination capacity, initialized complete-cohort placement and unchanged addressed targets.
 - lifecycle_interaction.rs: same-cell replacement, transient/persistent codec separation,
-  two-branch author/Self contexts, acknowledgement rollback and mandatory subject retirement.
+  two-branch author/Self contexts, acknowledgement rollback, mandatory subject retirement,
+  and explicit live Counter transfer with whole-plan rollback and save hydration.
 - order_outcomes.rs: captured population and gates with live payments, deferred chained
   Jobs across frozen Tick cohorts, and two-dimensional material selection/cleanup.
 - bootstrap.rs: independent fresh/save acquisition, ordered atomic startup, rich receipt

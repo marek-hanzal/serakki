@@ -168,11 +168,7 @@ export const ItemInfo = ({
 									className="flex min-w-0 items-baseline justify-between gap-4"
 								>
 									<dt className="min-w-0 truncate text-sm text-muted">
-										{translateCounterFn(
-											detail.itemUid,
-											counter.uid,
-											counter.title,
-										)}
+										{translateCounterFn(counter.uid, counter.title)}
 									</dt>
 									<dd className="shrink-0 text-sm tabular-nums text-muted">
 										{counter.min === undefined ? null : (

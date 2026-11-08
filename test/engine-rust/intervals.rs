@@ -219,11 +219,14 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
 #[test]
 fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
     let mut source = source();
+    source["config"]["counters"]
+        .as_array_mut()
+        .unwrap()
+        .extend(["fast", "slow"].map(|uid| json!({"uid":uid,"title":uid})));
     let clock = &mut source["config"]["items"]["clock"];
     clock["conditions"] = json!([]);
     clock["counters"] = json!(
-        ["fast", "slow"]
-            .map(|uid| json!({ "uid": uid, "title": uid, "initial": 0, "min": 0, "max": 1000 }))
+        ["fast", "slow"].map(|uid| json!({ "uid": uid, "initial": 0, "min": 0, "max": 1000 }))
     );
     clock["interval"] = json!([("fast", 250), ("slow", 300)].map(|(uid, period)| json!({
         "uid": uid, "intervalMs": period, "type": "roll",
@@ -232,7 +235,7 @@ fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
     })));
     let items = source["state"]["items"].as_array_mut().unwrap();
     items.retain(|item| item["id"] == "a-clock");
-    items[0]["counters"] = json!({ "fast": { "value": 0 }, "slow": { "value": 0 } });
+    items[0]["counters"] = json!({ "fast": { "value": 0, "min": 0, "max": 1000 }, "slow": { "value": 0, "min": 0, "max": 1000 } });
     items[0]["schedule"] = json!({ "fast": { "remainingMs": 50, "pulseSequence": 7 }, "slow": { "remainingMs": 100, "pulseSequence": 3 } });
     let (config, mut original) = fixture(&source);
     let mut identity = RuntimeIdentity::new("original");

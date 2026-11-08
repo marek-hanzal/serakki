@@ -4,6 +4,7 @@ import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
+import type { ReplacementCounterSource } from "~/outcome/type/ReplacementCounterSource";
 
 export namespace applyOutcomeTableFx {
 	export interface Props {
@@ -18,6 +19,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	runtime,
 }: applyOutcomeTableFx.Props) {
 	let draft = runtime;
+	let replacement: ReplacementCounterSource | undefined;
 	const effects: EngineFact.AppliedOutcome[] = [];
 	let remainingMoves = 128;
 	// Only living, unheld Move subjects consume this plan-local allowance.
@@ -34,6 +36,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 			origin: table.placementOrigin,
 			runtime: draft,
 			admitMoveFx,
+			replacement,
 		});
 		switch (result.type) {
 			case "block":
@@ -45,6 +48,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		}
 
 		draft = result.runtime;
+		replacement = result.replacement ?? replacement;
 		effects.push(...result.effects);
 	}
 	return {

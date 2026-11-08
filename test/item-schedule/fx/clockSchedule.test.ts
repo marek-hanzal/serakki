@@ -217,9 +217,27 @@ it("restores independent intervals by UID after reordering and preserves their p
 			},
 		],
 	});
-	const config = createClockConfig({
-		production: undefined,
-		counters: [
+	const config = createClockConfig(
+		{
+			production: undefined,
+			counters: [
+				"fast",
+				"fast:chance",
+				"slow",
+				"slow:chance",
+			].map((uid) => ({
+				uid,
+
+				initial: 0,
+				min: 0,
+				max: 100,
+			})),
+			interval: [
+				timerFn("fast", 200),
+				timerFn("slow", 300),
+			],
+		},
+		[
 			"fast",
 			"fast:chance",
 			"slow",
@@ -227,15 +245,8 @@ it("restores independent intervals by UID after reordering and preserves their p
 		].map((uid) => ({
 			uid,
 			title: uid,
-			initial: 0,
-			min: 0,
-			max: 100,
 		})),
-		interval: [
-			timerFn("fast", 200),
-			timerFn("slow", 300),
-		],
-	});
+	);
 	const state = Effect.runSync(
 		Effect.gen(function* () {
 			yield* spawnClockItemFx();

@@ -10,6 +10,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	const path = yield* Path.Path;
 	const input = yield* fileSystem.makeTempDirectoryScoped();
 	const config = GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			createTestMaterial("item-water", "item-water"),
 		],

@@ -125,6 +125,7 @@ it("places one random spawn on enabled cells beyond occupants with exact entropy
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...placementTestConfig,
+			counters: [],
 			meta: {
 				...placementTestConfig.meta,
 				defaultSpaceSize: {

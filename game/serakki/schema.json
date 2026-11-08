@@ -16,6 +16,13 @@
 		"config": {
 			"type": "object",
 			"properties": {
+				"counters": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/CounterSchema"
+					},
+					"description": "Project Counter identities and names; numerical defaults belong to Items."
+				},
 				"$schema": {
 					"description": "The optional JSON Schema reference used by configuration authoring tools.",
 					"type": "string",
@@ -96,6 +103,7 @@
 				}
 			},
 			"required": [
+				"counters",
 				"meta",
 				"resources",
 				"cursors",
@@ -194,6 +202,27 @@
 			],
 			"additionalProperties": false,
 			"description": "The structured project-owned gameplay version."
+		},
+		"CounterSchema": {
+			"type": "object",
+			"properties": {
+				"uid": {
+					"type": "string",
+					"minLength": 1,
+					"pattern": "^(?!__proto__$)",
+					"description": "Stable project-wide Counter identity.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"title": {
+					"description": "The English Counter name; references use UID.",
+					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
+				}
+			},
+			"required": [
+				"uid",
+				"title"
+			],
+			"additionalProperties": false
 		},
 		"IdSchema": {
 			"type": "string",
@@ -1278,9 +1307,6 @@
 							"type": "string",
 							"const": "counter"
 						},
-						"ownerItemUid": {
-							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-						},
 						"counterUid": {
 							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 						},
@@ -1291,7 +1317,6 @@
 					},
 					"required": [
 						"type",
-						"ownerItemUid",
 						"counterUid",
 						"field"
 					],
@@ -1406,13 +1431,13 @@
 					"$ref": "urn:serakki:schema:project#/$defs/ItemLightingSchema"
 				},
 				"counters": {
-					"description": "This Item's named Counters; each runtime instance owns independent values.",
+					"description": "Initial Counter values and bounds for new instances; explicit transfer may add or replace them.",
 					"x-serakki-canonical-validation": [
 						"unique-item-counter-uids"
 					],
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/CounterSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InitialCounterSchema"
 					}
 				},
 				"conditions": {
@@ -1461,8 +1486,7 @@
 			],
 			"additionalProperties": false,
 			"x-serakki-canonical-validation": [
-				"action-has-one-production-recipe",
-				"counterparty-counters-require-item-selector"
+				"action-has-one-production-recipe"
 			],
 			"description": "An ordinary Item with Production and Intervals."
 		},
@@ -1620,7 +1644,7 @@
 			],
 			"additionalProperties": false
 		},
-		"CounterSchema": {
+		"InitialCounterSchema": {
 			"type": "object",
 			"properties": {
 				"min": {
@@ -1635,41 +1659,22 @@
 					"type": "string",
 					"minLength": 1,
 					"pattern": "^(?!__proto__$)",
-					"description": "Immutable Counter UID, unique within its owning Item.",
+					"description": "Stable project-wide Counter identity.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"title": {
-					"description": "The Counter Name in English, translated through the pack text pipeline. References use its immutable UID.",
-					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
-				},
 				"initial": {
-					"description": "Required explicit initial value for a fresh instance.",
 					"$ref": "urn:serakki:schema:project#/$defs/CounterNumberSchema"
 				}
 			},
 			"required": [
 				"uid",
-				"title",
 				"initial"
 			],
 			"additionalProperties": false,
-			"anyOf": [
-				{
-					"required": [
-						"min"
-					]
-				},
-				{
-					"required": [
-						"max"
-					]
-				}
-			],
 			"x-serakki-canonical-validation": [
 				"counter-bound-ordering",
 				"counter-initial-containment"
-			],
-			"description": "An Item-local named Counter with an explicit initial value and at least one fixed gameplay bound. Bounds never change on a live instance."
+			]
 		},
 		"CounterNumberSchema": {
 			"type": "number",
@@ -1712,6 +1717,32 @@
 		"RuleSchema": {
 			"oneOf": [
 				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "has-counter"
+						},
+						"counterUid": {
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"not": {
+							"default": false,
+							"description": "Whether to negate this primitive's result.",
+							"type": "boolean"
+						},
+						"hint": {
+							"description": "Explains why this Rule blocks availability when its enclosing Condition fails.",
+							"$ref": "urn:serakki:schema:project#/$defs/NonEmptyStringSchema"
+						}
+					},
+					"required": [
+						"type",
+						"counterUid"
+					],
+					"additionalProperties": false
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.InSpaceSchema"
 				},
 				{
@@ -1734,6 +1765,11 @@
 				}
 			],
 			"description": "One anonymous boolean primitive with optional negation and one optional blocking hint for a failed enclosing Condition after negation and group evaluation."
+		},
+		"NonEmptyStringSchema": {
+			"type": "string",
+			"minLength": 1,
+			"description": "A trimmed non-empty string."
 		},
 		"rule.InSpaceSchema": {
 			"type": "object",
@@ -1762,11 +1798,6 @@
 			],
 			"additionalProperties": false,
 			"description": "Matches the active Space definition of the caller's physical origin instance, including global and Item-bound instances. Uses contextRuntime when supplied for pre-effect geometry and active definition; otherwise the pinned Runtime. Requires an admitted origin and initialized instance, not a Self Item or population query. Independent of the viewed Space. Authored in Item-owned Conditions."
-		},
-		"NonEmptyStringSchema": {
-			"type": "string",
-			"minLength": 1,
-			"description": "A trimmed non-empty string."
 		},
 		"rule.PatternSchema": {
 			"type": "object",
@@ -1964,7 +1995,7 @@
 			"x-serakki-canonical-validation": [
 				"counter-bound-ordering"
 			],
-			"description": "Compare a Counter on the exact Self Item against a numeric range. Counterparty Condition uses require an explicit Item interaction selector; own Counters remain available with Group/Any. Bounds are inclusive by default. Missing Counter state is an error."
+			"description": "Compare a Counter on the exact Self Item against a numeric range. Group/Any interactions retain their exact participant. Bounds are inclusive by default. Any missing numeric Counter read makes the entire Condition false before AND/OR/NOT."
 		},
 		"rule.RangeSchema": {
 			"type": "object",
@@ -2258,7 +2289,7 @@
 					"description": "The dragged Item defines Apply and runs its branch first. The target Item defines Receive and runs the receiver branch first. A matching Apply takes precedence over Receive. Rejection of the selected interaction never falls through. Both branches commit together."
 				},
 				"selector": {
-					"description": "Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target. Counterparty Counter Outcomes and Condition uses require an explicit Item selector; the defining Item retains its own Counters with every selector.",
+					"description": "Selects the target for Apply or the incoming dragged Item for Receive. Apply Any intentionally shadows every Receive rule on the target. Counter Rules and Outcomes use the exact branch participant with Item, Group or Any selectors.",
 					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
 				}
 			},
@@ -2314,6 +2345,9 @@
 					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
 				},
 				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterTransferOutcomeSchema"
+				},
+				{
 					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
 				},
 				{
@@ -2365,7 +2399,28 @@
 				"delta"
 			],
 			"additionalProperties": false,
-			"description": "Apply a signed Counter change on exact Self, including the participant of an Apply/Receive branch. Counterparty changes require an explicit Item interaction selector; own Counters remain available with Group/Any. The change saturates against its definition's fixed bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+			"description": "Apply a signed Counter change on exact Self, including the participant of an Apply/Receive branch. Group/Any interactions retain their exact participant. Missing Counter is a successful no-op; existing values saturate against their instance-owned bounds in authored order. It does not require sufficient stock or remove an Item at zero."
+		},
+		"CounterTransferOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "counter-transfer"
+				},
+				"counterUid": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"counterUid"
+			],
+			"additionalProperties": false,
+			"description": "Copy one Counter's value and bounds from exact Self immediately before its successful Replace to that replacement, within this plan only. No prior Replace or missing source Counter is a no-op. Other Self operations retain their original identity."
 		},
 		"OrderOutcomeSchema": {
 			"type": "object",
@@ -2923,7 +2978,7 @@
 				"itemUid"
 			],
 			"additionalProperties": false,
-			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers, even for the same definition. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
+			"description": "Remove exact Board Self through ordinary ownership cleanup and create a fresh independent Item at its released cell. Nothing transfers implicitly, even for the same definition. A later explicit Counter Transfer in this plan can initialize its exact successor from the live pre-removal Self. Cleanup and exact placement must all succeed atomically. Later Self operations retain the retired original identity and do nothing."
 		},
 		"InteractionRollsSchema": {
 			"type": "object",
@@ -3134,6 +3189,9 @@
 			"anyOf": [
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterTransferOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"

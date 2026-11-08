@@ -8,7 +8,7 @@ import {
 	Map as MapIcon,
 	Trash2,
 } from "lucide-react";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
 import { StudioCollectionOption } from "~/studio-control/ui/StudioCollectionOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
@@ -63,7 +63,7 @@ const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Outpu
 			)
 			.with(
 				{
-					type: "counter",
+					type: P.union("counter", "counter-transfer"),
 				},
 				() => {
 					counters.push(label);

@@ -66,13 +66,12 @@ describe("createFormSchema", () => {
 		});
 		expect(result.success).toBe(true);
 	});
-	it("blocks removal of a Counter used as another Item interaction participant", () => {
+	it("permits removing initial equipment while catalogue interaction references remain valid", () => {
 		const water = {
 			...studioTestConfig.items.water,
 			counters: [
 				{
 					uid: "stock",
-					title: "Stock",
 					initial: 1,
 					min: 0,
 					max: 1,
@@ -81,6 +80,12 @@ describe("createFormSchema", () => {
 		};
 		const config = prepareGameConfigFn({
 			...studioTestConfig,
+			counters: [
+				{
+					uid: "stock",
+					title: "Stock",
+				},
+			],
 			items: {
 				...studioTestConfig.items,
 				water,
@@ -110,6 +115,12 @@ describe("createFormSchema", () => {
 				},
 			},
 		});
+		config.counters = [
+			{
+				uid: "stock",
+				title: "Stock",
+			},
+		];
 		const validate = createItemAuthoringValidatorFn(config);
 		expect(validate(water)).toEqual([]);
 		expect(
@@ -117,13 +128,6 @@ describe("createFormSchema", () => {
 				...water,
 				counters: [],
 			}),
-		).toEqual([
-			expect.objectContaining({
-				path: [
-					"counters",
-				],
-				message: expect.stringContaining("stock"),
-			}),
-		]);
+		).toEqual([]);
 	});
 });

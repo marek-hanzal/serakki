@@ -14,6 +14,12 @@ const configFn = () => {
 	const base = createJobTestConfig();
 	return GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		],
 		items: {
 			...base.items,
 			water: {
@@ -22,7 +28,6 @@ const configFn = () => {
 				counters: [
 					{
 						uid: "charge",
-						title: "Charge",
 						min: 0,
 						max: 10,
 						initial: 0,
@@ -81,6 +86,12 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 			createGameWorkerTransportFixtureFx().pipe(Scope.provide(scope)),
 		);
 		const config = configFn();
+		config.counters = [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		];
 		const client = await Effect.runPromise(
 			createGameWorkerClientFx({
 				sessionId: crypto.randomUUID(),

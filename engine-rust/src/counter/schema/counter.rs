@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::engine_error::{EngineError, ErrorKind};
 
@@ -7,6 +7,14 @@ use crate::engine_error::{EngineError, ErrorKind};
 pub struct CounterNumber(i64);
 
 impl CounterNumber {
+    /// Serde's Option normally erases explicit null. Only an omitted endpoint is unbounded.
+    pub(crate) fn deserialize_optional<'de, D>(deserializer: D) -> Result<Option<Self>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Self::deserialize(deserializer).map(Some)
+    }
+
     pub fn hundredths(self) -> i64 {
         self.0
     }
@@ -63,11 +71,25 @@ impl From<CounterNumber> for f64 {
 #[serde(deny_unknown_fields)]
 pub struct CounterState {
     pub value: CounterNumber,
+    #[serde(
+        default,
+        deserialize_with = "CounterNumber::deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub min: Option<CounterNumber>,
+    #[serde(
+        default,
+        deserialize_with = "CounterNumber::deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub max: Option<CounterNumber>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct CounterDefinition {
     pub uid: String,
+    #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
     pub min: Option<CounterNumber>,
+    #[serde(default, deserialize_with = "CounterNumber::deserialize_optional")]
     pub max: Option<CounterNumber>,
 }

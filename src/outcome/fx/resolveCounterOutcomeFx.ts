@@ -1,3 +1,4 @@
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect } from "effect";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -17,10 +18,8 @@ export const resolveCounterOutcomeFx = Effect.fnUntraced(function* ({
 		...context,
 		runtime,
 	});
-	if (
-		!Object.hasOwn(item.counters ?? {}, outcome.counterUid) ||
-		!item.item.counters?.some((counter) => counter.uid === outcome.counterUid)
-	)
+	const config = yield* GameConfigFx;
+	if (!config.counters.some(({ uid }) => uid === outcome.counterUid))
 		return yield* new CounterEvaluationError({
 			itemId: item.id,
 			counterUid: outcome.counterUid,

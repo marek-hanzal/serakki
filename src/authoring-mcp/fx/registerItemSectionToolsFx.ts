@@ -126,6 +126,19 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 										title,
 									})),
 							)
+							.with(
+								P.array({
+									uid: P.string,
+								}),
+								(entries) =>
+									entries.map(({ uid }) => ({
+										uid,
+										title:
+											project.config.counters.find(
+												(counter) => counter.uid === uid,
+											)?.title ?? uid,
+									})),
+							)
 							.otherwise(() => []);
 						const text = JSON.stringify({
 							...input,

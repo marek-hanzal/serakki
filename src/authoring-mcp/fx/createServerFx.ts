@@ -404,7 +404,7 @@ const readItemSectionsFn = (item: ItemSchema.Type, token: string) => {
 	const formatLineCountFn = (count: number | undefined) =>
 		count === undefined ? undefined : formatCountFn(count, "Line");
 
-	addCollectionFn("Counters", "counters", item.counters?.length || undefined);
+	addCollectionFn("Initial Counters", "counters", item.counters?.length || undefined);
 	addCollectionFn("Conditions", "conditions", item.conditions.length || undefined);
 	addCollectionFn(
 		"Production",

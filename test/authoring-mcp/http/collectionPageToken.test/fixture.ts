@@ -13,6 +13,7 @@ export const createCollectionProjectFixtureFn = (repository: McpHarness["reposit
 			repository.createProjectFx({
 				config: {
 					...base,
+					counters: [],
 					meta: {
 						...base.meta,
 						id,

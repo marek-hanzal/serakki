@@ -17,6 +17,7 @@ export const projectFn = (
 		]),
 	];
 	const config = GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			"art",
 		].map((uid) => createTestMaterial(uid, uid)),

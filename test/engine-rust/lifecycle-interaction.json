@@ -100,7 +100,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 4,
 						"min": 0,
 						"max": 10
@@ -213,7 +212,6 @@
 				"counters": [
 					{
 						"uid": "charge",
-						"title": "Charge",
 						"initial": 2,
 						"min": 0,
 						"max": 10
@@ -290,7 +288,13 @@
 				},
 				"conditions": []
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "charge",
+				"title": "Charge"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -326,7 +330,9 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 4
+						"value": 4,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"schedule": {
@@ -352,7 +358,9 @@
 				},
 				"counters": {
 					"charge": {
-						"value": 2
+						"value": 2,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"interactionSequence": 7

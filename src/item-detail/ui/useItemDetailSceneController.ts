@@ -110,7 +110,9 @@ export const useItemDetailSceneController = ({
 			description: item.description,
 			counters: projection.counters.map((counter) => ({
 				...counter,
-				title: item.counters?.find(({ uid }) => uid === counter.uid)?.title ?? counter.uid,
+				title:
+					game.config.counters.find(({ uid }) => uid === counter.uid)?.title ??
+					counter.uid,
 			})),
 			lines: projection.lines.map((line) => Effect.runSync(readLineFx(item, line))),
 			canMake: projection.canMake,

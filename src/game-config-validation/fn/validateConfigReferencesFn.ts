@@ -1,10 +1,8 @@
-import { readInteractionCounterIssuesFn } from "~/item-definition/fn/readInteractionCounterIssuesFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { readOutcomeRollSourceFn } from "~/outcome/fn/readOutcomeRollSourceFn";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
-import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readAuthoredSpaceReferencesFn } from "~/game-config-validation/fn/readAuthoredSpaceReferencesFn";
 import { isMatching, match, P } from "ts-pattern";
 
@@ -305,35 +303,33 @@ const validateConditionReferencesFn = ({
 				],
 	);
 
-const validateCounterOwnersFn = ({
-	owners,
+const validateCounterReferenceFn = ({
+	config,
 	counterUid,
 	path,
 	source,
 }: {
-	readonly owners: readonly (ItemSchema.Type | undefined)[];
+	readonly config: GameConfig;
 	readonly counterUid: string;
 	readonly path: DiagnosticPathSchema.Type;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type =>
-	owners.flatMap((owner) =>
-		owner === undefined || owner.counters?.some(({ uid }) => uid === counterUid)
-			? []
-			: [
-					{
-						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-						severity: DiagnosticSeverityEnumSchema.enum.Error,
-						path: [
-							...path,
-							"counterUid",
-						],
-						source,
-						reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
-						referenceId: counterUid,
-						message: `Counter ${counterUid} does not exist on Item ${owner.title}.`,
-					},
-				],
-	);
+	config.counters.some(({ uid }) => uid === counterUid)
+		? []
+		: [
+				{
+					code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					path: [
+						...path,
+						"counterUid",
+					],
+					source,
+					reference: DiagnosticRecordEntityEnumSchema.enum.Counter,
+					referenceId: counterUid,
+					message: `Counter ${counterUid} does not exist in the project catalog.`,
+				},
+			];
 
 const validateOutcomeFn = ({
 	config,
@@ -375,12 +371,12 @@ const validateOutcomeFn = ({
 		)
 		.with(
 			{
-				type: "counter",
+				type: P.union("counter", "counter-transfer"),
 			},
 			(drop) => {
 				diagnostics.push(
-					...validateCounterOwnersFn({
-						owners: selfItems,
+					...validateCounterReferenceFn({
+						config,
 						counterUid: drop.counterUid,
 						path,
 						source,
@@ -607,51 +603,53 @@ const validateOutcomeReferencesFn = ({
 const validateItemLogicReferencesFn = ({
 	config,
 	groups,
-	items,
 	item,
 	itemUid,
 	source,
 }: {
 	config: GameConfig;
 	groups: ReadonlySet<string>;
-	items: readonly ItemSchema.Type[];
 	item: ItemSchema.Type;
 	itemUid: string;
 	source?: string;
 }): GameDiagnosticsSchema.Type => {
-	const diagnostics: GameDiagnosticsSchema.Type = readInteractionCounterIssuesFn(item).map(
-		({ path, message }) => ({
-			code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
-			severity: DiagnosticSeverityEnumSchema.enum.Error,
-			issueCode: "invalid-line-context",
+	const diagnostics: GameDiagnosticsSchema.Type = [];
+	for (const [index, initial] of (item.counters ?? []).entries()) {
+		for (const issue of validateCounterReferenceFn({
+			config,
+			counterUid: initial.uid,
 			path: [
 				"items",
 				itemUid,
-				...path,
+				"counters",
+				index,
 			],
 			source,
-			message,
-		}),
-	);
+		}))
+			diagnostics.push({
+				...issue,
+				path: [
+					"items",
+					itemUid,
+					"counters",
+					index,
+					"uid",
+				],
+			});
+	}
 	for (const [conditionIndex, condition] of item.conditions.entries()) {
-		let counterSubjects: readonly ItemSchema.Type[] | undefined;
 		for (const { node: rule, path: nodePath } of readConditionNodesFn(condition.root)) {
 			if (
 				isMatching(
 					{
-						type: "counter",
+						type: P.union("counter", "has-counter"),
 					},
 					rule,
 				)
 			) {
-				counterSubjects ??= readItemConditionSubjectsFn({
-					item,
-					items,
-					conditionUid: condition.uid,
-				}).subjects;
 				diagnostics.push(
-					...validateCounterOwnersFn({
-						owners: counterSubjects,
+					...validateCounterReferenceFn({
+						config,
 						counterUid: rule.counterUid,
 						path: [
 							"items",
@@ -1061,7 +1059,6 @@ export const validateConfigReferencesFn = ({
 			...validateItemLogicReferencesFn({
 				config,
 				groups,
-				items,
 				item,
 				itemUid,
 				source,

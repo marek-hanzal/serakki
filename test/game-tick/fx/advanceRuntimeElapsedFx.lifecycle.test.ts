@@ -22,6 +22,12 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 	if (production === undefined) throw new Error("Expected producer fixture.");
 	const config = GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "energy",
+				title: "Energy",
+			},
+		],
 		items: {
 			...base.items,
 			forge: {
@@ -41,7 +47,6 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy",
 						initial: 5,
 						min: 0,
 						max: 10,
@@ -167,9 +172,13 @@ it("publishes a temporary item's lifecycle only across boundaries exposing its i
 			itemUid: "completionOutput",
 			counterUid: "energy",
 			previous: {
+				min: 0,
+				max: 10,
 				value: 5,
 			},
 			state: {
+				min: 0,
+				max: 10,
 				value: 4,
 			},
 		},

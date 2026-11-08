@@ -17,6 +17,12 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 const base = createJobTestConfig();
 const config = GameConfigSchema.parse({
 	...base,
+	counters: [
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+	],
 	items: {
 		...base.items,
 		forge: {
@@ -24,7 +30,6 @@ const config = GameConfigSchema.parse({
 			counters: [
 				{
 					uid: "energy",
-					title: "Energy",
 					min: 0,
 					max: 2,
 					initial: 2,

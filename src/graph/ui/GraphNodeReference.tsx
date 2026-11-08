@@ -46,10 +46,30 @@ export const GraphNodeReference = ({
 	const atmosphereUid = id.startsWith("atmosphere:") ? id.slice("atmosphere:".length) : undefined;
 	const atmosphere = project.config.atmospheres.find((entry) => entry.uid === atmosphereUid);
 
+	if (id.startsWith("counter:")) {
+		const uid = id.slice("counter:".length);
+		const counter = project.config.counters.find((entry) => entry.uid === uid);
+		return counter === undefined ? (
+			<span className="break-words text-sm">{node?.title ?? uid} · Missing reference</span>
+		) : (
+			<ButtonLink
+				data-action={`open counter ${uid}`}
+				from={studioEntry}
+				className={className}
+				to="./counters/$counterUid/detail"
+				params={{
+					projectId: project.projectId,
+					counterUid: uid,
+				}}
+			>
+				{counter.title}
+			</ButtonLink>
+		);
+	}
 	const logic = match(node)
 		.with(
 			{
-				kind: P.union("ruleset", "condition", "counter"),
+				kind: P.union("ruleset", "condition"),
 				ownerItemUid: P.string,
 				localUid: P.string,
 			},
@@ -58,7 +78,6 @@ export const GraphNodeReference = ({
 				const entries = match(node.kind)
 					.with("ruleset", () => owner?.conditions.flatMap(groupsFn))
 					.with("condition", () => owner?.conditions)
-					.with("counter", () => owner?.counters)
 					.exhaustive();
 				const entry = entries?.find(({ uid }) => uid === node.localUid);
 				return entry === undefined || owner === undefined
@@ -75,7 +94,6 @@ export const GraphNodeReference = ({
 		const sectionId = {
 			ruleset: "conditions",
 			condition: "conditions",
-			counter: "identity",
 		}[logic.node.kind];
 		const search = match(logic.node.kind)
 			.with("ruleset", () => ({
@@ -86,9 +104,6 @@ export const GraphNodeReference = ({
 			}))
 			.with("condition", () => ({
 				conditionUid: logic.entry.uid,
-			}))
-			.with("counter", () => ({
-				counterUid: logic.entry.uid,
 			}))
 			.exhaustive();
 		return (

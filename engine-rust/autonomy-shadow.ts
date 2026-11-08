@@ -110,7 +110,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 						counters: [
 							{
 								uid: "hits",
-								title: "Hits",
 								initial: 0,
 								min: 0,
 								max: 1,
@@ -168,6 +167,8 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 				counters: {
 					hits: {
 						value: 0,
+						min: 0,
+						max: 1,
 					},
 				},
 				location: {

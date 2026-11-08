@@ -17,7 +17,7 @@ const createLocaleFn = (
 	const items = new Map<string, FieldTranslations>();
 	const lines = new Map<string, FieldTranslations>();
 	const hints = new Map<string, Map<string, Map<string, string>>>();
-	const counters = new Map<string, Map<string, string>>();
+	const counters = new Map<string, string>();
 	for (const entry of config.translations?.[language] ?? []) {
 		if (
 			entry.translation.trim().length === 0 ||
@@ -30,9 +30,7 @@ const createLocaleFn = (
 					type: "counter",
 				},
 				(target) => {
-					const owner = counters.get(target.ownerItemUid) ?? new Map<string, string>();
-					owner.set(target.counterUid, entry.translation);
-					counters.set(target.ownerItemUid, owner);
+					counters.set(target.counterUid, entry.translation);
 				},
 			)
 			.with(
@@ -85,8 +83,7 @@ const createLocaleFn = (
 		translateLineFn: (lineUid, field, source) => lines.get(lineUid)?.[field] ?? source,
 		translateHintFn: (ownerItemUid, conditionUid, source) =>
 			hints.get(ownerItemUid)?.get(conditionUid)?.get(source) ?? source,
-		translateCounterFn: (ownerItemUid, counterUid, source) =>
-			counters.get(ownerItemUid)?.get(counterUid) ?? source,
+		translateCounterFn: (counterUid, source) => counters.get(counterUid) ?? source,
 	};
 };
 

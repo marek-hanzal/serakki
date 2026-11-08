@@ -100,7 +100,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy A",
 						initial: 2,
 						min: 0,
 						max: 10,
@@ -116,7 +115,11 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 					{
 						uid: "detached-charge",
 						title: "Detached charge",
-						root: counterRule,
+						root: {
+							type: "has-counter",
+							counterUid: "energy",
+							not: false,
+						},
 					},
 				],
 				production: {
@@ -145,7 +148,6 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				counters: [
 					{
 						uid: "energy",
-						title: "Energy B",
 						initial: -1,
 						max: 5,
 					},
@@ -173,6 +175,12 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			}),
 		}),
 	);
+	config.counters = [
+		{
+			uid: "energy",
+			title: "Energy A",
+		},
+	];
 	const owner = await Effect.runPromise(createProjectSqlFx());
 	try {
 		await Effect.runPromise(
@@ -254,7 +262,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				roll_index: null,
 				outcome_index: 0,
 				type: "counter",
-				counter_node: 'counter:["B","energy"]',
+				counter_node: "counter:energy",
 			},
 		]);
 		const raw = await Effect.runPromise(
@@ -321,22 +329,21 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 				kind: "query",
 				format: "jsonl",
 				params: [],
-				query: `SELECT r.owner_item_uid,c.owner_item_uid AS counter_owner_item_uid,c.title,c.initial_value,c.minimum,c.maximum,r.minimum_inclusive,
-			(SELECT minimum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_minimum,
-			(SELECT maximum FROM counters WHERE owner_item_uid='A' AND uid='energy') AS owner_maximum,
-			(SELECT count(*) FROM counter_rules d LEFT JOIN graph_edges de
+				query: `SELECT r.owner_item_uid,c.uid AS counter_uid,c.title,b.initial_value,b.minimum,b.maximum,r.minimum_inclusive,
+			(SELECT minimum FROM initial_counters WHERE owner_item_uid='A' AND counter_uid='energy') AS owner_minimum,
+			(SELECT maximum FROM initial_counters WHERE owner_item_uid='A' AND counter_uid='energy') AS owner_maximum,
+			(SELECT count(*) FROM counter_rules d JOIN graph_edges de
 			 ON de.kind='rule-counter' AND de.source_json=json_insert(d.source_json,'$[#]','counterUid')
-			 WHERE d.condition_uid='detached-charge' AND de.id IS NULL) AS detached_rules
-			FROM counter_rules r JOIN graph_edges e
-			 ON e.kind='rule-counter' AND e.source_json=json_insert(r.source_json,'$[#]','counterUid')
-			JOIN graph_nodes n ON n.id=e.to_id
-			JOIN counters c ON c.owner_item_uid=json_extract(n.json,'$.ownerItemUid') AND c.uid=r.counter_uid`,
+			 WHERE d.condition_uid='detached-charge' AND d.type='has-counter') AS detached_rules
+			FROM counter_rules r JOIN counters c ON c.uid=r.counter_uid
+			JOIN initial_counters b ON b.counter_uid=c.uid AND b.owner_item_uid='B'
+			WHERE r.condition_uid='counterparty-charge' AND r.type='counter' `,
 			}),
 		);
 		expect(JSON.parse(counter)).toEqual({
 			owner_item_uid: "A",
-			counter_owner_item_uid: "B",
-			title: "Energy B",
+			counter_uid: "energy",
+			title: "Energy A",
 			initial_value: -1,
 			minimum: null,
 			maximum: 5,

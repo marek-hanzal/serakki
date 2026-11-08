@@ -13,6 +13,12 @@ const interval = {
 };
 export const loaded = prepareGameConfigFn({
 	...startTestConfig,
+	counters: [
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+	],
 	items: {
 		...startTestConfig.items,
 		tree: {
@@ -27,7 +33,6 @@ export const loaded = prepareGameConfigFn({
 			counters: [
 				{
 					uid: "energy",
-					title: "Energy",
 					initial: 2,
 					min: 0,
 					max: 10,
@@ -77,6 +82,8 @@ export const createRuntimeFn = (): RuntimeSchema.Type => ({
 		},
 		counters: {
 			energy: {
+				min: 0,
+				max: 10,
 				value: 2,
 			},
 		},

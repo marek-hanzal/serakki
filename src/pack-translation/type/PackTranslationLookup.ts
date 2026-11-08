@@ -16,9 +16,5 @@ export interface PackTranslationLookup {
 		conditionUid: string,
 		source: string,
 	) => string;
-	readonly translateCounterFn: (
-		ownerItemUid: string,
-		counterUid: string,
-		source: string,
-	) => string;
+	readonly translateCounterFn: (counterUid: string, source: string) => string;
 }

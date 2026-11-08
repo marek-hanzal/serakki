@@ -8,7 +8,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -864,7 +864,15 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 		],
 	});
 	const invalid = structuredClone(fixture.state);
-	delete invalid.items.find((item) => item.id === "owner")?.counters;
+	const invalidSavedOwner = invalid.items.find((item) => item.id === "owner");
+	assert.ok(invalidSavedOwner);
+	invalidSavedOwner.counters = {
+		foreign: {
+			value: 1,
+			min: 0,
+			max: 10,
+		},
+	};
 	traces.push({
 		name: "invalid-saved-receipt",
 		config: fixture.config,
@@ -1575,11 +1583,191 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			],
 		});
 	}
+	// Raw saved endpoints cross independent WASM admission without TS normalization first.
+	// Invalid cases supply the same empty identity tape as TS shape rejection, so identity
+	// exhaustion cannot masquerade as validation of explicit null.
+	const counterBoundAdmission = [];
+	for (const [name, counter, accepted] of [
+		[
+			"bounded",
+			{
+				value: 4,
+				min: 0,
+				max: 10,
+			},
+			true,
+		],
+		[
+			"omitted-min",
+			{
+				value: 4,
+				max: 10,
+			},
+			true,
+		],
+		[
+			"omitted-max",
+			{
+				value: 4,
+				min: 0,
+			},
+			true,
+		],
+		[
+			"null-min",
+			{
+				value: 4,
+				min: null,
+				max: 10,
+			},
+			false,
+		],
+		[
+			"null-max",
+			{
+				value: 4,
+				min: 0,
+				max: null,
+			},
+			false,
+		],
+	] as const) {
+		const state = {
+			...fixture.state,
+			items: fixture.state.items.map((item) =>
+				item.id === "owner"
+					? {
+							...item,
+							counters: {
+								charge: counter,
+							},
+						}
+					: item,
+			),
+		};
+		assert.equal(StateSchema.safeParse(state).success, accepted, `${name}: TS saved bounds`);
+		const source = JSON.stringify({
+			config: fixture.config,
+			initial: {
+				kind: "restore",
+				state,
+			},
+			seed: name,
+			identityNamespace: name,
+			preferences: {
+				simpleMode: false,
+				cheats: false,
+			},
+		});
+		if (accepted) {
+			const rust = WasmEngine.from_session_json(
+				source,
+				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
+			);
+			try {
+				const receipt = readRecordedFn(rust.bootstrap_json());
+				assert.deepEqual(
+					receipt.state.items.find(({ id }) => id === "owner")?.counters?.charge,
+					counter,
+				);
+			} finally {
+				rust.free();
+			}
+		} else {
+			assert.throws(
+				() => WasmEngine.from_session_json(source, "[]"),
+				(cause: unknown) => {
+					const error = RustErrorSchema.parse(cause);
+					assert.equal(error.code, "invalid-runtime");
+					assert.notEqual(error.domainTag, "IdentityReplayError");
+					return true;
+				},
+			);
+		}
+		counterBoundAdmission.push({
+			name,
+			accepted,
+		});
+	}
+	const counterMapAdmission = [];
+	for (const [name, accepted] of [
+		[
+			"omitted-counters",
+			true,
+		],
+		[
+			"null-counters",
+			false,
+		],
+	] as const) {
+		const state = {
+			...fixture.state,
+			items: fixture.state.items.map((item) => {
+				if (item.id !== "owner") return item;
+				const withoutCounters = {
+					...item,
+				};
+				delete withoutCounters.counters;
+				return accepted
+					? withoutCounters
+					: {
+							...withoutCounters,
+							counters: null,
+						};
+			}),
+		};
+		assert.equal(StateSchema.safeParse(state).success, accepted, `${name}: TS saved map`);
+		const source = JSON.stringify({
+			config: fixture.config,
+			initial: {
+				kind: "restore",
+				state,
+			},
+			seed: name,
+			identityNamespace: name,
+			preferences: {
+				simpleMode: false,
+				cheats: false,
+			},
+		});
+		if (accepted) {
+			const rust = WasmEngine.from_session_json(
+				source,
+				JSON.stringify(state.items.map((_, index) => `${name}:${index}`)),
+			);
+			try {
+				assert.equal(
+					readRecordedFn(rust.bootstrap_json()).state.items.find(
+						({ id }) => id === "owner",
+					)?.counters,
+					undefined,
+				);
+			} finally {
+				rust.free();
+			}
+		} else {
+			assert.throws(
+				() => WasmEngine.from_session_json(source, "[]"),
+				(cause: unknown) => {
+					const error = RustErrorSchema.parse(cause);
+					assert.equal(error.code, "invalid-runtime");
+					assert.notEqual(error.domainTag, "IdentityReplayError");
+					return true;
+				},
+			);
+		}
+		counterMapAdmission.push({
+			name,
+			accepted,
+		});
+	}
 	const rows = [];
 	for (const trace of traces) rows.push(yield* runTraceFx(trace));
 	return {
 		traces: rows,
 		independentBootstrap: true,
+		counterBoundAdmission,
+		counterMapAdmission,
 		rawResults: true,
 		completeIdentityReplay: true,
 	};

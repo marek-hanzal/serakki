@@ -21,6 +21,7 @@ const simpleItem = ({ id }: { id: string }) => {
 };
 
 export const placementTestConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"origin",
 		"blocker",

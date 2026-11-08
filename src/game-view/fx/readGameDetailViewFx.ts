@@ -342,24 +342,20 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 								runtime,
 							},
 			}),
-			counters: (item.counters ?? []).flatMap((counter) => {
-				const state =
-					retained === undefined
-						? {
-								value: counter.initial,
-							}
-						: retained.counters?.[counter.uid];
-				return state === undefined
-					? []
-					: [
-							{
-								uid: counter.uid,
-								value: state.value,
-								min: counter.min,
-								max: counter.max,
-							},
-						];
-			}),
+			counters:
+				retained === undefined
+					? (item.counters ?? []).map((counter) => ({
+							uid: counter.uid,
+							value: counter.initial,
+							min: counter.min,
+							max: counter.max,
+						}))
+					: Object.entries(retained.counters ?? {}).map(([uid, counter]) => ({
+							uid,
+							value: counter.value,
+							min: counter.min,
+							max: counter.max,
+						})),
 			activeJob:
 				activeJob === undefined
 					? undefined

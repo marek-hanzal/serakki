@@ -5,6 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { RangeSchema } from "~/production-condition/schema/RangeSchema";
 import { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
+import { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
 import { PatternRuleSchema } from "~/rule/schema/PatternRuleSchema";
 
 const fields = {
@@ -17,6 +18,7 @@ const fields = {
 /** Anonymous boolean facts; the enclosing Condition owns their reuse. */
 export const RuleSchema = z
 	.discriminatedUnion("type", [
+		HasCounterRuleSchema.extend(fields),
 		z
 			.object({
 				type: z.literal("in-space"),

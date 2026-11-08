@@ -16,6 +16,8 @@ import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import { forceRemoveRuntimeItemFx } from "~/game-runtime/fx/forceRemoveRuntimeItemFx";
+import type { ReplacementCounterSource } from "~/outcome/type/ReplacementCounterSource";
+import { applyCounterTransferFx } from "./applyCounterTransferFx";
 
 export namespace applyOutcomeFx {
 	export interface Props {
@@ -23,6 +25,7 @@ export namespace applyOutcomeFx {
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly admitMoveFx?: Effect.Effect<boolean>;
+		readonly replacement?: ReplacementCounterSource;
 	}
 
 	export type Result =
@@ -30,6 +33,7 @@ export namespace applyOutcomeFx {
 				readonly type: "success";
 				readonly runtime: RuntimeSchema.Type;
 				readonly effects: readonly EngineFact.AppliedOutcome[];
+				readonly replacement?: ReplacementCounterSource;
 		  }
 		| {
 				readonly type: "block";
@@ -43,9 +47,11 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 	origin,
 	runtime,
 	admitMoveFx,
+	replacement,
 }: applyOutcomeFx.Props) {
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
+		let replaced: ReplacementCounterSource | undefined;
 		const effects: EngineFact.AppliedOutcome[] = [];
 
 		if (!Object.hasOwn(runtime.spaceUidByInstance, origin.space))
@@ -55,6 +61,13 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 				effects,
 			} satisfies applyOutcomeFx.Result;
 		switch (outcome.type) {
+			case "counter-transfer":
+				draft = yield* applyCounterTransferFx({
+					runtime: draft,
+					outcome,
+					replacement,
+				});
+				break;
 			case "order": {
 				yield* Effect.gen(function* () {
 					const accepted = yield* applyOrderOutcomeFx({
@@ -117,6 +130,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 						runtime: draft,
 					});
 					draft = applied.runtime;
+					replaced = applied.replacement;
 					if (applied.facts.length > 0)
 						effects.push({
 							type: "replace",
@@ -285,6 +299,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 			type: "success",
 			runtime: draft,
 			effects,
+			replacement: replaced,
 		} satisfies applyOutcomeFx.Result;
 	}).pipe(
 		Effect.catchTags({

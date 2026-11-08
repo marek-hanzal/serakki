@@ -41,6 +41,7 @@ const palette = {
 };
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [],
 	atmospheres: [
 		{

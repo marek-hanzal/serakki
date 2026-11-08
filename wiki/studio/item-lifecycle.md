@@ -11,7 +11,7 @@
 
 In **[Replace](../glossary.md#replace)**, choose the new definition with **[Item](../glossary.md#item)**. Even choosing the same definition creates a new copy:
 
-- [Counters](../glossary.md#counter) start at their **Initial values**; timers start fresh.
+- [Counters](../glossary.md#counter) start from **Initial Counters**; timers start fresh. Add **Transfer Counter** after Replace for each prior Counter value and bounds that should continue.
 - Old [Jobs](../glossary.md#job) are cancelled. Interaction history does not transfer.
 - Owned [Inventories](../glossary.md#inventory) and their nested contents are destroyed.
 - Replacing an Item held by the player ends that drag.
@@ -22,7 +22,7 @@ Replace can cancel busy work. Its new copy uses the released cell. A running Job
 
 ## Later Outcomes keep their original subject
 
-After **[Replace](../glossary.md#replace)** or **[Remove](../glossary.md#remove)**, later [Self](../glossary.md#self) operations do nothing. **Replace → [Move](../glossary.md#move)**, **[Counter](../glossary.md#counter) [Outcome](../glossary.md#outcome)**, or **[Order](../glossary.md#order) → Self** still address the retired original; they do not affect the fresh copy.
+After **[Replace](../glossary.md#replace)** or **[Remove](../glossary.md#remove)**, later ordinary [Self](../glossary.md#self) operations do nothing. **Transfer Counter** is an explicit exception with its own target: the exact successful Replace successor within that same plan. **Replace → [Move](../glossary.md#move)**, **[Counter](../glossary.md#counter) [Outcome](../glossary.md#outcome)**, or **[Order](../glossary.md#order) → Self** still address the retired original; they do not affect the fresh copy.
 
 Ordinary [Item](../glossary.md#item) creation can still use the captured placement anchor. A configured [Apply](../glossary.md#apply) / [Receive](../glossary.md#receive) branch that loses its required participant instead rejects the entire interaction, even when the replacement uses the same definition.
 

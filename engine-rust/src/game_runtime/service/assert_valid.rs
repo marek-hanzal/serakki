@@ -114,10 +114,10 @@ pub fn assert_valid(state: &CheckpointState, config: &GameConfig) -> Result<(), 
     {
         result.issues.push(RuntimeCheckIssue::SpaceSimulationCursor);
     }
-    for (item, definition) in state.items.iter().zip(&definitions) {
+    for item in &state.items {
         result
             .issues
-            .extend(counter_validation::check(item, &definition.counters));
+            .extend(counter_validation::check(item, &config.counter_uids));
     }
     result
         .issues

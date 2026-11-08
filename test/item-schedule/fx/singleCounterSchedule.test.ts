@@ -35,9 +35,13 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 									itemUid: "clock",
 									counterUid: "hits",
 									previous: {
+										min: 0,
+										max: 1,
 										value: 0,
 									},
 									state: {
+										min: 0,
+										max: 1,
 										value: 1,
 									},
 								},
@@ -66,34 +70,41 @@ it("keeps ordered Self Counter pulse facts and pinned snapshots intact through s
 			expect(first.runtime).toEqual(pinned);
 		}).pipe(
 			useGameFx({
-				config: createClockConfig({
-					production: undefined,
-					ui: "detail",
-					trigger: "open",
-					counters: [
+				config: createClockConfig(
+					{
+						production: undefined,
+						ui: "detail",
+						trigger: "open",
+						counters: [
+							{
+								uid: "hits",
+								min: 0,
+								max: 1,
+								initial: 0,
+							},
+						],
+						interval: [
+							{
+								uid: "pulse",
+								intervalMs: 100,
+								type: "sequence",
+								outcome: [
+									{
+										type: "counter",
+										counterUid: "hits",
+										delta: 2,
+									},
+								],
+							},
+						],
+					},
+					[
 						{
 							uid: "hits",
 							title: "Hits",
-							min: 0,
-							max: 1,
-							initial: 0,
 						},
 					],
-					interval: [
-						{
-							uid: "pulse",
-							intervalMs: 100,
-							type: "sequence",
-							outcome: [
-								{
-									type: "counter",
-									counterUid: "hits",
-									delta: 2,
-								},
-							],
-						},
-					],
-				}),
+				),
 			}),
 		),
 	);

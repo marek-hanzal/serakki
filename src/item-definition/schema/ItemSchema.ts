@@ -1,4 +1,3 @@
-import { readInteractionCounterIssuesFn } from "~/item-definition/fn/readInteractionCounterIssuesFn";
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
@@ -12,7 +11,7 @@ import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 import { ProductionSchema } from "~/production/schema/ProductionSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { GroupNameSchema } from "~/item-definition/schema/GroupNameSchema";
 
 /**
@@ -76,13 +75,15 @@ export const ItemSchema = z
 		artwork: ArtworkSchema.describe("The visual artwork definition used to render this item."),
 		lighting: ItemLightingSchema.optional(),
 		counters: z
-			.array(CounterSchema)
+			.array(InitialCounterSchema)
 			.refine(
 				(values) => new Set(values.map((counter) => counter.uid)).size === values.length,
 				"Counter UIDs must be unique within this Item.",
 			)
 			.optional()
-			.describe("This Item's named Counters; each runtime instance owns independent values.")
+			.describe(
+				"Initial Counter values and bounds for new instances; explicit transfer may add or replace them.",
+			)
 			.meta({
 				"x-serakki-canonical-validation": [
 					"unique-item-counter-uids",
@@ -143,14 +144,6 @@ export const ItemSchema = z
 				],
 				message: "Action requires exactly one Production recipe.",
 			});
-		for (const issue of readInteractionCounterIssuesFn(item))
-			context.addIssue({
-				code: "custom",
-				path: [
-					...issue.path,
-				],
-				message: issue.message,
-			});
 		const groups = new Set<string>();
 		for (const [conditionIndex, condition] of item.conditions.entries())
 			for (const { node: group, path } of readConditionNodesFn(condition.root)) {
@@ -173,7 +166,6 @@ export const ItemSchema = z
 		id: "ItemSchema",
 		"x-serakki-canonical-validation": [
 			"action-has-one-production-recipe",
-			"counterparty-counters-require-item-selector",
 		],
 		description: "An ordinary Item with Production and Intervals.",
 	});

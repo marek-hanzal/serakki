@@ -108,6 +108,7 @@ const blueprintOutput = (
 	]);
 
 export const blueprintConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"blueprint:outcome",
 		"item:target-unlimited",

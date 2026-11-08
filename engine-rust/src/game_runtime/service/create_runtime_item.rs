@@ -68,6 +68,8 @@ pub fn create(
             counter.uid.clone(),
             CounterState {
                 value: serde_json::from_value(value["initial"].clone()).map_err(invalid_initial)?,
+                min: counter.min,
+                max: counter.max,
             },
         );
     }

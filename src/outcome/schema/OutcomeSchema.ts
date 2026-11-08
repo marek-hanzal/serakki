@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AtmosphereOutcomeSchema } from "./AtmosphereOutcomeSchema";
 import { CounterOutcomeSchema } from "./CounterOutcomeSchema";
+import { CounterTransferOutcomeSchema } from "./CounterTransferOutcomeSchema";
 import { ItemOutcomeSchema } from "./ItemOutcomeSchema";
 import { MoveOutcomeSchema } from "./MoveOutcomeSchema";
 import { OrderOutcomeSchema } from "./OrderOutcomeSchema";
@@ -14,6 +15,7 @@ import { TimeOutcomeSchema } from "./TimeOutcomeSchema";
 export const OutcomeSchema = z
 	.union([
 		CounterOutcomeSchema,
+		CounterTransferOutcomeSchema,
 		OrderOutcomeSchema,
 		ItemOutcomeSchema,
 		MoveOutcomeSchema,

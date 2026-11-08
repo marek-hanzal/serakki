@@ -12,6 +12,7 @@ import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 
 export const queueConfig = prepareGameConfigFn(
 	GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			createTestMaterial("art", "artwork:art"),
 		],

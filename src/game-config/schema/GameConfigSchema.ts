@@ -13,6 +13,7 @@ import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { CursorSlotEnumSchema } from "~/game-config/schema/CursorSlotEnumSchema";
 import { CursorSchema } from "~/game-config/schema/CursorSchema";
+import { CounterSchema } from "~/counter/schema/CounterSchema";
 
 /**
  * The root schema for a game's configuration.
@@ -21,6 +22,13 @@ import { CursorSchema } from "~/game-config/schema/CursorSchema";
  */
 export const GameConfigSchema = z
 	.object({
+		counters: z
+			.array(CounterSchema)
+			.refine(
+				(entries) => new Set(entries.map(({ uid }) => uid)).size === entries.length,
+				"Counter UIDs must be unique in the project.",
+			)
+			.describe("Project Counter identities and names; numerical defaults belong to Items."),
 		/**
 		 * Optional JSON Schema reference used by configuration authoring tools.
 		 */

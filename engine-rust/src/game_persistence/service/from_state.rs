@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::atmosphere_state::AtmosphereStateBySpace;
@@ -16,19 +16,44 @@ use crate::runtime_admission::assert_valid;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::schedule_state::ScheduleState;
 
+/// Only omission selects None; explicit null must not erase an authored receipt.
+fn deserialize_optional<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 #[derive(Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SavedItem {
     id: String,
     item_uid: String,
     location: BoardLocation,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     counters: Option<BTreeMap<String, CounterState>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     inventories: Option<BTreeMap<String, String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     schedule: Option<ScheduleState>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     interaction_sequence: Option<u64>,
 }
 
@@ -36,20 +61,36 @@ struct SavedItem {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SavedState {
     time: GameTime,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     space_simulation_cursor: Option<u64>,
     #[serde(default)]
     entry_seen: bool,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     current_playlist_uid: Option<String>,
     cheats: CheatState,
     current_space: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     previous_space: Option<String>,
     space_uid_by_instance: BTreeMap<String, String>,
     items: Vec<SavedItem>,
     jobs: Vec<Job>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     atmosphere_by_space: Option<AtmosphereStateBySpace>,
 }
 

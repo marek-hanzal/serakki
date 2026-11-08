@@ -18,6 +18,10 @@ Use the right square to indent a row into a group. Indent the next adjacent row 
 
 **NOT** before a Rule reverses that Rule. **NOT** on a group reverses its combined result. For example, **NOT (warm AND dry)** passes when it is cold, wet, or both.
 
+## Counter checks
+
+Choose Counter identities from the Project catalogue, including ones Self may receive later. **Has Counter — Self** checks presence and **NOT Has Counter** checks absence. A numeric Counter Rule requires that Counter to exist: if any numeric Counter read in a Condition is absent, the whole Condition fails before AND, OR or NOT. **NOT (Health > 0)** therefore also fails without Health.
+
 ## Explain a blocked check
 
 Add a **Hint** to a Rule to explain why it blocks progress. A passing Condition shows no hint. The first applicable blocking hint follows the authored order.

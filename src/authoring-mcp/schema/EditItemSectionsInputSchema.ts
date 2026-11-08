@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
@@ -20,7 +20,7 @@ const definitionWrite = z.discriminatedUnion("section", [
 	z.strictObject({
 		operation: writeOperation,
 		section: z.literal("counters"),
-		value: CounterSchema,
+		value: InitialCounterSchema,
 	}),
 	z.strictObject({
 		operation: writeOperation,

@@ -12,10 +12,9 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 
-it("admits own and explicit counterpart Counters but rejects each broad counterpart use before publication", async () => {
+it("admits catalogue Counters for broad interaction participants and rejects unknown identities before publication", async () => {
 	const counter = {
 		uid: "charge",
-		title: "Charge",
 		initial: 1,
 		min: 0,
 	};
@@ -105,6 +104,16 @@ it("admits own and explicit counterpart Counters but rejects each broad counterp
 			],
 		});
 		const source = createRootSource({
+			counters: [
+				{
+					uid: "charge",
+					title: "Charge",
+				},
+				{
+					uid: "unbound",
+					title: "Unbound",
+				},
+			],
 			items: {
 				owner,
 				target,
@@ -112,6 +121,27 @@ it("admits own and explicit counterpart Counters but rejects each broad counterp
 		});
 		const explicit = await Effect.runPromise(compileGameSourceFx(source));
 		expect(explicit.diagnostics).toEqual([]);
+		const unknown = await Effect.runPromise(
+			compileGameSourceFx({
+				...source,
+				value: {
+					...source.value,
+					counters: [
+						{
+							uid: "unbound",
+							title: "Unbound",
+						},
+					],
+				},
+			}),
+		);
+		expect(
+			unknown.diagnostics.some(
+				(diagnostic) =>
+					diagnostic.code === "config:missing-reference" &&
+					diagnostic.referenceId === "charge",
+			),
+		).toBe(true);
 		for (const selector of [
 			{
 				type: "group",
@@ -137,57 +167,20 @@ it("admits own and explicit counterpart Counters but rejects each broad counterp
 					target,
 				},
 			} satisfies GameConfigSchema.Type;
-			const expectedPaths = [
-				[
-					"available",
-				],
-				[
-					"sets",
-					0,
-					"available",
-				],
-				[
-					"sets",
-					0,
-					"roll",
-					0,
-					"outcome",
-					0,
-					"available",
-				],
-				[
-					"sets",
-					0,
-					"roll",
-					0,
-					"outcome",
-					0,
-					"counterUid",
-				],
-			].map((path) => [
-				"items",
-				"owner",
-				"interactions",
-				0,
-				other,
-				...path,
-			]);
 			const compiled = await Effect.runPromise(
 				compileGameSourceFx({
 					...source,
 					value,
 				}),
 			);
-			expect(compiled.config).toBeUndefined();
-			expect(compiled.diagnostics.map(({ path }) => path)).toEqual(expectedPaths);
-			// Prepared authoring candidates must enforce the same rule without reparsing the schema.
+			expect(compiled.diagnostics).toEqual([]);
 			const references = validateConfigReferencesFn({
 				config: prepareGameConfigFn(value),
 				provenance: prepareGameSourceProvenanceFn({
 					items: {},
 				}),
 			});
-			expect(references.map(({ path }) => path)).toEqual(expectedPaths);
+			expect(references).toEqual([]);
 			const ownOnly = {
 				...value,
 				items: {

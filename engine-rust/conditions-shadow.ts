@@ -119,9 +119,13 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		counters: {
 			charge: {
 				value: 2,
+				min: 0,
+				max: 10,
 			},
 			marks: {
 				value: 0,
+				min: 0,
+				max: 10,
 			},
 		},
 	});
@@ -343,7 +347,6 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	stock.counters = [
 		{
 			uid: "marks",
-			title: "Marks",
 			initial: 0,
 			min: 0,
 			max: 100,

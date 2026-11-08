@@ -273,7 +273,6 @@ const item: ItemSchema.Type = {
 	trigger: "open",
 
 	uid: "item:water",
-
 	title: "Water",
 	description: "Fresh water.",
 	artwork: {
@@ -286,6 +285,16 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	state.canonical = {
 		config: prepareGameConfigFn({
+			counters: [
+				{
+					uid: "shared-charge",
+					title: "Owner charge",
+				},
+				{
+					uid: "target-charge",
+					title: "Target charge",
+				},
+			],
 			materials: [
 				{
 					uid: "material:water",
@@ -430,8 +439,21 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 	});
 };
 
+const selectCounterFn = async (container: HTMLElement, counterTitle: string, scope = "") => {
+	const input = container.querySelector<HTMLInputElement>(
+		`${scope} input[data-ui="StudioSearchComboboxInput"][placeholder="Choose a Counter"]`,
+	);
+	if (input === null) throw new Error("Missing catalogue Counter picker.");
+	await act(async () => input.click());
+	const option = document.querySelector<HTMLButtonElement>(
+		`[data-ui="StudioSearchComboboxMenu"] [data-action="select ${counterTitle.toLowerCase()}"]`,
+	);
+	if (option === null) throw new Error(`Missing catalogue Counter ${counterTitle}.`);
+	await act(async () => option.click());
+};
+
 describe("item section form session", () => {
-	it("can remove a Counter created from a Rule before selecting it for the new Item", async () => {
+	it("can remove initial equipment while keeping catalogue Counters available to a new Item Rule", async () => {
 		state.persisted = undefined;
 		state.project = {
 			...projectFn(),
@@ -443,9 +465,9 @@ describe("item section form session", () => {
 		let session: ReturnType<typeof useFormSession>;
 		const Probe = () => {
 			session = useFormSession();
-			return <ConditionsSection />;
+			return <ItemCountersControl />;
 		};
-		const { container } = await render(<Probe />, true);
+		const { container, renderSection } = await render(<Probe />, true);
 		const clickFn = async (selector: string) => {
 			const button = container.querySelector<HTMLButtonElement>(selector);
 			if (button === null) throw new Error(`Missing button ${selector}.`);
@@ -480,26 +502,33 @@ describe("item section form session", () => {
 				},
 			]);
 		});
-		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
-		await clickFn('[data-action="open counter selection"]');
-		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Counters"]';
+
+		await clickFn('[data-action="open item initial counters"]');
+		const countersPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
 		await clickFn(`${countersPanel} [data-action="create collection entry"]`);
+		await clickFn('[data-action="choose owner charge"]');
 		expect(session!.form.state.values.counters).toHaveLength(1);
 		expect(session!.form.state.values.conditions[0].root).toMatchObject({
 			counterUid: "",
 		});
 		await clickFn(`${countersPanel} [data-action="remove collection entry"]`);
 		expect(session!.form.state.values.counters).toEqual([]);
+		await renderSection(<ConditionsSection />, "conditions");
+		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
+		await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
+		expect(session!.form.state.values.conditions[0].root).toMatchObject({
+			counterUid: "shared-charge",
+		});
+		expect(session!.form.state.values.counters).toEqual([]);
 		expect(state.saveItem).not.toHaveBeenCalled();
 	});
 
-	it("binds a counterpart Counter to actual Self definitions and saves after its last use is removed", async () => {
+	it("binds catalogue Counters to a counterpart branch with Item and Group selectors", async () => {
 		const owner = ItemSchema.parse({
 			...item,
 			counters: [
 				{
 					uid: "shared-charge",
-					title: "Owner charge",
 					initial: 1,
 					min: 0,
 				},
@@ -547,13 +576,11 @@ describe("item section form session", () => {
 			counters: [
 				{
 					uid: "shared-charge",
-					title: "Shared charge",
 					initial: 1,
 					min: 0,
 				},
 				{
 					uid: "target-charge",
-					title: "Target charge",
 					initial: 1,
 					min: 0,
 				},
@@ -568,7 +595,11 @@ describe("item section form session", () => {
 			counters: target.counters?.slice(0, 1),
 		});
 		state.persisted = owner;
-		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+		state.saveItem.mockImplementation(async ({ item: saved }) => {
+			state.persisted = saved;
+			setFixtureItem(saved);
+			return saved;
+		});
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -593,8 +624,7 @@ describe("item section form session", () => {
 			'[data-ui="StudioInteractionBranch"][data-branch="receiver"] [data-action="open line outcomes"]',
 		);
 		await clickFn('[data-ui-title="Outcomes"] [data-action^="edit outcome"]');
-		await clickFn('[data-action="open counter selection"]');
-		await clickFn('[data-ui-title="Counters"] [data-action="edit target charge"]');
+		await selectCounterFn(container, "Target charge");
 		expect(session?.form.state.values.interactions?.[0].receiver).toMatchObject({
 			outcome: [
 				{
@@ -607,10 +637,9 @@ describe("item section form session", () => {
 		await clickFn('[data-action="edit condition available"]', "View rules");
 		await clickFn('[data-ui="ConditionTree"] [data-action^="edit counter"]');
 		expect(container.querySelector('[data-ui="ConditionTree"]')?.textContent).toContain(
-			"Shared charge",
+			"Owner charge",
 		);
-		await clickFn('[data-ui="CounterRuleFields"] [data-action="open counter selection"]');
-		await clickFn('[data-ui-title="Counters"] [data-action="edit target charge"]');
+		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
 		expect(session?.form.state.values.conditions[0].root).toMatchObject({
 			counterUid: "target-charge",
 		});
@@ -639,14 +668,7 @@ describe("item section form session", () => {
 				})),
 			),
 		);
-		expect(container.querySelector('[data-ui="CounterRuleFields"]')?.textContent).toContain(
-			"No Counters available.",
-		);
-		expect(
-			container.querySelector(
-				'[data-ui="CounterRuleFields"] [data-action="open counter selection"]',
-			),
-		).toBeNull();
+		await selectCounterFn(container, "Target charge", '[data-ui="CounterRuleFields"]');
 		await act(async () => {
 			// Use a UID absent from the owner to exercise the dormant reference at Save.
 			session?.form.setFieldValue("conditions[0].root", {
@@ -657,11 +679,6 @@ describe("item section form session", () => {
 				maxInclusive: true,
 				not: false,
 			});
-			await state.unsavedSession?.saveFn();
-		});
-		expect(state.saveItem).not.toHaveBeenCalled();
-		await act(async () => {
-			session?.form.setFieldValue("interactions", undefined);
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledOnce();
@@ -1226,23 +1243,26 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(state.saveItem).not.toHaveBeenCalled();
 	await renderSection(<ItemCountersControl />, "identity");
 	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
+		container
+			.querySelector<HTMLButtonElement>('[data-action="open item initial counters"]')!
+			.click(),
 	);
 	const addCounter = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="create collection entry"]',
+		'[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"] [data-action="create collection entry"]',
 	);
 	if (addCounter === null) throw new Error("Missing Add Counter.");
 	await act(async () => addCounter.click());
+	const chooseCounter = container.querySelector<HTMLButtonElement>(
+		'[data-action="choose owner charge"]',
+	);
+	if (chooseCounter === null) throw new Error("Missing catalogue initial Counter choice.");
+	await act(async () => chooseCounter.click());
 	expect(
 		container.querySelector('[data-ui="CounterFields"] [data-ui-invalid="true"]'),
 	).toBeNull();
 	const counterUid = session.form.state.values.counters[0]?.uid;
 	if (counterUid === undefined) throw new Error("Missing draft Counter.");
 	for (const [field, value] of [
-		[
-			"title",
-			"Energy",
-		],
 		[
 			"initial",
 			"4.25",
@@ -1267,7 +1287,6 @@ it("keeps unsaved local references together through Save", async () => {
 		({ uid }) => uid === conditionUid,
 	);
 	const counterConditionPath = `conditions[${counterConditionIndex}].root` as const;
-	const previousRoot = session.form.state.values.conditions[counterConditionIndex].root;
 	await act(async () =>
 		session?.form.setFieldValue(counterConditionPath, {
 			type: "counter",
@@ -1286,65 +1305,43 @@ it("keeps unsaved local references together through Save", async () => {
 			)!
 			.click(),
 	);
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>('[data-action="open counter selection"]')!
-			.click(),
-	);
-	const counterOption = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-action="edit energy"]',
-	);
-	if (counterOption === null) throw new Error("Missing unsaved Counter option.");
-	await act(async () => counterOption.click());
+	await selectCounterFn(container, "Owner charge", '[data-ui="CounterRuleFields"]');
 	expect(session.form.state.values.conditions[counterConditionIndex].root).toMatchObject({
 		type: "counter",
 		counterUid,
 	});
 	expect(state.saveItem).not.toHaveBeenCalled();
 
-	const counterEditor = container.querySelector<HTMLInputElement>(
-		`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
-	);
-	expect(counterEditor?.value).toBe("Energy");
-	const [energy] = session.form.state.values.counters;
-	await act(async () =>
-		session?.form.setFieldValue("counters", [
-			{
-				...energy,
-				uid: "other",
-				title: "Other",
-			},
-			energy,
-		]),
-	);
-	expect(
-		container.querySelector(
-			`[data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] input[name="counter-${counterUid}-title"]`,
-		),
-	).toBe(counterEditor);
-	await act(async () =>
-		session?.form.setFieldValue("counters", [
-			energy,
-		]),
-	);
-
 	await renderSection(<ItemCountersControl />, "identity");
 	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-action="open item counters"]')!.click(),
+		container
+			.querySelector<HTMLButtonElement>('[data-action="open item initial counters"]')!
+			.click(),
 	);
+	const initialPanel = '[data-ui="StudioCollectionPanel"][data-ui-title="Initial Counters"]';
+	const [initialCounter] = session.form.state.values.counters;
+	expect(initialCounter).toMatchObject({
+		uid: counterUid,
+		initial: 4.25,
+		min: 0,
+		max: 10,
+	});
 	const trash = container.querySelector<HTMLButtonElement>(
-		'[data-ui="StudioCollectionPanel"][data-ui-title="Counters"] [data-ui="StudioCollectionRemove"]',
+		`${initialPanel} [data-ui="StudioCollectionRemove"]`,
 	);
-	// biome-ignore lint/plugin/review-if-heavy-block: These lookups independently validate controls at separate stages of the draft workflow.
-	if (trash === null) throw new Error("Missing Counter trash.");
-	expect(trash.disabled).toBe(true);
-	await act(async () => trash.click());
-	expect(session.form.state.values.counters[0]?.uid).toBe(counterUid);
-	const counterRule = session.form.state.values.conditions[counterConditionIndex].root;
-	await act(async () => session?.form.setFieldValue(counterConditionPath, previousRoot));
+	// biome-ignore lint/plugin/review-if-heavy-block: These lookups independently validate controls at separate stages of the retained draft workflow.
+	if (trash === null) throw new Error("Missing initial Counter trash.");
 	expect(trash.disabled).toBe(false);
-	await act(async () => session?.form.setFieldValue(counterConditionPath, counterRule));
-	expect(trash.disabled).toBe(true);
+	await act(async () => trash.click());
+	expect(session.form.state.values.counters).toEqual([]);
+	expect(session.form.state.values.conditions[counterConditionIndex].root).toMatchObject({
+		counterUid,
+	});
+	await act(async () =>
+		session?.form.setFieldValue("counters", [
+			initialCounter,
+		]),
+	);
 
 	await renderSection(<Probe section="production" />, "production");
 	await act(async () =>
@@ -1390,7 +1387,6 @@ it("keeps unsaved local references together through Save", async () => {
 	expect(saved.counters).toEqual([
 		expect.objectContaining({
 			uid: counterUid,
-			title: "Energy",
 			initial: 4.25,
 			min: 0,
 			max: 10,

@@ -33,6 +33,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 	};
 	const config = GameConfigSchema.parse({
 		...base,
+		counters: [],
 		meta: {
 			...base.meta,
 			id: "graph-discovery",

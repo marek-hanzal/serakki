@@ -67,6 +67,32 @@ const createLifecycleConfig = ({
 	targetDurationMs?: number;
 } = {}) =>
 	GameConfigSchema.parse({
+		counters: [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+			{
+				uid: "old-energy",
+				title: "Energy",
+			},
+			{
+				uid: "coincidental",
+				title: "Shared charge",
+			},
+			{
+				uid: "removed",
+				title: "Removed",
+			},
+			{
+				uid: "new-energy",
+				title: "Renamed player label",
+			},
+			{
+				uid: "new",
+				title: "New",
+			},
+		],
 		materials: [
 			"source",
 			"target",
@@ -273,10 +299,10 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 			action,
 			sourceProducer: true,
 		});
+
 		config.items.source.counters = [
 			{
 				uid: "charge",
-				title: "Charge",
 				initial: 5,
 				min: 0,
 				max: 10,
@@ -311,6 +337,8 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 				...boardItem("runtime:source", "source", 0),
 				counters: {
 					charge: {
+						min: 0,
+						max: 10,
 						value: 5,
 					},
 				},
@@ -350,6 +378,8 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 					snapshot: expect.objectContaining({
 						counters: {
 							charge: {
+								min: 0,
+								max: 10,
 								value: 4,
 							},
 						},
@@ -461,6 +491,7 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 			action,
 			sourceProducer: true,
 		});
+
 		config.items.source.interval = [
 			{
 				uid: "interval",
@@ -543,24 +574,22 @@ it("initializes replacement state through the canonical runtime-item constructor
 	const config = createLifecycleConfig({
 		effect: "replace",
 	});
+
 	config.items.target.counters = [
 		{
 			uid: "old-energy",
-			title: "Energy",
 			initial: 2,
 			min: 0,
 			max: 10,
 		},
 		{
 			uid: "coincidental",
-			title: "Heat",
 			initial: 1,
 			min: 0,
 			max: 10,
 		},
 		{
 			uid: "removed",
-			title: "Removed",
 			initial: 4,
 			min: 0,
 			max: 10,
@@ -569,21 +598,18 @@ it("initializes replacement state through the canonical runtime-item constructor
 	config.items.result.counters = [
 		{
 			uid: "new-energy",
-			title: "Renamed player label",
 			initial: 2,
 			min: 0,
 			max: 5,
 		},
 		{
 			uid: "coincidental",
-			title: "Luck",
 			initial: 3,
 			min: 0,
 			max: 10,
 		},
 		{
 			uid: "new",
-			title: "New",
 			initial: 7,
 			min: 0,
 			max: 10,
@@ -610,12 +636,18 @@ it("initializes replacement state through the canonical runtime-item constructor
 			...boardItem("runtime:target", "target", 1),
 			counters: {
 				"old-energy": {
+					min: 0,
+					max: 10,
 					value: 9,
 				},
 				coincidental: {
+					min: 0,
+					max: 10,
 					value: 1,
 				},
 				removed: {
+					min: 0,
+					max: 10,
 					value: 4,
 				},
 			},
@@ -637,12 +669,18 @@ it("initializes replacement state through the canonical runtime-item constructor
 	expect(replaced?.location).toEqual(result.before.items[1].location);
 	expect(replaced?.counters).toEqual({
 		"new-energy": {
+			min: 0,
+			max: 5,
 			value: 2,
 		},
 		coincidental: {
+			min: 0,
+			max: 10,
 			value: 3,
 		},
 		new: {
+			min: 0,
+			max: 10,
 			value: 7,
 		},
 	});

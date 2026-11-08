@@ -236,7 +236,7 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 							type: RuntimeCheckIssueEnumSchema.enum.SpaceSimulationCursor,
 						},
 					]),
-			...checkCounterStatesFn(runtime, scope.items),
+			...checkCounterStatesFn(runtime, config, scope.items),
 
 			...Object.entries(runtime.atmosphereBySpace ?? {})
 				.filter(([space, state]) => {

@@ -98,6 +98,8 @@ it.each<TimeOutcomePath>([
 				expect(
 					assigned.runtime.items.find(({ id }) => id === "water")?.counters?.seen,
 				).toEqual({
+					min: 0,
+					max: 10,
 					value: 1,
 				});
 				expect(
@@ -148,6 +150,8 @@ it.each<TimeOutcomePath>([
 				expect(next.runtime.time).toBe(720.0375);
 				expect(next.runtime.items.find(({ id }) => id === "water")?.counters?.seen).toEqual(
 					{
+						min: 0,
+						max: 10,
 						value: 1,
 					},
 				);

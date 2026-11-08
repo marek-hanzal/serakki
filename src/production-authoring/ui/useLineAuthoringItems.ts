@@ -1,4 +1,3 @@
-import { canUseInteractionCountersFn } from "~/item-definition/fn/canUseInteractionCountersFn";
 import { match, P } from "ts-pattern";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { readItemAuthoringPopulationFn } from "~/item-authoring/fn/readItemAuthoringPopulationFn";
@@ -52,11 +51,5 @@ export const useLineAuthoringItems = () => {
 		items,
 		selfItem,
 		selfSubjects,
-		countersAllowed:
-			interaction === undefined ||
-			canUseInteractionCountersFn({
-				interaction: interaction.rule,
-				branch: interaction.branch,
-			}),
 	};
 };

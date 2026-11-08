@@ -350,6 +350,7 @@ const game = {
 	...fixture.client,
 	config: prepareGameConfigFn(
 		GameConfigSchema.parse({
+			counters: [],
 			materials: [],
 			atmospheres: [
 				{

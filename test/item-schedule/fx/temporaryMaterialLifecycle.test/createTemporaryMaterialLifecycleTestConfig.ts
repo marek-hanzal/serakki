@@ -4,7 +4,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const baseItem = (id: string) => ({
 	uid: id,
-
 	title: id,
 	description: id,
 	ui: "production" as const,
@@ -43,6 +42,7 @@ const guaranteedOutput = (itemId: string) => ({
 
 export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, quantity = 1) =>
 	GameConfigSchema.parse({
+		counters: [],
 		materials: [
 			"owner",
 			"temporary",

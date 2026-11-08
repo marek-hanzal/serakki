@@ -100,7 +100,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				counters: [
 					{
 						uid: "capacity",
-						title: "Capacity",
 						initial: 0,
 						max: 10,
 					},
@@ -130,7 +129,6 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				counters: [
 					{
 						uid: "capacity",
-						title: "Capacity",
 						initial: 0,
 						max: 10,
 					},
@@ -139,6 +137,12 @@ it("keeps reusable logic as structural occurrences with independent negation and
 		},
 		{},
 	);
+	config.counters = [
+		{
+			uid: "capacity",
+			title: "Capacity",
+		},
+	];
 	const facts = compileGraphFactsFn(prepareGameConfigFn(config));
 	const logic = facts.edges.filter(
 		(edge) =>
@@ -252,11 +256,7 @@ it("keeps reusable logic as structural occurrences with independent negation and
 				title: "Available",
 			}),
 			expect.objectContaining({
-				id: readGraphLogicIdFn({
-					kind: "counter",
-					ownerItemUid: "A",
-					uid: "capacity",
-				}),
+				id: `counter:${"capacity"}`,
 				title: "Capacity",
 			}),
 		]),
@@ -318,6 +318,12 @@ it("retains independent current and assigned Start space provenance", () => {
 	const config = configFn({
 		A: itemFn("A"),
 	});
+	config.counters = [
+		{
+			uid: "capacity",
+			title: "Capacity",
+		},
+	];
 	const readFn = () =>
 		compileGraphFactsFn(prepareGameConfigFn(config))
 			.edges.filter((edge) => edge.kind === "start-space")
@@ -372,6 +378,12 @@ it("retains independent current and assigned Start space provenance", () => {
 
 it("retains distinct Production admission, continuation and visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
+	config.counters = [
+		{
+			uid: "capacity",
+			title: "Capacity",
+		},
+	];
 	config.items.A!.production = {
 		lines: [
 			{
@@ -931,6 +943,12 @@ it("changing one selector retargets only its occurrence and leaves the earlier s
 		B: itemFn("B"),
 		C: itemFn("C"),
 	});
+	config.counters = [
+		{
+			uid: "capacity",
+			title: "Capacity",
+		},
+	];
 	const before = compileGraphFactsFn(prepareGameConfigFn(config));
 	const edited = structuredClone(config);
 	const input = edited.items.A!.production!.lines[0].input[0];

@@ -5,16 +5,7 @@ import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { useStore } from "@tanstack/react-form";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 
-import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { FormContext } from "~/item-authoring/ui/FormContext";
-
-// Rules can open the Item's Counter editor without leaving the shared draft.
-const renderCounterPickerFn = (counterUid: string, onSelectFn: (uid: string) => void) => (
-	<ItemCountersControl
-		counterUid={counterUid}
-		onSelectCounterFn={onSelectFn}
-	/>
-);
 
 export const FormProvider = ({
 	children,
@@ -65,7 +56,6 @@ export const FormProvider = ({
 			onConditionChangeFn,
 			onConditionClearFn,
 			conditionRuleKeys,
-			renderCounterPickerFn,
 		}),
 		[
 			values,

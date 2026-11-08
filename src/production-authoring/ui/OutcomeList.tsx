@@ -41,6 +41,7 @@ import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 const outcomeTypeLabels = {
 	item: "Drop",
 	counter: "Counter",
+	"counter-transfer": "Transfer Counter",
 	remove: "Remove",
 	replace: "Replace",
 	order: "Order",
@@ -94,6 +95,19 @@ const readOutcomeAddOptionsFn = (
 					delta: Number.NaN,
 				}),
 		},
+		{
+			id: "counter-transfer",
+			label: "Transfer Counter",
+			description:
+				"After Replace, copy one Counter's current value and bounds from retired Self to the exact successor.",
+			icon: <Gauge className="size-5" />,
+			onSelectFn: () =>
+				onSelectFn({
+					type: "counter-transfer",
+					counterUid: "",
+				}),
+		},
+
 		{
 			id: "remove",
 			label: "Remove",
@@ -238,6 +252,7 @@ const readOutcomeAddOptionsFn = (
 			(allowSelf ||
 				![
 					"counter",
+					"counter-transfer",
 					"replace",
 					"remove",
 					"move",
@@ -281,6 +296,7 @@ export const OutcomeList = ({
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			atmospheres: project.config.atmospheres,
+			counters: project.config.counters,
 			readItemLabelFn,
 		}),
 	);
@@ -288,6 +304,7 @@ export const OutcomeList = ({
 		onChangeFn(editStudioCollectionFn(value, edit));
 	const catalog = {
 		atmospheres: project.config.atmospheres,
+		counters: project.config.counters,
 		spaces: project.config.spaces,
 		conditions,
 	};

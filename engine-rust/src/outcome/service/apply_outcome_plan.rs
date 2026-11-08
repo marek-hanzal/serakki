@@ -185,22 +185,13 @@ fn read_counter_change<'a>(
     config: &GameConfig,
 ) -> Result<(&'a str, CounterNumber), EngineError> {
     let counter_uid = text(value, "counterUid")?;
-    if config.items.get(&subject.item_uid).is_none_or(|item| {
-        !item
-            .counters
-            .iter()
-            .any(|counter| counter.uid == counter_uid)
-    }) || subject
-        .counters
-        .as_ref()
-        .is_none_or(|counters| !counters.contains_key(counter_uid))
-    {
+    if !config.counter_uids.contains(counter_uid) {
         return Err(EngineError::domain(
             DomainError::CounterMissing {
                 item_id: subject.id.clone(),
                 counter_uid: counter_uid.to_owned(),
             },
-            format!("Self Counter {counter_uid} is missing."),
+            format!("Counter {counter_uid} is missing from the project catalog."),
         ));
     }
     let delta = serde_json::from_value(value["delta"].clone()).map_err(invalid)?;
@@ -224,6 +215,18 @@ fn resolve_group(
         }
         let subject = context.subject;
         let outcome = match text(value, "type")? {
+            "counter-transfer" => {
+                let counter_uid = text(value, "counterUid")?;
+                if !config.counter_uids.contains(counter_uid) {
+                    return Err(invalid(format!(
+                        "Counter {counter_uid} is missing from the project catalog"
+                    )));
+                }
+                ResolvedOutcome::CounterTransfer {
+                    owner_item_id: subject.id.clone(),
+                    counter_uid: counter_uid.to_owned(),
+                }
+            }
             "counter" => {
                 let (counter_uid, delta) = read_counter_change(value, subject, config)?;
                 ResolvedOutcome::Counter {
@@ -465,6 +468,7 @@ pub fn execute_table(
     random: &mut SeededRandom,
 ) -> Result<OutcomeStatus, EngineError> {
     let mut remaining_moves = 128;
+    let mut replacement: Option<crate::lifecycle_outcome::Replacement> = None;
     for outcome in &table.outcomes {
         if !draft
             .state
@@ -482,6 +486,34 @@ pub fn execute_table(
         }
         let applied: Result<OutcomeStatus, EngineError> = (|| {
             match outcome {
+                ResolvedOutcome::CounterTransfer {
+                    owner_item_id,
+                    counter_uid,
+                } => {
+                    let Some(receipt) = &replacement else {
+                        return Ok(OutcomeStatus::Accepted);
+                    };
+                    if receipt.source.id != *owner_item_id {
+                        return Ok(OutcomeStatus::Accepted);
+                    }
+                    let Some(counter) = receipt
+                        .source
+                        .counters
+                        .as_ref()
+                        .and_then(|counters| counters.get(counter_uid))
+                    else {
+                        return Ok(OutcomeStatus::Accepted);
+                    };
+                    let Some(index) = draft.find_item_slot(&receipt.successor_id, None) else {
+                        return Ok(OutcomeStatus::Accepted);
+                    };
+                    let successor = &mut draft.state.items[index];
+                    successor.assert_available()?;
+                    successor
+                        .counters
+                        .get_or_insert_default()
+                        .insert(counter_uid.clone(), counter.clone());
+                }
                 ResolvedOutcome::Counter {
                     item_id,
                     item_uid,
@@ -524,13 +556,17 @@ pub fn execute_table(
                     owner_item_id,
                     item_uid,
                 } => {
-                    return crate::lifecycle_outcome::replace_self(
+                    let (status, receipt) = crate::lifecycle_outcome::replace_self(
                         draft,
                         owner_item_id,
                         item_uid,
                         config,
                         identity,
-                    );
+                    )?;
+                    if receipt.is_some() {
+                        replacement = receipt;
+                    }
+                    return Ok(status);
                 }
                 ResolvedOutcome::Order(order) => {
                     return crate::order_outcome::apply(

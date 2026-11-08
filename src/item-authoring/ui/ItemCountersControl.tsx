@@ -1,12 +1,8 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "@tanstack/react-form";
-import { Effect } from "effect";
 import { Gauge } from "lucide-react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
-import type { CounterSchema } from "~/counter/schema/CounterSchema";
+import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { CounterFields } from "~/counter/ui/CounterFields";
-import { readReferencedCounterUidsFn } from "~/item-authoring/fn/readReferencedCounterUidsFn";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
@@ -14,29 +10,20 @@ import { editStudioCollectionFn } from "~/studio-control/fn/editStudioCollection
 import { readStudioFormValidationIssuesFn } from "~/studio-control/fn/readStudioFormValidationIssuesFn";
 import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSelector";
 
-/** Each open panel owns its selection; all of them edit the Item's single Counter registry. */
+/** Initial equipment selects catalogue identities within the one Item draft. */
 export const ItemCountersControl = ({
 	counterUid,
-	onSelectCounterFn,
 	initialOpen = false,
 }: {
 	readonly counterUid?: string;
-	readonly onSelectCounterFn?: (uid: string) => void;
 	readonly initialOpen?: boolean;
 }) => {
 	const { form, project } = useFormSession();
 	const draft = useStore(form.store, ({ values }) => values);
 	const values = draft.counters;
-	const referenced = useMemo(
-		() => readReferencedCounterUidsFn(project.config, draft),
-		[
-			project.config,
-			draft,
-		],
-	);
 	const issues = useFormValidationIssues(values);
 	const invalidFocus = useFormValidationFocus(values);
-	const focusRequest = onSelectCounterFn === undefined ? invalidFocus : undefined;
+	const focusRequest = invalidFocus;
 	const [editorUid, setEditorUidFn] = useState(counterUid ?? values[0]?.uid);
 	const lastFocusAttempt = useRef<number | undefined>(undefined);
 	useLayoutEffect(() => {
@@ -49,27 +36,19 @@ export const ItemCountersControl = ({
 	]);
 	const selectedIndex = values.findIndex(({ uid }) => uid === editorUid);
 	const referencedCounter = values.find(({ uid }) => uid === counterUid);
-	const freshUidFn = () =>
-		RendererRuntime.runSync(Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx));
-	const editFn = (edit: editStudioCollectionFn.Edit<CounterSchema.Type>) =>
+	const editFn = (edit: editStudioCollectionFn.Edit<InitialCounterSchema.Type>) =>
 		form.setFieldValue("counters", (current) => editStudioCollectionFn(current, edit));
 	return (
 		<StudioCollectionSelector
 			dataUi="StudioItemCountersCollection"
-			label="Counters"
+			label="Initial Counters"
 			count={values.length}
 			panel={{
-				title: "Counters",
+				title: "Initial Counters",
 				entryTitle: "Counter",
-				openLabel:
-					onSelectCounterFn === undefined
-						? "View counters"
-						: referencedCounter?.title || "Choose a Counter",
-				openAction:
-					onSelectCounterFn === undefined
-						? "open item counters"
-						: "open counter selection",
-				createLabel: "Create counter",
+				openLabel: "View initial counters",
+				openAction: "open item initial counters",
+				createLabel: "Add initial Counter",
 				icon: Gauge,
 				initialOpen: initialOpen && referencedCounter !== undefined,
 			}}
@@ -78,35 +57,34 @@ export const ItemCountersControl = ({
 			onSelectedIndexChangeFn={(index) =>
 				setEditorUidFn(form.state.values.counters[index]?.uid)
 			}
-			onEntrySelectFn={(index) => onSelectCounterFn?.(values[index].uid)}
 			error={issues.find(({ path }) => path.length === 0)?.message}
 			itemKeyFn={(index) => values[index].uid}
-			itemLabelFn={(index) => values[index].title || `Counter ${index + 1}`}
+			itemLabelFn={(index) =>
+				project.config.counters.find(({ uid }) => uid === values[index].uid)?.title ||
+				`Counter ${index + 1}`
+			}
 			itemSearchTermsFn={(index) => [
 				values[index].uid,
 			]}
-			onAddFn={() => {
-				const uid = freshUidFn();
-				editFn({
-					type: "append",
-					value: {
-						uid,
-						title: "",
-						initial: Number.NaN,
+			addChoiceTitle="Add initial Counter"
+			addOptions={project.config.counters
+				.filter(({ uid }) => !values.some((counter) => counter.uid === uid))
+				.map(({ uid, title }) => ({
+					id: uid,
+					label: title,
+					description: "Set this Counter’s initial value and bounds for fresh instances.",
+					icon: <Gauge className="size-5" />,
+					onSelectFn: () => {
+						editFn({
+							type: "append",
+							value: {
+								uid,
+								initial: Number.NaN,
+							},
+						});
+						setEditorUidFn(uid);
 					},
-				});
-			}}
-			onDuplicateFn={(index) => {
-				const uid = freshUidFn();
-				editFn({
-					type: "duplicate",
-					index,
-					copyFn: (value) => ({
-						...structuredClone(value),
-						uid,
-					}),
-				});
-			}}
+				}))}
 			onMoveFn={(from, to) =>
 				editFn({
 					type: "move",
@@ -114,7 +92,6 @@ export const ItemCountersControl = ({
 					to,
 				})
 			}
-			removeDisabledFn={(index) => referenced.has(values[index].uid)}
 			onRemoveFn={(index) =>
 				editFn({
 					type: "remove",
@@ -131,7 +108,7 @@ export const ItemCountersControl = ({
 					onChangeFn={(replacement) =>
 						form.setFieldValue("counters", (current) =>
 							current.map((value) =>
-								value.uid === replacement.uid ? replacement : value,
+								value.uid === values[index].uid ? replacement : value,
 							),
 						)
 					}

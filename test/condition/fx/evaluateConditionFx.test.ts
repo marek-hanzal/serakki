@@ -153,6 +153,7 @@ it("combines every primitive against one captured Runtime and keeps inclusive ov
 									...item,
 									counters: {
 										charge: {
+											min: 0,
 											value: 0,
 										},
 									},
@@ -400,5 +401,96 @@ it("rejects missing context and references in later alternatives even when the f
 			_tag: "SpaceNotFoundError",
 			space: "missing-space",
 		},
+	]);
+});
+
+// Missing inherited numerical state must not become a passing gate through OR or NOT.
+it("keeps whole-Condition numeric availability outside boolean logic while presence remains negatable", () => {
+	const subject = snapshot.items[0];
+	const missing = {
+		...snapshot,
+		items: snapshot.items.map((item) => ({
+			...item,
+			counters: undefined,
+		})),
+	};
+	const numeric = {
+		type: "counter",
+		counterUid: "charge",
+		min: 0,
+	};
+	const roots = [
+		{
+			type: "group",
+			uid: "availability:or",
+			title: "",
+			operator: "or",
+			children: [
+				{
+					type: "time",
+					min: 0,
+					max: 1439,
+				},
+				numeric,
+			],
+		},
+		{
+			type: "group",
+			uid: "availability:not",
+			title: "",
+			operator: "and",
+			not: true,
+			children: [
+				numeric,
+			],
+		},
+		{
+			type: "has-counter",
+			counterUid: "charge",
+			not: true,
+		},
+		{
+			type: "group",
+			uid: "availability:mixed",
+			title: "",
+			operator: "or",
+			children: [
+				{
+					type: "has-counter",
+					counterUid: "charge",
+					not: true,
+				},
+				numeric,
+			],
+		},
+	];
+	const actual = roots.map((root, index) => {
+		const condition = ConditionSchema.parse({
+			uid: `optional:${index}`,
+			title: "Optional inherited Counter",
+			root,
+		});
+		return Effect.runSync(
+			evaluateFx(
+				{
+					conditionUid: condition.uid,
+					definitions: {
+						uid: subject.item.uid,
+						conditions: [
+							condition,
+						],
+					},
+					subjectItemId: subject.id,
+				},
+				logicConfig,
+				Effect.succeed(missing),
+			),
+		).active;
+	});
+	expect(actual).toEqual([
+		false,
+		false,
+		true,
+		false,
 	]);
 });

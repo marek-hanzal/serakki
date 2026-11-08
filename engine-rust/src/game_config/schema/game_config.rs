@@ -9,6 +9,7 @@ use crate::production::Production;
 
 /// One immutable TS-admitted Config. Unported authored values remain in the exact source.
 pub struct GameConfig {
+    pub counter_uids: BTreeSet<String>,
     pub items: BTreeMap<String, ItemDefinition>,
     pub spaces: BTreeMap<String, Value>,
     pub atmospheres: BTreeMap<String, Value>,
@@ -32,12 +33,18 @@ struct Start {
 
 #[derive(Deserialize)]
 struct ConfigSource {
+    counters: Vec<CounterIdentity>,
     start: Start,
     items: BTreeMap<String, Value>,
     spaces: Vec<Value>,
     #[serde(default)]
     atmospheres: Vec<Value>,
     music: Option<MusicSource>,
+}
+
+#[derive(Deserialize)]
+struct CounterIdentity {
+    uid: String,
 }
 
 #[derive(Deserialize)]
@@ -96,6 +103,11 @@ impl GameConfig {
             })
             .collect::<Result<_, EngineError>>()?;
         Ok(Self {
+            counter_uids: source
+                .counters
+                .into_iter()
+                .map(|counter| counter.uid)
+                .collect(),
             default_playlist_uid: source
                 .music
                 .as_ref()

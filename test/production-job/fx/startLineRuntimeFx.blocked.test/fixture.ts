@@ -47,6 +47,7 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 
 	const config = GameConfigSchema.parse({
 		...base,
+		counters: [],
 		meta: {
 			...base.meta,
 			defaultSpaceSize: {
@@ -60,14 +61,12 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 				...timeConditions,
 				...base.items.tool,
 				uid: "permit",
-
 				...localLogic,
 			},
 			result: {
 				...timeConditions,
 				...base.items.tool,
 				uid: "result",
-
 				...localLogic,
 			},
 			forge: {

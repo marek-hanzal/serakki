@@ -6,7 +6,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 const baseItem = ({ id }: { id: string }) => {
 	return {
 		uid: id,
-
 		title: id,
 		description: id,
 		ui: "production" as const,
@@ -19,6 +18,7 @@ const baseItem = ({ id }: { id: string }) => {
 };
 
 export const inputRuntimeTestConfig = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"workshop",
 		"water",

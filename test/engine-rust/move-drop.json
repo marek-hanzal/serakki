@@ -120,14 +120,12 @@
 				"counters": [
 					{
 						"uid": "gate",
-						"title": "gate",
 						"initial": 0,
 						"min": 0,
 						"max": 1
 					},
 					{
 						"uid": "hits",
-						"title": "hits",
 						"initial": 0,
 						"min": 0,
 						"max": 1000
@@ -206,7 +204,6 @@
 				"counters": [
 					{
 						"uid": "touches",
-						"title": "touches",
 						"initial": 0,
 						"min": 0,
 						"max": 1000
@@ -245,7 +242,6 @@
 				"counters": [
 					{
 						"uid": "energy",
-						"title": "energy",
 						"initial": 3,
 						"min": 0,
 						"max": 10
@@ -291,14 +287,12 @@
 				"counters": [
 					{
 						"uid": "enabled",
-						"title": "enabled",
 						"initial": 1,
 						"min": 0,
 						"max": 1
 					},
 					{
 						"uid": "uses",
-						"title": "uses",
 						"initial": 0,
 						"min": 0,
 						"max": 1000
@@ -326,7 +320,33 @@
 					}
 				]
 			}
-		}
+		},
+		"counters": [
+			{
+				"uid": "gate",
+				"title": "gate"
+			},
+			{
+				"uid": "hits",
+				"title": "hits"
+			},
+			{
+				"uid": "touches",
+				"title": "touches"
+			},
+			{
+				"uid": "energy",
+				"title": "energy"
+			},
+			{
+				"uid": "enabled",
+				"title": "enabled"
+			},
+			{
+				"uid": "uses",
+				"title": "uses"
+			}
+		]
 	},
 	"state": {
 		"time": 720,
@@ -356,10 +376,14 @@
 				},
 				"counters": {
 					"gate": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 1
 					},
 					"hits": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 1000
 					}
 				}
 			},
@@ -375,7 +399,9 @@
 				},
 				"counters": {
 					"touches": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 1000
 					}
 				}
 			},
@@ -391,7 +417,9 @@
 				},
 				"counters": {
 					"energy": {
-						"value": 3
+						"value": 3,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"interactionSequence": 7,
@@ -411,7 +439,9 @@
 				},
 				"counters": {
 					"touches": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 1000
 					}
 				}
 			},
@@ -427,7 +457,9 @@
 				},
 				"counters": {
 					"energy": {
-						"value": 3
+						"value": 3,
+						"min": 0,
+						"max": 10
 					}
 				},
 				"inventories": {
@@ -446,7 +478,9 @@
 				},
 				"counters": {
 					"touches": {
-						"value": 0
+						"value": 0,
+						"min": 0,
+						"max": 1000
 					}
 				}
 			}

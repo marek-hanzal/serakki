@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 fn config(conditions: Value) -> GameConfig {
     GameConfig::from_value(json!({
+        "counters": [{"uid":"charge", "title":"Charge"}],
         "start": { "currentSpaceUid": "home" },
         "spaces": [{
             "uid":"home", "width":5, "height":5, "mask":[], "board":[], "atmosphereUid":"ambient"
@@ -21,7 +22,7 @@ fn config(conditions: Value) -> GameConfig {
         "items": {
             "workshop": {
                 "uid": "workshop",
-                "counters": [{ "uid": "charge", "min": 0, "max": 10 }],
+                "counters": [{ "uid": "charge", "initial": 2.31, "min": 0, "max": 10 }],
                 "conditions": conditions
             },
             "peer": {
@@ -48,7 +49,7 @@ fn state() -> CheckpointState {
         "items": [{
             "id": "owner", "itemUid": "workshop",
             "location": { "space": "home", "position": { "x": 2, "y": 2 } },
-            "counters": { "charge": { "value": 2.31 } }
+            "counters": { "charge": { "value": 2.31, "min": 0, "max": 10 } }
         }, {
             "id": "peer", "itemUid": "peer",
             "location": { "space": "home", "position": { "x": 3, "y": 2 } }
@@ -62,6 +63,13 @@ fn state() -> CheckpointState {
 // Rust plan must not unlock Production through wrong local scope, NOT, units or endpoints.
 #[test]
 fn availability_uses_local_definitions_and_exact_counter_and_clock_facts() {
+    for endpoint in ["min", "max"] {
+        let mut rule = json!({"type":"counter","counterUid":"charge","min":0,"max":10});
+        rule[endpoint] = Value::Null;
+        let config = config(json!([{"uid":"invalid","root":rule}]));
+        let state = state();
+        assert!(evaluate_condition(&config, &state, &state.items[0], "invalid").is_err());
+    }
     let config = config(json!([{
         "uid": "available", "title": "Available",
         "root": {
@@ -109,38 +117,35 @@ fn availability_uses_local_definitions_and_exact_counter_and_clock_facts() {
     assert!(!evaluate_condition(&config, &state, &state.items[0], "available").unwrap());
 }
 
-// A passing first alternative must not hide broken Self admission in this new backend.
-// TS evaluateConditionFx.test.ts already protects the analogous ordered preflight contract.
+// Availability of every numeric input precedes boolean short-circuiting and all NOT.
+// Presence checks stay ordinary booleans, so authors can test an absent capability explicitly.
 #[test]
-fn later_counter_admission_rejects_before_boolean_short_circuiting() {
-    let config = config(json!([{
-        "uid": "available", "title": "Available",
-        "root": {
-            "type": "group", "uid": "either", "title": "", "operator": "or",
-            "children": [{
-                "type": "time", "min": 0, "max": 1439
-            }, {
-                "type": "counter", "counterUid": "charge", "min": 1
-            }]
-        }
-    }]));
+fn numeric_counter_absence_disables_the_whole_condition_before_or_and_not() {
     let mut state = state();
     state.items[0].counters = None;
     let before = state.clone();
-    let error = evaluate_condition(&config, &state, &state.items[0], "available").unwrap_err();
-    let ErrorKind::Domain(domain) = &error.kind else {
-        panic!("Expected a typed Condition error");
-    };
-    assert!(matches!(domain.as_ref(), DomainError::ConditionEvaluation {
-        rule_set_uid: Some(group), rule_index: Some(1),
-        reason: ConditionFailure::MissingCounter { counter_uid }, ..
-    } if counter_uid == "charge" && group == "either"));
-    assert!(error.message.contains("missing-counter charge"));
+    for root in [
+        json!({"type":"group","uid":"either","operator":"or","children":[
+            {"type":"time","min":0,"max":1439},
+            {"type":"counter","counterUid":"charge","min":1}
+        ]}),
+        json!({"type":"group","uid":"inverted","operator":"and","not":true,"children":[
+            {"type":"counter","counterUid":"charge","min":1}
+        ]}),
+        json!({"type":"counter","counterUid":"charge","min":1,"not":true}),
+    ] {
+        let config = config(json!([{"uid":"available","root":root}]));
+        assert!(!evaluate_condition(&config, &state, &state.items[0], "available").unwrap());
+    }
+    let config = config(json!([
+        {"uid":"absent","root":{"type":"has-counter","counterUid":"charge","not":true}},
+        {"uid":"present","root":{"type":"has-counter","counterUid":"charge"}}
+    ]));
+    assert!(evaluate_condition(&config, &state, &state.items[0], "absent").unwrap());
+    assert!(!evaluate_condition(&config, &state, &state.items[0], "present").unwrap());
     assert_eq!(state, before);
 }
 
-// A passing alternative must not hide invalid origin/reference admission. The existing TS
-// preflight scenarios cannot prove Rust preserves which authored Rule rejects the whole attempt.
 #[test]
 fn spatial_admission_keeps_preorder_references_and_exact_rule_context() {
     let mut config = config(json!([{

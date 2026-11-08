@@ -8,7 +8,7 @@ import type { StudioPageHelp } from "~/authoring-shell/ui/StudioPageHelp";
 const InteractionHelp = () => (
 	<Markdown>
 		{
-			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits its own ordered rules. Selectors offer **Item**, **Group** and **Any**.\n\nThe first matching Apply takes priority over Receive. A failed Condition or blocked result rejects that selected interaction.\n\nEach participant directly owns **Outcomes**, **Rolls** or **Weighted sets**. Its optional **Available** Condition is checked with that participant as Self before either branch applies.\n\nOwn Counters work with every selector: **Apply → Dragged**, **Receive → Target**. To read or change the other participant’s Counters, choose an explicit **Item** selector: **Apply → Target**, **Receive → Dragged**. This includes Counter Rules in that participant’s Conditions; shared UIDs or a Group with one member do not grant access.\n\nFor a tool charge, require **Uses ≥ 1** on the tool's branch and add **Counter → Uses → −1**. A guaranteed Counter change outside a probabilistic group also applies on a missed roll.\n\nApply runs Dragged then Target. Receive runs Target then Dragged. Both plans resolve against the same starting facts and commit atomically with their nested effects. A later block rolls back the entire attempt.\n\n**Save** admits the complete Item draft. **Discard** restores its saved configuration."
+			"Open **Apply** to select a target, or **Receive** to select an incoming Item. Each page edits its own ordered rules. Selectors offer **Item**, **Group** and **Any**.\n\nThe first matching Apply takes priority over Receive. A failed Condition or blocked result rejects that selected interaction.\n\nEach participant directly owns **Outcomes**, **Rolls** or **Weighted sets**. Its optional **Available** Condition is checked with that participant as Self before either branch applies.\n\nCounter Rules and Outcomes use the exact participant running their branch with Item, Group or Any selectors. Choose identities from **Counters**. A missing Counter makes a numeric Condition unavailable; a Counter change on an absent Counter does nothing.\n\nFor a tool charge, require **Uses ≥ 1** on the tool's branch and add **Counter → Uses → −1**. A guaranteed Counter change outside a probabilistic group also applies on a missed roll.\n\nApply runs Dragged then Target. Receive runs Target then Dragged. Both plans resolve against the same starting facts and commit atomically with their nested effects. A later block rolls back the entire attempt.\n\n**Save** admits the complete Item draft. **Discard** restores its saved configuration."
 		}
 	</Markdown>
 );
@@ -20,7 +20,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\nApply and Receive work independently of Production and Intervals."
+					"Set the Item's name, description and how its controls appear to the player. Use the menus above to add recipes, timers, artwork and Apply / Receive rules. Each section keeps its existing letter shortcut.\n\nEach Board cell holds one Item. **Show all** opens a section's full details; **Edit** opens its settings.\n\n**Initial Counters** selects catalogue identities and sets the values and bounds of fresh instances. A live instance can receive other Counter identities through **Transfer Counter** after Replace.\n\nApply and Receive work independently of Production and Intervals."
 				}
 			</Markdown>
 		),
@@ -30,7 +30,7 @@ export const ItemSectionHelp: Record<SectionId, StudioPageHelp.Content> = {
 		content: (
 			<Markdown>
 				{
-					"An Item can belong to several named groups. Search existing groups or explicitly create one, then remove memberships individually. Names are trimmed, case-sensitive and shared within this project.\n\nChoose a group to inspect its other members and open their Item forms. Add or remove members here to stage membership changes alongside this Item draft. Save commits all changed memberships together; Discard removes the pending edits.\n\nA group selector matches any member definition. It does not combine runtime Items, choose output definitions or alter distance or consumption rules. Counter targets still choose a specific Item."
+					"An Item can belong to several named groups. Search existing groups or explicitly create one, then remove memberships individually. Names are trimmed, case-sensitive and shared within this project.\n\nChoose a group to inspect its other members and open their Item forms. Add or remove members here to stage membership changes alongside this Item draft. Save commits all changed memberships together; Discard removes the pending edits.\n\nA group selector matches any member definition. It does not combine runtime Items, choose output definitions or alter distance or consumption rules. Counter Rules and Outcomes still use one exact participant."
 				}
 			</Markdown>
 		),

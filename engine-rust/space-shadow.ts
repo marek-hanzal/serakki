@@ -73,6 +73,8 @@ const ownedFixtureFn = (source: OutcomeFixture): OutcomeFixture => {
 			counters: {
 				charge: {
 					value: 5,
+					min: 0,
+					max: 10,
 				},
 			},
 			inventories: {
@@ -92,6 +94,8 @@ const ownedFixtureFn = (source: OutcomeFixture): OutcomeFixture => {
 			counters: {
 				quality: {
 					value: 0.25,
+					min: 0,
+					max: 1,
 				},
 			},
 			schedule: {

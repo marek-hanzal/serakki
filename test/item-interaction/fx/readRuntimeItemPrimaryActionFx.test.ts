@@ -11,6 +11,7 @@ import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startFx } from "~/game-start/fx/startFx";
 
 const config = GameConfigSchema.parse({
+	counters: [],
 	materials: [
 		"artwork:producer",
 		"artwork:resource",

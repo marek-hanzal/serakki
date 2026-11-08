@@ -17,8 +17,8 @@ import {
 import { AtmosphereSelector } from "~/atmosphere-authoring/ui/AtmosphereSelector";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { CounterPicker } from "~/counter/ui/CounterPicker";
 import { CounterRuleFields } from "~/counter/ui/CounterRuleFields";
-import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { PatternRuleFields } from "~/rule/ui/PatternRuleFields";
 import { SpaceSelector } from "~/space-authoring/ui/SpaceSelector";
@@ -44,6 +44,12 @@ const ruleTypes = [
 		label: "In Space",
 		description: "Require the action's physical room to use a selected Space definition.",
 		icon: MapIcon,
+	},
+	{
+		value: "has-counter",
+		label: "Has Counter — Self",
+		description: "Check whether Self currently has a catalogue Counter.",
+		icon: Gauge,
 	},
 	{
 		value: "counter",
@@ -112,6 +118,11 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			...common,
 			type: "in-space",
 			spaceUid: "",
+		}))
+		.with("has-counter", () => ({
+			...common,
+			type: "has-counter",
+			counterUid: "",
 		}))
 		.with("counter", () => ({
 			...common,
@@ -205,7 +216,11 @@ export const readRuleAddOptionsFn = (
 	owner: "item" | "space" = "item",
 ): readonly ActionMenuOption[] =>
 	ruleTypes
-		.filter(({ value }) => owner === "item" || (value !== "counter" && value !== "in-space"))
+		.filter(
+			({ value }) =>
+				owner === "item" ||
+				(value !== "counter" && value !== "has-counter" && value !== "in-space"),
+		)
 		.map(({ value, label, description, icon: Icon }) => ({
 			id: value,
 			label,
@@ -223,7 +238,6 @@ export const readRuleAddOptionsFn = (
 const RulePredicateFields = ({
 	value,
 	ownerItem,
-	selfCounters,
 	queryMode,
 	onChangeFn,
 	validationIssues,
@@ -231,7 +245,6 @@ const RulePredicateFields = ({
 	readonly value: RuleSchema.Type;
 	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
-	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -404,12 +417,30 @@ const RulePredicateFields = ({
 		)
 		.with(
 			{
+				type: "has-counter",
+			},
+			(rule) => (
+				<CounterPicker
+					value={rule.counterUid}
+					description="True when Self has this Counter. NOT checks its absence; no numeric value is read."
+					error={readStudioFormValidationErrorFn(validationIssues, "counterUid")}
+					onChangeFn={(counterUid) =>
+						onChangeFn({
+							...rule,
+							counterUid,
+						})
+					}
+				/>
+			),
+		)
+
+		.with(
+			{
 				type: "counter",
 			},
 			(rule) => (
 				<CounterRuleFields
 					value={rule}
-					selfCounters={selfCounters}
 					validationIssues={validationIssues}
 					onChangeFn={(replacement) =>
 						onChangeFn({
@@ -651,7 +682,6 @@ const RulePredicateFields = ({
 export const RuleFields = ({
 	value,
 	ownerItem,
-	selfCounters,
 	queryMode,
 	onChangeFn,
 	validationIssues = [],
@@ -659,7 +689,6 @@ export const RuleFields = ({
 	readonly value: RuleSchema.Type;
 	readonly queryMode?: RuleFields.QueryMode;
 	readonly ownerItem?: Pick<ItemSchema.Type, "uid" | "title" | "counters">;
-	readonly selfCounters?: readSelfCounterChoicesFn.Result;
 	readonly onChangeFn: (value: RuleSchema.Type) => void;
 	readonly validationIssues?: ReadonlyArray<StudioFormValidationIssue>;
 }) => {
@@ -721,7 +750,6 @@ export const RuleFields = ({
 				queryMode={queryMode}
 				value={value}
 				ownerItem={ownerItem}
-				selfCounters={selfCounters}
 				onChangeFn={onChangeFn}
 				validationIssues={validationIssues}
 			/>

@@ -36,7 +36,6 @@ it("selects each live face in priority order from committed facts without changi
 		counters: [
 			{
 				uid: "health",
-				title: "Health",
 				initial: 10,
 				min: 0,
 				max: 10,
@@ -83,6 +82,12 @@ it("selects each live face in priority order from committed facts without changi
 	});
 	const config = prepareGameConfigFn({
 		...studioTestConfig,
+		counters: [
+			{
+				uid: "health",
+				title: "Health",
+			},
+		],
 		items: {
 			[item.uid]: item,
 		},
@@ -92,6 +97,12 @@ it("selects each live face in priority order from committed facts without changi
 			"night",
 		].map((uid) => createTestMaterial(uid, `art:${uid}`)),
 	});
+	config.counters = [
+		{
+			uid: "health",
+			title: "Health",
+		},
+	];
 	const space = readSpaceInstanceIdFn({
 		spaceUid: "initial",
 	});
@@ -122,6 +133,8 @@ it("selects each live face in priority order from committed facts without changi
 				},
 				counters: {
 					health: {
+						min: 0,
+						max: 10,
 						value: health,
 					},
 				},
@@ -166,6 +179,8 @@ it("selects each live face in priority order from committed facts without changi
 						revision: "counter-updated",
 						counters: {
 							health: {
+								min: 0,
+								max: 10,
 								value: 2,
 							},
 						},
@@ -204,6 +219,8 @@ it("selects each live face in priority order from committed facts without changi
 			...live,
 			counters: {
 				health: {
+					min: 0,
+					max: 10,
 					value: 10,
 				},
 			},

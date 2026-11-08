@@ -2,7 +2,7 @@ use std::collections::BTreeMap;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::counter::CounterState;
@@ -10,6 +10,15 @@ use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::item_location::BoardLocation;
 use crate::schedule_state::ScheduleState;
+
+/// Only omission selects None; explicit null must not erase an authored receipt.
+fn deserialize_optional<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
 
 /// Snapshot clones pin one Item; the first write detaches its fields from older snapshots.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -23,15 +32,35 @@ pub struct RuntimeItemFields {
     pub id: String,
     pub item_uid: String,
     pub location: BoardLocation,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub counters: Option<BTreeMap<String, CounterState>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub inventories: Option<BTreeMap<String, String>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub schedule: Option<ScheduleState>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub interaction_sequence: Option<u64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "deserialize_optional",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub item_hold_id: Option<String>,
     #[serde(skip)]
     pub revision: String,

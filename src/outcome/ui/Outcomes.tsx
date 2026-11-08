@@ -23,6 +23,7 @@ type NonItemOutcome =
 	| OutcomeProjection.Replace
 	| OutcomeProjection.SelfDrop
 	| OutcomeProjection.Counter
+	| OutcomeProjection.CounterTransfer
 	| OutcomeProjection.Remove;
 
 // Keep the caller's concrete Item subtype for its render callbacks; a generic match loses it.
@@ -201,16 +202,8 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 						.with(
 							{
 								title: P.string,
-								counterOwnerItemUid: P.string,
 							},
-							({ title, counterOwnerItemUid }) =>
-								translateCounterFn(counterOwnerItemUid, counter.counterUid, title),
-						)
-						.with(
-							{
-								title: P.string,
-							},
-							({ title }) => title,
+							({ title }) => translateCounterFn(counter.counterUid, title),
 						)
 						.otherwise(() => counter.counterUid || translate("Counter not found."));
 					return (
@@ -224,6 +217,17 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 					);
 				},
 			)
+			.with(
+				{
+					type: "counter-transfer",
+				},
+				({ counterUid, title }) => (
+					<span>
+						Transfer Counter · {translateCounterFn(counterUid, title ?? counterUid)}
+					</span>
+				),
+			)
+
 			.with(
 				{
 					type: "remove",

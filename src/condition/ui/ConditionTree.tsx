@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { ArrowRight, ArrowLeft, GitBranch } from "lucide-react";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import type { readSelfCounterChoicesFn } from "~/counter/fn/readSelfCounterChoicesFn";
 import type { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readRuleIconFn, readRuleLabelFn } from "~/rule/ui/RuleFields";
@@ -88,14 +87,12 @@ const ConditionOperator = ({
 
 export const ConditionTree = ({
 	rows,
-	selfCounters,
 	selectedIndex,
 	onEditFn,
 	onActionFn,
 	onJoinFn,
 }: {
 	readonly rows: readonly readConditionNodesFn.Entry[];
-	readonly selfCounters?: readonly readSelfCounterChoicesFn.Choice[];
 	readonly selectedIndex: number | undefined;
 	readonly onEditFn: (index: number) => void;
 	readonly onActionFn: (index: number, action: ConditionTree.Action) => void;
@@ -252,7 +249,6 @@ export const ConditionTree = ({
 														not: false,
 													},
 													config,
-													selfCounters,
 												).content
 											}
 										</p>

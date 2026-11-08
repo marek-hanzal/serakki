@@ -6,7 +6,7 @@ import { OutcomeContextError } from "~/outcome/error/OutcomeContextError";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { resolveCounterOutcomeFx } from "./resolveCounterOutcomeFx";
-import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
+import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
@@ -18,7 +18,7 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { evaluateConditionFx } from "~/condition/fx/evaluateConditionFx";
-import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { selectOutcomeSetFx } from "./selectOutcomeSetFx";
 import { rollFx } from "./rollFx";
 import { resolveItemOutcomeFx } from "./resolveItemOutcomeFx";
@@ -91,7 +91,12 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 					Effect.gen(function* () {
 						// Remove/Replace require Self even when their Available gate rejects.
 						const operation = yield* Effect.gen(function* () {
-							if (entry.type !== "remove" && entry.type !== "replace") return entry;
+							if (
+								entry.type !== "remove" &&
+								entry.type !== "replace" &&
+								entry.type !== "counter-transfer"
+							)
+								return entry;
 							if (ownerItemId === undefined)
 								return yield* new OutcomeContextError({
 									reason: "missing-self",
@@ -116,6 +121,21 @@ export const resolveOutcomeTableFx = Effect.fnUntraced(function* ({
 						)
 							return undefined;
 						switch (operation.type) {
+							case "counter-transfer": {
+								const config = yield* GameConfigFx;
+								if (
+									!config.counters.some(({ uid }) => uid === operation.counterUid)
+								)
+									return yield* new CounterEvaluationError({
+										counterUid: operation.counterUid,
+										reason: "missing-counter",
+									});
+								return {
+									type: "counter-transfer",
+									ownerItemId: operation.ownerItemId,
+									counterUid: operation.counterUid,
+								} satisfies ResolvedOutcome.CounterTransfer;
+							}
 							case "move": {
 								return yield* resolveMoveOutcomeFx({
 									outcome: operation,

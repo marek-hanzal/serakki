@@ -25,7 +25,8 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the [C
 | **[Item](../glossary.md#item) exists** | A pulled lever or a nearby tool. |
 | **Exact item count / Item count range** | A precise number, at least, or at most. |
 | **[Pattern](../glossary.md#pattern)** | A fixed arrangement in the eight cells around the origin. |
-| **[Counter Value — Self](../glossary.md#counter)** | Check charge, health, or another Counter on the Item running this action. |
+| **[Counter Value — Self](../glossary.md#counter)** | Check a Counter value; every numeric Counter read in the complete Condition requires its presence before AND/OR/NOT. |
+| **Has Counter — Self** | Check presence of a catalogue Counter on the actual participant; NOT tests absence. |
 | **In [Space](../glossary.md#space)** | An Item’s action runs in a selected Space, including an [Inventory](../glossary.md#inventory) using that design. |
 | **[Atmosphere](../glossary.md#atmosphere)** | An Atmosphere is active in the physical room or a selected global Space, optionally during a named [daily phase](../glossary.md#atmosphere-phase). |
 

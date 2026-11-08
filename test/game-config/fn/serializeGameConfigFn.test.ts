@@ -76,6 +76,7 @@ it("encodes exact DTO JSON bytes with numeric catalog ordering, own prototype-lo
 	]) {
 		const source = GameConfigSchema.parse({
 			...studioTestConfig,
+			counters: [],
 			$schema: optional.$schema,
 			music: optional.music,
 			meta: {

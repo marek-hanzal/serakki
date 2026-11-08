@@ -114,7 +114,7 @@ const readItemSidesFn = (
 							type: "atmosphere",
 						},
 						{
-							type: "counter",
+							type: P.union("counter", "counter-transfer"),
 						},
 
 						{
@@ -134,6 +134,7 @@ const readItemSidesFn = (
 									spaces: config.spaces,
 									playlists: config.music?.playlists,
 									atmospheres: config.atmospheres,
+									counters: config.counters,
 									readItemLabelFn: (itemUid, fallback) =>
 										config.itemById.get(itemUid)?.title || fallback,
 								}).label,

@@ -22,13 +22,14 @@ For Drop, **Place → Self** relocates the existing Item instead of creating cop
 
 | [Outcome](../glossary.md#outcome) in Studio | What it does | Use it for |
 | --- | --- | --- |
-| **[Counter](../glossary.md#counter)** | [Apply](../glossary.md#apply) a signed **Change** to the actual [Self](../glossary.md#self) participant, clipping to its Counter’s limits. | Deal damage or restore energy. |
+| **[Counter](../glossary.md#counter)** | Apply a signed **Change** to actual Self, clipping at its instance limits. A missing Counter is a no-op. | Deal damage or restore energy. |
+| **Transfer Counter** | After Replace, copy one Counter value and its limits from retired Self to its exact successor in this plan. | Preserve Health through a transformation. |
 | **[Order](../glossary.md#order)** | Immediately start one exact [Production](../glossary.md#production) on an idle Self or selected [Board](../glossary.md#board) [Item](../glossary.md#item) with all inputs ready. Success creates paid work; refusal retains no intent. | Dispatch tickets to a machine. |
 | **Time** | Set the shared world clock. It does not finish work or advance timers. | A device that turns day into night. |
 | **[Atmosphere](../glossary.md#atmosphere)** | Select this room's Atmosphere and [transition](../glossary.md#transition) duration; zero switches immediately. Other rooms keep their own setting. | A beacon brings a storm. |
 | **[Playlist](../glossary.md#playlist)** | Select a named playlist with a crossfade; an empty playlist plays silence. | Change the mood on entering danger. |
 
-Open the **Counter** field to choose or create a Counter on this Item. For Production, require the starting balance through **[Available](../glossary.md#available)** and apply the change in completion Outcomes. A Counter Outcome clips at the bounds; it does not reserve a balance or reject a partial decrease.
+Open the **Counter** field to choose an identity from **Counters**. The instance may receive it through transfer even when the Item does not declare it in Initial Counters. For Production, require the starting balance through **[Available](../glossary.md#available)** and apply the change in completion Outcomes. A Counter Outcome clips at the bounds; it does not reserve a balance or reject a partial decrease.
 
 An Atmosphere change travels left to right over its **Transition duration** (00:00–24:00). Choosing the selected target again preserves its progress. A different target starts from the previous target, so interrupting a change can visibly jump. An Atmosphere selection survives leaving and saving; **Reset [Space](../glossary.md#space)** restores the starting setting. It changes the room where the action runs, even when you are viewing another room.
 

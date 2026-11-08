@@ -51,6 +51,7 @@ export const RollList = ({
 			spaces: project.config.spaces,
 			playlists: project.config.music?.playlists,
 			atmospheres: project.config.atmospheres,
+			counters: project.config.counters,
 			readItemLabelFn,
 		}),
 	);

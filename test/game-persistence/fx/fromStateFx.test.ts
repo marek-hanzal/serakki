@@ -17,6 +17,12 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
 const config = GameConfigSchema.parse({
+	counters: [
+		{
+			uid: "focus",
+			title: "Focus",
+		},
+	],
 	materials: [
 		"artwork:tree",
 	].map((uid) => createTestMaterial(uid, uid)),
@@ -144,13 +150,18 @@ describe("fromStateFx", () => {
 	it("normalizes numeric input before gameplay reads and rejects noncanonical runtime candidates", () => {
 		const loaded = GameConfigSchema.parse({
 			...config,
+			counters: [
+				{
+					uid: "focus",
+					title: "Focus",
+				},
+			],
 			items: {
 				tree: {
 					...config.items.tree,
 					counters: [
 						{
 							uid: "focus",
-							title: "Focus",
 							initial: -1.125,
 							min: -2,
 							max: 2,
@@ -166,6 +177,8 @@ describe("fromStateFx", () => {
 				...item,
 				counters: {
 					focus: {
+						min: -2,
+						max: 2,
 						value: index === 0 ? -1.125 : -0.005,
 					},
 				},
@@ -184,6 +197,8 @@ describe("fromStateFx", () => {
 						...item,
 						counters: {
 							focus: {
+								min: -2,
+								max: 2,
 								value: -1.125,
 							},
 						},

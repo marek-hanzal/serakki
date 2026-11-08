@@ -13,7 +13,7 @@
 
 **A selected binding never falls through.** If its requirements or results fail, the interaction rejects. It does not try another binding, the receiver, or Swap. Dropping an ingredient onto a producer therefore does not automatically feed [Production](../glossary.md#production).
 
-**Apply Any shadows every Receive rule on the target.** Any still follows the selected population and never chooses an output definition. Create or replace an Item with its exact definition; [Order](../glossary.md#order) retains an exact definition namespace; [Counter](../glossary.md#counter) actions use each branch’s actual [Self](../glossary.md#self). Own Counters remain available with every selector (Apply Dragged, Receive Target). To read or change the other participant’s Counters, choose an explicit Item selector (Apply Target, Receive Dragged); this includes its [Available](../glossary.md#available) [Conditions](../glossary.md#condition).
+**Apply Any shadows every Receive rule on the target.** Any still follows the selected population and never chooses an output definition. Create or replace an Item with its exact definition; [Order](../glossary.md#order) retains an exact definition namespace; [Counter](../glossary.md#counter) actions use each branch’s actual [Self](../glossary.md#self). Catalogue Counter Rules and Outcomes work with Item, Group or Any selectors on that branch's actual participant. A missing Counter makes numeric Conditions unavailable; a Counter change is a no-op.
 
 ## Configure both participants
 

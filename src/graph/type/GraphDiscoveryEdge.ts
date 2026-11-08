@@ -19,6 +19,7 @@ export interface GraphDiscoveryEdge {
 		| "not"
 		| "phaseUid"
 		| "conditionField"
+		| "counterPresence"
 		| "outcomeConditionField"
 	> & {
 		readonly selectorType?: "item" | "group" | "any";
@@ -33,6 +34,7 @@ export interface GraphDiscoveryEdge {
 		readonly counterMinInclusive?: boolean;
 		readonly counterMaxInclusive?: boolean;
 		readonly counterDelta?: number;
+		readonly counterTransfer?: boolean;
 		readonly productionUid?: string;
 		readonly orderTarget?: "self" | "query";
 		readonly dropTarget?: "position";

@@ -69,6 +69,12 @@ export const configFn = (material = false) => {
 	};
 	return GameConfigSchema.parse({
 		...base,
+		counters: [
+			{
+				uid: "coins",
+				title: "Coins",
+			},
+		],
 		items: {
 			...base.items,
 			forge: {
@@ -88,7 +94,6 @@ export const configFn = (material = false) => {
 				counters: [
 					{
 						uid: "coins",
-						title: "Coins",
 						initial: 5,
 						min: 0,
 					},

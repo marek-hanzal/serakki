@@ -20,7 +20,7 @@ afterEach(async () => {
 	await cleanupMcpHarnesses();
 });
 
-it("edits exact local Counter identities and order without losing peers, fields or autosaved values", async () => {
+it("edits initial Counter equipment and order without losing catalogue names, peers or autosaved values", async () => {
 	const { before, beforeToken, client, repository, notifyFn, callFn, readFn } = await setupFn();
 	const original = before.config.itemById.get("forge");
 	const overview = await client.callTool({
@@ -116,7 +116,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 	const writeSpy = vi.spyOn(repository, "replaceConfigFx");
 	const replacement = {
 		...counter,
-		title: "Changed Energy",
+		initial: 4,
 		max: undefined,
 	};
 	const created = {
@@ -175,6 +175,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			replacement,
 		],
 	});
+	expect(after.config.counters).toEqual(before.config.counters);
 	expect(after.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 	expect(after.config.itemById.get("tool")).toEqual(before.config.itemById.get("tool"));
 	const index = await client.callTool({
@@ -194,7 +195,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 		value: [
 			{
 				uid: "new",
-				title: "Energy",
+				title: "Additional energy",
 			},
 			{
 				uid: "peer",
@@ -202,7 +203,7 @@ it("edits exact local Counter identities and order without losing peers, fields 
 			},
 			{
 				uid: "energy",
-				title: "Changed Energy",
+				title: "Energy",
 			},
 		],
 	});

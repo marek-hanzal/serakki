@@ -119,6 +119,12 @@ describe("applyReceiveItemsFx atomicity", () => {
 				height: 1,
 			},
 		});
+		config.counters = [
+			{
+				uid: "life",
+				title: "Life",
+			},
+		];
 		if (on === "receive") {
 			config.items.target.interactions = config.items.source.interactions;
 			delete config.items.source.interactions;
@@ -179,10 +185,15 @@ describe("applyReceiveItemsFx atomicity", () => {
 				},
 			},
 		});
-		config.items.target.counters = [
+		config.counters = [
 			{
 				uid: "life",
 				title: "Life",
+			},
+		];
+		config.items.target.counters = [
+			{
+				uid: "life",
 				initial: 1,
 				min: 0,
 			},
@@ -233,6 +244,7 @@ describe("applyReceiveItemsFx atomicity", () => {
 							...item,
 							counters: {
 								life: {
+									min: 0,
 									value: 1,
 								},
 							},

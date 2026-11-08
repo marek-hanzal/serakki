@@ -2,7 +2,7 @@ use serakki_engine_experiment::condition::evaluate_condition;
 use serakki_engine_experiment::counter_state_issue::CounterStateIssueReason;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
-use serakki_engine_experiment::game_persistence::Checkpoint;
+use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_start::start;
 use serakki_engine_experiment::game_tick::replay;
@@ -23,6 +23,7 @@ const ROOM: &str = r#"["inventory","owner","pocket"]"#;
 
 fn config_source() -> Value {
     json!({
+        "counters": [{"uid":"fuel", "title":"Fuel"}],
         "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["remote", "home"] },
         "music": { "defaultPlaylistUid": "quiet", "playlists": { "quiet": { "tracks": [] } } },
         "atmospheres": [{ "uid": "cold" }, { "uid": "warm" }],
@@ -56,7 +57,7 @@ fn saved_state() -> Value {
         "items": [
             { "id": "owner", "itemUid": "tool",
               "location": { "space": HOME, "position": { "x": 0, "y": 0 } },
-              "counters": { "fuel": { "value": 2.3 } }, "inventories": { "pocket": ROOM },
+              "counters": { "fuel": { "value": 2.3, "min": 0.0, "max": 10.0 } }, "inventories": { "pocket": ROOM },
               "schedule": { "pulse": { "remainingMs": 17, "pulseSequence": 9 } },
               "interactionSequence": 11 },
             { "id": "child", "itemUid": "token",
@@ -75,6 +76,21 @@ fn startup_has_a_separate_empty_checkpoint_and_one_atomic_ordered_initialization
         GameConfig::from_value(source.clone()).expect("Synthetic bootstrap fixture must succeed");
     let start_spec: StartSpec = serde_json::from_value(source["start"].clone())
         .expect("Synthetic bootstrap fixture must succeed");
+    let mut silent = source.clone();
+    silent["music"]
+        .as_object_mut()
+        .unwrap()
+        .remove("defaultPlaylistUid");
+    let silent = GameConfig::from_value(silent).unwrap();
+    let silent = from_config(&start_spec, &silent)
+        .expect("A fresh world without a default playlist is silent");
+    assert!(silent.current_playlist_uid.is_none());
+    assert!(
+        serde_json::to_value(silent)
+            .unwrap()
+            .get("currentPlaylistUid")
+            .is_none()
+    );
     let initial = Checkpoint {
         sequence: 0,
         state: from_config(&start_spec, &config).expect("Synthetic bootstrap fixture must succeed"),
@@ -198,6 +214,78 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
         expected
     );
     assert_eq!(source, saved_state());
+
+    let mut omitted = source.clone();
+    omitted["items"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("counters");
+    let absent = from_state(omitted, &config, &mut identity).unwrap();
+    assert!(absent.items[0].counters.is_none());
+    let mut invalid = source.clone();
+    invalid["items"][0]["counters"] = Value::Null;
+    identity.begin_replay(vec!["unused-owner".into(), "unused-child".into()]);
+    let error = from_state(invalid, &config, &mut identity)
+        .expect_err("Explicit null must not erase saved Counter equipment");
+    assert!(matches!(error.kind, ErrorKind::InvalidRuntime));
+    let receipt = identity.finish_replay();
+    assert_eq!(receipt.consumed, 0);
+    assert_eq!(receipt.status, IdentityReplayStatus::Unused);
+
+    let mut checkpoint = source.clone();
+    checkpoint["entrySeen"] = json!(false);
+    checkpoint["items"][0]["counters"] = Value::Null;
+    assert!(serde_json::from_value::<CheckpointState>(checkpoint.clone()).is_err());
+    checkpoint["items"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("counters");
+    assert!(
+        serde_json::from_value::<CheckpointState>(checkpoint)
+            .unwrap()
+            .items[0]
+            .counters
+            .is_none()
+    );
+
+    // Omission is valid once for this portable owner. Each present optional field must
+    // reject null before revision draws, rather than silently erase state during hydration.
+    let portable = json!({
+        "time":17.1234,"entrySeen":false,"cheats":{"everEnabled":false,"speedUpGameplay":false},
+        "currentSpace":HOME,"spaceUidByInstance":{HOME:"home"},"jobs":[],
+        "items":[{"id":"token","itemUid":"token","location":{"space":HOME,"position":{"x":0,"y":0}}}]
+    });
+    let restored = from_state(portable.clone(), &config, &mut identity).unwrap();
+    assert_eq!(serde_json::to_value(&restored).unwrap(), portable);
+    assert!(serde_json::from_value::<CheckpointState>(portable.clone()).is_ok());
+    for (owner, field) in [
+        ("/items/0", "counters"),
+        ("/items/0", "inventories"),
+        ("/items/0", "schedule"),
+        ("/items/0", "interactionSequence"),
+        ("", "spaceSimulationCursor"),
+        ("", "currentPlaylistUid"),
+        ("", "previousSpace"),
+        ("", "atmosphereBySpace"),
+    ] {
+        let mut invalid = portable.clone();
+        invalid
+            .pointer_mut(owner)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert(field.into(), Value::Null);
+        identity.begin_replay(vec!["unused-token".into()]);
+        let error = from_state(invalid.clone(), &config, &mut identity).unwrap_err();
+        assert!(matches!(error.kind, ErrorKind::InvalidRuntime), "{field}");
+        let receipt = identity.finish_replay();
+        assert_eq!(receipt.consumed, 0, "{field}");
+        assert_eq!(receipt.status, IdentityReplayStatus::Unused, "{field}");
+        assert!(
+            serde_json::from_value::<CheckpointState>(invalid).is_err(),
+            "{field}"
+        );
+    }
 }
 
 // Admission must normalize saved/authored fractions before Conditions or no-op decisions.
@@ -284,6 +372,7 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
     source["items"]["tool"]["counters"][0]["min"] = json!(-10);
     let signed = GameConfig::from_value(source).expect("Signed Counter bounds must decode");
     saved["time"] = json!(17.123456789);
+    saved["items"][0]["counters"]["fuel"]["min"] = json!(-10);
     for (value, expected) in [(-1.125, -1.12_f64), (-0.005, 0.0_f64)] {
         saved["items"][0]["counters"]["fuel"]["value"] = json!(value);
         let state = from_state(saved.clone(), &signed, &mut identity)
@@ -295,6 +384,38 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
         );
         assert_eq!(f64::from(state.time), 17.1235);
     }
+
+    // Omission is an open endpoint; explicit null must not erase a saved gameplay limit.
+    for endpoint in ["min", "max"] {
+        let mut omitted = saved_state();
+        omitted["items"][0]["counters"]["fuel"]
+            .as_object_mut()
+            .unwrap()
+            .remove(endpoint);
+        let restored = from_state(omitted.clone(), &signed, &mut identity).unwrap();
+        assert_eq!(
+            serde_json::to_value(&restored).unwrap()["items"][0]["counters"],
+            omitted["items"][0]["counters"]
+        );
+        let mut invalid = saved_state();
+        invalid["items"][0]["counters"]["fuel"][endpoint] = Value::Null;
+        identity.begin_replay(Vec::new());
+        let error = from_state(invalid, &signed, &mut identity).unwrap_err();
+        assert!(matches!(error.kind, ErrorKind::InvalidRuntime));
+        let receipt = identity.finish_replay();
+        assert_eq!(receipt.status, IdentityReplayStatus::Matched);
+        assert_eq!(receipt.consumed, 0);
+
+        let mut defaults = config_source();
+        defaults["items"]["tool"]["counters"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove(endpoint);
+        assert!(GameConfig::from_value(defaults).is_ok());
+        let mut invalid = config_source();
+        invalid["items"]["tool"]["counters"][0][endpoint] = Value::Null;
+        assert!(GameConfig::from_value(invalid).is_err());
+    }
 }
 
 // Invalid saved receipts must reject after hydration, rather than being silently repaired.
@@ -304,7 +425,7 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
     let config =
         GameConfig::from_value(config_source()).expect("Synthetic bootstrap fixture must succeed");
     let mut source = saved_state();
-    source["items"][0]["counters"] = json!({ "foreign": { "value": 1 } });
+    source["items"][0]["counters"] = json!({ "foreign": { "value": 1, "min": 0 } });
     source["items"][0]["schedule"]["pulse"]["remainingMs"] = json!(501);
     source["currentPlaylistUid"] = json!("missing");
     source["spaceUidByInstance"]["orphan"] = json!("remote");
@@ -327,11 +448,6 @@ fn restore_reports_current_invariants_in_order_and_does_not_allocate_for_missing
     assert_eq!(
         result.issues,
         vec![
-            RuntimeCheckIssue::CounterState {
-                item_id: "owner".into(),
-                counter_uid: "fuel".into(),
-                reason: CounterStateIssueReason::Missing
-            },
             RuntimeCheckIssue::CounterState {
                 item_id: "owner".into(),
                 counter_uid: "foreign".into(),

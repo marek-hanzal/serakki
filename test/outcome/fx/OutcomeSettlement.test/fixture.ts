@@ -1,4 +1,4 @@
-import type { CounterSchema } from "~/counter/schema/CounterSchema";
+import type { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { startFx } from "~/game-start/fx/startFx";
@@ -124,9 +124,15 @@ const localLogic = {
 export const configFn = (
 	outcome: OutcomePlanSchema.Type,
 	width = 3,
-	counters?: readonly CounterSchema.Type[],
+	counters?: readonly InitialCounterSchema.Type[],
 ) =>
 	GameConfigSchema.parse({
+		counters: [
+			{
+				uid: "charge",
+				title: "Charge",
+			},
+		],
 		materials: [
 			"owner",
 			"reward",

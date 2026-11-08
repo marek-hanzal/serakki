@@ -24,6 +24,7 @@ import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
+import type { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { matchesPatternFn } from "~/rule/fn/matchesPatternFn";
@@ -74,6 +75,8 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 			reason: "invalid-origin",
 		});
 	switch (rule.type) {
+		case "has-counter":
+			return Object.hasOwn(subject?.counters ?? {}, rule.counterUid);
 		case "in-space": {
 			const { spaceUid } = rule;
 			return yield* Effect.gen(function* () {
@@ -331,7 +334,7 @@ const assertRuleOriginFx = Effect.fnUntraced(function* (context: RuleContext) {
 
 const assertCounterContextFx = Effect.fnUntraced(function* (
 	context: RuleContext,
-	rule: CounterRuleSchema.Type,
+	rule: CounterRuleSchema.Type | HasCounterRuleSchema.Type,
 ) {
 	const { subjectItemId, runtime, contextRuntime } = context;
 	let subject = context.subject;
@@ -345,18 +348,24 @@ const assertCounterContextFx = Effect.fnUntraced(function* (
 			findSubjectFn(runtime) ??
 			(contextRuntime === undefined ? undefined : findSubjectFn(contextRuntime));
 	}
-	if (
-		subject === undefined ||
-		!subject.item.counters?.some(({ uid }) => uid === rule.counterUid) ||
-		!Object.hasOwn(subject.counters ?? {}, rule.counterUid)
-	)
+	if (subject === undefined)
 		return yield* new ConditionEvaluationError({
 			definitionsUid: context.definitions.uid,
 			conditionUid: context.conditionUid,
 			ruleSetUid: context.ruleSetUid,
 			ruleIndex: context.ruleIndex,
 			counterUid: rule.counterUid,
-			reason: subject === undefined ? "missing-subject" : "missing-counter",
+			reason: "missing-subject",
+		});
+	const config = yield* GameConfigFx;
+	if (!config.counters.some(({ uid }) => uid === rule.counterUid))
+		return yield* new ConditionEvaluationError({
+			definitionsUid: context.definitions.uid,
+			conditionUid: context.conditionUid,
+			counterUid: rule.counterUid,
+			ruleSetUid: context.ruleSetUid,
+			ruleIndex: context.ruleIndex,
+			reason: "missing-counter",
 		});
 	return subject;
 });
@@ -423,6 +432,29 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 			// Keep its first resolved subject instead of searching the world again.
 			subject ??= admittedSubject;
 		}
+	}
+	// Availability belongs to the whole Condition, outside its boolean expression and NOT.
+	for (const step of plan.steps) {
+		if (
+			step.type !== "rule" ||
+			(step.rule.type !== "counter" && step.rule.type !== "has-counter")
+		)
+			continue;
+		if (
+			step.rule.type === "counter" &&
+			!Object.hasOwn(subject?.counters ?? {}, step.rule.counterUid)
+		)
+			return {
+				active: false,
+				conditionUid,
+				ruleSetUid: step.ruleSetUid,
+				ruleIndex: step.ruleIndex,
+				...(explain !== false && step.rule.hint !== undefined
+					? {
+							hint: step.rule.hint,
+						}
+					: {}),
+			};
 	}
 	return yield* runConditionFx(plan.steps, {
 		conditionUid,

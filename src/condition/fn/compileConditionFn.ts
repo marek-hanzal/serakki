@@ -1,5 +1,6 @@
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { ConditionEvaluationError } from "~/condition/error/ConditionEvaluationError";
+import type { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
@@ -36,7 +37,7 @@ export namespace compileConditionFn {
 				readonly type: "counter";
 				readonly ruleSetUid?: IdSchema.Type;
 				readonly ruleIndex: number;
-				readonly rule: CounterRuleSchema.Type;
+				readonly rule: CounterRuleSchema.Type | HasCounterRuleSchema.Type;
 		  }
 		| {
 				readonly type: "item-error";
@@ -192,7 +193,7 @@ const readRuleAdmissionFn = (
 	match(rule)
 		.with(
 			{
-				type: P.union("counter", "time"),
+				type: P.union("counter", "has-counter", "time"),
 			},
 			() => ({
 				spatial: false,
@@ -360,7 +361,7 @@ export const compileConditionFn = ({
 			});
 			originPrepared = true;
 		}
-		if (rule.type === "counter")
+		if (rule.type === "counter" || rule.type === "has-counter")
 			admission.push({
 				type: "counter",
 				ruleSetUid,

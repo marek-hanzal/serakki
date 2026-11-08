@@ -101,7 +101,7 @@ export const IdentityDetail = ({
 								data-ui="StudioItemCounterDetails"
 							>
 								<StudioFormSectionDivider
-									title="Counters"
+									title="Initial Counters"
 									icon={Gauge}
 								/>
 								{counters.map((counter) => (

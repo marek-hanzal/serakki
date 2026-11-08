@@ -138,6 +138,7 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 								counters: {
 									...item.counters,
 									coins: {
+										min: 0,
 										...item.counters!.coins!,
 										value: 0,
 									},

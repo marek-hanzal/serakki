@@ -18,6 +18,7 @@ export const createBlockedCompletionTestConfig = () => {
 
 	return GameConfigSchema.parse({
 		...base,
+		counters: [],
 		meta: {
 			...base.meta,
 		},

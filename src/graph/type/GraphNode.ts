@@ -12,7 +12,7 @@ export interface GraphNode {
 		| "condition"
 		| "counter";
 	readonly title: string;
-	/** Local logic identity qualified by its authored Item; absent on non-logic nodes. */
+	/** Local Condition/group identity qualified by its authored Item; absent on catalogue nodes. */
 	readonly ownerItemUid?: string;
 	readonly localUid?: string;
 	readonly missing: boolean;

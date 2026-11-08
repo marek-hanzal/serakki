@@ -8,13 +8,12 @@ import {
 	readMcpProjectTokenFn,
 } from "../support/createMcpHarness";
 import { ItemSectionMutationReceiptSchema } from "~/authoring-mcp/schema/ItemSectionMutationReceiptSchema";
-import { CounterSchema } from "~/counter/schema/CounterSchema";
+import { InitialCounterSchema } from "~/counter/schema/InitialCounterSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
-export const counter = CounterSchema.parse({
+export const counter = InitialCounterSchema.parse({
 	uid: "energy",
-	title: "Energy",
 	initial: 5,
 	min: 0,
 	max: 10,
@@ -67,18 +66,30 @@ export const setupFn = async (interval?: IntervalSchema.Type) => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const config = createJobTestConfig();
+	config.counters = [
+		{
+			uid: "new",
+			title: "Additional energy",
+		},
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+		{
+			uid: "peer",
+			title: "Peer",
+		},
+	];
 	config.items.forge.counters = [
 		counter,
 		{
 			...counter,
 			uid: "peer",
-			title: "Peer",
 		},
 	];
 	config.items.water.counters = [
 		{
 			...counter,
-			title: "Other owner's Energy",
 		},
 	];
 

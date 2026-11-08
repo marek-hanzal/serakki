@@ -99,8 +99,10 @@ export const createClockConfig = (
 	overrides: Omit<Partial<ItemSchema.Type>, "interval"> & {
 		interval?: Partial<IntervalSchema.Type>[];
 	} = {},
+	counters: GameConfigSchema.Type["counters"] = [],
 ) =>
 	GameConfigSchema.parse({
+		counters,
 		materials: [
 			"clock",
 			"permit",

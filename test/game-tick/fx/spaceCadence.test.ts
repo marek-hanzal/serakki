@@ -22,6 +22,12 @@ const remote = readSpaceInstanceIdFn({
 });
 const config = GameConfigSchema.parse({
 	...multiSpaceTestConfig,
+	counters: [
+		{
+			uid: "energy",
+			title: "Energy",
+		},
+	],
 	items: {
 		...multiSpaceTestConfig.items,
 		worker: {
@@ -51,7 +57,6 @@ const config = GameConfigSchema.parse({
 			counters: [
 				{
 					uid: "energy",
-					title: "Energy",
 					min: 0,
 					max: 10,
 					initial: 10,
@@ -113,6 +118,8 @@ it("credits every background owner once per rotation and the current room exactl
 				elapsedMs: 100,
 			})).runtime;
 			expect(sleeping.items.find((item) => item.id === remote)?.counters?.energy).toEqual({
+				min: 0,
+				max: 10,
 				value: 10,
 			});
 			const { runtime } = yield* replayRuntimeStepsFx({
@@ -140,6 +147,8 @@ it("credits every background owner once per rotation and the current room exactl
 					},
 				});
 				expect(runtime.items.find((item) => item.id === space)?.counters?.energy).toEqual({
+					min: 0,
+					max: 10,
 					value: 10,
 				});
 			}

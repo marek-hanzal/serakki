@@ -123,7 +123,6 @@ describe("compileGameSourceFx", () => {
 				spaces: [
 					{
 						uid: "template",
-
 						title: "Space",
 						atmosphereUid: "atmosphere:default",
 						mask: [],

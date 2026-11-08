@@ -8,7 +8,6 @@ import { readOutcomeSetSourceFn } from "~/outcome/fn/readOutcomeSetSourceFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import { readMaterialUsagesFn } from "~/artwork-material/fn/readMaterialUsagesFn";
-import { readItemConditionSubjectsFn } from "~/item-definition/fn/readItemConditionSubjectsFn";
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
@@ -66,7 +65,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	const edges: GraphEdge[] = [];
 	const nodeFn = (
-		kind: Exclude<GraphNode["kind"], "ruleset" | "condition" | "counter">,
+		kind: Exclude<GraphNode["kind"], "ruleset" | "condition">,
 		key: string,
 		source: Source,
 	): string => {
@@ -79,6 +78,22 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		};
 		const node = match(kind)
 			.returnType<GraphNode>()
+			.with("counter", () => {
+				const index = config.counters.findIndex(({ uid }) => uid === key);
+				const counter = config.counters[index];
+				return {
+					...base,
+					title: counter?.title ?? key,
+					missing: counter === undefined,
+					source:
+						counter === undefined
+							? source
+							: [
+									"counters",
+									index,
+								],
+				};
+			})
 			.with("playlist", () => {
 				const playlists = config.music?.playlists;
 				const playlist =
@@ -240,7 +255,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.exhaustive();
 	const logicNodeFn = (
-		kind: "condition" | "counter",
+		kind: "condition",
 		ownerUid: string,
 		uid: string,
 		source: Source,
@@ -254,15 +269,9 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			uid,
 		});
 		if (nodes.has(id)) return id;
-		const field = {
-			condition: "conditions",
-			counter: "counters",
-		}[kind];
+		const field = "conditions";
 		const item = config.itemById.get(ownerUid);
-		const entries = match(kind)
-			.with("condition", () => item?.conditions)
-			.with("counter", () => item?.counters)
-			.exhaustive();
+		const entries = item?.conditions;
 		const index = entries?.findIndex((entry) => entry.uid === uid) ?? -1;
 		const entry = entries?.[index];
 		nodes.set(id, {
@@ -454,7 +463,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				)
 				.with(
 					{
-						type: "counter",
+						type: P.union("counter", "counter-transfer"),
 					},
 					() => true,
 				)
@@ -531,11 +540,10 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.with(
 				{
-					type: "counter",
+					type: P.union("counter", "counter-transfer"),
 				},
 				({ counterUid }) => ({
 					kind: "counter" as const,
-					ownerItemUid: owner.slice("item:".length),
 					key: counterUid,
 					field: "counterUid",
 					edgeKind: "counter-outcome" as const,
@@ -664,7 +672,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 		const mutatesSelf = match(outcome)
 			.with(
 				{
-					type: P.union("move", "remove", "counter"),
+					type: P.union("move", "remove"),
 				},
 				() => true,
 			)
@@ -686,32 +694,17 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			)
 			.otherwise(() => false);
 		const edgeTargets = mutatesSelf
-			? selfSubjects.map((subject) =>
-					target.kind === "counter"
-						? {
-								...target,
-								ownerItemUid: subject.slice("item:".length),
-							}
-						: {
-								...target,
-								key: subject.slice("item:".length),
-							},
-				)
+			? selfSubjects.map((subject) => ({
+					...target,
+					key: subject.slice("item:".length),
+				}))
 			: [
 					target,
 				];
 		for (const edgeTarget of edgeTargets)
 			edgeFn(
 				owner,
-				match(edgeTarget)
-					.with(
-						{
-							kind: "counter",
-						},
-						({ ownerItemUid, key }) =>
-							logicNodeFn("counter", ownerItemUid, key, source),
-					)
-					.otherwise(({ kind, key }) => nodeFn(kind, key, source)),
+				nodeFn(edgeTarget.kind, edgeTarget.key, source),
 				edgeTarget.edgeKind,
 				source,
 				operationId,
@@ -1139,7 +1132,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				"counters",
 				index,
 			];
-			const counterNode = logicNodeFn("counter", item.uid, counter.uid, source);
+			const counterNode = nodeFn("counter", counter.uid, source);
 			edgeFn(`item:${item.uid}`, counterNode, "item-counter", source);
 		}
 	};
@@ -1148,7 +1141,6 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			ownerItemUid: definition.uid,
 		};
 		for (const [conditionIndex, condition] of definition.conditions.entries()) {
-			let counterSubjects: readonly ItemSchema.Type[] | undefined;
 			const conditionPath = [
 				...base,
 				"conditions",
@@ -1269,35 +1261,44 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				if (
 					isMatching(
 						{
-							type: "counter",
+							type: P.union("counter", "has-counter"),
 						},
 						rule,
 					)
 				) {
-					counterSubjects ??= readItemConditionSubjectsFn({
-						item: definition,
-						items: [
-							...config.itemById.values(),
-						],
-						conditionUid: condition.uid,
-					}).subjects;
 					const counterSource = [
 						...rulePath,
 						"counterUid",
 					];
-					for (const { uid } of counterSubjects)
-						edgeFn(
-							owner,
-							logicNodeFn("counter", uid, rule.counterUid, counterSource),
-							"rule-counter",
-							counterSource,
-							undefined,
-							{
-								not: rule.not,
-								ruleIndex,
-								counterRule: rule,
-							},
-						);
+					edgeFn(
+						owner,
+						nodeFn("counter", rule.counterUid, counterSource),
+						"rule-counter",
+						counterSource,
+						undefined,
+						{
+							not: rule.not,
+							ruleIndex,
+							...match(rule)
+								.with(
+									{
+										type: "counter",
+									},
+									(counterRule) => ({
+										counterRule,
+									}),
+								)
+								.with(
+									{
+										type: "has-counter",
+									},
+									() => ({
+										counterPresence: true,
+									}),
+								)
+								.exhaustive(),
+						},
+					);
 					continue;
 				}
 				match(rule)
@@ -1388,6 +1389,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 			"music",
 			"playlists",
 			uid,
+		]);
+	for (const [index, counter] of config.counters.entries())
+		nodeFn("counter", counter.uid, [
+			"counters",
+			index,
 		]);
 	for (const [key, item] of Array.from(config.itemById.entries()).sort(([left], [right]) => {
 		if (left < right) return -1;

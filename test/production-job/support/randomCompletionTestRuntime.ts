@@ -20,6 +20,7 @@ export const createRandomCompletionConfig = () => {
 
 	return GameConfigSchema.parse({
 		...base,
+		counters: [],
 		spaces: base.spaces.map((space) => ({
 			...space,
 			width: 3,

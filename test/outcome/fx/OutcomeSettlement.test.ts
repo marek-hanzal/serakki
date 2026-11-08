@@ -33,7 +33,6 @@ const counterChangeFn = (delta: number): CounterOutcomeSchema.Type => ({
 const ownerCounters = [
 	{
 		uid: "charge",
-		title: "Charge",
 		initial: 8,
 		min: 0,
 		max: 10,
@@ -68,6 +67,7 @@ describe("Outcome settlement", () => {
 			counterChangeFn(0.2),
 		]);
 		const config = configFn(outcome, 3, ownerCounters);
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();
@@ -177,6 +177,8 @@ describe("Outcome settlement", () => {
 			result.transition.runtime.items.find((item) => item.id === "owner-live")?.counters,
 		).toEqual({
 			charge: {
+				min: 0,
+				max: 10,
 				value: 0.3,
 			},
 		});
@@ -313,6 +315,7 @@ describe("Outcome settlement", () => {
 			}),
 		]);
 		const config = configFn(outcome);
+
 		config.items.owner.production!.lines[0]!.runtimeMs = 100;
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -397,6 +400,7 @@ describe("Outcome settlement", () => {
 			}),
 		]);
 		const config = configFn(outcome, 2);
+
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* spawnOwnerFx();

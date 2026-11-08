@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Exact definition selection also keeps an Item-local Counter namespace unambiguous. */
+/** Exact definition selection; Counter identities belong to the project catalogue. */
 export const ItemSelectorSchema = z
 	.object({
 		type: z.literal("item"),
