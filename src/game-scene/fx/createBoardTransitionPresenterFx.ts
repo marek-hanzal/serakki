@@ -1,5 +1,6 @@
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { Cause, Deferred, Effect, Exit, Scope } from "effect";
+import { match, P } from "ts-pattern";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
@@ -136,22 +137,33 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 			);
 		});
 		const prepareFx = Effect.fnUntraced(function* (request: Transition) {
-			if (request.initial !== undefined) {
-				// Immediate startup acquires this holder before MainRuntime releases its cold-bootstrap claim.
-				yield* setLoadingFx(true);
-				if (request.initial.reveal) yield* waitForActiveViewTransitionFx();
-			} else {
-				// The fade starts immediately; the pause ACK joins the last in-flight simulation commit.
-				yield* Effect.all(
-					[
-						fadeFx(request, 0),
-						setLoadingFx(true),
-					],
+			yield* match(request)
+				.with(
 					{
-						concurrency: "unbounded",
+						initial: P.not(undefined),
 					},
+					(request) =>
+						// Immediate startup acquires this holder before MainRuntime releases its cold-bootstrap claim.
+						setLoadingFx(true).pipe(
+							Effect.andThen(() =>
+								request.initial.reveal
+									? waitForActiveViewTransitionFx()
+									: Effect.void,
+							),
+						),
+				)
+				.otherwise(() =>
+					// The fade starts immediately; the pause ACK joins the last in-flight simulation commit.
+					Effect.all(
+						[
+							fadeFx(request, 0),
+							setLoadingFx(true),
+						],
+						{
+							concurrency: "unbounded",
+						},
+					),
 				);
-			}
 			while (!closed && active === request) {
 				yield* setLoadingFx(true);
 				// Give browser painting/input a task boundary before synchronous scene construction.
@@ -245,7 +257,17 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 			if (latest.board.boardEpoch !== visible.board.boardEpoch) startFn();
 			else {
 				if (latest.publicationId > visible.publicationId)
-					applyFn(latest.presentation === "reset" ? "hydrate" : mode);
+					applyFn(
+						match(latest)
+							.returnType<"hydrate" | "present">()
+							.with(
+								{
+									presentation: "reset",
+								},
+								() => "hydrate",
+							)
+							.otherwise(() => mode),
+					);
 				syncBlockFn();
 			}
 		};
