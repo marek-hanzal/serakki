@@ -6,7 +6,7 @@ use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::CheckpointState;
 use serakki_engine_experiment::game_runtime::RuntimeDraft;
-use serakki_engine_experiment::job::Job;
+use serakki_engine_experiment::job::{Job, JobFields};
 use serakki_engine_experiment::resolve_space_instance::{
     ResolvedSpace, SpaceResolution, instance_id, resolve,
 };
@@ -214,13 +214,13 @@ fn reset_discards_nested_work_and_evacuates_to_the_rebuilt_existing_home() {
     ))
     .space;
     for (id, recipe) in [("owner", "carrier-idle"), (&interior, "seed-idle")] {
-        draft.state.jobs.push(Job {
+        draft.state.jobs.push(Job::from(JobFields {
             id: format!("job:{id}"),
             owner_item_id: id.into(),
             production_uid: recipe.into(),
             duration_ms: 1000,
             remaining_ms: 400,
-        });
+        }));
     }
     for space in [HOME, room.as_str(), nested.as_str(), REMOTE] {
         transition(&mut draft.state, space, "warm", 1.0, &config).unwrap();

@@ -202,8 +202,12 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 						productionUid: step.productionUid,
 					},
 				} as const satisfies GameWorkerProtocolSchema.Operation;
-				const observed = RustAppliedSchema.parse(
-					JSON.parse(rust.apply_json(JSON.stringify(operation))),
+				const raw: unknown = JSON.parse(rust.apply_json(JSON.stringify(operation)));
+				const observed = RustAppliedSchema.parse(raw);
+				assert.deepEqual(
+					observed,
+					raw,
+					"The reply reader changed core JSON instead of verifying it",
 				);
 				assert.equal(observed.sequence, after.sequence);
 				assert.deepEqual(
@@ -257,10 +261,16 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 					outcome: observed.outcome.kind,
 				});
 			}
+			const rawCheckpoint: unknown = JSON.parse(rust.checkpoint_json());
 			const saved = RustAppliedSchema.pick({
 				sequence: true,
 				state: true,
-			}).parse(JSON.parse(rust.checkpoint_json()));
+			}).parse(rawCheckpoint);
+			assert.deepEqual(
+				saved,
+				rawCheckpoint,
+				"The checkpoint reader changed core JSON instead of verifying it",
+			);
 			const restored = yield* fromStateFx({
 				state: saved.state,
 			});

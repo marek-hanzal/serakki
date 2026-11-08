@@ -157,7 +157,8 @@
 						"uid": "selected",
 						"on": "apply",
 						"selector": {
-							"type": "any"
+							"type": "item",
+							"itemUid": "target"
 						},
 						"dragged": {
 							"type": "sequence",

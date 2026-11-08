@@ -1,5 +1,6 @@
 use crate::outcome_result::OutcomeBlockReason;
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
@@ -93,9 +94,9 @@ pub fn remove_item(
             current_space: state.current_space.clone(),
         }));
     }
-    state
-        .space_uid_by_instance
-        .retain(|space, _| !spaces.contains(space));
+    if !spaces.is_empty() {
+        Rc::make_mut(&mut state.space_uid_by_instance).retain(|space, _| !spaces.contains(space));
+    }
     if let Some(atmospheres) = &mut state.atmosphere_by_space {
         atmospheres.retain(|space, _| !spaces.contains(space));
     }

@@ -219,7 +219,7 @@ fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_
         GameConfig::from_value(source.clone()).expect("Neighbor-valued Config must decode");
     let start_spec: StartSpec =
         serde_json::from_value(source["start"].clone()).expect("Neighbor-valued start must decode");
-    let mut identity = RuntimeIdentity::new("neighbor").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("neighbor");
     let mut fresh = Runtime::new(
         Checkpoint {
             sequence: 0,

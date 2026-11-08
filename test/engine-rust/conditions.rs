@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::condition::{evaluate_condition, evaluate_condition_context};
 use serakki_engine_experiment::condition_failure::ConditionFailure;
 use serakki_engine_experiment::counter::CounterNumber;
@@ -160,9 +162,7 @@ fn spatial_admission_keeps_preorder_references_and_exact_rule_context() {
     config.spaces.get_mut("reset").unwrap()["mask"] = json!([{"x":2,"y":2}]);
     let facts = state();
     let mut context = facts.clone();
-    context
-        .space_uid_by_instance
-        .insert("home".into(), "reset".into());
+    Rc::make_mut(&mut context.space_uid_by_instance).insert("home".into(), "reset".into());
     let subject = &facts.items[0];
     let rejected = evaluate_condition_context(
         &config,
@@ -225,16 +225,12 @@ fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_re
     interior.id = "interior".into();
     interior.location.space = "inventory".into();
     facts.items.push(interior);
-    facts
-        .space_uid_by_instance
-        .insert("inventory".into(), "home".into());
+    Rc::make_mut(&mut facts.space_uid_by_instance).insert("inventory".into(), "home".into());
     facts.jobs.push(serde_json::from_value(json!({
         "id":"busy-peer", "ownerItemId":"peer", "productionUid":"idle", "durationMs":1000, "remainingMs":500
     })).unwrap());
     let mut context = facts.clone();
-    context
-        .space_uid_by_instance
-        .insert("home".into(), "reset".into());
+    Rc::make_mut(&mut context.space_uid_by_instance).insert("home".into(), "reset".into());
     context.items.clear();
     context.jobs.clear();
     let mut blocker = facts.items[0].clone();

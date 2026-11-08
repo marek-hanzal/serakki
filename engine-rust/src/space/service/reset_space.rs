@@ -1,5 +1,6 @@
 use crate::outcome_result::OutcomeBlockReason;
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use serde::Deserialize;
 
@@ -95,9 +96,7 @@ pub fn reset(
     if let Some(atmospheres) = &mut draft.state.atmosphere_by_space {
         atmospheres.remove(space);
     }
-    draft
-        .state
-        .space_uid_by_instance
+    Rc::make_mut(&mut draft.state.space_uid_by_instance)
         .insert(space.to_owned(), space_uid.to_owned());
     let destroyed = destroy(&mut draft.state, &removed, config);
     removed.extend(destroyed.removed);

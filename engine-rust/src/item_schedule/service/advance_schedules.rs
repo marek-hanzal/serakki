@@ -6,7 +6,7 @@ use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
-use crate::identity_order::{admit_order, compare};
+use crate::identity_order::compare;
 use crate::outcome_attempt::attempt;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::schedule_state::IntervalState;
@@ -78,13 +78,6 @@ pub fn advance(
         .filter(|item| item.schedule.is_some() && spaces.contains(&item.location.space))
         .collect();
     owners.sort_by(|first, second| compare(&first.id, &second.id));
-    admit_order(
-        &owners
-            .iter()
-            .map(|item| item.id.as_str())
-            .collect::<Vec<_>>(),
-        identity,
-    )?;
     for snapshot in owners {
         let Some(index) = draft
             .state

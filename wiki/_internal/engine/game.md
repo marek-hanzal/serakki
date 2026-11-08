@@ -164,7 +164,7 @@ Each fixed step settles these phases in order over its selected owners, preservi
 4. Advance Atmosphere transitions by one ordinary quantum, independently of clock assignments.
 5. Settle navigation history.
 
-Every admitted Outcome and nested interaction finishes inside its phase's unpublished draft. Finite schedule cohorts and the shared Outcome interaction allowance bound a step. Orders only create paid work; their completion always belongs to a later eligible Tick. Paid timed work and blocked paid output remain canonical Jobs; unavailable new Production retains no pending state. Presentation never delays simulation settlement.
+Every admitted Outcome and nested interaction finishes inside its phase's unpublished draft. Finite schedule cohorts and the plan-local direct Move allowance bound a step. Orders only create paid work; their completion always belongs to a later eligible Tick. Paid timed work and blocked paid output remain canonical Jobs; unavailable new Production retains no pending state. Presentation never delays simulation settlement.
 
 Outcome Conditions for each start, completion and Interval pulse use that operation's pre-operation Runtime snapshot. Earlier lifecycle results in the same Tick are visible; partial changes within the current operation are not. A replay may include several complete fixed steps in one serialized transaction. Only its validated final Runtime and projected facts are published; failure or interruption publishes none of its partial steps.
 

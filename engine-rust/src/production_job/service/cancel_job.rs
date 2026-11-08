@@ -26,10 +26,10 @@ pub fn cancel(draft: &mut RuntimeDraft, owner_id: &str, job_id: &str) -> Cancell
     draft.facts.push(EngineFact::Event(GameEvent::JobAborted {
         job: JobEvent {
             space: owner.location.space.clone(),
-            job_id: job.id,
+            job_id: job.id.clone(),
             owner_item_id: owner.id.clone(),
             item_uid: owner.item_uid.clone(),
-            production_uid: job.production_uid,
+            production_uid: job.production_uid.clone(),
         },
         reason: "player-cancelled".to_owned(),
     }));

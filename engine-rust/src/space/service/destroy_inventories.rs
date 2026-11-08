@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use crate::game_config::GameConfig;
 use crate::game_event::GameEvent;
@@ -77,9 +78,7 @@ pub fn destroy(
             current_space: state.current_space.clone(),
         }
     });
-    state
-        .space_uid_by_instance
-        .retain(|space, _| !spaces.contains(space));
+    Rc::make_mut(&mut state.space_uid_by_instance).retain(|space, _| !spaces.contains(space));
     if let Some(atmospheres) = &mut state.atmosphere_by_space {
         atmospheres.retain(|space, _| !spaces.contains(space));
     }

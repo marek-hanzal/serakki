@@ -69,7 +69,7 @@ fn steps(
 fn blocked_and_unavailable_pulses_consume_phase_without_output_or_revision() {
     let (config, mut draft) = fixture(&source());
     let original = draft.state.clone();
-    let mut identity = RuntimeIdentity::new("intervals").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("intervals");
     steps(&mut draft, 1, &config, &mut identity);
     let clock = owner(&draft.state, "a-clock");
     let schedule = clock.schedule.as_ref().unwrap();
@@ -199,7 +199,7 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
     }))
     .unwrap();
     draft.state.items.push(newborn.clone());
-    let mut identity = RuntimeIdentity::new("cohort").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("cohort");
     advance(
         &mut draft,
         &step_start,
@@ -241,7 +241,7 @@ fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
     items[0]["counters"] = json!({ "fast": { "value": 0 }, "slow": { "value": 0 } });
     items[0]["schedule"] = json!({ "fast": { "remainingMs": 50, "pulseSequence": 7 }, "slow": { "remainingMs": 100, "pulseSequence": 3 } });
     let (config, mut original) = fixture(&source);
-    let mut identity = RuntimeIdentity::new("original").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("original");
     steps(&mut original, 8, &config, &mut identity);
     let clock = owner(&original.state, "a-clock");
     let schedule = clock.schedule.as_ref().unwrap();
@@ -275,7 +275,7 @@ fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
         &mut restored,
         20,
         &reordered,
-        &mut RuntimeIdentity::new("restored").with_ordering_locale("en-US"),
+        &mut RuntimeIdentity::new("restored"),
     );
     let (expected, actual) = (
         owner(&original.state, "a-clock"),
@@ -316,7 +316,7 @@ fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final
     };
     let mut runtime =
         Runtime::new(checkpoint.clone(), "ordinal").expect("Ordinal Runtime initializes");
-    let mut identity = RuntimeIdentity::new("ordinal").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("ordinal");
     runtime
         .transact_settled(&config, |_, draft, _| {
             replay(draft, 300, &config, &mut identity)
@@ -356,7 +356,7 @@ fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final
         GameConfig::from_value(source["config"].clone()).expect("Surviving Counter plan decodes");
     let mut runtime =
         Runtime::new(checkpoint.clone(), "ordinal").expect("Surviving Runtime initializes");
-    let mut identity = RuntimeIdentity::new("surviving").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("surviving");
     let error = runtime
         .transact_settled(&surviving, |_, draft, _| {
             replay(draft, 300, &surviving, &mut identity)

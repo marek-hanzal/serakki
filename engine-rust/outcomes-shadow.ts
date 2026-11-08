@@ -205,8 +205,12 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 						currentPreferences,
 					).pipe(Effect.result);
 					const after = yield* store.read;
-					const observed = RustAppliedSchema.parse(
-						JSON.parse(rust.apply_json(JSON.stringify(operation))),
+					const raw: unknown = JSON.parse(rust.apply_json(JSON.stringify(operation)));
+					const observed = RustAppliedSchema.parse(raw);
+					assert.deepEqual(
+						observed,
+						raw,
+						"The reply reader changed core JSON instead of verifying it",
 					);
 					assert.equal(observed.sequence, after.sequence, `${label}: sequence`);
 					assert.deepEqual(
@@ -250,10 +254,16 @@ export const runOutcomeTracesFx = Effect.fn("runOutcomeTracesFx")(function* (
 						);
 					}
 				}
+				const rawCheckpoint: unknown = JSON.parse(rust.checkpoint_json());
 				const checkpoint = RustAppliedSchema.pick({
 					state: true,
 					sequence: true,
-				}).parse(JSON.parse(rust.checkpoint_json()));
+				}).parse(rawCheckpoint);
+				assert.deepEqual(
+					checkpoint,
+					rawCheckpoint,
+					"The checkpoint reader changed core JSON instead of verifying it",
+				);
 				const restored = yield* fromStateFx({
 					state: checkpoint.state,
 				});

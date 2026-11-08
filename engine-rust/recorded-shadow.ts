@@ -1172,6 +1172,13 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	const allowed = successful.state.items.find((item) => item.id === "mover");
 	assert.ok(allowed?.counters?.gate);
 	allowed.counters.gate.value = 1;
+	const relocating = successful.config.items.mover?.interactions?.[0]?.dragged;
+	assert.ok(relocating?.type === "sequence");
+	relocating.outcome.push({
+		type: "item",
+		subject: "self",
+		placement: "drop",
+	});
 	const receive = structuredClone(movement);
 	const receiver = receive.config.items.contact?.interactions?.[0];
 	assert.ok(receiver);
@@ -1312,7 +1319,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 		{
 			name: "author-first-relevant-hint",
 			on: "apply",
-			gate: "author",
+			gate: "dragged",
 			condition: ConditionSchema.parse({
 				uid: "explanation",
 				title: "Explanation",
@@ -1421,11 +1428,6 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 					type: "item",
 					itemUid: scenario.on === "apply" ? "contact" : "mover",
 				},
-				...(scenario.gate === "author"
-					? {
-							available: "explanation",
-						}
-					: {}),
 				dragged: {
 					type: "sequence",
 					outcome: [

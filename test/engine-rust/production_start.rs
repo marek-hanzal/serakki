@@ -1,10 +1,12 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_worker::{Engine, Outcome};
-use serakki_engine_experiment::job::Job;
+use serakki_engine_experiment::job::{Job, JobFields};
 use serakki_engine_experiment::line_run_failure::LineRunFailure;
 use serakki_engine_experiment::outcome_result::OutcomeBlockReason;
 use serakki_engine_experiment::production_job::start_line;
@@ -153,7 +155,7 @@ fn assert_paid_state(before: &CheckpointState, after: &CheckpointState, job: &Jo
         .retain(|job| job.id != "interior-job" && job.id != "material-job");
     expected.jobs.push(job.clone());
     for space in [ROOM, NESTED] {
-        expected.space_uid_by_instance.remove(space);
+        Rc::make_mut(&mut expected.space_uid_by_instance).remove(space);
         expected
             .atmosphere_by_space
             .as_mut()
@@ -384,13 +386,13 @@ fn unavailable_starts_preserve_materials_and_work() {
         json!({ "ownerItemId": "producer", "productionUid": "poor", "reason": "input-unavailable", "inputIndex": 0 }),
     );
     let mut busy = initial.clone();
-    busy.state.jobs.push(Job {
+    busy.state.jobs.push(Job::from(JobFields {
         id: "owner-job".into(),
         owner_item_id: "producer".into(),
         production_uid: "paid".into(),
         duration_ms: 100,
         remaining_ms: 100,
-    });
+    }));
     assert_refused(
         &config,
         busy,

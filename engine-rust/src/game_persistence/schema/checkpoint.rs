@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize, Serializer, ser::SerializeSeq};
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 use crate::atmosphere_state::AtmosphereStateBySpace;
 use crate::game_cheat::CheatState;
@@ -22,7 +23,8 @@ pub struct CheckpointState {
     pub current_space: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub previous_space: Option<String>,
-    pub space_uid_by_instance: BTreeMap<String, String>,
+    /// Lifecycle writes detach bindings while pinned snapshots retain their active definitions.
+    pub space_uid_by_instance: Rc<BTreeMap<String, String>>,
     #[serde(serialize_with = "serialize_items")]
     pub items: Vec<RuntimeItem>,
     pub jobs: Vec<Job>,

@@ -29,7 +29,6 @@ struct RecordedIdentities {
 pub struct RuntimeIdentity {
     namespace: String,
     next: u64,
-    ordering_locale: Option<String>,
     recorded: Option<RecordedIdentities>,
 }
 
@@ -38,20 +37,8 @@ impl RuntimeIdentity {
         Self {
             namespace: namespace.to_owned(),
             next: 0,
-            ordering_locale: None,
             recorded: None,
         }
-    }
-
-    /// Native hosts must bind their reference locale before claiming ordered parity.
-    /// WASM reads the exact JS host comparator directly and needs no locale declaration.
-    pub fn with_ordering_locale(mut self, locale: &str) -> Self {
-        self.ordering_locale = Some(locale.to_owned());
-        self
-    }
-
-    pub fn ordering_locale(&self) -> Option<&str> {
-        self.ordering_locale.as_deref()
     }
 
     /// One canonical call supplies raw entropy, never complete prefixed Item/Job/revision IDs.

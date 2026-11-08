@@ -131,7 +131,7 @@ fn late_tick_admission_preserves_paid_predecessor_and_entropy_before_valid_follo
     assert_valid(&initial.state, &config).expect("The initial paid world must be valid");
     let mut runtime = Runtime::new(initial.clone(), "late-admission-seed")
         .expect("Synthetic paid Runtime must initialize");
-    let mut identity = RuntimeIdentity::new("late-admission").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("late-admission");
     let job = runtime
         .transact(&config, |_, draft, _| {
             start_line(draft, "producer", "paid", &config, &mut identity)

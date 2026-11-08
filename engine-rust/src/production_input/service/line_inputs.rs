@@ -8,6 +8,7 @@ use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
+use crate::identity_order::compare;
 use crate::item_query::Selector;
 use crate::production::{Input, ProductionLine};
 use crate::runtime_item::RuntimeItem;
@@ -73,18 +74,22 @@ pub fn resolve_inputs(
                 candidates.push(candidate);
             }
         }
-        candidates.sort_by_key(|item| {
-            (
-                owner
-                    .location
-                    .position
-                    .x
-                    .abs_diff(item.location.position.x)
-                    .max(owner.location.position.y.abs_diff(item.location.position.y)),
-                item.location.position.y,
-                item.location.position.x,
-                &item.id,
-            )
+        candidates.sort_by(|left, right| {
+            let position_rank = |item: &RuntimeItem| {
+                (
+                    owner
+                        .location
+                        .position
+                        .x
+                        .abs_diff(item.location.position.x)
+                        .max(owner.location.position.y.abs_diff(item.location.position.y)),
+                    item.location.position.y,
+                    item.location.position.x,
+                )
+            };
+            position_rank(left)
+                .cmp(&position_rank(right))
+                .then_with(|| compare(&left.id, &right.id))
         });
         material_slots.push(MaterialSlot {
             candidates: candidates.iter().map(|item| item.id.clone()).collect(),

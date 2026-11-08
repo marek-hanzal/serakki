@@ -192,7 +192,7 @@ fn routing_uses_reachable_endpoints_row_ties_and_free_orthogonal_corners() {
 fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     let (source, initial) = fixture();
     let config = GameConfig::from_value(source).unwrap();
-    let mut identity = RuntimeIdentity::new("move").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("move");
     let mut runtime = Runtime::new(initial, "move-seed").unwrap();
     assert!(matches!(
         run(
@@ -365,7 +365,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
 fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quantity() {
     let (source, initial) = fixture();
     let config = GameConfig::from_value(source.clone()).unwrap();
-    let mut identity = RuntimeIdentity::new("placement").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("placement");
     let original = owner(&initial.state, "carrier").clone();
     let jobs = initial.state.jobs.clone();
     let mut runtime = Runtime::new(initial, "placement-seed").unwrap();

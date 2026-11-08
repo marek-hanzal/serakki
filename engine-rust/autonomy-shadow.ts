@@ -15,6 +15,7 @@ import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 
 const FixtureSchema = z.strictObject({
 	config: GameConfigSchema,
@@ -65,21 +66,36 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 					operation,
 				],
 	);
-	const localeOrder = [
+	const identityOrder = [
+		"A",
+		"a",
+		"a0",
+		"a10",
+		"a2",
 		"chair",
 		"desk",
-	].sort((first, second) => first.localeCompare(second));
-	const localeTraces = [
+		"e\u0301",
+		"é",
+		"𐀀",
+		"🧪",
+		"\uE000",
+	];
+	const identityInput = [
+		...identityOrder,
+	].reverse();
+	const orderingTraces = [
 		"job",
 		"interval",
 	].map((phase) => {
 		const items = Object.fromEntries(
-			[
-				"chair",
-				"desk",
-			].map((id) => {
-				const time = id === "chair" ? 111 : 222;
+			identityInput.map((id) => {
+				const time = (identityOrder.indexOf(id) + 1) * 10;
 				const outcome = [
+					{
+						type: "counter",
+						counterUid: "hits",
+						delta: 1,
+					},
 					{
 						type: "time",
 						time,
@@ -146,10 +162,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 		);
 		const state = {
 			...fixture.state,
-			items: [
-				"chair",
-				"desk",
-			].map((id, x) => ({
+			items: identityInput.map((id, x) => ({
 				id,
 				itemUid: id,
 				counters: {
@@ -177,10 +190,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			})),
 			jobs:
 				phase === "job"
-					? [
-							"desk",
-							"chair",
-						].map((id) => ({
+					? identityInput.map((id) => ({
 							id: "job:" + id,
 							ownerItemId: id,
 							productionUid: id + "-work",
@@ -190,7 +200,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 					: [],
 		};
 		return {
-			name: "locale-" + phase,
+			name: "identity-order-" + phase,
 			fixture: FixtureSchema.parse({
 				config: {
 					...fixture.config,
@@ -201,7 +211,8 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			operations: [
 				advanceFn(1),
 			],
-			expectedTime: localeOrder.at(-1) === "chair" ? 111 : 222,
+			expectedTime: identityOrder.length * 10,
+			expectedOrder: identityOrder,
 		};
 	});
 	const results: {
@@ -209,11 +220,17 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 		operations: number;
 		state: StateSchema.Type;
 	}[] = [];
+	const identityOrdering: {
+		name: string;
+		state: StateSchema.Type;
+		events: GameEventSchema.Type[];
+	}[] = [];
 	const traces: {
 		name: string;
 		fixture: z.infer<typeof FixtureSchema>;
 		operations: Operation[];
 		expectedTime?: number;
+		expectedOrder?: readonly string[];
 	}[] = [
 		{
 			name: "grouped",
@@ -225,7 +242,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			fixture,
 			operations: split,
 		},
-		...localeTraces,
+		...orderingTraces,
 	];
 	for (const trace of traces) {
 		const config = prepareGameConfigFn(trace.fixture.config);
@@ -245,6 +262,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 		);
 		let nextIdentity = 0;
 		const namespace = "autonomy-shadow";
+		let orderedEvents: GameEventSchema.Type[] = [];
 		const state = yield* Effect.scoped(
 			Effect.gen(function* () {
 				const store = yield* CommittedTransitionsFx;
@@ -306,10 +324,10 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 						)
 						.exhaustive();
 					const after = yield* store.read;
-					const observed = RustAppliedSchema.parse(
-						JSON.parse(rust.apply_json(JSON.stringify(operation))),
-					);
+					const raw: unknown = JSON.parse(rust.apply_json(JSON.stringify(operation)));
+					const observed = RustAppliedSchema.parse(raw);
 					const label = trace.name + ":" + JSON.stringify(operation);
+					assert.deepEqual(observed, raw, `${label}: reader changed the raw reply`);
 					assert.equal(observed.sequence, after.sequence, label);
 					assert.deepEqual(
 						observed.state,
@@ -323,6 +341,16 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 						JSON.parse(JSON.stringify(after === before ? [] : after.events)),
 						label,
 					);
+					if (trace.expectedOrder !== undefined) {
+						assert.deepEqual(
+							observed.events
+								.filter((event) => event.type === "counter:changed")
+								.map((event) => event.itemId),
+							trace.expectedOrder,
+							"Autonomous identity order differs from the fixed UTF-16 vector",
+						);
+						orderedEvents = observed.events;
+					}
 					assert.deepEqual(
 						observed.outcome,
 						{
@@ -363,10 +391,12 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 						);
 					}
 				}
+				const checkpoint: unknown = JSON.parse(rust.checkpoint_json());
 				const saved = RustAppliedSchema.pick({
 					sequence: true,
 					state: true,
-				}).parse(JSON.parse(rust.checkpoint_json()));
+				}).parse(checkpoint);
+				assert.deepEqual(saved, checkpoint, "Reader changed the raw autonomous checkpoint");
 				const restored = yield* fromStateFx({
 					state: saved.state,
 				});
@@ -382,8 +412,8 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 				Effect.provide(
 					GameRuntimeLayerFx({
 						config,
-						cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 						initialRuntime,
+						cheatsEnabledFx: Effect.sync(() => currentPreferences.cheats),
 					}),
 				),
 				Effect.provideService(
@@ -396,7 +426,7 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			assert.equal(
 				state.time,
 				trace.expectedTime,
-				"Host locale ordering changed the final assigned clock",
+				"Ordinal identity ordering changed the final assigned clock",
 			);
 		} else {
 			assert.equal(
@@ -414,6 +444,12 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 			operations: trace.operations.length,
 			state,
 		});
+		if (trace.expectedOrder !== undefined)
+			identityOrdering.push({
+				name: trace.name,
+				state,
+				events: orderedEvents,
+			});
 	}
 	assert.deepEqual(
 		results[0]?.state,
@@ -427,5 +463,6 @@ export const runAutonomyShadowFx = Effect.fn("runAutonomyShadowFx")(function* (i
 		})),
 		groupingInvariant: true,
 		saveRoundtrip: true,
+		identityOrdering,
 	};
 });

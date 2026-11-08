@@ -5,7 +5,7 @@ use crate::game_event::{EngineFact, JobEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::BoardLocation;
-use crate::job::Job;
+use crate::job::{Job, JobFields};
 use crate::line_inputs::{InputResolution, apply_inputs, resolve_inputs};
 use crate::line_run_failure::LineRunFailure;
 use crate::outcome_result::OutcomeBlockReason;
@@ -152,13 +152,13 @@ pub fn start_line_in(
             }
         })
         .collect();
-    let job = Job {
+    let job = Job::from(JobFields {
         id: format!("job:{}", identity.issue()?),
         owner_item_id: owner_id.to_owned(),
         production_uid: production_uid.to_owned(),
         duration_ms: line.runtime_ms,
         remaining_ms: line.runtime_ms,
-    };
+    });
     draft.state.jobs.push(job.clone());
     let first_payment_fact = draft.facts.len();
     apply_inputs(draft, &plans, config)?;

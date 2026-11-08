@@ -5,7 +5,7 @@ tools and the opt-in [Worker shadow](../src/game-worker-shadow/README.md) exerci
 same core. TS retains canonical Worker authority; Rust has no save writer, resource
 catalog or presentation authority.
 
-The core supports the five saved scalar controls, Production start and fixed-step replay:
+The core supports saved controls, explicit host preferences, Production start and fixed-step replay:
 complete disjoint Board material allocation, recursive Inventory
 destruction, paid Job creation, Tick-only completion for all durations and ordered committed
 events. Jobs and Item Intervals share every authored Outcome variant through
@@ -14,8 +14,8 @@ Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycl
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
 Time, Range, Pattern, In Space, Illumination and Atmosphere Point.
-The Worker independently bootstraps from the original fresh-game request or saved State
-and the same immutable Config. Restore binds definitions, preserves saved receipts and
+The Worker independently bootstraps from the original fresh-game request or saved State,
+the same immutable Config and explicit current preferences. Restore binds definitions, preserves saved receipts and
 issues revisions in saved Item order; a fresh world starts empty and initializes its
 authored Spaces in a separate atomic start. Native domain checks admit the resulting
 Runtime. Full authored Config validation remains TS-owned. The standalone checkpoint
@@ -53,16 +53,17 @@ generic backend framework. New independent policies belong to peer semantic doma
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
 | space | [remove_item](src/space/service/remove_item.rs), [destroy_inventories](src/space/service/destroy_inventories.rs), [resolve_space_instance](src/space/service/resolve_space_instance.rs), [reset_space](src/space/service/reset_space.rs) | Lazy instance initialization, Inventory bindings, reset, recursive lifetime cleanup and evacuation |
 | game_event | [GameEvent](src/game_event/schema/game_event.rs) | Calculation facts and final ordered publication |
-| runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback, exact WASM host collation and native comparison admission |
-| game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes and saved switches |
+| runtime_identity | [RuntimeIdentity](src/runtime_identity/service/runtime_identity.rs), [identity order](src/runtime_identity/service/identity_order.rs) | Independent identity allocation outside rollback and locale-independent ordinal UTF-16 ordering |
+| game_random, game_time, game_cheat | [seeded RNG](src/game_random/service/seeded_random.rs), [clock](src/game_time/schema/game_time.rs), [cheats](src/game_cheat/schema/cheat_state.rs) | Gameplay entropy, four-decimal game minutes, saved cheat history/speed and explicit cheat permission |
 | game_worker | [Engine](src/game_worker/service/engine.rs), [WasmEngine](src/game_worker/worker/wasm_engine.rs) | Finite core dispatch, coverage admission and JSON/WASM lifetime |
 
 ## Transactions and paid starts
 
 Runtime clones one private state/gameplay-random candidate and buffers its facts. Reads
-receive the immutable predecessor separately. Checkpoint collection structure is copied,
-while each RuntimeItem pins immutable fields through single-threaded Rc ownership. Its
-first write uses Rc::make_mut to detach only that Item; no interior mutable payload is shared.
+receive the immutable predecessor separately. Checkpoint Item/Job vectors copy handles;
+their immutable fields and the Space-instance binding map use single-threaded Rc ownership.
+Rc::make_mut detaches an addressed Item, Job or binding map before its first shared write.
+No interior mutable payload is shared.
 A rejected parent discards all payments,
 destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
@@ -71,6 +72,13 @@ final state, then advances the sequence once. Event-free unchanged work publishe
 The canonical transaction validates the complete settled candidate before projecting
 events or assigning State and gameplay entropy. Invalid late Outcomes therefore discard
 earlier payments, destruction and work just like the TS commit boundary.
+
+Simple mode and active cheat permission arrive as required session preferences, outside
+Runtime and portable State. Every preference update is replayed, including input-only
+changes. Its canonical transaction records only monotonic `everEnabled`; host permission
+remains the latest supplied input when a Runtime candidate is rejected. Saved cheat state
+retains `everEnabled` and `speedUpGameplay`. The benchmark explicitly pins both preferences
+off for both kernels.
 
 Production resolves start-only Available, Run while and every input before busy-owner admission.
 Both gates use captured Condition facts for nested Order; paid work subsequently rechecks only
@@ -165,15 +173,16 @@ Ordinal advancement follows JS Number behavior inside the unpublished candidate,
 saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner removed
 by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
 
-Checkpoint clones still copy collection structure and non-Item values; Item payloads are
-shared until a write detaches them. Ported fields have Rust contracts; opaque fields gain no additional
+Checkpoint clones still copy vector structure and other owned values; Item/Job payloads
+and Space bindings are shared until a write detaches them. Ported fields have Rust contracts;
+opaque fields gain no additional
 gameplay validation merely by crossing the checkpoint codec.
 
 ## Continuous comparison
 
 [shadow-runner.ts](shadow-runner.ts) hashes current source, dependencies, fixtures and
 generated WASM before importing TS owners and rejects evidence if those inputs change.
-[shadow.ts](shadow.ts) exercises saved scalar controls.
+[shadow.ts](shadow.ts) exercises saved controls and transient preference updates.
 [production-shadow.ts](production-shadow.ts) hydrates the shared synthetic world, then
 independently advances TS and Rust/WASM through start/refusal/retry operations. It compares
 complete State, commit sequences, result/error tags and the entire ordered event stream,
@@ -188,9 +197,9 @@ the resulting saved State through current TS hydration.
 newborn timing, background visits and grouped/split replay. A later
 material consumption compares the exact terminal Item snapshot, including saved Interval receipts,
 interaction acknowledgements and revision. The resulting autonomous State also passes TS hydration.
-Two small ordered-Time traces use `chair`/`desk` identities for Jobs and Intervals
-so English and Czech host collation must each reach their own exact TS result. Reports retain
-the resolved host locale and a separate per-locale artifact.
+Two small ordered-Time traces use fixed Unicode identities for Jobs and Intervals.
+English and Czech runs must reach the same ordinal order, State and ordered facts. Reports
+retain the resolved host locale and a separate per-locale artifact.
 [outcomes-shadow.ts](outcomes-shadow.ts) owns the continuous comparison boundary shared by
 [space-shadow.ts](space-shadow.ts), [movement-shadow.ts](movement-shadow.ts) and
 [remaining-shadow.ts](remaining-shadow.ts). Their traces combine Atmosphere cadence and
@@ -278,7 +287,7 @@ under [test/engine-rust](../test/engine-rust):
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   deferred zero-duration payment and pinned completion gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
-  complete budget rollback when a later step reaches an unported phase.
+  complete budget rollback when a later step leaves an invalid candidate.
 - intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
   phase and ordinal stability across restore, reordering and replay grouping; unsafe
   transient ordinals in retired snapshots versus full rollback for surviving receipts.
@@ -304,12 +313,12 @@ owns the independent clock/continuation traces. [autonomy-tick.json](../test/eng
 owns the mixed-phase WASM world; intervals.json owns the native Interval lifecycle
 proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
 current-format worlds shared with actual WASM comparison. Worker views/explanations,
-host saves, cancellation and session close remain TS-owned. WASM calls the same JS host's
-`String.prototype.localeCompare` for Jobs and Interval owners, including
-locale-specific contractions. The native correctness model requires an explicitly declared
-English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`
-portions; unbound or other native collation ends coverage before publication. This does not
-restrict canonical IDs or the WASM host's locale.
+host saves, cancellation and session close remain TS-owned. Internal identity ordering follows
+the shared [gameplay contract](../wiki/_internal/engine/game.md): lexicographic UTF-16 code
+units, without locale, normalization, case folding or numeric collation. A shorter equal prefix
+sorts first; equal identities retain their original stable order. Rust compares `encode_utf16`
+iterators on both native and WASM targets. Job, Interval, query and material ID tie-breaks use
+that same comparator. Native ordering has no locale or ASCII admission restriction.
 Native and standalone parity proofs establish no performance or browser/Electron Worker
 execution conclusion. The opt-in bridge additionally requires an emitted-Worker artifact smoke.
 

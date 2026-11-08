@@ -138,7 +138,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
             owners.insert(space.as_str());
         }
     }
-    for (space, space_uid) in &state.space_uid_by_instance {
+    for (space, space_uid) in state.space_uid_by_instance.iter() {
         let path = || vec![field("spaceUidByInstance"), field(space)];
         if !config.spaces.contains_key(space_uid) {
             inventory_issue(

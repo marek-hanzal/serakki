@@ -5,7 +5,7 @@ use crate::engine_error::{EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
-use crate::identity_order::{admit_order, compare};
+use crate::identity_order::compare;
 use crate::job::Job;
 use crate::job_completion::attempt_completion;
 use crate::runtime_identity::RuntimeIdentity;
@@ -34,8 +34,7 @@ fn sorted_jobs(
     state: &CheckpointState,
     owners: &HashMap<&str, &RuntimeItem>,
     spaces: &HashSet<String>,
-    identity: &RuntimeIdentity,
-) -> Result<Vec<Job>, EngineError> {
+) -> Vec<Job> {
     let mut jobs = Vec::new();
     for job in &state.jobs {
         let owner = owners
@@ -47,11 +46,7 @@ fn sorted_jobs(
         }
     }
     jobs.sort_by(|first, second| compare(&first.id, &second.id));
-    admit_order(
-        &jobs.iter().map(|job| job.id.as_str()).collect::<Vec<_>>(),
-        identity,
-    )?;
-    Ok(jobs)
+    jobs
 }
 
 fn runnable_jobs(
@@ -116,7 +111,7 @@ pub fn replay(
                     owners.entry(item.id.as_str()).or_insert(item);
                 }
             }
-            let jobs = sorted_jobs(&draft.state, &owners, &spaces, identity)?;
+            let jobs = sorted_jobs(&draft.state, &owners, &spaces);
             let runnable = runnable_jobs(&draft.state, &jobs, &owners, config)?;
             // This lookup pins only frozen decisions; no live owner survives into completion.
             (jobs, runnable)
@@ -124,7 +119,7 @@ pub fn replay(
 
         // Every decision uses the post-clock workStart, before any completion can mutate it.
         for job in &mut draft.state.jobs {
-            if runnable.contains(&job.id) {
+            if runnable.contains(&job.id) && job.remaining_ms != 0 {
                 job.remaining_ms = job.remaining_ms.saturating_sub(STEP_MS);
             }
         }

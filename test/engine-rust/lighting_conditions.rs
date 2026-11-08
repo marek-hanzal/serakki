@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use serakki_engine_experiment::atmosphere_observation::matches_point;
 use serakki_engine_experiment::condition::evaluate_condition_context;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
@@ -69,9 +71,7 @@ fn light_conditions_pin_sources_and_clock_but_admit_the_active_context_board() {
     context.time = GameTime::try_from(0.0).unwrap();
     context.items.clear();
     context.current_space = REMOTE.into();
-    context
-        .space_uid_by_instance
-        .insert(HOME.into(), "remote".into());
+    Rc::make_mut(&mut context.space_uid_by_instance).insert(HOME.into(), "remote".into());
     let before = context.clone();
     let sample = read_tile_lighting(&config, &facts, &context, &origin(2)).unwrap();
     let red = 2.4 * (1.0_f64 - 1.0 / 256.0).powi(2) / 2.0;

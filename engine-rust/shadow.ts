@@ -240,10 +240,14 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 				}),
 			);
 			yield* Effect.addFinalizer(() => Effect.sync(() => rust.free()));
+			const rawCheckpoint: unknown = JSON.parse(rust.checkpoint_json());
+			const observedCheckpoint = CheckpointSchema.parse(rawCheckpoint);
 			assert.deepEqual(
-				CheckpointSchema.parse(JSON.parse(rust.checkpoint_json())),
-				checkpoint,
+				observedCheckpoint,
+				rawCheckpoint,
+				"The checkpoint reader changed core JSON instead of verifying it",
 			);
+			assert.deepEqual(observedCheckpoint, checkpoint);
 			const rows: {
 				op: string;
 				sequence: number;
@@ -255,8 +259,12 @@ export const runShadowFx = Effect.fn("runShadowFx")(function* (input: unknown) {
 					Effect.result,
 				);
 				const reference = yield* store.read;
-				const observed = RustAppliedSchema.parse(
-					JSON.parse(rust.apply_json(JSON.stringify(operation))),
+				const raw: unknown = JSON.parse(rust.apply_json(JSON.stringify(operation)));
+				const observed = RustAppliedSchema.parse(raw);
+				assert.deepEqual(
+					observed,
+					raw,
+					"The reply reader changed core JSON instead of verifying it",
 				);
 				assert.deepEqual(observed.events, [], "Scalar replay emitted an unexpected event");
 				assert.equal(
