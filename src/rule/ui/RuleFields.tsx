@@ -360,7 +360,7 @@ const RulePredicateFields = ({
 							/>
 							<StudioSearchCombobox
 								label="Phase"
-								description="Leave empty for Atmosphere only. A selected phase lasts from its start time until the next phase starts, including daily blends. Atmosphere transitions leave both inactive."
+								description="Leave empty for Atmosphere only. A selected phase lasts from its start time until the next phase starts, including daily blends. Atmosphere changes are observed immediately, including during visual transitions."
 								clearLabel="Use Atmosphere only"
 								disabled={atmosphere === undefined}
 								placeholder={

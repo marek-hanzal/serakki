@@ -130,11 +130,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				runtime: spaceRuntime,
 				space,
 			});
-			if (
-				environment.atmosphereUid !== rule.atmosphereUid ||
-				environment.transition !== undefined
-			)
-				return false;
+			if (environment.atmosphereUid !== rule.atmosphereUid) return false;
 			if (rule.phaseUid === undefined) return true;
 			const { phase } = readAtmosphereTimelineSegmentFn(environment.lighting, runtime.time);
 			return phase?.uid === rule.phaseUid;

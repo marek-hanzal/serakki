@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
+import { readSpaceAtmosphereFn } from "~/atmosphere/fn/readSpaceAtmosphereFn";
 import { advanceAtmosphereTransitionsFn } from "~/atmosphere/fn/advanceAtmosphereTransitionsFn";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -174,7 +175,7 @@ it("matches the last reached phase through daily blends, fractional midnight bou
 	}
 });
 
-it("observes the exact Space instance, keeps a handoff inactive, and samples the pinned clock", () => {
+it("observes the target immediately through handoffs and daily blends, with exact instance and pinned context", () => {
 	Effect.runSync(
 		Effect.gen(function* () {
 			const home = origin.space;
@@ -188,67 +189,153 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 			};
 			const world = {
 				...snapshot,
-				time: 720,
+				time: 690,
 				spaceUidByInstance: {
 					...snapshot.spaceUidByInstance,
 					[inventory]: "home",
 				},
+				atmosphereBySpace: {
+					[inventory]: {
+						atmosphereUid: dark.uid,
+					},
+				},
+			};
+			const target = {
+				...outdoor,
+				phaseUid: "night",
+			};
+			const source = {
+				...outdoor,
+				atmosphereUid: dark.uid,
+				phaseUid: dark.lighting.phases[0]!.uid,
 			};
 			const global = {
-				...outdoor,
+				...target,
 				space: {
 					type: "space",
 					spaceUid: "home",
 				},
 			} satisfies PhaseRule;
-			const target = {
-				...outdoor,
-				atmosphereUid: dark.uid,
-				phaseUid: dark.lighting.phases[0]!.uid,
-			};
-			expect((yield* observeFx(global, world)).active).toBe(true);
-			expect((yield* observeFx(outdoor, world, room)).active).toBe(true);
-
+			for (const phaseUid of [
+				source.phaseUid,
+				undefined,
+			])
+				expect(
+					(yield* observeFx(
+						{
+							...source,
+							phaseUid,
+						},
+						world,
+						room,
+					)).active,
+				).toBe(true);
+			expect((yield* observeFx(target, world, room)).active).toBe(false);
 			const transition = yield* transitionAtmosphereRuntimeFx({
 				runtime: world,
 				command: {
 					space: inventory,
-					atmosphereUid: dark.uid,
+					atmosphereUid: timeline.uid,
 					duration: 2,
 				},
 			}).pipe(Effect.provideService(GameConfigFx, config));
-			expect((yield* observeFx(outdoor, transition, room)).active).toBe(false);
-			expect((yield* observeFx(target, transition, room)).active).toBe(false);
+			for (const elapsed of [
+				0,
+				1,
+				2,
+			]) {
+				const observed = {
+					...transition,
+					atmosphereBySpace: advanceAtmosphereTransitionsFn(
+						transition.atmosphereBySpace,
+						elapsed,
+					),
+				};
+				for (const phaseUid of [
+					target.phaseUid,
+					undefined,
+				])
+					expect(
+						(yield* observeFx(
+							{
+								...target,
+								phaseUid,
+							},
+							observed,
+							room,
+						)).active,
+					).toBe(true);
+				for (const phaseUid of [
+					source.phaseUid,
+					undefined,
+				])
+					expect(
+						(yield* observeFx(
+							{
+								...source,
+								phaseUid,
+							},
+							observed,
+							room,
+						)).active,
+					).toBe(false);
+				expect(
+					(yield* observeFx(
+						{
+							...target,
+							phaseUid: "noon",
+						},
+						observed,
+						room,
+					)).active,
+				).toBe(false);
+				expect((yield* observeFx(global, observed)).active).toBe(true);
+				expect(
+					readSpaceAtmosphereFn({
+						config,
+						runtime: observed,
+						space: inventory,
+					}).transition?.progress,
+				).toBe(elapsed < 2 ? elapsed / 2 : undefined);
+			}
+			// Prepared observations retain their original environment; a subsequent operation sees the target.
+			expect((yield* observeFx(source, transition, room, world)).active).toBe(true);
+			expect((yield* observeFx(target, transition, room, world)).active).toBe(false);
+			expect((yield* observeFx(target, world, room, transition)).active).toBe(true);
+			expect(
+				(yield* observeFx(
+					target,
+					{
+						...transition,
+						time: 720,
+					},
+					room,
+					transition,
+				)).active,
+			).toBe(false);
 			expect(
 				(yield* observeFx(
 					{
 						...target,
-						phaseUid: undefined,
+						phaseUid: "noon",
 					},
-					transition,
+					{
+						...transition,
+						time: 720,
+					},
 					room,
+					transition,
 				)).active,
-			).toBe(false);
-			expect((yield* observeFx(global, transition)).active).toBe(true);
-			const settled = {
-				...transition,
-				atmosphereBySpace: advanceAtmosphereTransitionsFn(transition.atmosphereBySpace, 2),
-			};
-			expect((yield* observeFx(target, settled, room)).active).toBe(true);
-			expect((yield* observeFx(outdoor, world, room, settled)).active).toBe(false);
-			expect(
-				(yield* observeFx(global, world, undefined, {
-					...settled,
-					time: 0,
-				})).active,
 			).toBe(true);
-
+			expect(transition.atmosphereBySpace?.[inventory]?.transition?.elapsed).toBe(0);
+			expect(world.atmosphereBySpace[inventory]?.atmosphereUid).toBe(dark.uid);
 			const { [home]: _home, ...otherRooms } = world.spaceUidByInstance;
-			const uninitialized = {
-				...world,
-				spaceUidByInstance: otherRooms,
-			};
-			expect((yield* observeFx(global, uninitialized)).active).toBe(false);
+			expect(
+				(yield* observeFx(global, {
+					...world,
+					spaceUidByInstance: otherRooms,
+				})).active,
+			).toBe(false);
 		}),
 	);
 });
@@ -409,6 +496,6 @@ it("observes Atmosphere identity without a phase or timeline, preserving admissi
 			},
 		},
 	};
-	expect(Effect.runSync(observeFx(only, snapshot, origin, handoff)).active).toBe(false);
+	expect(Effect.runSync(observeFx(only, snapshot, origin, handoff)).active).toBe(true);
 	expect(Effect.runSync(observeFx(only, handoff, origin, snapshot)).active).toBe(true);
 });

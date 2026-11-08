@@ -114,7 +114,7 @@ export const RuleSchema = z
 			.meta({
 				id: "rule.AtmospherePhaseSchema",
 				description:
-					"Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted phase ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space.",
+					"Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. The stored target is active immediately through daily blends and Atmosphere handoffs. An omitted phase needs no timeline. False for an uninitialized global Space.",
 			}),
 		z
 			.object({

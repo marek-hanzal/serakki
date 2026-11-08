@@ -660,6 +660,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			atmosphereUid: "blue",
 			duration: 0.07501,
 		},
+		// This leaf stays gated by the pre-Outcome source; only the next operation sees blue.
+		{
+			...mark,
+			available: "gate:blue-phase",
+		},
 	]);
 	addOutcomeLineFn(phases, "observer", "initialize-global", [
 		{
@@ -805,7 +810,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			assertFinal: (state) => {
 				assert.equal(
 					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					3,
+					4,
 				);
 				assert.equal(state.spaceUidByInstance['["global","cycle-room"]'], undefined);
 			},
@@ -987,7 +992,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			assertFinal: (state) => {
 				assert.equal(
 					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					9,
+					10,
 				);
 				assert.equal(state.currentSpace, '["global","cycle-room"]');
 				assert.equal(state.atmosphereBySpace?.[home]?.transition, undefined);

@@ -120,7 +120,7 @@ fn light_conditions_pin_sources_and_clock_but_admit_the_active_context_board() {
 // Phase identity follows the shared clock even during visual daily blends. Fractional
 // midnight phases, instant cuts and context handoffs must keep exact temporal boundaries.
 #[test]
-fn phase_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handoffs() {
+fn phase_conditions_observe_the_target_through_daily_blends_and_handoffs() {
     let (config, mut facts) = fixture(source());
     let mut context = facts.clone();
     context.time = GameTime::try_from(0.0).unwrap();
@@ -164,11 +164,28 @@ fn phase_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
     );
     assert!(matches_phase(&config, &facts, &context, REMOTE, "blue", Some("all-blue")).unwrap());
     facts.time = GameTime::try_from(720.0).unwrap();
+    assert!(matches_phase(&config, &facts, &context, HOME, "cycle", None).unwrap());
+    assert!(!matches_phase(&config, &facts, &context, HOME, "blue", None).unwrap());
     context.atmosphere_by_space = Some(serde_json::from_value(json!({ (HOME): {
         "atmosphereUid":"blue","transition":{"fromAtmosphereUid":"cycle","duration":2.0,"elapsed":1.0}
     } })).unwrap());
     assert!(!evaluate(&config, &facts, &context, "cycle-noon"));
-    assert!(!matches_phase(&config, &facts, &context, HOME, "blue", Some("all-blue")).unwrap());
+    for elapsed in [0.0, 1.0, 2.0] {
+        let mut observed = context.clone();
+        let mut target = json!({"atmosphereUid":"blue"});
+        if elapsed < 2.0 {
+            target["transition"] =
+                json!({"fromAtmosphereUid":"cycle","duration":2.0,"elapsed":elapsed});
+        }
+        observed.atmosphere_by_space =
+            Some(serde_json::from_value(json!({(HOME):target})).unwrap());
+        for phase in [None, Some("all-blue")] {
+            assert!(matches_phase(&config, &facts, &observed, HOME, "blue", phase).unwrap());
+        }
+        for phase in [None, Some("noon")] {
+            assert!(!matches_phase(&config, &facts, &observed, HOME, "cycle", phase).unwrap());
+        }
+    }
     facts.items.retain(|item| item.id != "red-home");
     let left = read_tile_lighting(&config, &facts, &context, &origin(0))
         .unwrap()
@@ -192,6 +209,18 @@ fn phase_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
             blue: 0.6
         }
     );
+
+    // A target daily blend does not delay phase identity; context time cannot replace pinned facts.
+    let mut daily = context.clone();
+    daily.atmosphere_by_space = Some(serde_json::from_value(json!({(HOME): {
+        "atmosphereUid":"cycle", "transition":{"fromAtmosphereUid":"blue","duration":2.0,"elapsed":1.0}
+    }})).unwrap());
+    facts.time = GameTime::try_from(690.0).unwrap();
+    daily.time = GameTime::try_from(720.0).unwrap();
+    assert!(matches_phase(&config, &facts, &daily, HOME, "cycle", Some("night")).unwrap());
+    assert!(!matches_phase(&config, &facts, &daily, HOME, "cycle", Some("noon")).unwrap());
+    assert!(!matches_phase(&config, &facts, &daily, HOME, "blue", None).unwrap());
+    assert!(!matches_phase(&config, &facts, &context, HOME, "cycle", Some("night")).unwrap());
 
     // The actual TS/WASM counterexample has scaled opening -2.5. Rounding it away from
     // zero moves the front enough to reject a paid start that TS admits at midnight.
@@ -301,5 +330,6 @@ fn atmosphere_only_admits_empty_timelines_and_preserves_reference_diagnostics() 
     context.atmosphere_by_space = Some(serde_json::from_value(json!({(HOME): {
         "atmosphereUid":"empty", "transition":{"fromAtmosphereUid":"blue", "duration":2.0, "elapsed":1.0}
     }})).unwrap());
-    assert!(!evaluate(&config, &facts, &context, "only"));
+    assert!(evaluate(&config, &facts, &context, "only"));
+    assert!(!matches_phase(&config, &facts, &context, HOME, "blue", None).unwrap());
 }

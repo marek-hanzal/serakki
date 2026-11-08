@@ -115,7 +115,7 @@ Illumination Conditions compare relative luminance derived from the ambient and 
 incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
 JS host's stateless Math.pow and two-argument Math.hypot to retain exact authored
 thresholds; native proofs use Rust mathematical operations. Atmosphere sampling rounds
-encoded colors at each blend stage. Atmosphere Rules match identity without a phase, including empty timelines. Explicit phases follow the last reached phase through daily visual blends. Both forms reject active handoffs; named global observation
+encoded colors at each blend stage. Atmosphere Rules match identity without a phase, including empty timelines. Explicit phases follow the last reached phase through daily visual blends. The stored target is active immediately for both forms through visual handoffs; named global observation
 requires an existing instance and does not initialize it. This is boolean gameplay evaluation;
 Worker explanation/hint presentation remains part of the unported bridge.
 

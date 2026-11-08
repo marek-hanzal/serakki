@@ -209,7 +209,7 @@ pub fn sample_board(
     .radiance)
 }
 
-/// Daily phases follow phase times through visual blends; an active handoff has no phase.
+/// Identity follows the context target immediately; visual blends never delay its daily phase.
 pub fn matches_phase(
     config: &GameConfig,
     facts: &CheckpointState,
@@ -220,11 +220,6 @@ pub fn matches_phase(
 ) -> Result<bool, EngineError> {
     if !context.space_uid_by_instance.contains_key(space)
         || effective_uid(config, context, space) != Some(atmosphere_uid)
-        || context
-            .atmosphere_by_space
-            .as_ref()
-            .and_then(|states| states.get(space))
-            .is_some_and(|state| state.transition.is_some())
     {
         return Ok(false);
     }
