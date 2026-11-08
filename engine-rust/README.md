@@ -149,7 +149,8 @@ not restart the front; retargeting starts from the previous target.
 Explicit `simulation.advance` replays 1–6000 ordinary 100 ms steps under one transaction.
 Each step earns 0.0375 game minutes, freezes all selected Job continuation decisions, credits
 the complete cohort, then attempts ready outputs by stable ID. The current room runs every
-step; background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
+step. The invocation-local owner lookup borrows that frozen State and ends before credit or
+completion can mutate it. Background rooms earn one step per 50-slot rotation using UTF-16 FNV hashing. The
 saved cursor survives hydration. Each step settles navigation before the next one, while
 only the final State and coalesced events publish. Paid work never automatically restarts.
 

@@ -52,7 +52,7 @@ pub fn read_geometry(
                 format!("Space {space} has no active Board geometry."),
             )
         })?;
-    serde_json::from_value(source.clone()).map_err(|error| {
+    BoardGeometry::deserialize(source).map_err(|error| {
         EngineError::new(
             ErrorKind::InvalidRuntime,
             format!("TS-admitted Board geometry is invalid: {error}."),

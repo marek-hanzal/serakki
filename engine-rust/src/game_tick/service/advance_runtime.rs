@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::condition::evaluate_condition;
 use crate::engine_error::{EngineError, ErrorKind};
@@ -9,6 +9,7 @@ use crate::identity_order::{admit_order, compare};
 use crate::job::Job;
 use crate::job_completion::attempt_completion;
 use crate::runtime_identity::RuntimeIdentity;
+use crate::runtime_item::RuntimeItem;
 
 const STEP_MS: u64 = 100;
 const BACKGROUND_SLOTS: u64 = 50;
@@ -31,15 +32,15 @@ fn simulation_spaces(state: &CheckpointState, cursor: u64) -> HashSet<String> {
 
 fn sorted_jobs(
     state: &CheckpointState,
+    owners: &HashMap<&str, &RuntimeItem>,
     spaces: &HashSet<String>,
     identity: &RuntimeIdentity,
 ) -> Result<Vec<Job>, EngineError> {
     let mut jobs = Vec::new();
     for job in &state.jobs {
-        let owner = state
-            .items
-            .iter()
-            .find(|item| item.id == job.owner_item_id)
+        let owner = owners
+            .get(job.owner_item_id.as_str())
+            .copied()
             .expect("A canonical paid Job must retain its exact live owner");
         if spaces.contains(&owner.location.space) {
             jobs.push(job.clone());
@@ -56,14 +57,14 @@ fn sorted_jobs(
 fn runnable_jobs(
     state: &CheckpointState,
     jobs: &[Job],
+    owners: &HashMap<&str, &RuntimeItem>,
     config: &GameConfig,
 ) -> Result<HashSet<String>, EngineError> {
     let mut runnable = HashSet::new();
     for job in jobs {
-        let owner = state
-            .items
-            .iter()
-            .find(|item| item.id == job.owner_item_id)
+        let owner = owners
+            .get(job.owner_item_id.as_str())
+            .copied()
             .expect("Frozen Job owner was admitted before any mutation");
         let line = config
             .items
@@ -107,8 +108,19 @@ pub fn replay(
         let spaces = simulation_spaces(&draft.state, cursor);
         let previous_space = draft.state.current_space.clone();
         draft.state.time = draft.state.time.advance_step();
-        let jobs = sorted_jobs(&draft.state, &spaces, identity)?;
-        let runnable = runnable_jobs(&draft.state, &jobs, config)?;
+        let (jobs, runnable) = {
+            let mut owners = HashMap::new();
+            if !draft.state.jobs.is_empty() {
+                owners.reserve(draft.state.items.len());
+                for item in &draft.state.items {
+                    owners.entry(item.id.as_str()).or_insert(item);
+                }
+            }
+            let jobs = sorted_jobs(&draft.state, &owners, &spaces, identity)?;
+            let runnable = runnable_jobs(&draft.state, &jobs, &owners, config)?;
+            // This lookup pins only frozen decisions; no live owner survives into completion.
+            (jobs, runnable)
+        };
 
         // Every decision uses the post-clock workStart, before any completion can mutate it.
         for job in &mut draft.state.jobs {

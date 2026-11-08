@@ -76,17 +76,19 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
     let mut directly_contained = HashSet::new();
     for (index, item) in state.items.iter().enumerate() {
         for (space_uid, space) in item.inventories.iter().flat_map(|rooms| rooms.iter()) {
-            let path = vec![
-                field("items"),
-                RuntimeIssuePathPart::Index(index),
-                field("inventories"),
-                field(space_uid),
-            ];
+            let path = || {
+                vec![
+                    field("items"),
+                    RuntimeIssuePathPart::Index(index),
+                    field("inventories"),
+                    field(space_uid),
+                ]
+            };
             if owners.contains(space.as_str()) {
                 inventory_issue(
                     &mut issues,
                     space,
-                    path.clone(),
+                    path(),
                     InventoryIssueReason::DuplicateOwner,
                     Some(&item.id),
                 );
@@ -95,7 +97,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
                 inventory_issue(
                     &mut issues,
                     space,
-                    path.clone(),
+                    path(),
                     InventoryIssueReason::InvalidInstance,
                     Some(&item.id),
                 );
@@ -104,7 +106,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
                 inventory_issue(
                     &mut issues,
                     space,
-                    path.clone(),
+                    path(),
                     InventoryIssueReason::MissingSpace,
                     Some(&item.id),
                 );
@@ -113,7 +115,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
                 inventory_issue(
                     &mut issues,
                     space,
-                    path.clone(),
+                    path(),
                     InventoryIssueReason::UninitializedInstance,
                     Some(&item.id),
                 );
@@ -137,12 +139,12 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
         }
     }
     for (space, space_uid) in &state.space_uid_by_instance {
-        let path = vec![field("spaceUidByInstance"), field(space)];
+        let path = || vec![field("spaceUidByInstance"), field(space)];
         if !config.spaces.contains_key(space_uid) {
             inventory_issue(
                 &mut issues,
                 space,
-                path.clone(),
+                path(),
                 InventoryIssueReason::MissingSpace,
                 None,
             );
@@ -151,7 +153,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
             inventory_issue(
                 &mut issues,
                 space,
-                path,
+                path(),
                 InventoryIssueReason::MissingOwner,
                 None,
             );
@@ -182,12 +184,14 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
     }
     let cycle_items = inventory_cycles(state);
     for (index, item) in state.items.iter().enumerate() {
-        let path = vec![
-            field("items"),
-            RuntimeIssuePathPart::Index(index),
-            field("location"),
-            field("space"),
-        ];
+        let path = || {
+            vec![
+                field("items"),
+                RuntimeIssuePathPart::Index(index),
+                field("location"),
+                field("space"),
+            ]
+        };
         if !state
             .space_uid_by_instance
             .contains_key(&item.location.space)
@@ -195,7 +199,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
             inventory_issue(
                 &mut issues,
                 &item.location.space,
-                path.clone(),
+                path(),
                 InventoryIssueReason::UninitializedInstance,
                 Some(&item.id),
             );
@@ -204,7 +208,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
             inventory_issue(
                 &mut issues,
                 &item.location.space,
-                path,
+                path(),
                 InventoryIssueReason::SelfContained,
                 Some(&item.id),
             );

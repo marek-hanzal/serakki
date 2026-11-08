@@ -1,5 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
+use serde::Deserialize;
+
 use crate::atmosphere_validation;
 use crate::board_geometry::BoardGeometry;
 use crate::counter_validation;
@@ -70,7 +72,7 @@ fn check_locations(
                 .space_uid_by_instance
                 .get(&item.location.space)
                 .and_then(|uid| config.spaces.get(uid))
-                .map(|source| serde_json::from_value(source.clone()).map_err(invalid_definition))
+                .map(|source| BoardGeometry::deserialize(source).map_err(invalid_definition))
                 .transpose()?;
             geometry_by_space.insert(item.location.space.clone(), geometry);
         }
