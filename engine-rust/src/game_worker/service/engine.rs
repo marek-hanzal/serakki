@@ -118,18 +118,10 @@ struct ResetRequest {
 }
 
 #[derive(Deserialize)]
-enum ActivationIntent {
-    #[serde(rename = "primary")]
-    Primary,
-}
-
-#[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ActivationRequest {
     origin: Value,
     item: BoardItemReference,
-    #[serde(rename = "intent")]
-    _intent: ActivationIntent,
 }
 
 #[derive(Debug, PartialEq, Serialize)]

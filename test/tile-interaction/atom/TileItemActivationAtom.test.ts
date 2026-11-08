@@ -15,7 +15,6 @@ afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
 const command = {
-	kind: "enqueue",
 	item: {
 		itemId: "producer",
 		itemUid: "producer",
@@ -121,7 +120,6 @@ describe("TileItemActivationAtom Worker admission", () => {
 					boardEpoch: 1,
 				},
 				item: command.item,
-				intent: "primary",
 			},
 		});
 		gate.resolveFn("accepted");

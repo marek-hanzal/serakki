@@ -178,7 +178,7 @@ fn action_activation_starts_its_single_recipe_through_the_same_paid_boundary() {
         .find(|item| item.id == "minimum-owner")
         .unwrap();
     let activation = json!({"op":"item.activate","payload":{
-        "origin":{"kind":"board"}, "intent":"primary",
+        "origin":{"kind":"board"},
         "item":{"itemId":owner.id,"itemUid":owner.item_uid,"location":owner.location}
     }})
     .to_string();

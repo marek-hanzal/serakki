@@ -83,30 +83,25 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 						},
 			);
 		}
-		for (const intent of [
-			"primary",
-		] as const) {
-			await expect(
-				fixture.requestFn({
-					op: "item.activate",
-					payload: {
-						origin: boardOrigin,
-						intent,
-						item: {
-							itemId: actor.id,
-							itemUid: actor.itemUid,
-							location: {
-								space: board.space,
-								position: actor.position,
-							},
+		await expect(
+			fixture.requestFn({
+				op: "item.activate",
+				payload: {
+					origin: boardOrigin,
+					item: {
+						itemId: actor.id,
+						itemUid: actor.itemUid,
+						location: {
+							space: board.space,
+							position: actor.position,
 						},
 					},
-				}),
-			).resolves.toEqual({
-				op: "item.activate",
-				value: "open-detail",
-			});
-		}
+				},
+			}),
+		).resolves.toEqual({
+			op: "item.activate",
+			value: "open-detail",
+		});
 		const after = await fixture.requestFn({
 			op: "board.read",
 			payload: {},

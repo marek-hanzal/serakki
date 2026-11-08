@@ -237,7 +237,6 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 						boardEpoch: board.boardEpoch,
 					},
 					item: semanticFn(click),
-					intent: "primary",
 				},
 			}),
 		).toBe("accepted");

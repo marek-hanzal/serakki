@@ -346,7 +346,6 @@ const operationSchema = z.discriminatedUnion("op", [
 				.object({
 					origin: originSchema,
 					item: boardItemSchema,
-					intent: z.literal("primary"),
 				})
 				.strict(),
 		})

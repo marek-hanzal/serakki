@@ -50,7 +50,6 @@ export const TileItemActivationAtom = Effect.runSync(
 										boardEpoch: command.boardEpoch,
 									},
 									item: command.item,
-									intent: "primary",
 								},
 							},
 						}).pipe(Effect.uninterruptible),
