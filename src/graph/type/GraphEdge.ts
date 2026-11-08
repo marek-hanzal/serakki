@@ -42,7 +42,6 @@ export interface GraphEdge {
 		readonly outcomeIndex?: number;
 		readonly ruleIndex?: number;
 		readonly pointUid?: string;
-		readonly whenIndex?: number;
 		readonly inputIndex?: number;
 		readonly role?: "source" | "target" | "receiver" | "current" | "assignment";
 		readonly boardLocal?: boolean;

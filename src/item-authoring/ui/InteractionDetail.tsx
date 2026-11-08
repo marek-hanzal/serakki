@@ -67,15 +67,6 @@ export const InteractionDetail = ({
 						/>
 					}
 				/>
-				<DetailFact
-					label="Available"
-					value={
-						interaction.available === undefined
-							? "Always"
-							: (item.conditions.find(({ uid }) => uid === interaction.available)
-									?.title ?? "Condition not found.")
-					}
-				/>
 			</DetailFacts>
 			<StudioChoiceControl
 				label="Participant"

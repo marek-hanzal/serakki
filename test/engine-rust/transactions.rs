@@ -19,7 +19,7 @@ fn config() -> GameConfig {
         "spaces": [{ "uid": "home", "width": 1, "height": 1, "board": [] }],
         "items": { "tool": {
             "uid": "tool", "counters": [{ "uid": "units", "initial": 3, "min": 0, "max": 10 }],
-            "production": { "lines": [{ "uid": "line", "input": [], "runtimeMs": 123 }] }
+            "production": { "lines": [{ "uid": "line", "input": [], "runtimeMs": 123, "outcome": { "type": "sequence", "outcome": [] } }] }
         }}
     }))
     .expect("Synthetic transaction Config must decode")

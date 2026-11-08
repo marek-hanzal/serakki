@@ -5,9 +5,6 @@ import { InteractionBranchSchema } from "./InteractionBranchSchema";
 
 const BranchesSchema = z.object({
 	uid: IdSchema,
-	available: IdSchema.optional().describe(
-		"Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
-	),
 	dragged: InteractionBranchSchema.optional().describe(
 		"Direct Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
 	),

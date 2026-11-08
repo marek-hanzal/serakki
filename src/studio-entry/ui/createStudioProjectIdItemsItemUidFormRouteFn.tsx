@@ -18,7 +18,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly defaultTitle?: string;
 		readonly enable?: OptionalCapability;
 		readonly create?: boolean;
-		readonly lineUid?: string;
 		readonly ruleSetUid?: string;
 		readonly conditionUid?: string;
 		readonly counterUid?: string;
@@ -26,7 +25,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 		readonly productionUid?: string;
 		readonly input?: number;
 		readonly rule?: number;
-		readonly when?: number;
 		readonly interaction?: number;
 		readonly interactionBranch?: "dragged" | "receiver";
 		readonly outcomeSet?: number;
@@ -42,7 +40,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 				.with(P.union("apply", "receive", "interval", "production"), (value) => value)
 				.otherwise(() => undefined),
 			create: search.create === true ? true : undefined,
-			lineUid: readTextFn(search.lineUid),
 			ruleSetUid: readTextFn(search.ruleSetUid),
 			conditionUid: readTextFn(search.conditionUid),
 			counterUid: readTextFn(search.counterUid),
@@ -50,7 +47,6 @@ export const createStudioProjectIdItemsItemUidFormRouteFn = (
 			productionUid: readTextFn(search.productionUid),
 			input: readIndexFn(search.input),
 			rule: readIndexFn(search.rule),
-			when: readIndexFn(search.when),
 			interaction: readIndexFn(search.interaction),
 			interactionBranch: match(search.interactionBranch)
 				.with(P.union("dragged", "receiver"), (value) => value)

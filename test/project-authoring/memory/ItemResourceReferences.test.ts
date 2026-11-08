@@ -36,6 +36,10 @@ it("rejects Item resource admission in both memory write paths without mutating 
 					uid: "icon-line",
 					title: "Icon",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 0,
 					ui: "default",
 					artwork: "hero",

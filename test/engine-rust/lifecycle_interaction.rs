@@ -241,14 +241,14 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
     let OutcomeStatus::Blocked(block) =
         interact(&mut draft, &initial.state, &config, &mut identity)
     else {
-        panic!("The selected author gate must reject");
+        panic!("The selected owner branch gate must reject");
     };
     let error = serde_json::to_value(EngineError::from(block)).expect("Typed refusal serializes");
     assert_eq!(error["domainTag"], "InteractionUnavailableError");
     assert_eq!(
         error["domainData"],
         json!({
-            "interactionUid": "selected", "reason": "availability-unmet", "conditionUid": "ready", "ruleIndex": 0
+            "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "ready", "ruleIndex": 0
         })
     );
     assert_eq!(draft.state, before);
@@ -277,14 +277,14 @@ fn branches_pin_author_gates_and_exact_subjects_before_the_first_time_mutation()
 }
 
 // A generic block tag cannot prove which authored Rule explains an interaction refusal.
-// Author and both participant gates must preserve the deciding hint/provenance and reject
+// Both participant gates must preserve the deciding hint/provenance and reject
 // before either prepared branch or the interaction acknowledgement reaches the draft.
 #[test]
 fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
     for (on, gate, root, expected) in [
         (
             "apply",
-            "author",
+            "dragged",
             json!({
                 "type": "group", "uid": "outer", "title": "Outer", "operator": "and", "children": [
                     { "type": "time", "min": 0, "max": 0 },
@@ -296,7 +296,7 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
                 ]
             }),
             json!({
-                "interactionUid": "selected", "reason": "availability-unmet", "conditionUid": "explanation",
+                "interactionUid": "selected", "reason": "availability-unmet", "branch": "dragged", "conditionUid": "explanation",
                 "ruleSetUid": "alternatives", "ruleIndex": 1, "hint": "First relevant alternative."
             }),
         ),
@@ -343,7 +343,6 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
             "receiver": { "type": "sequence", "outcome": [{ "type": "time", "time": 1000 }] }
         });
         match gate {
-            "author" => rule["available"] = json!("explanation"),
             "dragged" => rule["dragged"]["available"] = json!("explanation"),
             "target" => rule["receiver"]["available"] = json!("explanation"),
             _ => unreachable!("Scenario declares one exact gate"),

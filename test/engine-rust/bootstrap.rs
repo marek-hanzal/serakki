@@ -30,7 +30,7 @@ fn config_source() -> Value {
             "tool": {
                 "uid": "tool", "counters": [{ "uid": "fuel", "min": 0, "max": 10, "initial": 7 }],
                 "interval": [{ "uid": "pulse", "intervalMs": 500 }],
-                "production": { "lines": [{ "uid": "work", "input": [], "runtimeMs": 900 }] }
+                "production": { "lines": [{ "uid": "work", "input": [], "runtimeMs": 900, "outcome": { "type": "sequence", "outcome": [] } }] }
             },
             "token": { "uid": "token" }
         },

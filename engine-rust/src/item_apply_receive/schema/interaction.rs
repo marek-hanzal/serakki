@@ -25,7 +25,6 @@ pub struct InteractionRule {
     pub uid: String,
     pub on: InteractionOn,
     pub selector: Selector,
-    pub available: Option<String>,
     pub dragged: Option<Value>,
     pub receiver: Option<Value>,
 }

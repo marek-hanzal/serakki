@@ -25,7 +25,7 @@ fn config(conditions: Value) -> GameConfig {
             "peer": {
                 "uid": "peer",
                 "groups": ["tools"],
-                "production":{"lines":[{"uid":"idle","runtimeMs":1000,"input":[]}]},
+                "production":{"lines":[{"uid":"idle","runtimeMs":1000,"input":[],"outcome":{"type":"sequence","outcome":[]}}]},
                 "conditions": [{
                     "uid": "available", "title": "Peer-local Condition",
                     "root": { "type": "time", "min": 0, "max": 0 }

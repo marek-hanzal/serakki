@@ -9,8 +9,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 
 it.each([
-	"rule",
-	"branch",
+	"owner",
+	"counterparty",
 ] as const)(
 	"gates the selected interaction at the %s with its exact Self without falling through",
 	(gate) => {
@@ -22,8 +22,10 @@ it.each([
 				false,
 				true,
 			]) {
-				const branch = on === "apply" ? "receiver" : "dragged";
-				const runtimeBranch = on === "apply" ? "target" : "dragged";
+				const ownerBranch = on === "apply" ? "dragged" : "receiver";
+				const counterpartyBranch = on === "apply" ? "receiver" : "dragged";
+				const branch = gate === "owner" ? ownerBranch : counterpartyBranch;
+				const runtimeBranch = branch === "receiver" ? "target" : "dragged";
 				const config = createInteractionTestConfig({
 					rule: [
 						{
@@ -33,22 +35,19 @@ it.each([
 								type: "item",
 								itemUid: "target",
 							},
-							...(gate === "rule"
-								? {
-										available: "author",
-									}
-								: {
-										[branch]: {
-											type: "sequence",
-											available: "author",
-											outcome: [
+							[branch]: {
+								type: "sequence",
+								available: "author",
+								outcome:
+									gate === "owner"
+										? []
+										: [
 												{
 													type: "time",
 													time: 180,
 												},
 											],
-										},
-									}),
+							},
 						},
 						{
 							uid: "fallback",
@@ -60,7 +59,7 @@ it.each([
 						},
 					],
 				});
-				const authorHasCharge = (gate === "rule") !== blocked;
+				const authorHasCharge = (gate === "owner") !== blocked;
 				for (const [item, initial] of [
 					[
 						config.items.source,
@@ -158,7 +157,7 @@ it.each([
 							_tag: "InteractionUnavailableError",
 							interactionUid: "selected",
 							reason: "availability-unmet",
-							branch: gate === "branch" ? runtimeBranch : undefined,
+							branch: runtimeBranch,
 							conditionUid: "author",
 							ruleSetUid: "author-group",
 							ruleIndex: 0,
@@ -168,7 +167,7 @@ it.each([
 				} else {
 					expect(Result.isSuccess(observed.result)).toBe(true);
 					expect(observed.after.time).toBe(
-						gate === "branch" ? 180 : observed.before.time,
+						gate === "counterparty" ? 180 : observed.before.time,
 					);
 					expect(
 						observed.after.items.find(({ id }) => id === "author")?.interactionSequence,

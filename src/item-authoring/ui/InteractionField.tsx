@@ -139,19 +139,6 @@ export const InteractionField = ({
 						})
 					}
 				/>
-				<ConditionControl
-					label="Available"
-					optional
-					value={interaction.available}
-					error={readStudioFormValidationErrorFn(issues, "available")}
-					description="Allow this entire interaction when the selected Condition passes with the rule's author as Self. A failed Condition rejects the selected interaction."
-					onChangeFn={(available) =>
-						onChangeFn({
-							...interaction,
-							available,
-						})
-					}
-				/>
 			</StudioFormCard>
 			{(
 				[

@@ -95,7 +95,10 @@ export const createBlockedCompletionTestConfig = () => {
 							...line,
 							input: [],
 							runWhile: undefined,
-							outcome: undefined,
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							uid: "line:free-forge:run",
 						},
 					],

@@ -684,6 +684,10 @@ describe("receiver-owned Space interaction", () => {
 							quantity: 1,
 						},
 					],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 1_000,
 					ui: "default",
 				},

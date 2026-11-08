@@ -20,6 +20,10 @@ export const searchProjectFn = () => {
 				uid: "production:a",
 				title: "Digest Food",
 				input: [],
+				outcome: {
+					type: "sequence",
+					outcome: [],
+				},
 				runtimeMs: 1000,
 			}),
 			ProductionLineSchema.parse({

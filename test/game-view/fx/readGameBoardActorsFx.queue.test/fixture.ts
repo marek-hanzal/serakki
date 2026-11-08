@@ -62,6 +62,10 @@ export const queueConfig = prepareGameConfigFn(
 							title: "Timed",
 							input: [],
 							runWhile: "condition:timed-available",
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 1000,
 							ui: "default",
 						},
@@ -69,6 +73,10 @@ export const queueConfig = prepareGameConfigFn(
 							uid: "instant",
 							title: "Instant",
 							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 0,
 							ui: "default",
 						},
@@ -88,6 +96,10 @@ export const queueConfig = prepareGameConfigFn(
 									},
 								},
 							],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 0,
 							ui: "default",
 						},

@@ -220,23 +220,6 @@ const OperationSummary = ({
 						{data.on === "receive" ? "Receive" : "Apply"}
 					</h4>
 					<SelectorDetail selector={data.selector} />
-					{data.available === undefined ? null : (
-						<p className="text-xs text-muted">
-							Available Condition:{" "}
-							<Node
-								id={
-									logicOwner === undefined
-										? data.available
-										: readGraphLogicIdFn({
-												kind: "condition",
-												...logicOwner,
-												uid: data.available,
-											})
-								}
-								result={result}
-							/>
-						</p>
-					)}
 					<p className="text-xs text-muted">
 						Dragged: {readInteractionActionSummaryFn(data.dragged)} · Target:{" "}
 						{readInteractionActionSummaryFn(data.receiver)}

@@ -123,6 +123,10 @@ export const runProductionShadowFx = Effect.fn("runProductionShadowFx")(function
 									: line,
 							),
 							{
+								outcome: {
+									type: "sequence",
+									outcome: [],
+								},
 								uid: "disabled-start",
 								title: "Disabled",
 								ui: "default",

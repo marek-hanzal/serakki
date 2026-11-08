@@ -96,7 +96,7 @@ fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
             InteractionFailure::AvailabilityUnmet { branch, condition } => json!({
                 "interactionUid": interaction_uid,
                 "reason": "availability-unmet",
-                "branch": branch.map(branch_name),
+                "branch": branch_name(*branch),
                 "conditionUid": condition.condition_uid,
                 "ruleSetUid": condition.rule_set_uid,
                 "ruleIndex": condition.rule_index,

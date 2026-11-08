@@ -121,7 +121,11 @@
 							"title": "empty",
 							"ui": "default",
 							"runtimeMs": 0,
-							"input": []
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						},
 						{
 							"uid": "instant-counter",

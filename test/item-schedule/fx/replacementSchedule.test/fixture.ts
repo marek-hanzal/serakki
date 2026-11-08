@@ -56,6 +56,10 @@ export const removeLine = ProductionLineSchema.parse({
 	},
 });
 export const pulseLine = ProductionLineSchema.parse({
+	outcome: {
+		type: "sequence",
+		outcome: [],
+	},
 	runtimeMs: 0,
 	uid: "pulse",
 	title: "Pulse",

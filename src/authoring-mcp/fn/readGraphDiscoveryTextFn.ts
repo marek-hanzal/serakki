@@ -90,11 +90,7 @@ const operationDetailsFn = (
 							`runWhile Condition=${labelFn(readConditionIdFn(line.owner, line.runWhileConditionUid))}`,
 						]),
 				`outcomes=${line.hasOutcomes}`,
-				...(line.outcomeForm === undefined
-					? []
-					: [
-							`outcomeForm=${line.outcomeForm}`,
-						]),
+				`outcomeForm=${line.outcomeForm}`,
 			],
 		)
 		.with(
@@ -103,11 +99,7 @@ const operationDetailsFn = (
 			},
 			(interaction) => [
 				`on=${interaction.on}`,
-				...(interaction.availableConditionUid === undefined
-					? []
-					: [
-							`available Condition=${labelFn(readConditionIdFn(interaction.owner, interaction.availableConditionUid))}`,
-						]),
+
 				...(interaction.draggedOutcomeCount === undefined
 					? []
 					: [
@@ -136,11 +128,6 @@ const operationDetailsFn = (
 					? []
 					: [
 							`available Condition=${labelFn(readConditionIdFn(branch.owner, branch.availableConditionUid))}`,
-						]),
-				...(branch.interactionAvailableConditionUid === undefined
-					? []
-					: [
-							`interaction available Condition=${labelFn(readConditionIdFn(branch.owner, branch.interactionAvailableConditionUid))}`,
 						]),
 			],
 		)

@@ -286,7 +286,11 @@
 										"distance": "any"
 									}
 								}
-							]
+							],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}

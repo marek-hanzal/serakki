@@ -28,6 +28,10 @@ it("preserves a working target while positioned output and independent work fini
 		]),
 	});
 	const work = ProductionLineSchema.parse({
+		outcome: {
+			type: "sequence",
+			outcome: [],
+		},
 		runtimeMs: 100,
 		uid: "work",
 		title: "Work",

@@ -118,6 +118,10 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 								},
 							],
 							runWhile: "condition:tool",
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs,
 							ui: "default",
 						},

@@ -89,6 +89,10 @@ const config = GameConfigSchema.parse({
 						title: "Run",
 						description: "Run without material.",
 						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1_000,
 						ui: "default",
 					},
@@ -153,6 +157,10 @@ const config = GameConfigSchema.parse({
 								quantity: 1,
 							},
 						],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1_000,
 						ui: "default",
 					},

@@ -24,7 +24,10 @@ const simpleItem = ({ id }: { id: string }) =>
 const blueprintItem = ({
 	id,
 	lineUid,
-	outcome,
+	outcome = {
+		type: "sequence",
+		outcome: [],
+	},
 }: {
 	id: string;
 	lineUid: string;

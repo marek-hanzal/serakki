@@ -2240,10 +2240,6 @@
 				"uid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"available": {
-					"description": "Optional Condition from the Item that defines this interaction. This check uses that Item’s instance as Self. Rejection never falls through to another rule or Swap.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
 				"dragged": {
 					"description": "Direct Outcomes with the exact dragged identity as Self. Omission is a neutral success.",
 					"$ref": "urn:serakki:schema:project#/$defs/InteractionBranchSchema"
@@ -3295,7 +3291,7 @@
 					"description": "The inputs Production validates and pays atomically when a Job starts."
 				},
 				"outcome": {
-					"description": "The optional result. A Line may consume its inputs without producing an outcome.",
+					"description": "The explicit result plan. An empty Sequence consumes inputs and completes without effects.",
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 				},
 				"available": {
@@ -3332,6 +3328,7 @@
 				"uid",
 				"title",
 				"input",
+				"outcome",
 				"runtimeMs"
 			],
 			"additionalProperties": false,

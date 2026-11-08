@@ -10,7 +10,7 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "line";
 			readonly lineUid: string;
-			readonly outcomeForm?: OutcomePlanSchema.Type["type"];
+			readonly outcomeForm: OutcomePlanSchema.Type["type"];
 			readonly selfItemUids?: readonly string[];
 			readonly artworkUid?: string;
 			readonly runtimeSeconds?: number;
@@ -21,7 +21,6 @@ export type GraphDiscoveryOperation = {
 	| {
 			readonly kind: "interaction";
 			readonly on: InteractionSchema.Type["on"];
-			readonly availableConditionUid?: string;
 			readonly draggedOutcomeCount?: number;
 			readonly targetOutcomeCount?: number;
 			readonly ownership: "source" | "receiver";
@@ -36,7 +35,6 @@ export type GraphDiscoveryOperation = {
 			readonly interactionUid: string;
 			readonly interactionBranch: "dragged" | "target";
 			readonly availableConditionUid?: string;
-			readonly interactionAvailableConditionUid?: string;
 			readonly selfItemUids: readonly string[];
 	  }
 	| {

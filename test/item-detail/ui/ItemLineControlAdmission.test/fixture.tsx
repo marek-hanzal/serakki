@@ -117,6 +117,10 @@ export const setup = async ({
 									},
 								],
 								ui: lineUi,
+								outcome: {
+									type: "sequence",
+									outcome: [],
+								},
 								runtimeMs: 1000,
 							},
 						],

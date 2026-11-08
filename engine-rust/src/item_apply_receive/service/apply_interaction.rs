@@ -96,23 +96,6 @@ pub fn apply(
     };
     // Preparation only borrows this context; application mutates a separate candidate.
     let interaction_snapshot = &draft.state;
-    if let Some(condition_uid) = rule.available.as_deref() {
-        let condition = crate::condition::explain_condition_context(
-            config,
-            condition_snapshot,
-            &owner.item_uid,
-            owner,
-            condition_uid,
-            interaction_snapshot,
-            &owner.location,
-        )?;
-        if !condition.active {
-            return Ok(reject(InteractionFailure::AvailabilityUnmet {
-                branch: None,
-                condition,
-            }));
-        }
-    }
     let seed = format!(
         "serakki:apply-receive:v9:{}:{}:{}:{}:{}:{}:{}:{}",
         source.id,
@@ -152,7 +135,7 @@ pub fn apply(
             )?;
             if !condition.active {
                 return Ok(reject(InteractionFailure::AvailabilityUnmet {
-                    branch: Some(branch_id),
+                    branch: branch_id,
                     condition,
                 }));
             }

@@ -290,7 +290,8 @@ fn held_selected_interaction_rejects_without_swap_then_releases_before_nested_mo
         .unwrap();
     let ready = runtime.checkpoint().clone();
     let mut invalid_source = source;
-    invalid_source["items"]["mover"]["interactions"][0]["available"] = json!("missing-condition");
+    invalid_source["items"]["mover"]["interactions"][0]["dragged"]["available"] =
+        json!("missing-condition");
     let invalid = GameConfig::from_value(invalid_source).unwrap();
     let failure = execute(&mut runtime, &command, &invalid, &mut identity).unwrap_err();
     assert!(matches!(&failure.kind, ErrorKind::Domain(error)

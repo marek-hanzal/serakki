@@ -28,15 +28,13 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 		},
 		conditions: [],
 		production: {
-			lines: outcomes
-				.filter((outcome) => outcome !== undefined)
-				.map((outcome, index) => ({
-					uid: `production:${index}`,
-					title: `Recipe ${index}`,
-					input: [],
-					runtimeMs: 0,
-					outcome: OutcomePlanSchema.parse(outcome),
-				})),
+			lines: outcomes.map((outcome, index) => ({
+				uid: `production:${index}`,
+				title: `Recipe ${index}`,
+				input: [],
+				runtimeMs: 0,
+				outcome: OutcomePlanSchema.parse(outcome),
+			})),
 		},
 	});
 

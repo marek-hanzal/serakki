@@ -15,6 +15,10 @@ export const returningInventoryConfigFn = (expires = false) => {
 				uid: "hold",
 				title: "Hold",
 				input: [],
+				outcome: {
+					type: "sequence",
+					outcome: [],
+				},
 				runtimeMs: 1000,
 				ui: "default",
 			},

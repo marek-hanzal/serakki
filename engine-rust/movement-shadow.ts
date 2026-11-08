@@ -153,7 +153,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 
 	const contactRetry = structuredClone(fixture);
 	const parcel = contactRetry.config.items.parcel;
-	assert.ok(parcel?.interactions?.[0]);
+	assert.ok(parcel?.interactions?.[0]?.dragged);
 	parcel.conditions.push({
 		uid: "open-time",
 		title: "Open time",
@@ -164,7 +164,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			not: false,
 		},
 	});
-	parcel.interactions[0].available = "open-time";
+	parcel.interactions[0].dragged.available = "open-time";
 	addOutcomeLineFn(contactRetry, "mover", "retry-positioned", [
 		positionedDrop,
 	]);

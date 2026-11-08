@@ -85,7 +85,11 @@
 								}
 							],
 							"runtimeMs": 100,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}

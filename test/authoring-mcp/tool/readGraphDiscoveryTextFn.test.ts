@@ -247,6 +247,7 @@ it("retains line hydration identity without replaying operation details for ever
 					title: "Craft",
 					owner,
 					lineUid,
+					outcomeForm: "roll",
 					runtimeSeconds: 0.005,
 					visibleConditionUid: "always",
 					availableConditionUid: "always",

@@ -58,13 +58,11 @@ export const Form = ({
 	create,
 	inputIndex,
 	ruleIndex,
-	whenIndex,
 	interactionIndex,
 	interactionBranch,
 	outcomeSetIndex,
 	outcomeRollIndex,
 	outcomeIndex,
-	lineUid,
 	ruleSetUid,
 	conditionUid,
 	counterUid,
@@ -98,13 +96,11 @@ export const Form = ({
 			create={create}
 			inputIndex={inputIndex}
 			ruleIndex={ruleIndex}
-			whenIndex={whenIndex}
 			interactionIndex={interactionIndex}
 			interactionBranch={interactionBranch}
 			outcomeSetIndex={outcomeSetIndex}
 			outcomeRollIndex={outcomeRollIndex}
 			outcomeIndex={outcomeIndex}
-			lineUid={lineUid}
 			ruleSetUid={ruleSetUid}
 			conditionUid={conditionUid}
 			counterUid={counterUid}

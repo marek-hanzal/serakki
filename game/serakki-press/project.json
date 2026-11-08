@@ -26599,14 +26599,14 @@
 							"type": "item",
 							"itemUid": "eanju3y84trvnrqagssocy0x"
 						},
-						"available": "88bddc9b-d42d-50d9-91ab-b061bc41f457",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "88bddc9b-d42d-50d9-91ab-b061bc41f457"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -26625,14 +26625,14 @@
 							"type": "item",
 							"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
 						},
-						"available": "6e26ca86-f511-5567-a9d9-cd0d98621f9f",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "6e26ca86-f511-5567-a9d9-cd0d98621f9f"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -26651,14 +26651,14 @@
 							"type": "item",
 							"itemUid": "bpz2jj6b20tg68zkhxfsok95"
 						},
-						"available": "6e26ca86-f511-5567-a9d9-cd0d98621f9f",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "6e26ca86-f511-5567-a9d9-cd0d98621f9f"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30537,14 +30537,14 @@
 							"type": "item",
 							"itemUid": "eanju3y84trvnrqagssocy0x"
 						},
-						"available": "76743f5e-f05e-55b1-9936-edaa1e07a7d0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "76743f5e-f05e-55b1-9936-edaa1e07a7d0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30563,14 +30563,14 @@
 							"type": "item",
 							"itemUid": "ywshgfkz8xiracc42eaq63s6"
 						},
-						"available": "adce71de-31c4-57ba-a810-0462e0a0d387",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "adce71de-31c4-57ba-a810-0462e0a0d387"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30589,14 +30589,14 @@
 							"type": "item",
 							"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
 						},
-						"available": "e0730d61-86ed-5fd7-af16-7da49e933bba",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "e0730d61-86ed-5fd7-af16-7da49e933bba"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30615,14 +30615,14 @@
 							"type": "item",
 							"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
 						},
-						"available": "01dbae9f-393c-516c-b5a8-e3454e17e44b",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "01dbae9f-393c-516c-b5a8-e3454e17e44b"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30641,14 +30641,14 @@
 							"type": "item",
 							"itemUid": "nmjkvingltudpps1m985ezez"
 						},
-						"available": "2b2504f1-0dfc-52bc-96ef-2965023100c2",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "2b2504f1-0dfc-52bc-96ef-2965023100c2"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30667,14 +30667,14 @@
 							"type": "item",
 							"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
 						},
-						"available": "517fed95-1afc-575d-995b-2ac399117cca",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "517fed95-1afc-575d-995b-2ac399117cca"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -30693,14 +30693,14 @@
 							"type": "item",
 							"itemUid": "bpz2jj6b20tg68zkhxfsok95"
 						},
-						"available": "27d640fd-24e7-5ebd-85df-f2637cd3b698",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "27d640fd-24e7-5ebd-85df-f2637cd3b698"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -35320,14 +35320,14 @@
 							"type": "item",
 							"itemUid": "eanju3y84trvnrqagssocy0x"
 						},
-						"available": "00d51ce0-810a-5eac-9d07-83bae27f5400",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "00d51ce0-810a-5eac-9d07-83bae27f5400"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -35346,14 +35346,14 @@
 							"type": "item",
 							"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
 						},
-						"available": "241e3fb5-bbea-5a00-9038-2ea2004edb54",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "241e3fb5-bbea-5a00-9038-2ea2004edb54"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -35372,14 +35372,14 @@
 							"type": "item",
 							"itemUid": "bpz2jj6b20tg68zkhxfsok95"
 						},
-						"available": "98023e56-ccc6-560d-836a-8c768c34fd70",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "98023e56-ccc6-560d-836a-8c768c34fd70"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -40018,7 +40018,6 @@
 							"type": "item",
 							"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
 						},
-						"available": "c9196db5-78a9-5fcd-b9c8-aa315e4274b2",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -40034,7 +40033,8 @@
 									"type": "replace",
 									"itemUid": "er2vs33ra4fg4o6sqhuc9sae"
 								}
-							]
+							],
+							"available": "c9196db5-78a9-5fcd-b9c8-aa315e4274b2"
 						}
 					}
 				]
@@ -63655,7 +63655,6 @@
 							"type": "item",
 							"itemUid": "lmqhjqasfkennt7lk2kgb1og"
 						},
-						"available": "8cdea94e-b428-55c6-9e8c-f2c6aff608c7",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -63671,7 +63670,8 @@
 									"type": "replace",
 									"itemUid": "xt0kdq8l14ychslboxgxwtvf"
 								}
-							]
+							],
+							"available": "8cdea94e-b428-55c6-9e8c-f2c6aff608c7"
 						}
 					}
 				],
@@ -66058,14 +66058,14 @@
 							"type": "item",
 							"itemUid": "eanju3y84trvnrqagssocy0x"
 						},
-						"available": "59f83bcd-84eb-5636-a358-1cec3dde48d6",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "59f83bcd-84eb-5636-a358-1cec3dde48d6"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66084,14 +66084,14 @@
 							"type": "item",
 							"itemUid": "ywshgfkz8xiracc42eaq63s6"
 						},
-						"available": "17dc8bc8-51d0-5fa3-9ff0-1893276e1a6b",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "17dc8bc8-51d0-5fa3-9ff0-1893276e1a6b"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66110,14 +66110,14 @@
 							"type": "item",
 							"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
 						},
-						"available": "3474ace5-28a6-52ec-b1e2-5b41b99daf0b",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "3474ace5-28a6-52ec-b1e2-5b41b99daf0b"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66136,14 +66136,14 @@
 							"type": "item",
 							"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
 						},
-						"available": "a45c4c1a-2cff-5de0-8332-94954bffe626",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "a45c4c1a-2cff-5de0-8332-94954bffe626"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66162,14 +66162,14 @@
 							"type": "item",
 							"itemUid": "nmjkvingltudpps1m985ezez"
 						},
-						"available": "3a0ab6b1-b348-5071-8919-449b1575d44e",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "3a0ab6b1-b348-5071-8919-449b1575d44e"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66188,14 +66188,14 @@
 							"type": "item",
 							"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
 						},
-						"available": "0ccac15a-9403-5f41-bc9f-03803f0817dc",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "0ccac15a-9403-5f41-bc9f-03803f0817dc"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66214,14 +66214,14 @@
 							"type": "item",
 							"itemUid": "bpz2jj6b20tg68zkhxfsok95"
 						},
-						"available": "278f5006-0cf8-5c97-a91a-69e3c1c9bd56",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "278f5006-0cf8-5c97-a91a-69e3c1c9bd56"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -71843,14 +71843,14 @@
 							"type": "item",
 							"itemUid": "eanju3y84trvnrqagssocy0x"
 						},
-						"available": "252f7dd0-c1ea-5458-a68a-554dff9760d7",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "252f7dd0-c1ea-5458-a68a-554dff9760d7"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -71869,14 +71869,14 @@
 							"type": "item",
 							"itemUid": "p2d7yb1zlrfkih60lm3dfugd"
 						},
-						"available": "4b7fce80-4340-5799-a578-a072365a73b7",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "4b7fce80-4340-5799-a578-a072365a73b7"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -71895,14 +71895,14 @@
 							"type": "item",
 							"itemUid": "bpz2jj6b20tg68zkhxfsok95"
 						},
-						"available": "4b7fce80-4340-5799-a578-a072365a73b7",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "4b7fce80-4340-5799-a578-a072365a73b7"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -73627,7 +73627,6 @@
 							"type": "item",
 							"itemUid": "wrl85s7diyywo3ms84hhq90i"
 						},
-						"available": "5391284d-13bf-5416-8420-b9dd999ee1ab",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -73643,7 +73642,8 @@
 									"type": "replace",
 									"itemUid": "t9qj3bg2aky76vrg6lcg84nn"
 								}
-							]
+							],
+							"available": "5391284d-13bf-5416-8420-b9dd999ee1ab"
 						}
 					},
 					{
@@ -73653,7 +73653,6 @@
 							"type": "item",
 							"itemUid": "wt3snxfmsj8jzywo2iwu0hq2"
 						},
-						"available": "5391284d-13bf-5416-8420-b9dd999ee1ab",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -73669,7 +73668,8 @@
 									"type": "replace",
 									"itemUid": "mmo87xbzcpkn15vsxmpqapqi"
 								}
-							]
+							],
+							"available": "5391284d-13bf-5416-8420-b9dd999ee1ab"
 						}
 					},
 					{
@@ -75989,7 +75989,6 @@
 							"type": "item",
 							"itemUid": "erouwd1yj3bmwr8kvj40rxdb"
 						},
-						"available": "c5caddb9-860a-5d71-a8f6-55d2341558d0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -76005,7 +76004,8 @@
 									"type": "replace",
 									"itemUid": "h4po6mra8eairpng5bqj2wan"
 								}
-							]
+							],
+							"available": "c5caddb9-860a-5d71-a8f6-55d2341558d0"
 						}
 					}
 				],
@@ -80445,7 +80445,6 @@
 							"type": "item",
 							"itemUid": "mm5kiirlkuc01639fd69ihy1"
 						},
-						"available": "59b87b31-02af-551b-84a8-e46d927447fa",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -80481,7 +80480,8 @@
 									"placement": "drop",
 									"subject": "item"
 								}
-							]
+							],
+							"available": "59b87b31-02af-551b-84a8-e46d927447fa"
 						}
 					}
 				],
@@ -93028,14 +93028,14 @@
 							"type": "item",
 							"itemUid": "ywshgfkz8xiracc42eaq63s6"
 						},
-						"available": "bda15493-8bb7-5622-aaac-740ef9801201",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "bda15493-8bb7-5622-aaac-740ef9801201"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -93054,14 +93054,14 @@
 							"type": "item",
 							"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
 						},
-						"available": "d2d6faa2-59a8-5e88-b476-cf6c482d7e04",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "d2d6faa2-59a8-5e88-b476-cf6c482d7e04"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -93080,14 +93080,14 @@
 							"type": "item",
 							"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
 						},
-						"available": "dd6cdaf3-1557-5065-8a94-6fedfe84fb7d",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "dd6cdaf3-1557-5065-8a94-6fedfe84fb7d"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -93106,14 +93106,14 @@
 							"type": "item",
 							"itemUid": "nmjkvingltudpps1m985ezez"
 						},
-						"available": "6740176e-de5c-58c1-a738-416c81c5d87c",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "6740176e-de5c-58c1-a738-416c81c5d87c"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -97579,14 +97579,14 @@
 							"type": "item",
 							"itemUid": "ywshgfkz8xiracc42eaq63s6"
 						},
-						"available": "921d3428-f8bf-525f-a601-b009735b8de4",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "921d3428-f8bf-525f-a601-b009735b8de4"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -97605,14 +97605,14 @@
 							"type": "item",
 							"itemUid": "cfzcz6f359r8rmm8gom4ue9d"
 						},
-						"available": "920ce294-30f1-5530-89d0-63b8ef844159",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "920ce294-30f1-5530-89d0-63b8ef844159"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -97631,14 +97631,14 @@
 							"type": "item",
 							"itemUid": "xsqbtjfksqbkbjjbpwwoqbce"
 						},
-						"available": "b5c7965f-a659-5e64-9f74-15a436a434ad",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "b5c7965f-a659-5e64-9f74-15a436a434ad"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -97657,14 +97657,14 @@
 							"type": "item",
 							"itemUid": "nmjkvingltudpps1m985ezez"
 						},
-						"available": "5ee8f4d9-a8e2-5c81-a03d-d4c972206d89",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
 								{
 									"type": "remove"
 								}
-							]
+							],
+							"available": "5ee8f4d9-a8e2-5c81-a03d-d4c972206d89"
 						},
 						"receiver": {
 							"type": "sequence",

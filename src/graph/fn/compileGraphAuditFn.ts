@@ -38,7 +38,6 @@ export const compileGraphAuditFn = (
 					"rule-atmosphere-point",
 					"rule-counter",
 					"line-condition",
-					"interaction-condition",
 					"outcome-set-condition",
 					"outcome-condition",
 					() => true,

@@ -58,6 +58,10 @@ export const createConfigFn = (quantity: number) => {
 									},
 								},
 							],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 2000,
 						},
 					],

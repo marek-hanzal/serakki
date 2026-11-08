@@ -279,7 +279,6 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 				selfItemUids: branch.selfItemUids,
 				conditions: [
 					branch.availableConditionUid,
-					branch.interactionAvailableConditionUid,
 				],
 			}),
 		)
@@ -289,9 +288,7 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 			},
 			(interaction) => ({
 				target: interaction.target,
-				conditions: [
-					interaction.availableConditionUid,
-				],
+				conditions: [],
 			}),
 		)
 		.otherwise(() => undefined);

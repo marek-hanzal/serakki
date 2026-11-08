@@ -12,7 +12,7 @@ export namespace settleJobRuntimeFx {
 		/** Outcome gates retain the completion snapshot before its Job is detached. */
 		readonly contextRuntime: RuntimeSchema.Type;
 		readonly owner: RuntimeItemSchema.Type;
-		readonly lineOutcome?: OutcomePlanSchema.Type;
+		readonly lineOutcome: OutcomePlanSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 	}
 	export interface Result {
@@ -24,21 +24,14 @@ export namespace settleJobRuntimeFx {
 /** Applies completed output without rechecking or refunding paid inputs. */
 export const settleJobRuntimeFx = Effect.fnUntraced(function* (context: settleJobRuntimeFx.Props) {
 	const origin = context.owner.location;
-	const outcome =
-		context.lineOutcome === undefined
-			? {
-					origin,
-					placementOrigin: origin,
-					outcome: [],
-				}
-			: yield* resolveOutcomeTableFx({
-					definitions: context.owner.item,
-					ownerItemId: context.owner.id,
-					subject: context.owner,
-					origin,
-					contextRuntime: context.contextRuntime,
-					outcome: context.lineOutcome,
-				});
+	const outcome = yield* resolveOutcomeTableFx({
+		definitions: context.owner.item,
+		ownerItemId: context.owner.id,
+		subject: context.owner,
+		origin,
+		contextRuntime: context.contextRuntime,
+		outcome: context.lineOutcome,
+	});
 	const applied = yield* applyOutcomeTableFx({
 		outcome,
 		runtime: context.runtime,

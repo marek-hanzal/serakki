@@ -666,13 +666,13 @@ it("retains unresolved authoring references and self output without importing ru
 						interactions: [
 							{
 								uid: "interaction:d062b6d6b5e0b2b30f3ea793",
-								available: "missing-condition",
 								on: "apply" as const,
 								selector: {
 									type: "item",
 									itemUid: "A",
 								},
 								dragged: {
+									available: "missing-condition",
 									...{
 										type: "roll-set",
 										sets: [
@@ -694,7 +694,6 @@ it("retains unresolved authoring references and self output without importing ru
 											},
 										],
 									},
-									available: "missing-condition",
 								},
 							},
 						],
@@ -734,13 +733,6 @@ it("retains unresolved authoring references and self output without importing ru
 		"space:missing",
 		"space:room-99",
 	]);
-	const interactionGates = facts.edges.filter(({ kind }) => kind === "interaction-condition");
-	expect(interactionGates).toHaveLength(2);
-	expect(
-		interactionGates.every(
-			({ source }) => source.join(".") === "items.A.interactions.0.available",
-		),
-	).toBe(true);
 	expect(facts.edges.find(({ kind }) => kind === "outcome-set-condition")?.source).toEqual([
 		"items",
 		"A",

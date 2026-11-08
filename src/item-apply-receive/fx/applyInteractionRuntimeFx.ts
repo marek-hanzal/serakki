@@ -33,7 +33,7 @@ const assertInteractionAvailabilityFx = Effect.fnUntraced(function* ({
 	readonly conditionUid: string;
 	readonly owner: RuntimeItemSchema.Type;
 	readonly subject: RuntimeItemSchema.Type;
-	readonly branch?: PreparedBranch["branch"];
+	readonly branch: PreparedBranch["branch"];
 	readonly conditionRuntime: RuntimeSchema.Type;
 	readonly contextRuntime: RuntimeSchema.Type;
 }) {
@@ -96,15 +96,6 @@ export const applyInteractionRuntimeFx = Effect.fnUntraced(
 			}))
 			.exhaustive();
 		const conditionRuntime = yield* readRuntimeFx();
-		if (rule.available !== undefined)
-			yield* assertInteractionAvailabilityFx({
-				rule,
-				conditionUid: rule.available,
-				owner,
-				subject: owner,
-				conditionRuntime,
-				contextRuntime: runtime,
-			});
 		const prepared: PreparedBranch[] = [];
 		for (const branch of order) {
 			const { action, subject } = match(branch)

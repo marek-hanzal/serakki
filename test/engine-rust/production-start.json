@@ -137,21 +137,45 @@
 								}
 							],
 							"runtimeMs": 100,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						},
 						{
 							"uid": "poor",
 							"title": "poor",
-							"input": [{ "type": "materials", "query": { "selector": { "type": "item", "itemUid": "a" }, "distance": "any" }, "quantity": 100 }],
+							"input": [
+								{
+									"type": "materials",
+									"query": {
+										"selector": {
+											"type": "item",
+											"itemUid": "a"
+										},
+										"distance": "any"
+									},
+									"quantity": 100
+								}
+							],
 							"runtimeMs": 100,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						},
 						{
 							"uid": "instant",
 							"title": "instant",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -181,7 +205,11 @@
 							"title": "open",
 							"input": [],
 							"runtimeMs": 50,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -208,7 +236,11 @@
 							"title": "a-idle",
 							"input": [],
 							"runtimeMs": 1000,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -265,7 +297,11 @@
 							"title": "tool-idle",
 							"input": [],
 							"runtimeMs": 1000,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}

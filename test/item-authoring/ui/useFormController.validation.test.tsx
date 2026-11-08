@@ -84,6 +84,10 @@ it("clears nested errors on unregistered collection edits and validates again on
 					uid: "own-production",
 					title: "",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 100,
 					ui: "default",
 				},
@@ -239,6 +243,10 @@ it("checks published Line ownership on Save without losing the draft or its save
 					uid: "local-line",
 					title: "Local recipe",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 100,
 					ui: "default",
 				},
@@ -255,6 +263,10 @@ it("checks published Line ownership on Save without losing the draft or its save
 					uid: "local-line",
 					title: "Other recipe",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 100,
 					ui: "default",
 				},

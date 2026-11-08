@@ -26,6 +26,10 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 });
 export const lineFn = (uid: string, fields: Record<string, unknown> = {}) =>
 	ProductionLineSchema.parse({
+		outcome: {
+			type: "sequence",
+			outcome: [],
+		},
 		runtimeMs: 0,
 		uid,
 		title: uid,

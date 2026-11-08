@@ -135,7 +135,11 @@
 							"title": "Idle",
 							"runtimeMs": 1000,
 							"ui": "default",
-							"input": []
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -174,7 +178,11 @@
 							"title": "Idle",
 							"runtimeMs": 1000,
 							"ui": "default",
-							"input": []
+							"input": [],
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}

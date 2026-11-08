@@ -25,15 +25,14 @@ export const readOutcomePlanEntriesFn = (
 ) => {
 	const entries: readOutcomePlanEntriesFn.Entry[] = [];
 	for (const { line, path } of lines)
-		if (line.outcome !== undefined)
-			entries.push({
-				outcome: line.outcome,
-				path: [
-					...path,
-					"outcome",
-				],
-				line,
-			});
+		entries.push({
+			outcome: line.outcome,
+			path: [
+				...path,
+				"outcome",
+			],
+			line,
+		});
 	entries.push(...direct);
 	return entries;
 };

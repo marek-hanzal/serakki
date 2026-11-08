@@ -1,6 +1,6 @@
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 
-type Rule<Plan> = Pick<InteractionSchema.Type, "uid" | "on" | "selector" | "available"> & {
+type Rule<Plan> = Pick<InteractionSchema.Type, "uid" | "on" | "selector"> & {
 	readonly dragged?: Plan;
 	readonly receiver?: Plan;
 };

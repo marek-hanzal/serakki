@@ -111,12 +111,6 @@ const GraphOperationDetails = ({
 							value={<SelectorDetail selector={data.selector} />}
 						/>
 					}
-					<ConditionFact
-						field="available"
-						conditionUid={data.available}
-						owner={operation.owner}
-						nodes={nodes}
-					/>
 					<DetailFact
 						label="Dragged"
 						value={readInteractionActionSummaryFn(data.dragged)}

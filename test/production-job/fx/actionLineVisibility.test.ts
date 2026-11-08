@@ -33,6 +33,10 @@ const config = GameConfigSchema.parse({
 						uid: lineUid,
 						title: "Selected",
 						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1_000,
 						ui: "default",
 						visible: "condition:fixture:actionLineVisibility:0:visible",

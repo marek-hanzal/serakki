@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
+import { ProductionEditLink } from "~/production-authoring/ui/ProductionEditLink";
 import { ProductionLineDetail } from "~/item-authoring/ui/ProductionLineDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { FactList } from "~/ui/ui/FactList";
@@ -17,7 +17,6 @@ export const ProductionBindingDetail = ({
 	readonly item: ItemSchema.Type;
 	readonly production: ProductionLineSchema.Type;
 }) => {
-	const line = production;
 	return (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
@@ -31,15 +30,13 @@ export const ProductionBindingDetail = ({
 							size="sm"
 						/>
 					)}
-					<LineEditLink
+					<ProductionEditLink
 						itemUid={item.uid}
-						lineUid={line.uid}
 						productionUid={production.uid}
-						sectionId="production"
 					>
-						{line.title}
+						{production.title}
 						<ArrowUpRight className="size-4 shrink-0 text-muted" />
-					</LineEditLink>
+					</ProductionEditLink>
 				</div>
 				<FactList>
 					<Fact
@@ -81,11 +78,7 @@ export const ProductionBindingDetail = ({
 			</StudioRootCard>
 			<ProductionLineDetail
 				item={item}
-				line={line}
-				target={{
-					sectionId: "production",
-					productionUid: production.uid,
-				}}
+				line={production}
 			/>
 		</div>
 	);

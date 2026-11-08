@@ -12,6 +12,8 @@ import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioF
 import { type ReactNode, useMemo } from "react";
 import { LineAuthoringContext } from "~/production-authoring/ui/LineAuthoringContext";
 import { useLineAuthoring } from "~/production-authoring/ui/useLineAuthoring";
+import { StudioChoiceControl } from "~/studio-control/ui/StudioChoiceControl";
+import { match } from "ts-pattern";
 
 export namespace LineFields {
 	export type Change = Partial<Omit<ProductionDraft.Line, "uid">>;
@@ -23,14 +25,12 @@ export const LineFields = ({
 	label,
 	name = "line",
 	selectionFields,
-	initialOutcomesOpen,
 	onChangeFn,
 }: {
 	readonly value: ProductionDraft.Line;
 	readonly label?: string | null;
 	readonly name?: string;
 	readonly selectionFields?: ReactNode;
-	readonly initialOutcomesOpen?: boolean;
 	readonly onChangeFn: (change: LineFields.Change) => void;
 }) => {
 	const issues = useFormValidationIssues(value);
@@ -100,12 +100,53 @@ export const LineFields = ({
 								</Markdown>
 							}
 						/>
+						<StudioChoiceControl
+							label="Outcome plan"
+							description="Changing the plan type starts an empty plan."
+							value={value.outcome.type}
+							options={[
+								{
+									value: "sequence",
+									label: "Direct outcomes",
+								},
+								{
+									value: "roll",
+									label: "Rolls",
+								},
+								{
+									value: "roll-set",
+									label: "Weighted sets",
+								},
+							]}
+							onChangeFn={(type) => {
+								if (type === value.outcome.type) return;
+								onChangeFn({
+									outcome: match(type)
+										.returnType<ProductionDraft.OutcomeTable>()
+										.with("sequence", () => ({
+											type: "sequence",
+											outcome: [],
+										}))
+										.with("roll", () => ({
+											type: "roll",
+											roll: [],
+										}))
+										.with("roll-set", () => ({
+											type: "roll-set",
+											sets: [],
+										}))
+										.exhaustive(),
+								});
+							}}
+						/>
 						<OutcomeControl
 							value={value.outcome}
-							initialOpen={initialOutcomesOpen}
 							onChangeFn={(outcome) =>
 								onChangeFn({
-									outcome,
+									outcome: outcome ?? {
+										type: "sequence",
+										outcome: [],
+									},
 								})
 							}
 						/>

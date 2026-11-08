@@ -68,6 +68,10 @@ it.each([
 									},
 								],
 								runWhile: "condition:material-present",
+								outcome: {
+									type: "sequence",
+									outcome: [],
+								},
 								runtimeMs: 1000,
 								ui: "default",
 							},

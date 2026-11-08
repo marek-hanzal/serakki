@@ -9,7 +9,6 @@ export const GraphEdgeKindSchema = z.enum([
 	"interval-item-outcome",
 	"interaction-item-outcome",
 	"line-condition",
-	"interaction-condition",
 	"outcome-set-condition",
 	"outcome-condition",
 	"move-outcome",

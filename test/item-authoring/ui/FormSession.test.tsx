@@ -377,9 +377,7 @@ const render = async (
 	children: ReactNode,
 	newItem = false,
 	enableCapability?: OptionalCapability,
-	productionLine?: {
-		readonly uid: string;
-	},
+	productionUid?: string,
 ) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -404,7 +402,7 @@ const render = async (
 					interactionIndex={interactionIndex}
 					conditionUid={conditionUid}
 					enableCapability={enableCapability}
-					lineUid={productionLine?.uid}
+					productionUid={productionUid}
 					uid={item.uid}
 				>
 					{section}
@@ -696,13 +694,13 @@ describe("item section form session", () => {
 			interactions: [
 				{
 					uid: "apply-first",
-					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
 					},
 					dragged: {
 						type: "sequence",
+						available: "condition:daytime",
 						outcome: [
 							{
 								type: "time",
@@ -739,13 +737,13 @@ describe("item section form session", () => {
 				},
 				{
 					uid: "apply-last",
-					available: "condition:daytime",
 					on: "apply",
 					selector: {
 						type: "any",
 					},
 					dragged: {
 						type: "sequence",
+						available: "condition:daytime",
 						outcome: [
 							{
 								type: "time",
@@ -867,7 +865,7 @@ describe("item section form session", () => {
 		expect(state.saveItem.mock.lastCall?.[0].item.interval).toEqual(configured.interval);
 	});
 
-	it("freezes nested material creation during Save and permits it after a failed save", async () => {
+	it("selects the exact Production recipe and freezes nested material creation until a failed Save settles", async () => {
 		let session: ReturnType<typeof useFormSession> | undefined;
 		const Probe = () => {
 			session = useFormSession();
@@ -878,9 +876,33 @@ describe("item section form session", () => {
 			production: {
 				lines: [
 					{
+						uid: "other-production",
+						title: "Other recipe",
+						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
+						runtimeMs: 500,
+					},
+					{
 						uid: "production",
 						title: "Original",
 						input: [],
+						outcome: {
+							type: "roll",
+							roll: [
+								{
+									chance: 1,
+									outcome: [
+										{
+											type: "time",
+											time: 720,
+										},
+									],
+								},
+							],
+						},
 						runtimeMs: 100,
 					},
 				],
@@ -888,22 +910,19 @@ describe("item section form session", () => {
 		});
 		state.persisted = configured;
 		setFixtureItem(configured);
-		const { container, renderSection } = await render(<Probe />);
+		const { container, renderSection } = await render(
+			<Probe />,
+			false,
+			undefined,
+			"production",
+		);
 		await renderSection(<Probe />, "production");
-		await act(async () =>
-			container
-				.querySelector<HTMLButtonElement>('[data-action="open production list"]')!
-				.click(),
-		);
-		await act(async () =>
-			container
-				.querySelector<HTMLButtonElement>(
-					'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-action="edit original"]',
-				)!
-				.click(),
-		);
 		const title = container.querySelector<HTMLInputElement>('input[name="production.title"]')!;
+		expect(title.value).toBe("Original");
 		await changeInput(title, "Changed before save");
+		expect(session!.form.state.values.production?.lines[0]).toEqual(
+			configured.production?.lines[0],
+		);
 		const open = container.querySelector<HTMLButtonElement>(
 			'[data-action="open line inputs"]',
 		)!;
@@ -953,15 +972,15 @@ describe("item section form session", () => {
 			),
 		).toBe(entryPanel);
 		expect(add.isConnected).toBe(true);
-		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([]);
-		expect(state.saveItem.mock.lastCall![0].item.production.lines[0].input).toEqual([]);
+		expect(session!.form.state.values.production?.lines[1]?.input).toEqual([]);
+		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].input).toEqual([]);
 		await act(async () => {
 			rejectSave(new Error("Save failed"));
 			await pending.catch(() => undefined);
 		});
 		expect(container.querySelector("fieldset")?.disabled).toBe(false);
 		await act(async () => add.click());
-		expect(session!.form.state.values.production?.lines[0]?.input).toEqual([
+		expect(session!.form.state.values.production?.lines[1]?.input).toEqual([
 			expect.objectContaining({
 				type: "materials",
 			}),
@@ -969,7 +988,7 @@ describe("item section form session", () => {
 		expect(panel.querySelectorAll('[data-ui="StudioCollectionPanelOption"]')).toHaveLength(1);
 		await act(async () => {
 			session!.form.setFieldValue(
-				"production.lines[0].input[0].query.selector.itemUid",
+				"production.lines[1].input[0].query.selector.itemUid",
 				item.uid,
 			);
 		});
@@ -988,7 +1007,7 @@ describe("item section form session", () => {
 		)!;
 		expect(outcomesPanel.querySelector("fieldset")?.disabled).toBe(false);
 		expect(panel.querySelector("fieldset")?.disabled).toBe(true);
-		expect(session!.form.state.values.production?.lines[0]?.input).toHaveLength(1);
+		expect(session!.form.state.values.production?.lines[1]?.input).toHaveLength(1);
 		await act(async () => open.click());
 		await act(async () =>
 			panel
@@ -1001,8 +1020,8 @@ describe("item section form session", () => {
 			'[data-ui="StudioCollectionEntryPanel"][data-ui-title="Input"] [data-ui="StudioCollectionEntryFrame"][data-ui-present="true"] [data-action="return to production"]',
 		)!;
 		await act(async () => rootCrumb.click());
-		expect(session!.form.state.values.production?.lines[0]?.title).toBe("Changed before save");
-		expect(session!.form.state.values.production?.lines[0]?.input).toHaveLength(1);
+		expect(session!.form.state.values.production?.lines[1]?.title).toBe("Changed before save");
+		expect(session!.form.state.values.production?.lines[1]?.input).toHaveLength(1);
 		await act(async () =>
 			container
 				.querySelector<HTMLButtonElement>(
@@ -1011,11 +1030,20 @@ describe("item section form session", () => {
 				.click(),
 		);
 		state.saveItem.mockImplementation(async ({ item: saved }) => saved);
+		await act(async () =>
+			container
+				.querySelector<HTMLButtonElement>('[data-action="clear line outcomes"]')!
+				.click(),
+		);
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem).toHaveBeenCalledTimes(2);
-		expect(state.saveItem.mock.lastCall![0].item.production.lines[0].input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].input).toHaveLength(1);
+		expect(state.saveItem.mock.lastCall![0].item.production.lines[1].outcome).toEqual({
+			type: "sequence",
+			outcome: [],
+		});
 	});
 
 	it("preserves an edited item deleted by MCP until the leave decision, without saving it", async () => {
@@ -1105,6 +1133,10 @@ it("keeps unsaved local references together through Save", async () => {
 					runWhile: "condition:daytime",
 					title: "Original",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 1_000,
 				},
 			],
@@ -1454,6 +1486,10 @@ it("replaces an Interval Self Order with an Atmosphere and saves only a valid du
 					uid: "grow",
 					title: "Grow",
 					input: [],
+					outcome: {
+						type: "sequence",
+						outcome: [],
+					},
 					runtimeMs: 1000,
 				},
 			],

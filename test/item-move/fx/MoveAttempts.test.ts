@@ -148,6 +148,10 @@ describe("Move Outcome routing and atomic attempts", () => {
 			lines: [
 				ProductionLineSchema.parse({
 					...ProductionLineSchema.parse({
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 0,
 						uid: "receive-fuel",
 						title: "Receive fuel",

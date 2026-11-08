@@ -17,7 +17,7 @@
 
 ## Configure both participants
 
-Edit **Behavior → Apply** to select a target with **Apply to**, or **Behavior → Receive** to select an incoming Item with **Receive from**. Choose a rule from its list or use **Create Apply rule** or **Create Receive rule**. Both selectors offer **Item**, **Group** and **Any**. The rule’s optional **Available** checks its owning Item.
+Edit **Behavior → Apply** to select a target with **Apply to**, or **Behavior → Receive** to select an incoming Item with **Receive from**. Choose a rule from its list or use **Create Apply rule** or **Create Receive rule**. Both selectors offer **Item**, **Group** and **Any**.
 
 - In **Dragged Item** or **Target Item**, open Outcomes and choose **Direct outcomes**, **Rolls** or **Weighted sets**.
 - **Self** means the exact participant. A Hammer-authored Target branch uses Foundation as Self.

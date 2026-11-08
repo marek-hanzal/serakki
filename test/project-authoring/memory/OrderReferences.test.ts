@@ -55,6 +55,10 @@ it("guards exact Order Production ownership across Item and Receive Self writes 
 		productionUid: "slow",
 	};
 	const recipe = ProductionLineSchema.parse({
+		outcome: {
+			type: "sequence",
+			outcome: [],
+		},
 		runtimeMs: 0,
 		uid: "recipe",
 		title: "Bake",

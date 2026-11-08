@@ -217,6 +217,10 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 							uid: "work",
 							title: "Work",
 							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 10000,
 							ui: "default",
 						},

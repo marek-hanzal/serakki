@@ -41,6 +41,10 @@ const production = (uid: string) => ({
 					quantity: 1,
 				},
 			],
+			outcome: {
+				type: "sequence",
+				outcome: [],
+			},
 			runtimeMs: 1_000,
 			ui: "default" as const,
 		},

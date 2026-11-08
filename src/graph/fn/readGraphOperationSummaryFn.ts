@@ -29,7 +29,7 @@ export const readGraphOperationSummaryFn = (
 				kind: "line",
 				title: data.title,
 				lineUid: data.uid,
-				outcomeForm: data.outcome?.type,
+				outcomeForm: data.outcome.type,
 				selfItemUids,
 				artworkUid: data.artwork,
 				runtimeSeconds: data.runtimeMs / 1000,
@@ -47,7 +47,6 @@ export const readGraphOperationSummaryFn = (
 				kind: "interaction",
 				title: `${ownerTitle} · ${data.on === "apply" ? "Apply" : "Receive"}`,
 				on: data.on,
-				availableConditionUid: data.available,
 				draggedOutcomeCount:
 					data.dragged === undefined
 						? undefined
@@ -101,7 +100,6 @@ export const readGraphOperationSummaryFn = (
 				interactionUid: interaction.uid,
 				interactionBranch: branch === "dragged" ? "dragged" : "target",
 				availableConditionUid: data.available,
-				interactionAvailableConditionUid: interaction.available,
 				selfItemUids,
 			}),
 		)

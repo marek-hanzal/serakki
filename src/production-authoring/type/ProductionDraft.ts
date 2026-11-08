@@ -37,7 +37,7 @@ export namespace ProductionDraft {
 		ProductionLineSchema.Type,
 		"uid" | "title" | "description" | "input"
 	> & {
-		readonly outcome?: OutcomeTable;
+		readonly outcome: OutcomeTable;
 	};
 
 	export type Production = Omit<ProductionLineSchema.Type, "outcome"> & Line;

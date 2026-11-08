@@ -63,6 +63,10 @@ const config = GameConfigSchema.parse({
 						title: "Work",
 						available: "start-energy",
 						runWhile: "tool",
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 0,
 						input: [
 							{

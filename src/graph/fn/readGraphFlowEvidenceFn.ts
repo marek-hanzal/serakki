@@ -123,18 +123,6 @@ export const readGraphFlowEvidenceFn = (
 			},
 			({ interaction, branch }) => [
 				`${interaction.on === "apply" ? "Apply" : "Receive"} ${branch === "dragged" ? "Dragged" : "Target"} Outputs; interactionUid=${interaction.uid}; immediate atomic interaction`,
-				...(interaction.available === undefined
-					? []
-					: [
-							`Interaction Available Condition: ${labelFn(
-								nodes,
-								readGraphLogicIdFn({
-									kind: "condition",
-									...logicOwner,
-									uid: interaction.available,
-								}),
-							)}`,
-						]),
 			],
 		)
 		.with(

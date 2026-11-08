@@ -14,6 +14,10 @@ const defaultProduction: ProductionDraft.Production = {
 	title: "",
 	description: "",
 	input: [],
+	outcome: {
+		type: "sequence",
+		outcome: [],
+	},
 	runtimeMs: 0,
 	ui: "default",
 	available: undefined,
@@ -22,7 +26,6 @@ const defaultProduction: ProductionDraft.Production = {
 };
 const defaultProps: {
 	readonly line: ProductionDraft.Line;
-	readonly initialOutcomesOpen?: boolean;
 	readonly onLineChangeFn: (change: LineFields.Change) => void;
 } = {
 	line: defaultProduction,
@@ -35,7 +38,7 @@ const defaultProps: {
 export const ProductionFields = StudioForm.withFieldGroup({
 	defaultValues: defaultProduction,
 	props: defaultProps,
-	render: ({ group, line, initialOutcomesOpen, onLineChangeFn }) => (
+	render: ({ group, line, onLineChangeFn }) => (
 		<div
 			className="grid gap-[var(--ak-viewport-gap)]"
 			data-ui="ProductionFields"
@@ -44,7 +47,6 @@ export const ProductionFields = StudioForm.withFieldGroup({
 				value={line}
 				label={null}
 				name="production"
-				initialOutcomesOpen={initialOutcomesOpen}
 				onChangeFn={onLineChangeFn}
 			/>
 			<StudioFormCard>

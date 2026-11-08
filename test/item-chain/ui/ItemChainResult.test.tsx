@@ -114,6 +114,10 @@ import { ItemChainResult } from "~/item-chain/ui/ItemChainResult";
 
 it("retains parallel outcomes, alternatives and return cycles under their source and exact operation", () => {
 	const line = ProductionLineSchema.parse({
+		outcome: {
+			type: "sequence",
+			outcome: [],
+		},
 		runtimeMs: 0,
 		uid: "line",
 		title: "Recipe",

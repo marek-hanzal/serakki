@@ -121,7 +121,11 @@
 							"title": "source-idle",
 							"runtimeMs": 1000,
 							"input": [],
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						},
 						{
 							"uid": "eat-target",
@@ -140,7 +144,11 @@
 									}
 								}
 							],
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				},
@@ -151,7 +159,6 @@
 						"selector": {
 							"type": "any"
 						},
-						"available": "ready",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -164,7 +171,8 @@
 									"type": "time",
 									"time": 900
 								}
-							]
+							],
+							"available": "ready"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -217,7 +225,11 @@
 							"title": "target-idle",
 							"runtimeMs": 1000,
 							"input": [],
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				},
@@ -257,7 +269,11 @@
 							"title": "stock-idle",
 							"runtimeMs": 1000,
 							"input": [],
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}

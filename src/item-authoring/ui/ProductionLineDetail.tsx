@@ -6,7 +6,7 @@ import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { StudioInfoTooltip } from "~/studio-control/ui/StudioInfoTooltip";
 
 import type { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { LineEditLink } from "~/production-authoring/ui/LineEditLink";
+import { ProductionEditLink } from "~/production-authoring/ui/ProductionEditLink";
 import { OutcomeDetail } from "~/item-authoring/ui/OutcomeDetail";
 import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 
@@ -14,11 +14,9 @@ import { ProductionLineInputs } from "~/item-authoring/ui/ProductionLineInputs";
 export const ProductionLineDetail = ({
 	item,
 	line,
-	target,
 }: {
 	readonly item: ItemSchema.Type;
 	readonly line: ProductionLineSchema.Type;
-	readonly target: LineEditLink.Target;
 }) => {
 	const selfItemUid = item.uid;
 	return (
@@ -30,15 +28,14 @@ export const ProductionLineDetail = ({
 				<div className="min-w-0 flex-1">
 					<div className="flex flex-wrap items-center gap-2">
 						<h3 className="text-lg font-semibold leading-tight text-foreground">
-							<LineEditLink
+							<ProductionEditLink
 								dataUi="StudioProductionLineDetailEditLink"
 								itemUid={item.uid}
-								lineUid={line.uid}
-								{...target}
+								productionUid={line.uid}
 							>
 								{line.title}
 								<ArrowUpRight className="size-4 shrink-0 text-muted transition-colors group-hover:text-accent" />
-							</LineEditLink>
+							</ProductionEditLink>
 						</h3>
 					</div>
 					{line.description === undefined ? null : (

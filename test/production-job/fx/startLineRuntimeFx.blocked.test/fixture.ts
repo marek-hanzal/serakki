@@ -87,6 +87,10 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 								blocker === "rule"
 									? "condition:fixture:fixture:0:enable"
 									: "condition:daytime",
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 1_000,
 							ui: "default",
 						},
@@ -95,6 +99,10 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 							title: "Ready",
 							description: "Ready work",
 							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 1_000,
 							ui: "default",
 						},

@@ -745,23 +745,6 @@ const validateItemProductionsFn = ({
 }): GameDiagnosticsSchema.Type => {
 	const diagnostics: GameDiagnosticsSchema.Type = [];
 
-	for (const [index, interaction] of (item.interactions ?? []).entries()) {
-		const path: DiagnosticPathSchema.Type = [
-			"items",
-			itemUid,
-			"interactions",
-			index,
-		];
-		diagnostics.push(
-			...validateConditionReferencesFn({
-				item,
-				available: interaction.available,
-				label: `Interaction ${interaction.uid}`,
-				path,
-				source,
-			}),
-		);
-	}
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
 		diagnostics.push(
 			...validateConditionReferencesFn({

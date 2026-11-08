@@ -933,25 +933,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 	};
 	/** Emits one authored use; collection order and candidate-pool selection are separate concerns. */
 	const interactionReferencesFn = (
-		itemUid: string,
 		owner: string,
 		operationId: string,
-		interaction: Pick<InteractionSchema.Type, "on" | "selector" | "available">,
+		interaction: Pick<InteractionSchema.Type, "on" | "selector">,
 		source: Source,
 	) => {
-		if (interaction.available !== undefined) {
-			const conditionSource = [
-				...source,
-				"available",
-			];
-			edgeFn(
-				owner,
-				logicNodeFn("condition", itemUid, interaction.available, conditionSource),
-				"interaction-condition",
-				conditionSource,
-				operationId,
-			);
-		}
 		const selectorPath = selectorSourceFn(interaction.selector, [
 			...source,
 			"selector",
@@ -1070,7 +1056,7 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 				source,
 				data: interaction,
 			});
-			interactionReferencesFn(item.uid, owner, id, interaction, source);
+			interactionReferencesFn(owner, id, interaction, source);
 			for (const branch of [
 				"dragged",
 				"receiver",
@@ -1103,12 +1089,11 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						uid: interaction.uid,
 						on: interaction.on,
 						selector: interaction.selector,
-						available: interaction.available,
 					},
 					branch,
 					selfItemUids,
 				});
-				interactionReferencesFn(item.uid, owner, branchId, interaction, source);
+				interactionReferencesFn(owner, branchId, interaction, source);
 				outcomeFn(
 					owner,
 					branchId,

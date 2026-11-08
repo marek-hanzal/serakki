@@ -85,6 +85,10 @@ const config = GameConfigSchema.parse({
 						title: "Produce",
 						description: "Produce one resource.",
 						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1_000,
 						ui: "default",
 					},

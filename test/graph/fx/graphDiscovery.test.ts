@@ -23,6 +23,10 @@ it("discovers indexed operations without a root, including owners with no relati
 			uid: "interval",
 			intervalMs: 1000,
 			...(ProductionLineSchema.parse({
+				outcome: {
+					type: "sequence",
+					outcome: [],
+				},
 				runtimeMs: 0,
 				uid: "idle",
 				title: "Idle",

@@ -132,7 +132,6 @@ export const GraphOperationsQuerySchema = GraphDiscoveryBoundsSchema.extend({
 			visibleConditionUid: IdSchema.optional(),
 			availableConditionUid: IdSchema.optional(),
 			runWhileConditionUid: IdSchema.optional(),
-			interactionAvailableConditionUid: IdSchema.optional(),
 			runtimeSeconds: NumericRangeSchema.optional(),
 			intervalSeconds: NumericRangeSchema.optional(),
 		})

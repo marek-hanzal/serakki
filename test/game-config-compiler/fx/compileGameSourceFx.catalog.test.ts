@@ -66,6 +66,10 @@ describe("compiled Item catalog admission", () => {
 						title: "Assist",
 						input: [],
 						runWhile: "water-ready",
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1000,
 						ui: "default",
 						visible: "water-ready",

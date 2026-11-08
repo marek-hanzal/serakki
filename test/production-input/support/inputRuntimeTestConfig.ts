@@ -79,6 +79,10 @@ export const inputRuntimeTestConfig = GameConfigSchema.parse({
 								quantity: 3,
 							},
 						],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1_000,
 						ui: "default",
 					},

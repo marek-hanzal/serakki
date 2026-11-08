@@ -76,34 +76,35 @@ pub fn attempt_completion(
         "serakki:job-completion:v3:{}:{}:{}",
         job.id, job.owner_item_id, job.production_uid
     ));
-    if let Some(plan) = line.get("outcome") {
-        let context = TableContext {
-            definition_uid: &owner.item_uid,
-            subject: owner,
-            origin: &owner.location,
-            placement_origin: &owner.location,
-            context_runtime: &draft.state,
-            interaction_target_id: None,
-        };
-        let output =
-            prepare_table(&draft.state, &context, plan, config, &mut random).and_then(|table| {
-                execute_table(
-                    &mut candidate,
-                    &table,
-                    config,
-                    identity,
-                    &mut random,
-                    &OutcomeExecution::new(),
-                )
-            });
-        match output {
-            Ok(OutcomeStatus::Applied | OutcomeStatus::Noop(_)) => (),
-            Ok(OutcomeStatus::Blocked(cause)) => return Ok(CompletionStatus::PaidReady { cause }),
-            Err(error) => match error.into_outcome_block() {
-                Ok(cause) => return Ok(CompletionStatus::PaidReady { cause }),
-                Err(error) => return Err(error),
-            },
-        }
+    let plan = line
+        .get("outcome")
+        .expect("A canonical Production recipe has an explicit Outcome plan");
+    let context = TableContext {
+        definition_uid: &owner.item_uid,
+        subject: owner,
+        origin: &owner.location,
+        placement_origin: &owner.location,
+        context_runtime: &draft.state,
+        interaction_target_id: None,
+    };
+    let output =
+        prepare_table(&draft.state, &context, plan, config, &mut random).and_then(|table| {
+            execute_table(
+                &mut candidate,
+                &table,
+                config,
+                identity,
+                &mut random,
+                &OutcomeExecution::new(),
+            )
+        });
+    match output {
+        Ok(OutcomeStatus::Applied | OutcomeStatus::Noop(_)) => (),
+        Ok(OutcomeStatus::Blocked(cause)) => return Ok(CompletionStatus::PaidReady { cause }),
+        Err(error) => match error.into_outcome_block() {
+            Ok(cause) => return Ok(CompletionStatus::PaidReady { cause }),
+            Err(error) => return Err(error),
+        },
     }
 
     candidate.facts.insert(

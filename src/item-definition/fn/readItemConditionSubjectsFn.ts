@@ -92,7 +92,6 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 		);
 	}
 	if (
-		(item.interactions ?? []).some(({ available }) => available === boundConditionUid) ||
 		readTimerOutcomeEntriesFn(item).some(({ outcome }) =>
 			readOutcomeConditionUidsFn(outcome).includes(boundConditionUid),
 		) ||

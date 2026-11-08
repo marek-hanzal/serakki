@@ -9,7 +9,7 @@ pub enum InteractionBranch {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InteractionFailure {
     AvailabilityUnmet {
-        branch: Option<InteractionBranch>,
+        branch: InteractionBranch,
         condition: ConditionResult,
     },
     SubjectChanged {

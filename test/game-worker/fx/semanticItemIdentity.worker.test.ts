@@ -34,6 +34,10 @@ const configFn = () => {
 							uid: "make",
 							title: "Make",
 							input: [],
+							outcome: {
+								type: "sequence",
+								outcome: [],
+							},
 							runtimeMs: 0,
 							ui: "default",
 						},

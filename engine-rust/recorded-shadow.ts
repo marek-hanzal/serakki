@@ -878,6 +878,10 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 	});
 	numericDefinition.production.lines.push(
 		{
+			outcome: {
+				type: "sequence",
+				outcome: [],
+			},
 			uid: "canonical-gate",
 			title: "Canonical gate",
 			runtimeMs: 0,

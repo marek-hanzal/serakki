@@ -150,10 +150,6 @@ export const GraphOriginLink = ({
 						"Rule",
 						annotations.ruleIndex,
 					],
-					[
-						"Condition",
-						annotations.whenIndex,
-					],
 				] as const)
 					if (index !== undefined) location.push(`${label} ${index + 1}`);
 				return (
@@ -170,7 +166,6 @@ export const GraphOriginLink = ({
 							sectionId,
 						}}
 						search={{
-							lineUid: operation.kind === "line" ? operation.data.uid : undefined,
 							intervalUid,
 							productionUid: match(target)
 								.with(
@@ -194,7 +189,6 @@ export const GraphOriginLink = ({
 									? operation.branch
 									: undefined,
 							rule: annotations.ruleIndex,
-							when: annotations.whenIndex,
 							outcomeSet: annotations.setIndex,
 							outcomeRoll: annotations.rollIndex,
 							outcomeIndex: annotations.outcomeIndex,

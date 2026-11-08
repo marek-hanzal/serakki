@@ -7,6 +7,10 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
 
 export const line = ProductionLineSchema.parse({
+	outcome: {
+		type: "sequence",
+		outcome: [],
+	},
 	runtimeMs: 0,
 	uid: "line",
 	title: "Work",

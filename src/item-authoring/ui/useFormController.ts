@@ -106,15 +106,6 @@ const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue)
 			},
 			() => "Select an item.",
 		)
-		.with(
-			{
-				field: "lineUid",
-				issue: {
-					code: "too_small",
-				},
-			},
-			() => "Select a Line.",
-		)
 		.otherwise(() => readSharedValidationMessageFn(issue));
 };
 

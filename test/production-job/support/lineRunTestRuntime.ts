@@ -153,6 +153,10 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 							},
 						],
 						runWhile: "condition:ready",
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 1000,
 						ui: "default",
 						visible: "condition:ready",

@@ -17,7 +17,6 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 					defaultTitle,
 					enable,
 					create,
-					lineUid,
 					ruleSetUid,
 					conditionUid,
 					counterUid,
@@ -25,7 +24,6 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 					productionUid,
 					input,
 					rule,
-					when,
 					interaction,
 					interactionBranch,
 					outcomeSet,
@@ -44,13 +42,11 @@ export const createStudioProjectIdItemsItemUidFormViewFn = createClientOnlyFn(
 						create={create}
 						inputIndex={input}
 						ruleIndex={rule}
-						whenIndex={when}
 						interactionIndex={interaction}
 						interactionBranch={interactionBranch}
 						outcomeSetIndex={outcomeSet}
 						outcomeRollIndex={outcomeRoll}
 						outcomeIndex={outcomeIndex}
-						lineUid={lineUid}
 						ruleSetUid={ruleSetUid}
 						conditionUid={conditionUid}
 						counterUid={counterUid}

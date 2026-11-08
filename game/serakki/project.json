@@ -20952,7 +20952,6 @@
 							"type": "item",
 							"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw"
 						},
-						"available": "2febe3b3-e6bd-573a-bc71-fa76e7d4bb9f",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -20960,7 +20959,8 @@
 									"type": "replace",
 									"itemUid": "bamumldgmvb0bhq8bkq0koxj"
 								}
-							]
+							],
+							"available": "2febe3b3-e6bd-573a-bc71-fa76e7d4bb9f"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -37318,7 +37318,6 @@
 							"type": "item",
 							"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw"
 						},
-						"available": "1e6f8c94-6e24-5d2b-b80e-20b6115296c9",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -37326,7 +37325,8 @@
 									"type": "replace",
 									"itemUid": "y0la7sb6dzzmf0581cel6hg0"
 								}
-							]
+							],
+							"available": "1e6f8c94-6e24-5d2b-b80e-20b6115296c9"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -41423,7 +41423,11 @@
 								}
 							],
 							"runtimeMs": 18000,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -44075,7 +44079,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -46164,7 +46172,6 @@
 							"type": "item",
 							"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw"
 						},
-						"available": "bb26dbdb-951d-523f-88fa-624c3b8ee227",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -46172,7 +46179,8 @@
 									"type": "replace",
 									"itemUid": "jml833htnpikvhdtswrnfn3a"
 								}
-							]
+							],
+							"available": "bb26dbdb-951d-523f-88fa-624c3b8ee227"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -50799,7 +50807,6 @@
 							"type": "item",
 							"itemUid": "zrk8s65y5kxc6r6urcl1lnnh"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -50807,7 +50814,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -50845,7 +50853,6 @@
 							"type": "item",
 							"itemUid": "zpb9k34bv9tafe0k3jg5pgdn"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -50853,7 +50860,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -50891,7 +50899,6 @@
 							"type": "item",
 							"itemUid": "wgmee4fsxq9pwljx0gcbucom"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -50899,7 +50906,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -50937,7 +50945,6 @@
 							"type": "item",
 							"itemUid": "sf5vfq9gj3qaiahmsuhuwzcd"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -50945,7 +50952,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -50983,7 +50991,6 @@
 							"type": "item",
 							"itemUid": "sabqmx16rrpryphsk3xbygeu"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -50991,7 +50998,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -51029,7 +51037,6 @@
 							"type": "item",
 							"itemUid": "jlu06kwfr94yayli2fcooq86"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -51037,7 +51044,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -51075,7 +51083,6 @@
 							"type": "item",
 							"itemUid": "h7zz7e9ctriltk57q1bazfmu"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -51083,7 +51090,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -51121,7 +51129,6 @@
 							"type": "item",
 							"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -51129,7 +51136,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -51167,7 +51175,6 @@
 							"type": "item",
 							"itemUid": "au9bewy483n7snilba2chlu4"
 						},
-						"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -51175,7 +51182,8 @@
 									"type": "replace",
 									"itemUid": "c9xqjzqt8kbbd4rqnlhhfp58"
 								}
-							]
+							],
+							"available": "89659bd3-b01b-5f0a-97b3-a9264fb54ba0"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -53789,7 +53797,6 @@
 							"type": "item",
 							"itemUid": "xnx83d4j7dn7gi6nn8ft7fiw"
 						},
-						"available": "0fba7af7-4899-5772-9a33-d8839baad759",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -53797,7 +53804,8 @@
 									"type": "replace",
 									"itemUid": "upghscvjnnxzp09urbuh5x0a"
 								}
-							]
+							],
+							"available": "0fba7af7-4899-5772-9a33-d8839baad759"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -55265,7 +55273,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -55584,7 +55596,6 @@
 							"type": "item",
 							"itemUid": "g820g0sxzhyuon040x3j5qje"
 						},
-						"available": "df9e3534-4e09-558f-802d-ebe35583d378",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -55592,7 +55603,8 @@
 									"type": "replace",
 									"itemUid": "i767otw53htcjcc2y9zrw6it"
 								}
-							]
+							],
+							"available": "df9e3534-4e09-558f-802d-ebe35583d378"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -56609,7 +56621,6 @@
 							"type": "item",
 							"itemUid": "ynro5iy60hlzcb1q3kd1an8l"
 						},
-						"available": "47e5204d-fe40-54e1-b2b8-edeb048f53bc",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -56625,7 +56636,8 @@
 									"type": "replace",
 									"itemUid": "o8sabovband91umj6szmhzza"
 								}
-							]
+							],
+							"available": "47e5204d-fe40-54e1-b2b8-edeb048f53bc"
 						}
 					}
 				]
@@ -57608,7 +57620,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -58995,7 +59011,6 @@
 							"type": "item",
 							"itemUid": "wsseeyoomcb3j46h58plhr5p"
 						},
-						"available": "8d2dfa0e-8ba1-52ee-9ada-4d4cf7413093",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -59003,7 +59018,8 @@
 									"type": "replace",
 									"itemUid": "jx5gnntoo4aj7rxf3eq32lun"
 								}
-							]
+							],
+							"available": "8d2dfa0e-8ba1-52ee-9ada-4d4cf7413093"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -59492,7 +59508,11 @@
 							],
 							"runWhile": "5568bc41-7df4-50ae-b504-3ba7ddc3396f",
 							"runtimeMs": 60000,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -62416,7 +62436,6 @@
 							"type": "item",
 							"itemUid": "o21yaxwjenux0a9ywkmx0rh9"
 						},
-						"available": "bfe1b551-6697-53be-a787-adbcbd13e0e7",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -62424,7 +62443,8 @@
 									"type": "replace",
 									"itemUid": "tgz6nz84fwhbcyq5k02qcx2i"
 								}
-							]
+							],
+							"available": "bfe1b551-6697-53be-a787-adbcbd13e0e7"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -64517,7 +64537,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -66141,7 +66165,6 @@
 							"type": "item",
 							"itemUid": "o21yaxwjenux0a9ywkmx0rh9"
 						},
-						"available": "91ad3f90-3b93-53d9-839e-1dc375c14355",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -66149,7 +66172,8 @@
 									"type": "replace",
 									"itemUid": "wh5fvg4la9xioq59jj3tjv96"
 								}
-							]
+							],
+							"available": "91ad3f90-3b93-53d9-839e-1dc375c14355"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -66167,7 +66191,6 @@
 							"type": "item",
 							"itemUid": "bttupkw06zzxn8xuvb4d27uu"
 						},
-						"available": "6881dc25-2792-5348-80cf-2a6da6f11d99",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -66175,7 +66198,8 @@
 									"type": "replace",
 									"itemUid": "wh5fvg4la9xioq59jj3tjv96"
 								}
-							]
+							],
+							"available": "6881dc25-2792-5348-80cf-2a6da6f11d99"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -73563,7 +73587,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -77778,7 +77806,11 @@
 							"description": "Describe what this stash line consumes and produces.",
 							"input": [],
 							"runtimeMs": 0,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -85208,7 +85240,11 @@
 							],
 							"runWhile": "8e9281f8-0825-5204-8486-e4535818a41f",
 							"runtimeMs": 30000,
-							"ui": "default"
+							"ui": "default",
+							"outcome": {
+								"type": "sequence",
+								"outcome": []
+							}
 						}
 					]
 				}
@@ -85677,7 +85713,6 @@
 							"type": "item",
 							"itemUid": "o21yaxwjenux0a9ywkmx0rh9"
 						},
-						"available": "8279a6c4-46f4-5d8a-9642-ada790388a1f",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -85685,7 +85720,8 @@
 									"type": "replace",
 									"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
 								}
-							]
+							],
+							"available": "8279a6c4-46f4-5d8a-9642-ada790388a1f"
 						},
 						"receiver": {
 							"type": "sequence",
@@ -85703,7 +85739,6 @@
 							"type": "item",
 							"itemUid": "bttupkw06zzxn8xuvb4d27uu"
 						},
-						"available": "29696204-33b2-5d8c-8af2-7678c7b93001",
 						"dragged": {
 							"type": "sequence",
 							"outcome": [
@@ -85711,7 +85746,8 @@
 									"type": "replace",
 									"itemUid": "f5o2vqdxqh3zhg05fyd1xf1m"
 								}
-							]
+							],
+							"available": "29696204-33b2-5d8c-8af2-7678c7b93001"
 						},
 						"receiver": {
 							"type": "sequence",

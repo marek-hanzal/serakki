@@ -31,8 +31,6 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 		"Interaction author → Item spawned by a direct Dragged or Target Outcome plan.",
 	"line-condition":
 		"Line owner → its referenced Condition. Production owns optional available for start, runWhile for start and continuation, and visible for presentation. Each occurrence keeps conditionField, operation identity and its exact definition or binding source path. This is a reference, not a production or consumption relation.",
-	"interaction-condition":
-		"Interaction author → the optional Condition gating the selected whole interaction with author Self. Exact header source paths remain separate from branch Outcome availability.",
 	"outcome-set-condition":
 		"Behavior author → the optional available Condition on a direct timer or interaction plan, or a weighted Outcome alternative. Each occurrence preserves outcomeConditionField, operation and exact source path. Weighted alternatives retain their set identity; this reference never becomes a flow source or output.",
 	"outcome-condition":
@@ -102,7 +100,7 @@ export const readGraphSchemaTextFn = () =>
 			interaction:
 				"One authored participant-binding header. Carries the rule author as owner, its role as ownership, on, selectorType and the authored Outcome counts for Dragged and Target. The optional target or targetGroup describes the selected counterpart: the receiving Item for Apply or the incoming Item for Receive. Conditions resolve on the author. Exact effects belong to direct branch operations.",
 			"interaction-branch":
-				"A direct Outcome plan for Dragged or Target, with sequence, roll or roll-set form. Identified by the author, interactionUid and interactionBranch, with exact selfItemUids. Its source addresses the branch. The branch's Available Condition uses its participant as Self, while the header's Available Condition uses the author.",
+				"A direct Outcome plan for Dragged or Target, with sequence, roll or roll-set form. Identified by the author, interactionUid and interactionBranch, with exact selfItemUids. Its source addresses the branch. The branch's Available Condition uses its participant as Self and rejects the complete interaction when false.",
 			interval:
 				"One owner-local recurring interval, identified by immutable intervalUid, with a period and a direct sequence, roll or roll-set Outcome plan and optional availability Condition.",
 		},

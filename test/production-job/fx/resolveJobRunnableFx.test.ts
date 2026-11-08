@@ -95,6 +95,10 @@ const config = GameConfigSchema.parse({
 						uid: "work",
 						title: "Work",
 						input: [],
+						outcome: {
+							type: "sequence",
+							outcome: [],
+						},
 						runtimeMs: 5000,
 						ui: "default",
 						visible: "condition:visibility",

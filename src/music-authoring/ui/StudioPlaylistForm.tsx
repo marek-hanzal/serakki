@@ -56,7 +56,6 @@ const PlaylistReferenceLink = ({
 		suffix[0] === "production" && suffix[1] === "lines" && typeof suffix[2] === "number"
 			? item.production?.lines[suffix[2]]
 			: undefined;
-	const line = production ?? match(suffix).otherwise(() => undefined);
 	const tablePosition = suffix.indexOf("outcome");
 	const setsPosition = suffix.indexOf("sets");
 	const implicitSet = tablePosition < 0 ? undefined : 0;
@@ -67,7 +66,7 @@ const PlaylistReferenceLink = ({
 		<StudioReferenceRow
 			dataUi="StudioPlaylistDeleteBlocker"
 			title={`${item.title} · ${readSectionsFn("form").find(({ id }) => id === sectionId)?.label ?? "Item"}`}
-			detail={`${line?.title ?? "Outcome"}${typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}`}
+			detail={`${production?.title ?? "Outcome"}${typeof outcomeIndex === "number" ? ` · Outcome ${outcomeIndex + 1}` : ""}`}
 			leading={
 				<StudioItemThumbnail
 					materialUid={item.artwork.materialUid}
@@ -84,7 +83,6 @@ const PlaylistReferenceLink = ({
 					sectionId,
 				},
 				search: {
-					lineUid: line?.uid,
 					intervalUid: match(suffix)
 						.with(
 							[

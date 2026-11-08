@@ -32,7 +32,10 @@ export const createSimpleItem = (id: string) =>
 export const createLine = ({
 	uid = "line:test",
 	input = [],
-	outcome,
+	outcome = {
+		type: "sequence",
+		outcome: [],
+	},
 }: {
 	uid?: string;
 	input?: ReadonlyArray<InputSchema.Type>;

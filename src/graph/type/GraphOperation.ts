@@ -23,10 +23,7 @@ export type GraphOperation = {
 	| {
 			readonly kind: "interaction-branch";
 			readonly data: InteractionBranchSchema.Type;
-			readonly interaction: Pick<
-				InteractionSchema.Type,
-				"uid" | "on" | "selector" | "available"
-			>;
+			readonly interaction: Pick<InteractionSchema.Type, "uid" | "on" | "selector">;
 			readonly branch: InteractionSchema.Participant;
 			readonly selfItemUids: readonly string[];
 	  }

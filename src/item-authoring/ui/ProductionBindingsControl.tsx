@@ -2,8 +2,8 @@ import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useStore } from "@tanstack/react-form";
-import { useContext, useState } from "react";
-import { Factory, Sparkles, Workflow } from "lucide-react";
+import { useContext } from "react";
+import { Factory } from "lucide-react";
 import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 import { createProductionFn } from "~/production-authoring/fn/createProductionFn";
@@ -22,16 +22,11 @@ export const ProductionBindingsControl = () => {
 	const ownerItem = useStore(form.store, ({ values }) => values);
 	const productions = useStore(form.store, ({ values }) => values.production?.lines ?? []);
 	const focusRequest = useFormValidationFocus(productions);
-	const [initialOutcomesUid, setInitialOutcomesUidFn] = useState<string>();
-	const addProductionFn = (
-		start: createProductionFn.Start,
-		appendFn: (production: ProductionDraft.Production) => void,
-	) => {
+	const addProductionFn = (appendFn: (production: ProductionDraft.Production) => void) => {
 		const uid = RendererRuntime.runSync(
 			Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
 		);
-		setInitialOutcomesUidFn(start === "outcomes" ? uid : undefined);
-		appendFn(createProductionFn(uid, start));
+		appendFn(createProductionFn(uid));
 	};
 	return (
 		<form.AppField
@@ -51,11 +46,10 @@ export const ProductionBindingsControl = () => {
 									openLabel: "View Production Lines",
 									openAction: "open production list",
 									entryTitle: "Production Line",
-									createLabel: "Create Production action",
+									createLabel: "Create Production recipe",
 									icon: Factory,
 								}
 					}
-					addChoiceTitle="Create Production action"
 					count={productions.length}
 					error={readStudioFieldErrorFn(field.state.meta.errors)}
 					focusRequest={focusRequest}
@@ -77,23 +71,7 @@ export const ProductionBindingsControl = () => {
 							items={project.config.itemById}
 						/>
 					)}
-					addOptions={[
-						{
-							id: "outcomes",
-							label: "Outcomes",
-							description: "Start with direct outcomes and no inputs.",
-							icon: <Sparkles className="size-5" />,
-							onSelectFn: () => addProductionFn("outcomes", field.pushValue),
-						},
-						{
-							id: "line",
-							label: "Line",
-							description: "Set up a recipe with inputs and outcomes.",
-							icon: <Workflow className="size-5" />,
-							onSelectFn: () => addProductionFn("line", field.pushValue),
-						},
-					]}
-					onEntrySelectFn={() => setInitialOutcomesUidFn(undefined)}
+					onAddFn={() => addProductionFn(field.pushValue)}
 					onDuplicateFn={(index) =>
 						field.insertValue(
 							index + 1,
@@ -115,7 +93,6 @@ export const ProductionBindingsControl = () => {
 								form={form}
 								fields={`production.lines[${index}]`}
 								line={line}
-								initialOutcomesOpen={line.uid === initialOutcomesUid}
 								onLineChangeFn={(change) =>
 									form.setFieldValue(`production.lines[${index}]`, (current) =>
 										current?.uid === line.uid

@@ -17,8 +17,8 @@ export const ProductionLineSchema = z
 		input: z
 			.array(InputSchema)
 			.describe("The inputs Production validates and pays atomically when a Job starts."),
-		outcome: OutcomePlanSchema.optional().describe(
-			"The optional result. A Line may consume its inputs without producing an outcome.",
+		outcome: OutcomePlanSchema.describe(
+			"The explicit result plan. An empty Sequence consumes inputs and completes without effects.",
 		),
 		available: IdSchema.optional().describe(
 			"Optional Item-local Condition required only to start this recipe. Omission permits start availability.",
