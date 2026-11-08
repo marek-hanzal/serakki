@@ -222,13 +222,13 @@ const ruleBodyFn = (
 		)
 		.with(
 			{
-				type: "atmosphere-point",
+				type: "atmosphere-phase",
 			},
-			({ space, atmosphereUid, pointUid }) => {
+			({ space, atmosphereUid, phaseUid }) => {
 				const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
-				const point = atmosphere?.lighting.frames.find(({ uid }) => uid === pointUid);
+				const phase = atmosphere?.lighting.phases.find(({ uid }) => uid === phaseUid);
 				return [
-					...(pointUid === undefined
+					...(phaseUid === undefined
 						? [
 								{
 									text: "Atmosphere only: ",
@@ -236,9 +236,9 @@ const ruleBodyFn = (
 							]
 						: [
 								{
-									text: "point ",
+									text: "phase ",
 								},
-								valueFn(point?.title ?? `missing point: ${pointUid}`),
+								valueFn(phase?.title ?? `missing phase: ${phaseUid}`),
 								{
 									text: " of ",
 								},

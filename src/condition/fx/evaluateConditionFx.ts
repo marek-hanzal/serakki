@@ -107,7 +107,7 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 					(rule.maxInclusive ? value <= rule.max : value < rule.max))
 			);
 		}
-		case "atmosphere-point": {
+		case "atmosphere-phase": {
 			const space =
 				rule.space.type === "origin"
 					? origin?.space
@@ -135,9 +135,9 @@ const evaluatePrimitiveFx = Effect.fnUntraced(function* ({
 				environment.transition !== undefined
 			)
 				return false;
-			if (rule.pointUid === undefined) return true;
-			const { point } = readAtmosphereTimelineSegmentFn(environment.lighting, runtime.time);
-			return point?.uid === rule.pointUid;
+			if (rule.phaseUid === undefined) return true;
+			const { phase } = readAtmosphereTimelineSegmentFn(environment.lighting, runtime.time);
+			return phase?.uid === rule.phaseUid;
 		}
 		case "time": {
 			const { min, max } = rule;

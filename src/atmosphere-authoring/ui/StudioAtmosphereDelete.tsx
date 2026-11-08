@@ -131,10 +131,10 @@ export const StudioAtmosphereDelete = ({
 							/>
 						))}
 						{ruleBlockers.map((reference) => {
-							const pointTitle = lighting.frames.find(
-								({ uid }) => uid === reference.pointUid,
+							const phaseTitle = lighting.phases.find(
+								({ uid }) => uid === reference.phaseUid,
 							)?.title;
-							const detail = `${reference.ruleSetTitle} · Rule ${reference.ruleIndex + 1}${reference.pointUid === undefined ? " · Atmosphere only" : ` · ${pointTitle ?? reference.pointUid}`}`;
+							const detail = `${reference.ruleSetTitle} · Rule ${reference.ruleIndex + 1}${reference.phaseUid === undefined ? " · Atmosphere only" : ` · ${phaseTitle ?? reference.phaseUid}`}`;
 							const key = `${reference.ownerKind}:${reference.ownerUid}:${reference.conditionUid}:${reference.ruleSetUid ?? ""}:${reference.ruleIndex}`;
 							const search = {
 								ruleSetUid: reference.ruleSetUid,

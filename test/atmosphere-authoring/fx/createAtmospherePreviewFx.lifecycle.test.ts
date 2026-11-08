@@ -428,21 +428,21 @@ it("retains the cursor's accepted Background until the newest authored Space is 
 	);
 	const lightingFn = (midnight: string, noon: string): AtmosphereLightingSchema.Type => ({
 		shadowCapacity: 1,
-		frames: DefaultAtmosphereLighting.frames
+		phases: DefaultAtmosphereLighting.phases
 			.filter(({ uid }) => uid === "midnight" || uid === "noon")
-			.map((point) => ({
-				...point,
+			.map((phase) => ({
+				...phase,
 				blend: {
 					duration: 0,
 				},
 				frame: {
-					...point.frame,
+					...phase.frame,
 					background: {
 						visible: true,
-						color: point.uid === "midnight" ? midnight : noon,
+						color: phase.uid === "midnight" ? midnight : noon,
 						scale: 2,
 						bloom: 0,
-						illumination: point.frame.board,
+						illumination: phase.frame.board,
 						maxBrightness: 1,
 						saturation: 1,
 					},

@@ -86,7 +86,7 @@ export const packFn = (id: string, title = id) => ({
 			{
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

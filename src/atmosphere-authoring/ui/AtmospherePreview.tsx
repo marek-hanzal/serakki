@@ -1,6 +1,6 @@
 import { readAtmosphereBackgroundsFn } from "~/atmosphere/fn/readAtmosphereBackgroundsFn";
 import { readAtmosphereTimelineSegmentFn } from "~/atmosphere/fn/readAtmosphereTimelineSegmentFn";
-import type { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
+import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { useMemo } from "react";
 import { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
@@ -39,12 +39,12 @@ export const AtmospherePreview = ({
 	lighting,
 	time,
 	onTimeChangeFn,
-	onPointOpenFn,
+	onPhaseOpenFn,
 }: {
 	readonly time: number;
 	readonly lighting: AtmosphereLightingSchema.Type;
 	readonly onTimeChangeFn?: (time: number) => void;
-	readonly onPointOpenFn?: (pointUid: string) => void;
+	readonly onPhaseOpenFn?: (phaseUid: string) => void;
 }) => {
 	const project = useStudioProject();
 	const items = useMemo(() => {
@@ -96,15 +96,15 @@ export const AtmospherePreview = ({
 			lighting,
 		],
 	);
-	const { point, blend } = readAtmosphereTimelineSegmentFn(validation.data, time);
-	const renderPointLinkFn = (point: AtmosphereTimelineFrameSchema.Type) => {
-		const title = point.title.trim() || "Untitled point";
+	const { phase, blend } = readAtmosphereTimelineSegmentFn(validation.data, time);
+	const renderPhaseLinkFn = (phase: AtmospherePhaseSchema.Type) => {
+		const title = phase.title.trim() || "Untitled phase";
 		return (
 			<LinkButton
-				data-action={`open atmosphere point ${point.uid}`}
+				data-action={`open atmosphere phase ${phase.uid}`}
 				className="min-w-0 truncate"
 				title={title}
-				onClick={() => onPointOpenFn?.(point.uid)}
+				onClick={() => onPhaseOpenFn?.(phase.uid)}
 			>
 				{title}
 			</LinkButton>
@@ -137,14 +137,14 @@ export const AtmospherePreview = ({
 					label="Preview time"
 					description="Shows the current draft at this game time. Only the Atmosphere lights the sample."
 					labelSuffix={
-						point === undefined || onPointOpenFn === undefined ? null : (
+						phase === undefined || onPhaseOpenFn === undefined ? null : (
 							<span className="flex min-w-0 items-center gap-1">
 								<span className="text-subtle">·</span>
-								{renderPointLinkFn(point)}
+								{renderPhaseLinkFn(phase)}
 								{blend === undefined || blend.elapsed === 0 ? null : (
 									<>
 										<span className="text-subtle">→</span>
-										{renderPointLinkFn(blend.target)}
+										{renderPhaseLinkFn(blend.target)}
 									</>
 								)}
 							</span>

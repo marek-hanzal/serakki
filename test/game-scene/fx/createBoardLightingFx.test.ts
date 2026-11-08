@@ -43,7 +43,7 @@ const fixedLightingFn = (
 	frame: AtmosphereLightingFrameSchema.Type,
 ): AtmosphereLightingSchema.Type => ({
 	shadowCapacity: 1,
-	frames: [
+	phases: [
 		{
 			uid: "point-0",
 			title: "All day",
@@ -122,24 +122,24 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		frames,
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only viewport geometry and frame preparation are exercised; the light-field owner is mocked because this clock/lifecycle test owns no GPU.
 	} as unknown as SceneApplication;
-	const day = DefaultAtmosphereLighting.frames.find(({ time }) => time === 450)?.frame;
+	const day = DefaultAtmosphereLighting.phases.find(({ time }) => time === 450)?.frame;
 	if (day === undefined) throw new Error("Missing outdoor daylight fixture.");
 	const timeline: AtmosphereLightingSchema.Type = {
 		...DefaultAtmosphereLighting,
-		frames: DefaultAtmosphereLighting.frames.map((point) => ({
-			...point,
+		phases: DefaultAtmosphereLighting.phases.map((phase) => ({
+			...phase,
 			blend: {
-				...point.blend,
-				duration: point.time === 720 ? 0 : point.blend.duration,
+				...phase.blend,
+				duration: phase.time === 720 ? 0 : phase.blend.duration,
 			},
 			frame: {
-				...point.frame,
-				...(point.time === 0
+				...phase.frame,
+				...(phase.time === 0
 					? {
 							boardOcclusionColor: "#133058",
 						}
 					: {}),
-				...(point.time === 360
+				...(phase.time === 360
 					? {
 							fog: {
 								ambientColor: "#D9E4EC",
@@ -149,7 +149,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 							boardOcclusionColor: "#E19480",
 						}
 					: {}),
-				...(point.time === 720
+				...(phase.time === 720
 					? {
 							boardOcclusionColor: "#201B50",
 						}
@@ -159,10 +159,10 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	};
 	const bodySweep: AtmosphereLightingSchema.Type = {
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
 				uid: "point-450",
-				title: "Point 450",
+				title: "Phase 450",
 				time: 450,
 				blend: {
 					duration: 0,
@@ -171,7 +171,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			},
 			{
 				uid: "point-720",
-				title: "Point 720",
+				title: "Phase 720",
 				time: 720,
 				blend: {
 					duration: 45,

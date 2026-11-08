@@ -7,15 +7,15 @@ use crate::game_time::GameTime;
 use crate::light_numeric::pow;
 use crate::light_radiance::LightRadiance;
 
-// The observation owns only incident Board light and point identity. Renderer fields remain
+// The observation owns only incident Board light and phase identity. Renderer fields remain
 // opaque Config data; neither surface grading nor shadow appearance contributes energy.
 #[derive(Deserialize)]
 struct Lighting {
-    frames: Vec<Point>,
+    phases: Vec<Phase>,
 }
 
 #[derive(Deserialize)]
-struct Point {
+struct Phase {
     uid: String,
     time: GameTime,
     blend: Blend,
@@ -46,10 +46,10 @@ struct BoardSample {
 
 enum TimelineSegment<'a> {
     Empty,
-    Settled(&'a Point),
+    Settled(&'a Phase),
     Blending {
-        from: &'a Point,
-        to: &'a Point,
+        from: &'a Phase,
+        to: &'a Phase,
         elapsed: f64,
     },
 }
@@ -88,25 +88,25 @@ fn effective_uid<'a>(
 }
 
 fn segment(lighting: Option<&Lighting>, time: f64) -> TimelineSegment<'_> {
-    let Some(frames) = lighting.map(|lighting| lighting.frames.as_slice()) else {
+    let Some(phases) = lighting.map(|lighting| lighting.phases.as_slice()) else {
         return TimelineSegment::Empty;
     };
-    match frames {
+    match phases {
         [] => return TimelineSegment::Empty,
-        [point] => return TimelineSegment::Settled(point),
+        [phase] => return TimelineSegment::Settled(phase),
         _ => (),
     }
-    let next = frames.iter().position(|point| f64::from(point.time) > time);
-    let target = &frames[next.unwrap_or(0)];
-    let point = &frames[match next {
+    let next = phases.iter().position(|phase| f64::from(phase.time) > time);
+    let target = &phases[next.unwrap_or(0)];
+    let phase = &phases[match next {
         Some(index) if index > 0 => index - 1,
-        Some(_) | None => frames.len() - 1,
+        Some(_) | None => phases.len() - 1,
     }];
     let duration = target.blend.duration;
     let wrap = if next.is_none() { 1440.0 } else { 0.0 };
     let scaled = (f64::from(target.time) + wrap - duration) * 10_000.0;
     let lower = scaled.floor();
-    // Point times are canonical clock values; duration retains its finite authored fraction.
+    // Phase times are canonical clock values; duration retains its finite authored fraction.
     // This signed opening is not a cyclic clock. Match JS half ties toward +infinity.
     let rounded = if scaled - lower < 0.5 {
         lower
@@ -115,10 +115,10 @@ fn segment(lighting: Option<&Lighting>, time: f64) -> TimelineSegment<'_> {
     };
     let start = rounded / 10_000.0;
     if time < start {
-        TimelineSegment::Settled(point)
+        TimelineSegment::Settled(phase)
     } else {
         TimelineSegment::Blending {
-            from: point,
+            from: phase,
             to: target,
             elapsed: (time - start) / duration,
         }
@@ -131,8 +131,8 @@ fn sweep(progress: f64, x: f64) -> f64 {
     value * value * (3.0 - 2.0 * value)
 }
 
-fn frame(point: &Point) -> Result<BoardSample, EngineError> {
-    let ambient = &point.frame.board;
+fn frame(phase: &Phase) -> Result<BoardSample, EngineError> {
+    let ambient = &phase.frame.board;
     Ok(BoardSample {
         radiance: LightRadiance::from_encoded(&ambient.color, ambient.intensity)?,
         intensity: ambient.intensity,
@@ -165,7 +165,7 @@ fn blend(from: BoardSample, to: BoardSample, progress: f64) -> BoardSample {
 fn sample(lighting: Option<&Lighting>, time: f64, x: f64) -> Result<BoardSample, EngineError> {
     match segment(lighting, time) {
         TimelineSegment::Empty => Ok(BoardSample::default()),
-        TimelineSegment::Settled(point) => frame(point),
+        TimelineSegment::Settled(phase) => frame(phase),
         TimelineSegment::Blending { from, to, elapsed } => {
             if elapsed == 0.0 {
                 return frame(from);
@@ -209,14 +209,14 @@ pub fn sample_board(
     .radiance)
 }
 
-/// Daily phases follow point times through visual blends; an active handoff has no phase.
-pub fn matches_point(
+/// Daily phases follow phase times through visual blends; an active handoff has no phase.
+pub fn matches_phase(
     config: &GameConfig,
     facts: &CheckpointState,
     context: &CheckpointState,
     space: &str,
     atmosphere_uid: &str,
-    point_uid: Option<&str>,
+    phase_uid: Option<&str>,
 ) -> Result<bool, EngineError> {
     if !context.space_uid_by_instance.contains_key(space)
         || effective_uid(config, context, space) != Some(atmosphere_uid)
@@ -228,13 +228,13 @@ pub fn matches_point(
     {
         return Ok(false);
     }
-    let Some(point_uid) = point_uid else {
+    let Some(phase_uid) = phase_uid else {
         return Ok(true);
     };
     let lighting = read_lighting(config, Some(atmosphere_uid))?;
     Ok(match segment(lighting.as_ref(), f64::from(facts.time)) {
-        TimelineSegment::Settled(point) | TimelineSegment::Blending { from: point, .. } => {
-            point.uid == point_uid
+        TimelineSegment::Settled(phase) | TimelineSegment::Blending { from: phase, .. } => {
+            phase.uid == phase_uid
         }
         TimelineSegment::Empty => false,
     })

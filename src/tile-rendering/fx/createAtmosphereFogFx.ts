@@ -208,7 +208,7 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 				.mul(view.z)
 				.add(view.y),
 		).div(viewport.xy);
-		const mist = Fn(() =>
+		const fogSample = Fn(() =>
 			vec4()
 				.toVar()
 				.assign(
@@ -221,11 +221,11 @@ export const createAtmosphereFogFx = Effect.fn("createAtmosphereFogFx")(function
 				),
 		)();
 		const fogNode = Fn((builder) => {
-			// Contact AO multiplies an already fogged receiver; T^4 gives the stylized mist a stronger veil.
+			// Contact AO multiplies an already fogged receiver; T^4 gives the stylized fog a stronger veil.
 			const color =
 				builder.material.blending === MultiplyBlending
-					? mix(vec3(1), output.rgb, mist.a.pow(4))
-					: output.rgb.mul(mist.a).add(mist.rgb);
+					? mix(vec3(1), output.rgb, fogSample.a.pow(4))
+					: output.rgb.mul(fogSample.a).add(fogSample.rgb);
 			return vec4(color, output.a);
 		})();
 		// Floor geometry and artwork alpha own coverage; the decorative sky receives no fog light.

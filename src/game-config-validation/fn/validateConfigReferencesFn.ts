@@ -28,7 +28,7 @@ import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
 import { readItemLineEntriesFn } from "./readItemLineEntriesFn";
 import { readItemOutcomeEntriesFn } from "./readItemOutcomeEntriesFn";
 
-const validateAtmospherePointReferenceFn = ({
+const validateAtmospherePhaseReferenceFn = ({
 	config,
 	rule,
 	path,
@@ -38,18 +38,18 @@ const validateAtmospherePointReferenceFn = ({
 	readonly rule: Extract<
 		RuleSchema.Type,
 		{
-			type: "atmosphere-point";
+			type: "atmosphere-phase";
 		}
 	>;
 	readonly path: DiagnosticPathSchema.Type;
 	readonly source?: string;
 }): GameDiagnosticsSchema.Type => {
-	const { atmosphereUid, pointUid } = rule;
+	const { atmosphereUid, phaseUid } = rule;
 	const atmosphere = config.atmospheres.find(({ uid }) => uid === atmosphereUid);
 
 	const reference = match({
 		atmosphere,
-		pointUid,
+		phaseUid,
 	})
 		.with(
 			{
@@ -65,16 +65,16 @@ const validateAtmospherePointReferenceFn = ({
 		.with(
 			{
 				atmosphere: P.nonNullable,
-				pointUid: P.string,
+				phaseUid: P.string,
 			},
-			({ atmosphere, pointUid }) =>
-				atmosphere.lighting.frames.some(({ uid }) => uid === pointUid)
+			({ atmosphere, phaseUid }) =>
+				atmosphere.lighting.phases.some(({ uid }) => uid === phaseUid)
 					? undefined
 					: {
-							field: "pointUid",
-							kind: DiagnosticRecordEntityEnumSchema.enum.AtmospherePoint,
-							uid: pointUid,
-							message: `Atmosphere Rule references missing point ${pointUid} in Atmosphere ${atmosphereUid}.`,
+							field: "phaseUid",
+							kind: DiagnosticRecordEntityEnumSchema.enum.AtmospherePhase,
+							uid: phaseUid,
+							message: `Atmosphere Rule references missing phase ${phaseUid} in Atmosphere ${atmosphereUid}.`,
 						},
 		)
 		.otherwise(() => undefined);
@@ -667,11 +667,11 @@ const validateItemLogicReferencesFn = ({
 			match(rule)
 				.with(
 					{
-						type: "atmosphere-point",
+						type: "atmosphere-phase",
 					},
 					(rule) =>
 						diagnostics.push(
-							...validateAtmospherePointReferenceFn({
+							...validateAtmospherePhaseReferenceFn({
 								config,
 								rule,
 								path: [

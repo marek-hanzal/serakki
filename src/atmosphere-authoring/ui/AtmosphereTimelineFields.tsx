@@ -7,10 +7,10 @@ import { StudioPanelOpenButton } from "~/studio-control/ui/StudioPanelOpenButton
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { AtmosphereLightingFields } from "~/atmosphere-authoring/ui/AtmosphereLightingFields";
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
-import { AtmospherePointDetail } from "~/atmosphere-authoring/ui/AtmospherePointDetail";
+import { AtmospherePhaseDetail } from "~/atmosphere-authoring/ui/AtmospherePhaseDetail";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import type { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
+import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { readStudioFormValidationErrorFn } from "~/studio-control/fn/readStudioFormValidationErrorFn";
@@ -24,37 +24,37 @@ import { StudioCollectionSelector } from "~/studio-control/ui/StudioCollectionSe
 const readIncomingGapFn = (time: number, previousTime: number) =>
 	Math.round(((time - previousTime + 1440) % 1440) * 10000) / 10000;
 
-const readBlendErrorFn = (frames: readonly AtmosphereTimelineFrameSchema.Type[], index: number) => {
-	const point = frames[index];
-	const previous = frames.at(index - 1);
-	if (frames.length < 2 || point === undefined || previous === undefined) return undefined;
-	const duration = point.blend.duration;
+const readBlendErrorFn = (phases: readonly AtmospherePhaseSchema.Type[], index: number) => {
+	const phase = phases[index];
+	const previous = phases.at(index - 1);
+	if (phases.length < 2 || phase === undefined || previous === undefined) return undefined;
+	const duration = phase.blend.duration;
 	if (!Number.isFinite(duration)) return "Enter a transition duration in HH:mm.";
-	const gap = readIncomingGapFn(point.time, previous.time);
+	const gap = readIncomingGapFn(phase.time, previous.time);
 	return duration > gap
-		? `The transition must fit between ${formatGameTimeFn(previous.time)} and ${formatGameTimeFn(point.time)}.`
+		? `The transition must fit between ${formatGameTimeFn(previous.time)} and ${formatGameTimeFn(phase.time)}.`
 		: undefined;
 };
 
-const canInsertPointFn = (frames: readonly AtmosphereTimelineFrameSchema.Type[], time: number) => {
-	if (frames.some((point) => point.time === time)) return false;
-	if (frames.length < 2) return true;
-	const next = frames.find((point) => point.time > time) ?? frames[0];
+const canInsertPhaseFn = (phases: readonly AtmospherePhaseSchema.Type[], time: number) => {
+	if (phases.some((phase) => phase.time === time)) return false;
+	if (phases.length < 2) return true;
+	const next = phases.find((phase) => phase.time > time) ?? phases[0];
 	return next.blend.duration <= readIncomingGapFn(next.time, time);
 };
 
-const clearIncomingBlendFn = (point: AtmosphereTimelineFrameSchema.Type) => ({
-	...point,
+const clearIncomingBlendFn = (phase: AtmospherePhaseSchema.Type) => ({
+	...phase,
 	blend: {
-		...point.blend,
+		...phase.blend,
 		duration: 0,
 	},
 });
 
-const readAddTimeFn = (frames: readonly AtmosphereTimelineFrameSchema.Type[], start: number) => {
+const readAddTimeFn = (phases: readonly AtmospherePhaseSchema.Type[], start: number) => {
 	for (let offset = 0; offset < 1440; offset += 1) {
 		const time = (Math.ceil(start) + offset) % 1440;
-		if (canInsertPointFn(frames, time)) return time;
+		if (canInsertPhaseFn(phases, time)) return time;
 	}
 	return undefined;
 };
@@ -62,68 +62,65 @@ const readAddTimeFn = (frames: readonly AtmosphereTimelineFrameSchema.Type[], st
 /** The shared Studio collection owns list and detail navigation. */
 export const AtmosphereTimelineFields = ({
 	value,
-	initialPointUid,
+	initialPhaseUid,
 	onChangeFn,
-	onPointSelectFn,
-	referencedPointUids,
+	onPhaseSelectFn,
+	referencedPhaseUids,
 	validationIssues = [],
 }: {
 	readonly value: AtmosphereLightingSchema.Type;
-	readonly initialPointUid?: string;
+	readonly initialPhaseUid?: string;
 	readonly onChangeFn?: (value: AtmosphereLightingSchema.Type) => void;
-	readonly onPointSelectFn?: (uid: string | undefined) => void;
-	readonly referencedPointUids?: ReadonlySet<string>;
+	readonly onPhaseSelectFn?: (uid: string | undefined) => void;
+	readonly referencedPhaseUids?: ReadonlySet<string>;
 	readonly validationIssues?: readonly StudioFormValidationIssue[];
 }) => {
-	const { frames } = value;
-	const initialIndex = frames.findIndex(({ uid }) => uid === initialPointUid);
+	const { phases } = value;
+	const initialIndex = phases.findIndex(({ uid }) => uid === initialPhaseUid);
 	const [selectedIndex, setSelectedIndexFn] = useState(Math.max(0, initialIndex));
 	const [timeError, setTimeErrorFn] = useState<string>();
 	const [durationError, setDurationErrorFn] = useState<string>();
-	const index = Math.max(0, Math.min(selectedIndex, frames.length - 1));
+	const index = Math.max(0, Math.min(selectedIndex, phases.length - 1));
 	const addTime =
-		onChangeFn === undefined ? undefined : readAddTimeFn(frames, frames[index]?.time ?? 720);
-	const changeFramesFn = (next: AtmosphereTimelineFrameSchema.Type[]) =>
+		onChangeFn === undefined ? undefined : readAddTimeFn(phases, phases[index]?.time ?? 720);
+	const changePhasesFn = (next: AtmospherePhaseSchema.Type[]) =>
 		onChangeFn?.({
 			...value,
-			frames: next,
+			phases: next,
 		});
-	const selectPointFn = (nextIndex: number) => {
+	const selectPhaseFn = (nextIndex: number) => {
 		setTimeErrorFn(undefined);
 		setDurationErrorFn(undefined);
 		setSelectedIndexFn(nextIndex);
 	};
-	const placePointFn = (
-		replacement: AtmosphereTimelineFrameSchema.Type,
-		replacedIndex: number,
-	) => {
-		const remaining = frames.filter((_, frameIndex) => frameIndex !== replacedIndex);
+	const placePhaseFn = (replacement: AtmospherePhaseSchema.Type, replacedIndex: number) => {
+		const remaining = phases.filter((_, phaseIndex) => phaseIndex !== replacedIndex);
 		const [only] = remaining;
 		// An all-day appearance had no incoming blend to carry into a new cycle.
-		if (remaining.length === 1 && frames.length === 1 && only !== undefined)
+		if (remaining.length === 1 && phases.length === 1 && only !== undefined)
 			remaining[0] = clearIncomingBlendFn(only);
 		const next = [
 			...remaining,
 			replacement,
 		].sort((a, b) => a.time - b.time);
 		const invalid = next.find(
-			(_, frameIndex) => readBlendErrorFn(next, frameIndex) !== undefined,
+			(_, phaseIndex) => readBlendErrorFn(next, phaseIndex) !== undefined,
 		);
 		if (invalid !== undefined) {
 			setTimeErrorFn(
-				`Shorten the transition into ${formatGameTimeFn(invalid.time)} before moving this point.`,
+				`Shorten the transition into ${formatGameTimeFn(invalid.time)} before moving this phase.`,
 			);
 			return;
 		}
-		selectPointFn(next.indexOf(replacement));
-		onPointSelectFn?.(replacement.uid);
-		changeFramesFn(next);
+		selectPhaseFn(next.indexOf(replacement));
+		onPhaseSelectFn?.(replacement.uid);
+		changePhasesFn(next);
 	};
-	const addPointFn = () => {
-		const preset = DefaultAtmosphereLighting.frames.find(({ time }) => time === 720);
-		const frame = frames[index]?.frame ?? preset?.frame;
+	const addPhaseFn = () => {
+		const preset = DefaultAtmosphereLighting.phases.find(({ time }) => time === 720);
+		const frame = phases[index]?.frame ?? preset?.frame;
 		if (addTime === undefined || frame === undefined) return;
-		placePointFn(
+		placePhaseFn(
 			{
 				uid: RendererRuntime.runSync(
 					Effect.flatMap(RuntimeIdentityFx, (identityFx) => identityFx),
@@ -138,53 +135,53 @@ export const AtmosphereTimelineFields = ({
 			-1,
 		);
 	};
-	const removePointFn = (removedIndex: number) => {
-		const next = frames.filter((_, frameIndex) => frameIndex !== removedIndex);
+	const removePhaseFn = (removedIndex: number) => {
+		const next = phases.filter((_, phaseIndex) => phaseIndex !== removedIndex);
 		// The remaining appearance is constant. Its old incoming blend has lost its source.
 		const [only] = next;
 		if (next.length === 1 && only !== undefined) next[0] = clearIncomingBlendFn(only);
-		if (removedIndex === index) onPointSelectFn?.(undefined);
-		changeFramesFn(next);
+		if (removedIndex === index) onPhaseSelectFn?.(undefined);
+		changePhasesFn(next);
 	};
-	const changePointFn = (replacement: AtmosphereTimelineFrameSchema.Type) =>
-		changeFramesFn(
-			frames.map((point) => (point.uid === replacement.uid ? replacement : point)),
+	const changePhaseFn = (replacement: AtmospherePhaseSchema.Type) =>
+		changePhasesFn(
+			phases.map((phase) => (phase.uid === replacement.uid ? replacement : phase)),
 		);
-	const pointLabelFn = (entry: number) => {
-		const point = frames[entry];
-		const schedule = frames.length === 1 ? "All day" : formatGameTimeFn(point.time);
-		return `${point.title.trim() || "Untitled point"} · ${schedule}`;
+	const phaseLabelFn = (entry: number) => {
+		const phase = phases[entry];
+		const schedule = phases.length === 1 ? "All day" : formatGameTimeFn(phase.time);
+		return `${phase.title.trim() || "Untitled phase"} · ${schedule}`;
 	};
 
 	return (
 		<StudioCollectionSelector
-			dataUi="AtmospherePoints"
-			label="Points"
-			count={frames.length}
+			dataUi="AtmospherePhases"
+			label="Phases"
+			count={phases.length}
 			panel={{
 				root: true,
-				title: "Points",
-				entryTitle: "Point",
-				entryTitleFn: pointLabelFn,
-				createLabel: onChangeFn === undefined ? undefined : "Create point",
+				title: "Phases",
+				entryTitle: "Phase",
+				entryTitleFn: phaseLabelFn,
+				createLabel: onChangeFn === undefined ? undefined : "Create phase",
 				icon: Clock,
 				initialOpen: initialIndex >= 0,
 			}}
 			addChoiceTitle={
 				addTime === undefined
-					? "Shorten a transition to make room for a point"
-					: `Create point at ${formatGameTimeFn(addTime)}`
+					? "Shorten a transition to make room for a phase"
+					: `Create phase at ${formatGameTimeFn(addTime)}`
 			}
 			selectedIndex={index}
-			itemKeyFn={(entry) => frames[entry].uid}
-			itemLabelFn={pointLabelFn}
+			itemKeyFn={(entry) => phases[entry].uid}
+			itemLabelFn={phaseLabelFn}
 			renderItemContentFn={(entry, label) => {
-				const { time, blend } = frames[entry];
+				const { time, blend } = phases[entry];
 				const start =
 					(Math.round((time - blend.duration + 1440) * 10000) % 14400000) / 10000;
 				return (
 					<StudioCollectionOption label={label}>
-						{frames.length > 1 && blend.duration > 0 ? (
+						{phases.length > 1 && blend.duration > 0 ? (
 							<span className="text-xs text-subtle tabular-nums">
 								Transition {formatGameTimeFn(start)}–{formatGameTimeFn(time)}
 							</span>
@@ -193,73 +190,73 @@ export const AtmosphereTimelineFields = ({
 				);
 			}}
 			onSelectedIndexChangeFn={(entry) => {
-				// Create sorts the new point and selects it before the shared append notification.
-				if (entry < frames.length) selectPointFn(entry);
+				// Create sorts the new phase and selects it before the shared append notification.
+				if (entry < phases.length) selectPhaseFn(entry);
 			}}
-			onEntrySelectFn={(entry) => onPointSelectFn?.(frames[entry].uid)}
-			onAddFn={addTime === undefined ? undefined : addPointFn}
-			onRemoveFn={onChangeFn === undefined ? undefined : removePointFn}
-			removeDisabledFn={(entry) => referencedPointUids?.has(frames[entry].uid) === true}
+			onEntrySelectFn={(entry) => onPhaseSelectFn?.(phases[entry].uid)}
+			onAddFn={addTime === undefined ? undefined : addPhaseFn}
+			onRemoveFn={onChangeFn === undefined ? undefined : removePhaseFn}
+			removeDisabledFn={(entry) => referencedPhaseUids?.has(phases[entry].uid) === true}
 		>
 			{(entry) => {
-				const point = frames[entry];
+				const phase = phases[entry];
 				if (onChangeFn === undefined)
 					return (
-						<AtmospherePointDetail
-							point={point}
+						<AtmospherePhaseDetail
+							phase={phase}
 							lighting={value}
 						/>
 					);
-				const blendError = durationError ?? readBlendErrorFn(frames, entry);
+				const blendError = durationError ?? readBlendErrorFn(phases, entry);
 				return (
 					<div className="grid gap-6">
-						<div className={frames.length > 1 ? "grid grid-cols-2 gap-4" : undefined}>
+						<div className={phases.length > 1 ? "grid grid-cols-2 gap-4" : undefined}>
 							<StudioTextControl
 								label="Name"
-								value={point.title}
+								value={phase.title}
 								description={
-									referencedPointUids?.has(point.uid)
-										? "Remove the Rules that reference this point before deleting it."
+									referencedPhaseUids?.has(phase.uid)
+										? "Remove the Rules that reference this phase before deleting it."
 										: undefined
 								}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
 									"lighting",
-									"frames",
+									"phases",
 									entry,
 									"title",
 								)}
 								onChangeFn={(title) =>
-									changePointFn({
-										...point,
+									changePhaseFn({
+										...phase,
 										title,
 									})
 								}
 							/>
-							{frames.length > 1 ? (
+							{phases.length > 1 ? (
 								<StudioValueField
-									label="Point time"
+									label="Phase start"
 									error={timeError}
 								>
 									<StudioTimeInput
-										dataUi="AtmospherePointTime"
-										title="Point time"
-										time={point.time}
+										dataUi="AtmospherePhaseTime"
+										title="Phase start"
+										time={phase.time}
 										invalid={timeError !== undefined}
 										onCommitFn={(time) => {
-											if (time === point.time) {
+											if (time === phase.time) {
 												setTimeErrorFn(undefined);
 												return;
 											}
-											if (frames.some((other) => other.time === time)) {
+											if (phases.some((other) => other.time === time)) {
 												setTimeErrorFn(
-													"Another point already uses this time.",
+													"Another phase already uses this time.",
 												);
 												return;
 											}
-											placePointFn(
+											placePhaseFn(
 												{
-													...point,
+													...phase,
 													time,
 												},
 												entry,
@@ -269,16 +266,16 @@ export const AtmosphereTimelineFields = ({
 								</StudioValueField>
 							) : null}
 						</div>
-						{frames.length > 1 ? (
+						{phases.length > 1 ? (
 							<StudioFormDetailPanel
 								title="Transition"
 								icon={Clock}
-								selectionKey={point.uid}
+								selectionKey={phase.uid}
 								triggerFn={(openFn) => (
 									<StudioPanelOpenButton
 										data-action="open atmosphere transition"
 										label="Transition"
-										summary={match(point.blend)
+										summary={match(phase.blend)
 											.with(
 												{
 													duration: 0,
@@ -297,31 +294,31 @@ export const AtmosphereTimelineFields = ({
 								{() => (
 									<StudioValueField
 										label="Transition duration"
-										description="A fixed front travels from left to right, ending at Point time when the whole Board shows the new appearance. Use 00:00 for an instant change."
+										description="A fixed front travels from left to right, ending at Phase start when the whole Board shows the new appearance. Use 00:00 for an instant change."
 										error={blendError}
 									>
 										<StudioTimeInput
 											dataUi="AtmosphereBlendDuration"
 											kind="duration"
 											title="Transition duration"
-											time={point.blend.duration}
+											time={phase.blend.duration}
 											invalid={blendError !== undefined}
 											onCommitFn={(duration) => {
 												const replacement = {
-													...point,
+													...phase,
 													blend: {
-														...point.blend,
+														...phase.blend,
 														duration,
 													},
 												};
 												const error = readBlendErrorFn(
-													frames.map((frame, frameIndex) =>
-														frameIndex === entry ? replacement : frame,
+													phases.map((phase, phaseIndex) =>
+														phaseIndex === entry ? replacement : phase,
 													),
 													entry,
 												);
 												setDurationErrorFn(error);
-												if (error === undefined) changePointFn(replacement);
+												if (error === undefined) changePhaseFn(replacement);
 											}}
 										/>
 									</StudioValueField>
@@ -329,15 +326,15 @@ export const AtmosphereTimelineFields = ({
 							</StudioFormDetailPanel>
 						) : null}
 						<AtmosphereLightingFields
-							value={point.frame}
-							pointPreview={
+							value={phase.frame}
+							phasePreview={
 								<AtmospherePreview
-									time={point.time}
+									time={phase.time}
 									lighting={{
 										...value,
-										frames: [
+										phases: [
 											{
-												...point,
+												...phase,
 												title: "Preview",
 											},
 										],
@@ -345,8 +342,8 @@ export const AtmosphereTimelineFields = ({
 								/>
 							}
 							onChangeFn={(frame) =>
-								changePointFn({
-									...point,
+								changePhaseFn({
+									...phase,
 									frame,
 								})
 							}

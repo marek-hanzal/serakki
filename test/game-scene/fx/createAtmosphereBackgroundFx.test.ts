@@ -23,7 +23,7 @@ const lightingFn = (
 	background: AtmosphereBackgroundSchema.Type,
 ): AtmosphereLightingSchema.Type => ({
 	shadowCapacity: 1,
-	frames: [
+	phases: [
 		{
 			uid: "point-0",
 			title: "All day",

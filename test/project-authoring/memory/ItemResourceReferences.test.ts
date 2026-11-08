@@ -691,7 +691,7 @@ it("guards a background-only Material assignment without publishing rejected edi
 						title: "Background room",
 						lighting: {
 							shadowCapacity: 1,
-							frames: [
+							phases: [
 								{
 									uid: "point-0",
 									title: "All day",
@@ -736,6 +736,6 @@ it("guards a background-only Material assignment without publishing rejected edi
 				},
 			}),
 		),
-	).rejects.toThrow('["atmospheres",0,"lighting","frames",0,"frame","background","materialUid"]');
+	).rejects.toThrow('["atmospheres",0,"lighting","phases",0,"frame","background","materialUid"]');
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });

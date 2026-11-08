@@ -179,26 +179,26 @@ fn condition_data(reason: &ConditionFailure) -> Value {
         ConditionFailure::MissingSpace {
             space_uid,
             atmosphere_uid,
-            point_uid,
+            phase_uid,
         } => json!({
             "reason": "missing-space", "spaceUid": space_uid,
-            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+            "atmosphereUid": atmosphere_uid, "phaseUid": phase_uid,
         }),
         ConditionFailure::MissingAtmosphere {
             space_uid,
             atmosphere_uid,
-            point_uid,
+            phase_uid,
         } => json!({
             "reason": "missing-atmosphere", "spaceUid": space_uid,
-            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+            "atmosphereUid": atmosphere_uid, "phaseUid": phase_uid,
         }),
-        ConditionFailure::MissingAtmospherePoint {
+        ConditionFailure::MissingAtmospherePhase {
             space_uid,
             atmosphere_uid,
-            point_uid,
+            phase_uid,
         } => json!({
-            "reason": "missing-atmosphere-point", "spaceUid": space_uid,
-            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+            "reason": "missing-atmosphere-phase", "spaceUid": space_uid,
+            "atmosphereUid": atmosphere_uid, "phaseUid": phase_uid,
         }),
     }
 }

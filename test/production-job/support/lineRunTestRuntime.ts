@@ -105,7 +105,7 @@ export const lineRunTestConfig = GameConfigSchema.parse({
 			title: "Default",
 			lighting: {
 				shadowCapacity: 1,
-				frames: [],
+				phases: [],
 			},
 		},
 	],

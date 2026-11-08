@@ -17,7 +17,7 @@ fn config(conditions: Value) -> GameConfig {
         }, {
             "uid":"reset", "width":5, "height":5, "mask":[{"x":3,"y":2}], "board":[], "atmosphereUid":"ambient"
         }],
-        "atmospheres":[{"uid":"ambient","lighting":{"frames":[],"shadowCapacity":1}}],
+        "atmospheres":[{"uid":"ambient","lighting":{"phases":[],"shadowCapacity":1}}],
         "items": {
             "workshop": {
                 "uid": "workshop",

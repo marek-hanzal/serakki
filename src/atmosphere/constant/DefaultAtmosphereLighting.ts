@@ -89,10 +89,10 @@ const blend = {
 	duration: 45,
 } as const;
 
-/** Outdoor palette with explicit shadow direction at every authored point. */
+/** Outdoor palette with explicit shadow direction at every authored phase. */
 export const DefaultAtmosphereLighting = {
 	shadowCapacity: 1,
-	frames: [
+	phases: [
 		{
 			uid: "midnight",
 			title: "Midnight",

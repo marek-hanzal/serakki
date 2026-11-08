@@ -22,7 +22,7 @@ export namespace useStudioAtmosphereFormController {
 		readonly atmosphereUid?: string;
 		readonly atmosphere?: AtmosphereSchema.Type;
 		readonly section?: "general" | "timeline" | "delete";
-		readonly pointUid?: string;
+		readonly phaseUid?: string;
 	}
 	export interface Output extends useStudioCatalogEntryDraft.State {
 		readonly atmosphereUid: string;
@@ -79,9 +79,9 @@ const normalizeAtmosphereDraftFn = (atmosphere: AtmosphereSchema.Type): Atmosphe
 		...omitUndefinedFieldsFn(atmosphere.lighting, [
 			"backgroundPeriod",
 		]),
-		frames: atmosphere.lighting.frames.map((point) => ({
-			...point,
-			frame: normalizeAtmosphereFrameFn(point.frame),
+		phases: atmosphere.lighting.phases.map((phase) => ({
+			...phase,
+			frame: normalizeAtmosphereFrameFn(phase.frame),
 		})),
 	},
 });
@@ -91,7 +91,7 @@ export const useStudioAtmosphereFormController = ({
 	atmosphereUid,
 	atmosphere,
 	section = "general",
-	pointUid,
+	phaseUid,
 }: useStudioAtmosphereFormController.Props): useStudioAtmosphereFormController.Output => {
 	const project = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -160,7 +160,7 @@ export const useStudioAtmosphereFormController = ({
 				},
 				search: {
 					section,
-					pointUid: section === "timeline" ? pointUid : undefined,
+					phaseUid: section === "timeline" ? phaseUid : undefined,
 				},
 			}),
 		}),
@@ -170,7 +170,7 @@ export const useStudioAtmosphereFormController = ({
 			project.projectId,
 			identity.uid,
 			section,
-			pointUid,
+			phaseUid,
 		],
 	);
 	const definitionRoute =
@@ -245,7 +245,7 @@ export const useStudioAtmosphereFormController = ({
 		lightingError: readStudioFormValidationErrorFn(
 			draft.validationIssues.filter(
 				({ path }) =>
-					!(path[0] === "lighting" && path[1] === "frames" && path[3] === "title"),
+					!(path[0] === "lighting" && path[1] === "phases" && path[3] === "title"),
 			),
 			"lighting",
 		),

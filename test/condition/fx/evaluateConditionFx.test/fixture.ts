@@ -76,7 +76,7 @@ const config = GameConfigSchema.parse({
 			title: "Dark",
 			lighting: {
 				shadowCapacity: 1,
-				frames: [
+				phases: [
 					{
 						uid: "point-0",
 						title: "All day",

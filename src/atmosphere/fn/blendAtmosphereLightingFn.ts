@@ -86,7 +86,7 @@ export const blendAtmosphereLightingFn = (
 		(sum, { lighting, weight }) => sum + (lighting.fog?.density ?? 0) * weight,
 		0,
 	);
-	// An absent endpoint fades extinction, never pulls the visible mist toward black or zero height.
+	// An absent endpoint fades extinction, never pulls the visible fog toward black or zero height.
 	const fogChannelFn = (shift: number) =>
 		density <= 0
 			? 0

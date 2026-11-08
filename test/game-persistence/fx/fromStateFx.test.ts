@@ -24,7 +24,7 @@ const config = GameConfigSchema.parse({
 		{
 			lighting: {
 				shadowCapacity: 1,
-				frames: [],
+				phases: [],
 			},
 			uid: "atmosphere:default",
 			title: "Default",

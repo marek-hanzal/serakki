@@ -64,9 +64,9 @@ const noon = {
 it("lands on the authored appearance at noon across the Board, with the same blend for background and lighting", () => {
 	const lighting = AtmosphereLightingSchema.parse({
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
-				uid: "point-0",
+				uid: "phase-0",
 				title: "All day",
 				time: 0,
 				frame: night,
@@ -75,8 +75,8 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 				},
 			},
 			{
-				uid: "point-720",
-				title: "Point 720",
+				uid: "phase-720",
+				title: "Phase 720",
 				time: 720,
 				frame: noon,
 				blend: {
@@ -147,13 +147,13 @@ it("lands on the authored appearance at noon across the Board, with the same ble
 	expect(readAtmosphereLightingFn(lighting, 0)).toEqual(old);
 });
 
-it("holds outside the incoming window and blends across midnight without admitting overlapping points", () => {
+it("holds outside the incoming window and blends across midnight without admitting overlapping phases", () => {
 	const lighting = AtmosphereLightingSchema.parse({
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
-				uid: "point-10",
-				title: "Point 10",
+				uid: "phase-10",
+				title: "Phase 10",
 				time: 10,
 				frame: night,
 				blend: {
@@ -161,8 +161,8 @@ it("holds outside the incoming window and blends across midnight without admitti
 				},
 			},
 			{
-				uid: "point-720",
-				title: "Point 720",
+				uid: "phase-720",
+				title: "Phase 720",
 				time: 720,
 				frame: noon,
 				blend: {
@@ -176,7 +176,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 	expect(readAtmosphereLightingFn(lighting, 0).board.intensity).toBeCloseTo(0.2);
 	expect(readAtmosphereLightingFn(lighting, 10).board.intensity).toBe(0.2);
 
-	const [first, second] = lighting.frames;
+	const [first, second] = lighting.phases;
 	const overlap = {
 		...first!,
 		blend: {
@@ -187,7 +187,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 	expect(
 		AtmosphereLightingSchema.safeParse({
 			...lighting,
-			frames: [
+			phases: [
 				overlap,
 				second,
 			],
@@ -196,7 +196,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 	expect(
 		AtmosphereLightingSchema.safeParse({
 			...lighting,
-			frames: [
+			phases: [
 				second,
 				second,
 			],
@@ -206,7 +206,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 		readAtmosphereLightingFn(
 			{
 				...lighting,
-				frames: [],
+				phases: [],
 			},
 			720,
 		).board.intensity,
@@ -215,7 +215,7 @@ it("holds outside the incoming window and blends across midnight without admitti
 		readAtmosphereLightingFn(
 			{
 				...lighting,
-				frames: [
+				phases: [
 					first!,
 				],
 			},
@@ -276,7 +276,7 @@ it("rejects a duration that would wrap a clock to midnight without changing vali
 	expect(
 		AtmosphereLightingSchema.safeParse({
 			shadowCapacity: 1,
-			frames: [
+			phases: [
 				midnight,
 				midday,
 			],
@@ -285,7 +285,7 @@ it("rejects a duration that would wrap a clock to midnight without changing vali
 
 	const valid = AtmosphereLightingSchema.parse({
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
 				...midnight,
 				time: 1439.99999,
@@ -299,7 +299,7 @@ it("rejects a duration that would wrap a clock to midnight without changing vali
 		],
 	});
 	expect(
-		valid.frames.map(({ time, blend }) => [
+		valid.phases.map(({ time, blend }) => [
 			time,
 			blend.duration,
 		]),

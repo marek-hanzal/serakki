@@ -6,12 +6,12 @@ import { readGraphLogicIdFn } from "~/graph/fn/readGraphLogicIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { configFn, itemFn } from "./compileGraphFactsFn.test/fixtures";
 
-it("keeps the authored point and explicit global Space references separate from operations", () => {
-	const point = DefaultAtmosphereLighting.frames[0];
-	if (point === undefined) throw new Error("Missing default Atmosphere point");
-	for (const pointUid of [
+it("keeps the authored phase and explicit global Space references separate from operations", () => {
+	const phase = DefaultAtmosphereLighting.phases[0];
+	if (phase === undefined) throw new Error("Missing default Atmosphere phase");
+	for (const phaseUid of [
 		undefined,
-		point.uid,
+		phase.uid,
 	]) {
 		const config = configFn(
 			{
@@ -21,13 +21,13 @@ it("keeps the authored point and explicit global Space references separate from 
 							uid: "condition:weather",
 							title: "Weather",
 							root: {
-								type: "atmosphere-point",
+								type: "atmosphere-phase",
 								space: {
 									type: "space",
 									spaceUid: "T",
 								},
 								atmosphereUid: "atmosphere:default",
-								pointUid,
+								phaseUid,
 								not: true,
 							},
 						},
@@ -41,8 +41,8 @@ it("keeps the authored point and explicit global Space references separate from 
 						title: "Default",
 						lighting: {
 							shadowCapacity: 1,
-							frames: [
-								point,
+							phases: [
+								phase,
 							],
 						},
 					},
@@ -65,15 +65,15 @@ it("keeps the authored point and explicit global Space references separate from 
 		expect(facts.edges.filter((edge) => edge.from === from)).toEqual([
 			expect.objectContaining({
 				to: "atmosphere:atmosphere:default",
-				kind: "rule-atmosphere-point",
+				kind: "rule-atmosphere-phase",
 				source: [
 					...source,
-					pointUid === undefined ? "atmosphereUid" : "pointUid",
+					phaseUid === undefined ? "atmosphereUid" : "phaseUid",
 				],
 				annotations: {
 					not: true,
 					ruleIndex: 0,
-					pointUid,
+					phaseUid,
 				},
 				operationId: undefined,
 			}),

@@ -1,33 +1,33 @@
 import { AtmospherePreview } from "~/atmosphere-authoring/ui/AtmospherePreview";
 import type { AtmosphereLightingSchema } from "~/atmosphere/schema/AtmosphereLightingSchema";
-import type { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
+import type { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 import { Fact } from "~/ui/ui/Fact";
 import { FactList } from "~/ui/ui/FactList";
 
-export const AtmospherePointDetail = ({
-	point,
+export const AtmospherePhaseDetail = ({
+	phase,
 	lighting,
 }: {
-	readonly point: AtmosphereTimelineFrameSchema.Type;
+	readonly phase: AtmospherePhaseSchema.Type;
 	readonly lighting: AtmosphereLightingSchema.Type;
 }) => {
 	const { config } = useStudioProject();
-	const { frame, time, blend } = point;
+	const { frame, time, blend } = phase;
 	const { background, board, items, body, fog } = frame;
 	const material = config.materials.find(({ uid }) => uid === background?.materialUid);
-	const allDay = lighting.frames.length === 1;
+	const allDay = lighting.phases.length === 1;
 	return (
 		<div
 			className="grid gap-4"
-			data-ui="AtmospherePointDetail"
+			data-ui="AtmospherePhaseDetail"
 		>
 			<StudioRootCard>
 				<FactList columns={2}>
 					<Fact
-						label="Point time"
+						label="Phase start"
 						value={allDay ? "All day" : formatGameTimeFn(time)}
 					/>
 					{allDay ? null : (
@@ -69,7 +69,7 @@ export const AtmospherePointDetail = ({
 						}
 					/>
 					<Fact
-						label="Ground mist"
+						label="Ground fog"
 						value={
 							fog === undefined
 								? "Off"
@@ -90,8 +90,8 @@ export const AtmospherePointDetail = ({
 				time={time}
 				lighting={{
 					...lighting,
-					frames: [
-						point,
+					phases: [
+						phase,
 					],
 				}}
 			/>

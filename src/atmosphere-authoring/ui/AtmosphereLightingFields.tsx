@@ -37,13 +37,13 @@ const FogFields = ({
 	readonly preview: ReactNode;
 }) => (
 	<StudioFormDetailPanel
-		title="Ground mist"
+		title="Ground fog"
 		icon={CloudFog}
-		selectionKey="ground-mist"
+		selectionKey="ground-fog"
 		action={
 			fog === undefined ? undefined : (
 				<LinkButton
-					data-action="disable atmosphere ground mist"
+					data-action="disable atmosphere ground fog"
 					className="inline-flex items-center gap-1.5"
 					onClick={() => onChangeFn(undefined)}
 				>
@@ -54,15 +54,15 @@ const FogFields = ({
 		}
 		triggerFn={(openFn) => (
 			<StudioPanelOpenButton
-				data-action="open atmosphere ground mist"
-				label="Ground mist"
+				data-action="open atmosphere ground fog"
+				label="Ground fog"
 				summary={match(fog)
 					.with(undefined, () => "Off")
 					.with(
 						{
 							density: 0,
 						},
-						() => "No mist",
+						() => "No fog",
 					)
 					.otherwise(({ density }) =>
 						Number.isFinite(density) ? `Density ${density}` : "On",
@@ -79,10 +79,10 @@ const FogFields = ({
 						icon={CloudFog}
 						size="large"
 						variant="flat"
-						title="Ground mist disabled"
+						title="Ground fog disabled"
 						action={
 							<PrimaryButton
-								data-action="enable atmosphere ground mist"
+								data-action="enable atmosphere ground fog"
 								onClick={() =>
 									onChangeFn({
 										ambientColor: "#D9E4EC",
@@ -119,7 +119,7 @@ const FogFields = ({
 						</StudioValueField>
 						<StudioNumberControl
 							label="Density"
-							description="Density at ground level. At 0, the mist is invisible."
+							description="Density at ground level. At 0, the fog is invisible."
 							value={fog.density}
 							min={0}
 							max={2}
@@ -311,11 +311,11 @@ const SunMoonFields = ({
 
 export const AtmosphereLightingFields = ({
 	value,
-	pointPreview,
+	phasePreview,
 	onChangeFn,
 }: {
 	readonly value: AtmosphereLightingFrameSchema.Type;
-	readonly pointPreview: ReactNode;
+	readonly phasePreview: ReactNode;
 	readonly onChangeFn: (frame: AtmosphereLightingFrameSchema.Type) => void;
 }) => (
 	<div
@@ -324,7 +324,7 @@ export const AtmosphereLightingFields = ({
 	>
 		<StudioNumberControl
 			label="Brightness limit"
-			description="The upper brightness of lit surfaces during this point, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
+			description="The upper brightness of lit surfaces during this phase, even when strong lamps overlap. 1 allows full brightness. The limit follows the same traveling front as the light; Bloom adds its glow afterward."
 			value={value.maxBrightness}
 			min={0}
 			max={1}
@@ -339,7 +339,7 @@ export const AtmosphereLightingFields = ({
 		<div className="grid grid-cols-2 gap-4">
 			<StudioNumberControl
 				label="Bloom"
-				description="Soft glow from the lit Board and artwork. 0 turns the glow off; higher values make this point shine more strongly."
+				description="Soft glow from the lit Board and artwork. 0 turns the glow off; higher values make this phase shine more strongly."
 				value={value.bloom}
 				min={0}
 				max={4}
@@ -442,13 +442,13 @@ export const AtmosphereLightingFields = ({
 							</StudioFormSection>
 						);
 					})}
-					{pointPreview}
+					{phasePreview}
 				</div>
 			)}
 		</StudioFormDetailPanel>
 		<AtmosphereBackgroundFields
 			value={value.background}
-			preview={pointPreview}
+			preview={phasePreview}
 			onChangeFn={(background) =>
 				onChangeFn({
 					...value,
@@ -458,7 +458,7 @@ export const AtmosphereLightingFields = ({
 		/>
 		<FogFields
 			value={value.fog}
-			preview={pointPreview}
+			preview={phasePreview}
 			onChangeFn={(fog) =>
 				onChangeFn({
 					...value,
@@ -468,7 +468,7 @@ export const AtmosphereLightingFields = ({
 		/>
 		<SunMoonFields
 			value={value.body}
-			preview={pointPreview}
+			preview={phasePreview}
 			onChangeFn={(body) =>
 				onChangeFn({
 					...value,

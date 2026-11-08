@@ -879,7 +879,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			const driftOnly =
 				!crossfade &&
 				unchanged &&
-				(settings.lighting?.frames.length ?? 0) < 2 &&
+				(settings.lighting?.phases.length ?? 0) < 2 &&
 				settings.transition === undefined &&
 				profile.transition === undefined;
 			const snapshot = crossfade && handoff !== undefined;

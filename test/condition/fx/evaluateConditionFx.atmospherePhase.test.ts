@@ -8,20 +8,20 @@ import type { RuleSchema } from "~/rule/schema/RuleSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { evaluateFx, logicConfig, origin, snapshot } from "./evaluateConditionFx.test/fixture";
 
-type PointRule = Extract<
+type PhaseRule = Extract<
 	RuleSchema.Type,
 	{
-		type: "atmosphere-point";
+		type: "atmosphere-phase";
 	}
 >;
 const dark = logicConfig.atmospheres[0]!;
-const appearance = dark.lighting.frames[0]!.frame;
+const appearance = dark.lighting.phases[0]!.frame;
 const timeline = {
 	uid: "outdoor",
 	title: "Outdoors",
 	lighting: {
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
 				uid: "night",
 				title: "Night",
@@ -70,7 +70,7 @@ const config = {
 };
 
 const observeFx = (
-	rule: PointRule,
+	rule: PhaseRule,
 	world: RuntimeSchema.Type,
 	location?: typeof origin,
 	contextRuntime?: RuntimeSchema.Type,
@@ -81,13 +81,13 @@ const observeFx = (
 				uid: "observer",
 				conditions: [
 					{
-						uid: "point",
-						title: "Point",
+						uid: "phase",
+						title: "Phase",
 						root: rule,
 					},
 				],
 			},
-			conditionUid: "point",
+			conditionUid: "phase",
 			origin: location,
 			contextRuntime,
 		},
@@ -96,14 +96,14 @@ const observeFx = (
 	);
 
 const outdoor = {
-	type: "atmosphere-point",
+	type: "atmosphere-phase",
 	space: {
 		type: "origin",
 	},
 	atmosphereUid: timeline.uid,
-	pointUid: "noon",
+	phaseUid: "noon",
 	not: false,
-} satisfies PointRule;
+} satisfies PhaseRule;
 
 it("matches the last reached phase through daily blends, fractional midnight boundaries and instant cuts", () => {
 	const samples = [
@@ -145,13 +145,13 @@ it("matches the last reached phase through daily blends, fractional midnight bou
 		},
 	];
 	for (const { time, expected } of samples) {
-		const active = timeline.lighting.frames.filter(
+		const active = timeline.lighting.phases.filter(
 			({ uid }) =>
 				Effect.runSync(
 					observeFx(
 						{
 							...outdoor,
-							pointUid: uid,
+							phaseUid: uid,
 						},
 						{
 							...snapshot,
@@ -200,11 +200,11 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 					type: "space",
 					spaceUid: "home",
 				},
-			} satisfies PointRule;
+			} satisfies PhaseRule;
 			const target = {
 				...outdoor,
 				atmosphereUid: dark.uid,
-				pointUid: dark.lighting.frames[0]!.uid,
+				phaseUid: dark.lighting.phases[0]!.uid,
 			};
 			expect((yield* observeFx(global, world)).active).toBe(true);
 			expect((yield* observeFx(outdoor, world, room)).active).toBe(true);
@@ -223,7 +223,7 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 				(yield* observeFx(
 					{
 						...target,
-						pointUid: undefined,
+						phaseUid: undefined,
 					},
 					transition,
 					room,
@@ -255,8 +255,8 @@ it("observes the exact Space instance, keeps a handoff inactive, and samples the
 
 // Atmosphere-only gates must unlock without a timeline while preserving definition/context
 // admission; otherwise seasonal Conditions either never run or accept broken references.
-it("observes Atmosphere identity without a point or timeline, preserving admission and NOT", () => {
-	const { pointUid: _point, ...only } = outdoor;
+it("observes Atmosphere identity without a phase or timeline, preserving admission and NOT", () => {
+	const { phaseUid: _phase, ...only } = outdoor;
 	for (const time of [
 		0,
 		690,
@@ -298,13 +298,13 @@ it("observes Atmosphere identity without a point or timeline, preserving admissi
 						...entry,
 						lighting: {
 							...entry.lighting,
-							frames: [],
+							phases: [],
 						},
 					}
 				: entry,
 		),
 	};
-	const evaluateEmptyFx = (rule: PointRule) =>
+	const evaluateEmptyFx = (rule: PhaseRule) =>
 		evaluateFx(
 			{
 				definitions: {
@@ -324,7 +324,7 @@ it("observes Atmosphere identity without a point or timeline, preserving admissi
 			Effect.succeed(snapshot),
 		);
 	expect(Effect.runSync(evaluateEmptyFx(only)).active).toBe(true);
-	for (const pointUid of [
+	for (const phaseUid of [
 		"noon",
 		"",
 	]) {
@@ -332,12 +332,12 @@ it("observes Atmosphere identity without a point or timeline, preserving admissi
 			Effect.runSync(
 				evaluateEmptyFx({
 					...only,
-					pointUid,
+					phaseUid,
 				}).pipe(Effect.flip),
 			),
 		).toMatchObject({
-			reason: "missing-atmosphere-point",
-			pointUid,
+			reason: "missing-atmosphere-phase",
+			phaseUid,
 		});
 	}
 	expect(
@@ -388,7 +388,7 @@ it("observes Atmosphere identity without a point or timeline, preserving admissi
 			type: "space",
 			spaceUid: "home",
 		},
-	} satisfies PointRule;
+	} satisfies PhaseRule;
 	const { [origin.space]: _home, ...otherRooms } = snapshot.spaceUidByInstance;
 	const uninitialized = {
 		...snapshot,

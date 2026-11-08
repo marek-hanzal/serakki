@@ -1223,12 +1223,12 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 					)
 					.with(
 						{
-							type: "atmosphere-point",
+							type: "atmosphere-phase",
 						},
-						({ atmosphereUid, pointUid, space, not }) => {
+						({ atmosphereUid, phaseUid, space, not }) => {
 							const source = [
 								...rulePath,
-								pointUid === undefined ? "atmosphereUid" : "pointUid",
+								phaseUid === undefined ? "atmosphereUid" : "phaseUid",
 							];
 							edgeFn(
 								owner,
@@ -1236,13 +1236,13 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 									...rulePath,
 									"atmosphereUid",
 								]),
-								"rule-atmosphere-point",
+								"rule-atmosphere-phase",
 								source,
 								undefined,
 								{
 									not,
 									ruleIndex,
-									pointUid,
+									phaseUid,
 								},
 							);
 							if (space.type === "space") {

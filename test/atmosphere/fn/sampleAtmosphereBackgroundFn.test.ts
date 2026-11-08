@@ -16,14 +16,14 @@ it("keeps whole appearances and black endpoints weighted through a fixed transit
 		maxBrightness: 1,
 		saturation: 1,
 	};
-	const point = DefaultAtmosphereLighting.frames[4]!;
+	const phase = DefaultAtmosphereLighting.phases[4]!;
 	const night = {
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
-				...point,
+				...phase,
 				frame: {
-					...point.frame,
+					...phase.frame,
 					background: stars,
 				},
 			},

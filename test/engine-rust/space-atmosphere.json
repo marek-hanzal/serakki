@@ -25,7 +25,7 @@
 				"title": "Clear",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": []
+					"phases": []
 				}
 			},
 			{
@@ -33,7 +33,7 @@
 				"title": "Warm",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": []
+					"phases": []
 				}
 			},
 			{
@@ -41,7 +41,7 @@
 				"title": "Cold",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": []
+					"phases": []
 				}
 			}
 		],

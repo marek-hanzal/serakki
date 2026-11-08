@@ -60,7 +60,7 @@ const createConfigFn = (destination: SpaceDestinationSchema.Type) =>
 			{
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

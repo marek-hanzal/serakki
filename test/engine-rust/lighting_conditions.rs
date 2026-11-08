@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use serakki_engine_experiment::atmosphere_observation::matches_point;
+use serakki_engine_experiment::atmosphere_observation::matches_phase;
 use serakki_engine_experiment::condition::evaluate_condition_context;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
@@ -119,9 +119,9 @@ fn light_conditions_pin_sources_and_clock_but_admit_the_active_context_board() {
 }
 
 // Phase identity follows the shared clock even during visual daily blends. Fractional
-// midnight points, instant cuts and context handoffs must keep exact temporal boundaries.
+// midnight phases, instant cuts and context handoffs must keep exact temporal boundaries.
 #[test]
-fn point_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handoffs() {
+fn phase_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handoffs() {
     let (config, mut facts) = fixture(source());
     let mut context = facts.clone();
     context.time = GameTime::try_from(0.0).unwrap();
@@ -142,8 +142,8 @@ fn point_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
         facts.time = GameTime::try_from(time).unwrap();
         let selected: Vec<_> = ["night", "noon", "evening"]
             .into_iter()
-            .filter(|point| {
-                matches_point(&config, &facts, &context, HOME, "cycle", Some(point)).unwrap()
+            .filter(|phase| {
+                matches_phase(&config, &facts, &context, HOME, "cycle", Some(phase)).unwrap()
             })
             .collect();
         assert_eq!(
@@ -153,7 +153,7 @@ fn point_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
         );
     }
     assert!(
-        !matches_point(
+        !matches_phase(
             &config,
             &facts,
             &context,
@@ -163,13 +163,13 @@ fn point_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
         )
         .unwrap()
     );
-    assert!(matches_point(&config, &facts, &context, REMOTE, "blue", Some("all-blue")).unwrap());
+    assert!(matches_phase(&config, &facts, &context, REMOTE, "blue", Some("all-blue")).unwrap());
     facts.time = GameTime::try_from(720.0).unwrap();
     context.atmosphere_by_space = Some(serde_json::from_value(json!({ (HOME): {
         "atmosphereUid":"blue","transition":{"fromAtmosphereUid":"cycle","duration":2.0,"elapsed":1.0}
     } })).unwrap());
     assert!(!evaluate(&config, &facts, &context, "cycle-noon"));
-    assert!(!matches_point(&config, &facts, &context, HOME, "blue", Some("all-blue")).unwrap());
+    assert!(!matches_phase(&config, &facts, &context, HOME, "blue", Some("all-blue")).unwrap());
     facts.items.retain(|item| item.id != "red-home");
     let left = read_tile_lighting(&config, &facts, &context, &origin(0))
         .unwrap()
@@ -209,37 +209,37 @@ fn point_conditions_use_the_pinned_clock_through_daily_blends_but_exclude_handof
         .iter_mut()
         .find(|atmosphere| atmosphere["uid"] == "cycle")
         .expect("Cycle exists");
-    let mut edge = cycle["lighting"]["frames"][0].clone();
+    let mut edge = cycle["lighting"]["phases"][0].clone();
     edge["time"] = json!(0.0001);
     edge["blend"]["duration"] = json!(0.00035);
     edge["frame"]["board"] = json!({ "color": "#000000", "intensity": 1 });
-    let mut previous = cycle["lighting"]["frames"][1].clone();
+    let mut previous = cycle["lighting"]["phases"][1].clone();
     previous["blend"]["duration"] = json!(0);
     previous["frame"]["board"] = json!({ "color": "#FFFFFF", "intensity": 1 });
-    cycle["lighting"]["frames"] = json!([edge, previous]);
+    cycle["lighting"]["phases"] = json!([edge, previous]);
     source["config"]["items"]["observer"]["conditions"].as_array_mut().expect("Observer Conditions exist")
         .push(json!({ "uid": "fractional-opening", "title": "Fractional opening", "root": { "type": "illumination", "min": 0.1 } }));
     let (config, facts) = fixture(source.clone());
     assert!(evaluate(&config, &facts, &facts, "fractional-opening"));
 
-    // Raw authored point precision belongs to GameTime admission, unlike the duration.
-    // A point that normalizes to 0.0001 is already settled at that exact pinned time.
+    // Raw authored phase precision belongs to GameTime admission, unlike the duration.
+    // A phase that normalizes to 0.0001 is already settled at that exact pinned time.
     source["config"]["atmospheres"]
         .as_array_mut()
         .expect("Atmospheres exist")
         .iter_mut()
         .find(|atmosphere| atmosphere["uid"] == "cycle")
-        .expect("Cycle exists")["lighting"]["frames"][0]["time"] = json!(0.000149);
+        .expect("Cycle exists")["lighting"]["phases"][0]["time"] = json!(0.000149);
     let (config, mut facts) = fixture(source);
     facts.time = GameTime::try_from(0.0001).expect("Pinned clock is admitted");
     assert!(
-        matches_point(&config, &facts, &facts, HOME, "cycle", Some("night"))
-            .expect("Point time normalizes before sampling")
+        matches_phase(&config, &facts, &facts, HOME, "cycle", Some("night"))
+            .expect("Phase time normalizes before sampling")
     );
 }
 
-// The separate Rust decoder/admission path must accept omission, including no frames,
-// without accepting a broken explicit reference or emitting an invented point diagnostic.
+// The separate Rust decoder/admission path must accept omission, including no phases,
+// without accepting a broken explicit reference or emitting an invented phase diagnostic.
 #[test]
 fn atmosphere_only_admits_empty_timelines_and_preserves_reference_diagnostics() {
     let mut source = source();
@@ -247,20 +247,20 @@ fn atmosphere_only_admits_empty_timelines_and_preserves_reference_diagnostics() 
         .as_array_mut()
         .unwrap()
         .push(json!({
-            "uid": "empty", "title": "Empty", "lighting": {"shadowCapacity": 1, "frames": []}
+            "uid": "empty", "title": "Empty", "lighting": {"shadowCapacity": 1, "phases": []}
         }));
     let conditions = source["config"]["items"]["observer"]["conditions"]
         .as_array_mut()
         .unwrap();
-    for (uid, atmosphere, point) in [
+    for (uid, atmosphere, phase) in [
         ("only", "empty", None),
-        ("broken-point", "empty", Some("missing")),
+        ("broken-phase", "empty", Some("missing")),
         ("empty-string", "empty", Some("")),
         ("broken-atmosphere", "missing", None),
     ] {
-        let mut rule = json!({"type":"atmosphere-point", "space":{"type":"origin"}, "atmosphereUid":atmosphere});
-        if let Some(point) = point {
-            rule["pointUid"] = json!(point);
+        let mut rule = json!({"type":"atmosphere-phase", "space":{"type":"origin"}, "atmosphereUid":atmosphere});
+        if let Some(phase) = phase {
+            rule["phaseUid"] = json!(phase);
         }
         conditions.push(json!({"uid":uid, "title":uid, "root":rule}));
     }
@@ -275,9 +275,9 @@ fn atmosphere_only_admits_empty_timelines_and_preserves_reference_diagnostics() 
         .iter()
         .find(|item| item.id == "observer")
         .unwrap();
-    for (condition, reason, point) in [
-        ("broken-point", "missing-atmosphere-point", Some("missing")),
-        ("empty-string", "missing-atmosphere-point", Some("")),
+    for (condition, reason, phase) in [
+        ("broken-phase", "missing-atmosphere-phase", Some("missing")),
+        ("empty-string", "missing-atmosphere-phase", Some("")),
         ("broken-atmosphere", "missing-atmosphere", None),
     ] {
         let error = evaluate_condition_context(
@@ -293,11 +293,11 @@ fn atmosphere_only_admits_empty_timelines_and_preserves_reference_diagnostics() 
         let wire = serde_json::to_value(error).unwrap();
         assert_eq!(wire["domainData"]["reason"], json!(reason));
         assert_eq!(
-            wire["domainData"].get("pointUid"),
-            point.map(|point| json!(point)).as_ref()
+            wire["domainData"].get("phaseUid"),
+            phase.map(|phase| json!(phase)).as_ref()
         );
     }
-    assert!(!matches_point(&config, &facts, &facts, UNINITIALIZED, "empty", None).unwrap());
+    assert!(!matches_phase(&config, &facts, &facts, UNINITIALIZED, "empty", None).unwrap());
     let mut context = facts.clone();
     context.atmosphere_by_space = Some(serde_json::from_value(json!({(HOME): {
         "atmosphereUid":"empty", "transition":{"fromAtmosphereUid":"blue", "duration":2.0, "elapsed":1.0}

@@ -80,7 +80,7 @@ const createLifecycleConfig = ({
 				title: "Default",
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 			},
 		],

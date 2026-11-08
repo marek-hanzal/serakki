@@ -17,7 +17,7 @@ export interface GraphDiscoveryEdge {
 		| "role"
 		| "boardLocal"
 		| "not"
-		| "pointUid"
+		| "phaseUid"
 		| "conditionField"
 		| "outcomeConditionField"
 	> & {

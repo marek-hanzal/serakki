@@ -35,7 +35,7 @@ export const compileGraphAuditFn = (
 					"artwork-condition",
 					"move-target",
 					"rule-space",
-					"rule-atmosphere-point",
+					"rule-atmosphere-phase",
 					"rule-counter",
 					"line-condition",
 					"outcome-set-condition",

@@ -24,7 +24,7 @@
 			"title": "Atmosphere 0",
 			"lighting": {
 				"shadowCapacity": 1,
-				"frames": []
+				"phases": []
 			}
 		},
 		{
@@ -32,7 +32,7 @@
 			"title": "Atmosphere 1",
 			"lighting": {
 				"shadowCapacity": 1,
-				"frames": [
+				"phases": [
 					{
 						"uid": "all-day",
 						"title": "All day",

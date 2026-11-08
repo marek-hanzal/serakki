@@ -8,19 +8,19 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import type { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
-it("protects the exact point, Atmosphere and named Space referenced by Item Rules", async () => {
-	for (const pointUid of [
+it("protects the exact phase, Atmosphere and named Space referenced by Item Rules", async () => {
+	for (const phaseUid of [
 		undefined,
-		DefaultAtmosphereLighting.frames[0]!.uid,
+		DefaultAtmosphereLighting.phases[0]!.uid,
 	]) {
 		const config = structuredClone(studioTestPayload.config);
-		const point = DefaultAtmosphereLighting.frames[0];
-		if (point === undefined) throw new Error("Missing default Atmosphere point");
-		// The same local point UID in a different Atmosphere cannot satisfy this reference.
+		const phase = DefaultAtmosphereLighting.phases[0];
+		if (phase === undefined) throw new Error("Missing default Atmosphere phase");
+		// The same local phase UID in a different Atmosphere cannot satisfy this reference.
 		const lighting = {
 			shadowCapacity: 1,
-			frames: [
-				point,
+			phases: [
+				phase,
 			],
 		};
 		config.atmospheres.push(
@@ -45,13 +45,13 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 				title: "Calendar group",
 				children: [
 					{
-						type: "atmosphere-point",
+						type: "atmosphere-phase",
 						space: {
 							type: "space",
 							spaceUid: "remote",
 						},
 						atmosphereUid: "calendar",
-						pointUid,
+						phaseUid,
 						not: false,
 					},
 				],
@@ -80,7 +80,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 				ownerKind: "item",
 				conditionUid: condition.uid,
 				ruleSetUid: "group:calendar",
-				pointUid,
+				phaseUid,
 			},
 		]);
 		const saved = serializeGameConfigFn(created.config);
@@ -96,7 +96,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 		const candidates = [
 			{
 				field: [
-					"pointUid",
+					"phaseUid",
 				],
 				config: {
 					...saved,
@@ -106,7 +106,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 									...entry,
 									lighting: {
 										...lighting,
-										frames: [],
+										phases: [],
 									},
 								}
 							: entry,
@@ -134,7 +134,7 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 			},
 		];
 		for (const candidate of candidates.filter(
-			({ field }) => pointUid !== undefined || field[0] !== "pointUid",
+			({ field }) => phaseUid !== undefined || field[0] !== "phaseUid",
 		))
 			await expect(
 				Effect.runPromise(
@@ -153,8 +153,8 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);
-		if (pointUid === undefined) {
-			const savedWithoutPoints = await Effect.runPromise(
+		if (phaseUid === undefined) {
+			const savedWithoutPhases = await Effect.runPromise(
 				repository.replaceConfigFx({
 					projectId: created.projectId,
 					expectedRevision: created.revision,
@@ -162,14 +162,15 @@ it("protects the exact point, Atmosphere and named Space referenced by Item Rule
 				}),
 			);
 			const reloaded = await Effect.runPromise(repository.readProjectFx(created.projectId));
-			expect(reloaded.config).toEqual(savedWithoutPoints.config);
-			expect(reloaded.revision).toBe(savedWithoutPoints.revision);
+			if (reloaded === null) throw new Error("Saved project is missing");
+			expect(reloaded.config).toEqual(savedWithoutPhases.config);
+			expect(reloaded.revision).toBe(savedWithoutPhases.revision);
 			expect(
-				reloaded.config.atmospheres.find(({ uid }) => uid === "calendar")?.lighting.frames,
+				reloaded.config.atmospheres.find(({ uid }) => uid === "calendar")?.lighting.phases,
 			).toEqual([]);
 			expect(readAtmosphereRuleReferencesFn(reloaded.config, "calendar")).toMatchObject([
 				{
-					pointUid: undefined,
+					phaseUid: undefined,
 				},
 			]);
 		}

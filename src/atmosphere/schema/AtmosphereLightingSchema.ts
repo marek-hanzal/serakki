@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { AtmosphereTimelineFrameSchema } from "~/atmosphere/schema/AtmosphereTimelineFrameSchema";
+import { AtmospherePhaseSchema } from "~/atmosphere/schema/AtmospherePhaseSchema";
 
-/** An empty timeline supplies no ambient light; one frame supplies a constant appearance. */
+/** An empty timeline supplies no ambient light; one phase supplies a constant appearance. */
 export const AtmosphereLightingSchema = z
 	.object({
 		shadowCapacity: z
@@ -19,34 +19,34 @@ export const AtmosphereLightingSchema = z
 			.describe(
 				"Shared horizontal Background drift period in game hours per Material repeat. Omission or 0 disables drift; 24 moves one tile per game day.",
 			),
-		frames: z
-			.array(AtmosphereTimelineFrameSchema)
+		phases: z
+			.array(AtmospherePhaseSchema)
 			.describe(
-				"Daily points in ascending time order. Each blend must fit between the preceding point and its target, including across midnight.",
+				"Daily phases in ascending time order. Each blend must fit between the preceding phase and its target, including across midnight.",
 			),
 	})
 	.strict()
-	.superRefine(({ frames }, context) => {
-		const pointUids = new Set<string>();
-		for (const [index, point] of frames.entries()) {
-			if (pointUids.has(point.uid))
+	.superRefine(({ phases }, context) => {
+		const phaseUids = new Set<string>();
+		for (const [index, phase] of phases.entries()) {
+			if (phaseUids.has(phase.uid))
 				context.addIssue({
 					code: "custom",
 					path: [
-						"frames",
+						"phases",
 						index,
 						"uid",
 					],
-					message: "Point UIDs must be unique within an Atmosphere.",
+					message: "Phase UIDs must be unique within an Atmosphere.",
 				});
-			pointUids.add(point.uid);
-			const preceding = frames.at(index - 1);
-			if (preceding === undefined || frames.length === 1) continue;
-			if (index > 0 && point.time <= preceding.time) {
+			phaseUids.add(phase.uid);
+			const preceding = phases.at(index - 1);
+			if (preceding === undefined || phases.length === 1) continue;
+			if (index > 0 && phase.time <= preceding.time) {
 				context.addIssue({
 					code: "custom",
 					path: [
-						"frames",
+						"phases",
 						index,
 						"time",
 					],
@@ -54,17 +54,17 @@ export const AtmosphereLightingSchema = z
 				});
 				continue;
 			}
-			const gap = point.time - preceding.time + (index === 0 ? 1440 : 0);
-			if (Math.round(point.blend.duration * 10000) > Math.round(gap * 10000))
+			const gap = phase.time - preceding.time + (index === 0 ? 1440 : 0);
+			if (Math.round(phase.blend.duration * 10000) > Math.round(gap * 10000))
 				context.addIssue({
 					code: "custom",
 					path: [
-						"frames",
+						"phases",
 						index,
 						"blend",
 						"duration",
 					],
-					message: "The blend must fit between this point and the preceding point.",
+					message: "The blend must fit between this phase and the preceding phase.",
 				});
 		}
 	})

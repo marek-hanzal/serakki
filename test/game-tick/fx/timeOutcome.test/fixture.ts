@@ -113,7 +113,7 @@ export const createTimeOutcomeConfigFn = (path: TimeOutcomePath) => {
 				title: "Storm",
 				lighting: {
 					shadowCapacity: 1,
-					frames: [
+					phases: [
 						{
 							uid: "point-0",
 							title: "All day",

@@ -209,10 +209,10 @@ export const StudioAtmospheres = createClientOnlyFn(() => {
 										</span>
 										<span className="flex items-center gap-1.5 text-sm font-normal text-muted">
 											<span>
-												{match(atmosphere.lighting.frames.length)
+												{match(atmosphere.lighting.phases.length)
 													.with(0, () => "Off")
 													.with(1, () => "All day")
-													.otherwise((count) => `${count} points`)}
+													.otherwise((count) => `${count} phases`)}
 											</span>
 											<span>·</span>
 											<span>

@@ -716,31 +716,32 @@
 					"minimum": 0,
 					"maximum": 240
 				},
-				"frames": {
+				"phases": {
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/AtmosphereTimelineFrameSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/AtmospherePhaseSchema"
 					},
-					"description": "Daily points in ascending time order. Each blend must fit between the preceding point and its target, including across midnight."
+					"description": "Daily phases in ascending time order. Each blend must fit between the preceding phase and its target, including across midnight."
 				}
 			},
 			"required": [
 				"shadowCapacity",
-				"frames"
+				"phases"
 			],
 			"additionalProperties": false
 		},
-		"AtmosphereTimelineFrameSchema": {
+		"AtmospherePhaseSchema": {
 			"type": "object",
 			"properties": {
 				"uid": {
-					"description": "The immutable point identity within this Atmosphere.",
+					"description": "The immutable phase identity within this Atmosphere.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"title": {
 					"$ref": "urn:serakki:schema:project#/$defs/TitleSchema"
 				},
 				"time": {
+					"description": "Inclusive start of this phase in daily game minutes.",
 					"$ref": "urn:serakki:schema:project#/$defs/GameTimeSchema"
 				},
 				"frame": {
@@ -753,7 +754,7 @@
 							"type": "number",
 							"minimum": 0,
 							"exclusiveMaximum": 1440,
-							"description": "Game minutes leading up to this point. Zero applies the appearance at its time."
+							"description": "Game minutes leading up to this phase. Zero applies the appearance at its time."
 						}
 					},
 					"required": [
@@ -770,7 +771,7 @@
 				"blend"
 			],
 			"additionalProperties": false,
-			"description": "The exact appearance at one time and the incoming blend that finishes there."
+			"description": "A named Atmosphere phase, its start time, visual appearance and incoming blend that finishes at that start."
 		},
 		"GameTimeSchema": {
 			"type": "number",
@@ -834,7 +835,7 @@
 			"type": "object",
 			"properties": {
 				"ambientColor": {
-					"description": "Independent ambient color of ground mist. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
+					"description": "Independent ambient color of ground fog. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
 					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereColorSchema"
 				},
 				"density": {
@@ -1726,7 +1727,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/rule.IlluminationSchema"
 				},
 				{
-					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePointSchema"
+					"$ref": "urn:serakki:schema:project#/$defs/rule.AtmospherePhaseSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/rule.TimeSchema"
@@ -2092,12 +2093,12 @@
 				"illumination-range-bound-ordering"
 			]
 		},
-		"rule.AtmospherePointSchema": {
+		"rule.AtmospherePhaseSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
 					"type": "string",
-					"const": "atmosphere-point"
+					"const": "atmosphere-phase"
 				},
 				"space": {
 					"oneOf": [
@@ -2137,8 +2138,8 @@
 				"atmosphereUid": {
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
-				"pointUid": {
-					"description": "Optional exact point UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
+				"phaseUid": {
+					"description": "Optional exact phase UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"not": {
@@ -2157,7 +2158,7 @@
 				"atmosphereUid"
 			],
 			"additionalProperties": false,
-			"description": "Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted point ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space."
+			"description": "Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted phase ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space."
 		},
 		"rule.TimeSchema": {
 			"type": "object",

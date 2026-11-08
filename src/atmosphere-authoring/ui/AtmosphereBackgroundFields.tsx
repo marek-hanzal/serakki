@@ -26,7 +26,7 @@ const defaultBackground = {
 	saturation: 1,
 } satisfies AtmosphereBackgroundSchema.Type;
 
-/** Edits one timeline point's background appearance. */
+/** Edits one timeline phase's background appearance. */
 export const AtmosphereBackgroundFields = ({
 	value,
 	preview,
@@ -182,7 +182,7 @@ export const AtmosphereBackgroundFields = ({
 					{hasBloom ? (
 						<StudioNumberControl
 							label="Bloom"
-							description="Multiplies this point's existing Material halos. Use 0 to turn them off, 1 to preserve their intensity, or up to 4 to increase it. Material owns the maps, tint and halo radius."
+							description="Multiplies this phase's existing Material halos. Use 0 to turn them off, 1 to preserve their intensity, or up to 4 to increase it. Material owns the maps, tint and halo radius."
 							value={background.bloom}
 							min={0}
 							max={4}

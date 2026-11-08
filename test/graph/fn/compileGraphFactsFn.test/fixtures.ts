@@ -78,7 +78,7 @@ export const configFn = (items: Record<string, unknown>, extra: Record<string, u
 			{
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

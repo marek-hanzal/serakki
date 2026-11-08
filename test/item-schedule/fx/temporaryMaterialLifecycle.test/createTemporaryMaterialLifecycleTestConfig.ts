@@ -54,7 +54,7 @@ export const createTemporaryMaterialLifecycleTestConfig = (runtimeMs = 1_000, qu
 			{
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

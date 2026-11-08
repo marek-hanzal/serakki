@@ -190,7 +190,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							`Atmospheres: ${project.config.atmospheres.length}; matched: ${matches.length}; page: ${input.page}; returned: ${entries.length}`,
 							...rows.map(
 								({ entry, read }) =>
-									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.frames.length} timeline points\n  Read: ${formatMcpToolCallFn(read)}`,
+									`- ${readSingleLineValueFn(entry.title)} [${readSingleLineValueFn(entry.uid)}] · ${entry.lighting.phases.length} timeline phases\n  Read: ${formatMcpToolCallFn(read)}`,
 							),
 							...pageLines,
 						].join("\n");
@@ -201,7 +201,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 							entries.map(({ uid, title, lighting }) => ({
 								uid,
 								title,
-								timelinePoints: lighting.frames.length,
+								timelinePhases: lighting.phases.length,
 							})),
 							rows.map(({ read }) => read),
 						);
@@ -214,7 +214,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Read one Atmosphere and the project token. Text lists timeline points, Space assignments and Atmosphere Rules; json returns {token,atmosphere}.",
+				"Read one Atmosphere and the project token. Text lists timeline phases, Space assignments and Atmosphere Rules; json returns {token,atmosphere}.",
 			inputSchema: yield* createCatalogInputSchemaFx(AtmosphereReadInputSchema),
 		},
 		async ({ atmosphereUid, format, token, collection }) =>
@@ -250,8 +250,8 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 					const text = [
 						`Atmosphere: ${readSingleLineValueFn(atmosphere.title)} [${readSingleLineValueFn(atmosphere.uid)}]`,
 						`Token: ${project.token}`,
-						`Timeline points: ${atmosphere.lighting.frames.length}`,
-						...atmosphere.lighting.frames.map(
+						`Timeline phases: ${atmosphere.lighting.phases.length}`,
+						...atmosphere.lighting.phases.map(
 							({ uid, title, time, blend, frame }) =>
 								`- ${readSingleLineValueFn(title)} [${readSingleLineValueFn(uid)}] · ${formatGameTimeFn(time)} · blend ${formatGameTimeFn(blend.duration)} · Board AO ${frame.boardOcclusionColor ?? "#FFFFFF"}`,
 						),
@@ -274,9 +274,9 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 								conditionUid,
 								ruleSetUid,
 								ruleIndex,
-								pointUid,
+								phaseUid,
 							}) =>
-								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · ${pointUid === undefined ? "Atmosphere only" : `point ${readSingleLineValueFn(pointUid)}`}`,
+								`- ${ownerKind} ${readSingleLineValueFn(ownerTitle)} [${readSingleLineValueFn(ownerUid)}] · Condition ${readSingleLineValueFn(conditionUid)}${ruleSetUid === undefined ? "" : ` · Group ${readSingleLineValueFn(ruleSetUid)}`} · Rule ${ruleIndex + 1} · ${phaseUid === undefined ? "Atmosphere only" : `phase ${readSingleLineValueFn(phaseUid)}`}`,
 						),
 					].join("\n");
 					return readAuthoringTextResultFn(text, project.token);
@@ -333,7 +333,7 @@ export const registerAtmosphereToolsFx = Effect.fn("registerAtmosphereToolsFx")(
 		"edit_atmosphere",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing point UIDs when renaming or retiming them. Atmosphere Rules block removing referenced points. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
+			description: `Edit an Atmosphere name and/or replace its complete lighting treatment using the current project token. Omitted fields are preserved. Keep existing phase UIDs when renaming or retiming them. Atmosphere Rules block removing referenced phases. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditAtmosphereInputSchema))}.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>

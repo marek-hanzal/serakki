@@ -4,7 +4,7 @@ import { AtmosphereColorSchema } from "~/atmosphere/schema/AtmosphereColorSchema
 export const AtmosphereFogSchema = z
 	.object({
 		ambientColor: AtmosphereColorSchema.describe(
-			"Independent ambient color of ground mist. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
+			"Independent ambient color of ground fog. Its strength follows Board ambient intensity; Item lights add their own colors directly.",
 		),
 		density: z
 			.number()

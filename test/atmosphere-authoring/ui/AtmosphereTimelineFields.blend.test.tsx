@@ -25,12 +25,12 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("rejects overlapping transitions and retains the accepted duration until a valid edit", async () => {
 	const initial: AtmosphereLightingSchema.Type = {
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			0,
 			360,
 		].map((time, index) => ({
-			uid: `point-${index}`,
-			title: `Point ${index}`,
+			uid: `phase-${index}`,
+			title: `Phase ${index}`,
 			time,
 			blend: {
 				duration: 0,
@@ -58,7 +58,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 			<StudioFormPanels title="Atmosphere">
 				<AtmosphereTimelineFields
 					value={value}
-					initialPointUid="point-1"
+					initialPhaseUid="phase-1"
 					onChangeFn={setValueFn}
 				/>
 			</StudioFormPanels>
@@ -125,7 +125,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 		const panel = durationFn().closest('[data-ui="StudioFormPanel"]');
 
 		await commitDurationFn("00:45");
-		expect(current.frames[1].blend).toEqual({
+		expect(current.phases[1].blend).toEqual({
 			duration: 45,
 		});
 		expect(durationFn().closest('[data-ui="StudioFormPanel"]')).toBe(panel);
@@ -136,7 +136,7 @@ it("rejects overlapping transitions and retains the accepted duration until a va
 		expect(durationFn().dataset.uiInvalid).toBe("true");
 		await commitDurationFn("00:00");
 		expect(durationFn().dataset.uiInvalid).toBe("false");
-		expect(current.frames[1].blend).toEqual({
+		expect(current.phases[1].blend).toEqual({
 			duration: 0,
 		});
 	} finally {

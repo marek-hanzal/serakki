@@ -15706,7 +15706,7 @@
 				"title": "Default",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "midnight",
 							"title": "Midnight",

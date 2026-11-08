@@ -4,9 +4,9 @@ import type { createAtmospherePreviewFx } from "~/atmosphere-authoring/fx/create
 export const MaterialThumbnailLighting = {
 	lighting: {
 		shadowCapacity: 1,
-		frames: [
+		phases: [
 			{
-				uid: "point-0",
+				uid: "phase-0",
 				title: "All day",
 				time: 0,
 				blend: {

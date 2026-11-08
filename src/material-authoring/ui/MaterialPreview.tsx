@@ -59,9 +59,9 @@ export const MaterialPreview = ({
 		() =>
 			({
 				shadowCapacity: 1,
-				frames: [
+				phases: [
 					{
-						uid: "point-0",
+						uid: "phase-0",
 						title: "All day",
 						time: 0,
 						blend: {

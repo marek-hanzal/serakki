@@ -112,7 +112,7 @@ const entryFn = (tutorialSeen: boolean, introduction = "An authored letter."): G
 			{
 				lighting: {
 					shadowCapacity: 1,
-					frames: [],
+					phases: [],
 				},
 				uid: "atmosphere:default",
 				title: "Default",

@@ -46,13 +46,13 @@ export namespace compileConditionFn {
 				readonly type: "condition-error";
 				readonly issue: Pick<
 					ConditionEvaluationError,
-					"ruleSetUid" | "ruleIndex" | "spaceUid" | "atmosphereUid" | "pointUid" | "group"
+					"ruleSetUid" | "ruleIndex" | "spaceUid" | "atmosphereUid" | "phaseUid" | "group"
 				> & {
 					readonly reason:
 						| "empty-ruleset"
 						| "missing-space"
 						| "missing-atmosphere"
-						| "missing-atmosphere-point"
+						| "missing-atmosphere-phase"
 						| "missing-group";
 				};
 		  };
@@ -254,9 +254,9 @@ const readRuleAdmissionFn = (
 		)
 		.with(
 			{
-				type: "atmosphere-point",
+				type: "atmosphere-phase",
 			},
-			({ space, atmosphereUid, pointUid }) => {
+			({ space, atmosphereUid, phaseUid }) => {
 				const { spatial, spaceUid } = match(space)
 					.with(
 						{
@@ -281,16 +281,16 @@ const readRuleAdmissionFn = (
 				let reason:
 					| "missing-space"
 					| "missing-atmosphere"
-					| "missing-atmosphere-point"
+					| "missing-atmosphere-phase"
 					| undefined;
 				if (spaceUid !== undefined && !config.spaces.some(({ uid }) => uid === spaceUid))
 					reason = "missing-space";
 				else if (atmosphere === undefined) reason = "missing-atmosphere";
 				else if (
-					pointUid !== undefined &&
-					!atmosphere.lighting.frames.some(({ uid }) => uid === pointUid)
+					phaseUid !== undefined &&
+					!atmosphere.lighting.phases.some(({ uid }) => uid === phaseUid)
 				)
-					reason = "missing-atmosphere-point";
+					reason = "missing-atmosphere-phase";
 				return {
 					spatial,
 					failure:
@@ -302,7 +302,7 @@ const readRuleAdmissionFn = (
 										reason,
 										spaceUid,
 										atmosphereUid,
-										pointUid,
+										phaseUid,
 									},
 								} satisfies DefinitionFailure),
 				};

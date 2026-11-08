@@ -32,11 +32,11 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 export const StudioAtmosphereDetail = ({
 	atmosphere,
 	section,
-	pointUid,
+	phaseUid,
 }: {
 	readonly atmosphere: AtmosphereSchema.Type;
 	readonly section: (typeof AtmosphereSectionOptions)[number]["value"];
-	readonly pointUid?: string;
+	readonly phaseUid?: string;
 }) => {
 	const { projectId } = useStudioProject();
 	const studioEntry = useStudioEntry();
@@ -58,7 +58,7 @@ export const StudioAtmosphereDetail = ({
 		readonly uid?: string;
 	}>();
 	const selectedUid =
-		selected !== undefined && selected.seed === pointUid ? selected.uid : pointUid;
+		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
 	const params = {
 		projectId,
 		atmosphereUid: atmosphere.uid,
@@ -66,7 +66,7 @@ export const StudioAtmosphereDetail = ({
 	const { lighting } = atmosphere;
 	const openSectionFn = (
 		section: (typeof AtmosphereSectionOptions)[number]["value"],
-		pointUid?: string,
+		phaseUid?: string,
 	) => {
 		if (!canActFn()) return;
 		setSelectedFn(undefined);
@@ -75,7 +75,7 @@ export const StudioAtmosphereDetail = ({
 			params,
 			search: {
 				section,
-				pointUid,
+				phaseUid,
 			},
 			replace: true,
 		});
@@ -111,7 +111,7 @@ export const StudioAtmosphereDetail = ({
 								params={params}
 								search={{
 									section,
-									pointUid: section === "timeline" ? selectedUid : undefined,
+									phaseUid: section === "timeline" ? selectedUid : undefined,
 								}}
 								ref={editActionRef}
 								onClick={(event) => {
@@ -170,19 +170,19 @@ export const StudioAtmosphereDetail = ({
 							lighting={lighting}
 							time={previewTime}
 							onTimeChangeFn={setPreviewTimeFn}
-							onPointOpenFn={(uid) => openSectionFn("timeline", uid)}
+							onPhaseOpenFn={(uid) => openSectionFn("timeline", uid)}
 						/>
 					</div>
 				))
 				.with("timeline", () => (
 					<StudioFormPanels title="Timeline">
 						<AtmosphereTimelineFields
-							key={pointUid}
+							key={phaseUid}
 							value={lighting}
-							initialPointUid={pointUid}
-							onPointSelectFn={(uid) =>
+							initialPhaseUid={phaseUid}
+							onPhaseSelectFn={(uid) =>
 								setSelectedFn({
-									seed: pointUid,
+									seed: phaseUid,
 									uid,
 								})
 							}

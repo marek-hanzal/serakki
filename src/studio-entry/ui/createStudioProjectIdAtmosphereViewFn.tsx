@@ -22,7 +22,7 @@ export const createStudioProjectIdAtmosphereViewFn = createClientOnlyFn(
 		component: () => {
 			const route = getRouteApi(routeId);
 			const { atmosphereUid } = route.useParams();
-			const { section = "general", pointUid } = route.useSearch();
+			const { section = "general", phaseUid } = route.useSearch();
 			const project = useStudioProject();
 			const studioEntry = useStudioEntry();
 			const atmosphere = project.config.atmospheres.find(({ uid }) => uid === atmosphereUid);
@@ -54,14 +54,14 @@ export const createStudioProjectIdAtmosphereViewFn = createClientOnlyFn(
 					atmosphereUid={atmosphereUid}
 					atmosphere={source}
 					section={section === "timeline" ? "timeline" : "general"}
-					pointUid={pointUid}
+					phaseUid={phaseUid}
 				/>
 			) : (
 				<StudioAtmosphereDetail
 					key={identity}
 					atmosphere={source}
 					section={section}
-					pointUid={pointUid}
+					phaseUid={phaseUid}
 				/>
 			);
 		},

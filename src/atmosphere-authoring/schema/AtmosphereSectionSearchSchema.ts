@@ -10,7 +10,7 @@ export const AtmosphereSectionSearchSchema = z.object({
 		])
 		.optional()
 		.catch(undefined),
-	pointUid: IdSchema.optional().catch(undefined),
+	phaseUid: IdSchema.optional().catch(undefined),
 });
 
 export type AtmosphereSectionSearchSchema = typeof AtmosphereSectionSearchSchema;

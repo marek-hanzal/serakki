@@ -14981,7 +14981,7 @@
 				"lighting": {
 					"shadowCapacity": 1,
 					"backgroundPeriod": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "midnight",
 							"title": "Midnight",
@@ -15312,7 +15312,7 @@
 				"title": "Gallery",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "all-day",
 							"title": "All day",
@@ -15342,7 +15342,7 @@
 				"title": "Inventory",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "all-day",
 							"title": "All day",
@@ -15372,7 +15372,7 @@
 				"title": "Castle",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "all-day",
 							"title": "All day",
@@ -15402,7 +15402,7 @@
 				"title": "Mines",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "all-day",
 							"title": "All day",

@@ -25,7 +25,7 @@
 				"title": "Dark",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "night",
 							"title": "night",
@@ -55,7 +55,7 @@
 				"title": "Blue",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "all-blue",
 							"title": "all-blue",
@@ -85,7 +85,7 @@
 				"title": "Cycle",
 				"lighting": {
 					"shadowCapacity": 1,
-					"frames": [
+					"phases": [
 						{
 							"uid": "night",
 							"title": "night",
@@ -218,12 +218,12 @@
 						"uid": "cycle-noon",
 						"title": "Cycle noon",
 						"root": {
-							"type": "atmosphere-point",
+							"type": "atmosphere-phase",
 							"space": {
 								"type": "origin"
 							},
 							"atmosphereUid": "cycle",
-							"pointUid": "noon"
+							"phaseUid": "noon"
 						}
 					}
 				],

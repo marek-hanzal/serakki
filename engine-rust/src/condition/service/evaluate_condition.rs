@@ -74,10 +74,10 @@ enum Rule {
         min: Option<f64>,
         max: Option<f64>,
     },
-    AtmospherePoint {
-        space: PointSpace,
+    AtmospherePhase {
+        space: PhaseSpace,
         atmosphere_uid: String,
-        point_uid: Option<String>,
+        phase_uid: Option<String>,
     },
 }
 
@@ -118,7 +118,7 @@ enum CellExpectation {
     rename_all = "kebab-case",
     rename_all_fields = "camelCase"
 )]
-enum PointSpace {
+enum PhaseSpace {
     Origin,
     Space { space_uid: String },
 }
@@ -155,11 +155,11 @@ fn condition_error(
         ConditionFailure::MissingAtmosphere { atmosphere_uid, .. } => {
             format!("missing-atmosphere {atmosphere_uid}")
         }
-        ConditionFailure::MissingAtmospherePoint {
+        ConditionFailure::MissingAtmospherePhase {
             atmosphere_uid,
-            point_uid,
+            phase_uid,
             ..
-        } => format!("missing-atmosphere-point {atmosphere_uid}:{point_uid}"),
+        } => format!("missing-atmosphere-phase {atmosphere_uid}:{phase_uid}"),
     };
     EngineError::domain(
         DomainError::ConditionEvaluation {
@@ -225,16 +225,16 @@ fn admit_selector(
     }
 }
 
-fn admit_point(
-    space: &PointSpace,
+fn admit_phase(
+    space: &PhaseSpace,
     atmosphere_uid: &str,
-    point_uid: Option<&str>,
+    phase_uid: Option<&str>,
     context: &Evaluation<'_>,
     provenance: Provenance<'_>,
 ) -> Result<(), EngineError> {
     let space_uid = match space {
-        PointSpace::Origin => None,
-        PointSpace::Space { space_uid } => Some(space_uid.as_str()),
+        PhaseSpace::Origin => None,
+        PhaseSpace::Space { space_uid } => Some(space_uid.as_str()),
     };
     if let Some(space_uid) = space_uid
         && !context.config.spaces.contains_key(space_uid)
@@ -245,7 +245,7 @@ fn admit_point(
             ConditionFailure::MissingSpace {
                 space_uid: space_uid.to_owned(),
                 atmosphere_uid: Some(atmosphere_uid.to_owned()),
-                point_uid: point_uid.map(str::to_owned),
+                phase_uid: phase_uid.map(str::to_owned),
             },
         ));
     }
@@ -260,27 +260,27 @@ fn admit_point(
                 ConditionFailure::MissingAtmosphere {
                     space_uid: space_uid.map(str::to_owned),
                     atmosphere_uid: atmosphere_uid.to_owned(),
-                    point_uid: point_uid.map(str::to_owned),
+                    phase_uid: phase_uid.map(str::to_owned),
                 },
             )
         })?;
-    let Some(point_uid) = point_uid else {
+    let Some(phase_uid) = phase_uid else {
         return Ok(());
     };
-    let frames = atmosphere["lighting"]["frames"]
+    let phases = atmosphere["lighting"]["phases"]
         .as_array()
-        .ok_or_else(|| invalid_condition("Atmosphere lighting frames are missing"))?;
-    if !frames
+        .ok_or_else(|| invalid_condition("Atmosphere lighting phases are missing"))?;
+    if !phases
         .iter()
-        .any(|point| point["uid"].as_str() == Some(point_uid))
+        .any(|phase| phase["uid"].as_str() == Some(phase_uid))
     {
         return Err(condition_error(
             context,
             provenance,
-            ConditionFailure::MissingAtmospherePoint {
+            ConditionFailure::MissingAtmospherePhase {
                 space_uid: space_uid.map(str::to_owned),
                 atmosphere_uid: atmosphere_uid.to_owned(),
-                point_uid: point_uid.to_owned(),
+                phase_uid: phase_uid.to_owned(),
             },
         ));
     }
@@ -322,26 +322,26 @@ fn admit_rule(
                     ConditionFailure::MissingSpace {
                         space_uid: space_uid.clone(),
                         atmosphere_uid: None,
-                        point_uid: None,
+                        phase_uid: None,
                     },
                 ));
             }
             true
         }
         Rule::Illumination { .. } => true,
-        Rule::AtmospherePoint {
+        Rule::AtmospherePhase {
             space,
             atmosphere_uid,
-            point_uid,
+            phase_uid,
         } => {
-            admit_point(
+            admit_phase(
                 space,
                 atmosphere_uid,
-                point_uid.as_deref(),
+                phase_uid.as_deref(),
                 context,
                 provenance,
             )?;
-            matches!(space, PointSpace::Origin)
+            matches!(space, PhaseSpace::Origin)
         }
     };
     if spatial && !*origin_prepared {
@@ -785,24 +785,24 @@ fn evaluate_rule(
             min.is_none_or(|min| lighting.illuminance >= min)
                 && max.is_none_or(|max| lighting.illuminance <= max)
         }
-        Rule::AtmospherePoint {
+        Rule::AtmospherePhase {
             space,
             atmosphere_uid,
-            point_uid,
+            phase_uid,
         } => {
             let space = match space {
-                PointSpace::Origin => context.origin.space.clone(),
-                PointSpace::Space { space_uid } => {
+                PhaseSpace::Origin => context.origin.space.clone(),
+                PhaseSpace::Space { space_uid } => {
                     crate::resolve_space_instance::instance_id(space_uid, None)
                 }
             };
-            crate::atmosphere_observation::matches_point(
+            crate::atmosphere_observation::matches_phase(
                 context.config,
                 context.facts,
                 context.context_runtime,
                 &space,
                 atmosphere_uid,
-                point_uid.as_deref(),
+                phase_uid.as_deref(),
             )?
         }
     })

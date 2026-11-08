@@ -13,16 +13,16 @@ pub enum ConditionFailure {
     MissingSpace {
         space_uid: String,
         atmosphere_uid: Option<String>,
-        point_uid: Option<String>,
+        phase_uid: Option<String>,
     },
     MissingAtmosphere {
         space_uid: Option<String>,
         atmosphere_uid: String,
-        point_uid: Option<String>,
+        phase_uid: Option<String>,
     },
-    MissingAtmospherePoint {
+    MissingAtmospherePhase {
         space_uid: Option<String>,
         atmosphere_uid: String,
-        point_uid: String,
+        phase_uid: String,
     },
 }

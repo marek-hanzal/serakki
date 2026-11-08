@@ -723,9 +723,9 @@ export const StudioMaterialForm = createClientOnlyFn(
 																({ uid }) => uid === ownerUid,
 															);
 														const index = path[4];
-														const point =
+														const phase =
 															typeof index === "number"
-																? atmosphere?.lighting.frames[index]
+																? atmosphere?.lighting.phases[index]
 																: undefined;
 														return (
 															<StudioReferenceRow
@@ -734,9 +734,9 @@ export const StudioMaterialForm = createClientOnlyFn(
 																	atmosphere?.title ?? ownerUid
 																}
 																detail={
-																	point === undefined
+																	phase === undefined
 																		? "Background"
-																		: `${point.title} · Background`
+																		: `${phase.title} · Background`
 																}
 																leading={
 																	<CloudSun className="size-5 text-accent" />

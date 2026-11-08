@@ -34,8 +34,8 @@ export const AtmosphereSelector = ({
 		options={atmospheres.map(({ uid, title, lighting }) => ({
 			id: uid,
 			label: title,
-			meta: match(lighting.frames)
-				.with([], () => "No timeline points")
+			meta: match(lighting.phases)
+				.with([], () => "No timeline phases")
 				.with(
 					[
 						P._,
@@ -43,11 +43,11 @@ export const AtmosphereSelector = ({
 					() => "All day",
 				)
 				.otherwise(
-					(frames) =>
-						`${frames.length} points · ${frames
+					(phases) =>
+						`${phases.length} phases · ${phases
 							.slice(0, 3)
 							.map(({ time }) => formatGameTimeFn(time))
-							.join(" · ")}${frames.length > 3 ? " · …" : ""}`,
+							.join(" · ")}${phases.length > 3 ? " · …" : ""}`,
 				),
 			terms: [
 				uid,

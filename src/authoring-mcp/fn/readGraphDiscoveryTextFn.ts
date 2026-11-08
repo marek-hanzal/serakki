@@ -190,7 +190,7 @@ const edgeDetailsFn = (
 		])
 			.with(
 				[
-					"pointUid",
+					"phaseUid",
 					P.select(P.string),
 				],
 				identityFn,

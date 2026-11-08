@@ -9,8 +9,8 @@ export const readAtmosphereTimelineFn = (
 	time: number,
 	position?: AtmosphereSamplePosition,
 ) => {
-	const { point, blend } = readAtmosphereTimelineSegmentFn(lighting, time);
-	const from = point?.frame;
+	const { phase, blend } = readAtmosphereTimelineSegmentFn(lighting, time);
+	const from = phase?.frame;
 	if (blend === undefined || blend.elapsed === 0)
 		return {
 			from,

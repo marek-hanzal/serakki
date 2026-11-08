@@ -47,34 +47,34 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 	});
 	const [creation, setCreationFn] = useState<{
 		readonly section: "general" | "timeline";
-		readonly pointUid?: string;
+		readonly phaseUid?: string;
 	}>({
 		section: "general",
 	});
 	const section = props.section ?? creation.section;
-	const pointUid = props.atmosphereUid === undefined ? creation.pointUid : props.pointUid;
+	const phaseUid = props.atmosphereUid === undefined ? creation.phaseUid : props.phaseUid;
 	const [selected, setSelectedFn] = useState<{
 		readonly seed?: string;
 		readonly uid?: string;
 	}>();
 	const selectedUid =
-		selected !== undefined && selected.seed === pointUid ? selected.uid : pointUid;
+		selected !== undefined && selected.seed === phaseUid ? selected.uid : phaseUid;
 	const controller = useStudioAtmosphereFormController({
 		...props,
 		section,
-		pointUid: selectedUid,
+		phaseUid: selectedUid,
 	});
 	const { lighting } = controller;
 	const [previewTime, setPreviewTimeFn] = useState(720);
 	const ruleBlockers = readAtmosphereRuleReferencesFn(project.config, controller.atmosphereUid);
 	const disabled = controller.pending || controller.missing || !navigation.enabled;
-	const openSectionFn = (section: "general" | "timeline", pointUid?: string) => {
+	const openSectionFn = (section: "general" | "timeline", phaseUid?: string) => {
 		if (disabled || !canActFn()) return;
 		setSelectedFn(undefined);
 		if (props.atmosphereUid === undefined) {
 			setCreationFn({
 				section,
-				pointUid,
+				phaseUid,
 			});
 			return;
 		}
@@ -86,7 +86,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 			},
 			search: {
 				section,
-				pointUid,
+				phaseUid,
 			},
 			replace: true,
 		});
@@ -116,7 +116,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 						}}
 						search={{
 							section,
-							pointUid: section === "timeline" ? selectedUid : undefined,
+							phaseUid: section === "timeline" ? selectedUid : undefined,
 						}}
 					/>
 				)
@@ -147,23 +147,23 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 				.with("timeline", () => (
 					<StudioFormPanels title="Timeline">
 						<AtmosphereTimelineFields
-							key={pointUid}
+							key={phaseUid}
 							value={lighting}
-							initialPointUid={pointUid}
-							onPointSelectFn={(uid) =>
+							initialPhaseUid={phaseUid}
+							onPhaseSelectFn={(uid) =>
 								setSelectedFn({
-									seed: pointUid,
+									seed: phaseUid,
 									uid,
 								})
 							}
 							onChangeFn={controller.setLightingFn}
-							referencedPointUids={
+							referencedPhaseUids={
 								new Set(
-									ruleBlockers.flatMap(({ pointUid }) =>
-										pointUid === undefined
+									ruleBlockers.flatMap(({ phaseUid }) =>
+										phaseUid === undefined
 											? []
 											: [
-													pointUid,
+													phaseUid,
 												],
 									),
 								)
@@ -221,7 +221,7 @@ export const StudioAtmosphereForm = createClientOnlyFn((props: StudioAtmosphereF
 							lighting={lighting}
 							time={previewTime}
 							onTimeChangeFn={setPreviewTimeFn}
-							onPointOpenFn={(pointUid) => openSectionFn("timeline", pointUid)}
+							onPhaseOpenFn={(phaseUid) => openSectionFn("timeline", phaseUid)}
 						/>
 					</>
 				))

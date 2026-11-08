@@ -173,10 +173,10 @@ const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 					}),
 				)
 				.otherwise(() => ({})),
-			...(annotations.pointUid === undefined
+			...(annotations.phaseUid === undefined
 				? {}
 				: {
-						pointUid: annotations.pointUid,
+						phaseUid: annotations.phaseUid,
 					}),
 			...(annotations.not === undefined
 				? {}

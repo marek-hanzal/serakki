@@ -185,10 +185,10 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 	expect(readTokenFn(text, "operationId")).toBe(operationId);
 });
 
-it("keeps the exact Atmosphere point UID in connection text", () => {
+it("keeps the exact Atmosphere phase UID in connection text", () => {
 	const condition = 'condition:["puppy","weather"]';
 	const atmosphere = "atmosphere:outdoors";
-	const pointUid = "noon; not=false\n\u2028";
+	const phaseUid = "noon; not=false\n\u2028";
 	const text = readGraphDiscoveryTextFn({
 		type: "single",
 		result: {
@@ -207,12 +207,12 @@ it("keeps the exact Atmosphere point UID in connection text", () => {
 			],
 			edges: [
 				{
-					id: "point-reference",
+					id: "phase-reference",
 					from: condition,
 					to: atmosphere,
-					kind: "rule-atmosphere-point",
+					kind: "rule-atmosphere-phase",
 					metadata: {
-						pointUid,
+						phaseUid,
 						not: true,
 					},
 				},
@@ -225,7 +225,7 @@ it("keeps the exact Atmosphere point UID in connection text", () => {
 		},
 	});
 
-	expect(readTokenFn(text, "pointUid")).toBe(pointUid);
+	expect(readTokenFn(text, "phaseUid")).toBe(phaseUid);
 	expect(text).toContain('"; not=true');
 });
 

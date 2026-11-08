@@ -510,9 +510,9 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	const fractional = OutcomeFixtureSchema.parse(lightingInput);
 	const fractionalCycle = fractional.config.atmospheres.find(({ uid }) => uid === "cycle");
 	assert.ok(fractionalCycle);
-	const [edge, previous] = fractionalCycle.lighting.frames;
+	const [edge, previous] = fractionalCycle.lighting.phases;
 	assert.ok(edge && previous);
-	fractionalCycle.lighting.frames = [
+	fractionalCycle.lighting.phases = [
 		{
 			...structuredClone(edge),
 			time: 0.0001,
@@ -575,8 +575,8 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			mark,
 		],
 	);
-	const points = OutcomeFixtureSchema.parse(lightingInput);
-	for (const [uid, atmosphereUid, pointUid] of [
+	const phases = OutcomeFixtureSchema.parse(lightingInput);
+	for (const [uid, atmosphereUid, phaseUid] of [
 		[
 			"noon",
 			"cycle",
@@ -593,45 +593,45 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			"evening",
 		],
 		[
-			"blue-point",
+			"blue-phase",
 			"blue",
 			"all-blue",
 		],
 	] as const)
 		addGateFn(
-			points,
+			phases,
 			"observer",
 			uid,
 			{
-				type: "atmosphere-point",
+				type: "atmosphere-phase",
 				space: {
 					type: "origin",
 				},
 				atmosphereUid,
-				pointUid,
+				phaseUid,
 			},
 			[
 				mark,
 			],
 		);
 	addGateFn(
-		points,
+		phases,
 		"observer",
 		"global-night",
 		{
-			type: "atmosphere-point",
+			type: "atmosphere-phase",
 			space: {
 				type: "space",
 				spaceUid: "cycle-room",
 			},
 			atmosphereUid: "cycle",
-			pointUid: "night",
+			phaseUid: "night",
 		},
 		[
 			mark,
 		],
 	);
-	addOutcomeLineFn(points, "observer", "cycle", [
+	addOutcomeLineFn(phases, "observer", "cycle", [
 		{
 			type: "atmosphere",
 			atmosphereUid: "cycle",
@@ -649,20 +649,20 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		1409.9,
 		0.1,
 	])
-		addOutcomeLineFn(points, "observer", `clock:${time}`, [
+		addOutcomeLineFn(phases, "observer", `clock:${time}`, [
 			{
 				type: "time",
 				time,
 			},
 		]);
-	addOutcomeLineFn(points, "observer", "blue-handoff", [
+	addOutcomeLineFn(phases, "observer", "blue-handoff", [
 		{
 			type: "atmosphere",
 			atmosphereUid: "blue",
 			duration: 0.07501,
 		},
 	]);
-	addOutcomeLineFn(points, "observer", "initialize-global", [
+	addOutcomeLineFn(phases, "observer", "initialize-global", [
 		{
 			type: "space",
 			space: {
@@ -678,10 +678,10 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		title: "Empty",
 		lighting: {
 			shadowCapacity: 1,
-			frames: [],
+			phases: [],
 		},
 	});
-	for (const [uid, atmosphereUid, pointUid, not] of [
+	for (const [uid, atmosphereUid, phaseUid, not] of [
 		[
 			"only-cycle",
 			"cycle",
@@ -701,7 +701,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			true,
 		],
 		[
-			"invalid-point",
+			"invalid-phase",
 			"cycle",
 			"missing",
 			false,
@@ -718,12 +718,12 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			"observer",
 			uid,
 			{
-				type: "atmosphere-point",
+				type: "atmosphere-phase",
 				space: {
 					type: "origin",
 				},
 				atmosphereUid,
-				pointUid,
+				phaseUid,
 				not,
 			},
 			[
@@ -735,7 +735,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		"observer",
 		"only-global",
 		{
-			type: "atmosphere-point",
+			type: "atmosphere-phase",
 			space: {
 				type: "space",
 				spaceUid: "cycle-room",
@@ -751,7 +751,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		"observer",
 		"invalid-space",
 		{
-			type: "atmosphere-point",
+			type: "atmosphere-phase",
 			space: {
 				type: "space",
 				spaceUid: "missing",
@@ -791,7 +791,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				advanceFn(1),
 				startFn("observer", "only-empty"),
 				startFn("observer", "only-global"),
-				startFn("observer", "invalid-point"),
+				startFn("observer", "invalid-phase"),
 				startFn("observer", "invalid-atmosphere"),
 				startFn("observer", "invalid-space"),
 				startFn("observer", "set-empty"),
@@ -940,7 +940,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		},
 		{
 			name: "atmosphere-phase-through-blends-midnight-cut-handoff-and-global-lifetime",
-			fixture: points,
+			fixture: phases,
 			operations: [
 				startFn("observer", "cycle"),
 				advanceFn(1),
@@ -972,11 +972,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				advanceFn(1),
 				startFn("observer", "blue-handoff"),
 				advanceFn(1),
-				startFn("observer", "blue-point"),
+				startFn("observer", "blue-phase"),
 				advanceFn(2),
-				startFn("observer", "blue-point"),
+				startFn("observer", "blue-phase"),
 				advanceFn(1),
-				startFn("observer", "blue-point"),
+				startFn("observer", "blue-phase"),
 				advanceFn(1),
 				startFn("observer", "global-night"),
 				advanceFn(1),

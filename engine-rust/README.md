@@ -13,7 +13,7 @@ sequences, Chance rolls and weighted alternatives. This includes nested paid Ord
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
 Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
-Time, Range, Pattern, In Space, Illumination and Atmosphere (with an optional daily point).
+Time, Range, Pattern, In Space, Illumination and Atmosphere (with an optional daily phase).
 The Worker independently bootstraps from the original fresh-game request or saved State,
 the same immutable Config and explicit current preferences. Restore binds definitions, preserves saved receipts and
 issues revisions in saved Item order; a fresh world starts empty and initializes its
@@ -47,7 +47,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_apply_receive | [apply_receive](src/item_apply_receive/service/apply_receive.rs), [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | Exact direct admission/receipt, first structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
 | item_interaction | [hold](src/item_interaction/service/hold_item.rs), [release](src/item_interaction/service/release_item.rs), [drop](src/item_interaction/service/drop_item.rs) | Exact transient hold ownership and transactional semantic/exact drag intents |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
-| atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
+| atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and daily phase observation |
 | lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
@@ -115,7 +115,7 @@ Illumination Conditions compare relative luminance derived from the ambient and 
 incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
 JS host's stateless Math.pow and two-argument Math.hypot to retain exact authored
 thresholds; native proofs use Rust mathematical operations. Atmosphere sampling rounds
-encoded colors at each blend stage. Atmosphere Rules match identity without a point, including empty timelines. Explicit points follow the last reached phase through daily visual blends. Both forms reject active handoffs; named global observation
+encoded colors at each blend stage. Atmosphere Rules match identity without a phase, including empty timelines. Explicit phases follow the last reached phase through daily visual blends. Both forms reject active handoffs; named global observation
 requires an existing instance and does not initialize it. This is boolean gameplay evaluation;
 Worker explanation/hint presentation remains part of the unported bridge.
 
@@ -212,7 +212,7 @@ A valid material demand above WASM32 address space opens normally and refuses Pr
 atomically; allocation is bounded by real candidates rather than the requested quantity.
 [conditions-shadow.ts](conditions-shadow.ts) compares spatial counts/patterns, captured
 facts with live nested material consumption, newborn context admission, exact non-primary light thresholds,
-darkness and daily/transition/global Atmosphere-point lifetime.
+darkness and daily/transition/global Atmosphere-phase lifetime.
 [recorded-shadow.ts](recorded-shadow.ts) calls the actual TS domain operations directly
 against the recorded WASM ABI. Each kernel acquires the original new/save request once,
 then advances independently. The trace compares exact hydration and per-call identity
@@ -283,7 +283,7 @@ under [test/engine-rust](../test/engine-rust):
 - conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
   membership/context geometry and ordered reference/origin admission with Rule provenance.
 - lighting_conditions.rs: pinned sources/time versus context environment, HDR illuminance
-  thresholds, exact daily/midnight/handoff point windows and signed fractional blend openings.
+  thresholds, exact daily/midnight/handoff phase windows and signed fractional blend openings.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   deferred zero-duration payment and pinned completion gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and

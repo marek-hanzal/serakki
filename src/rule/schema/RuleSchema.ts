@@ -88,7 +88,7 @@ export const RuleSchema = z
 			}),
 		z
 			.object({
-				type: z.literal("atmosphere-point"),
+				type: z.literal("atmosphere-phase"),
 				space: z
 					.discriminatedUnion("type", [
 						z
@@ -105,16 +105,16 @@ export const RuleSchema = z
 					])
 					.describe("The caller's exact origin instance or a named global Space."),
 				atmosphereUid: IdSchema,
-				pointUid: IdSchema.optional().describe(
-					"Optional exact point UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
+				phaseUid: IdSchema.optional().describe(
+					"Optional exact phase UID in the selected Atmosphere. Omit to match the Atmosphere only, without sampling its daily timeline.",
 				),
 				...fields,
 			})
 			.strict()
 			.meta({
-				id: "rule.AtmospherePointSchema",
+				id: "rule.AtmospherePhaseSchema",
 				description:
-					"Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted point ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space.",
+					"Matches the effective Atmosphere in the selected live Space, optionally requiring an exact daily phase. An omitted phase ignores daily blends and empty timelines. False during Atmosphere handoffs and for an uninitialized global Space.",
 			}),
 		z
 			.object({

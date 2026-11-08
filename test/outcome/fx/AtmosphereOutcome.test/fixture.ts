@@ -65,7 +65,7 @@ export const configFn = () => {
 				title: uid,
 				lighting: {
 					shadowCapacity: 1,
-					frames: [
+					phases: [
 						{
 							uid: "point-0",
 							title: "All day",

@@ -82,7 +82,7 @@ const ruleTypes = [
 		icon: Sun,
 	},
 	{
-		value: "atmosphere-point",
+		value: "atmosphere-phase",
 		label: "Atmosphere",
 		description: "Require an Atmosphere, optionally at a named daily phase, in a Space.",
 		icon: CloudSun,
@@ -150,9 +150,9 @@ const createRuleFn = (type: (typeof ruleTypes)[number]["value"]): RuleSchema.Typ
 			type: "illumination",
 			min: 0.1,
 		}))
-		.with("atmosphere-point", () => ({
+		.with("atmosphere-phase", () => ({
 			...common,
-			type: "atmosphere-point",
+			type: "atmosphere-phase",
 			space: {
 				type: "origin",
 			},
@@ -258,15 +258,15 @@ const RulePredicateFields = ({
 		)
 		.with(
 			{
-				type: "atmosphere-point",
+				type: "atmosphere-phase",
 			},
 			(rule) => {
 				const atmosphere = config.atmospheres.find(({ uid }) => uid === rule.atmosphereUid);
-				const points = atmosphere?.lighting.frames ?? [];
+				const phases = atmosphere?.lighting.phases ?? [];
 				return (
 					<div
 						className="grid gap-3"
-						data-ui="AtmospherePointRuleFields"
+						data-ui="AtmospherePhaseRuleFields"
 					>
 						<StudioChoiceControl
 							label="Check in"
@@ -354,13 +354,13 @@ const RulePredicateFields = ({
 									onChangeFn({
 										...rule,
 										atmosphereUid,
-										pointUid: undefined,
+										phaseUid: undefined,
 									});
 								}}
 							/>
 							<StudioSearchCombobox
-								label="Point"
-								description="Leave empty for Atmosphere only. A selected phase lasts from its point time until the next point, including daily blends. Atmosphere transitions leave both inactive."
+								label="Phase"
+								description="Leave empty for Atmosphere only. A selected phase lasts from its start time until the next phase starts, including daily blends. Atmosphere transitions leave both inactive."
 								clearLabel="Use Atmosphere only"
 								disabled={atmosphere === undefined}
 								placeholder={
@@ -368,19 +368,19 @@ const RulePredicateFields = ({
 										? "Choose an Atmosphere first"
 										: "Atmosphere only"
 								}
-								emptyLabel="No matching points"
+								emptyLabel="No matching phases"
 								displaySelectedLabel
 								optionContentLayout="inline"
-								value={rule.pointUid ?? ""}
+								value={rule.phaseUid ?? ""}
 								error={readStudioFormValidationErrorFn(
 									validationIssues,
-									"pointUid",
+									"phaseUid",
 								)}
-								options={points.map(({ uid, title, time }) => {
+								options={phases.map(({ uid, title, time }) => {
 									const timeLabel = formatGameTimeFn(time);
 									return {
 										id: uid,
-										label: points.length === 1 ? "All day" : timeLabel,
+										label: phases.length === 1 ? "All day" : timeLabel,
 										meta: title,
 										terms: [
 											uid,
@@ -390,10 +390,10 @@ const RulePredicateFields = ({
 									};
 								})}
 								renderPreviewFn={() => <Clock className="size-5 text-accent" />}
-								onChangeFn={(pointUid) =>
+								onChangeFn={(phaseUid) =>
 									onChangeFn({
 										...rule,
-										pointUid: pointUid === "" ? undefined : pointUid,
+										phaseUid: phaseUid === "" ? undefined : phaseUid,
 									})
 								}
 							/>

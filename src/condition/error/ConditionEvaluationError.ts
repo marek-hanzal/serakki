@@ -10,7 +10,7 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 	readonly counterUid?: IdSchema.Type;
 	readonly spaceUid?: IdSchema.Type;
 	readonly atmosphereUid?: IdSchema.Type;
-	readonly pointUid?: IdSchema.Type;
+	readonly phaseUid?: IdSchema.Type;
 	readonly group?: string;
 	readonly reason:
 		| "missing-condition"
@@ -23,6 +23,6 @@ export class ConditionEvaluationError extends Data.TaggedError("ConditionEvaluat
 		| "missing-counter"
 		| "missing-space"
 		| "missing-atmosphere"
-		| "missing-atmosphere-point"
+		| "missing-atmosphere-phase"
 		| "missing-group";
 }> {}
