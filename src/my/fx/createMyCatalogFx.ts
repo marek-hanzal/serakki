@@ -1,4 +1,5 @@
 import { Cache, Effect, Exit, Fiber, Option, Semaphore } from "effect";
+import { match } from "ts-pattern";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
 import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
@@ -121,16 +122,28 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 						Effect.map(
 							Effect.result(readFx),
 							(result): MyCatalog.Source =>
-								result._tag === "Success"
-									? {
+								match(result)
+									.returnType<MyCatalog.Source>()
+									.with(
+										{
+											_tag: "Success",
+										},
+										(result) => ({
 											url,
 											status: "ready",
 											catalog: result.success,
-										}
-									: {
+										}),
+									)
+									.with(
+										{
+											_tag: "Failure",
+										},
+										() => ({
 											url,
 											status: "error",
-										},
+										}),
+									)
+									.exhaustive(),
 						),
 					{
 						concurrency: "unbounded",

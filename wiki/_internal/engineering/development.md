@@ -372,11 +372,13 @@ Initialization failure does not block Game/Studio. Callback processing belongs
 to one scoped manual-dispatch fiber, stopped before `SteamAPI_Shutdown` and library unload;
 normal Electron persistence settlement closes that same process Scope.
 
-Koffi **2.16.3** is deliberately pinned: its npm package contains all target
-N-API prebuilds, including Windows while packaging on Linux. The packager copies
-only its target `.node` outside ASAR, using the selected target platform rather
-than the packaging host. No custom C/C++ addon or per-Electron compilation is
-needed for the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
+Koffi **3.3.7** uses optional per-target npm packages for its N-API prebuilds.
+Before packaging, the hook fetches the exact target archive from the repository
+lock and verifies its SHA-512 integrity, including Windows targets on Linux.
+The packager copies only that admitted target `.node` into Koffi's documented
+fallback path outside ASAR, using the selected target platform rather than the
+packaging host. No custom C/C++ addon or per-Electron compilation is needed for
+the SDK. macOS additionally compiles the narrow Cocoa/Metal surface
 from `electron/main/SteamOverlayView.m` using Xcode Command Line Tools; the
 arm64 dylib is packaged alongside the macOS SDK outside ASAR.
 It is a C ABI graphics binding, not a Node/Electron addon. Supported distribution targets: macOS arm64 and Windows x64; Linux uses Windows through Proton.

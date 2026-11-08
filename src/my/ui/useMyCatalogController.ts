@@ -3,6 +3,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
 import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
+import { isMatching, match, P } from "ts-pattern";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { MyCatalog } from "../service/MyCatalog";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
@@ -104,21 +105,49 @@ export const useMyCatalogController = ({
 	});
 	if (result._tag === "Failure") throw result.cause;
 	const { sources, entitlements: purchases } = result.value;
-	const ownership = purchases._tag === "Success" ? "ready" : "error";
-	const entitlements = purchases._tag === "Success" ? purchases.success : [];
+	const { ownership, entitlements } = match(purchases)
+		.returnType<Pick<useMyCatalogController.Output, "ownership" | "entitlements">>()
+		.with(
+			{
+				_tag: "Success",
+			},
+			(purchases) => ({
+				ownership: "ready",
+				entitlements: purchases.success,
+			}),
+		)
+		.with(
+			{
+				_tag: "Failure",
+			},
+			() => ({
+				ownership: "error",
+				entitlements: [],
+			}),
+		)
+		.exhaustive();
 	const features = new Set(entitlements.map(({ feature }) => feature));
 	const retryFn = () => {
 		if (readAdmittedFn() && !registry.get(refreshAtom).waiting) refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>
-		source.status === "ready" && source.catalog.channel !== "community"
-			? source.catalog.games.map((game) => ({
-					...game,
-					catalogUrl: source.catalog.url,
-					channel: source.catalog.channel,
-				}))
-			: [],
+		match(source)
+			.with(
+				{
+					status: "ready",
+					catalog: {
+						channel: P.not("community"),
+					},
+				},
+				(source) =>
+					source.catalog.games.map((game) => ({
+						...game,
+						catalogUrl: source.catalog.url,
+						channel: source.catalog.channel,
+					})),
+			)
+			.otherwise(() => []),
 	);
 	// CDN publication owns discovery; Game acquisition independently rechecks live SQL.
 	const games = packs.map((pack) => {
@@ -141,13 +170,26 @@ export const useMyCatalogController = ({
 			rankFn(left.pack.projectId) - rankFn(right.pack.projectId) ||
 			left.pack.title.localeCompare(right.pack.title),
 	);
-	const errors = sources.filter((source) => source.status === "error");
+	const errors = sources.filter((source) =>
+		isMatching(
+			{
+				status: "error",
+			},
+			source,
+		),
+	);
 	return {
 		refreshing: refreshResult.waiting,
 		navigationBlocked: navigation.blocked,
 		readNavigationAdmittedFn: readAdmittedFn,
 		retryBlocked: navigation.blocked || refreshResult.waiting,
-		refreshFailed: refreshResult._tag === "Failure" && !refreshResult.waiting,
+		refreshFailed: isMatching(
+			{
+				_tag: "Failure",
+				waiting: false,
+			},
+			refreshResult,
+		),
 		games,
 		entitlements,
 		ownership,

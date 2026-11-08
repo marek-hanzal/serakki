@@ -11,7 +11,7 @@ import {
 	Result,
 } from "effect";
 import { lock as acquireLock } from "proper-lockfile";
-import { isMatching } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 
 import { FilesystemWriteError } from "../error/FilesystemWriteError";
 import type { FilesystemWrite } from "../service/FilesystemWrite";
@@ -59,20 +59,29 @@ const failInternalFx = (
 	cause: Cause.Cause<unknown>,
 	message = `Filesystem write operation ${operation} failed.`,
 ) => {
-	const failure = cause.reasons.length === 1 ? cause.reasons[0] : undefined;
-	if (failure?._tag === "Fail")
-		return Effect.fail(
-			failure.error instanceof FilesystemWriteError
-				? failure.error
-				: new FilesystemWriteError({
-						operation,
-						message,
-						cause: failure.error,
-					}),
-		);
-	const error = Cause.findError(cause);
-	// Mixed failures stay fatal so a typed handler cannot discard sibling reasons.
-	return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+	return match(cause.reasons)
+		.with(
+			[
+				P.select({
+					_tag: "Fail",
+				}),
+			],
+			(failure) =>
+				Effect.fail(
+					failure.error instanceof FilesystemWriteError
+						? failure.error
+						: new FilesystemWriteError({
+								operation,
+								message,
+								cause: failure.error,
+							}),
+				),
+		)
+		.otherwise(() => {
+			const error = Cause.findError(cause);
+			// Mixed failures stay fatal so a typed handler cannot discard sibling reasons.
+			return Result.isFailure(error) ? Effect.failCause(error.failure) : Effect.die(cause);
+		});
 };
 
 const acquireFx = Effect.fn("acquireFilesystemWriteLockFx")(function* (lock: string) {
