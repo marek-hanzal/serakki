@@ -321,10 +321,12 @@ transport parity gap alongside the separate TS-owned full Config validation boun
 ## Paired performance experiment
 
 `argc rust-benchmark` builds release WASM and a frozen minified Node runner, then exercises
-the existing eight authored synthetic benchmark scenarios. Optional case names run a focused
-diagnostic without replacing the tracked report. Raw inputs, source/bundle/WASM hashes,
-per-step samples, logs and results live under `.out/engine-rust/benchmark/`; only a successful
-complete matrix atomically replaces [`benchmark/engine.md`](../benchmark/engine.md).
+the existing eight authored synthetic benchmark scenarios. Optional case names write a focused
+diagnostic under `.out/engine-rust/benchmark/`. The command automatically replaces
+[`benchmark/engine.md`](../benchmark/engine.md) only after a successful complete matrix.
+The explicitly requested first-results report records the completed subset separately from
+incomplete cases, retaining the measured snapshot's hashes. Raw inputs, source/bundle/WASM
+hashes, per-step samples, logs and results stay under `.out/engine-rust/benchmark/`.
 Each run retains its own frozen bundle and Node WASM package. Vite records the exact
 TS/JS/JSON bytes it compiles, including dependencies; pre/post checks bind those modules,
 the parent generator/configuration, native source and artifacts to the reported input hash.
