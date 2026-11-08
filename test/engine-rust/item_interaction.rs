@@ -246,9 +246,9 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
 }
 
 // The native Apply implementation already owns branch semantics. Its direct drop caller
-// still needs proof that hold release precedes nested Move and every rejection stays atomic.
+// still needs proof that successful contact releases its hold and every rejection stays atomic.
 #[test]
-fn held_selected_interaction_rejects_without_swap_then_releases_before_nested_move() {
+fn held_selected_interaction_rejects_without_swap_then_releases_its_hold() {
     let (source, initial) = fixture();
     let config = GameConfig::from_value(source.clone()).unwrap();
     let captured = reference(&initial.state, "mover");
@@ -299,7 +299,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_before_nested_mo
     assert_eq!(runtime.checkpoint(), &ready);
     let result = execute(&mut runtime, &command, &config, &mut identity).unwrap();
     let mover = owner(&runtime.checkpoint().state, "mover");
-    assert_ne!(mover.location, captured.location);
+    assert_eq!(mover.location, captured.location);
     assert!(mover.movement_hold_id.is_none());
     assert_eq!(mover.interaction_sequence, Some(1));
     assert_eq!(
@@ -320,7 +320,7 @@ fn held_selected_interaction_rejects_without_swap_then_releases_before_nested_mo
         matches!(runtime.events().first(), Some(GameEvent::ItemInteracted { interaction_uid,.. }) if interaction_uid == "first")
     );
     assert!(
-        runtime.events().iter().any(
+        !runtime.events().iter().any(
             |event| matches!(event, GameEvent::ItemMoved { item_id,.. } if item_id == "mover")
         )
     );

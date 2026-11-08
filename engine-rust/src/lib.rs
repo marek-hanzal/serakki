@@ -109,8 +109,6 @@ pub mod order_outcome;
 pub mod outcome;
 #[path = "outcome/service/attempt_outcome_plan.rs"]
 pub mod outcome_attempt;
-#[path = "outcome/service/execution.rs"]
-pub mod outcome_execution;
 #[path = "outcome/type/outcome_result.rs"]
 pub mod outcome_result;
 #[path = "outcome/type/prepared_table.rs"]

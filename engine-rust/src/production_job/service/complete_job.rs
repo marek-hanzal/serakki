@@ -4,7 +4,6 @@ use crate::game_event::{EngineFact, GameEvent, JobEvent};
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
 use crate::outcome::{execute_table, prepare_table};
-use crate::outcome_execution::OutcomeExecution;
 use crate::outcome_result::OutcomeBlock;
 use crate::outcome_result::OutcomeStatus;
 use crate::prepared_outcome::TableContext;
@@ -87,17 +86,8 @@ pub fn attempt_completion(
         context_runtime: &draft.state,
         interaction_target_id: None,
     };
-    let output =
-        prepare_table(&draft.state, &context, plan, config, &mut random).and_then(|table| {
-            execute_table(
-                &mut candidate,
-                &table,
-                config,
-                identity,
-                &mut random,
-                &OutcomeExecution::new(),
-            )
-        });
+    let output = prepare_table(&draft.state, &context, plan, config, &mut random)
+        .and_then(|table| execute_table(&mut candidate, &table, config, identity, &mut random));
     match output {
         Ok(OutcomeStatus::Applied | OutcomeStatus::Noop(_)) => (),
         Ok(OutcomeStatus::Blocked(cause)) => return Ok(CompletionStatus::PaidReady { cause }),

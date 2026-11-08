@@ -19,7 +19,7 @@ it.each([
 	false,
 	true,
 ])(
-	"does not emit into an Inventory born and destroyed during nested Move (separate rolls: %s)",
+	"does not emit into an Inventory born and destroyed during Move contact (separate rolls: %s)",
 	(separateRolls) => {
 		const current = structuredClone(config);
 		const set = readOutcomeSetsFn(current.items.target.interactions![0].dragged)[0];

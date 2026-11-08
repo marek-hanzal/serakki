@@ -10,11 +10,10 @@ use crate::item_location::{BoardLocation, BoardScope};
 use crate::item_query::Selector;
 use crate::move_failure::MoveFailure;
 use crate::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
-use crate::outcome_execution::{BudgetAdmission, InteractionVisit, OutcomeExecution};
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{OutcomeBlockReason, OutcomeNoop};
 use crate::prepared_outcome::ResolvedMove;
-use crate::read_interaction::{InteractionSelection, select, visit_key};
+use crate::read_interaction::{InteractionSelection, select};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
@@ -37,7 +36,7 @@ pub fn apply(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
     random: &mut SeededRandom,
-    execution: &OutcomeExecution,
+    remaining_moves: &mut u16,
 ) -> Result<OutcomeStatus, EngineError> {
     let Some(owner_index) = draft.state.items.iter().position(|item| {
         item.id == movement.owner_item_id && item.item_uid == movement.owner_item_uid
@@ -50,10 +49,10 @@ pub fn apply(
     if source.movement_hold_id.is_some() {
         return Err(blocked(&source, MoveFailure::Held));
     }
-    match execution.admit() {
-        BudgetAdmission::Exhausted => return Ok(OutcomeStatus::Noop(OutcomeNoop::BudgetExhausted)),
-        BudgetAdmission::Admitted => (),
+    if *remaining_moves == 0 {
+        return Ok(OutcomeStatus::Noop(OutcomeNoop::BudgetExhausted));
     }
+    *remaining_moves -= 1;
     let ticket = random.next_f64();
     let geometry = read_geometry(&draft.state, &source.location.space, config)?;
     let local: Vec<_> = draft
@@ -180,12 +179,6 @@ pub fn apply(
             return Err(blocked(&source, MoveFailure::NoInteraction));
         }
     };
-    let child = match execution.with_visit(visit_key(&source, &target, &selected)) {
-        InteractionVisit::Entered(child) => child,
-        InteractionVisit::Reentry { key } => {
-            return Ok(OutcomeStatus::Noop(OutcomeNoop::InteractionReentry { key }));
-        }
-    };
     let fact_start = draft.facts.len();
     match apply_interaction(
         draft,
@@ -197,7 +190,6 @@ pub fn apply(
         },
         config,
         identity,
-        &child,
     )? {
         OutcomeStatus::Blocked(cause) => Err(EngineError::blocked(
             cause.reason,

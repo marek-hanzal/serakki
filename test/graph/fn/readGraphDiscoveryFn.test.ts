@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
@@ -131,7 +131,7 @@ const factsFn = (count: number) =>
 									},
 								],
 							},
-							receiver: OutcomePlanSchema.parse({
+							receiver: InteractionBranchSchema.parse({
 								type: "roll-set",
 								sets: {
 									type: "roll-set",

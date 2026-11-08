@@ -150,13 +150,6 @@
 									"delta": 1
 								},
 								{
-									"type": "move",
-									"target": {
-										"type": "item",
-										"itemUid": "contact"
-									}
-								},
-								{
 									"type": "counter",
 									"counterUid": "hits",
 									"delta": 1

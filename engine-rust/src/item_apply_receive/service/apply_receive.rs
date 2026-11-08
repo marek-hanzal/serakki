@@ -7,9 +7,8 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply};
-use crate::outcome_execution::{InteractionVisit, OutcomeExecution};
 use crate::outcome_result::OutcomeStatus;
-use crate::read_interaction::{InteractionSelection, select, visit_key};
+use crate::read_interaction::{InteractionSelection, select};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
 
@@ -112,13 +111,6 @@ pub fn apply_receive(
             "Direct missing-rule interaction admission is not ported.",
         ));
     };
-    let execution = match OutcomeExecution::new().with_visit(visit_key(&source, &target, &selected))
-    {
-        InteractionVisit::Entered(execution) => execution,
-        InteractionVisit::Reentry { .. } => {
-            unreachable!("A fresh direct interaction has no prior causal visit")
-        }
-    };
     let fact_start = draft.facts.len();
     match apply(
         draft,
@@ -130,7 +122,6 @@ pub fn apply_receive(
         },
         config,
         identity,
-        &execution,
     )? {
         OutcomeStatus::Blocked(block) => return Err(block.into()),
         OutcomeStatus::Applied | OutcomeStatus::Noop(_) => (),

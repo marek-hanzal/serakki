@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
@@ -13,7 +13,7 @@ import { configFn, locationFn } from "~test/outcome/fx/OrderOutcome.test/fixture
 it("returns a blocked public Apply/Receive drop when no Order target accepts, without publishing the attempt", () => {
 	const config = configFn();
 	const { uid, intervalMs, available, ...plan } = config.items.water.interval![0];
-	const orderPlan = OutcomePlanSchema.parse(plan);
+	const orderPlan = InteractionBranchSchema.parse(plan);
 	config.items.water.interval = undefined;
 
 	config.items.water.interactions = [

@@ -1,5 +1,3 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -8,7 +6,6 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { locationFn, configFn, acquireFx } from "./ItemMovementHold.test/fixture";
 
 describe("held item drop", () => {
@@ -65,96 +62,6 @@ describe("held item drop", () => {
 			}).pipe(
 				useGameFx({
 					config: configFn(),
-				}),
-			),
-		);
-	});
-
-	it("releases before a use-drop's nested Move runs", () => {
-		const config = createInteractionTestConfig({
-			board: {
-				width: 4,
-				height: 1,
-			},
-			rule: {
-				uid: "interaction:50c5ff215b8b77397c186fc3",
-				on: "apply" as const,
-				selector: {
-					type: "item",
-					itemUid: "target",
-				},
-				dragged: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: {
-						type: "roll-set",
-						sets: [
-							{
-								type: "roll",
-								weight: 1,
-								roll: [
-									{
-										chance: 1,
-										outcome: [
-											{
-												type: "move",
-											},
-										],
-									},
-								],
-							},
-						],
-					}.sets.map((set) => ({
-						...set,
-						roll: [
-							...set.roll,
-						],
-					})),
-				}),
-			},
-		});
-		Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "held",
-					itemUid: "source",
-					location: locationFn(0),
-				});
-				const target = yield* spawnItemFx({
-					id: "receiver",
-					itemUid: "target",
-					location: locationFn(3),
-				});
-				const hold = yield* acquireFx(source.id, 0);
-				yield* dropItemFx({
-					kind: "exact",
-					source: {
-						itemId: source.id,
-						revision: source.revision,
-						location: source.location,
-					},
-					movementHoldId: hold.holdId,
-					target: {
-						kind: "slot",
-						location: target.location,
-						occupant: {
-							itemId: target.id,
-							revision: target.revision,
-						},
-					},
-				});
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				expect(
-					transition.runtime.items.find((item) => item.id === source.id)?.location,
-				).toEqual(locationFn(1));
-				expect(transition.events).toContainEqual(
-					expect.objectContaining({
-						type: "item:moved",
-						itemId: source.id,
-					}),
-				);
-			}).pipe(
-				useGameFx({
-					config,
 				}),
 			),
 		);

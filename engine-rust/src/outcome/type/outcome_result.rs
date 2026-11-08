@@ -22,7 +22,6 @@ pub enum OutcomeNoop {
     OriginRetired { space: String },
     PlacementOriginRetired { space: String },
     BudgetExhausted,
-    InteractionReentry { key: String },
 }
 
 /// Only these expected admission failures may become a retryable atomic Outcome block.

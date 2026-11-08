@@ -1,3 +1,4 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { expect, it } from "vitest";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -129,8 +130,6 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			],
 		},
 	]);
-	const weighted = item.production?.lines[0].outcome;
-	if (weighted === undefined) throw new Error("Expected a recipe Outcome plan");
 	item.interactions = [
 		{
 			uid: "apply",
@@ -138,7 +137,18 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			selector: {
 				type: "any",
 			},
-			dragged: weighted,
+			dragged: InteractionBranchSchema.parse({
+				type: "roll",
+				roll: [
+					{
+						chance: 1,
+						outcome: [
+							drop,
+							drop,
+						],
+					},
+				],
+			}),
 		},
 	];
 	const baseline = structuredClone(item);
@@ -203,7 +213,7 @@ it("simplifies certain outcomes without changing identity, weighted alternatives
 			dragged: {
 				type: "sequence",
 				outcome: [
-					move,
+					drop,
 					drop,
 				],
 			},

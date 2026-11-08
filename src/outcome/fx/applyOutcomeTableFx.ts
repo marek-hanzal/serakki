@@ -4,13 +4,11 @@ import type { resolveOutcomeTableFx } from "./resolveOutcomeTableFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyOutcomeFx } from "./applyOutcomeFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 
 export namespace applyOutcomeTableFx {
 	export interface Props {
 		readonly outcome: resolveOutcomeTableFx.Result;
 		readonly runtime: RuntimeSchema.Type;
-		readonly visitedInteractions?: ReadonlySet<string>;
 	}
 }
 
@@ -18,10 +16,16 @@ export namespace applyOutcomeTableFx {
 export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 	outcome: table,
 	runtime,
-	visitedInteractions,
 }: applyOutcomeTableFx.Props) {
 	let draft = runtime;
 	const effects: EngineFact.AppliedOutcome[] = [];
+	let remainingMoves = 128;
+	// Only living, unheld Move subjects consume this plan-local allowance.
+	const admitMoveFx = Effect.sync(() => {
+		if (remainingMoves === 0) return false;
+		remainingMoves -= 1;
+		return true;
+	});
 
 	let type: "success" | "noop" = "noop";
 	for (const outcome of table.outcome) {
@@ -30,7 +34,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 			outcome,
 			origin: table.placementOrigin,
 			runtime: draft,
-			visitedInteractions,
+			admitMoveFx,
 		});
 		switch (result.type) {
 			case "block":
@@ -52,4 +56,4 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		runtime: draft,
 		effects,
 	} satisfies applyOutcomeFx.Result;
-}, withOutcomeCascadeFx);
+});

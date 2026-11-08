@@ -38,7 +38,7 @@ const edgeKinds: Record<GraphEdgeKindSchema.Type, string> = {
 	"move-target":
 		"Line author → Item definitions expanded from the Move Outcome’s direct target selector. Exact operation and source identify a reference, never a route or concrete runtime target.",
 	"move-outcome":
-		"Line author → each statically known exact Self definition; advances by at most one neighboring step/contact using the Outcome’s direct target or Wander, possibly through an Apply or Receive rule. First matching Apply precedes first matching Receive. Counterparty Self expands the actual selector without inventing a namespace. This is not an Item producer.",
+		"Production or Interval author → its exact Self definition; advances by at most one neighboring step/contact using the Outcome’s direct target or Wander, possibly through an Apply or Receive rule. First matching Apply precedes first matching Receive. Apply/Receive branches exclude Move. This is not an Item producer.",
 	"replace-outcome":
 		"Retire exact Self and create a fresh independent identity at its released cell.",
 	"self-drop-outcome": "Relocate exact Self without creating an Item.",

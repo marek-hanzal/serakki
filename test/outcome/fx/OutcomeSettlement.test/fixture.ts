@@ -13,7 +13,6 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
@@ -38,15 +37,17 @@ export const itemOutcome = {
 	},
 	placement: "drop",
 } as const;
-export const tableFn = (outcome: readonly OutcomeSchema.Type[]) =>
-	OutcomeSequenceSchema.parse({
-		type: "sequence",
-		outcome,
-	});
-export const spaceFn = (space: SpaceDestinationSchema.Type): OutcomeSchema.Type => ({
-	type: "space",
-	space,
+export const tableFn = <Outcome extends OutcomeSchema.Type>(outcome: readonly Outcome[]) => ({
+	type: "sequence" as const,
+	outcome: [
+		...outcome,
+	],
 });
+export const spaceFn = (space: SpaceDestinationSchema.Type) =>
+	({
+		type: "space",
+		space,
+	}) satisfies OutcomeSchema.Type;
 const definitionFn = (id: string) => ({
 	ui: "detail",
 	trigger: "open",

@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -41,8 +41,8 @@ describe("forceDeleteFx", () => {
 					selector: {
 						type: "any",
 					},
-					dragged: OutcomePlanSchema.parse(waterOutput),
-					receiver: OutcomePlanSchema.parse(waterOutput),
+					dragged: InteractionBranchSchema.parse(waterOutput),
+					receiver: InteractionBranchSchema.parse(waterOutput),
 				},
 				{
 					uid: "interaction:retained",

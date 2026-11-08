@@ -1,6 +1,6 @@
 # Apply / Receive
 
-**Apply and Receive author one immediate interaction between the dragged Item and the receiving Item.** Each participant can run direct Outcomes to change Counters, replace or move itself, create results or Order Production.
+**Apply and Receive author one immediate interaction between the dragged Item and the receiving Item.** Each participant can run direct Outcomes to change Counters, replace or transport itself with Drop Self, create results or Order Production. Move Outcomes belong only to Production and Intervals.
 
 ## What a player drop chooses
 
@@ -49,4 +49,4 @@ Moving an Item earlier in the Outcomes does not move that already captured ancho
 
 An unchanged rejected attempt keeps the same random choices. A committed interaction advances its surviving owner’s selection for the next interaction. Save/load preserves that history; Replace starts a fresh copy with new history.
 
-Automatic [Move](movement.md) uses these interaction priorities too, but never performs the ordinary player Swap.
+Automatic [Move](movement.md) uses these interaction priorities too, but never performs the ordinary player Swap. Its contact can run Apply/Receive, whose branches cannot contain another Move. Starting movement later through Production or an Interval has its own time and rollback boundary.

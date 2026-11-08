@@ -9,7 +9,6 @@ use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
 use crate::game_random::SeededRandom;
 use crate::game_runtime::RuntimeDraft;
-use crate::outcome_execution::OutcomeExecution;
 use crate::prepared_outcome::{
     DropDestination, DropTarget, Placement, PreparedTable, ResolvedItemDrop, ResolvedMove,
     ResolvedOutcome, ResolvedSelfDrop, TableContext,
@@ -244,14 +243,19 @@ fn resolve_group(
                 owner_item_id: subject.id.clone(),
                 item_uid: text(value, "itemUid")?.to_owned(),
             },
-            "move" => ResolvedOutcome::Move(ResolvedMove {
-                owner_item_id: subject.id.clone(),
-                owner_item_uid: subject.item_uid.clone(),
-                target: value
-                    .get("target")
-                    .map(|v| serde_json::from_value(v.clone()).map_err(invalid))
-                    .transpose()?,
-            }),
+            "move" => {
+                if context.interaction_target_id.is_some() {
+                    return Err(invalid("Move is unavailable in Apply/Receive branches"));
+                }
+                ResolvedOutcome::Move(ResolvedMove {
+                    owner_item_id: subject.id.clone(),
+                    owner_item_uid: subject.item_uid.clone(),
+                    target: value
+                        .get("target")
+                        .map(|v| serde_json::from_value(v.clone()).map_err(invalid))
+                        .transpose()?,
+                })
+            }
             "order" => ResolvedOutcome::Order(crate::order_outcome::resolve(
                 snapshot, context, value, config,
             )?),
@@ -446,15 +450,15 @@ fn apply_counter(
         }));
     Ok(OutcomeStatus::Applied)
 }
-/// Ordered application shares one causal allowance across sibling tables and nested work.
+/// One table bounds its direct Move evaluations; contact branches contain no Move.
 pub fn execute_table(
     draft: &mut RuntimeDraft,
     table: &PreparedTable<'_>,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
     random: &mut SeededRandom,
-    execution: &OutcomeExecution,
 ) -> Result<OutcomeStatus, EngineError> {
+    let mut remaining_moves = 128;
     let mut changed = false;
     let mut noop = OutcomeNoop::Unchanged;
     for outcome in &table.outcomes {
@@ -565,7 +569,7 @@ pub fn execute_table(
                         config,
                         identity,
                         random,
-                        execution,
+                        &mut remaining_moves,
                     );
                 }
                 ResolvedOutcome::Item(drop) => {
@@ -681,12 +685,5 @@ pub fn apply_outcome_plan(
         interaction_target_id: None,
     };
     let table = prepare_table(snapshot, &context, plan, config, random)?;
-    execute_table(
-        draft,
-        &table,
-        config,
-        identity,
-        random,
-        &OutcomeExecution::new(),
-    )
+    execute_table(draft, &table, config, identity, random)
 }

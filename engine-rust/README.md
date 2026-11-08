@@ -41,7 +41,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
 | production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Narrow-first disjoint material allocation and destructive cohort consumption |
 | production_job | [start_line](src/production_job/service/start_line.rs), [attempt_completion](src/production_job/service/complete_job.rs), [Job](src/production_job/schema/job.rs) | Paid start, captured work, inner atomic completion and ready blocked retry |
-| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [Order](src/outcome/service/order_outcome.rs), [Drop](src/outcome/service/apply_drop.rs), [lifecycle](src/outcome/service/apply_lifecycle.rs), [execution](src/outcome/service/execution.rs) | Pinned tables, ordered domain dispatch, paid Orders, explicit destinations, identity retirement and bounded causal execution |
+| outcome | [apply_outcome_plan](src/outcome/service/apply_outcome_plan.rs), [attempt](src/outcome/service/attempt_outcome_plan.rs), [Order](src/outcome/service/order_outcome.rs), [Drop](src/outcome/service/apply_drop.rs), [lifecycle](src/outcome/service/apply_lifecycle.rs) | Pinned tables, ordered domain dispatch, paid Orders, explicit destinations, identity retirement and table-local direct Move allowance |
 | item_move | [read_move_path](src/item_move/fn/read_move_path.rs), [apply_move](src/item_move/service/apply_move.rs) | Pure live route selection and transactional one-step movement/contact |
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
 | item_apply_receive | [apply_receive](src/item_apply_receive/service/apply_receive.rs), [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | Exact direct admission/receipt, first structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
@@ -123,7 +123,7 @@ placement anchor separate. Conditions and Order populations read pinned ancestor
 the prepared table borrows that snapshot for its execution scope. Payment and movement
 read the live candidate. Interactions prepare both configured
 participant branches before applying either, then publish their state, facts, cursor and
-gameplay draws together. A rejected inner attempt discards its private candidate. Nested Move calls share one 128-entry causal allowance. Orders only admit paid work and cannot recursively complete it. New work joins a later eligible Tick cohort, even when its duration is zero.
+gameplay draws together. A rejected inner attempt discards its private candidate. Each Production or Interval table admits at most 128 living, unheld direct Moves. Move contact still runs Apply/Receive, whose branches exclude Move; no visited-interaction path or shared recursive allowance exists. Orders only admit paid work and cannot recursively complete it. New work joins a later eligible Tick cohort, even when its duration is zero.
 
 Rust uses closed error and operation-result enums. Ordinary unavailable/blocked outcomes
 retain typed causes, distinct from invalid data, unported coverage and hard canonical Job
@@ -195,7 +195,7 @@ the resolved host locale and a separate per-locale artifact.
 [space-shadow.ts](space-shadow.ts), [movement-shadow.ts](movement-shadow.ts) and
 [remaining-shadow.ts](remaining-shadow.ts). Their traces combine Atmosphere cadence and
 retargeting, navigation/reset, Move contacts, placement-only Drop, exact identity retirement, live Order
-payments under captured gates and populations, shared nested allowance and late rollback.
+payments under captured gates and populations, and late rollback. Native Move proofs also exercise the table-local 128-Move allowance and fresh subsequent attempts.
 A two-dimensional material world distinguishes current TS Chebyshev preference from the
 previous Rust Manhattan implementation; destructive Inventory cleanup must follow the
 same selected stock.

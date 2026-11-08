@@ -6,7 +6,6 @@ use crate::game_runtime::RuntimeDraft;
 use crate::interaction_failure::{InteractionBranch, InteractionFailure};
 use crate::interaction_schema::InteractionOn;
 use crate::outcome::{execute_table, prepare_table};
-use crate::outcome_execution::OutcomeExecution;
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeNoop};
 use crate::prepared_outcome::{PreparedTable, TableContext};
@@ -36,7 +35,6 @@ pub fn apply(
     props: InteractionApply<'_>,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-    execution: &OutcomeExecution,
 ) -> Result<OutcomeStatus, EngineError> {
     let InteractionApply {
         condition_snapshot,
@@ -177,7 +175,7 @@ pub fn apply(
                     )
                 })?,
         );
-        // The binding owner's acknowledgement precedes nested effects and their terminal snapshots.
+        // The binding owner's acknowledgement precedes branch effects and their terminal snapshots.
         live.revision = format!("revision:{}", identity.issue()?);
         changed = true;
     }
@@ -193,14 +191,7 @@ pub fn apply(
                 item_id: branch.subject.id.clone(),
             }));
         }
-        match execute_table(
-            &mut candidate,
-            &branch.table,
-            config,
-            identity,
-            &mut random,
-            execution,
-        )? {
+        match execute_table(&mut candidate, &branch.table, config, identity, &mut random)? {
             OutcomeStatus::Blocked(cause) => return Ok(OutcomeStatus::Blocked(cause)),
             OutcomeStatus::Applied => changed = true,
             OutcomeStatus::Noop(_) => (),

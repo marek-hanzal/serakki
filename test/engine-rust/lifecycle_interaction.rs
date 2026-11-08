@@ -6,7 +6,6 @@ use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
 use serakki_engine_experiment::interaction::{InteractionApply, apply};
 use serakki_engine_experiment::interaction_failure::{InteractionBranch, InteractionFailure};
 use serakki_engine_experiment::lifecycle_outcome::{remove_self, replace_self};
-use serakki_engine_experiment::outcome_execution::OutcomeExecution;
 use serakki_engine_experiment::outcome_result::OutcomeStatus;
 use serakki_engine_experiment::outcome_result::{OutcomeBlock, OutcomeBlockReason};
 use serakki_engine_experiment::read_interaction::{InteractionSelection, select};
@@ -75,7 +74,6 @@ fn interact(
         },
         config,
         identity,
-        &OutcomeExecution::new(),
     )
     .expect("Synthetic interaction execution has no unexpected error")
 }

@@ -13,7 +13,7 @@ import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { startLineFx } from "~/production-job/fx/startLineFx";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import {
 	createConfigFn,
 	spawnFx,
@@ -30,7 +30,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	});
 	const interaction = config.items.portal.interactions?.[0];
 	if (interaction?.dragged === undefined) throw new Error("Missing incoming transport.");
-	const transport = OutcomePlanSchema.options[1].parse({
+	const transport = InteractionBranchSchema.options[1].parse({
 		type: "roll",
 		roll: readOutcomeRollsFn(readOutcomeSetsFn(interaction.dragged)[0]),
 	});

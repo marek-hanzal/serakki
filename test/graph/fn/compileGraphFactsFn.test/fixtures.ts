@@ -1,6 +1,6 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import type { WeightedOutcomesSchema } from "~/outcome/schema/WeightedOutcomesSchema";
 import { ProductionLineSchema } from "~/production/schema/ProductionLineSchema";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -312,7 +312,7 @@ export const adversarialConfigFn = () => {
 							type: "item",
 							itemUid: "B",
 						},
-						dragged: OutcomePlanSchema.parse({
+						dragged: InteractionBranchSchema.parse({
 							type: "roll-set",
 							sets: outputFn("B").sets.map((set) => ({
 								...set,
@@ -410,7 +410,7 @@ export const adversarialConfigFn = () => {
 								},
 							],
 						},
-						receiver: OutcomePlanSchema.parse({
+						receiver: InteractionBranchSchema.parse({
 							type: "roll-set",
 							sets: outputFn("B").sets.map((set) => ({
 								...set,

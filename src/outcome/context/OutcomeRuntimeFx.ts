@@ -29,7 +29,6 @@ interface InteractionRuntimeProps {
 	readonly runtime: RuntimeSchema.Type;
 	readonly source: RuntimeItemSchema.Type;
 	readonly target: RuntimeItemSchema.Type;
-	readonly visitedInteractions?: ReadonlySet<string>;
 }
 
 interface InteractionRuntimeResult {
@@ -67,7 +66,7 @@ interface OutcomeRuntimeFxService {
 }
 
 /**
- * Binds recursive Move Outcome → interaction → Outcome settlement.
+ * Binds Move contact to interaction settlement without a static dispatcher cycle.
  * The Runtime layer supplies the concrete operations once; this contract imports
  * only their domain values, so neither runtime nor type imports form a cycle.
  */

@@ -1,6 +1,6 @@
 # Movement and placement
 
-**A Move Outcome advances an existing Item by one neighboring step or contact.** Set its destination on the Outcome and choose how often the Item should attempt it.
+**A Move Outcome advances an existing Item by one neighboring step or contact.** Author it in Production or an Interval, set its destination and choose how often the Item should attempt it. Apply/Receive branches cannot contain Move.
 
 ## Make a creature wander
 
@@ -18,13 +18,13 @@ Each invocation searches again from Self’s current cell. No path or concrete t
 
 ## Conditions and probability
 
-The calling Production or Interval, the Outcome set and the Move Outcome may each own an Available Condition. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. Use Replace to enter a phase with a different movement plan. Apply/Receive uses its explicit actual Self, including a counterparty.
+The calling Production or Interval, the Outcome set and the Move Outcome may each own an Available Condition. Use weighted Outcome sets for alternative destinations and Chance rolls for optional movement. Destination and target belong directly to each Move. Each invocation uses its own authored destination. Use Replace to enter a phase with a different movement plan. Move contact runs ordinary Apply/Receive with each participant’s exact Self. Those branches can use every other Outcome, including Drop Self, but cannot start another Move.
 
 ## Blocked attempts
 
-No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse; an interaction rejects. A retired Self remains a no-op.
+No legal route, an unavailable contact or a rejected selected Apply/Receive blocks the whole owning attempt. Move does not try another candidate after rejection. A ready paid Job waits without charging again; Interval consumes its pulse. A retired Self remains a no-op.
 
-A blocked attempt rolls back earlier movement and world changes in that attempt. Nested contacts belong to the same atomic attempt. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
+A blocked attempt rolls back earlier movement and world changes in that attempt. The selected contact belongs to that same atomic attempt. Triggering movement through a later Production completion or Interval pulse starts a separate attempt with its own time and rollback boundary. Holding Self blocks its whole Move attempt before randomness. Its canonical original cell remains visible to queries and incoming interactions. Other independent work continues. Release creates no catch-up Moves; Remove or Replace ends the exact drag.
 
 ## Drop placement is different
 

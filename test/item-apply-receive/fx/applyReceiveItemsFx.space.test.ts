@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -346,7 +346,7 @@ describe("receiver-owned Space interaction", () => {
 									},
 								],
 							},
-							receiver: OutcomePlanSchema.parse({
+							receiver: InteractionBranchSchema.parse({
 								type: "roll-set",
 								sets: guaranteedInteractionOutput().sets.map((set) => ({
 									...set,
@@ -524,7 +524,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: OutcomePlanSchema.parse({
+				receiver: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -621,7 +621,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: OutcomePlanSchema.parse({
+				receiver: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -768,7 +768,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: OutcomePlanSchema.parse({
+				receiver: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput({
 						quantity: 9,
@@ -837,7 +837,7 @@ describe("receiver-owned Space interaction", () => {
 						},
 					],
 				},
-				receiver: OutcomePlanSchema.parse({
+				receiver: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput().sets.map((set) => ({
 						...set,
@@ -941,7 +941,7 @@ describe("receiver-owned Space interaction", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: OutcomePlanSchema.parse({
+				dragged: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: guaranteedInteractionOutput({
 						quantity: 100,

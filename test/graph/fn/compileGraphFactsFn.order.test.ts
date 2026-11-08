@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
@@ -19,7 +19,7 @@ it("keeps Apply/Receive Order Self in its actual target namespace and exact Prod
 								type: "item",
 								itemUid: "B",
 							},
-							receiver: OutcomePlanSchema.parse({
+							receiver: InteractionBranchSchema.parse({
 								type: "roll-set",
 								sets: [
 									{

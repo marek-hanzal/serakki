@@ -13,7 +13,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { assertConditionReferencesFx } from "~/project-authoring/fx/assertConditionReferencesFx";
 import { createProjectSqlFx } from "~/project-sql/fx/createProjectSqlFx";
 
-it("keeps direct Move targets distinct from actual counterparty Self through admission, deletion, Graph and SQL", async () => {
+it("keeps Production and Interval Move targets distinct from Self through admission, deletion, Graph and SQL", async () => {
 	const outcomesFn = (target: SelectorSchema.Type) =>
 		OutcomePlanSchema.parse({
 			type: "roll-set",
@@ -42,22 +42,21 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 					"Goals",
 				],
 
-				interactions: [
-					{
-						uid: "apply",
-						on: "apply",
-						selector: {
-							type: "item",
-							itemUid: "B",
-						},
-						receiver: OutcomePlanSchema.parse(
-							outcomesFn({
+				production: {
+					lines: [
+						{
+							uid: "move-to-b",
+							title: "Move to B",
+							runtimeMs: 0,
+							ui: "default",
+							input: [],
+							outcome: outcomesFn({
 								type: "item",
 								itemUid: "B",
 							}),
-						),
-					},
-				],
+						},
+					],
+				},
 			}),
 			B: itemFn("B", {
 				groups: [
@@ -85,7 +84,7 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 			.map(({ to }) => to)
 			.sort(),
 	).toEqual([
-		"item:B",
+		"item:A",
 		"item:C",
 	]);
 	const targets = facts.edges.filter(({ kind }) => kind === "move-target");
@@ -124,9 +123,10 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 	const targetPath = [
 		"items",
 		"A",
-		"interactions",
+		"production",
+		"lines",
 		0,
-		"receiver",
+		"outcome",
 		"sets",
 		0,
 		"roll",
@@ -198,16 +198,16 @@ it("keeps direct Move targets distinct from actual counterparty Self through adm
 				.map((row) => JSON.parse(row)),
 		).toEqual([
 			{
-				subject_item_uid: "B",
+				subject_item_uid: "A",
 				move_selector_type: "item",
 				move_item_uid: "B",
 				move_group_name: null,
 				operation_source: JSON.stringify([
 					"items",
 					"A",
-					"interactions",
+					"production",
+					"lines",
 					0,
-					"receiver",
 				]),
 			},
 			{

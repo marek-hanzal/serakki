@@ -9,8 +9,6 @@ import type { ConditionEvaluationError } from "~/condition/error/ConditionEvalua
 import type { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { Effect, Option, Random } from "effect";
-import { OutcomeCascadeFx } from "~/outcome/context/OutcomeCascadeFx";
-import { withOutcomeCascadeFx } from "./withOutcomeCascadeFx";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import type { ProductionLineNotFoundError } from "~/production/error/ProductionLineNotFoundError";
@@ -31,7 +29,6 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { readInteractionRuleFn } from "~/item-apply-receive/fn/readInteractionRuleFn";
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
-import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 type MoveOutcomeError =
@@ -63,7 +60,7 @@ import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 export const applyMoveOutcomeFx: (props: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
-	readonly visitedInteractions?: ReadonlySet<string>;
+	readonly admitMoveFx?: Effect.Effect<boolean>;
 }) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
@@ -71,11 +68,11 @@ export const applyMoveOutcomeFx: (props: {
 > = Effect.fnUntraced(function* ({
 	outcome,
 	runtime,
-	visitedInteractions = new Set<string>(),
+	admitMoveFx,
 }: {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
-	readonly visitedInteractions?: ReadonlySet<string>;
+	readonly admitMoveFx?: Effect.Effect<boolean>;
 }) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const ownerIndex =
@@ -94,17 +91,7 @@ export const applyMoveOutcomeFx: (props: {
 			reason: "held",
 		});
 	const source = owner;
-	const admitFx = yield* OutcomeCascadeFx;
-	if (admitFx === undefined)
-		return yield* withOutcomeCascadeFx(
-			applyMoveOutcomeFx({
-				outcome,
-				runtime,
-				visitedInteractions,
-			}),
-		);
-	// This existing causal allowance retires an unadmitted recursive tail; it is not a path-search limit.
-	if (!(yield* admitFx))
+	if (admitMoveFx !== undefined && !(yield* admitMoveFx))
 		return {
 			runtime,
 			facts: [],
@@ -210,7 +197,6 @@ export const applyMoveOutcomeFx: (props: {
 				reason,
 			}),
 		);
-	// biome-ignore lint/plugin/review-if-heavy-block: Sequential movement guards establish identity, hold, cascade, route and contact admission with distinct precedence.
 	if (
 		step === undefined ||
 		!isSpaceCellFn({
@@ -224,6 +210,7 @@ export const applyMoveOutcomeFx: (props: {
 		space: source.location.space,
 		position: step.position,
 	};
+	// biome-ignore lint/plugin/review-if-heavy-block: Identity, hold, allowance, route and contact guards have distinct precedence; they are not variants of one decision.
 	if (step.contactItemId === undefined) {
 		const moved = yield* reviseRuntimeItemFx({
 			item: {
@@ -266,18 +253,6 @@ export const applyMoveOutcomeFx: (props: {
 		target: target.item,
 	});
 	if (selected === undefined) return yield* blockedFx("no-interaction");
-	const visit = readInteractionVisitKeyFn({
-		source: source,
-		target,
-		rule: selected.rule,
-		ruleIndex: selected.index,
-	});
-	// Reentry retires only this causal tail; the admitted interaction still finishes its siblings.
-	if (visitedInteractions.has(visit))
-		return {
-			runtime,
-			facts: [],
-		};
 	// Selection grants one attempt, never readiness probes or alternative targets after rejection.
 	const interacted = yield* makeInteractionRandomFx({
 		program: (yield* OutcomeRuntimeFx).applyInteractionFx({
@@ -286,10 +261,6 @@ export const applyMoveOutcomeFx: (props: {
 			target,
 			rule: selected.rule,
 			ruleIndex: selected.index,
-			visitedInteractions: new Set([
-				...visitedInteractions,
-				visit,
-			]),
 		}),
 		source: source,
 		target,

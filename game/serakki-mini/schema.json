@@ -2281,7 +2281,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/InteractionSetsSchema"
 				}
 			],
-			"description": "One participant's Outcome plan and optional availability gate in an atomic interaction."
+			"description": "One participant's Outcome plan, excluding Move, and optional availability gate in an atomic interaction."
 		},
 		"InteractionSequenceSchema": {
 			"type": "object",
@@ -2293,9 +2293,8 @@
 				"outcome": {
 					"type": "array",
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"description": "Outcomes applied in authored order; an empty sequence intentionally does nothing."
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionOutcomeSchema"
+					}
 				},
 				"available": {
 					"description": "Optional author-local Condition required with this participant as Self. Rejection blocks the complete interaction.",
@@ -2308,7 +2307,7 @@
 			],
 			"additionalProperties": false
 		},
-		"OutcomeSchema": {
+		"InteractionOutcomeSchema": {
 			"anyOf": [
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
@@ -2318,9 +2317,6 @@
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
 				},
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
@@ -2343,8 +2339,7 @@
 				{
 					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
 				}
-			],
-			"description": "One authored item, counter, order, move, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+			]
 		},
 		"CounterOutcomeSchema": {
 			"type": "object",
@@ -2717,27 +2712,6 @@
 			"additionalProperties": false,
 			"description": "Addresses the placement anchor in a global Space. The complete quantity uses ordinary nearest-empty placement; spawning never invokes Apply/Receive."
 		},
-		"MoveOutcomeSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "move"
-				},
-				"available": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"target": {
-					"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
-					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
-				}
-			},
-			"required": [
-				"type"
-			],
-			"additionalProperties": false,
-			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Every invocation uses its authored target selector or Wander and resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
-		},
 		"SpaceOutcomeSchema": {
 			"type": "object",
 			"properties": {
@@ -2960,14 +2934,13 @@
 					"type": "array",
 					"prefixItems": [
 						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+							"$ref": "urn:serakki:schema:project#/$defs/InteractionRollSchema"
 						}
 					],
 					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionRollSchema"
 					},
-					"minItems": 1,
-					"description": "One or more ordered groups, each sharing one probability check."
+					"minItems": 1
 				},
 				"available": {
 					"description": "Optional author-local Condition required with this participant as Self. Rejection blocks the complete interaction.",
@@ -2977,6 +2950,287 @@
 			"required": [
 				"type",
 				"roll"
+			],
+			"additionalProperties": false
+		},
+		"InteractionRollSchema": {
+			"type": "object",
+			"properties": {
+				"chance": {
+					"default": 1,
+					"description": "Probability shared by all outcomes, from 0 to 1 inclusive. One always passes without drawing randomness.",
+					"type": "number",
+					"minimum": 0,
+					"maximum": 1
+				},
+				"outcome": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/InteractionOutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionOutcomeSchema"
+					},
+					"minItems": 1
+				}
+			},
+			"required": [
+				"outcome"
+			],
+			"additionalProperties": false
+		},
+		"InteractionSetsSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "roll-set"
+				},
+				"sets": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/InteractionWeightedOutcomeSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/InteractionWeightedOutcomeSchema"
+					},
+					"minItems": 1
+				},
+				"available": {
+					"description": "Optional author-local Condition required with this participant as Self. Rejection blocks the complete interaction.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"sets"
+			],
+			"additionalProperties": false
+		},
+		"InteractionWeightedOutcomeSchema": {
+			"oneOf": [
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "sequence"
+						},
+						"outcome": {
+							"type": "array",
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/InteractionOutcomeSchema"
+							}
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"weight": {
+							"default": 1,
+							"description": "The positive relative weight used to select this outcome set.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						}
+					},
+					"required": [
+						"type",
+						"outcome"
+					],
+					"additionalProperties": false
+				},
+				{
+					"type": "object",
+					"properties": {
+						"type": {
+							"type": "string",
+							"const": "roll"
+						},
+						"roll": {
+							"type": "array",
+							"prefixItems": [
+								{
+									"$ref": "urn:serakki:schema:project#/$defs/InteractionRollSchema"
+								}
+							],
+							"items": {
+								"$ref": "urn:serakki:schema:project#/$defs/InteractionRollSchema"
+							},
+							"minItems": 1
+						},
+						"available": {
+							"description": "Optional owner-local Condition required for this alternative before weighted selection.",
+							"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+						},
+						"weight": {
+							"default": 1,
+							"description": "The positive relative weight used to select this outcome set.",
+							"$ref": "urn:serakki:schema:project#/$defs/PositiveIntegerSchema"
+						}
+					},
+					"required": [
+						"type",
+						"roll"
+					],
+					"additionalProperties": false
+				}
+			]
+		},
+		"IntervalSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalSequenceSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalRollsSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/IntervalSetsSchema"
+				}
+			],
+			"description": "A recurring atomic Outcome plan without recipe inputs or Line selection."
+		},
+		"IntervalSequenceSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "sequence"
+				},
+				"outcome": {
+					"type": "array",
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
+					},
+					"description": "Outcomes applied in authored order; an empty sequence intentionally does nothing."
+				},
+				"uid": {
+					"pattern": "^(?!__proto__$)",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"intervalMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"outcome",
+				"uid",
+				"intervalMs"
+			],
+			"additionalProperties": false
+		},
+		"OutcomeSchema": {
+			"anyOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/CounterOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OrderOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ItemOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/MoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/SpaceResetOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/PlaylistOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/AtmosphereOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/TimeOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/RemoveOutcomeSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/ReplaceOutcomeSchema"
+				}
+			],
+			"description": "One authored item, counter, order, move, remove, replace, space, space-reset, time, atmosphere or playlist outcome."
+		},
+		"MoveOutcomeSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "move"
+				},
+				"available": {
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"target": {
+					"description": "The target selector for this Move invocation. Omission means Wander. Each targeted Move searches Self's exact Space anew for the nearest reachable matching Board Item.",
+					"$ref": "urn:serakki:schema:project#/$defs/SelectorSchema"
+				}
+			},
+			"required": [
+				"type"
+			],
+			"additionalProperties": false,
+			"description": "Advance actual Self by at most one legal neighboring step or ordinary Apply/Receive contact. Every invocation uses its authored target selector or Wander and resolves a live matching Item anew. A live blocked Move blocks its owning attempt; retired Self is a no-op."
+		},
+		"TimeSchema": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 9007199254740991,
+			"description": "A non-negative whole time value expressed in milliseconds."
+		},
+		"IntervalRollsSchema": {
+			"type": "object",
+			"properties": {
+				"type": {
+					"type": "string",
+					"const": "roll"
+				},
+				"roll": {
+					"type": "array",
+					"prefixItems": [
+						{
+							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+						}
+					],
+					"items": {
+						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
+					},
+					"minItems": 1,
+					"description": "One or more ordered groups, each sharing one probability check."
+				},
+				"uid": {
+					"pattern": "^(?!__proto__$)",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"intervalMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
+				"available": {
+					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				}
+			},
+			"required": [
+				"type",
+				"roll",
+				"uid",
+				"intervalMs"
 			],
 			"additionalProperties": false
 		},
@@ -3010,7 +3264,7 @@
 			"additionalProperties": false,
 			"description": "An ordered group of outcomes sharing one probability check."
 		},
-		"InteractionSetsSchema": {
+		"IntervalSetsSchema": {
 			"type": "object",
 			"properties": {
 				"type": {
@@ -3029,14 +3283,24 @@
 					},
 					"minItems": 1
 				},
+				"uid": {
+					"pattern": "^(?!__proto__$)",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"intervalMs": {
+					"minimum": 100,
+					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
+				},
 				"available": {
-					"description": "Optional author-local Condition required with this participant as Self. Rejection blocks the complete interaction.",
+					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"type",
-				"sets"
+				"sets",
+				"uid",
+				"intervalMs"
 			],
 			"additionalProperties": false
 		},
@@ -3114,142 +3378,6 @@
 			"required": [
 				"type",
 				"roll"
-			],
-			"additionalProperties": false
-		},
-		"IntervalSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/IntervalSequenceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/IntervalRollsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/IntervalSetsSchema"
-				}
-			],
-			"description": "A recurring atomic Outcome plan without recipe inputs or Line selection."
-		},
-		"IntervalSequenceSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "sequence"
-				},
-				"outcome": {
-					"type": "array",
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeSchema"
-					},
-					"description": "Outcomes applied in authored order; an empty sequence intentionally does nothing."
-				},
-				"uid": {
-					"pattern": "^(?!__proto__$)",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"intervalMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"outcome",
-				"uid",
-				"intervalMs"
-			],
-			"additionalProperties": false
-		},
-		"TimeSchema": {
-			"type": "integer",
-			"minimum": 0,
-			"maximum": 9007199254740991,
-			"description": "A non-negative whole time value expressed in milliseconds."
-		},
-		"IntervalRollsSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll"
-				},
-				"roll": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollSchema"
-					},
-					"minItems": 1,
-					"description": "One or more ordered groups, each sharing one probability check."
-				},
-				"uid": {
-					"pattern": "^(?!__proto__$)",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"intervalMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"roll",
-				"uid",
-				"intervalMs"
-			],
-			"additionalProperties": false
-		},
-		"IntervalSetsSchema": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"const": "roll-set"
-				},
-				"sets": {
-					"type": "array",
-					"prefixItems": [
-						{
-							"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-						}
-					],
-					"items": {
-						"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomeSchema"
-					},
-					"minItems": 1
-				},
-				"uid": {
-					"pattern": "^(?!__proto__$)",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"intervalMs": {
-					"minimum": 100,
-					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
-				},
-				"available": {
-					"description": "Optional owner-local Condition required at this pulse. Rejection consumes the pulse without pausing the clock.",
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				}
-			},
-			"required": [
-				"type",
-				"sets",
-				"uid",
-				"intervalMs"
 			],
 			"additionalProperties": false
 		},
@@ -3380,20 +3508,6 @@
 			"additionalProperties": false,
 			"description": "A material Line Input consumed directly from the Board at start."
 		},
-		"OutcomePlanSchema": {
-			"oneOf": [
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
-				},
-				{
-					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
-				}
-			],
-			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
-		},
 		"OutcomeSequenceSchema": {
 			"type": "object",
 			"properties": {
@@ -3470,6 +3584,20 @@
 			],
 			"additionalProperties": false,
 			"description": "Weighted alternative sets of direct outcomes or ordered rolls."
+		},
+		"OutcomePlanSchema": {
+			"oneOf": [
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeSequenceSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/OutcomeRollsSchema"
+				},
+				{
+					"$ref": "urn:serakki:schema:project#/$defs/WeightedOutcomesSchema"
+				}
+			],
+			"description": "Direct outcomes, ordered rolls, or weighted alternative sets."
 		},
 		"StudioProjectNoteFileSchema": {
 			"type": "object",

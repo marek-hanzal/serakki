@@ -9,7 +9,6 @@ import { InteractionSameItemError } from "~/item-apply-receive/error/Interaction
 import { applyInteractionRuntimeFx } from "~/item-apply-receive/fx/applyInteractionRuntimeFx";
 import { makeInteractionRandomFx } from "~/item-apply-receive/fx/makeInteractionRandomFx";
 import { resolveInteractionRuleFx } from "~/item-apply-receive/fx/resolveInteractionRuleFx";
-import { readInteractionVisitKeyFn } from "~/item-apply-receive/fn/readInteractionVisitKeyFn";
 
 export namespace applyReceiveItemsRuntimeFx {
 	export interface Props {
@@ -63,14 +62,6 @@ export const applyReceiveItemsRuntimeFx = Effect.fnUntraced(function* ({
 			runtime,
 			source,
 			target,
-			visitedInteractions: new Set([
-				readInteractionVisitKeyFn({
-					source,
-					target,
-					rule: resolved.rule,
-					ruleIndex: resolved.index,
-				}),
-			]),
 		}),
 		rule: resolved.rule,
 		ruleIndex: resolved.index,

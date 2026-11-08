@@ -1,3 +1,4 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
@@ -43,7 +44,7 @@ it("blocks compiler publication and supplies field-local form errors for Line an
 					type: "item",
 					itemUid: "producer",
 				},
-				dragged: OutcomePlanSchema.parse(outcome),
+				dragged: InteractionBranchSchema.parse(outcome),
 			},
 		],
 		interval: [

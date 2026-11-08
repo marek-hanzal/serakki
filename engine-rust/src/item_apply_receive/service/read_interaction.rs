@@ -85,24 +85,3 @@ pub fn select(
     }
     Ok(InteractionSelection::NoMatchingRule)
 }
-
-/// Causal visits qualify the authored rule on its captured definition owner, not a successor.
-pub fn visit_key(
-    source: &RuntimeItem,
-    target: &RuntimeItem,
-    selected: &SelectedInteraction,
-) -> String {
-    format!(
-        "{}:{}:{}:{}:{}:{}",
-        source.id,
-        source.item_uid,
-        target.id,
-        target.item_uid,
-        if selected.rule.on == InteractionOn::Receive {
-            "receiver"
-        } else {
-            "source"
-        },
-        selected.index
-    )
-}

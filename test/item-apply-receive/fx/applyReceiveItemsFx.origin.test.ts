@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -77,7 +77,7 @@ describe("interaction interaction origin", () => {
 						type: "item",
 						itemUid: "target",
 					},
-					dragged: OutcomePlanSchema.parse({
+					dragged: InteractionBranchSchema.parse({
 						type: "roll-set",
 						sets: guaranteedInteractionOutput({
 							quantity: 3,
@@ -175,7 +175,7 @@ describe("interaction interaction origin", () => {
 							},
 						],
 					},
-					receiver: OutcomePlanSchema.parse({
+					receiver: InteractionBranchSchema.parse({
 						type: "roll-set",
 						sets: guaranteedInteractionOutput().sets.map((set) => ({
 							...set,
@@ -225,7 +225,7 @@ describe("interaction interaction origin", () => {
 					type: "item",
 					itemUid: "target",
 				},
-				dragged: OutcomePlanSchema.parse({
+				dragged: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: outcome.sets.map((set) => ({
 						...set,

@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
@@ -36,7 +36,7 @@ const base = createInteractionTestConfig({
 			type: "item",
 			itemUid: "source",
 		},
-		dragged: OutcomePlanSchema.parse({
+		dragged: InteractionBranchSchema.parse({
 			type: "roll-set",
 			sets: readOutcomeSetsFn(
 				tableFn([

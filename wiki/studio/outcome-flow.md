@@ -52,7 +52,7 @@ Missing authored references are configuration errors, not an invitation to try a
 
 Intervals and Apply / Receive have no Inputs; their Outcomes roll back together. A consumed timer pulse and elapsed time remain spent.
 
-Both Apply / Receive branches commit their direct Outcomes together, including nested contacts. See [Movement](movement.md).
+Both Apply / Receive branches commit their direct Outcomes together. Their Sequence, roll and weighted-set forms exclude Move; a Move contact cannot start another Move. See [Movement](movement.md).
 
 ## Production already paid at start
 
@@ -64,7 +64,7 @@ This also applies to **zero-duration Production**: it starts and pays, then wait
 
 Unchanged Production retries retain their random choices. Changing eligibility can change the next resolved attempt. Interval’s next pulse is a fresh attempt. Repeated blocked retries are not free rerolls.
 
-Move evaluations share a limit of **128 interactions** within one Outcome table, including nested work. At that limit, further Moves are skipped; other results continue.
+A Production or Interval Outcome table admits at most **128 living, unheld Move evaluations** across its selected direct results and rolls. At that limit, further Moves are skipped; other results continue.
 
 Conditional automation follows ordinary timer pulses. Chained Item changes may take several pulses; the simulation does not keep observing until the world settles.
 

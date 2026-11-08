@@ -180,7 +180,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 
 	const traces: OutcomeTrace[] = [
 		{
-			name: "move-live-targets-and-reentry",
+			name: "move-live-targets-and-contact",
 			fixture: movement,
 			operations: [
 				startFn("mover", "walk-contact"),

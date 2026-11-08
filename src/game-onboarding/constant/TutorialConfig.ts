@@ -1,4 +1,4 @@
-import type { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { TutorialMaterialBakes } from "~/game-onboarding/constant/TutorialMaterialBakes";
 import { DefaultAtmosphereLighting } from "~/atmosphere/constant/DefaultAtmosphereLighting";
 import bundledTranslations from "~/game-language/translations.json";
@@ -12,7 +12,7 @@ const TutorialPortal = {
 	woodlandSpaceUid: "portal-woodland-example",
 } as const;
 
-const ToolReturnOutcome: OutcomePlanSchema.Type = {
+const ToolReturnOutcome = {
 	type: "sequence",
 	outcome: [
 		{
@@ -21,7 +21,7 @@ const ToolReturnOutcome: OutcomePlanSchema.Type = {
 			placement: "drop",
 		},
 	],
-};
+} satisfies InteractionBranchSchema.Type;
 
 const ItemUid = {
 	axe: "axe",

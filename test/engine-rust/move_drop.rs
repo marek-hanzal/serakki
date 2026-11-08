@@ -11,7 +11,6 @@ use serakki_engine_experiment::item_query::Selector;
 use serakki_engine_experiment::move_outcome::apply as apply_move;
 use serakki_engine_experiment::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
 use serakki_engine_experiment::outcome_attempt::{AttemptStatus, attempt};
-use serakki_engine_experiment::outcome_execution::OutcomeExecution;
 use serakki_engine_experiment::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serakki_engine_experiment::runtime_item::RuntimeItem;
@@ -190,7 +189,7 @@ fn routing_uses_reachable_endpoints_row_ties_and_free_orthogonal_corners() {
 
 // Protect the independent Rust transaction and contact wiring, not merely selector matching.
 #[test]
-fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_contact() {
+fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
     let (source, initial) = fixture();
     let config = GameConfig::from_value(source).unwrap();
     let mut identity = RuntimeIdentity::new("move").with_ordering_locale("en-US");
@@ -273,7 +272,7 @@ fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_co
             &config,
             &mut identity,
             &mut random,
-            &OutcomeExecution::new()
+            &mut 128
         ))
         .is_err()
     );
@@ -324,6 +323,41 @@ fn move_requeries_then_rolls_back_blocked_tails_and_never_reenters_a_selected_co
         0
     );
     assert_eq!(accepted.events().iter().filter(|event| matches!(event, GameEvent::ItemInteracted { via: Some(via), .. } if via == "move")).count(), 1);
+
+    // The same pair can be contacted by direct siblings, bounded by this table alone.
+    let mut outcomes = vec![move_to("contact"); 130];
+    outcomes.push(json!({"type":"time","time":999}));
+    assert!(matches!(
+        run(&mut accepted, "mover", outcomes, &config, &mut identity),
+        AttemptStatus::Applied
+    ));
+    assert_eq!(
+        accepted
+            .events()
+            .iter()
+            .filter(|event| matches!(event, GameEvent::ItemInteracted { .. }))
+            .count(),
+        128
+    );
+    assert_eq!(f64::from(accepted.checkpoint().state.time), 999.0);
+    assert_eq!(
+        owner(&accepted.checkpoint().state, "mover").interaction_sequence,
+        Some(129)
+    );
+    assert!(matches!(
+        run(
+            &mut accepted,
+            "mover",
+            vec![move_to("contact")],
+            &config,
+            &mut identity
+        ),
+        AttemptStatus::Applied
+    ));
+    assert_eq!(
+        owner(&accepted.checkpoint().state, "mover").interaction_sequence,
+        Some(130)
+    );
 }
 
 // Portable placement preserves ownership/work and rejects a complete initialized output tail.

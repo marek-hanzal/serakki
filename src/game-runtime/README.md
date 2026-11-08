@@ -23,7 +23,7 @@ Public entrypoints:
 
 - [`fx/modifyRuntimeWithTransitionFx.ts`](fx/modifyRuntimeWithTransitionFx.ts) — mutation plus exact committed transition.
 - [`fx/modifyRuntimeFx.ts`](fx/modifyRuntimeFx.ts) — result-only mutation surface.
-- [`layer/GameRuntimeLayerFx.ts`](layer/GameRuntimeLayerFx.ts) — config plus fresh or hydrated Runtime composition, including the recursive Apply/Receive settlement capability used by Move outcomes.
+- [`layer/GameRuntimeLayerFx.ts`](layer/GameRuntimeLayerFx.ts) — config plus fresh or hydrated Runtime composition, including the Apply/Receive contact capability used by Move outcomes without a static dispatcher cycle.
 
 Depends on:
 
@@ -230,4 +230,4 @@ Preserving an Item ID preserves all its Inventory bindings through Board movemen
 
 Stable instance keys never recycle between owners. Callers check canonical initialized membership directly. Commit and hydration validation require valid active/creating definitions and exact live Inventory owner/key bindings, and validate every current/previous/Board instance reference. No numeric ranges, allocation pool or recycled-address policy exists. Shape changes affect persistence, authoring/reference validation, Graph recipes, MCP and generated project schemas; ordinary local placement, simulation policy and unrelated global switches retain their owners.
 
-Production start only pays inputs and creates work; Tick owns completion for zero and nonzero durations. Self and Query Order call ordinary start directly with complete live inputs and an idle owner. [OutcomeRuntimeFx](../outcome/context/OutcomeRuntimeFx.ts) binds only recursive Move → Apply/Receive → Outcome execution. Order needs no recursive start capability or cascade admission.
+Production start only pays inputs and creates work; Tick owns completion for zero and nonzero durations. Self and Query Order call ordinary start directly with complete live inputs and an idle owner. [OutcomeRuntimeFx](../outcome/context/OutcomeRuntimeFx.ts) binds Move → Apply/Receive → non-Move Outcome settlement without a static dispatcher cycle. Each Production or Interval table owns its direct Move allowance; contact branches contain no Move. Order needs no recursive start capability.

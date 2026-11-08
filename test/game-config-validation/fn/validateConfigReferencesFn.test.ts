@@ -1,4 +1,4 @@
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
 import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 
@@ -638,7 +638,7 @@ describe("completed config reference validation", () => {
 					type: "item",
 					itemUid: producer.uid,
 				},
-				dragged: OutcomePlanSchema.parse({
+				dragged: InteractionBranchSchema.parse({
 					type: "roll-set",
 					sets: {
 						type: "roll-set",

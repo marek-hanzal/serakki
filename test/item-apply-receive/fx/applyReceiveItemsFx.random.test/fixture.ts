@@ -1,5 +1,5 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
@@ -26,7 +26,7 @@ export const createConfigFn = (small = false) => {
 				type: "item",
 				itemUid: "target",
 			},
-			dragged: OutcomePlanSchema.parse({
+			dragged: InteractionBranchSchema.parse({
 				type: "roll-set",
 				sets: weightedInteractionOutput().sets.map((set) => ({
 					...set,

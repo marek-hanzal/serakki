@@ -3,7 +3,7 @@ import { BackgroundSimulationWindowMs } from "~/game-tick/constant/BackgroundSim
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Deferred, Effect, Fiber, Random } from "effect";
 import { expect, it } from "vitest";
-import { createCascadeConfig, setupFx, applyFx, move } from "./MoveOutcome.cascade.test/fixture";
+import { createMoveConfig, setupFx, applyFx, moves } from "./MoveOutcome.allowance.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
@@ -11,9 +11,8 @@ import { startLineFx } from "~/production-job/fx/startLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 
-it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
-	const config = createCascadeConfig();
-	config.items.source.production!.lines[0]!.runtimeMs = 100;
+it("caps sibling Production Moves in one plan, finishes non-Move outcomes and admits later work with a fresh budget", async () => {
+	const config = createMoveConfig();
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
 			yield* setupFx;
@@ -48,7 +47,7 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 			useGameFx({
 				config,
 			}),
-			Random.withSeed("bounded-cascade"),
+			Random.withSeed("bounded-moves"),
 			Effect.timeout(5000),
 		),
 	);
@@ -66,56 +65,14 @@ it("caps sibling Production cascades in one Tick, finishes non-Move outcomes and
 	expect(result.second.runtime.jobs).toEqual([]);
 });
 
-it("shares one allowance across sibling nested Moves instead of bounding only recursion depth", async () => {
-	const result = await Effect.runPromise(
-		Effect.gen(function* () {
-			yield* setupFx;
-			yield* applyFx();
-			const transition = yield* (yield* CommittedTransitionsFx).read;
-			yield* assertRuntimeFx({
-				runtime: transition.runtime,
-			});
-			return transition;
-		}).pipe(
-			useGameFx({
-				config: createCascadeConfig(2),
-			}),
-			Random.withSeed("branching-cascade"),
-			Effect.timeout(5000),
-		),
-	);
-	expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(128);
-	expect(result.runtime.currentSpace).toBe(
-		readSpaceInstanceIdFn({
-			spaceUid: "room-7",
-		}),
-	);
-	expect(result.runtime.items).toHaveLength(2);
-});
-
-it("retains the identity-pair guard for ordinary repeated contact", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* setupFx;
-			yield* applyFx();
-			return yield* (yield* CommittedTransitionsFx).read;
-		}).pipe(
-			useGameFx({
-				config: createCascadeConfig(2, false),
-			}),
-		),
-	);
-	expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(1);
-});
-
-it("rolls back a rejected cascade and restores its invocation-local allowance for retry", async () => {
+it("rolls back a rejected Move plan and restores its invocation-local allowance for retry", async () => {
 	const result = await Effect.runPromise(
 		Effect.gen(function* () {
 			yield* setupFx;
 			const store = yield* CommittedTransitionsFx;
 			const before = yield* store.read;
 			const rejection = yield* applyFx([
-				move,
+				...moves,
 				{
 					subject: "item" as const,
 					type: "item",
@@ -135,9 +92,9 @@ it("rolls back a rejected cascade and restores its invocation-local allowance fo
 			};
 		}).pipe(
 			useGameFx({
-				config: createCascadeConfig(),
+				config: createMoveConfig(),
 			}),
-			Random.withSeed("retry-cascade"),
+			Random.withSeed("retry-moves"),
 			Effect.timeout(5000),
 		),
 	);
@@ -183,9 +140,9 @@ it("discards a cancelled draft and its partially consumed allowance without leak
 			return yield* store.read;
 		}).pipe(
 			useGameFx({
-				config: createCascadeConfig(),
+				config: createMoveConfig(),
 			}),
-			Random.withSeed("cancel-cascade"),
+			Random.withSeed("cancel-moves"),
 			Effect.timeout(5000),
 		),
 	);

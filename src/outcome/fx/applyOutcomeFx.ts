@@ -22,7 +22,7 @@ export namespace applyOutcomeFx {
 		readonly outcome: ResolvedOutcome;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly visitedInteractions?: ReadonlySet<string>;
+		readonly admitMoveFx?: Effect.Effect<boolean>;
 	}
 
 	export type Result =
@@ -42,7 +42,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 	outcome,
 	origin,
 	runtime,
-	visitedInteractions,
+	admitMoveFx,
 }: applyOutcomeFx.Props) {
 	return yield* Effect.gen(function* () {
 		let draft = runtime;
@@ -188,7 +188,7 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 					const applied = yield* applyMoveOutcomeFx({
 						outcome,
 						runtime: draft,
-						visitedInteractions,
+						admitMoveFx,
 					});
 					draft = applied.runtime;
 

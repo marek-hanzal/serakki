@@ -11,9 +11,8 @@ use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::interaction::{InteractionApply, apply as apply_interaction};
 use crate::item_movement_hold::MovementHold;
-use crate::outcome_execution::{InteractionVisit, OutcomeExecution};
 use crate::outcome_result::OutcomeStatus;
-use crate::read_interaction::{InteractionSelection, SelectedInteraction, select, visit_key};
+use crate::read_interaction::{InteractionSelection, SelectedInteraction, select};
 use crate::release_movement::{ReleaseResult, release};
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
@@ -214,13 +213,6 @@ fn apply_plan(
         } => {
             let source = candidate.state.items[source_index].clone();
             let target = candidate.state.items[target_index].clone();
-            let execution =
-                match OutcomeExecution::new().with_visit(visit_key(&source, &target, &selected)) {
-                    InteractionVisit::Entered(execution) => execution,
-                    InteractionVisit::Reentry { .. } => {
-                        unreachable!("A fresh player interaction has no prior causal visit")
-                    }
-                };
             let fact_start = candidate.facts.len();
             match apply_interaction(
                 candidate,
@@ -232,7 +224,6 @@ fn apply_plan(
                 },
                 config,
                 identity,
-                &execution,
             )? {
                 OutcomeStatus::Blocked(_) => rejected(command, DropRejectedReason::Blocked),
                 OutcomeStatus::Applied | OutcomeStatus::Noop(_) => {

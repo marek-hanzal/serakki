@@ -176,3 +176,51 @@ it("rejects a batch whose read was overtaken by a repository save", async () => 
 	expect(after?.config.itemById.get("tool")?.title).toBe("Concurrent");
 	expect(after?.config.itemById.get("water")).toEqual(before.config.itemById.get("water"));
 });
+
+it("rejects a Move hidden in a participant's weighted roll before publishing any batch change", async () => {
+	const { before, notifyFn, callFn, readFn } = await setupFn();
+	const response = await callFn([
+		{
+			itemUid: "tool",
+			patch: {
+				title: "Must not save",
+			},
+		},
+		{
+			itemUid: "water",
+			patch: {
+				interactions: [
+					{
+						uid: "contact",
+						on: "receive",
+						selector: {
+							type: "any",
+						},
+						dragged: {
+							type: "roll-set",
+							sets: [
+								{
+									type: "roll",
+									weight: 1,
+									roll: [
+										{
+											chance: 1,
+											outcome: [
+												{
+													type: "move",
+												},
+											],
+										},
+									],
+								},
+							],
+						},
+					},
+				],
+			},
+		},
+	]);
+	expect(response.isError).toBe(true);
+	expect(await readFn()).toEqual(before);
+	expect(notifyFn).not.toHaveBeenCalled();
+});

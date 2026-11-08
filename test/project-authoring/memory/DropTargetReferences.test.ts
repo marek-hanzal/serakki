@@ -3,11 +3,11 @@ import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
-import type { OutcomeSequenceSchema } from "~/outcome/schema/OutcomeSequenceSchema";
+import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 
 it("saves direct Dragged transport but rejects Target Self entering its own Inventory", async () => {
 	const source = structuredClone(studioTestPayload.config);
-	const transport: OutcomeSequenceSchema.Type = {
+	const transport = {
 		type: "sequence",
 		outcome: [
 			{
@@ -21,7 +21,7 @@ it("saves direct Dragged transport but rejects Target Self entering its own Inve
 				},
 			},
 		],
-	};
+	} satisfies InteractionBranchSchema.Type;
 	const interaction = {
 		uid: "transport",
 		on: "apply",

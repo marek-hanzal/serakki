@@ -1,6 +1,5 @@
+import { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { OutcomePlanSchema } from "~/outcome/schema/OutcomePlanSchema";
-import { readOutcomeRollsFn } from "~/outcome/fn/readOutcomeRollsFn";
-import { readOutcomeSetsFn } from "~/outcome/fn/readOutcomeSetsFn";
 import { timeConditions } from "~test/condition/support/timeConditions";
 
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
@@ -48,7 +47,7 @@ const tableFn = (
 			},
 		],
 	});
-const runMoveFx = () =>
+const runMoveFx = (outcomes: readonly OutcomeSchema.Type[] = [move]) =>
 	modifyRuntimeFx((runtime) =>
 		Effect.gen(function* () {
 			const resolved = yield* resolveOutcomeTableFx({
@@ -58,7 +57,7 @@ const runMoveFx = () =>
 				},
 				ownerItemId: "moving",
 				origin: locationFn(1, 1),
-				outcome: tableFn(),
+				outcome: tableFn(outcomes),
 			});
 			const applied = yield* applyOutcomeTableFx({
 				outcome: resolved,
@@ -530,7 +529,7 @@ describe("Move outcome", () => {
 		expect(result.transition.events).toEqual([]);
 	});
 
-	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
+	it("requeries a replaced target's receiver rule for a later sibling Move", () => {
 		const config = createInteractionTestConfig({
 			board: {
 				width: 3,
@@ -543,15 +542,6 @@ describe("Move outcome", () => {
 					type: "item",
 					itemUid: "source",
 				},
-				dragged: OutcomePlanSchema.parse({
-					type: "roll-set",
-					sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-						...set,
-						roll: [
-							...readOutcomeRollsFn(set),
-						],
-					})),
-				}),
 				receiver: {
 					type: "roll-set",
 					sets: [
@@ -626,7 +616,7 @@ describe("Move outcome", () => {
 					itemUid: "target",
 					location: locationFn(2, 1),
 				});
-				yield* runMoveFx();
+				yield* runMoveFx([move, move]);
 				return yield* (yield* CommittedTransitionsFx).read;
 			}).pipe(
 				useGameFx({
@@ -697,7 +687,7 @@ describe("Move outcome", () => {
 									},
 								],
 							},
-							receiver: OutcomePlanSchema.parse(
+							receiver: InteractionBranchSchema.parse(
 								tableFn([
 									{
 										subject: "item" as const,
@@ -790,71 +780,4 @@ describe("Move outcome", () => {
 		expect(result.transition.events).toEqual([]);
 	});
 
-	it("advances the cursor for distinct nested use interactions without reentering either pair", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
-				});
-				yield* surroundFx([
-					"2,1",
-					"1,2",
-				]);
-				yield* spawnItemFx({
-					id: "target-live",
-					itemUid: "target",
-					location: locationFn(2, 1),
-				});
-				yield* spawnItemFx({
-					id: "target-nested",
-					itemUid: "target",
-					location: locationFn(1, 2),
-				});
-				yield* runMoveFx();
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config: createInteractionTestConfig({
-						board: {
-							width: 3,
-							height: 3,
-						},
-						rule: {
-							uid: "interaction:5c85757919787e1ac31f58a2",
-							on: "apply" as const,
-							selector: {
-								type: "item",
-								itemUid: "target",
-							},
-							dragged: OutcomePlanSchema.parse({
-								type: "roll-set",
-								sets: readOutcomeSetsFn(tableFn()).map((set) => ({
-									...set,
-									roll: [
-										...readOutcomeRollsFn(set),
-										{
-											chance: 1,
-											outcome: [
-												{
-													type: "item",
-													subject: "self",
-													placement: "drop",
-												},
-											],
-										},
-									],
-								})),
-							}),
-						},
-					}),
-				}),
-			),
-		);
-		expect(result.events.filter((event) => event.type === "item:interacted")).toHaveLength(2);
-		expect(result.runtime.items.find((item) => item.id === "moving")?.interactionSequence).toBe(
-			2,
-		);
-	});
 });
