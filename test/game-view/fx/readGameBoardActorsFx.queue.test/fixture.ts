@@ -49,7 +49,6 @@ export const queueConfig = prepareGameConfigFn(
 				ui: "detail",
 				trigger: "open",
 				uid: "producer",
-				progress: "default",
 				title: "Producer",
 				artwork: {
 					materialUid: "art",
@@ -140,7 +139,6 @@ export const queueConfig = prepareGameConfigFn(
 				trigger: "open",
 				...timeConditions,
 				uid: "supply",
-				progress: "default",
 				title: "Supply",
 				artwork: {
 					materialUid: "art",
@@ -152,7 +150,6 @@ export const queueConfig = prepareGameConfigFn(
 				trigger: "open",
 				...timeConditions,
 				uid: "blocker",
-				progress: "default",
 				title: "Blocker",
 				artwork: {
 					materialUid: "art",

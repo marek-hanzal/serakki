@@ -16,7 +16,6 @@ const itemFn = (uid: string) => ({
 	trigger: "open",
 	...timeConditions,
 	uid,
-	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

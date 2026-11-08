@@ -14,7 +14,6 @@ it("keeps live Board metadata and media exact while reusing only the current act
 		title: "Water",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			materialUid: wet.uid,
 			scale: 0.8,

@@ -17,7 +17,6 @@ const baseItem = (uid: string) => ({
 	ui: "detail" as const,
 	trigger: "open" as const,
 	uid,
-	progress: "default" as const,
 	title: uid,
 	artwork: {
 		scale: 0.8,

@@ -101,7 +101,6 @@
         "title": "mover",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"
@@ -202,7 +201,6 @@
         "title": "contact",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"
@@ -242,7 +240,6 @@
         "title": "carrier",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"
@@ -274,7 +271,6 @@
         "title": "parcel",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"

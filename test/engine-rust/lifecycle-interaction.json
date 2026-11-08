@@ -62,7 +62,6 @@
 				"title": "source",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -187,7 +186,6 @@
 				"title": "target",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -247,7 +245,6 @@
 				"title": "stock",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -270,7 +267,6 @@
 				"title": "bar",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"

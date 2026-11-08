@@ -110,7 +110,6 @@ export const studioTestConfig = GameConfigSchema.parse({
 			trigger: "open",
 			...timeConditions,
 			uid: "water",
-			progress: "default",
 			title: "Water",
 			description: "Water",
 			artwork: {

@@ -105,7 +105,6 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 				trigger: "open",
 				...timeConditions,
 				uid: "water",
-				progress: "default",
 				title: "Water",
 				description: "Water",
 				artwork: {

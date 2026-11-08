@@ -23,7 +23,6 @@ const itemFn = (uid: string, fields: Partial<ItemSchema.Type>) =>
 		trigger: "open",
 		...timeConditions,
 		uid,
-		progress: "default",
 		title: uid,
 		artwork: {
 			scale: 0.8,

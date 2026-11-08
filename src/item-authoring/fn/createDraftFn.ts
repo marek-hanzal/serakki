@@ -12,7 +12,6 @@ export const createDraftFn = ({ materialUid = "", uid }: CreateDraftFnProps): It
 	title: "",
 	ui: "detail",
 	trigger: "open",
-	progress: "default",
 	artwork: {
 		scale: 1,
 		materialUid,

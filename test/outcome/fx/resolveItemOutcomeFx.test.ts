@@ -146,7 +146,6 @@ const config = GameConfigSchema.parse({
 			...timeConditions,
 			uid: "permit",
 			title: "Permit",
-			progress: "default",
 			artwork: {
 				scale: 0.8,
 				materialUid: "artwork:source",
@@ -157,7 +156,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 			...timeConditions,
 			uid: "source",
-			progress: "default",
 			title: "Source",
 			description: "A outcome origin.",
 			artwork: {

@@ -14,7 +14,6 @@ export const createItemBase = (id: string) => ({
 	trigger: "open",
 	...timeConditions,
 	uid: id,
-	progress: "default",
 	title: id,
 	description: id,
 	artwork: {

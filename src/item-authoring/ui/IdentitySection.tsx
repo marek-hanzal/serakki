@@ -1,6 +1,5 @@
 import { ItemCountersControl } from "~/item-authoring/ui/ItemCountersControl";
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
-import { ChartNoAxesColumnIncreasing, EyeOff } from "lucide-react";
 import { StudioTextControl } from "~/studio-control/ui/StudioTextControl";
 import { readStudioFieldErrorFn } from "~/studio-control/fn/readStudioFieldErrorFn";
 
@@ -32,30 +31,6 @@ export const IdentitySection = () => {
 				</div>
 				<div className="grid min-w-0 content-start gap-4">
 					<ItemInterfaceField />
-					<form.AppField name="progress">
-						{(field) => (
-							<field.ChoiceField
-								label="Board progress"
-								description="Show or hide this Item's progress on the Board."
-								options={[
-									{
-										label: "Default",
-										icon: ChartNoAxesColumnIncreasing,
-										value: "default",
-										description:
-											"Show current Production progress on the Board.",
-									},
-									{
-										label: "Hidden",
-										icon: EyeOff,
-										value: "hidden",
-										description:
-											"Hide the Board progress indicator. Work and timers continue normally.",
-									},
-								]}
-							/>
-						)}
-					</form.AppField>
 				</div>
 				<form.AppField name="keywords">
 					{(field) => (

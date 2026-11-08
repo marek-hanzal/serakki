@@ -52,7 +52,6 @@ const items = {
 		description: "Drag the axe onto the log. You keep the axe.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "axe-art",
@@ -86,7 +85,6 @@ const items = {
 		description: "Wood for the fire. Split it with the axe first.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "log-art",
@@ -99,7 +97,6 @@ const items = {
 		description: "Much more willing to burn now.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "wood-art",
@@ -112,7 +109,6 @@ const items = {
 		description: "Drag the fire starter onto the prepared firepit.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "flint-art",
@@ -146,7 +142,6 @@ const items = {
 		description: "The wood is ready. All it needs is a spark.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "camp-art",
@@ -159,7 +154,6 @@ const items = {
 		description: "Some warmth. And your first discovery.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "fire-art",
@@ -172,7 +166,6 @@ const items = {
 		description: "Can't sit still. Grab it and it will wait to see where you put it.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "puppy-art",
@@ -197,7 +190,6 @@ const items = {
 		description: "Soft. Fluffy. Somewhat endangered in the presence of a puppy.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "pillow-art",
@@ -238,7 +230,6 @@ const items = {
 		description: "Well, that took all of two seconds.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "playful-puppy-art",
@@ -274,7 +265,6 @@ const items = {
 		description: "The pillow had a rich inner life. Now it's outside.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "fluff-art",
@@ -287,7 +277,6 @@ const items = {
 		description: "A pile of wood alone does not make a proper firepit.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "stone-art",
@@ -300,7 +289,6 @@ const items = {
 		description: "Turns wood and stone into your first proper campfire.",
 		ui: "production",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "workshop-art",
@@ -363,7 +351,6 @@ const items = {
 		description: "There is more to explore beyond this portal.",
 		ui: "action",
 		trigger: "action",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "woodland-portal-art",
@@ -399,7 +386,6 @@ const items = {
 		description: "The way back. The campfire will wait for you.",
 		ui: "action",
 		trigger: "action",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "return-portal-art",
@@ -435,7 +421,6 @@ const items = {
 		description: "Someone came to welcome you. Or they are just waiting for a snack.",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 1,
 			materialUid: "fawn-art",

@@ -8,7 +8,6 @@ const simpleItem = ({ id }: { id: string }) => {
 		trigger: "open",
 		...timeConditions,
 		uid: id,
-		progress: "default",
 		title: id,
 		description: id,
 		artwork: {

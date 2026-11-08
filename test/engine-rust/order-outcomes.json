@@ -53,7 +53,6 @@
         "title": "controller",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"
@@ -77,7 +76,6 @@
         "title": "machine",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"
@@ -159,7 +157,6 @@
         "title": "stock",
         "ui": "detail",
         "trigger": "open",
-        "progress": "default",
         "artwork": {
           "scale": 1,
           "materialUid": "material:fixture"

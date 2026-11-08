@@ -46,7 +46,7 @@ In the Item’s **Item** section, choose **Item interface**:
 
 **Primary activation → Open** opens that interface. **Action** tries the Item’s single recipe directly and opens the interface if it cannot start. Either Action setting requires exactly one Production recipe. Choose the **Production** interface and **Open** activation when players need several explicit recipe choices. New Items start with **Detail** and **Open**.
 
-Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** permits start and **Run while** also controls continued work. The Item’s progress setting controls the Board indicator, not its timers.
+Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** permits start and **Run while** also controls continued work. The Board shows timed Production progress automatically.
 
 [Restrict a workbench to the workshop.](examples/workshop-only.md)
 

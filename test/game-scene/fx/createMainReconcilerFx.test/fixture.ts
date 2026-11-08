@@ -166,7 +166,6 @@ export const createRuntimeItem = (
 		trigger: "open",
 		...timeConditions,
 		uid: item.itemUid,
-		progress: "default",
 		title: item.itemUid,
 		artwork: {
 			scale: item.artworkScale,

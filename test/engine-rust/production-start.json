@@ -82,7 +82,6 @@
 				"title": "forge",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -162,7 +161,6 @@
 				"title": "unbounded-forge",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -193,7 +191,6 @@
 				"title": "a",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -221,7 +218,6 @@
 				"title": "b",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -239,7 +235,6 @@
 				"title": "c",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"
@@ -258,7 +253,6 @@
 				"title": "tool",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"

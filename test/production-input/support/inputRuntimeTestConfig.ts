@@ -11,7 +11,6 @@ const baseItem = ({ id }: { id: string }) => {
 		description: id,
 		ui: "production" as const,
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,

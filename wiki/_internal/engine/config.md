@@ -242,7 +242,7 @@ The canonical immutable Item vocabulary lives in [`src/item-definition`](../../.
 - Studio **Optimize** and Build retain timer identities and periods. Changing or stopping a phase requires an explicit Item Replace/Remove or removal during Space reset; no separate Lifetime, repeat flag or saved choice exists.
 - Each due action settles atomically in authored Interval order. A surviving owner continues every configured interval. Replace creates a fresh identity whose intervals all start at their full periods; Remove/Replace stops later due actions belonging to the retired identity.
 - Item `ui` explicitly selects `detail`, `action` or `production`; `trigger` explicitly selects `open` or `action`. Both are required. Either Action setting requires exactly one Production recipe. References always open the selected UI. See the presentation and activation contract above.
-- Item `progress` is required and is `hidden` or `default`; new Items start at `default`. It controls only Board progress visibility, independently of Item `ui`: `hidden` suppresses the indicator and `default` shows the current Production Job progress. Item Detail progress, timers and engine behavior remain independent of this setting;
+- Board actors project timed Production Job progress automatically, independently of Item `ui`. Zero-duration Jobs have no transient indicator. Item Detail retains its own progress presentation;
 - Lines are embedded Production recipes. Production supplies timing and exact recipe identities. Intervals and Apply/Receive branches directly own Outcome plans; weights belong only to Outcome alternatives.
 - a capability, field, or schema variant is not runtime-backed until an owned command/Tick path and focused behavior proof implement it.
 

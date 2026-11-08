@@ -1,6 +1,5 @@
 import { readConditionNodesFn } from "~/condition/fn/readConditionNodesFn";
 import { ItemLightingSchema } from "~/item-definition/schema/ItemLightingSchema";
-import { ItemProgressEnumSchema } from "~/item-definition/schema/ItemProgressEnumSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { TitleSchema } from "~/game-value/schema/TitleSchema";
@@ -70,9 +69,6 @@ export const ItemSchema = z
 			.describe(
 				"Required primary Board activation: open displays the authored Item UI; action attempts the sole owned Production recipe and opens that UI when hidden or unavailable. Action requires exactly one recipe. Start requires an idle owner and complete inputs; refusal retains no future request. References always open UI. Neither choice changes timers or other gameplay.",
 			),
-		progress: ItemProgressEnumSchema.describe(
-			"Required Board progress visibility: default shows progress; hidden hides it. Item Detail progress and timers are independent of this setting.",
-		),
 		/**
 		 * Visual artwork definition used to render this item.
 		 */

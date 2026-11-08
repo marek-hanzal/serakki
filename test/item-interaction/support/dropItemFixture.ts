@@ -48,7 +48,6 @@ export const configInput = {
 			trigger: "open",
 			...timeConditions,
 			uid: "water",
-			progress: "default",
 			title: "Water",
 			description: "Water",
 			artwork: {
@@ -61,7 +60,6 @@ export const configInput = {
 			trigger: "open",
 			...timeConditions,
 			uid: "stone",
-			progress: "default",
 			title: "Stone",
 			description: "Stone",
 			artwork: {

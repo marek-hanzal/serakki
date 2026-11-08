@@ -19,7 +19,6 @@ const base = (uid: string) => ({
 	ui: "detail",
 	trigger: "open",
 	uid,
-	progress: "default",
 	title: uid,
 	description: uid,
 	artwork: {

@@ -54,7 +54,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 
 			uid: "source",
-			progress: "default",
 			title: "Source",
 			description: "A query origin.",
 			artwork: {
@@ -67,7 +66,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 
 			uid: "tree",
-			progress: "default",
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {

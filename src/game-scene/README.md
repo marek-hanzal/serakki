@@ -103,7 +103,7 @@ authored Material or Engine state.
   physical face or actor; retained and loading faces still receive resize and geometry updates.
   The current palette styles actor-level Production progress.
   Texture readiness, animated pose and alpha keep their existing owners.
-- Item `progress: "hidden"` omits Board progress from the actor projection; `"default"` shows it. Item Detail keeps its own progress and timer presentation.
+- Board actors project timed Production Job progress automatically. Item Detail keeps its own progress and timer presentation.
 - Bounded `placement-origin` hints give new Board items a visible origin when that
   origin has a live actor in the same Space at commit admission. They pop from its captured pose,
   arc to their live destination and settle, even when that commit removes the origin. Each toss

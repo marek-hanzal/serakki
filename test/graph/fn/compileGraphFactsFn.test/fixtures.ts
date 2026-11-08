@@ -17,7 +17,6 @@ export const itemFn = (uid: string, fields: Record<string, unknown> = {}) => ({
 	trigger: "open",
 	...timeConditions,
 	uid,
-	progress: "default",
 	title: uid,
 	artwork: {
 		scale: 0.8,

@@ -82,7 +82,6 @@ const config = GameConfigSchema.parse({
 			ui: "detail",
 			trigger: "open",
 			uid: "owner",
-			progress: "default",
 			title: "Owner",
 			description: "Owner",
 			artwork: {

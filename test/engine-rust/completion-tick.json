@@ -63,7 +63,6 @@
 				"title": "forge",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "material:fixture"

@@ -19,9 +19,6 @@ export const CreateItemInputSchema = z
 		trigger: ItemSchema.shape.trigger
 			.optional()
 			.describe("New Item primary activation; the draft seeds explicit open when omitted."),
-		progress: ItemSchema.shape.progress
-			.optional()
-			.describe("Optional Board progress visibility for a new Item; starts at default."),
 		artwork: ItemSchema.shape.artwork
 			.optional()
 			.describe("Optional Item artwork; defaults to the first Material in the open project."),

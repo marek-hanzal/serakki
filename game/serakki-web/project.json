@@ -2521,7 +2521,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "816fa266-2fcd-4ce1-aa1b-011337691a88"
@@ -2609,7 +2608,6 @@
 				"description": "Loose ash scattered around after burning. Collect it into a sack before using it for anything civilized.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
@@ -2623,7 +2621,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
@@ -2636,7 +2633,6 @@
 				"description": "Core item for making other things clean",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "10623064-127d-478a-a3d8-a281fbc3627c"
@@ -2676,7 +2672,6 @@
 				"description": "A sturdy brush waiting for some soapy water before it can do the serious cleaning.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f0fb7baf-0ef8-449f-95eb-57db926f33f0"
@@ -2689,7 +2684,6 @@
 				"description": "Warm, bright, and temporary. Good for cooking and morale; less good for nearby things with ambitious flammability.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4"
@@ -2741,7 +2735,6 @@
 				"title": "Burning Paper",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
@@ -2776,7 +2769,6 @@
 				"description": "A pile of stone and firewood waiting for a spark. Useful for warmth, cooking, and several bad ideas.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
@@ -2790,7 +2782,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d586cda2-f5cf-486f-a035-b9369f0f5315"
@@ -2826,7 +2817,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b22169ad-7bc1-46de-ad37-befe5da0cf0d"
@@ -2867,7 +2857,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "633f6dbf-2eb1-44eb-952b-0b923a8585ca"
@@ -2879,7 +2868,6 @@
 				"title": "Cotton Fabric",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b0899056-8d46-4758-a369-d2d540204d92"
@@ -2893,7 +2881,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
@@ -3090,7 +3077,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
@@ -3130,7 +3116,6 @@
 				"description": "A dirty brush. It cannot clean anything, but it can absolutely make other brushes share the problem.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f911bddd-593c-488f-b6c7-374b8b566869"
@@ -3142,7 +3127,6 @@
 				"title": "Dirty Scissors",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "417bdb43-7e0b-4714-a2ff-445e1648cb90"
@@ -3155,7 +3139,6 @@
 				"description": "Grow it.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "202a3657-8903-46c6-be09-a6b51c28d4ad"
@@ -3168,7 +3151,6 @@
 				"description": "Mill it.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "18387adc-0778-4516-81f3-b4c4f829841b"
@@ -3181,7 +3163,6 @@
 				"description": "Bake it.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "0ae19945-be05-41a0-9afe-bce1a045846d"
@@ -3194,7 +3175,6 @@
 				"description": "Dig in.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "24c9f038-26c2-4d73-be81-e0d15672e87d"
@@ -3208,7 +3188,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
@@ -3221,7 +3200,6 @@
 				"description": "A camp with a deeply optimistic planning department. Start one job when its complete supplies are ready, and turn loose supplies into somewhere to begin.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
@@ -3332,7 +3310,6 @@
 				"description": "No more light here",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
@@ -3345,7 +3322,6 @@
 				"description": "A bucket containing absolutely nothing, which is what makes it useful. Water is the obvious idea. The game is under no obligation to stop you there.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "803ad930-e3da-4f6b-9777-d010428315af"
@@ -3358,7 +3334,6 @@
 				"description": "No more water. Yay.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1496c58e-c5fb-414c-a047-204df0ef93df"
@@ -3372,7 +3347,6 @@
 				"keywords": "homepage home demo campfire",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "96fbfb05-b7d2-4f7c-889a-822a8b603383"
@@ -3415,7 +3389,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "29b58e5a-bfb3-41b7-b963-a1c301c0544f"
@@ -3484,7 +3457,6 @@
 				"description": "It's cute, isn't it?",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "c0229bbe-4cf1-4368-8598-2b28f3723aa6"
@@ -3497,7 +3469,6 @@
 				"description": "Wood with a much clearer career plan: burn. Keeps camps warm, fires alive, and eyebrows occasionally negotiable.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "55e97199-6247-42ef-8aad-2fa410b73c5c"
@@ -3547,7 +3518,6 @@
 				"description": "A tiny machine for turning friction into poor decisions. Makes fire. Keep it away from anything you would prefer to remain unburned.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
@@ -3561,7 +3531,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "19a50627-e008-4ebe-9f91-375d270ef04e"
@@ -3575,7 +3544,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d8d68271-c41c-4f51-9f40-b4c378296700"
@@ -3589,7 +3557,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1da40bdb-4451-498e-b670-9e0710e94f37"
@@ -3651,7 +3618,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "cd4f9d84-d506-40e0-adab-dd114116124c"
@@ -3663,7 +3629,6 @@
 				"title": "Bear healed",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "ab321d24-a103-4518-854c-f8d4e77a6998"
@@ -3675,7 +3640,6 @@
 				"title": "Healing Kit",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
@@ -3687,7 +3651,6 @@
 				"title": "Cure unlocked",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
@@ -3700,7 +3663,6 @@
 				"description": "Proof on paper that four walls and a roof are somehow a major technological milestone.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
@@ -3713,7 +3675,6 @@
 				"description": "There is always room for one more questionable plan.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5bfe7461-9871-432e-9900-68276f8458c8"
@@ -3755,7 +3716,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "ff22d31e-c1de-4d7c-ad0b-7b25134ae042"
@@ -3796,7 +3756,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5e3a778a-0f5d-48d0-8e9b-7e2170e5e860"
@@ -3839,7 +3798,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "510e5f73-5c44-4fc9-b15c-e564dd4ad4d8"
@@ -3880,7 +3838,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "628e4418-fbd2-4b67-b144-f42278181464"
@@ -3942,7 +3899,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1807c24c-52e7-494d-9d15-9cd8fe7403fc"
@@ -4003,7 +3959,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5ec333ad-e86f-42f1-a039-4c091aed7776"
@@ -4046,7 +4001,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "35d4b707-9575-4751-a782-c34bfb852ffa"
@@ -4060,7 +4014,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
@@ -4149,7 +4102,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5e2cae6c-f1bf-4cfa-8f32-cdda94bfd662"
@@ -4189,7 +4141,6 @@
 				"description": "Good intentions won't fix everything. Pack a Healing Kit and help the bear.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2ea349b6-c703-4769-bcf6-6a507786a4c3"
@@ -4457,7 +4408,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "75c6a196-c2de-48a2-909f-31ec0ee651d6"
@@ -4497,7 +4447,6 @@
 				"description": "Three seconds of forestry. The tree would like a word.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "0e85e639-8f25-4ed0-9528-b87b5b72d744"
@@ -4538,7 +4487,6 @@
 				"description": "Plans for a camp dedicated to turning nearby trees into a reliable supply of wood. Forestry, with fewer meetings.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
@@ -4552,7 +4500,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "8722755e-12dd-4ad8-9a61-fe44665e651e"
@@ -4566,7 +4513,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
@@ -4642,7 +4588,6 @@
 				"keywords": "homepage home demo campfire",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
@@ -4654,7 +4599,6 @@
 				"title": "Medicine Jar",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "23041a0b-9d6d-4ae4-9cef-267f689de104"
@@ -4668,7 +4612,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5f35132b-f972-49a2-bc64-f4a45b841eda"
@@ -4682,7 +4625,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "84365088-ad47-4b23-ad87-2ded99fc4738"
@@ -4723,7 +4665,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1f2e674f-eca2-4564-b74e-c45c9375e6f7"
@@ -4736,7 +4677,6 @@
 				"description": "Civilization runs on wood, stone, and paperwork. Mostly paperwork. Blueprints, notes, and better ideas all need somewhere to be written.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "94d3991e-8f5b-4fd3-aafc-a8c53b26f97c"
@@ -4783,7 +4723,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "210b0598-a5a2-4b99-a4cf-30c387c3cefb"
@@ -4857,7 +4796,6 @@
 				"title": "Beagle Puppy With Fawn",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d6db15f6-c31f-4aa6-8cef-56d8a0666c82"
@@ -4869,7 +4807,6 @@
 				"title": "Beagle Puppy",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
@@ -4910,7 +4847,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2a71eee6-5865-4743-b0b3-780f83c47f21"
@@ -4998,7 +4934,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "19f8c277-ebc6-40b8-870a-6c30742f0ae2"
@@ -5012,7 +4947,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "86bb0192-3012-41be-b184-212ac6701936"
@@ -5026,7 +4960,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f8699b81-2ee6-4783-b383-23ccfe16365e"
@@ -5067,7 +5000,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "30cb545f-9f63-4305-a000-3dfca5f8a1d4"
@@ -5131,7 +5063,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "0da95898-bccd-4f75-8420-47a19b1f577a"
@@ -5177,7 +5108,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5a7b34d7-264d-478d-b30b-c1edac1f82bc"
@@ -5223,7 +5153,6 @@
 				"description": "For wool, paper, bristles, and several things that absolutely did not ask for a haircut.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6b08925c-4692-4aa6-b576-086d7f826be8"
@@ -5274,7 +5203,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "593fd902-0831-4191-b440-77927f6317bb"
@@ -5287,7 +5215,6 @@
 				"description": "Plans for making stone somebody's full-time problem. Heavy work, solid results.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2cfab83f-b446-4527-a950-85237fafd287"
@@ -5300,7 +5227,6 @@
 				"description": "Heavy, stubborn, useful. Civilization likes to pretend stone becomes architecture through planning rather than lifting.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
@@ -5313,7 +5239,6 @@
 				"description": "A determined stone. Ready for its next career.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6cd982ec-f536-4867-abbf-adb8db07ee2a"
@@ -5355,7 +5280,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "af73c3bd-62a3-446a-af1a-6eee15f3b94a"
@@ -5411,7 +5335,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1a3cf78a-ab88-40a7-bd22-5fbf6b6a0e9f"
@@ -5423,7 +5346,6 @@
 				"title": "Trimmed Dirty Scrubbing Brush",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f2d0e206-4bdc-4156-89e7-1ea7b5bbf240"
@@ -5437,7 +5359,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
@@ -5451,7 +5372,6 @@
 				"keywords": "homepage home demo campfire",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "f7a5ebc6-dedf-4645-8a81-76cbe160a663"
@@ -5465,7 +5385,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "5a00879b-74ed-492f-9b15-8070d8d7afec"
@@ -5508,7 +5427,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "41e82f5e-3b3b-417b-aabb-ff9a4d618e49"
@@ -5595,7 +5513,6 @@
 				"description": "Everybody needs to drink.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a193835e-1d8a-4870-a426-99f2ff03034d"
@@ -5646,7 +5563,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "action",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "9b0e3549-2820-4f54-94fa-90efbbe7cf3c"
@@ -5732,7 +5648,6 @@
 				"title": "Empty Well With Water Bucket",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "a53d92b7-d965-4b45-ad50-b9546cddb631"
@@ -5745,7 +5660,6 @@
 				"description": "Freshly liberated from a tree. Basic, versatile, and destined to become almost everything before metal starts showing off.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
@@ -5758,7 +5672,6 @@
 				"description": "A camp with a deeply optimistic planning department. Start one job when its complete supplies are ready, and turn loose supplies into somewhere to begin.",
 				"ui": "production",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "06174807-62ef-4060-824a-e7dcef9dd32f"
@@ -5870,7 +5783,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "feed38fb-dd5a-44c6-8fcd-6ea5b26a98bd"
@@ -5884,7 +5796,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1ae7fb40-7577-46b4-a628-4c83e91e371f"
@@ -5898,7 +5809,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "6000ab2c-9bc3-45db-b5a7-e1186889dcfd"
@@ -5974,7 +5884,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "4b7ae8ad-8aa2-49f8-9604-ac56bd30a2b0"
@@ -6033,7 +5942,6 @@
 				"keywords": "homepage home demo puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e23da798-a2dc-4e90-aba7-bfaec039484f"
@@ -6047,7 +5955,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b68a994c-4b30-4d45-84b1-f6a486b30df0"
@@ -6090,7 +5997,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "55e97199-6247-42ef-8aad-2fa410b73c5c"
@@ -6131,7 +6037,6 @@
 				"keywords": "homepage home demo campfire puppy secret",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "80b4ead0-94c0-4ac6-9793-48adc116c6a6"
@@ -6145,7 +6050,6 @@
 				"keywords": "ghost inn gameplay",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "95406043-3e58-4022-a170-741b903c8259"
@@ -6158,7 +6062,6 @@
 				"description": "A renewable source of timber. Click to gather wood.",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b573d8d4-af5c-4edf-84ef-5a7af8478964"
@@ -6238,7 +6141,6 @@
 				"description": "Timber for the mint and the shipyard. Drag it onto foundations or a shipyard.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "bf75d1b3-8e09-4854-8a29-cb27c3d184b1"
@@ -6303,7 +6205,6 @@
 				"description": "A renewable source of stone. Click to gather building stone.",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2fe612b4-9510-4892-839c-406d953982f8"
@@ -6383,7 +6284,6 @@
 				"description": "Building stone. A timber frame needs solid walls.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e679bab3-e537-4d50-9981-c4d3a5d5c017"
@@ -6423,7 +6323,6 @@
 				"description": "A quiet forested valley in the Ore Mountains. Click to look for something valuable.",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "4112a66e-84e4-447c-83d7-4cebf103275f"
@@ -6512,7 +6411,6 @@
 				"description": "A small unnamed settlement. A silver discovery could bring someone with bigger plans.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "d893c245-abdd-4ce4-abe3-4df441c269b0"
@@ -6525,7 +6423,6 @@
 				"description": "Silver has attracted a founder. Drag Štěpán onto the village to establish the mining town.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "1b09f0c5-153b-4f6b-8126-9f14aed36fd6"
@@ -6565,7 +6462,6 @@
 				"description": "The valley of Saint Joachim has a name. Drag the town onto the mountains to open its silver mines.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "94aaa634-55ce-4faa-b379-0c09c4f9c0fe"
@@ -6621,7 +6517,6 @@
 				"description": "A town has grown around the silver seams. Click to mine another piece of silver ore.",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "0ee1a3a9-bba1-46a9-a11c-aa4e94a4ce75"
@@ -6679,7 +6574,6 @@
 				"description": "Silver still locked in stone. A completed mint can smelt it.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "fbce9855-934c-4579-9f9b-1d6d3fad351b"
@@ -6692,7 +6586,6 @@
 				"description": "Silver ready for the coin press. Drag it onto the mint to strike a Joachimsthaler.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "060a267f-7e60-4800-abec-af7cd42dbad3"
@@ -6760,7 +6653,6 @@
 				"description": "The new mining town needs a mint. Drag Wood onto these foundations.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "e453da27-b899-4501-8087-9d891cb0657d"
@@ -6773,7 +6665,6 @@
 				"description": "The timber is ready. Drag Stone onto the frame to finish the mint.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b549cec8-d394-484b-af06-ebf00281bac9"
@@ -6786,7 +6677,6 @@
 				"description": "Click to smelt nearby Silver Ore into an ingot. Drag the ingot back onto the mint to strike a coin.",
 				"ui": "action",
 				"trigger": "action",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "b1b9fb00-0f93-415b-b2c7-05d8fedd5903"
@@ -6942,7 +6832,6 @@
 				"description": "A silver coin named after Joachimsthal, often shortened to Thaler. A merchant ship can carry it farther.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
@@ -6982,7 +6871,6 @@
 				"description": "Joachimsthaler became Thaler. Its name travelled through Europe and eventually into English as dollar.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2d0ead49-8d7d-4385-9885-964287da5838"
@@ -6995,7 +6883,6 @@
 				"description": "Silver attracts trade. Drag Wood onto the shipyard to prepare a merchant ship.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "2d87bdc1-74a0-407c-a333-dc158469015a"
@@ -7008,7 +6895,6 @@
 				"description": "A ship ready for trade. Drag a Joachimsthaler onto it to load the silver cargo.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 0.9,
 					"materialUid": "a7b65318-da85-41af-b45b-a6c460698230"
@@ -7021,7 +6907,6 @@
 				"description": "The silver cargo is aboard. Drag this ship onto the Atlantic to set sail.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 0.9,
 					"materialUid": "6f56ea81-920d-4253-a357-f0b932d34650"
@@ -7061,7 +6946,6 @@
 				"description": "A very large ocean represented by a very small patch of water. A loaded merchant ship can cross it.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
@@ -7074,7 +6958,6 @@
 				"description": "The cargo is on its way. The miniature crossing compresses several centuries of trade.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
@@ -7147,7 +7030,6 @@
 				"description": "The valley and the far shore are connected by trade. The ocean remains open between them.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "46e54fb2-b8e3-4fda-8f46-ea4d786e1d4a"
@@ -7160,7 +7042,6 @@
 				"description": "The far shore is ready to trade. Drag the arriving merchant ship onto this harbor.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "347d27bd-c356-4b90-a148-2e94237e4557"
@@ -7173,7 +7054,6 @@
 				"description": "The silver has reached another shore. Drag this ship onto the American Harbor to trade.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 0.9,
 					"materialUid": "6f56ea81-920d-4253-a357-f0b932d34650"
@@ -7214,7 +7094,6 @@
 				"description": "You have your dollar! Your journey is complete. Joachimsthal → Joachimsthaler → Thaler → Dollar: a name from this Bohemian valley travelled around the world. The later US dollar followed the widely traded Spanish silver dollar.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "c6358bc6-e10f-4b47-99ef-103a4097d4a1"
@@ -7227,7 +7106,6 @@
 				"description": "Your dollar is here, and your journey is complete. Joachimsthal is now Jáchymov: a later chapter of the same town whose name travelled around the world.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "488685a3-9482-47c7-a0ea-f7cfcdeba202"
@@ -7240,7 +7118,6 @@
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "564a53cc-57b7-47e0-bb44-9fa748edb9dc"
@@ -7253,7 +7130,6 @@
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "67c6b3a4-b6b0-4de7-9061-9eac10383234"
@@ -7266,7 +7142,6 @@
 				"description": "Quiet scenery around the silver valley. It has no recipes or production.",
 				"ui": "detail",
 				"trigger": "open",
-				"progress": "default",
 				"artwork": {
 					"scale": 1,
 					"materialUid": "3e22a466-d6c0-4c1d-a956-7db8a94331b0"

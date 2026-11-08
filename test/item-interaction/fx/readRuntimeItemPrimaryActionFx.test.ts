@@ -72,7 +72,6 @@ const config = GameConfigSchema.parse({
 			title: "Producer",
 			ui: "action",
 			trigger: "action",
-			progress: "default",
 			description: "Produces resources.",
 			artwork: {
 				scale: 0.8,
@@ -97,7 +96,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 			...timeConditions,
 			uid: "resource",
-			progress: "default",
 			title: "Resource",
 			description: "One resource.",
 			artwork: {

@@ -149,7 +149,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 			...timeConditions,
 			uid: "lamp",
-			progress: "default",
 			title: "Lamp",
 			artwork: {
 				scale: 1,

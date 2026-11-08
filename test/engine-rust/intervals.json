@@ -12,7 +12,7 @@
     "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["home", "remote"] },
     "items": {
       "clock": {
-        "uid": "clock", "title": "Clock", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "clock", "title": "Clock", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" },
         "counters": [{ "uid": "pulses", "title": "Pulses", "initial": 0, "min": 0, "max": 100 }],
         "conditions": [{ "uid": "allow", "title": "Allowed", "root": { "type": "counter", "counterUid": "pulses", "min": 1 } }],
@@ -33,11 +33,11 @@
         }]
       },
       "blocker": {
-        "uid": "blocker", "title": "Blocker", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "blocker", "title": "Blocker", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": []
       },
       "result": {
-        "uid": "result", "title": "Result", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "result", "title": "Result", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": [],
         "interval": [{ "uid": "fresh", "intervalMs": 100, "type": "sequence", "outcome": [] }]
       }

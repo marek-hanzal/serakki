@@ -15,7 +15,6 @@ const simpleItem = ({ id }: { id: string }) =>
 		description: id,
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,
@@ -38,7 +37,6 @@ const blueprintItem = ({
 		description: id,
 		ui: "production",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			scale: 0.8,
 			materialUid: `artwork:${id}`,

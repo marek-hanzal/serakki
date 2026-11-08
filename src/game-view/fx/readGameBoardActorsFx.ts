@@ -10,19 +10,11 @@ import { readRuntimeItemPrimaryActionFx } from "~/item-interaction/fx/readRuntim
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
 import { JobStatusEnumSchema } from "~/production-job/schema/JobStatusEnumSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
 const clampRatioFn = (ratio: number) => Math.max(0, Math.min(1, ratio));
 
-const readProgressRatioFn = ({
-	activeJob,
-	item,
-}: {
-	readonly activeJob?: JobSchema.Type;
-	readonly item: RuntimeItemSchema.Type;
-}) => {
-	if (item.item.progress === "hidden") return undefined;
+const readProgressRatioFn = (activeJob?: JobSchema.Type) => {
 	if (activeJob !== undefined && activeJob.durationMs > 0)
 		return clampRatioFn(1 - activeJob.remainingMs / activeJob.durationMs);
 	return undefined;
@@ -72,10 +64,7 @@ export const readGameBoardActorsFx = Effect.fnUntraced(function* ({
 				},
 			});
 			const running = activeJobStatus === JobStatusEnumSchema.enum.Running;
-			const progressRatio = readProgressRatioFn({
-				activeJob,
-				item,
-			});
+			const progressRatio = readProgressRatioFn(activeJob);
 
 			const primaryAction = yield* readRuntimeItemPrimaryActionFx({
 				snapshot,

@@ -17,7 +17,6 @@ export const definition = ItemSchema.parse({
 	trigger: "open",
 	...timeConditions,
 	uid: "owner",
-	progress: "default",
 	title: "Owner",
 	artwork: {
 		scale: 1,

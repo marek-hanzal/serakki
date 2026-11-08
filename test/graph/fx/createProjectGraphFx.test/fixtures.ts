@@ -67,7 +67,6 @@ export const projectFn = (
 						ui: "detail",
 						trigger: "open",
 						uid,
-						progress: "default",
 						title: uid,
 						artwork: {
 							materialUid: "art",

@@ -271,7 +271,6 @@ const item: ItemSchema.Type = {
 	...timeConditions,
 	ui: "production",
 	trigger: "open",
-	progress: "default",
 
 	uid: "item:water",
 

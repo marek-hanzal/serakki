@@ -52,7 +52,6 @@ const definitionFn = (id: string) => ({
 	trigger: "open",
 	...timeConditions,
 	uid: id,
-	progress: "default",
 	title: id,
 	artwork: {
 		scale: 1,

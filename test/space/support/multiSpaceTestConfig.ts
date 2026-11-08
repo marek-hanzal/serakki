@@ -6,7 +6,6 @@ const baseItem = ({ id }: { id: string }) => ({
 	ui: "detail",
 	trigger: "open",
 	uid: id,
-	progress: "default",
 
 	title: id,
 	description: id,

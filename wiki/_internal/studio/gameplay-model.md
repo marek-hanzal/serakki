@@ -18,7 +18,7 @@ Every Item explicitly authors independent `ui` and `trigger`. UI is `detail` (in
 
 Trigger `open` opens the selected UI, including modifier/middle clicks. Trigger `action` immediately starts the Item’s single Production recipe. A hidden recipe, busy owner or expected unavailable start opens the selected UI. Complete material supply is required; refusal retains no intent. References always open UI without running Production. An exact-instance revision guard protects admission and delayed fallback. Trigger/UI do not mute SFX or change timers, Conditions or Apply/Receive.
 
-Item `progress: "hidden" | "default"` controls only the progress indicator on the Board. Every stored Item requires this field; new Items start at `"default"`. `"hidden"` suppresses Board progress, independently of `ui`. Item Detail progress and timers remain visible under their ordinary rules. Studio, `create_item`, `edit_item` and `edit_items` author the same root field.
+The Board automatically shows timed Production Job progress, independently of `ui`. Item Detail progress and timers retain their ordinary presentation.
 
 ## Item Lighting
 

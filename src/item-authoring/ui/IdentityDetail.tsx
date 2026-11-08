@@ -72,14 +72,6 @@ export const IdentityDetail = ({
 								description="Action starts the Item’s single recipe when the owner is idle and all requirements pass, falling back to the selected interface otherwise. References always open the interface."
 								value={item.trigger === "open" ? "Open" : "Action"}
 							/>
-							<DetailFact
-								label="Board progress"
-								description="Controls whether progress is shown on the Board."
-								value={match(item.progress)
-									.with("default", () => "Default")
-									.with("hidden", () => "Hidden")
-									.exhaustive()}
-							/>
 
 							<Fact
 								label="Item UID"

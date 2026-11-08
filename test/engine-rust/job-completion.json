@@ -12,7 +12,7 @@
     "start": { "time": 720, "currentSpaceUid": "home", "initialSpaceUids": ["home"] },
     "items": {
       "forge": {
-        "uid": "forge", "title": "Forge", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "forge", "title": "Forge", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" },
         "counters": [{ "uid": "charge", "title": "Charge", "initial": 5, "min": 0, "max": 10 }],
         "conditions": [{
@@ -53,7 +53,7 @@
         }
       },
       "sweeper": {
-        "uid": "sweeper", "title": "Sweeper", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "sweeper", "title": "Sweeper", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": [],
         "production": { "lines": [{
           "uid": "clear", "title": "Consume stock", "runtimeMs": 100, "ui": "default",
@@ -61,16 +61,16 @@
         }] }
       },
       "stock": {
-        "uid": "stock", "title": "Stock", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "stock", "title": "Stock", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": []
       },
       "bar": {
-        "uid": "bar", "title": "Bar", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "bar", "title": "Bar", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": [],
         "counters": [{ "uid": "quality", "title": "Quality", "initial": 0.25, "min": 0, "max": 1 }]
       },
       "gear": {
-        "uid": "gear", "title": "Gear", "ui": "detail", "trigger": "open", "progress": "default",
+        "uid": "gear", "title": "Gear", "ui": "detail", "trigger": "open",
         "artwork": { "scale": 1, "materialUid": "material:fixture" }, "conditions": []
       }
     }

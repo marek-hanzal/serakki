@@ -62,7 +62,6 @@ const config = GameConfigSchema.parse({
 			trigger: "open",
 			...timeConditions,
 			uid: "tree",
-			progress: "default",
 			title: "Tree",
 			description: "A living tree.",
 			artwork: {

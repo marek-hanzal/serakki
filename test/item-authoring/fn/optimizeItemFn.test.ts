@@ -22,7 +22,6 @@ const fixtureFn = (outcomes: readonly unknown[]) =>
 		title: "Actor",
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		artwork: {
 			materialUid: "material",
 			scale: 1,

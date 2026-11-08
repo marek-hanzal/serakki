@@ -459,7 +459,6 @@ const readItemDetailResultFx = Effect.fn("readItemDetailResultFx")(
 				`Token: ${project.token}`,
 				`UID: ${readSingleLineValueFn(item.uid)}`,
 				`UI: ${item.ui}`,
-				`Board progress: ${item.progress}`,
 				`Groups: ${(item.groups ?? []).map((group) => escapeJsonLineSeparatorsFn(JSON.stringify(group))).join(", ") || "none"}`,
 				...(sections.length === 0
 					? [

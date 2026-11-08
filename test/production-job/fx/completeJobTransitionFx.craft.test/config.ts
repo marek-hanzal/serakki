@@ -82,7 +82,6 @@ const craftItem = ({
 		description: id,
 		ui: "production",
 		trigger: "open",
-		progress: "default",
 		title: id,
 		uid: id,
 		conditions: [
@@ -157,7 +156,6 @@ const simpleItem = (id: string) =>
 		description: id,
 		ui: "detail",
 		trigger: "open",
-		progress: "default",
 		title: id,
 		uid: id,
 	}) satisfies z.input<typeof ItemSchema>;
