@@ -2,5 +2,4 @@
 pub enum InputPlanFailure {
     MaterialStaleOrDuplicated,
     MaterialRetired,
-    MaterialMissing,
 }

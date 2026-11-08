@@ -72,8 +72,8 @@ pub enum OutcomeBlockReason {
     },
     InputRunPlanInvalid {
         owner_item_id: Option<String>,
-        production_uid: Option<String>,
-        input_index: Option<usize>,
+        production_uid: String,
+        input_index: usize,
         item_id: String,
         reason: InputPlanFailure,
     },
@@ -91,6 +91,11 @@ pub enum OutcomeBlockReason {
 pub enum DropDestinationFailure {
     MissingOwner,
     MissingPrevious,
-    SelfInventory,
-    Full { cause: Box<OutcomeBlock> },
+    SelfInventory {
+        item_uid: String,
+        placement: Placement,
+    },
+    Full {
+        cause: Box<OutcomeBlock>,
+    },
 }

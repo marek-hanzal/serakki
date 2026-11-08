@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 
 /** Finite core reply; Worker admission and the public command result remain TS-owned. */
 export const RustAppliedSchema = z.strictObject({
@@ -15,7 +15,7 @@ export const RustAppliedSchema = z.strictObject({
 		}),
 		z.strictObject({
 			kind: z.literal("error"),
-			error: GameWorkerErrorSchema,
+			error: RustErrorSchema,
 		}),
 	]),
 });

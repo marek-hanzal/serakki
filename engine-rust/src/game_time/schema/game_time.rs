@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::engine_error::{EngineError, ErrorKind};
 
-/// Integer ten-thousandths retain the portable JS world's four-decimal-minute contract.
+/// Admission canonicalizes the clock to integer ten-thousandths within one day.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "f64", into = "f64")]
 pub struct GameTime(u32);
@@ -20,18 +20,24 @@ impl TryFrom<f64> for GameTime {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "Admission proves finite integral ten-thousandths in 0..14_400_000 before conversion to u32."
+        reason = "Finite input in [0,1440) rounds within 0..=14_400_000 ten-thousandths before conversion to u32."
     )]
     fn try_from(minutes: f64) -> Result<Self, Self::Error> {
-        let units = (minutes * 10_000.0).round();
-        if !minutes.is_finite() || !(0.0..1440.0).contains(&minutes) || units / 10_000.0 != minutes
-        {
+        if !minutes.is_finite() || !(0.0..1440.0).contains(&minutes) {
             return Err(EngineError::new(
                 ErrorKind::InvalidMessage,
-                "World time must be in [0, 1440) with at most four decimal places.",
+                "World time must be finite and in [0, 1440).",
             ));
         }
-        Ok(Self(units as u32))
+        let scaled = minutes * 10_000.0;
+        let lower = scaled.floor();
+        // Match JS Math.round without a potentially rounded scaled+0.5 intermediate.
+        let units = if scaled - lower < 0.5 {
+            lower
+        } else {
+            lower + 1.0
+        };
+        Ok(Self(units as u32 % 14_400_000))
     }
 }
 

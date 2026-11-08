@@ -119,8 +119,12 @@ module.exports = {
 			from: {},
 			to: {
 				couldNotResolve: true,
-				// Declared in My's artwork.d.ts and supplied by registrationArtworkPlugin.
-				pathNot: "^virtual:registration-artwork$",
+				pathNot: [
+					// Declared in My's artwork.d.ts and supplied by registrationArtworkPlugin.
+					"^virtual:registration-artwork$",
+					// Declared in Rust shadow's rust-shadow.d.ts and supplied by rustShadowPlugin.
+					"^virtual:serakki-rust-shadow$",
+				],
 			},
 		},
 		{

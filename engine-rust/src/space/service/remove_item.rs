@@ -1,8 +1,7 @@
-use crate::input_plan_failure::InputPlanFailure;
 use crate::outcome_result::OutcomeBlockReason;
 use std::collections::HashSet;
 
-use crate::engine_error::EngineError;
+use crate::engine_error::{DomainError, EngineError};
 use crate::game_config::GameConfig;
 use crate::game_event::{EngineFact, GameEvent};
 use crate::game_persistence::CheckpointState;
@@ -33,15 +32,12 @@ pub fn remove_item(
         .iter()
         .position(|item| item.id == item_id)
         .ok_or_else(|| {
-            EngineError::blocked(
-                OutcomeBlockReason::InputRunPlanInvalid {
-                    owner_item_id: None,
-                    production_uid: None,
-                    input_index: None,
-                    item_id: item_id.to_owned(),
-                    reason: InputPlanFailure::MaterialMissing,
+            EngineError::domain(
+                DomainError::ItemNotFound {
+                    item_id: Some(item_id.to_owned()),
+                    item_uid: None,
                 },
-                "Selected material no longer exists.",
+                "The selected Item no longer exists.",
             )
         })?;
     let root = state.items.remove(index);

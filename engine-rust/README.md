@@ -35,7 +35,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs), [from_state](src/game_persistence/service/from_state.rs) | Portable codec and original saved receipt hydration |
 | game_start | [from_config](src/game_start/service/from_config.rs), [start](src/game_start/service/start.rs) | Empty fresh Runtime and ordered atomic initial Space setup |
 | game_config | [GameConfig](src/game_config/schema/game_config.rs) | Immutable Config source and prepared Item fields |
-| counter | [CounterNumber/State](src/counter/schema/counter.rs) | Exact hundredths and fixed technical bounds |
+| counter | [CounterNumber/State](src/counter/schema/counter.rs) | Canonical integer hundredths and fixed technical bounds |
 | condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Ordered definition/context preflight, iterative boolean evaluation and exact Rule provenance |
 | item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
@@ -89,6 +89,16 @@ sources and clock; exact supplied Self supplies Counter values. Range includes b
 identities and `spaces` includes sleeping global/Inventory Boards. Pattern inspects pinned
 neighbors even when later context geometry masks their cells. Count bounds remain portable
 safe integers rather than address-space-sized values.
+
+TS and Rust admit the same canonical numbers: Counter definitions, values, comparison
+bounds and deltas round to hundredths; GameTime rounds to ten-thousandths of a minute.
+Rounding follows JS Math.round (half ties toward positive infinity), with positive zero.
+Admission checks finite raw input and the technical range before rounding: Counter is
+within ±1,000,000 and time is in [0,1440). A time rounding to midnight wraps to zero.
+Config and save admission normalize before Conditions or gameplay reads; authored Counter
+bounds still validate the resulting value without clamping or reinitializing it. Rust
+stores only the canonical integer units. TS candidate validation verifies canonical values
+without rewriting the Runtime. A zero Counter delta issues no Counter revision or fact.
 
 Illumination Conditions compare relative luminance derived from the ambient and local
 incident linear RGB sum before display grading, shadows or bloom. WASM calls its actual
@@ -146,6 +156,9 @@ full Interval periods. New identities wait for a later eligible step; successful
 no-op and blocked pulses all consume their ordinal and keep repeating. Available is evaluated
 once per pulse against its pinned attempt snapshot. Each attempt is atomic; no observation
 waves or fixed-step world-settling pass follows the normal phases.
+Ordinal advancement follows JS Number behavior inside the unpublished candidate, including
+saturation at 2^53. Final admission rejects a surviving unsafe receipt. An owner removed
+by its pulse can finish successfully, retaining the advanced ordinal in its terminal fact.
 
 Whole-world cloning and per-call Condition preparation are correctness baselines, not
 performance results. Ported fields have Rust contracts; opaque fields gain no additional
@@ -185,7 +198,16 @@ A valid material demand above WASM32 address space opens normally and refuses Pr
 atomically; allocation is bounded by real candidates rather than the requested quantity.
 [conditions-shadow.ts](conditions-shadow.ts) compares spatial counts/patterns, captured
 facts with live nested material consumption, newborn context admission, exact non-primary light thresholds,
-darkness at the maximum color radius and daily/transition/global Atmosphere-point lifetime.
+darkness and daily/transition/global Atmosphere-point lifetime.
+[recorded-shadow.ts](recorded-shadow.ts) calls the actual TS domain operations directly
+against the recorded WASM ABI. Each kernel acquires the original new/save request once,
+then advances independently. The trace compares exact hydration and per-call identity
+tapes, live revision/hold maps, raw return values (including void/null), State and every
+ordered fact. It includes hold/release/drop, busy work and destructive interaction receipts,
+fractional numeric admission and canonical reads, transient Interval ordinal retirement
+and a rejected late commit followed by a valid mutation. Terminal facts are compared as actual generated
+JSON, including transient values that a stricter client event reader could reject; their
+snapshots are never erased or repaired. This trace needs no Worker or application wiring.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
@@ -221,6 +243,13 @@ Runtime admission composes concrete checks owned by Counter, Item Schedule,
 Production Job, Space and Atmosphere. Those domains own their reason variants; Runtime
 owns the aggregate issue order, identity uniqueness and world occupancy checks.
 
+The internal [RustErrorSchema](../src/game-worker-shadow/schema/RustErrorSchema.ts)
+retains complete supported domain failure data separately from diagnostic messages and
+the unchanged client error protocol. Recorded failures compare actual TS fields, including
+RuntimeInvalid issues and nested placement causes. Interaction availability failures still
+lack the deciding Rule/provenance/hint payload; this is an explicit unported error-data
+boundary. The new recorded trace requires complete payloads for every failure it invokes.
+
 ## Validation scope
 
 Existing TS proofs remain authoritative for the reference. They cannot establish the new
@@ -242,7 +271,8 @@ under [test/engine-rust](../test/engine-rust):
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
   complete budget rollback when a later step reaches an unported phase.
 - intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
-  phase and ordinal stability across restore, reordering and replay grouping.
+  phase and ordinal stability across restore, reordering and replay grouping; unsafe
+  transient ordinals in retired snapshots versus full rollback for surviving receipts.
 - space_atmosphere.rs: fractional transition timing, lazy authored initialization, retained
   Inventory binding and destructive reset with nested evacuation.
 - move_drop.rs: pure route geometry, transactional contacts, exact Self relocation,
@@ -252,7 +282,8 @@ under [test/engine-rust](../test/engine-rust):
 - order_outcomes.rs: captured population and gates with live payments, deferred chained
   Jobs across frozen Tick cohorts, and two-dimensional material selection/cleanup.
 - bootstrap.rs: independent fresh/save acquisition, ordered atomic startup, rich receipt
-  preservation, definition binding and invalid Runtime rejection without repair.
+  preservation, definition binding and invalid Runtime rejection without repair; fractional
+  inputs normalize before Conditions, with negative half ties and midnight wrapping.
 - item_interaction.rs: exact hold lifetime, stale intent precedence, semantic/exact Drop,
   paid movement, Swap and nested interaction rollback.
 

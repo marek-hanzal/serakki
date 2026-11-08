@@ -1,13 +1,19 @@
 use std::collections::HashSet;
 
 use serakki_engine_experiment::counter::CounterNumber;
+use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
-use serakki_engine_experiment::game_persistence::CheckpointState;
-use serakki_engine_experiment::game_runtime::RuntimeDraft;
+use serakki_engine_experiment::game_event::GameEvent;
+use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
+use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::item_schedule::advance;
 use serakki_engine_experiment::production_job::start_line;
+use serakki_engine_experiment::runtime_admission::assert_valid;
+use serakki_engine_experiment::runtime_check_result::RuntimeCheckIssue;
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
 use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serakki_engine_experiment::schedule_issue::ScheduleIssueReason;
 use serde_json::{Value, json};
 
 const HOME: &str = r#"["global","home"]"#;
@@ -279,4 +285,93 @@ fn restored_reordered_intervals_keep_uid_phases_and_pulse_randomness() {
     assert_eq!(actual.counters, expected.counters);
     assert_eq!(actual.schedule.as_ref().unwrap()["fast"].pulse_sequence, 19);
     assert_eq!(actual.schedule.as_ref().unwrap()["slow"].pulse_sequence, 13);
+}
+
+// The actual TS/WASM boundary admits MAX_SAFE_INTEGER before Tick. Transient 2^53 receipts
+// can vanish with their owner; a surviving receipt rejects only the complete final budget.
+#[test]
+fn unsafe_transient_ordinals_follow_js_increment_until_owner_retirement_or_final_admission() {
+    const MAX_SAFE: u64 = 9_007_199_254_740_991;
+    let mut source = source();
+    source["config"]["items"]["clock"]["conditions"].as_array_mut().expect("Clock Conditions exist").push(json!({
+        "uid": "retire", "title": "Retire", "root": { "type": "time", "min": 0.1125, "max": 1439.9999 }
+    }));
+    source["config"]["items"]["clock"]["interval"] = json!([{
+        "uid": "probe", "intervalMs": 100, "type": "sequence", "outcome": [
+            { "type": "counter", "counterUid": "pulses", "delta": 1 },
+            { "type": "remove", "available": "retire" }
+        ]
+    }]);
+    source["state"]["time"] = json!(0);
+    let items = source["state"]["items"]
+        .as_array_mut()
+        .expect("Saved cohort exists");
+    items.retain(|item| item["id"] == "a-clock");
+    items[0]["schedule"] = json!({ "probe": { "remainingMs": 100, "pulseSequence": MAX_SAFE } });
+    let (config, initial) = fixture(&source);
+    assert_valid(&initial.state, &config).expect("Maximum safe ordinal is admitted before work");
+    let checkpoint = Checkpoint {
+        sequence: 0,
+        state: initial.state,
+    };
+    let mut runtime =
+        Runtime::new(checkpoint.clone(), "ordinal").expect("Ordinal Runtime initializes");
+    let mut identity = RuntimeIdentity::new("ordinal").with_ordering_locale("en-US");
+    runtime
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 300, &config, &mut identity)
+        })
+        .expect("Third-step retirement removes the unsafe saved receipt");
+    assert_eq!(runtime.checkpoint().sequence, 1);
+    assert!(runtime.checkpoint().state.items.is_empty());
+    let snapshot = runtime
+        .events()
+        .iter()
+        .find_map(|event| {
+            if let GameEvent::ItemRemoved { snapshot } = event {
+                Some(snapshot)
+            } else {
+                None
+            }
+        })
+        .expect("Published removal retains the exact terminal Item");
+    assert_eq!(
+        snapshot["schedule"]["probe"]["pulseSequence"],
+        json!(MAX_SAFE + 1)
+    );
+    assert_eq!(snapshot["counters"]["pulses"]["value"].as_f64(), Some(3.0));
+    assert_eq!(
+        identity
+            .issue()
+            .expect("Three Counter updates issued revisions"),
+        "ordinal:4"
+    );
+
+    source["config"]["items"]["clock"]["interval"][0]["outcome"]
+        .as_array_mut()
+        .expect("Probe sequence exists")
+        .pop()
+        .expect("Conditional removal must be present");
+    let surviving =
+        GameConfig::from_value(source["config"].clone()).expect("Surviving Counter plan decodes");
+    let mut runtime =
+        Runtime::new(checkpoint.clone(), "ordinal").expect("Surviving Runtime initializes");
+    let mut identity = RuntimeIdentity::new("surviving").with_ordering_locale("en-US");
+    let error = runtime
+        .transact_settled(&surviving, |_, draft, _| {
+            replay(draft, 300, &surviving, &mut identity)
+        })
+        .expect_err("Only final admission rejects a surviving unsafe phase");
+    assert!(
+        matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::RuntimeInvalid { result }
+        if result.issues == [RuntimeCheckIssue::ItemSchedule { item_id: "a-clock".into(), reason: ScheduleIssueReason::InvalidPhase }]))
+    );
+    assert_eq!(runtime.checkpoint(), &checkpoint);
+    assert!(runtime.events().is_empty());
+    assert_eq!(
+        identity
+            .issue()
+            .expect("Failed budget cannot recycle issued revisions"),
+        "surviving:4"
+    );
 }

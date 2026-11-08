@@ -1,5 +1,6 @@
 import type { CounterSchema } from "~/counter/schema/CounterSchema";
 import type { CounterStateSchema } from "~/counter/schema/CounterStateSchema";
+import { normalizeCounterNumberFn } from "~/counter/fn/normalizeCounterNumberFn";
 /** Every fresh identity starts with its definition's explicit Counter values. */
 export const createCounterStatesFn = (
 	definitions: readonly CounterSchema.Type[],
@@ -10,7 +11,7 @@ export const createCounterStatesFn = (
 			return [
 				definition.uid,
 				{
-					value: definition.initial,
+					value: normalizeCounterNumberFn(definition.initial),
 				},
 			];
 		}),

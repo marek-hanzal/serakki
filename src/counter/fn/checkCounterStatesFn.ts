@@ -13,9 +13,14 @@ export const checkCounterStatesFn = (
 		const definitions = item.item.counters ?? [];
 		for (const definition of definitions) {
 			const state = item.counters?.[definition.uid];
+			const parsed = CounterStateSchema.safeParse(state);
 			let reason: CounterStateIssueSchema.Type["reason"] | undefined;
 			if (!Object.hasOwn(item.counters ?? {}, definition.uid)) reason = "missing";
-			else if (state === undefined || !CounterStateSchema.safeParse(state).success)
+			else if (
+				state === undefined ||
+				!parsed.success ||
+				!Object.is(parsed.data.value, state.value)
+			)
 				reason = "invalid";
 			else if (
 				(definition.min !== undefined && state.value < definition.min) ||

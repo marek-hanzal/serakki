@@ -128,22 +128,16 @@ pub fn advance(
             let receipt = state
                 .get(timer.uid)
                 .ok_or_else(|| invalid_schedule("Interval state UID is missing."))?;
-            if receipt.remaining_ms == 0
-                || receipt.remaining_ms > timer.interval_ms
-                || receipt.pulse_sequence > MAX_SAFE_INTEGER
-            {
+            if receipt.remaining_ms == 0 || receipt.remaining_ms > timer.interval_ms {
                 return Err(invalid_schedule(
                     "Interval saved phase or ordinal is invalid.",
                 ));
             }
             let (remaining_ms, pulse_sequence) = if receipt.remaining_ms <= STEP_MS {
-                let pulse_sequence = receipt
-                    .pulse_sequence
-                    .checked_add(1)
-                    .filter(|value| *value <= MAX_SAFE_INTEGER)
-                    .ok_or_else(|| {
-                        invalid_schedule("Interval pulse ordinal exceeds the client number range.")
-                    })?;
+                // An admitted ordinal can become 2^53 within this unpublished budget. JS
+                // Number + 1 then remains 2^53 on later steps. Final admission rejects a
+                // surviving unsafe receipt; a retired owner has no remaining saved phase.
+                let pulse_sequence = receipt.pulse_sequence.min(MAX_SAFE_INTEGER) + 1;
                 due.push((index, receipt.pulse_sequence));
                 (
                     timer.interval_ms - (STEP_MS - receipt.remaining_ms),

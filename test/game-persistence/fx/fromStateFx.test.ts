@@ -13,6 +13,7 @@ import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
+import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 
 const config = GameConfigSchema.parse({
 	materials: [
@@ -142,6 +143,90 @@ const state = StateSchema.parse({
 });
 
 describe("fromStateFx", () => {
+	it("normalizes numeric input before gameplay reads and rejects noncanonical runtime candidates", () => {
+		const loaded = GameConfigSchema.parse({
+			...config,
+			items: {
+				tree: {
+					...config.items.tree,
+					counters: [
+						{
+							uid: "focus",
+							title: "Focus",
+							initial: -1.125,
+							min: -2,
+							max: 2,
+						},
+					],
+				},
+			},
+		});
+		const input = {
+			...state,
+			time: 1439.9999999999998,
+			items: state.items.map((item, index) => ({
+				...item,
+				counters: {
+					focus: {
+						value: index === 0 ? -1.125 : -0.005,
+					},
+				},
+			})),
+		};
+		const before = structuredClone(input);
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const runtime = yield* fromStateFx({
+					state: input,
+				});
+				const unnormalized = {
+					...runtime,
+					time: 0.00001,
+					items: runtime.items.map((item) => ({
+						...item,
+						counters: {
+							focus: {
+								value: -1.125,
+							},
+						},
+					})),
+				};
+				return {
+					runtime,
+					invalid: yield* checkRuntimeFx({
+						runtime: unnormalized,
+					}),
+					unnormalized,
+				};
+			}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(loaded))),
+		);
+		expect(loaded.items.tree?.counters?.[0]?.initial).toBe(-1.12);
+		expect(result.runtime.time).toBe(0);
+		expect(result.runtime.items.map((item) => item.counters?.focus?.value)).toEqual([
+			-1.12,
+			0,
+		]);
+		expect(Object.is(result.runtime.items[1]?.counters?.focus?.value, -0)).toBe(false);
+		expect(
+			fromRuntimeFn({
+				runtime: result.runtime,
+			}).time,
+		).toBe(0);
+		expect(result.invalid.issues).toEqual([
+			{
+				type: "game:time",
+			},
+			...input.items.map((item) => ({
+				type: "item:counter",
+				itemId: item.id,
+				counterUid: "focus",
+				reason: "invalid",
+			})),
+		]);
+		expect(result.unnormalized.time).toBe(0.00001);
+		expect(input).toEqual(before);
+	});
+
 	it("round-trips gameplay state without persisting runtime revisions", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

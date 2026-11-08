@@ -3,6 +3,7 @@ import { z } from "zod";
 /** The finite vocabulary of runtime invariant violations. */
 export const RuntimeCheckIssueEnumSchema = z
 	.enum({
+		GameTime: "game:time",
 		Inventory: "space:inventory",
 		SpaceSimulationCursor: "space:simulation-cursor",
 		AtmosphereState: "atmosphere:state",

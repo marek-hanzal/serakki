@@ -2,7 +2,7 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { RustAppliedSchema } from "~/game-worker-shadow/schema/RustAppliedSchema";
 import { RustMutationResultSchema } from "~/game-worker-shadow/schema/RustMutationResultSchema";
-import { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
+import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
 
 /** Runtime-only identity metadata is checked in addition to portable State. */
 export const RustRecordedAppliedSchema = RustAppliedSchema.extend({
@@ -13,7 +13,7 @@ export const RustRecordedAppliedSchema = RustAppliedSchema.extend({
 		}),
 		z.strictObject({
 			kind: z.literal("error"),
-			error: GameWorkerErrorSchema,
+			error: RustErrorSchema,
 		}),
 	]),
 	identityReplay: z.strictObject({

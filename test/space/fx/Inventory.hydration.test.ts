@@ -115,7 +115,12 @@ it("rejects uninitialized named global references across navigation and physical
 	const { state, config } = reservedStateFn(space);
 	const result = hydrateFn(state, config);
 	expect(Result.isFailure(result)).toBe(true);
-	if (!Result.isFailure(result) || result.failure._tag !== "RuntimeInvalidError") return;
+	if (
+		!Result.isFailure(result) ||
+		!("_tag" in result.failure) ||
+		result.failure._tag !== "RuntimeInvalidError"
+	)
+		return;
 	const issues = result.failure.result.issues;
 	expect(
 		issues.map((issue) =>

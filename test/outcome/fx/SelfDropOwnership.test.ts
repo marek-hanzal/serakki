@@ -203,7 +203,11 @@ it("blocks Previous Self Drop into a nested owned room and rejects the resulting
 			const hydration = yield* fromStateFx({
 				state: cyclicState,
 			}).pipe(Effect.result);
-			if (hydration._tag !== "Failure" || hydration.failure._tag !== "RuntimeInvalidError")
+			if (
+				hydration._tag !== "Failure" ||
+				!("_tag" in hydration.failure) ||
+				hydration.failure._tag !== "RuntimeInvalidError"
+			)
 				return yield* Effect.die("Expected hydration to reject cyclic containment.");
 			expect(hydration.failure.result.issues).toMatchObject([
 				{

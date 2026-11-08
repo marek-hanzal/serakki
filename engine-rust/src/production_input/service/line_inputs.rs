@@ -29,8 +29,8 @@ impl InputPlan {
         EngineError::blocked(
             OutcomeBlockReason::InputRunPlanInvalid {
                 owner_item_id: Some(self.owner_item_id.clone()),
-                production_uid: Some(self.production_uid.clone()),
-                input_index: Some(self.input_index),
+                production_uid: self.production_uid.clone(),
+                input_index: self.input_index,
                 item_id: item_id.to_owned(),
                 reason,
             },

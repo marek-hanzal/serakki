@@ -89,12 +89,13 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
         "existing-lease"
     );
 
-    for (tokens, expected_status, consumed) in [
-        (vec![], IdentityReplayStatus::Exhausted, 0),
+    for (tokens, expected_status, consumed, reason) in [
+        (vec![], IdentityReplayStatus::Exhausted, 0, "exhausted"),
         (
             vec!["job".into(), "surplus".into()],
             IdentityReplayStatus::Unused,
             1,
+            "unused",
         ),
     ] {
         let (config, initial) = fixture();
@@ -119,6 +120,13 @@ fn recorded_identity_tape_is_exact_and_mismatches_abandon_the_whole_call() {
             matches!(&reply.applied.outcome, Outcome::Error { error } if matches!(&error.kind,
                 ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::IdentityReplay { .. })
             ))
+        );
+        let wire = serde_json::to_value(&reply.applied.outcome).unwrap();
+        assert_eq!(
+            wire["error"]["domainData"],
+            json!({
+                "reason": reason, "consumed": consumed, "provided": provided,
+            })
         );
         assert_eq!(reply.applied.checkpoint, &initial);
         assert!(reply.applied.events.is_empty());
@@ -327,7 +335,13 @@ fn rejected_paid_start_restores_the_world_and_receipts_without_recycling_job_ide
     assert_start_events(runtime.events(), &retry);
 }
 
-fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected: DomainError) {
+fn assert_refused(
+    config: &GameConfig,
+    initial: Checkpoint,
+    line: &str,
+    expected: DomainError,
+    expected_data: Value,
+) {
     let mut runtime = Runtime::new(initial.clone(), "production-seed")
         .expect("Synthetic refused-start Runtime must initialize");
     let mut identity = RuntimeIdentity::new("production");
@@ -337,6 +351,9 @@ fn assert_refused(config: &GameConfig, initial: Checkpoint, line: &str, expected
         })
         .expect_err("Synthetic unavailable start must be refused");
     assert_eq!(error.kind, ErrorKind::Domain(Box::new(expected)));
+    let wire =
+        serde_json::to_value(&error).expect("A native refusal must retain its domain payload");
+    assert_eq!(wire["domainData"], expected_data);
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }
@@ -355,6 +372,7 @@ fn unavailable_starts_preserve_materials_and_work() {
             production_uid: "poor".into(),
             reason: LineRunFailure::InputUnavailable { input_index: 0 },
         },
+        json!({ "ownerItemId": "producer", "productionUid": "poor", "reason": "input-unavailable", "inputIndex": 0 }),
     );
     let mut busy = initial.clone();
     busy.state.jobs.push(Job {
@@ -372,6 +390,7 @@ fn unavailable_starts_preserve_materials_and_work() {
             owner_item_id: "producer".into(),
             job_ids: vec!["owner-job".into()],
         }),
+        json!({ "ownerItemId": "producer", "jobIds": ["owner-job"] }),
     );
     let mut short = initial;
     short.state.items.retain(|item| item.id != "material:b");
@@ -384,5 +403,6 @@ fn unavailable_starts_preserve_materials_and_work() {
             production_uid: "paid".into(),
             reason: LineRunFailure::InputUnavailable { input_index: 2 },
         },
+        json!({ "ownerItemId": "producer", "productionUid": "paid", "reason": "input-unavailable", "inputIndex": 2 }),
     );
 }

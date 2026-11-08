@@ -1,12 +1,15 @@
+use serakki_engine_experiment::condition::evaluate_condition;
 use serakki_engine_experiment::counter_state_issue::CounterStateIssueReason;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_persistence::Checkpoint;
 use serakki_engine_experiment::game_runtime::Runtime;
 use serakki_engine_experiment::game_start::start;
+use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::inventory_issue::InventoryIssueReason;
 use serakki_engine_experiment::item_location::{BoardLocation, BoardScope, Position};
 use serakki_engine_experiment::new_game_runtime::from_config;
+use serakki_engine_experiment::outcome_attempt::attempt;
 use serakki_engine_experiment::restore_state::from_state;
 use serakki_engine_experiment::runtime_check_result::{RuntimeCheckIssue, RuntimeIssuePathPart};
 use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
@@ -195,6 +198,104 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
         expected
     );
     assert_eq!(source, saved_state());
+}
+
+// Admission must normalize saved/authored fractions before Conditions or no-op decisions.
+// Otherwise an exact gate can refuse the same logical value and a zero delta can emit work.
+#[test]
+fn numeric_admission_normalizes_start_restore_conditions_and_zero_delta_without_events() {
+    const RAW_COUNTER: f64 = 5.000000000000001;
+    const RAW_TIME: f64 = 1439.9999999999998;
+    let mut source = config_source();
+    source["start"]["time"] = json!(RAW_TIME);
+    source["items"]["tool"]["counters"][0] =
+        json!({ "uid": "fuel", "min": RAW_COUNTER, "max": 10, "initial": RAW_COUNTER });
+    source["items"]["tool"]["interval"][0] =
+        json!({ "uid": "pulse", "intervalMs": 500, "type": "sequence", "outcome": [] });
+    source["items"]["tool"]["conditions"] = json!([
+        { "uid": "exact-five", "root": { "type": "counter", "counterUid": "fuel", "min": 5, "max": 5 } },
+        { "uid": "midnight", "root": { "type": "time", "min": 0, "max": 0 } }
+    ]);
+    let config =
+        GameConfig::from_value(source.clone()).expect("Neighbor-valued Config must decode");
+    let start_spec: StartSpec =
+        serde_json::from_value(source["start"].clone()).expect("Neighbor-valued start must decode");
+    let mut identity = RuntimeIdentity::new("neighbor").with_ordering_locale("en-US");
+    let mut fresh = Runtime::new(
+        Checkpoint {
+            sequence: 0,
+            state: from_config(&start_spec).expect("Fresh clock must normalize"),
+        },
+        "neighbor",
+    )
+    .expect("Fresh Runtime must initialize");
+    fresh
+        .transact(&config, |_, draft, _| {
+            start(draft, &start_spec, &config, &mut identity)
+        })
+        .expect("Fresh values must normalize before startup admission");
+    let fresh_state =
+        serde_json::to_value(&fresh.checkpoint().state).expect("Fresh state serializes");
+    assert_eq!(fresh_state["time"].as_f64(), Some(0.0));
+    assert_eq!(
+        fresh_state["items"][1]["counters"]["fuel"]["value"].as_f64(),
+        Some(5.0)
+    );
+
+    let mut saved = saved_state();
+    saved["time"] = json!(RAW_TIME);
+    saved["items"][0]["counters"]["fuel"]["value"] = json!(RAW_COUNTER);
+    let state = from_state(saved.clone(), &config, &mut identity)
+        .expect("Saved neighbors and authored bounds must normalize before admission");
+    assert!(
+        evaluate_condition(&config, &state, &state.items[0], "exact-five")
+            .expect("Counter rule must observe the normalized saved value")
+    );
+    assert!(
+        evaluate_condition(&config, &state, &state.items[0], "midnight")
+            .expect("Rounded midnight must wrap during admission")
+    );
+    assert_eq!(
+        serde_json::to_value(&state).expect("Restored state serializes")["items"][0]["counters"]["fuel"]
+            ["value"].as_f64(),
+        Some(5.0)
+    );
+    let mut runtime = Runtime::new(Checkpoint { sequence: 0, state }, "neighbor")
+        .expect("Restored Runtime must initialize");
+    let before = runtime.checkpoint().clone();
+    identity.begin_replay(Vec::new());
+    runtime.transact(&config, |_, draft, _| {
+        let subject = draft.state.items[0].clone();
+        attempt(draft, &subject, &json!({ "type": "sequence", "outcome": [{ "type": "counter", "counterUid": "fuel", "delta": 0 }] }), None, "normalize", &config, &mut identity)
+    }).expect("A zero delta over an admitted Counter must remain unchanged");
+    let receipt = identity.finish_replay();
+    assert_eq!(receipt.status, IdentityReplayStatus::Matched);
+    assert_eq!(receipt.consumed, 0);
+    assert_eq!(runtime.checkpoint(), &before);
+    assert!(runtime.events().is_empty());
+    runtime
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 100, &config, &mut identity)
+        })
+        .expect("Tick advances the already normalized clock");
+    assert_eq!(f64::from(runtime.checkpoint().state.time), 0.0375);
+
+    // Non-noise fractions use JS half ties toward +infinity, including canonical positive
+    // zero. Restore is the boundary: no extra precision may escape into the Runtime.
+    source["items"]["tool"]["counters"][0]["min"] = json!(-10);
+    let signed = GameConfig::from_value(source).expect("Signed Counter bounds must decode");
+    saved["time"] = json!(17.123456789);
+    for (value, expected) in [(-1.125, -1.12_f64), (-0.005, 0.0_f64)] {
+        saved["items"][0]["counters"]["fuel"]["value"] = json!(value);
+        let state = from_state(saved.clone(), &signed, &mut identity)
+            .expect("Extra decimal precision must normalize rather than reject");
+        assert_eq!(
+            f64::from(state.items[0].counters.as_ref().expect("Counter survives")["fuel"].value)
+                .to_bits(),
+            expected.to_bits()
+        );
+        assert_eq!(f64::from(state.time), 17.1235);
+    }
 }
 
 // Invalid saved receipts must reject after hydration, rather than being silently repaired.

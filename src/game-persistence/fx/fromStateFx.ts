@@ -4,7 +4,8 @@ import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { StateSchema } from "~/game-persistence/schema/StateSchema";
+import { match } from "ts-pattern";
 import type { StateItemSchema } from "~/game-persistence/schema/StateItemSchema";
 
 interface FromStateProps {
@@ -35,7 +36,21 @@ const fromStateItemFx = Effect.fnUntraced(function* (state: StateItemSchema.Type
  * receives a fresh session revision. Persisted identities and job ownership stay
  * stable, but stale command tokens cannot survive a save/load boundary.
  */
-export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state }: FromStateProps) {
+export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }: FromStateProps) {
+	const state = yield* match(StateSchema.safeParse(source))
+		.with(
+			{
+				success: true,
+			},
+			({ data }) => Effect.succeed(data),
+		)
+		.with(
+			{
+				success: false,
+			},
+			({ error }) => Effect.fail(error),
+		)
+		.exhaustive();
 	const items = yield* Effect.forEach(state.items, fromStateItemFx);
 	return yield* assertRuntimeFx({
 		runtime: {

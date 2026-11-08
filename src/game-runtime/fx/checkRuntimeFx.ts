@@ -1,5 +1,6 @@
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import { SpaceSimulationCursorSchema } from "~/game-tick/schema/SpaceSimulationCursorSchema";
+import { normalizeGameTimeFn } from "~/game-time/fn/normalizeGameTimeFn";
 import { AtmosphereStateBySpaceSchema } from "~/atmosphere/schema/AtmosphereStateBySpaceSchema";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { checkCounterStatesFn } from "~/counter/fn/checkCounterStatesFn";
@@ -217,6 +218,16 @@ export const checkRuntimeFx = Effect.fnUntraced(function* ({
 
 	const result = {
 		issues: [
+			...(Number.isFinite(runtime.time) &&
+			runtime.time >= 0 &&
+			runtime.time < 1440 &&
+			Object.is(normalizeGameTimeFn(runtime.time), runtime.time)
+				? []
+				: [
+						{
+							type: RuntimeCheckIssueEnumSchema.enum.GameTime,
+						},
+					]),
 			...(runtime.spaceSimulationCursor === undefined ||
 			SpaceSimulationCursorSchema.safeParse(runtime.spaceSimulationCursor).success
 				? []

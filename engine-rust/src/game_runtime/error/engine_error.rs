@@ -1,13 +1,200 @@
 use serde::Serialize;
+use serde_json::{Value, json};
 
 use crate::action_line_failure::ActionLineFailure;
 use crate::atmosphere_failure::AtmosphereFailure;
 use crate::cheat_item_failure::{CheatCommand, CheatPositionFailure};
 use crate::condition_failure::ConditionFailure;
 use crate::identity_replay_failure::IdentityReplayFailure;
+use crate::interaction_failure::{InteractionBranch, InteractionFailure};
 use crate::item_location::BoardLocation;
 use crate::line_run_failure::LineRunFailure;
-use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure};
+use crate::outcome_result::{
+    DropDestinationFailure, OutcomeBlock, OutcomeBlockReason, OutcomeContextFailure,
+};
+use crate::prepared_outcome::Placement;
+
+fn placement_name(placement: &Placement) -> &'static str {
+    match placement {
+        Placement::Drop => "drop",
+        Placement::Random => "random",
+    }
+}
+
+fn branch_name(branch: InteractionBranch) -> &'static str {
+    match branch {
+        InteractionBranch::Dragged => "dragged",
+        InteractionBranch::Target => "target",
+    }
+}
+
+/// These optional native fields mean JS undefined, never an authored null. Only the
+/// outer error record is projected; nested Runtime diagnostics retain their exact data.
+fn omit_absent(mut data: Value) -> Value {
+    data.as_object_mut()
+        .expect("Every finite domain error projection constructs an object")
+        .retain(|_, value| !value.is_null());
+    data
+}
+
+fn placement_data(
+    item_uid: &str,
+    placement: &Placement,
+    quantity: u64,
+    remaining_quantity: u64,
+    reason: &str,
+) -> Value {
+    json!({
+        "itemUid": item_uid,
+        "placement": placement_name(placement),
+        "quantity": quantity,
+        "remainingQuantity": remaining_quantity,
+        "reason": reason,
+    })
+}
+
+fn block_data(reason: &OutcomeBlockReason) -> Option<Value> {
+    Some(omit_absent(match reason {
+        OutcomeBlockReason::OrderUnavailable { production_uid } => {
+            json!({ "productionUid": production_uid })
+        }
+        OutcomeBlockReason::MoveBlocked {
+            item_id,
+            item_uid,
+            reason,
+        } => json!({
+            "itemId": item_id,
+            "itemUid": item_uid,
+            "reason": reason.as_str(),
+        }),
+        OutcomeBlockReason::PlacementUnavailable {
+            item_uid,
+            placement,
+            quantity,
+            remaining_quantity,
+            ..
+        } => placement_data(
+            item_uid,
+            placement,
+            *quantity,
+            *remaining_quantity,
+            "board:full",
+        ),
+        OutcomeBlockReason::SpaceNotFound { space, space_uid } => {
+            json!({ "space": space, "spaceUid": space_uid })
+        }
+        OutcomeBlockReason::InteractionUnavailable {
+            interaction_uid,
+            reason,
+            ..
+        } => match reason {
+            InteractionFailure::SubjectChanged { branch, .. } => json!({
+                "interactionUid": interaction_uid,
+                "reason": "subject-changed",
+                "branch": branch_name(*branch),
+            }),
+            // TS also returns the deciding Condition Rule and authored hint here.
+            // The current boolean evaluator does not own that complete observation yet.
+            InteractionFailure::AvailabilityUnmet { .. } => return None,
+        },
+        OutcomeBlockReason::InputRunPlanInvalid {
+            owner_item_id,
+            production_uid,
+            input_index,
+            item_id,
+            ..
+        } => json!({
+            "ownerItemId": owner_item_id,
+            "productionUid": production_uid,
+            "inputIndex": input_index,
+            "itemId": item_id,
+        }),
+        OutcomeBlockReason::JobOwnerBusy {
+            owner_item_id,
+            job_ids,
+        } => {
+            json!({ "ownerItemId": owner_item_id, "jobIds": job_ids })
+        }
+        OutcomeBlockReason::DropDestinationUnavailable {
+            owner_item_id,
+            reason,
+        } => {
+            let (reason, cause) = match reason {
+                DropDestinationFailure::MissingOwner => ("missing-owner", None),
+                DropDestinationFailure::MissingPrevious => ("missing-previous", None),
+                DropDestinationFailure::SelfInventory {
+                    item_uid,
+                    placement,
+                } => {
+                    let mut cause = placement_data(item_uid, placement, 1, 1, "inventory:self");
+                    cause["_tag"] = json!("PlacementUnavailableError");
+                    ("self-inventory", Some(cause))
+                }
+                DropDestinationFailure::Full { cause } => {
+                    let OutcomeBlockReason::PlacementUnavailable {
+                        item_uid,
+                        placement,
+                        quantity,
+                        remaining_quantity,
+                        ..
+                    } = &cause.reason
+                    else {
+                        return None;
+                    };
+                    let mut data = placement_data(
+                        item_uid,
+                        placement,
+                        *quantity,
+                        *remaining_quantity,
+                        "board:full",
+                    );
+                    data["_tag"] = json!("PlacementUnavailableError");
+                    ("full", Some(data))
+                }
+            };
+            json!({ "ownerItemId": owner_item_id, "reason": reason, "cause": cause })
+        }
+    }))
+}
+
+fn condition_data(reason: &ConditionFailure) -> Value {
+    match reason {
+        ConditionFailure::MissingCondition => json!({ "reason": "missing-condition" }),
+        ConditionFailure::EmptyCondition => json!({ "reason": "empty-condition" }),
+        ConditionFailure::EmptyRuleset => json!({ "reason": "empty-ruleset" }),
+        ConditionFailure::InvalidOrigin => json!({ "reason": "invalid-origin" }),
+        ConditionFailure::MissingCounter { counter_uid } => {
+            json!({ "reason": "missing-counter", "counterUid": counter_uid })
+        }
+        ConditionFailure::MissingGroup { group } => {
+            json!({ "reason": "missing-group", "group": group })
+        }
+        ConditionFailure::MissingSpace {
+            space_uid,
+            atmosphere_uid,
+            point_uid,
+        } => json!({
+            "reason": "missing-space", "spaceUid": space_uid,
+            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+        }),
+        ConditionFailure::MissingAtmosphere {
+            space_uid,
+            atmosphere_uid,
+            point_uid,
+        } => json!({
+            "reason": "missing-atmosphere", "spaceUid": space_uid,
+            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+        }),
+        ConditionFailure::MissingAtmospherePoint {
+            space_uid,
+            atmosphere_uid,
+            point_uid,
+        } => json!({
+            "reason": "missing-atmosphere-point", "spaceUid": space_uid,
+            "atmosphereUid": atmosphere_uid, "pointUid": point_uid,
+        }),
+    }
+}
 
 /// Wire vocabulary belongs only to serialization. Runtime decisions use ErrorKind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -246,6 +433,133 @@ impl EngineError {
             }),
         }
     }
+
+    /// Only complete TS domain payloads cross this internal comparison boundary.
+    /// Native ownership context that is absent from the TS error is not a wire field.
+    fn domain_data(&self) -> Option<Value> {
+        let ErrorKind::Domain(domain) = &self.kind else {
+            return None;
+        };
+        Some(omit_absent(match domain.as_ref() {
+            DomainError::RuntimeInvalid { result } => json!({ "result": result }),
+            DomainError::RuntimeNotEmpty { item_count } => json!({ "itemCount": item_count }),
+            DomainError::ActionLineUnavailable { owner_item_id, .. } => {
+                json!({ "ownerItemId": owner_item_id })
+            }
+            DomainError::CheatModeDisabled { command } => json!({
+                "command": match command {
+                    CheatCommand::SpawnItem => "spawn-item",
+                    CheatCommand::RemoveItem => "remove-item",
+                    CheatCommand::SetTime => "set-time",
+                },
+            }),
+            DomainError::CheatItemPositionUnavailable { location, reason } => json!({
+                "location": location,
+                "reason": match reason {
+                    CheatPositionFailure::OutOfBounds => "out-of-bounds",
+                    CheatPositionFailure::Disabled => "disabled",
+                    CheatPositionFailure::Occupied { .. } => "occupied",
+                },
+            }),
+            DomainError::BoardItemReferenceConflict { item_id } => json!({ "itemId": item_id }),
+            DomainError::RevisionConflict {
+                item_id,
+                expected_revision,
+                actual_revision,
+            } => json!({
+                "entityId": item_id,
+                "expectedRevision": expected_revision,
+                "actualRevision": actual_revision,
+            }),
+            DomainError::IdentityReplay { reason } => match reason {
+                IdentityReplayFailure::Exhausted { consumed, provided } => json!({
+                    "reason": "exhausted", "consumed": consumed, "provided": provided,
+                }),
+                IdentityReplayFailure::Unused { consumed, provided } => json!({
+                    "reason": "unused", "consumed": consumed, "provided": provided,
+                }),
+            },
+            DomainError::ItemNotFound { item_id, item_uid } => {
+                json!({ "itemId": item_id, "itemUid": item_uid })
+            }
+            DomainError::ProductionLineNotFound {
+                item_id,
+                production_uid,
+            } => {
+                json!({ "itemId": item_id, "productionUid": production_uid })
+            }
+            DomainError::CounterMissing {
+                item_id,
+                counter_uid,
+            } => json!({
+                "itemId": item_id, "counterUid": counter_uid, "reason": "missing-counter",
+            }),
+            DomainError::ConditionEvaluation {
+                definitions_uid,
+                condition_uid,
+                rule_set_uid,
+                rule_index,
+                reason,
+                ..
+            } => {
+                let mut data = condition_data(reason);
+                data["definitionsUid"] = json!(definitions_uid);
+                data["conditionUid"] = json!(condition_uid);
+                data["ruleSetUid"] = json!(rule_set_uid);
+                data["ruleIndex"] = json!(rule_index);
+                data
+            }
+            DomainError::LightingLocation { space, x, y } => {
+                json!({ "space": space, "x": x, "y": y })
+            }
+            DomainError::OutcomeContextMissing { reason, .. } => json!({
+                "reason": match reason {
+                    OutcomeContextFailure::MissingInteractionTarget => "missing-interaction-target",
+                },
+            }),
+            DomainError::OrderReference {
+                item_uid,
+                production_uid,
+            } => {
+                json!({ "itemUid": item_uid, "productionUid": production_uid })
+            }
+            DomainError::AtmosphereTransition {
+                space,
+                atmosphere_uid,
+                reason,
+            } => {
+                json!({ "space": space, "atmosphereUid": atmosphere_uid, "reason": reason.as_str() })
+            }
+            DomainError::JobNotFound { job_id } => json!({ "jobId": job_id }),
+            DomainError::JobNotReady {
+                job_id,
+                remaining_ms,
+            } => {
+                json!({ "jobId": job_id, "remainingMs": remaining_ms })
+            }
+            DomainError::LineRunUnavailable {
+                owner_item_id,
+                production_uid,
+                reason,
+            } => {
+                let (reason, input_index) = match reason {
+                    LineRunFailure::Disabled | LineRunFailure::RunWhileDisabled => {
+                        ("disabled", None)
+                    }
+                    LineRunFailure::InputUnavailable { input_index } => {
+                        ("input-unavailable", Some(input_index))
+                    }
+                };
+                json!({
+                    "ownerItemId": owner_item_id,
+                    "productionUid": production_uid,
+                    "reason": reason,
+                    "inputIndex": input_index,
+                })
+            }
+            DomainError::Blocked(reason) => return block_data(reason),
+        }))
+    }
 }
 
 impl From<OutcomeBlock> for EngineError {
@@ -262,11 +576,14 @@ impl Serialize for EngineError {
             message: &'a str,
             #[serde(rename = "domainTag", skip_serializing_if = "Option::is_none")]
             domain_tag: Option<&'static str>,
+            #[serde(rename = "domainData", skip_serializing_if = "Option::is_none")]
+            domain_data: Option<Value>,
         }
         WireError {
             code: self.code(),
             message: &self.message,
             domain_tag: self.domain_tag(),
+            domain_data: self.domain_data(),
         }
         .serialize(serializer)
     }

@@ -30,14 +30,15 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 	const itemIndexLayer = Layer.effect(RuntimeItemIndexFx, createRuntimeItemIndexFx());
 	const validationLayer = Layer.effect(RuntimeValidationFx, createRuntimeValidationFx());
 	const conditionPlansLayer = Layer.sync(ConditionPlansFx, () => compileConditionPlansFn(config));
+	const initialFx = Effect.gen(function* () {
+		if (initialRuntime === undefined) return yield* fromConfigFx();
+		return yield* assertRuntimeFx({
+			runtime: initialRuntime,
+		});
+	});
 	const runtimeStoreLayer = Layer.effect(
 		RuntimeStoreFx,
-		(initialRuntime === undefined
-			? fromConfigFx()
-			: assertRuntimeFx({
-					runtime: initialRuntime,
-				})
-		).pipe(
+		initialFx.pipe(
 			Effect.map(
 				(runtime): CommittedTransitionSchema.Type => ({
 					sequence: 0,

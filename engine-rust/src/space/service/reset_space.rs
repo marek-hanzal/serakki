@@ -34,7 +34,7 @@ pub fn reset(
     let definition = config.spaces.get(space_uid).ok_or_else(|| {
         EngineError::blocked(
             OutcomeBlockReason::SpaceNotFound {
-                space: Some(space.to_owned()),
+                space: None,
                 space_uid: Some(space_uid.to_owned()),
             },
             format!("Space definition {space_uid} is missing."),
@@ -53,7 +53,7 @@ pub fn reset(
             return Err(EngineError::blocked(
                 OutcomeBlockReason::SpaceNotFound {
                     space: Some(space.to_owned()),
-                    space_uid: Some(space_uid.to_owned()),
+                    space_uid: None,
                 },
                 format!("Space instance {space} is missing."),
             ));

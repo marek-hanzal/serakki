@@ -378,7 +378,10 @@ pub fn apply_self(
     if owns_destination(&draft.state, &owner.id, &origin.space) {
         return Err(destination_unavailable(
             Some(&owner.id),
-            DropDestinationFailure::SelfInventory,
+            DropDestinationFailure::SelfInventory {
+                item_uid: owner.item_uid,
+                placement: drop.placement.clone(),
+            },
             "self-inventory",
         ));
     }

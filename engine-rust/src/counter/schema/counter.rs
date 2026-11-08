@@ -27,16 +27,24 @@ impl TryFrom<f64> for CounterNumber {
 
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "Admission proves finite integral hundredths within -100_000_000..=100_000_000 before conversion."
+        reason = "Finite input within the technical bounds rounds to integral hundredths within +/-100_000_000 before conversion."
     )]
     fn try_from(value: f64) -> Result<Self, Self::Error> {
-        let units = (value * 100.0).round();
-        if !value.is_finite() || units / 100.0 != value || value.abs() > 1_000_000.0 {
+        if !value.is_finite() || value.abs() > 1_000_000.0 {
             return Err(EngineError::new(
                 ErrorKind::InvalidRuntime,
-                "Counter values require whole hundredths within the technical bound.",
+                "Counter values must be finite and within the technical bound.",
             ));
         }
+        let scaled = value * 100.0;
+        let lower = scaled.floor();
+        // JS Math.round sends ties toward +infinity. Adding 0.5 before floor can itself
+        // round a value immediately below a positive half, so compare the fraction instead.
+        let units = if scaled - lower < 0.5 {
+            lower
+        } else {
+            lower + 1.0
+        };
         Ok(Self(units as i64))
     }
 }

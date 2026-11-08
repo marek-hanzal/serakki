@@ -95,6 +95,7 @@ const [
 	{ runMovementShadowFx },
 	{ runRemainingShadowFx },
 	{ runConditionsShadowFx },
+	{ runRecordedShadowFx },
 ] = await Promise.all([
 	import("effect"),
 	import("./shadow.ts"),
@@ -105,6 +106,7 @@ const [
 	import("./movement-shadow.ts"),
 	import("./remaining-shadow.ts"),
 	import("./conditions-shadow.ts"),
+	import("./recorded-shadow.ts"),
 ]);
 const completionFixture: unknown = JSON.parse(
 	await readFile(resolve(root, "test/engine-rust/completion-tick.json"), "utf8"),
@@ -147,6 +149,7 @@ const lightingFixture: unknown = JSON.parse(
 const conditions = await Effect.runPromise(
 	runConditionsShadowFx(outcomeInputs[2], lightingFixture),
 );
+const recorded = await Effect.runPromise(runRecordedShadowFx(blockedFixture, outcomeInputs[1]));
 const after = await fingerprintFn();
 assert.equal(after, before, "Source inputs changed during shadow replay; result is not comparable");
 const output = resolve(root, ".out/engine-rust/shadow");
@@ -173,6 +176,7 @@ const report = JSON.stringify(
 			"atmosphere-and-space-lifetime",
 			"remaining-outcomes-and-nested-interactions",
 			"spatial-and-lighting-condition-observations",
+			"independent-bootstrap-and-exact-recorded-core-results",
 		],
 		operations: rows,
 		production,
@@ -182,6 +186,7 @@ const report = JSON.stringify(
 		movement,
 		remaining,
 		conditions,
+		recorded,
 	},
 	null,
 	2,
@@ -196,5 +201,5 @@ console.log(
 	].reduce(
 		(sum, trace) => sum + trace.operations,
 		0,
-	)} remaining-Outcome and ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/lighting operations matched. Worker lifecycle and performance are not covered.`,
+	)} remaining-Outcome, ${conditions.traces.reduce((sum, trace) => sum + trace.operations, 0)} spatial/lighting and ${recorded.traces.reduce((sum, trace) => sum + trace.operations, 0)} exact recorded core operations matched. Worker lifecycle and performance are not covered.`,
 );
