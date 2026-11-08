@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
-import { Deferred, Effect, Exit, Fiber } from "effect";
-import { Mesh, type Texture } from "three/webgpu";
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
+import {
+	Mesh,
+	MeshBasicNodeMaterial,
+	PlaneGeometry,
+	RenderTarget,
+	type Texture,
+} from "three/webgpu";
 import { createTestTexture } from "~test/tile-rendering/support/createTestTexture";
 const whiteTexture = createTestTexture();
 import { expect, it, vi } from "vitest";
@@ -456,6 +462,95 @@ it("preserves transition weights through clock handoff display and capture witho
 		expect(poses[0]?.images[0]).not.toBe(poses[1]?.images[0]);
 		expect(application.backgroundScene.children).toHaveLength(4);
 	} finally {
+		await Effect.runPromise(owner.closeFx);
+	}
+});
+
+it("closes every unadopted appearance after a staged publication failure even when the first target cleanup defects", async () => {
+	const { application } = createBackgroundHarnessFn();
+	const publishFailure = new Error("Rejected staged background publication");
+	const cleanupFailure = new Error("First staged background target cleanup failed");
+	const targetSelection = vi.spyOn(application.renderer, "setRenderTarget");
+	const nativeTargetDisposeFn = RenderTarget.prototype.dispose;
+	const targetDisposal = vi.spyOn(RenderTarget.prototype, "dispose");
+	targetDisposal.mockImplementationOnce(function (this: RenderTarget) {
+		nativeTargetDisposeFn.call(this);
+		throw cleanupFailure;
+	});
+	const poseRemoval = vi.spyOn(Mesh.prototype, "removeFromParent");
+	const geometryDisposal = vi.spyOn(PlaneGeometry.prototype, "dispose");
+	const materialDisposal = vi.spyOn(MeshBasicNodeMaterial.prototype, "dispose");
+	const background: AtmosphereBackgroundSchema.Type = {
+		visible: true,
+		bloom: 1,
+		scale: 2,
+		color: "#112233",
+		illumination: {
+			color: "#FFFFFF",
+			intensity: 0.5,
+		},
+		maxBrightness: 1,
+		saturation: 1,
+	};
+	const owner = Effect.runSync(
+		createAtmosphereBackgroundFx({
+			application,
+			textures: {
+				acquireMaterialFn: () => {
+					throw new Error("Color-only Background acquired a Material");
+				},
+				closeFx: Effect.void,
+			},
+			readSamplesFn: () => [],
+		}),
+	);
+	try {
+		const exit = await Effect.runPromise(
+			Effect.exit(
+				owner.prepareFx(
+					[
+						lightingFn(background),
+						lightingFn({
+							...background,
+						}),
+					],
+					() => Effect.fail(new Error("Color-only Material resolved")),
+					() => Effect.fail(publishFailure),
+				),
+			),
+		);
+		await Effect.runPromise(owner.closeFx);
+		const targets = targetSelection.mock.calls.flatMap(([target]) =>
+			target instanceof RenderTarget
+				? [
+						target,
+					]
+				: [],
+		);
+		const poses = poseRemoval.mock.contexts.filter(
+			(pose): pose is Mesh => pose instanceof Mesh,
+		);
+		expect(targets).toHaveLength(2);
+		expect.soft(targetDisposal.mock.contexts).toEqual(targets);
+		expect.soft(poseRemoval.mock.contexts).toHaveLength(4);
+		expect.soft(new Set(poses).size).toBe(4);
+		expect.soft(geometryDisposal.mock.contexts).toEqual(poses.map((pose) => pose.geometry));
+		expect.soft(materialDisposal.mock.contexts).toEqual(poses.map((pose) => pose.material));
+		expect(application.backgroundScene.children).toHaveLength(0);
+		if (Exit.isSuccess(exit)) throw new Error("Background publication unexpectedly succeeded");
+		const payloads = [
+			...exit.cause.reasons.filter(Cause.isFailReason).map(({ error }) => error),
+			...exit.cause.reasons.filter(Cause.isDieReason).map(({ defect }) => defect),
+		];
+		expect(payloads).toHaveLength(2);
+		expect(payloads).toContain(publishFailure);
+		expect(payloads).toContain(cleanupFailure);
+	} finally {
+		targetSelection.mockRestore();
+		targetDisposal.mockRestore();
+		poseRemoval.mockRestore();
+		geometryDisposal.mockRestore();
+		materialDisposal.mockRestore();
 		await Effect.runPromise(owner.closeFx);
 	}
 });

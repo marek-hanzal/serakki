@@ -583,12 +583,14 @@ export const createAtmosphereBackgroundFx = Effect.fn("createAtmosphereBackgroun
 							Effect.suspend(() =>
 								adopted
 									? Effect.void
-									: Effect.forEach(
-											pending,
-											(pendingScope) => Scope.close(pendingScope, Exit.void),
-											{
-												discard: true,
-											},
+									: pending.reduce(
+											(cleanupFx, pendingScope) =>
+												cleanupFx.pipe(
+													Effect.ensuring(
+														Scope.close(pendingScope, Exit.void),
+													),
+												),
+											Effect.void,
 										),
 							),
 						),
