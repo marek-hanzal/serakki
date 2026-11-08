@@ -1,4 +1,5 @@
-use serakki_engine_experiment::engine_error::ErrorKind;
+use serakki_engine_experiment::condition_failure::ConditionFailure;
+use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
@@ -225,20 +226,20 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     );
 }
 
-// Unsupported execution is not a retryable output block. A zero-start must reject its whole
-// parent payment and provisional Job instead of committing a paid Job that can never progress.
+// Invalid output configuration is not a retryable block. Its failure must reject the whole
+// zero-start payment and provisional Job instead of retaining work that can never progress.
 #[test]
-fn unsupported_output_rejects_the_parent_instead_of_retaining_blocked_work() {
+fn invalid_output_condition_rejects_the_parent_instead_of_retaining_blocked_work() {
     let mut source = source();
     source["config"]["items"]["forge"]["conditions"]
         .as_array_mut()
         .unwrap()
         .push(json!({
-            "uid":"spatial-output","title":"Spatial output",
-            "root":{"type":"range","min":1,"query":{"selector":{"type":"any"},"distance":"any"}}
+            "uid":"invalid-output","title":"Invalid output",
+            "root":{"type":"counter","counterUid":"missing","min":1}
         }));
     source["config"]["items"]["forge"]["production"]["lines"][1]["outcome"] = json!({
-        "type": "sequence", "outcome": [{ "type": "counter", "counterUid":"charge", "delta":1,"available":"spatial-output" }]
+        "type": "sequence", "outcome": [{ "type": "counter", "counterUid":"charge", "delta":1,"available":"invalid-output" }]
     });
     let (config, initial) = fixture(source);
     let mut runtime = Runtime::new(initial.clone(), "errors").unwrap();
@@ -246,7 +247,12 @@ fn unsupported_output_rejects_the_parent_instead_of_retaining_blocked_work() {
     let error = runtime
         .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
         .unwrap_err();
-    assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
+    assert!(
+        matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
+            DomainError::ConditionEvaluation { reason: ConditionFailure::MissingCounter { counter_uid }, .. }
+            if counter_uid == "missing"
+        ))
+    );
     assert_eq!(runtime.checkpoint(), &initial);
     assert!(runtime.events().is_empty());
 }

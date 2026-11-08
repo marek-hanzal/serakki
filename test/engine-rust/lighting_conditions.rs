@@ -1,0 +1,233 @@
+use serakki_engine_experiment::atmosphere_observation::matches_point;
+use serakki_engine_experiment::condition::evaluate_condition_context;
+use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
+use serakki_engine_experiment::game_config::GameConfig;
+use serakki_engine_experiment::game_persistence::CheckpointState;
+use serakki_engine_experiment::game_time::GameTime;
+use serakki_engine_experiment::item_location::{BoardLocation, Position};
+use serakki_engine_experiment::light_color::compare_light_color;
+use serakki_engine_experiment::light_radiance::LightRadiance;
+use serakki_engine_experiment::tile_lighting::read_tile_lighting;
+use serde_json::{Value, json};
+
+const HOME: &str = r#"["global","home"]"#;
+const REMOTE: &str = r#"["global","remote"]"#;
+const UNINITIALIZED: &str = r#"["global","cycle-room"]"#;
+
+fn source() -> Value {
+    serde_json::from_str(include_str!("lighting-conditions.json"))
+        .expect("Synthetic lighting fixture is JSON")
+}
+
+fn fixture(source: Value) -> (GameConfig, CheckpointState) {
+    let config = GameConfig::from_value(source["config"].clone())
+        .expect("Synthetic lighting Config is admitted");
+    let mut state: CheckpointState = serde_json::from_value(source["state"].clone())
+        .expect("Synthetic lighting State is admitted");
+    for item in &mut state.items {
+        item.revision = format!("revision:{}", item.id);
+    }
+    (config, state)
+}
+
+fn origin(x: u64) -> BoardLocation {
+    BoardLocation {
+        scope: serakki_engine_experiment::item_location::BoardScope::Board,
+        space: HOME.into(),
+        position: Position { x, y: 0 },
+    }
+}
+
+fn evaluate(
+    config: &GameConfig,
+    facts: &CheckpointState,
+    context: &CheckpointState,
+    condition: &str,
+) -> bool {
+    let subject = facts
+        .items
+        .iter()
+        .find(|item| item.id == "observer")
+        .expect("Synthetic observer is present");
+    evaluate_condition_context(
+        config,
+        facts,
+        "observer",
+        subject,
+        condition,
+        context,
+        &origin(2),
+    )
+    .expect("Synthetic Condition has admitted context")
+}
+
+// TS headless tests cannot establish Rust's separate pinned-source/context-geometry boundary.
+// A stale or cross-Space source could otherwise admit paid work after its light disappears.
+#[test]
+fn light_conditions_pin_sources_and_clock_but_admit_the_active_context_board() {
+    let (config, facts) = fixture(source());
+    let mut context = facts.clone();
+    context.time = GameTime::try_from(0.0).unwrap();
+    context.items.clear();
+    context.current_space = REMOTE.into();
+    context
+        .space_uid_by_instance
+        .insert(HOME.into(), "remote".into());
+    let before = context.clone();
+    let sample = read_tile_lighting(&config, &facts, &context, &origin(2)).unwrap();
+    let red = 2.4 * (1.0_f64 - 1.0 / 256.0).powi(2) / 2.0;
+    assert!((sample.total.red - red).abs() < 1e-14);
+    assert_eq!(
+        sample.total.blue, 0.2,
+        "Remote source must not leak into this exact instance"
+    );
+    assert_eq!(sample.total.green, 0.0);
+    assert_eq!(sample.illuminance, 0.2126 * red + 0.0722 * 0.2);
+    assert!(evaluate(&config, &facts, &context, "light-on"));
+    assert_eq!(context, before, "Observation must not mutate its context");
+
+    let mut removed = facts.clone();
+    removed.items.retain(|item| item.id != "red-home");
+    assert!(!evaluate(&config, &removed, &context, "light-on"));
+    assert_eq!(
+        read_tile_lighting(&config, &removed, &context, &origin(2))
+            .unwrap()
+            .total
+            .red,
+        0.0
+    );
+    assert_eq!(
+        read_tile_lighting(&config, &facts, &context, &origin(2)).unwrap(),
+        sample
+    );
+
+    let error = read_tile_lighting(&config, &facts, &facts, &origin(3)).unwrap_err();
+    assert!(
+        matches!(error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(), DomainError::LightingLocation { space, x: 3, y: 0 } if space == HOME))
+    );
+    assert!(
+        read_tile_lighting(&config, &facts, &context, &origin(3)).is_ok(),
+        "Context may admit an origin absent from the old geometry"
+    );
+    assert!(
+        read_tile_lighting(&config, &facts, &facts, &origin(4))
+            .unwrap()
+            .total
+            .red
+            > 0.0,
+        "A Board mask is not light occlusion"
+    );
+}
+
+// Point identity is a temporal gameplay gate, independent of the visible front. Fractional
+// midnight opening, instant cuts and context handoffs must not create a false settled window.
+#[test]
+fn point_conditions_use_the_pinned_clock_and_exclude_daily_blends_and_handoffs() {
+    let (config, mut facts) = fixture(source());
+    let mut context = facts.clone();
+    context.time = GameTime::try_from(0.0).unwrap();
+    context.atmosphere_by_space =
+        Some(serde_json::from_value(json!({ (HOME): {"atmosphereUid":"cycle"} })).unwrap());
+    assert!(evaluate(&config, &facts, &context, "cycle-noon"));
+    for (time, expected) in [
+        (1409.8999, Some("evening")),
+        (1409.9, None),
+        (0.0, None),
+        (0.1, Some("night")),
+        (689.9999, Some("night")),
+        (690.0, None),
+        (719.9999, None),
+        (720.0, Some("noon")),
+        (1080.0, Some("evening")),
+    ] {
+        facts.time = GameTime::try_from(time).unwrap();
+        let selected: Vec<_> = ["night", "noon", "evening"]
+            .into_iter()
+            .filter(|point| matches_point(&config, &facts, &context, HOME, "cycle", point).unwrap())
+            .collect();
+        assert_eq!(
+            selected,
+            expected.into_iter().collect::<Vec<_>>(),
+            "Pinned time {time}"
+        );
+    }
+    assert!(!matches_point(&config, &facts, &context, UNINITIALIZED, "cycle", "evening").unwrap());
+    assert!(matches_point(&config, &facts, &context, REMOTE, "blue", "all-blue").unwrap());
+    facts.time = GameTime::try_from(720.0).unwrap();
+    context.atmosphere_by_space = Some(serde_json::from_value(json!({ (HOME): {
+        "atmosphereUid":"blue","transition":{"fromAtmosphereUid":"cycle","duration":2.0,"elapsed":1.0}
+    } })).unwrap());
+    assert!(!evaluate(&config, &facts, &context, "cycle-noon"));
+    assert!(!matches_point(&config, &facts, &context, HOME, "blue", "all-blue").unwrap());
+    facts.items.retain(|item| item.id != "red-home");
+    let left = read_tile_lighting(&config, &facts, &context, &origin(0))
+        .unwrap()
+        .total;
+    let right = read_tile_lighting(&config, &facts, &context, &origin(4))
+        .unwrap()
+        .total;
+    assert_eq!(
+        left,
+        LightRadiance {
+            red: 0.0,
+            green: 0.0,
+            blue: 0.2
+        }
+    );
+    assert_eq!(
+        right,
+        LightRadiance {
+            red: 0.6,
+            green: 0.6,
+            blue: 0.6
+        }
+    );
+}
+
+// Clipping HDR or applying display saturation would change authored exact color gates.
+// The inclusive radius has no epsilon and zero light must remain an actual black vector.
+#[test]
+fn color_conditions_compare_hdr_composition_with_exact_radius_and_no_brightness_gate() {
+    let total = LightRadiance {
+        red: 2.0,
+        green: 0.0,
+        blue: 20.0,
+    };
+    let edge = compare_light_color(&total, "#0000FF", 0.1).unwrap();
+    assert_eq!(edge.distance, 0.1);
+    assert!(edge.accepted);
+    assert!(
+        !compare_light_color(&total, "#0000FF", 0.1 - f64::EPSILON)
+            .unwrap()
+            .accepted
+    );
+    assert!(
+        !compare_light_color(&LightRadiance::default(), "#0000FF", 0.0)
+            .unwrap()
+            .accepted
+    );
+    assert!(
+        compare_light_color(&LightRadiance::default(), "#000000", 0.0)
+            .unwrap()
+            .accepted
+    );
+    assert!(
+        compare_light_color(
+            &LightRadiance {
+                red: 2.0,
+                green: 2.0,
+                blue: 2.0
+            },
+            "#808080",
+            0.0
+        )
+        .unwrap()
+        .accepted
+    );
+    let mut source = source();
+    source["config"]["items"]["red"]["lighting"]["source"]["color"] = json!("#141EDC");
+    source["config"]["items"]["red"]["lighting"]["source"]["intensity"] = json!(7.0);
+    let (config, facts) = fixture(source);
+    assert!(evaluate(&config, &facts, &facts, "near-blue"));
+    assert!(evaluate(&config, &facts, &facts, "light-on"));
+}

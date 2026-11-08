@@ -187,7 +187,8 @@
                     "time": 100
                   }
                 ]
-              }
+              },
+              "runWhile": "clock-window"
             },
             {
               "uid": "late",
@@ -206,7 +207,8 @@
                     "available": "jumped"
                   }
                 ]
-              }
+              },
+              "runWhile": "clock-window"
             },
             {
               "uid": "pause",
@@ -224,7 +226,8 @@
                     "delta": 0.1
                   }
                 ]
-              }
+              },
+              "runWhile": "active-hour"
             },
             {
               "uid": "remote",

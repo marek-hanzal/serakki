@@ -1,0 +1,872 @@
+import assert from "node:assert/strict";
+import { Effect } from "effect";
+import { ConditionSchema } from "~/condition/schema/ConditionSchema";
+import type { z } from "zod";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
+import { readTileLightingFx } from "~/lighting/fx/readTileLightingFx";
+import { compareLightColorFn } from "~/lighting/fn/compareLightColorFn";
+import {
+	OutcomeFixtureSchema,
+	addOutcomeLineFn,
+	advanceFn,
+	runOutcomeTracesFx,
+	startFn,
+	type OutcomeFixture,
+	type OutcomeTrace,
+} from "./outcomes-shadow";
+
+const home = '["global","home"]';
+const inventory = '["inventory","controller","room"]';
+const mark = {
+	type: "counter",
+	counterUid: "marks",
+	delta: 1,
+} as const satisfies OutcomeSchema.Type;
+
+const addGateFn = (
+	fixture: OutcomeFixture,
+	itemUid: string,
+	uid: string,
+	root: z.input<ConditionSchema>["root"],
+	outcomes: readonly OutcomeSchema.Type[],
+) => {
+	const item = fixture.config.items[itemUid];
+	assert.ok(item);
+	const conditionUid = `gate:${uid}`;
+	item.conditions.push(
+		ConditionSchema.parse({
+			uid: conditionUid,
+			title: uid,
+			root,
+		}),
+	);
+	addOutcomeLineFn(fixture, itemUid, uid, outcomes);
+	const line = item.production?.lines.at(-1);
+	assert.ok(line);
+	line.available = conditionUid;
+	return line;
+};
+
+/** The numeric boundary is derived from the actual TS owner, then authored unchanged. */
+const sampleFixtureFx = Effect.fn("sampleConditionFixtureFx")(function* (fixture: OutcomeFixture) {
+	const config = prepareGameConfigFn(fixture.config);
+	const initialRuntime = yield* fromStateFx({
+		state: fixture.state,
+	}).pipe(
+		Effect.provide(
+			GameRuntimeLayerFx({
+				config,
+			}),
+		),
+	);
+	const observer = fixture.state.items.find((item) => item.id === "observer");
+	assert.ok(observer);
+	return yield* readTileLightingFx(observer.location).pipe(
+		Effect.provide(
+			GameRuntimeLayerFx({
+				config,
+				initialRuntime,
+			}),
+		),
+	);
+});
+
+export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function* (
+	orderInput: unknown,
+	lightingInput: unknown,
+) {
+	const spatial = OutcomeFixtureSchema.parse(orderInput);
+	const controller = spatial.config.items.controller;
+	const machine = spatial.config.items.machine;
+	const template = spatial.config.spaces[0];
+	const owner = spatial.state.items.find((item) => item.id === "controller");
+	assert.ok(controller && machine && template && owner);
+	machine.groups = [
+		"ore",
+	];
+	spatial.config.spaces.push({
+		...structuredClone(template),
+		uid: "room",
+		title: "Room",
+		width: 2,
+		height: 1,
+		board: [],
+	});
+	owner.inventories = {
+		room: inventory,
+	};
+	spatial.state.spaceUidByInstance[inventory] = "room";
+	spatial.state.currentSpace = inventory;
+	spatial.state.previousSpace = home;
+	spatial.state.items.push({
+		id: "inside",
+		itemUid: "machine",
+		location: {
+			scope: "board",
+			space: inventory,
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
+		counters: {
+			charge: {
+				value: 2,
+			},
+			marks: {
+				value: 0,
+			},
+		},
+	});
+	const crowd = {
+		type: "group",
+		uid: "crowd",
+		title: "Pinned population",
+		operator: "and",
+		children: [
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "any",
+					},
+					distance: "self",
+				},
+				min: 1,
+				max: 1,
+			},
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: "machine",
+					},
+					distance: "close",
+				},
+				min: 1,
+				max: 1,
+			},
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "item",
+						itemUid: "machine",
+					},
+					distance: "far",
+				},
+				min: 3,
+				max: 3,
+			},
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "group",
+						group: "ore",
+					},
+					distance: "spaces",
+				},
+				min: 4,
+				max: 4,
+			},
+			{
+				type: "range",
+				query: {
+					selector: {
+						type: "any",
+					},
+					distance: "spaces",
+				},
+				max: 4_294_967_296,
+			},
+			{
+				type: "pattern",
+				cells: [
+					{
+						dx: 1,
+						dy: 0,
+						expect: {
+							type: "item",
+							itemUid: "machine",
+						},
+					},
+					{
+						dx: -1,
+						dy: 0,
+						expect: "empty",
+					},
+					{
+						dx: 1,
+						dy: 1,
+						expect: "empty",
+					},
+				],
+			},
+			{
+				type: "in-space",
+				spaceUid: "home",
+			},
+		],
+	} satisfies z.input<ConditionSchema>["root"];
+	const observe = addGateFn(spatial, "controller", "observe", structuredClone(crowd), [
+		{
+			type: "counter",
+			counterUid: "charge",
+			delta: 0.2,
+		},
+	]);
+	observe.input = [
+		{
+			type: "counter",
+			counterUid: "charge",
+			cost: 0.1,
+		},
+	];
+	addGateFn(
+		spatial,
+		"controller",
+		"denied",
+		{
+			...structuredClone(crowd),
+			uid: "denied",
+			not: true,
+		},
+		[],
+	);
+
+	const captured = structuredClone(spatial);
+	const capturedMachine = captured.config.items.machine;
+	assert.ok(capturedMachine);
+	const capturedLine = addGateFn(
+		captured,
+		"machine",
+		"captured-payment",
+		{
+			type: "group",
+			uid: "captured",
+			title: "Captured facts",
+			operator: "and",
+			children: [
+				{
+					type: "range",
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "stock",
+						},
+						distance: "spaces",
+					},
+					max: 0,
+				},
+				{
+					type: "time",
+					min: 720,
+					max: 720,
+				},
+			],
+		},
+		[
+			mark,
+		],
+	);
+	capturedLine.input = [
+		{
+			type: "counter",
+			counterUid: "charge",
+			cost: 1,
+		},
+		{
+			type: "materials",
+			query: {
+				selector: {
+					type: "item",
+					itemUid: "stock",
+				},
+				distance: "any",
+			},
+			quantity: 1,
+		},
+	];
+	addOutcomeLineFn(captured, "controller", "dispatch", [
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "stock",
+			quantity: {
+				min: 1,
+				max: 1,
+			},
+			placement: "drop",
+			target: {
+				type: "position",
+				spaceUid: "home",
+				x: 1,
+				y: 1,
+			},
+		},
+		{
+			type: "time",
+			time: 900,
+		},
+		{
+			type: "order",
+			target: {
+				type: "query",
+				itemUid: "machine",
+				distance: "any",
+			},
+			productionUid: "captured-payment",
+		},
+	]);
+
+	const born = structuredClone(spatial);
+	born.config.spaces.push({
+		...structuredClone(template),
+		uid: "new-room",
+		title: "New room",
+		width: 3,
+		height: 1,
+		board: [
+			{
+				itemUid: "machine",
+				x: 1,
+				y: 0,
+			},
+		],
+	});
+	const stock = born.config.items.stock;
+	assert.ok(stock);
+	stock.counters = [
+		{
+			uid: "marks",
+			title: "Marks",
+			initial: 0,
+			min: 0,
+			max: 100,
+		},
+	];
+	stock.conditions.push(
+		ConditionSchema.parse({
+			uid: "new-context",
+			title: "New context",
+			root: {
+				type: "group",
+				uid: "new-context:all",
+				title: "Context and facts",
+				operator: "and",
+				children: [
+					{
+						type: "in-space",
+						spaceUid: "new-room",
+					},
+					{
+						type: "range",
+						query: {
+							selector: {
+								type: "item",
+								itemUid: "stock",
+							},
+							distance: "self",
+						},
+						max: 0,
+					},
+					{
+						type: "counter",
+						counterUid: "marks",
+						min: 0,
+						max: 0,
+					},
+				],
+			},
+		}),
+	);
+	stock.interactions = [
+		{
+			uid: "newborn",
+			on: "apply",
+			selector: {
+				type: "item",
+				itemUid: "machine",
+			},
+			available: "new-context",
+			dragged: {
+				type: "sequence",
+				outcome: [
+					mark,
+				],
+			},
+		},
+	];
+	addOutcomeLineFn(born, "controller", "birth", [
+		{
+			type: "item",
+			subject: "item",
+			itemUid: "stock",
+			quantity: {
+				min: 1,
+				max: 1,
+			},
+			placement: "drop",
+			target: {
+				type: "position",
+				spaceUid: "new-room",
+				x: 1,
+				y: 0,
+			},
+		},
+	]);
+
+	const invalid = structuredClone(spatial);
+	const invalidLine = addGateFn(
+		invalid,
+		"controller",
+		"invalid-later-reference",
+		{
+			type: "group",
+			uid: "invalid",
+			title: "Admission before short circuit",
+			operator: "or",
+			children: [
+				{
+					type: "time",
+					min: 0,
+					max: 1439,
+				},
+				{
+					type: "range",
+					query: {
+						selector: {
+							type: "item",
+							itemUid: "missing",
+						},
+						distance: "any",
+					},
+					min: 1,
+				},
+			],
+		},
+		[],
+	);
+	const invalidOwner = invalid.config.items.controller;
+	assert.ok(invalidOwner && invalidLine.available);
+	invalidOwner.conditions.push(
+		ConditionSchema.parse({
+			uid: "start-false",
+			title: "Start false",
+			root: {
+				type: "counter",
+				counterUid: "charge",
+				min: 10,
+			},
+		}),
+	);
+	invalidLine.runWhile = invalidLine.available;
+	invalidLine.available = "start-false";
+
+	const work = structuredClone(spatial);
+	work.state.currentSpace = home;
+	const workOwner = work.config.items.controller;
+	assert.ok(workOwner);
+	workOwner.conditions.push(
+		ConditionSchema.parse({
+			uid: "work-hours",
+			title: "Work hours",
+			root: {
+				type: "time",
+				min: 720,
+				max: 721,
+			},
+		}),
+	);
+	const workLine = addGateFn(
+		work,
+		"controller",
+		"work",
+		{
+			type: "counter",
+			counterUid: "charge",
+			min: 3,
+			max: 3,
+		},
+		[
+			{
+				type: "counter",
+				counterUid: "charge",
+				delta: 2,
+			},
+		],
+	);
+	workLine.runWhile = "work-hours";
+	workLine.runtimeMs = 200;
+	workLine.input = [
+		{
+			type: "counter",
+			counterUid: "charge",
+			cost: 1,
+		},
+	];
+	addOutcomeLineFn(work, "machine", "night-clock", [
+		{
+			type: "time",
+			time: 900,
+		},
+	]);
+	addOutcomeLineFn(work, "machine", "day-clock", [
+		{
+			type: "time",
+			time: 720,
+		},
+	]);
+
+	const numeric = OutcomeFixtureSchema.parse(lightingInput);
+	const source = numeric.config.items.red?.lighting?.source;
+	assert.ok(source);
+	source.color = "#141EDC";
+	const sample = yield* sampleFixtureFx(numeric);
+	const distance = compareLightColorFn({
+		total: sample.total,
+		color: "#0000FF",
+		tolerance: 0,
+	}).distance;
+	assert.ok(distance > Number.EPSILON && distance < Math.sqrt(3));
+	addGateFn(
+		numeric,
+		"observer",
+		"exact-lux",
+		{
+			type: "illumination",
+			min: sample.illuminance,
+			max: sample.illuminance,
+		},
+		[
+			mark,
+		],
+	);
+	addGateFn(
+		numeric,
+		"observer",
+		"higher-lux",
+		{
+			type: "illumination",
+			min: sample.illuminance + Number.EPSILON,
+		},
+		[
+			mark,
+		],
+	);
+	addGateFn(
+		numeric,
+		"observer",
+		"exact-color",
+		{
+			type: "light-color",
+			color: "#0000FF",
+			tolerance: distance,
+		},
+		[
+			mark,
+		],
+	);
+	addGateFn(
+		numeric,
+		"observer",
+		"below-color",
+		{
+			type: "light-color",
+			color: "#0000FF",
+			tolerance: distance - Number.EPSILON,
+		},
+		[
+			mark,
+		],
+	);
+
+	const darkness = OutcomeFixtureSchema.parse(lightingInput);
+	const darkSource = darkness.config.items.red?.lighting?.source;
+	assert.ok(darkSource);
+	darkSource.intensity = 0;
+	addGateFn(
+		darkness,
+		"observer",
+		"dark-white",
+		{
+			type: "light-color",
+			color: "#FFFFFF",
+			tolerance: Math.sqrt(3),
+		},
+		[
+			mark,
+		],
+	);
+	addGateFn(
+		darkness,
+		"observer",
+		"dark-black",
+		{
+			type: "light-color",
+			color: "#000000",
+			tolerance: 0,
+		},
+		[
+			mark,
+		],
+	);
+
+	const points = OutcomeFixtureSchema.parse(lightingInput);
+	for (const [uid, atmosphereUid, pointUid] of [
+		[
+			"noon",
+			"cycle",
+			"noon",
+		],
+		[
+			"night",
+			"cycle",
+			"night",
+		],
+		[
+			"evening",
+			"cycle",
+			"evening",
+		],
+		[
+			"blue-point",
+			"blue",
+			"all-blue",
+		],
+	] as const)
+		addGateFn(
+			points,
+			"observer",
+			uid,
+			{
+				type: "atmosphere-point",
+				space: {
+					type: "origin",
+				},
+				atmosphereUid,
+				pointUid,
+			},
+			[
+				mark,
+			],
+		);
+	addGateFn(
+		points,
+		"observer",
+		"global-night",
+		{
+			type: "atmosphere-point",
+			space: {
+				type: "space",
+				spaceUid: "cycle-room",
+			},
+			atmosphereUid: "cycle",
+			pointUid: "night",
+		},
+		[
+			mark,
+		],
+	);
+	addOutcomeLineFn(points, "observer", "cycle", [
+		{
+			type: "atmosphere",
+			atmosphereUid: "cycle",
+			duration: 0,
+		},
+		{
+			type: "time",
+			time: 720,
+		},
+	]);
+	for (const time of [
+		690,
+		720,
+		1080,
+		1409.9,
+		0.1,
+	])
+		addOutcomeLineFn(points, "observer", `clock:${time}`, [
+			{
+				type: "time",
+				time,
+			},
+		]);
+	addOutcomeLineFn(points, "observer", "blue-handoff", [
+		{
+			type: "atmosphere",
+			atmosphereUid: "blue",
+			duration: 0.07501,
+		},
+	]);
+	addOutcomeLineFn(points, "observer", "initialize-global", [
+		{
+			type: "space",
+			space: {
+				type: "space",
+				spaceUid: "cycle-room",
+			},
+		},
+	]);
+	const traces: OutcomeTrace[] = [
+		{
+			name: "spatial-busy-self-global-inventory-and-edge-pattern",
+			fixture: spatial,
+			operations: [
+				startFn("controller", "denied"),
+				startFn("controller", "observe"),
+				startFn("controller", "denied"),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
+					3.1,
+				);
+				assert.equal(state.currentSpace, inventory);
+			},
+		},
+		{
+			name: "spatial-pinned-population-and-clock-with-live-material-payment",
+			fixture: captured,
+			operations: [
+				startFn("controller", "dispatch"),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find((item) => item.id === "b")?.counters?.marks?.value,
+					1,
+				);
+				assert.equal(
+					state.items.find((item) => item.id === "b")?.counters?.charge?.value,
+					1,
+				);
+				assert.ok(state.items.every((item) => item.itemUid !== "stock"));
+				assert.equal(state.time, 900);
+			},
+		},
+		{
+			name: "newborn-context-origin-and-self-with-pinned-absence",
+			fixture: born,
+			operations: [
+				startFn("controller", "birth"),
+			],
+			assertFinal: (state) => {
+				const newborn = state.items.find((item) => item.itemUid === "stock");
+				assert.equal(newborn?.counters?.marks?.value, 1);
+				assert.equal(newborn?.interactionSequence, 1);
+				assert.equal(state.spaceUidByInstance['["global","new-room"]'], "new-room");
+			},
+		},
+		{
+			name: "run-while-preflight-before-start-refusal-and-boolean-short-circuit",
+			fixture: invalid,
+			operations: [
+				startFn("controller", "invalid-later-reference"),
+				{
+					op: "cheat.setEnabled",
+					payload: {
+						enabled: true,
+					},
+				},
+			],
+			assertFinal: (state) => {
+				assert.deepEqual(state.items, invalid.state.items);
+				assert.equal(state.cheats.enabled, true);
+			},
+		},
+		{
+			name: "start-only-available-and-live-run-while-pause-resume",
+			fixture: work,
+			operations: [
+				startFn("a", "night-clock"),
+				startFn("controller", "work"),
+				startFn("a", "day-clock"),
+				startFn("controller", "work"),
+				advanceFn(1),
+				startFn("a", "night-clock"),
+				advanceFn(1),
+				startFn("a", "day-clock"),
+				advanceFn(1),
+				startFn("controller", "work"),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find((item) => item.id === "controller")?.counters?.charge?.value,
+					4,
+				);
+				assert.equal(state.jobs.length, 0);
+			},
+		},
+		{
+			name: "non-primary-light-inclusive-luminance-and-color-boundaries",
+			fixture: numeric,
+			operations: [
+				startFn("observer", "exact-lux"),
+				startFn("observer", "higher-lux"),
+				startFn("observer", "exact-color"),
+				startFn("observer", "below-color"),
+			],
+			assertFinal: (state) =>
+				assert.equal(
+					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
+					2,
+				),
+		},
+		{
+			name: "darkness-black-and-white-maximum-color-radius",
+			fixture: darkness,
+			operations: [
+				startFn("observer", "dark-white"),
+				startFn("observer", "dark-black"),
+			],
+			assertFinal: (state) =>
+				assert.equal(
+					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
+					2,
+				),
+		},
+		{
+			name: "atmosphere-point-opening-midnight-cut-handoff-and-global-lifetime",
+			fixture: points,
+			operations: [
+				startFn("observer", "cycle"),
+				startFn("observer", "noon"),
+				startFn("observer", "clock:690"),
+				startFn("observer", "night"),
+				startFn("observer", "noon"),
+				startFn("observer", "clock:720"),
+				startFn("observer", "noon"),
+				startFn("observer", "clock:1080"),
+				startFn("observer", "evening"),
+				startFn("observer", "clock:1409.9"),
+				startFn("observer", "evening"),
+				startFn("observer", "night"),
+				startFn("observer", "clock:0.1"),
+				startFn("observer", "night"),
+				startFn("observer", "blue-handoff"),
+				startFn("observer", "blue-point"),
+				advanceFn(2),
+				startFn("observer", "blue-point"),
+				advanceFn(1),
+				startFn("observer", "blue-point"),
+				startFn("observer", "global-night"),
+				startFn("observer", "initialize-global"),
+				startFn("observer", "global-night"),
+			],
+			assertFinal: (state) => {
+				assert.equal(
+					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
+					6,
+				);
+				assert.equal(state.currentSpace, '["global","cycle-room"]');
+				assert.equal(state.atmosphereBySpace?.[home]?.transition, undefined);
+			},
+		},
+	];
+	return yield* runOutcomeTracesFx(traces);
+});

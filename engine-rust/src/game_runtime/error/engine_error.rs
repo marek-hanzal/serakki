@@ -45,7 +45,14 @@ pub enum DomainError {
         definitions_uid: String,
         subject_item_id: String,
         condition_uid: String,
+        rule_set_uid: Option<String>,
+        rule_index: Option<usize>,
         reason: ConditionFailure,
+    },
+    LightingLocation {
+        space: String,
+        x: u64,
+        y: u64,
     },
     ReactionStateMissing {
         item_id: String,
@@ -138,6 +145,7 @@ impl EngineError {
                     ErrorCode::InvalidRuntime
                 }
                 DomainError::ConditionEvaluation { .. }
+                | DomainError::LightingLocation { .. }
                 | DomainError::ReactionStateMissing { .. }
                 | DomainError::OutcomeContextMissing { .. }
                 | DomainError::OrderReference { .. }
@@ -170,6 +178,7 @@ impl EngineError {
                 DomainError::ProductionLineNotFound { .. } => "ProductionLineNotFoundError",
                 DomainError::CounterMissing { .. } => "CounterEvaluationError",
                 DomainError::ConditionEvaluation { .. } => "ConditionEvaluationError",
+                DomainError::LightingLocation { .. } => "LightingLocationError",
                 DomainError::ReactionStateMissing { .. } => "ReactionEvaluationError",
                 DomainError::OutcomeContextMissing { .. } => "OutcomeContextError",
                 DomainError::OrderReference { .. } => "OrderReferenceError",

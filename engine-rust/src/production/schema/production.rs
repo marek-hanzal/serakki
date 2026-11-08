@@ -28,6 +28,7 @@ pub struct ProductionLine {
     pub input: Vec<Input>,
     pub runtime_ms: u64,
     pub available: Option<String>,
+    pub run_while: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

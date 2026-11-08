@@ -134,7 +134,7 @@ fn background_credit_survives_hydration_without_catch_up_or_double_current_credi
 
 // TS jobs-boundary proves its own freeze; Rust must not re-read Available after another output.
 #[test]
-fn completions_keep_the_post_clock_available_snapshot_and_stable_order() {
+fn completions_keep_the_post_clock_run_while_snapshot_and_stable_order() {
     let mut source = config_source();
     for (uid, time) in [("first", 720), ("second", 900)] {
         let mut definition = source["items"]["tool"].clone();
@@ -148,7 +148,7 @@ fn completions_keep_the_post_clock_available_snapshot_and_stable_order() {
     source["items"]["second"]["conditions"] = json!([{
         "uid": "at-midnight", "title": "At midnight", "root": { "type": "time", "min": 0, "max": 0 }
     }]);
-    source["items"]["second"]["production"]["lines"][0]["available"] = json!("at-midnight");
+    source["items"]["second"]["production"]["lines"][0]["runWhile"] = json!("at-midnight");
     let config = GameConfig::from_value(source).unwrap();
     let initial = checkpoint(
         vec![
@@ -215,42 +215,37 @@ fn native_ordering_rejects_unbound_and_czech_reference_locales_atomically() {
     }
 }
 
-// A later selected unported Condition must reject prior Job completion, clock and cursor.
+// The native model can meet an unsupported collation cohort only on a later background visit.
+// Its error must reject the prior Job completion, clock and cursor from the same replay budget.
 #[test]
-fn a_later_unported_phase_rejects_the_whole_replay_budget() {
+fn a_later_unported_ordering_cohort_rejects_the_whole_replay_budget() {
     let mut source = config_source();
+    source["spaces"][1]["width"] = json!(2);
     source["items"]["tool"]["production"]["lines"][0]["runtimeMs"] = json!(100);
-    let mut remote = source["items"]["tool"].clone();
-    remote["uid"] = json!("remote-tool");
-    remote["conditions"] = json!([{
-        "uid":"spatial-work","title":"Spatial work",
-        "root":{"type":"range","min":1,"query":{"selector":{"type":"any"},"distance":"any"}}
-    }]);
-    remote["production"]["lines"][0]["available"] = json!("spatial-work");
-    source["items"]["remote-tool"] = remote;
     let config = GameConfig::from_value(source).unwrap();
     let initial = checkpoint(
         vec![
             item("home", "tool", HOME, 0),
-            item("remote", "remote-tool", REMOTE, 0),
+            item("remote", "tool", REMOTE, 0),
+            item("peer", "tool", REMOTE, 1),
         ],
         vec![
             job("job:home", "home", "tool-idle", 100),
-            job("job:remote", "remote", "tool-idle", 100),
+            job("job:chair", "remote", "tool-idle", 100),
+            job("job:desk", "peer", "tool-idle", 100),
         ],
         17,
     );
     let mut runtime = Runtime::new(initial.clone(), "tick-seed").unwrap();
-    let mut identity = RuntimeIdentity::new("tick").with_ordering_locale("en-US");
+    let mut identity = RuntimeIdentity::new("tick");
     let error = runtime
         .transact_settled(|_, draft, _| {
             let result = replay(draft, 200, &config, &mut identity);
             assert!(result.is_err());
             assert_eq!(f64::from(draft.state.time), 0.0375);
             assert_eq!(draft.state.space_simulation_cursor, Some(18));
-            assert_eq!(draft.state.jobs.len(), 1);
-            assert_eq!(draft.state.jobs[0].id, "job:remote");
-            assert_eq!(draft.state.jobs[0].remaining_ms, 100);
+            assert_eq!(draft.state.jobs.len(), 2);
+            assert!(draft.state.jobs.iter().all(|job| job.remaining_ms == 100));
             assert!(draft.facts.iter().any(|fact| matches!(fact,
             EngineFact::Event(GameEvent::JobCompleted(job)) if job.job_id == "job:home")));
             result

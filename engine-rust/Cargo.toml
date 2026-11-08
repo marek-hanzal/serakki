@@ -52,6 +52,10 @@ path = "../test/engine-rust/move_drop.rs"
 name = "order_outcomes"
 path = "../test/engine-rust/order_outcomes.rs"
 
+[[test]]
+name = "lighting_conditions"
+path = "../test/engine-rust/lighting_conditions.rs"
+
 [dependencies]
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = { version = "1.0.145", features = ["float_roundtrip"] }

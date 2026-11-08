@@ -1,14 +1,14 @@
-use crate::outcome_result::OutcomeBlockReason;
 use serde::Deserialize;
 use serde_json::Value;
 
+use crate::board_geometry::read_geometry;
 use crate::condition_failure::ConditionFailure;
 use crate::counter::CounterNumber;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
-use crate::game_config::{GameConfig, ItemDefinition};
+use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_time::GameTime;
-use crate::item_location::BoardLocation;
+use crate::item_location::{BoardLocation, Distance};
 use crate::item_query::Selector;
 use crate::runtime_item::RuntimeItem;
 
@@ -18,28 +18,120 @@ enum Operator {
     Or,
 }
 
-enum Step {
-    Group { operator: Operator, end: usize },
-    Counter { rule: CounterRule, inverted: bool },
-    Time { rule: TimeRule, inverted: bool },
+#[derive(Clone, Copy, Default)]
+struct Provenance<'a> {
+    rule_set_uid: Option<&'a str>,
+    rule_index: Option<usize>,
+}
+
+enum Step<'a> {
+    Group {
+        operator: Operator,
+        end: usize,
+    },
+    Rule {
+        rule: Rule,
+        inverted: bool,
+        provenance: Provenance<'a>,
+    },
 }
 
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct CounterRule {
-    counter_uid: String,
-    min: Option<CounterNumber>,
-    max: Option<CounterNumber>,
-    #[serde(default = "inclusive")]
-    min_inclusive: bool,
-    #[serde(default = "inclusive")]
-    max_inclusive: bool,
+#[serde(
+    tag = "type",
+    rename_all = "kebab-case",
+    rename_all_fields = "camelCase"
+)]
+enum Rule {
+    Counter {
+        counter_uid: String,
+        min: Option<CounterNumber>,
+        max: Option<CounterNumber>,
+        #[serde(default = "inclusive")]
+        min_inclusive: bool,
+        #[serde(default = "inclusive")]
+        max_inclusive: bool,
+    },
+    Time {
+        min: GameTime,
+        max: GameTime,
+    },
+    Range {
+        query: ConditionQuery,
+        min: Option<u64>,
+        max: Option<u64>,
+    },
+    Pattern {
+        cells: Vec<PatternCell>,
+    },
+    InSpace {
+        space_uid: String,
+    },
+    Illumination {
+        min: Option<f64>,
+        max: Option<f64>,
+    },
+    LightColor {
+        color: String,
+        tolerance: f64,
+    },
+    AtmospherePoint {
+        space: PointSpace,
+        atmosphere_uid: String,
+        point_uid: String,
+    },
 }
 
 #[derive(Deserialize)]
-struct TimeRule {
-    min: GameTime,
-    max: GameTime,
+struct ConditionQuery {
+    selector: Selector,
+    distance: QueryReach,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum QueryReach {
+    Spaces,
+    #[serde(untagged)]
+    Board(Distance),
+}
+
+#[derive(Deserialize)]
+struct PatternCell {
+    dx: i8,
+    dy: i8,
+    #[serde(rename = "expect")]
+    expected: CellExpectation,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum CellExpectation {
+    Empty,
+    Occupied,
+    #[serde(untagged)]
+    Selector(Selector),
+}
+
+#[derive(Deserialize)]
+#[serde(
+    tag = "type",
+    rename_all = "kebab-case",
+    rename_all_fields = "camelCase"
+)]
+enum PointSpace {
+    Origin,
+    Space { space_uid: String },
+}
+
+struct Evaluation<'a> {
+    config: &'a GameConfig,
+    facts: &'a CheckpointState,
+    definition_uid: &'a str,
+    subject: &'a RuntimeItem,
+    condition_uid: &'a str,
+    context_runtime: &'a CheckpointState,
+    origin: &'a BoardLocation,
 }
 
 fn inclusive() -> bool {
@@ -47,29 +139,41 @@ fn inclusive() -> bool {
 }
 
 fn condition_error(
-    definitions_uid: &str,
-    owner: &RuntimeItem,
-    condition_uid: &str,
+    context: &Evaluation<'_>,
+    provenance: Provenance<'_>,
     reason: ConditionFailure,
 ) -> EngineError {
     let diagnostic = match &reason {
         ConditionFailure::MissingCondition => "missing-condition".to_owned(),
+        ConditionFailure::EmptyCondition => "empty-condition".to_owned(),
         ConditionFailure::EmptyRuleset => "empty-ruleset".to_owned(),
+        ConditionFailure::InvalidOrigin => "invalid-origin".to_owned(),
         ConditionFailure::MissingCounter { counter_uid } => {
             format!("missing-counter {counter_uid}")
         }
         ConditionFailure::MissingGroup { group } => format!("missing-group {group}"),
+        ConditionFailure::MissingSpace { space_uid, .. } => format!("missing-space {space_uid}"),
+        ConditionFailure::MissingAtmosphere { atmosphere_uid, .. } => {
+            format!("missing-atmosphere {atmosphere_uid}")
+        }
+        ConditionFailure::MissingAtmospherePoint {
+            atmosphere_uid,
+            point_uid,
+            ..
+        } => format!("missing-atmosphere-point {atmosphere_uid}:{point_uid}"),
     };
     EngineError::domain(
         DomainError::ConditionEvaluation {
-            definitions_uid: definitions_uid.to_owned(),
-            subject_item_id: owner.id.clone(),
-            condition_uid: condition_uid.to_owned(),
+            definitions_uid: context.definition_uid.to_owned(),
+            subject_item_id: context.subject.id.clone(),
+            condition_uid: context.condition_uid.to_owned(),
+            rule_set_uid: provenance.rule_set_uid.map(str::to_owned),
+            rule_index: provenance.rule_index,
             reason,
         },
         format!(
-            "Item {} Condition {condition_uid}: {diagnostic}.",
-            owner.item_uid
+            "Item {} Condition {}: {diagnostic}.",
+            context.subject.item_uid, context.condition_uid
         ),
     )
 }
@@ -82,17 +186,14 @@ fn invalid_condition(error: impl std::fmt::Display) -> EngineError {
 }
 
 fn admit_selector(
-    selector: &Value,
-    config: &GameConfig,
-    owner: &RuntimeItem,
-    condition_uid: &str,
-    definitions_uid: &str,
+    selector: &Selector,
+    context: &Evaluation<'_>,
+    provenance: Provenance<'_>,
 ) -> Result<(), EngineError> {
-    let selector: Selector = serde_json::from_value(selector.clone()).map_err(invalid_condition)?;
     match selector {
         Selector::Any => Ok(()),
         Selector::Item { item_uid } => {
-            if config.items.contains_key(&item_uid) {
+            if context.config.items.contains_key(item_uid) {
                 Ok(())
             } else {
                 Err(EngineError::domain(
@@ -105,89 +206,177 @@ fn admit_selector(
             }
         }
         Selector::Group { group } => {
-            if config
+            if context
+                .config
                 .items
                 .values()
-                .any(|item| item.groups.contains(&group))
+                .any(|item| item.groups.contains(group))
             {
                 Ok(())
             } else {
                 Err(condition_error(
-                    definitions_uid,
-                    owner,
-                    condition_uid,
-                    ConditionFailure::MissingGroup { group },
+                    context,
+                    provenance,
+                    ConditionFailure::MissingGroup {
+                        group: group.clone(),
+                    },
                 ))
             }
         }
     }
 }
 
-fn admit_spatial_rule(
-    node: &Value,
-    rule_type: &str,
-    config: &GameConfig,
-    state: &CheckpointState,
-    owner: &RuntimeItem,
-    condition_uid: &str,
-    definitions_uid: &str,
+fn admit_point(
+    space: &PointSpace,
+    atmosphere_uid: &str,
+    point_uid: &str,
+    context: &Evaluation<'_>,
+    provenance: Provenance<'_>,
 ) -> Result<(), EngineError> {
-    // Definition checks precede the first origin admission, even in an unused alternative.
-    match rule_type {
-        "range" => admit_selector(
-            &node["query"]["selector"],
-            config,
-            owner,
-            condition_uid,
-            definitions_uid,
-        )?,
-        "pattern" => {
-            let cells = node["cells"]
-                .as_array()
-                .ok_or_else(|| invalid_condition("Pattern cells are missing"))?;
-            for cell in cells {
-                let expect = &cell["expect"];
-                if expect.as_str() != Some("empty") && expect.as_str() != Some("occupied") {
-                    admit_selector(expect, config, owner, condition_uid, definitions_uid)?;
-                }
-            }
-        }
-        // These Rules' reference admission and evaluation are still outside this partial evaluator.
-        "in-space" | "atmosphere-point" => {
-            return Err(EngineError::new(
-                ErrorKind::UnsupportedOperation,
-                format!(
-                    "Condition Rule {rule_type} reference admission and evaluation are not ported."
-                ),
-            ));
-        }
-        _ => {}
-    }
-    if !state
-        .space_uid_by_instance
-        .contains_key(&owner.location.space)
+    let space_uid = match space {
+        PointSpace::Origin => None,
+        PointSpace::Space { space_uid } => Some(space_uid.as_str()),
+    };
+    if let Some(space_uid) = space_uid
+        && !context.config.spaces.contains_key(space_uid)
     {
-        return Err(EngineError::blocked(
-            OutcomeBlockReason::SpaceNotFound {
-                space: Some(owner.location.space.clone()),
-                space_uid: None,
+        return Err(condition_error(
+            context,
+            provenance,
+            ConditionFailure::MissingSpace {
+                space_uid: space_uid.to_owned(),
+                atmosphere_uid: Some(atmosphere_uid.to_owned()),
+                point_uid: Some(point_uid.to_owned()),
             },
-            format!(
-                "Condition origin Space {} is missing.",
-                owner.location.space
-            ),
         ));
     }
-    // Placement has active Board geometry, but this evaluator has not ported spatial admission
-    // and observation. A live instance mapping alone cannot establish those Rule facts.
-    Err(EngineError::new(
-        ErrorKind::UnsupportedOperation,
-        format!("Condition Rule {rule_type} requires active Board geometry admission."),
-    ))
+    let atmosphere = context
+        .config
+        .atmospheres
+        .get(atmosphere_uid)
+        .ok_or_else(|| {
+            condition_error(
+                context,
+                provenance,
+                ConditionFailure::MissingAtmosphere {
+                    space_uid: space_uid.map(str::to_owned),
+                    atmosphere_uid: atmosphere_uid.to_owned(),
+                    point_uid: point_uid.to_owned(),
+                },
+            )
+        })?;
+    let frames = atmosphere["lighting"]["frames"]
+        .as_array()
+        .ok_or_else(|| invalid_condition("Atmosphere lighting frames are missing"))?;
+    if !frames
+        .iter()
+        .any(|point| point["uid"].as_str() == Some(point_uid))
+    {
+        return Err(condition_error(
+            context,
+            provenance,
+            ConditionFailure::MissingAtmospherePoint {
+                space_uid: space_uid.map(str::to_owned),
+                atmosphere_uid: atmosphere_uid.to_owned(),
+                point_uid: point_uid.to_owned(),
+            },
+        ));
+    }
+    Ok(())
+}
+
+/// Reference failures precede this Rule's origin admission, while an earlier admitted origin
+/// still wins over later references. Every primitive is admitted before boolean evaluation.
+fn admit_rule(
+    rule: &Rule,
+    context: &Evaluation<'_>,
+    provenance: Provenance<'_>,
+    origin_prepared: &mut bool,
+) -> Result<(), EngineError> {
+    let spatial = match rule {
+        Rule::Counter { .. } | Rule::Time { .. } => false,
+        Rule::Range { query, .. } => {
+            admit_selector(&query.selector, context, provenance)?;
+            true
+        }
+        Rule::Pattern { cells } => {
+            for cell in cells {
+                if !(-1..=1).contains(&cell.dx) || !(-1..=1).contains(&cell.dy) {
+                    return Err(invalid_condition(
+                        "Pattern offset is outside its neighborhood",
+                    ));
+                }
+                if let CellExpectation::Selector(selector) = &cell.expected {
+                    admit_selector(selector, context, provenance)?;
+                }
+            }
+            true
+        }
+        Rule::InSpace { space_uid } => {
+            if !context.config.spaces.contains_key(space_uid) {
+                return Err(condition_error(
+                    context,
+                    provenance,
+                    ConditionFailure::MissingSpace {
+                        space_uid: space_uid.clone(),
+                        atmosphere_uid: None,
+                        point_uid: None,
+                    },
+                ));
+            }
+            true
+        }
+        Rule::Illumination { .. } | Rule::LightColor { .. } => true,
+        Rule::AtmospherePoint {
+            space,
+            atmosphere_uid,
+            point_uid,
+        } => {
+            admit_point(space, atmosphere_uid, point_uid, context, provenance)?;
+            matches!(space, PointSpace::Origin)
+        }
+    };
+    if spatial && !*origin_prepared {
+        let geometry = read_geometry(
+            context.context_runtime,
+            &context.origin.space,
+            context.config,
+        )?;
+        if !geometry.is_cell(&context.origin.position) {
+            return Err(condition_error(
+                context,
+                provenance,
+                ConditionFailure::InvalidOrigin,
+            ));
+        }
+        *origin_prepared = true;
+    }
+    if let Rule::Counter { counter_uid, .. } = rule {
+        let definition = context.config.items.get(&context.subject.item_uid);
+        if definition.is_none_or(|item| {
+            !item
+                .counters
+                .iter()
+                .any(|counter| counter.uid == *counter_uid)
+        }) || context
+            .subject
+            .counters
+            .as_ref()
+            .is_none_or(|counters| !counters.contains_key(counter_uid))
+        {
+            return Err(condition_error(
+                context,
+                provenance,
+                ConditionFailure::MissingCounter {
+                    counter_uid: counter_uid.clone(),
+                },
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Item-local gameplay availability (TS explain:false), read from one pinned snapshot.
-/// Only Self Counter and world time Rules are ported; spatial Rules reject explicitly.
 pub fn evaluate_condition(
     config: &GameConfig,
     state: &CheckpointState,
@@ -205,8 +394,8 @@ pub fn evaluate_condition(
     )
 }
 
-/// Definitions select the authored Condition namespace; captured Self supplies Counter values.
-/// Fact time stays pinned independently of the pre-effect origin/geometry context.
+/// Authored definitions, exact captured Self and physical origin have separate owners.
+/// Population/time remain pinned; context supplies active geometry, definition and atmosphere.
 pub fn evaluate_condition_context(
     config: &GameConfig,
     facts: &CheckpointState,
@@ -216,6 +405,15 @@ pub fn evaluate_condition_context(
     context_runtime: &CheckpointState,
     origin: &BoardLocation,
 ) -> Result<bool, EngineError> {
+    let context = Evaluation {
+        config,
+        facts,
+        definition_uid,
+        subject,
+        condition_uid,
+        context_runtime,
+        origin,
+    };
     let definition = config.items.get(definition_uid).ok_or_else(|| {
         EngineError::domain(
             DomainError::ItemNotFound {
@@ -234,63 +432,52 @@ pub fn evaluate_condition_context(
         })
         .ok_or_else(|| {
             condition_error(
-                definition_uid,
-                subject,
-                condition_uid,
+                &context,
+                Provenance::default(),
                 ConditionFailure::MissingCondition,
             )
         })?;
-    let subject_definition = config.items.get(&subject.item_uid).ok_or_else(|| {
-        EngineError::domain(
-            DomainError::ItemNotFound {
-                item_id: Some(subject.id.clone()),
-                item_uid: Some(subject.item_uid.clone()),
-            },
-            "Condition Self definition is missing.",
-        )
-    })?;
-    let mut context_subject = subject.clone();
-    context_subject.location = origin.clone();
-    let steps = admit_condition(
-        &condition["root"],
-        config,
-        context_runtime,
-        &context_subject,
-        subject_definition,
-        condition_uid,
-        definition_uid,
-    )?;
-    evaluate_steps(&steps, facts, subject)
+    let steps = admit_condition(&condition["root"], &context)?;
+    evaluate_steps(&steps, &context)
 }
 
-fn admit_condition(
-    root: &Value,
-    config: &GameConfig,
-    state: &CheckpointState,
-    owner: &RuntimeItem,
-    definition: &ItemDefinition,
-    condition_uid: &str,
-    definitions_uid: &str,
-) -> Result<Vec<Step>, EngineError> {
+fn admit_condition<'a>(
+    root: &'a Value,
+    context: &Evaluation<'_>,
+) -> Result<Vec<Step<'a>>, EngineError> {
     enum Pending<'a> {
-        Visit(&'a Value, bool),
+        Visit {
+            node: &'a Value,
+            inverted: bool,
+            provenance: Provenance<'a>,
+        },
         Close(usize),
     }
-    let mut pending = vec![Pending::Visit(root, false)];
+    let mut pending = vec![Pending::Visit {
+        node: root,
+        inverted: false,
+        provenance: Provenance {
+            rule_set_uid: None,
+            rule_index: Some(0),
+        },
+    }];
     let mut steps = Vec::new();
-    // Iteration preserves arbitrary authored nesting without recursive evaluator stack growth.
-    // Admission visits every primitive in authored preorder before any boolean is evaluated.
+    let mut origin_prepared = false;
     while let Some(entry) = pending.pop() {
-        let (node, inherited_not) = match entry {
+        let (node, inherited_not, provenance) = match entry {
             Pending::Close(index) => {
                 let end = steps.len();
                 let Step::Group { end: group_end, .. } = &mut steps[index] else {
-                    unreachable!("Close entries always address their own Group step");
+                    unreachable!("Close entries address their own Group step");
                 };
                 *group_end = end;
                 continue;
             }
-            Pending::Visit(node, inverted) => (node, inverted),
+            Pending::Visit {
+                node,
+                inverted,
+                provenance,
+            } => (node, inverted, provenance),
         };
         let rule_type = node["type"]
             .as_str()
@@ -301,96 +488,260 @@ fn admit_condition(
             _ => return Err(invalid_condition("Node negation is invalid")),
         };
         let inverted = inherited_not ^ local_not;
-        match rule_type {
-            "group" => {
-                let children = node["children"]
-                    .as_array()
-                    .ok_or_else(|| invalid_condition("Group children are missing"))?;
-                if children.is_empty() {
-                    return Err(condition_error(
-                        definitions_uid,
-                        owner,
-                        condition_uid,
-                        ConditionFailure::EmptyRuleset,
-                    ));
-                }
-                let and = match node["operator"].as_str() {
-                    Some("and") => true,
-                    Some("or") => false,
-                    _ => return Err(invalid_condition("Group operator is invalid")),
-                };
-                let index = steps.len();
-                steps.push(Step::Group {
-                    operator: if and ^ inverted {
-                        Operator::And
-                    } else {
-                        Operator::Or
+        if rule_type == "group" {
+            let uid = node["uid"]
+                .as_str()
+                .ok_or_else(|| invalid_condition("Group UID is missing"))?;
+            let children = node["children"]
+                .as_array()
+                .ok_or_else(|| invalid_condition("Group children are missing"))?;
+            if children.is_empty() {
+                return Err(condition_error(
+                    context,
+                    Provenance {
+                        rule_set_uid: Some(uid),
+                        rule_index: None,
                     },
-                    end: 0,
-                });
-                pending.push(Pending::Close(index));
-                pending.extend(
-                    children
-                        .iter()
-                        .rev()
-                        .map(|child| Pending::Visit(child, inverted)),
-                );
-            }
-            "counter" => {
-                let rule: CounterRule =
-                    serde_json::from_value(node.clone()).map_err(invalid_condition)?;
-                if !definition
-                    .counters
-                    .iter()
-                    .any(|counter| counter.uid == rule.counter_uid)
-                    || owner
-                        .counters
-                        .as_ref()
-                        .is_none_or(|counters| !counters.contains_key(&rule.counter_uid))
-                {
-                    return Err(condition_error(
-                        definitions_uid,
-                        owner,
-                        condition_uid,
-                        ConditionFailure::MissingCounter {
-                            counter_uid: rule.counter_uid,
-                        },
-                    ));
-                }
-                steps.push(Step::Counter { rule, inverted });
-            }
-            "time" => {
-                let rule = serde_json::from_value(node.clone()).map_err(invalid_condition)?;
-                steps.push(Step::Time { rule, inverted });
-            }
-            "range" | "pattern" | "in-space" | "illumination" | "light-color"
-            | "atmosphere-point" => {
-                admit_spatial_rule(
-                    node,
-                    rule_type,
-                    config,
-                    state,
-                    owner,
-                    condition_uid,
-                    definitions_uid,
-                )?;
-            }
-            _ => {
-                return Err(EngineError::new(
-                    ErrorKind::UnsupportedOperation,
-                    format!("Condition Rule {rule_type} is not ported."),
+                    ConditionFailure::EmptyRuleset,
                 ));
             }
+            let and = match node["operator"].as_str() {
+                Some("and") => true,
+                Some("or") => false,
+                _ => return Err(invalid_condition("Group operator is invalid")),
+            };
+            let index = steps.len();
+            steps.push(Step::Group {
+                operator: if and ^ inverted {
+                    Operator::And
+                } else {
+                    Operator::Or
+                },
+                end: 0,
+            });
+            pending.push(Pending::Close(index));
+            pending.extend(children.iter().enumerate().rev().map(|(index, child)| {
+                Pending::Visit {
+                    node: child,
+                    inverted,
+                    provenance: Provenance {
+                        rule_set_uid: Some(uid),
+                        rule_index: Some(index),
+                    },
+                }
+            }));
+        } else {
+            let rule: Rule = serde_json::from_value(node.clone()).map_err(invalid_condition)?;
+            admit_rule(&rule, context, provenance, &mut origin_prepared)?;
+            steps.push(Step::Rule {
+                rule,
+                inverted,
+                provenance,
+            });
         }
     }
     Ok(steps)
 }
 
-fn evaluate_steps(
-    steps: &[Step],
-    state: &CheckpointState,
-    owner: &RuntimeItem,
+fn matches_selector(selector: &Selector, item: &RuntimeItem, config: &GameConfig) -> bool {
+    match selector {
+        Selector::Any => true,
+        Selector::Item { item_uid } => *item_uid == item.item_uid,
+        Selector::Group { group } => config
+            .items
+            .get(&item.item_uid)
+            .expect("A pinned canonical Item retains its immutable definition")
+            .groups
+            .contains(group),
+    }
+}
+
+fn matches_range(
+    query: &ConditionQuery,
+    min: Option<u64>,
+    max: Option<u64>,
+    context: &Evaluation<'_>,
+) -> bool {
+    let limit = max.map_or(u128::from(min.unwrap_or(0)), |max| u128::from(max) + 1);
+    let mut count = 0_u128;
+    for item in &context.facts.items {
+        if count >= limit {
+            break;
+        }
+        if !matches_selector(&query.selector, item, context.config) {
+            continue;
+        }
+        let reached = match &query.distance {
+            QueryReach::Spaces => true,
+            QueryReach::Board(distance) => distance.matches(context.origin, &item.location),
+        };
+        if reached {
+            count += 1;
+        }
+    }
+    min.is_none_or(|min| count >= u128::from(min)) && max.is_none_or(|max| count <= u128::from(max))
+}
+
+/// One pinned population scan; unmatched empty requirements remain guards through the last Item.
+fn matches_pattern(cells: &[PatternCell], context: &Evaluation<'_>) -> bool {
+    if cells.is_empty() {
+        return false;
+    }
+    let mut remaining: [Option<&CellExpectation>; 9] = [None; 9];
+    let mut count = 0;
+    for cell in cells {
+        let key = (i16::from(cell.dy) + 1) * 3 + i16::from(cell.dx) + 1;
+        let key = usize::try_from(key)
+            .expect("Pattern offsets were admitted inside the 3x3 neighborhood");
+        if remaining[key].replace(&cell.expected).is_none() {
+            count += 1;
+        }
+    }
+    for item in &context.facts.items {
+        if item.location.space != context.origin.space {
+            continue;
+        }
+        let dx = i128::from(item.location.position.x) - i128::from(context.origin.position.x);
+        let dy = i128::from(item.location.position.y) - i128::from(context.origin.position.y);
+        if !(-1..=1).contains(&dx) || !(-1..=1).contains(&dy) {
+            continue;
+        }
+        let key =
+            usize::try_from((dy + 1) * 3 + dx + 1).expect("A neighboring offset has a 3x3 index");
+        let Some(expected) = remaining[key] else {
+            continue;
+        };
+        let matched = match expected {
+            CellExpectation::Empty => return false,
+            CellExpectation::Occupied => true,
+            CellExpectation::Selector(selector) => matches_selector(selector, item, context.config),
+        };
+        if matched {
+            remaining[key] = None;
+            count -= 1;
+            if count == 0 {
+                return true;
+            }
+        }
+    }
+    remaining
+        .iter()
+        .all(|expected| matches!(expected, None | Some(CellExpectation::Empty)))
+}
+
+fn read_lighting(
+    context: &Evaluation<'_>,
+    provenance: Provenance<'_>,
+) -> Result<crate::tile_lighting::TileLighting, EngineError> {
+    crate::tile_lighting::read_tile_lighting(
+        context.config,
+        context.facts,
+        context.context_runtime,
+        context.origin,
+    )
+    .map_err(|error| match &error.kind {
+        ErrorKind::Domain(domain)
+            if matches!(domain.as_ref(), DomainError::LightingLocation { .. }) =>
+        {
+            condition_error(context, provenance, ConditionFailure::InvalidOrigin)
+        }
+        ErrorKind::Domain(_)
+        | ErrorKind::InvalidMessage
+        | ErrorKind::InvalidRuntime
+        | ErrorKind::CheatsDisabled
+        | ErrorKind::UnsupportedOperation => error,
+    })
+}
+
+fn evaluate_rule(
+    rule: &Rule,
+    provenance: Provenance<'_>,
+    context: &Evaluation<'_>,
 ) -> Result<bool, EngineError> {
+    Ok(match rule {
+        Rule::Counter {
+            counter_uid,
+            min,
+            max,
+            min_inclusive,
+            max_inclusive,
+        } => {
+            let value = context
+                .subject
+                .counters
+                .as_ref()
+                .and_then(|counters| counters.get(counter_uid))
+                .expect("Counter definition/state were admitted on this exact immutable Self")
+                .value
+                .hundredths();
+            min.is_none_or(|min| {
+                if *min_inclusive {
+                    value >= min.hundredths()
+                } else {
+                    value > min.hundredths()
+                }
+            }) && max.is_none_or(|max| {
+                if *max_inclusive {
+                    value <= max.hundredths()
+                } else {
+                    value < max.hundredths()
+                }
+            })
+        }
+        Rule::Time { min, max } => {
+            let (min, max, time) = (
+                f64::from(*min),
+                f64::from(*max),
+                f64::from(context.facts.time),
+            );
+            if min <= max {
+                time >= min && time <= max
+            } else {
+                time >= min || time <= max
+            }
+        }
+        Rule::Range { query, min, max } => matches_range(query, *min, *max, context),
+        Rule::Pattern { cells } => matches_pattern(cells, context),
+        Rule::InSpace { space_uid } => {
+            context
+                .context_runtime
+                .space_uid_by_instance
+                .get(&context.origin.space)
+                == Some(space_uid)
+        }
+        Rule::Illumination { min, max } => {
+            let lighting = read_lighting(context, provenance)?;
+            min.is_none_or(|min| lighting.illuminance >= min)
+                && max.is_none_or(|max| lighting.illuminance <= max)
+        }
+        Rule::LightColor { color, tolerance } => {
+            let lighting = read_lighting(context, provenance)?;
+            crate::light_color::compare_light_color(&lighting.total, color, *tolerance)?.accepted
+        }
+        Rule::AtmospherePoint {
+            space,
+            atmosphere_uid,
+            point_uid,
+        } => {
+            let space = match space {
+                PointSpace::Origin => context.origin.space.clone(),
+                PointSpace::Space { space_uid } => {
+                    crate::resolve_space_instance::instance_id(space_uid, None)
+                }
+            };
+            crate::atmosphere_observation::matches_point(
+                context.config,
+                context.facts,
+                context.context_runtime,
+                &space,
+                atmosphere_uid,
+                point_uid,
+            )?
+        }
+    })
+}
+
+fn evaluate_steps(steps: &[Step<'_>], context: &Evaluation<'_>) -> Result<bool, EngineError> {
     let mut groups = Vec::new();
     let mut cursor = 0;
     while let Some(step) = steps.get(cursor) {
@@ -400,46 +751,13 @@ fn evaluate_steps(
                 groups.push((*operator, *end));
                 continue;
             }
-            Step::Counter { rule, inverted } => {
-                let value = owner
-                    .counters
-                    .as_ref()
-                    .and_then(|counters| counters.get(&rule.counter_uid))
-                    .expect("Counter definition/state were admitted on this immutable owner")
-                    .value
-                    .hundredths();
-                let accepted = rule.min.is_none_or(|min| {
-                    if rule.min_inclusive {
-                        value >= min.hundredths()
-                    } else {
-                        value > min.hundredths()
-                    }
-                }) && rule.max.is_none_or(|max| {
-                    if rule.max_inclusive {
-                        value <= max.hundredths()
-                    } else {
-                        value < max.hundredths()
-                    }
-                });
-                accepted != *inverted
-            }
-            Step::Time { rule, inverted } => {
-                let (min, max, time) = (
-                    f64::from(rule.min),
-                    f64::from(rule.max),
-                    f64::from(state.time),
-                );
-                let accepted = if min <= max {
-                    time >= min && time <= max
-                } else {
-                    time >= min || time <= max
-                };
-                accepted != *inverted
-            }
+            Step::Rule {
+                rule,
+                inverted,
+                provenance,
+            } => evaluate_rule(rule, *provenance, context)? != *inverted,
         };
         while let Some(&(operator, end)) = groups.last() {
-            // Earlier children left this group open only with its neutral result
-            // (true for AND, false for OR), so no separate accumulated value is needed.
             let decided = match operator {
                 Operator::And => !active,
                 Operator::Or => active,
@@ -456,5 +774,9 @@ fn evaluate_steps(
             return Ok(active);
         }
     }
-    Err(invalid_condition("Condition has no primitive"))
+    Err(condition_error(
+        context,
+        Provenance::default(),
+        ConditionFailure::EmptyCondition,
+    ))
 }

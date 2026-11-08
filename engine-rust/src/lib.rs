@@ -21,6 +21,8 @@ pub mod allocate_materials;
 pub mod atmosphere;
 #[path = "atmosphere/error/atmosphere_failure.rs"]
 pub mod atmosphere_failure;
+#[path = "atmosphere/service/read_observation.rs"]
+pub mod atmosphere_observation;
 #[path = "atmosphere/schema/atmosphere_state.rs"]
 pub mod atmosphere_state;
 #[path = "item_placement/service/read_geometry.rs"]
@@ -65,6 +67,12 @@ pub mod job;
 pub mod job_completion;
 #[path = "outcome/service/apply_lifecycle.rs"]
 pub mod lifecycle_outcome;
+#[path = "lighting/fn/compare_light_color.rs"]
+pub mod light_color;
+#[path = "lighting/service/numeric.rs"]
+pub mod light_numeric;
+#[path = "lighting/type/light_radiance.rs"]
+pub mod light_radiance;
 #[path = "production_input/service/line_inputs.rs"]
 pub mod line_inputs;
 #[path = "production_job/error/line_run_failure.rs"]
@@ -109,6 +117,8 @@ pub mod schedule_state;
 pub mod space;
 #[path = "space/service/reset_space.rs"]
 pub mod space_reset;
+#[path = "lighting/service/read_tile_lighting.rs"]
+pub mod tile_lighting;
 #[cfg(target_arch = "wasm32")]
 #[path = "game_worker/worker/wasm_engine.rs"]
 mod wasm_engine;

@@ -11,8 +11,9 @@ events. Jobs, Item Intervals and Reactions share every authored Outcome variant 
 sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
 Space/Inventory navigation and reset, Atmosphere and Playlist selection.
-Available supports Item-local
-AND/OR/NOT trees over Self Counter and world-time Rules. Bootstrap requires one normalized,
+Available supports Item-local AND/OR/NOT trees over every authored Rule: Self Counter,
+Time, Range, Pattern, In Space, Illumination, Light Color and Atmosphere Point.
+Bootstrap requires one normalized,
 TS-validated State, the same immutable Config, exact live Item revisions and an independent
 identity namespace. This is not yet standalone Rust Config/State admission.
 
@@ -30,7 +31,7 @@ generic backend framework. New independent policies belong to peer semantic doma
 | game_persistence | [Checkpoint](src/game_persistence/schema/checkpoint.rs) | Portable codec; unported saved fields remain opaque |
 | game_config | [GameConfig](src/game_config/schema/game_config.rs) | Immutable Config source and prepared Item fields |
 | counter | [CounterNumber/State](src/counter/schema/counter.rs) | Exact hundredths and fixed technical bounds |
-| condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Local boolean admission, ordered preflight and supported Rule evaluation |
+| condition | [evaluate_condition](src/condition/service/evaluate_condition.rs) | Ordered definition/context preflight, iterative boolean evaluation and exact Rule provenance |
 | item_location, item_query | [BoardLocation/Distance](src/item_location/schema/board_location.rs), [Query](src/item_query/schema/query.rs) | Board coordinates, reach and authored selectors |
 | production | [Production](src/production/schema/production.rs) | Owned recipe and input contracts |
 | production_input | [resolve/apply inputs](src/production_input/service/line_inputs.rs), [allocator](src/production_input/fn/allocate_materials.rs) | Shared Counter budget, narrow-first alternating paths and Counter-first payment |
@@ -40,6 +41,8 @@ generic backend framework. New independent policies belong to peer semantic doma
 | item_placement | [read_geometry](src/item_placement/service/read_geometry.rs) | Active-instance Board dimensions and mask geometry |
 | item_apply_receive | [read_interaction](src/item_apply_receive/service/read_interaction.rs), [apply_interaction](src/item_apply_receive/service/apply_interaction.rs) | First structural rule selection, author/participant contexts, two-branch savepoint and cursor acknowledgement |
 | atmosphere | [runtime](src/atmosphere/service/runtime.rs), [state](src/atmosphere/schema/atmosphere_state.rs) | Exact-instance target, retargeting and selected fixed-step transition progress |
+| atmosphere | [read_observation](src/atmosphere/service/read_observation.rs) | Effective context assignment, daily lighting timeline, encoded blend stages and settled-point observation |
+| lighting | [read_tile_lighting](src/lighting/service/read_tile_lighting.rs), [compare_light_color](src/lighting/fn/compare_light_color.rs), [numeric](src/lighting/service/numeric.rs) | Pinned local incident radiance, inclusive HDR predicates and exact WASM host mathematical intrinsics |
 | item_schedule | [advance](src/item_schedule/service/advance_schedules.rs), [ScheduleState](src/item_schedule/schema/schedule_state.rs) | Exact owner/UID phases, consumed pulses and identity-bound attempt ordinals |
 | reaction | [settle](src/reaction/service/settle_reactions.rs), [ReactionState](src/reaction/schema/reaction_state.rs) | Pinned observation waves, waiting activations, acknowledgement and bounded phase quarantine |
 | game_tick | [replay](src/game_tick/service/advance_runtime.rs) | Fixed clock quantum, current/background cadence, frozen continuation, work credit and per-step navigation |
@@ -58,7 +61,9 @@ remain consumed: a rejected attempt cannot recycle a Job or revision token. Succ
 publication coalesces navigation and filters transient work/removal facts against the
 final state, then advances the sequence once. Event-free unchanged work publishes nothing.
 
-Production resolves Available and every input before busy-owner admission. Repeated Self
+Production resolves start-only Available, Run while and every input before busy-owner admission.
+Both gates use captured Condition facts for nested Order; paid work subsequently rechecks only
+live Run while. Immediate zero-duration completion does not recheck gates after payment. Repeated Self
 costs share an integer-hundredths budget above the authored minimum. Material reach is
 Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-first matching uses
 alternating paths across overlapping selectors. Busy producers, Self and other Spaces
@@ -66,6 +71,24 @@ cannot supply material. A provisional Job precedes payment, every Counter pays b
 material destruction, and nested Inventories lose contents, work, Defaults and Atmospheres
 without lifecycle output or refunds. Independent rooms survive. No consumed cohort,
 input buffer, reservation or payment journal enters State.
+
+Condition preflight visits authored primitives before boolean short-circuiting. A Rule's
+reference admission precedes its origin check, while earlier context checks still precede
+later static failures. The first spatial Rule admits the origin once. Context supplies the
+active instance definition and geometry; pinned facts supply query occupants, local light
+sources and clock; exact supplied Self supplies Counter values. Range includes busy/Self
+identities and `spaces` includes sleeping global/Inventory Boards. Pattern inspects pinned
+neighbors even when later context geometry masks their cells. Count bounds remain portable
+safe integers rather than address-space-sized values.
+
+Lighting Conditions observe incident linear RGB before display grading, shadows or bloom.
+Light Color normalizes the complete HDR sum and decoded target separately, then compares
+distance inclusively without an epsilon. WASM calls its actual JS host's stateless Math.pow
+and two-/three-argument Math.hypot to retain exact authored thresholds; native proofs use
+Rust mathematical operations. Atmosphere sampling rounds encoded colors at each blend
+stage. Point Rules reject daily blend windows and active handoffs; named global observation
+requires an existing instance and does not initialize it. This is boolean gameplay evaluation;
+Worker explanation/hint presentation remains part of the unported bridge.
 
 Completion clones only its private output candidate, detaches the ready Job there and
 resolves every selected gate and roll against the pre-detachment snapshot. A placement
@@ -158,6 +181,9 @@ previous Rust Manhattan implementation; destructive Inventory cleanup must follo
 same selected stock.
 A valid material demand above WASM32 address space opens normally and refuses Production
 atomically; allocation is bounded by real candidates rather than the requested quantity.
+[conditions-shadow.ts](conditions-shadow.ts) compares spatial counts/patterns, captured
+facts with live nested payment, newborn context admission, exact non-primary light thresholds,
+darkness at the maximum color radius and daily/transition/global Atmosphere-point lifetime.
 
 Rust is never refreshed from TS between operations. Unsupported work permanently ends
 continuous coverage in that Engine instance. An explicit new checkpoint opens another
@@ -182,8 +208,10 @@ under [test/engine-rust](../test/engine-rust):
 - production_start.rs: full late rejection after payment, nested destructive cleanup,
   provisional work and evacuation, preserving earlier receipts and issuing a fresh retry
   identity; disjoint stock, insufficient funds/materials and busy-owner refusal.
-- conditions.rs: local scope, nested negation, exact Counter/clock boundaries and ordered
-  admission errors that boolean short-circuiting must not hide.
+- conditions.rs: local scope, nested negation, exact Counter/clock boundaries, pinned spatial
+  membership/context geometry and ordered reference/origin admission with Rule provenance.
+- lighting_conditions.rs: pinned sources/time versus context environment, HDR/black/color
+  thresholds and exact daily/midnight/handoff point windows.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
   synchronous zero-duration payment and pinned table gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
@@ -208,8 +236,8 @@ masked blocked-output world; [completion-tick.json](../test/engine-rust/completi
 owns the independent clock/continuation traces. [autonomy-tick.json](../test/engine-rust/autonomy-tick.json)
 owns the mixed-phase WASM world; intervals.json and reactions.json own the native lifecycle
 proofs. The Space, Move/Drop, lifecycle/interaction and Order fixtures are also synthetic
-current-format worlds shared with actual WASM comparison. Spatial/lighting Conditions,
-views, host saves, cancellation and session close remain explicitly unported. WASM calls the same JS host's
+current-format worlds shared with actual WASM comparison. Worker views/explanations,
+host saves, cancellation and session close remain explicitly unported. WASM calls the same JS host's
 `String.prototype.localeCompare` for Jobs, Interval owners and Reaction owners, including
 locale-specific contractions. The native correctness model requires an explicitly declared
 English reference locale and compatible lowercase ASCII/digit cohorts with shared `:`/`-`

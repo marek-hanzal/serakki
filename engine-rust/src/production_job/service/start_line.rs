@@ -108,9 +108,9 @@ fn admit_paid_line(
                 "Production recipe is missing.",
             )
         })?;
-    let available = match &line.available {
+    let evaluate_gate = |condition_uid: Option<&str>| match condition_uid {
         Some(uid) => match conditions {
-            None => evaluate_condition(config, &draft.state, &owner, uid)?,
+            None => evaluate_condition(config, &draft.state, &owner, uid),
             Some(context) => crate::condition::evaluate_condition_context(
                 config,
                 context.snapshot,
@@ -119,10 +119,12 @@ fn admit_paid_line(
                 uid,
                 &draft.state,
                 context.origin,
-            )?,
+            ),
         },
-        None => true,
+        None => Ok(true),
     };
+    let available = evaluate_gate(line.available.as_deref())?;
+    let run_while = evaluate_gate(line.run_while.as_deref())?;
     let plans = resolve_inputs(&draft.state, &owner, line, config)?;
     if draft
         .state
@@ -152,6 +154,16 @@ fn admit_paid_line(
                 reason: LineRunFailure::Disabled,
             },
             "Production Available is false.",
+        ));
+    }
+    if !run_while {
+        return Err(EngineError::domain(
+            DomainError::LineRunUnavailable {
+                owner_item_id: owner_id.to_owned(),
+                production_uid: production_uid.to_owned(),
+                reason: LineRunFailure::RunWhileDisabled,
+            },
+            "Production Run while is false.",
         ));
     }
     if let Some(index) = plans.iter().find_map(|plan| match plan {

@@ -1,4 +1,4 @@
-use serakki_engine_experiment::condition::evaluate_condition;
+use serakki_engine_experiment::condition::{evaluate_condition, evaluate_condition_context};
 use serakki_engine_experiment::condition_failure::ConditionFailure;
 use serakki_engine_experiment::counter::CounterNumber;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
@@ -10,7 +10,12 @@ use serde_json::{Value, json};
 fn config(conditions: Value) -> GameConfig {
     GameConfig::from_value(json!({
         "start": { "currentSpaceUid": "home" },
-        "spaces": [],
+        "spaces": [{
+            "uid":"home", "width":5, "height":5, "mask":[], "board":[], "atmosphereUid":"ambient"
+        }, {
+            "uid":"reset", "width":5, "height":5, "mask":[{"x":3,"y":2}], "board":[], "atmosphereUid":"ambient"
+        }],
+        "atmospheres":[{"uid":"ambient","lighting":{"frames":[],"shadowCapacity":1}}],
         "items": {
             "workshop": {
                 "uid": "workshop",
@@ -19,6 +24,8 @@ fn config(conditions: Value) -> GameConfig {
             },
             "peer": {
                 "uid": "peer",
+                "groups": ["tools"],
+                "production":{"lines":[{"uid":"idle","runtimeMs":1000,"input":[]}]},
                 "conditions": [{
                     "uid": "available", "title": "Peer-local Condition",
                     "root": { "type": "time", "min": 0, "max": 0 }
@@ -124,36 +131,164 @@ fn later_counter_admission_rejects_before_boolean_short_circuiting() {
         panic!("Expected a typed Condition error");
     };
     assert!(matches!(domain.as_ref(), DomainError::ConditionEvaluation {
+        rule_set_uid: Some(group), rule_index: Some(1),
         reason: ConditionFailure::MissingCounter { counter_uid }, ..
-    } if counter_uid == "charge"));
+    } if counter_uid == "charge" && group == "either"));
     assert!(error.message.contains("missing-counter charge"));
     assert_eq!(state, before);
 }
 
-// TS tests exercise working spatial Rules; they cannot catch a partial Rust backend
-// inventing a boolean instead of ending parity when required geometry is unavailable.
+// A passing alternative must not hide invalid origin/reference admission. The existing TS
+// preflight scenarios cannot prove Rust preserves which authored Rule rejects the whole attempt.
 #[test]
-fn unported_spatial_admission_cannot_hide_in_a_passing_alternative() {
-    let config = config(json!([{
-        "uid": "presence", "title": "Presence",
-        "root": {
-            "type": "group", "uid": "either", "title": "", "operator": "or",
-            "children": [{
-                "type": "time", "min": 0, "max": 1439
-            }, {
-                "type": "range", "min": 1,
-                "query": { "selector": { "type": "any" }, "distance": "any" }
-            }]
-        }
+fn spatial_admission_keeps_preorder_references_and_exact_rule_context() {
+    let mut config = config(json!([{
+        "uid":"origin-first", "title":"Origin first",
+        "root":{"type":"group","uid":"outer","title":"","operator":"or","children":[
+            {"type":"time","min":0,"max":1439},
+            {"type":"group","uid":"inner","title":"","operator":"and","children":[
+                {"type":"range","min":0,"query":{"selector":{"type":"any"},"distance":"spaces"}},
+                {"type":"range","min":1,"query":{"selector":{"type":"group","group":"absent"},"distance":"any"}}
+            ]}
+        ]}
     }, {
-        "uid": "light", "title": "Light",
-        "root": { "type": "illumination", "min": 0 }
+        "uid":"reference-first", "title":"Reference first",
+        "root":{"type":"group","uid":"references","title":"","operator":"or","children":[
+            {"type":"time","min":0,"max":1439},
+            {"type":"range","min":1,"query":{"selector":{"type":"item","itemUid":"absent"},"distance":"any"}}
+        ]}
     }]));
-    let state = state();
-    for condition_uid in ["presence", "light"] {
-        let error =
-            evaluate_condition(&config, &state, &state.items[0], condition_uid).unwrap_err();
-        assert_eq!(error.kind, ErrorKind::UnsupportedOperation);
-        assert!(error.message.contains("Board geometry admission"));
-    }
+    config.spaces.get_mut("reset").unwrap()["mask"] = json!([{"x":2,"y":2}]);
+    let facts = state();
+    let mut context = facts.clone();
+    context
+        .space_uid_by_instance
+        .insert("home".into(), "reset".into());
+    let subject = &facts.items[0];
+    let rejected = evaluate_condition_context(
+        &config,
+        &facts,
+        "workshop",
+        subject,
+        "origin-first",
+        &context,
+        &subject.location,
+    )
+    .unwrap_err();
+    assert!(
+        matches!(rejected.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
+            DomainError::ConditionEvaluation { rule_set_uid:Some(group), rule_index:Some(0), reason:ConditionFailure::InvalidOrigin, .. } if group == "inner"
+        ))
+    );
+    let rejected = evaluate_condition_context(
+        &config,
+        &facts,
+        "workshop",
+        subject,
+        "reference-first",
+        &context,
+        &subject.location,
+    )
+    .unwrap_err();
+    assert!(
+        matches!(rejected.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
+            DomainError::ItemNotFound { item_uid:Some(uid), .. } if uid == "absent"
+        ))
+    );
+    let rejected = evaluate_condition(&config, &facts, subject, "origin-first").unwrap_err();
+    assert!(
+        matches!(rejected.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
+            DomainError::ConditionEvaluation { rule_set_uid:Some(group), rule_index:Some(1), reason:ConditionFailure::MissingGroup { group:missing }, .. }
+                if group == "inner" && missing == "absent"
+        ))
+    );
+}
+
+// Wrong world/context ownership can silently unlock Production or pause busy tools. Rust's
+// independent spatial evaluator must observe pinned occupants through an active-definition reset.
+#[test]
+fn spatial_observation_pins_busy_self_and_inventory_witnesses_through_context_reset() {
+    let config = config(json!([{
+        "uid":"layout", "title":"Layout",
+        "root":{"type":"group","uid":"physical","title":"","operator":"and","children":[
+            {"type":"range","min":1,"max":1,"query":{"selector":{"type":"group","group":"tools"},"distance":"close"}},
+            {"type":"range","min":1,"max":1,"query":{"selector":{"type":"any"},"distance":"self"}},
+            {"type":"range","min":2,"max":2,"query":{"selector":{"type":"group","group":"tools"},"distance":"spaces"}},
+            {"type":"pattern","cells":[{"dx":1,"dy":0,"expect":{"type":"group","group":"tools"}},{"dx":1,"dy":1,"expect":"empty"}]},
+            {"type":"in-space","spaceUid":"reset"}
+        ]}
+    }, {
+        "uid":"edge", "title":"Edge",
+        "root":{"type":"pattern","cells":[{"dx":-1,"dy":0,"expect":"empty"},{"dx":1,"dy":0,"expect":"occupied"}]}
+    }]));
+    let mut facts = state();
+    let mut interior = facts.items[1].clone();
+    interior.id = "interior".into();
+    interior.location.space = "inventory".into();
+    facts.items.push(interior);
+    facts
+        .space_uid_by_instance
+        .insert("inventory".into(), "home".into());
+    facts.jobs.push(serde_json::from_value(json!({
+        "id":"busy-peer", "ownerItemId":"peer", "productionUid":"idle", "durationMs":1000, "remainingMs":500
+    })).unwrap());
+    let mut context = facts.clone();
+    context
+        .space_uid_by_instance
+        .insert("home".into(), "reset".into());
+    context.items.clear();
+    context.jobs.clear();
+    let mut blocker = facts.items[0].clone();
+    blocker.id = "late-blocker".into();
+    blocker.location.position.x = 3;
+    blocker.location.position.y = 3;
+    context.items.push(blocker.clone());
+    let before_facts = facts.clone();
+    let before_context = context.clone();
+    assert!(
+        evaluate_condition_context(
+            &config,
+            &facts,
+            "workshop",
+            &facts.items[0],
+            "layout",
+            &context,
+            &facts.items[0].location
+        )
+        .unwrap()
+    );
+    assert_eq!(facts, before_facts);
+    assert_eq!(context, before_context);
+
+    // This late pinned occupant must still invalidate Empty after the positive cell matched.
+    facts.items.push(blocker);
+    assert!(
+        !evaluate_condition_context(
+            &config,
+            &facts,
+            "workshop",
+            &facts.items[0],
+            "layout",
+            &context,
+            &facts.items[0].location
+        )
+        .unwrap()
+    );
+    facts.items[1].location.position.x = 1;
+    facts.items[1].location.position.y = 0;
+    let mut edge = facts.items[0].location.clone();
+    edge.position.x = 0;
+    edge.position.y = 0;
+    assert!(
+        evaluate_condition_context(
+            &config,
+            &facts,
+            "workshop",
+            &facts.items[0],
+            "edge",
+            &context,
+            &edge
+        )
+        .unwrap()
+    );
 }

@@ -1,0 +1,389 @@
+{
+  "config": {
+    "meta": {
+      "id": "lighting-conditions",
+      "title": "Lighting conditions",
+      "defaultSpaceSize": {
+        "width": 5,
+        "height": 1
+      }
+    },
+    "resources": {
+      "hero": "image:fixture"
+    },
+    "cursors": {},
+    "materials": [
+      {
+        "uid": "material:fixture",
+        "title": "Fixture",
+        "artworkUid": "artwork:fixture"
+      }
+    ],
+    "atmospheres": [
+      {
+        "uid": "dark",
+        "title": "Dark",
+        "lighting": {
+          "shadowCapacity": 1,
+          "frames": [
+            {
+              "uid": "night",
+              "title": "night",
+              "time": 0,
+              "blend": {
+                "duration": 0
+              },
+              "frame": {
+                "maxBrightness": 0.2,
+                "bloom": 4,
+                "saturation": 0,
+                "board": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                },
+                "items": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "uid": "blue",
+        "title": "Blue",
+        "lighting": {
+          "shadowCapacity": 1,
+          "frames": [
+            {
+              "uid": "all-blue",
+              "title": "all-blue",
+              "time": 0,
+              "blend": {
+                "duration": 0
+              },
+              "frame": {
+                "maxBrightness": 0.2,
+                "bloom": 4,
+                "saturation": 0,
+                "board": {
+                  "color": "#0000FF",
+                  "intensity": 0.2
+                },
+                "items": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "uid": "cycle",
+        "title": "Cycle",
+        "lighting": {
+          "shadowCapacity": 1,
+          "frames": [
+            {
+              "uid": "night",
+              "title": "night",
+              "time": 0.1,
+              "blend": {
+                "duration": 30.2
+              },
+              "frame": {
+                "maxBrightness": 0.2,
+                "bloom": 4,
+                "saturation": 0,
+                "board": {
+                  "color": "#0000FF",
+                  "intensity": 0.25
+                },
+                "items": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                }
+              }
+            },
+            {
+              "uid": "noon",
+              "title": "noon",
+              "time": 720,
+              "blend": {
+                "duration": 30
+              },
+              "frame": {
+                "maxBrightness": 0.2,
+                "bloom": 4,
+                "saturation": 0,
+                "board": {
+                  "color": "#FFFFFF",
+                  "intensity": 0.6
+                },
+                "items": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                }
+              }
+            },
+            {
+              "uid": "evening",
+              "title": "evening",
+              "time": 1080,
+              "blend": {
+                "duration": 0
+              },
+              "frame": {
+                "maxBrightness": 0.2,
+                "bloom": 4,
+                "saturation": 0,
+                "board": {
+                  "color": "#FF0000",
+                  "intensity": 0.3
+                },
+                "items": {
+                  "color": "#FFFFFF",
+                  "intensity": 0
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "spaces": [
+      {
+        "uid": "home",
+        "title": "home",
+        "width": 5,
+        "height": 1,
+        "atmosphereUid": "dark",
+        "mask": [
+          {
+            "x": 3,
+            "y": 0
+          }
+        ],
+        "board": []
+      },
+      {
+        "uid": "remote",
+        "title": "remote",
+        "width": 5,
+        "height": 1,
+        "atmosphereUid": "blue",
+        "mask": [],
+        "board": []
+      },
+      {
+        "uid": "cycle-room",
+        "title": "cycle-room",
+        "width": 5,
+        "height": 1,
+        "atmosphereUid": "cycle",
+        "mask": [],
+        "board": []
+      }
+    ],
+    "start": {
+      "time": 720,
+      "currentSpaceUid": "home",
+      "initialSpaceUids": [
+        "home",
+        "remote"
+      ]
+    },
+    "items": {
+      "observer": {
+        "uid": "observer",
+        "title": "observer",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [
+          {
+            "uid": "light-on",
+            "title": "Light on",
+            "root": {
+              "type": "illumination",
+              "min": 0.2
+            }
+          },
+          {
+            "uid": "near-blue",
+            "title": "Near blue",
+            "root": {
+              "type": "light-color",
+              "color": "#0000FF",
+              "tolerance": 0.02
+            }
+          },
+          {
+            "uid": "cycle-noon",
+            "title": "Cycle noon",
+            "root": {
+              "type": "atmosphere-point",
+              "space": {
+                "type": "origin"
+              },
+              "atmosphereUid": "cycle",
+              "pointUid": "noon"
+            }
+          }
+        ],
+        "counters": [
+          {
+            "uid": "marks",
+            "title": "Marks",
+            "initial": 0,
+            "min": 0,
+            "max": 100
+          }
+        ]
+      },
+      "red": {
+        "uid": "red",
+        "title": "red",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [],
+        "lighting": {
+          "shadow": true,
+          "shadowOffset": {
+            "x": 0,
+            "y": 0
+          },
+          "occlusionColor": "#000000",
+          "source": {
+            "color": "#FF0000",
+            "intensity": 2.4,
+            "saturation": 0,
+            "radius": 4,
+            "itemTint": {
+              "color": "#FF0000",
+              "strength": 1
+            }
+          }
+        }
+      },
+      "blue": {
+        "uid": "blue",
+        "title": "blue",
+        "ui": "detail",
+        "trigger": "open",
+        "progress": "default",
+        "artwork": {
+          "scale": 1,
+          "materialUid": "material:fixture"
+        },
+        "conditions": [],
+        "lighting": {
+          "shadow": true,
+          "shadowOffset": {
+            "x": 0,
+            "y": 0
+          },
+          "occlusionColor": "#000000",
+          "source": {
+            "color": "#0000FF",
+            "intensity": 16,
+            "saturation": 2,
+            "radius": 4,
+            "itemTint": {
+              "color": "#0000FF",
+              "strength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "state": {
+    "time": 720,
+    "simpleMode": false,
+    "entrySeen": false,
+    "cheats": {
+      "enabled": false,
+      "everEnabled": false,
+      "speedUpGameplay": false
+    },
+    "currentSpace": "[\"global\",\"home\"]",
+    "previousSpace": "[\"global\",\"remote\"]",
+    "spaceUidByInstance": {
+      "[\"global\",\"home\"]": "home",
+      "[\"global\",\"remote\"]": "remote"
+    },
+    "items": [
+      {
+        "id": "observer",
+        "itemUid": "observer",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 2,
+            "y": 0
+          }
+        },
+        "counters": {
+          "marks": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "red-home",
+        "itemUid": "red",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"home\"]",
+          "position": {
+            "x": 1,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "blue-remote",
+        "itemUid": "blue",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"remote\"]",
+          "position": {
+            "x": 2,
+            "y": 0
+          }
+        }
+      },
+      {
+        "id": "peer",
+        "itemUid": "observer",
+        "location": {
+          "scope": "board",
+          "space": "[\"global\",\"remote\"]",
+          "position": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "counters": {
+          "marks": {
+            "value": 0
+          }
+        }
+      }
+    ],
+    "jobs": []
+  }
+}

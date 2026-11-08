@@ -76,11 +76,11 @@ fn runnable_jobs(
                     .find(|line| line.uid == job.production_uid)
             })
             .expect("A canonical paid Job must retain its authored Production recipe");
-        let available = match &line.available {
+        let runnable_now = match &line.run_while {
             Some(uid) => evaluate_condition(config, state, owner, uid)?,
             None => true,
         };
-        if available {
+        if runnable_now {
             runnable.insert(job.id.clone());
         }
     }
