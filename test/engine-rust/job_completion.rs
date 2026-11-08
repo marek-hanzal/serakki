@@ -1,3 +1,4 @@
+use serakki_engine_experiment::cancel_job::{Cancellation, cancel};
 use serakki_engine_experiment::condition_failure::ConditionFailure;
 use serakki_engine_experiment::engine_error::{DomainError, ErrorKind};
 use serakki_engine_experiment::game_config::GameConfig;
@@ -47,7 +48,7 @@ fn zero_duration_waits_for_tick_and_resolves_all_gates_before_ordered_applicatio
     let mut source = source();
     source["config"]["items"]["forge"]["conditions"][2]["root"]["max"] = json!(721);
     let (config, initial) = fixture(source);
-    let mut runtime = Runtime::new(initial, "session").unwrap();
+    let mut runtime = Runtime::new(initial.clone(), "session").unwrap();
     let mut identity = RuntimeIdentity::new("instant");
     let job = runtime
         .transact(&config, |_, draft, _| {
@@ -97,6 +98,50 @@ fn zero_duration_waits_for_tick_and_resolves_all_gates_before_ordered_applicatio
         .transact(&config, |_, _, random| Ok(random.next_u64()))
         .unwrap();
     assert_eq!(draw, SeededRandom::new("session").next_u64());
+
+    // A paid start remains public when later work settles it within the same parent batch.
+    for complete in [false, true] {
+        for direct_start in [false, true] {
+            let mut batched = Runtime::new(initial.clone(), "session").unwrap();
+            let mut identity = RuntimeIdentity::new("batched");
+            let job = batched
+                .transact_settled(&config, |_, draft, _| {
+                    let job = start_line(draft, "owner", "instant", &config, &mut identity)?;
+                    if direct_start {
+                        let EngineFact::JobAdmitted(start) = &draft.facts[0] else {
+                            panic!("The synthetic start has one admission receipt");
+                        };
+                        draft.facts[0] = EngineFact::Event(GameEvent::JobStarted(start.clone()));
+                    }
+                    if complete {
+                        replay(draft, 100, &config, &mut identity)?;
+                    } else {
+                        assert!(matches!(
+                            cancel(draft, "owner", &job.id)?,
+                            Cancellation::Cancelled
+                        ));
+                    }
+                    Ok(job)
+                })
+                .unwrap();
+            assert!(batched.checkpoint().state.jobs.is_empty());
+            assert!(
+                matches!(batched.events().first(), Some(GameEvent::JobStarted(start))
+                if start.job_id == job.id)
+            );
+            if complete {
+                assert!(matches!(batched.events(), [
+                    GameEvent::JobStarted(_), GameEvent::JobCompleted(settled),
+                    GameEvent::CounterChanged { .. }, GameEvent::CounterChanged { .. },
+                    GameEvent::CounterChanged { .. },
+                ] if settled.job_id == job.id));
+            } else {
+                assert!(matches!(batched.events(), [
+                    GameEvent::JobStarted(_), GameEvent::JobAborted { job: settled, reason },
+                ] if settled.job_id == job.id && reason == "player-cancelled"));
+            }
+        }
+    }
 }
 
 fn output_projection(state: &CheckpointState) -> Vec<(String, u64, u64)> {

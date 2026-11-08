@@ -51,7 +51,15 @@ fn checkpoint() -> Checkpoint {
 #[test]
 fn rejection_discards_staged_writes_sequence_and_randomness() {
     let mut config = config();
-    let initial = checkpoint();
+    config.atmospheres.insert(
+        "clear".into(),
+        json!({ "uid": "clear", "title": "Clear", "lighting": { "shadowCapacity": 1, "phases": [] } }),
+    );
+    let mut initial = checkpoint();
+    initial.state.atmosphere_by_space = Some(
+        serde_json::from_value(json!({ HOME: { "atmosphereUid": "clear" } }))
+            .expect("Synthetic transaction Atmosphere override must decode"),
+    );
     let mut runtime = Runtime::new(initial.clone(), "transaction-seed").unwrap();
     let mut expected_random = SeededRandom::new("transaction-seed");
     let failed: Result<(), _> = runtime.transact(&config, |before, draft, random| {
@@ -87,11 +95,25 @@ fn rejection_discards_staged_writes_sequence_and_randomness() {
     let admitted = runtime.checkpoint().clone();
     let events = runtime.events().to_vec();
     config.counter_uids.clear();
-    let expected_issues = vec![RuntimeCheckIssue::CounterState {
-        item_id: "opaque-item".into(),
-        counter_uid: "units".into(),
-        reason: CounterStateIssueReason::Unexpected,
-    }];
+    config.atmospheres.clear();
+    config
+        .items
+        .get_mut("tool")
+        .expect("Synthetic owner definition must exist")
+        .production = None;
+    let expected_issues = vec![
+        RuntimeCheckIssue::CounterState {
+            item_id: "opaque-item".into(),
+            counter_uid: "units".into(),
+            reason: CounterStateIssueReason::Unexpected,
+        },
+        RuntimeCheckIssue::AtmosphereState { space: HOME.into() },
+        RuntimeCheckIssue::JobLineMissing {
+            job_id: "opaque-job".into(),
+            owner_item_id: "opaque-item".into(),
+            production_uid: "line".into(),
+        },
+    ];
     let error = runtime
         .transact(&config, |_, _, _| Ok(()))
         .expect_err("Public Runtime must recheck even an unchanged candidate under mutated Config");

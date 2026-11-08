@@ -123,19 +123,59 @@ pub enum EngineFact {
     },
 }
 
+fn read_previous_ids<'a>(before: &'a CheckpointState, facts: &[EngineFact]) -> HashSet<&'a str> {
+    // Requested keys borrow facts only here; returned keys belong to the pinned predecessor.
+    let requested: HashSet<_> = facts
+        .iter()
+        .filter_map(|fact| match fact {
+            EngineFact::LifecycleSettled { item_id, .. }
+            | EngineFact::Event(GameEvent::CounterChanged { item_id, .. }) => {
+                Some(item_id.as_str())
+            }
+            EngineFact::Event(GameEvent::ItemRemoved { snapshot }) => snapshot["id"].as_str(),
+            EngineFact::JobAdmitted(_) | EngineFact::Event(_) => None,
+        })
+        .collect();
+    let mut previous = HashSet::new();
+    if requested.is_empty() {
+        return previous;
+    }
+    for item in &before.items {
+        if requested.contains(item.id.as_str()) {
+            previous.insert(item.id.as_str());
+            if previous.len() == requested.len() {
+                break;
+            }
+        }
+    }
+    previous
+}
+
 /// Publication filters transient identities and preserves exact calculation receipts.
 pub fn project_committed_facts(
     before: &CheckpointState,
     after: &CheckpointState,
     facts: Vec<EngineFact>,
 ) -> Vec<GameEvent> {
-    let live_jobs: HashSet<_> = after.jobs.iter().map(|job| job.id.as_str()).collect();
+    if facts.is_empty() && before.current_space == after.current_space {
+        return Vec::new();
+    }
+    let mut live_jobs = HashSet::new();
     let mut settled_jobs = HashSet::new();
-    for fact in &facts {
-        if let EngineFact::Event(GameEvent::JobCompleted(job) | GameEvent::JobAborted { job, .. }) =
-            fact
-        {
-            settled_jobs.insert(job.job_id.clone());
+    if facts.iter().any(|fact| {
+        matches!(
+            fact,
+            EngineFact::JobAdmitted(_) | EngineFact::Event(GameEvent::JobStarted(_))
+        )
+    }) {
+        live_jobs.extend(after.jobs.iter().map(|job| job.id.as_str()));
+        for fact in &facts {
+            if let EngineFact::Event(
+                GameEvent::JobCompleted(job) | GameEvent::JobAborted { job, .. },
+            ) = fact
+            {
+                settled_jobs.insert(job.job_id.clone());
+            }
         }
     }
     let destroyed_space_uid = if before.current_space != after.current_space
@@ -159,19 +199,9 @@ pub fn project_committed_facts(
     } else {
         None
     };
-    // Immutable endpoint indexes are prepared only when a receipt needs that membership.
-    let mut previous_ids = None;
-    let mut previous_member = |id: &str| {
-        previous_ids
-            .get_or_insert_with(|| {
-                before
-                    .items
-                    .iter()
-                    .map(|item| item.id.as_str())
-                    .collect::<HashSet<_>>()
-            })
-            .contains(id)
-    };
+    // Only receipt participants need previous membership; finding them all ends the scan.
+    let previous_ids = read_previous_ids(before, &facts);
+    let previous_member = |id: &str| previous_ids.contains(id);
     let mut final_ids = None;
     let mut final_member = |id: &str| {
         final_ids

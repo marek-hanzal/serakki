@@ -24,6 +24,13 @@ impl From<JobFields> for Job {
     }
 }
 
+impl Job {
+    /// Both handles pin the same immutable paid work; every mutation first detaches it.
+    pub(crate) fn shares_fields(&self, other: &Self) -> bool {
+        Rc::ptr_eq(&self.0, &other.0)
+    }
+}
+
 impl Deref for Job {
     type Target = JobFields;
 

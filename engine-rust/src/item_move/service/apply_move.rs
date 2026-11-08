@@ -39,13 +39,14 @@ pub fn apply(
     remaining_moves: &mut u16,
 ) -> Result<OutcomeStatus, EngineError> {
     let population = draft.item_population();
-    let Some(owner_index) = population.find_slot(
-        &draft.state.items,
-        &movement.owner_item_id,
-        Some(&movement.owner_item_uid),
-    ) else {
+    let Some(owner_index) = population.find_slot(&draft.state.items, &movement.owner_item_id, None)
+    else {
         return Ok(OutcomeStatus::Accepted);
     };
+    // Exact subject admission checks the first ID occurrence before availability or draws.
+    if draft.state.items[owner_index].item_uid != movement.owner_item_uid {
+        return Ok(OutcomeStatus::Accepted);
+    }
     let source = draft.state.items[owner_index].clone();
     source.assert_available()?;
     if *remaining_moves == 0 {
@@ -54,23 +55,25 @@ pub fn apply(
     *remaining_moves -= 1;
     let ticket = random.next_f64();
     let geometry = read_geometry(&draft.state, &source.location.space, config)?;
+    let origin = &source.location.position;
+    // Wander retains neighboring claims, including held orthogonals that block diagonals.
     let local: Vec<_> = population
         .ordinals_in_space(&source.location.space)
         .iter()
         .map(|&ordinal| &draft.state.items[ordinal])
-        .filter(|item| item.id != source.id)
+        .filter(|item| {
+            item.id != source.id
+                && (movement.target.is_some()
+                    || (item.location.position.x.abs_diff(origin.x) <= 1
+                        && item.location.position.y.abs_diff(origin.y) <= 1))
+        })
         .collect();
-    let mut targets = Vec::new();
-    let mut contacts = Vec::new();
+    let mut endpoints = Vec::new();
     for target in &local {
         if !target.is_available() {
             continue;
         }
-        let candidate = MoveTarget {
-            item_id: target.id.clone(),
-            position: target.location.position.clone(),
-        };
-        if let Some(selector) = &movement.target {
+        let selected = if let Some(selector) = &movement.target {
             let definition = config.items.get(&target.item_uid).ok_or_else(|| {
                 EngineError::domain(
                     DomainError::ItemNotFound {
@@ -80,32 +83,22 @@ pub fn apply(
                     "Move target definition is missing.",
                 )
             })?;
-            let matches = match selector {
+            match selector {
                 Selector::Any => true,
                 Selector::Item { item_uid } => *item_uid == target.item_uid,
                 Selector::Group { group } => definition.groups.contains(group),
-            };
-            if matches {
-                targets.push(candidate);
             }
-        } else if target
-            .location
-            .position
-            .x
-            .abs_diff(source.location.position.x)
-            <= 1
-            && target
-                .location
-                .position
-                .y
-                .abs_diff(source.location.position.y)
-                <= 1
-            && matches!(
+        } else {
+            matches!(
                 select(&source, target, config)?,
                 InteractionSelection::Selected(_)
             )
-        {
-            contacts.push(candidate);
+        };
+        if selected {
+            endpoints.push(MoveTarget {
+                item_id: target.id.clone(),
+                position: target.location.position.clone(),
+            });
         }
     }
     let claims: Vec<_> = local
@@ -113,10 +106,12 @@ pub fn apply(
         .map(|item| item.location.position.clone())
         .collect();
     let goal = if movement.target.is_some() {
-        MoveGoal::Nearest { targets: &targets }
+        MoveGoal::Nearest {
+            targets: &endpoints,
+        }
     } else {
         MoveGoal::Wander {
-            contacts: &contacts,
+            contacts: &endpoints,
         }
     };
     let step = match read_move_path(&geometry, &source.location.position, &claims, goal) {
@@ -168,10 +163,13 @@ pub fn apply(
         }));
         return Ok(OutcomeStatus::Accepted);
     };
-    let target = local
+    // A nearby endpoint may alias an earlier distant occurrence in the original Space.
+    // Global ID lookup could instead select an alias from a different Space.
+    let target = population
+        .ordinals_in_space(&source.location.space)
         .iter()
+        .map(|&ordinal| &draft.state.items[ordinal])
         .find(|item| item.id == contact_id)
-        .cloned()
         .cloned()
         .ok_or_else(|| blocked(&source, MoveFailure::NoRoute))?;
     let selected = match select(&source, &target, config)? {

@@ -5,14 +5,17 @@ use serakki_engine_experiment::game_config::GameConfig;
 use serakki_engine_experiment::game_event::GameEvent;
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_random::SeededRandom;
-use serakki_engine_experiment::game_runtime::Runtime;
+use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
+use serakki_engine_experiment::interaction_failure::InteractionFailure;
 use serakki_engine_experiment::item_location::Position;
 use serakki_engine_experiment::item_query::Selector;
+use serakki_engine_experiment::move_failure::MoveFailure;
 use serakki_engine_experiment::move_outcome::apply as apply_move;
 use serakki_engine_experiment::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
 use serakki_engine_experiment::outcome_attempt::attempt;
+use serakki_engine_experiment::outcome_result::{OutcomeBlockReason, OutcomeStatus};
 use serakki_engine_experiment::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
-use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
+use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
 use serakki_engine_experiment::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
 
@@ -190,6 +193,29 @@ fn routing_uses_reachable_endpoints_row_ties_and_free_orthogonal_corners() {
     };
     assert_eq!(step.position, position(1, 0));
     assert_eq!(distance, 2);
+
+    let MovePlan::Wander { steps, .. } = read_move_path(
+        &BoardGeometry {
+            mask: Vec::new(),
+            ..geometry
+        },
+        &position(0, 0),
+        &[position(1, 1)],
+        MoveGoal::Wander { contacts: &targets },
+    ) else {
+        panic!("Expected the legal Wander neighborhood");
+    };
+    assert_eq!(
+        steps
+            .iter()
+            .map(|step| (step.position.clone(), step.contact_item_id.as_deref()))
+            .collect::<Vec<_>>(),
+        [
+            (position(1, 0), None),
+            (position(0, 1), None),
+            (position(1, 1), Some("target")),
+        ]
+    );
 }
 
 // Protect the independent Rust transaction and contact wiring, not merely selector matching.
@@ -408,6 +434,169 @@ fn move_requeries_then_rolls_back_blocked_tails_and_settles_selected_contact() {
             .count(),
         2
     );
+
+    // Wander's smaller claim set must retain held orthogonals and the masked corner.
+    let (mut source, mut initial) = fixture();
+    source["spaces"][0]["width"] = json!(2);
+    source["spaces"][0]["height"] = json!(2);
+    source["spaces"][0]["mask"] = json!([{ "x": 0, "y": 1 }]);
+    let config = GameConfig::from_value(source.clone()).expect("Wander geometry must decode");
+    let mut actor = owner(&initial.state, "mover").clone();
+    actor.location.position = Position { x: 0, y: 0 };
+    let mut contact = owner(&initial.state, "goal").clone();
+    contact.location.position = Position { x: 1, y: 1 };
+    let mut distant = owner(&initial.state, "carrier").clone();
+    let mut held = contact.clone();
+    held.id = "held-blocker".into();
+    held.location.position = Position { x: 1, y: 0 };
+    held.item_hold_id = Some("held-neighbor".into());
+    initial.state.items = vec![actor.clone(), contact.clone(), held];
+    initial.state.jobs.clear();
+    initial.state.previous_space = None;
+    std::rc::Rc::make_mut(&mut initial.state.space_uid_by_instance)
+        .retain(|space, _| space.as_str() == HOME || space.as_str() == REMOTE);
+    let retained_json = serde_json::to_value(&initial.state).unwrap();
+    let mut draft = RuntimeDraft::new(initial.state.clone());
+    let movement = ResolvedMove {
+        owner_item_id: "mover".into(),
+        owner_item_uid: "mover".into(),
+        target: None,
+    };
+    let mut expected = SeededRandom::new("wander-claims");
+    expected.next_f64();
+    let mut random = SeededRandom::new("wander-claims");
+    let mut allowance = 128;
+    identity.begin_replay(Vec::new());
+    let error = apply_move(
+        &mut draft,
+        &movement,
+        &initial.state,
+        &config,
+        &mut identity,
+        &mut random,
+        &mut allowance,
+    )
+    .expect_err("Held orthogonal and masked side must prohibit Wander corner cutting");
+    assert!(matches!(
+        error.into_outcome_block().unwrap().reason,
+        OutcomeBlockReason::MoveBlocked {
+            reason: MoveFailure::NoRoute,
+            ..
+        }
+    ));
+    assert_eq!(allowance, 127);
+    assert_eq!(random, expected);
+    let receipt = identity.finish_replay();
+    assert_eq!(
+        (receipt.status, receipt.consumed),
+        (IdentityReplayStatus::Matched, 0)
+    );
+    assert!(draft.facts.is_empty());
+    assert_eq!(serde_json::to_value(&draft.state).unwrap(), retained_json);
+    assert_eq!(serde_json::to_value(&initial.state).unwrap(), retained_json);
+
+    // An endpoint aliases the first occurrence in its original Space, even when that
+    // occurrence is distant. An earlier ID in another Space must not capture contact.
+    source["spaces"][0]["width"] = json!(3);
+    source["spaces"][0]["height"] = json!(1);
+    source["spaces"][0]["mask"] = json!([]);
+    let config = GameConfig::from_value(source).unwrap();
+    contact.id = "aliased-contact".into();
+    contact.location.position = Position { x: 1, y: 0 };
+    distant.id = contact.id.clone();
+    distant.location.position = Position { x: 2, y: 0 };
+    distant.inventories = None;
+    let mut foreign = distant.clone();
+    foreign.location.space = REMOTE.into();
+    foreign.location.position = Position { x: 0, y: 0 };
+    for same_space_alias in [true, false] {
+        let mut pinned = initial.state.clone();
+        pinned.items = vec![actor.clone(), foreign.clone()];
+        if same_space_alias {
+            pinned.items.push(distant.clone());
+        }
+        pinned.items.push(contact.clone());
+        let before = serde_json::to_value(&pinned).unwrap();
+        let mut draft = RuntimeDraft::new(pinned.clone());
+        let mut random = SeededRandom::new("wander-alias");
+        let mut expected = random.clone();
+        expected.next_f64();
+        let mut allowance = 128;
+        identity.begin_replay(Vec::new());
+        let error = apply_move(
+            &mut draft,
+            &movement,
+            &pinned,
+            &config,
+            &mut identity,
+            &mut random,
+            &mut allowance,
+        )
+        .expect_err("The selected original occurrence must refuse without trying another alias");
+        let reason = error.into_outcome_block().unwrap().reason;
+        if same_space_alias {
+            assert!(matches!(
+                reason,
+                OutcomeBlockReason::MoveBlocked {
+                    reason: MoveFailure::NoInteraction,
+                    ..
+                }
+            ));
+        } else {
+            assert!(
+                matches!(reason, OutcomeBlockReason::InteractionUnavailable {
+                interaction_uid, reason: InteractionFailure::AvailabilityUnmet { .. }, ..
+            } if interaction_uid == "first")
+            );
+        }
+        assert_eq!(random, expected);
+        assert_eq!(allowance, 127);
+        let receipt = identity.finish_replay();
+        assert_eq!(
+            (receipt.status, receipt.consumed),
+            (IdentityReplayStatus::Matched, 0)
+        );
+        assert!(draft.facts.is_empty());
+        assert_eq!(serde_json::to_value(&draft.state).unwrap(), before);
+        assert_eq!(serde_json::to_value(&pinned).unwrap(), before);
+    }
+
+    // The first ID occurrence owns admission. A stale face is a no-op even when held;
+    // a later occurrence matching the captured UID must not spend allowance or entropy.
+    let mut stale = foreign;
+    stale.id = actor.id.clone();
+    stale.item_hold_id = Some("stale-owner-hold".into());
+    let mut pinned = initial.state;
+    pinned.items = vec![stale, actor, contact];
+    let before = serde_json::to_value(&pinned).unwrap();
+    let mut draft = RuntimeDraft::new(pinned.clone());
+    let mut random = SeededRandom::new("stale-owner");
+    let untouched = random.clone();
+    let mut allowance = 128;
+    identity.begin_replay(Vec::new());
+    assert_eq!(
+        apply_move(
+            &mut draft,
+            &movement,
+            &pinned,
+            &config,
+            &mut identity,
+            &mut random,
+            &mut allowance,
+        )
+        .unwrap(),
+        OutcomeStatus::Accepted
+    );
+    assert_eq!(random, untouched);
+    assert_eq!(allowance, 128);
+    let receipt = identity.finish_replay();
+    assert_eq!(
+        (receipt.status, receipt.consumed),
+        (IdentityReplayStatus::Matched, 0)
+    );
+    assert!(draft.facts.is_empty());
+    assert_eq!(serde_json::to_value(&draft.state).unwrap(), before);
+    assert_eq!(serde_json::to_value(&pinned).unwrap(), before);
 }
 
 // Portable placement preserves ownership/work and rejects a complete initialized output tail.

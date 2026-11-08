@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, HashMap, HashSet, hash_map::Entry};
+use std::rc::Rc;
 
 use serde::Deserialize;
 
@@ -10,6 +11,7 @@ use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
 use crate::game_runtime::ItemPopulation;
 use crate::inventory_validation;
+use crate::job::Job;
 use crate::job_validation;
 use crate::runtime_check_result::{RuntimeCheckIssue, RuntimeCheckResult};
 use crate::runtime_item::RuntimeItem;
@@ -99,6 +101,7 @@ fn check_locations(
 
 struct CheckScope<'a> {
     previous: Option<&'a CheckpointState>,
+    previous_jobs: Option<&'a [Job]>,
     same_ids: bool,
     same_locations: bool,
     same_inventories: bool,
@@ -108,6 +111,7 @@ impl<'a> CheckScope<'a> {
     fn new(state: &CheckpointState, previous: Option<&'a CheckpointState>) -> Self {
         let mut scope = Self {
             previous,
+            previous_jobs: None,
             same_ids: false,
             same_locations: false,
             same_inventories: false,
@@ -119,6 +123,7 @@ impl<'a> CheckScope<'a> {
             return scope;
         }
         scope.same_ids = true;
+        scope.previous_jobs = Some(&before.jobs);
         scope.same_locations = before.space_uid_by_instance == state.space_uid_by_instance;
         scope.same_inventories = scope.same_locations
             && before.current_space == state.current_space
@@ -129,9 +134,15 @@ impl<'a> CheckScope<'a> {
             }
             if before.id != item.id {
                 scope.same_ids = false;
+                scope.previous_jobs = None;
                 scope.same_locations = false;
                 scope.same_inventories = false;
                 continue;
+            }
+            // Under Engine's same Config, actual ordered IDs and definition UIDs prove
+            // first-owner recipe lookup. Matching IDs alone cannot prove a recipe.
+            if before.item_uid != item.item_uid {
+                scope.previous_jobs = None;
             }
             if before.location != item.location {
                 scope.same_locations = false;
@@ -149,6 +160,31 @@ impl<'a> CheckScope<'a> {
         self.previous
             .and_then(|before| before.items.get(ordinal))
             .is_none_or(|before| !before.shares_fields(item))
+    }
+
+    fn needs_job_check(&self, state: &CheckpointState) -> bool {
+        // Vec snapshots copy handles. Every paid payload must remain at its ordinal;
+        // detached times, identities and recipes retain the full diagnostic path.
+        self.previous_jobs.is_none_or(|before| {
+            before.len() != state.jobs.len()
+                || before
+                    .iter()
+                    .zip(&state.jobs)
+                    .any(|(before, job)| !before.shares_fields(job))
+        })
+    }
+
+    fn needs_atmosphere_check(&self, state: &CheckpointState) -> bool {
+        // Both live handles pin the complete admitted map, including f64 transition fields.
+        // Presence is part of the proof: None never aliases a present empty map.
+        self.previous.is_none_or(|before| {
+            !Rc::ptr_eq(&before.space_uid_by_instance, &state.space_uid_by_instance)
+                || match (&before.atmosphere_by_space, &state.atmosphere_by_space) {
+                    (None, None) => false,
+                    (Some(before), Some(current)) => !Rc::ptr_eq(before, current),
+                    _ => true,
+                }
+        })
     }
 }
 
@@ -188,9 +224,11 @@ pub(crate) fn assert_successor_valid(
                 .extend(counter_validation::check(item, &config.counter_uids));
         }
     }
-    result
-        .issues
-        .extend(atmosphere_validation::check(state, config));
+    if scope.needs_atmosphere_check(state) {
+        result
+            .issues
+            .extend(atmosphere_validation::check(state, config));
+    }
     if let Some(uid) = &state.current_playlist_uid
         && !config.playlist_uids.contains(uid)
     {
@@ -215,9 +253,11 @@ pub(crate) fn assert_successor_valid(
                 .extend(schedule_validation::check(item, definition(config, item)?)?);
         }
     }
-    result.issues.extend(job_validation::check_with_population(
-        state, config, population,
-    )?);
+    if scope.needs_job_check(state) {
+        result.issues.extend(job_validation::check_with_population(
+            state, config, population,
+        )?);
+    }
     if !scope.same_locations {
         check_locations(state, config, &mut result.issues)?;
     }

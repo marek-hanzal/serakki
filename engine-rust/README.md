@@ -76,7 +76,10 @@ A rejected parent discards all payments,
 destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
 publication coalesces navigation and filters transient work/removal facts against the
-final state, then advances the sequence once. Event-free unchanged work publishes nothing.
+final state, then advances the sequence once. Previous membership stores only receipt
+participants and stops the Item scan once all requested IDs are found. Job membership is
+prepared only when a batch can publish a start; completion or abort anywhere in that batch
+keeps its start receipt. Event-free unchanged work publishes nothing.
 The canonical transaction validates the complete settled candidate before projecting
 events or assigning State and gameplay entropy. Invalid late Outcomes therefore discard
 earlier payments, destruction and work just like the TS commit boundary.
@@ -85,9 +88,12 @@ Engine takes exclusive ownership of one immutable Config and a private Runtime. 
 session may reuse successful admission: the first transaction always runs complete checks;
 later candidates reuse Counter/Schedule proofs for identical, same-ordinal Rc Item fields.
 ID, Board and Inventory checks reuse a valid predecessor only when their actual ordered
-inputs and registry/navigation values remain equal. Jobs, Atmosphere and scalar references
-are still checked. Provenance advances only after all checks and sequence admission, and
-recorded rollback restores it with the checkpoint. Standalone Runtime and direct validation
+inputs and registry/navigation values remain equal. Atmosphere reuse requires the same
+optional override map and instance-registry Rc payloads. Job reuse requires identical
+same-ordinal Rc Job fields and unchanged ordered Item ID/definition identities. Changed
+inputs retain complete checks; scalar references are always checked. Provenance advances
+only after all checks and sequence admission; recorded rollback restores it with the
+checkpoint. Standalone Runtime and direct validation
 never acquire this session proof, so native callers may change Config without stale reuse.
 No validation receipt enters State or events, retains Item history, or relies on raw addresses.
 

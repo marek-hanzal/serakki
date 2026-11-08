@@ -54,6 +54,45 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 	addOutcomeLineFn(movement, "mover", "walk-carrier", [
 		moveFn("carrier"),
 	]);
+	addOutcomeLineFn(movement, "mover", "walk-wander", [
+		{
+			type: "move",
+		},
+	]);
+	const homeDefinition = movement.config.spaces.find((space) => space.uid === "home");
+	assert.ok(homeDefinition);
+	// The original nearest routes stay left of this corner. Wander has only the upward
+	// free cell; the inert orthogonal occupant also prohibits its diagonal contact.
+	homeDefinition.mask = [
+		{
+			x: 5,
+			y: 0,
+		},
+	];
+	movement.state.items.push(
+		{
+			...structuredClone(movingOwner),
+			id: "wanderer",
+			location: {
+				space: home,
+				position: {
+					x: 5,
+					y: 2,
+				},
+			},
+		},
+		{
+			id: "wander-blocker",
+			itemUid: "carrier",
+			location: {
+				space: home,
+				position: {
+					x: 4,
+					y: 2,
+				},
+			},
+		},
+	);
 
 	const late = structuredClone(fixture);
 	late.state.jobs = [];
@@ -191,6 +230,8 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				advanceFn(1),
 				startFn("mover", "walk-contact"),
 				advanceFn(1),
+				startFn("wanderer", "walk-wander"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				const mover = state.items.find((item) => item.id === "mover");
@@ -211,6 +252,24 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				assert.equal(
 					state.items.find((item) => item.id === "remote-goal")?.location.space,
 					remote,
+				);
+				const wanderer = state.items.find((item) => item.id === "wanderer");
+				assert.ok(wanderer);
+				assert.deepEqual(wanderer.location, {
+					space: home,
+					position: {
+						x: 5,
+						y: 1,
+					},
+				});
+				assert.equal(wanderer.interactionSequence, undefined);
+				assert.equal(wanderer.counters?.hits?.value, 0);
+				assert.deepEqual(
+					state.items.find((item) => item.id === "wander-blocker")?.location.position,
+					{
+						x: 4,
+						y: 2,
+					},
 				);
 				assert.deepEqual(state.jobs, []);
 			},
