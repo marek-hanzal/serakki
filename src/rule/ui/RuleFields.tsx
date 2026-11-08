@@ -310,15 +310,15 @@ const RulePredicateFields = ({
 								if (type === rule.space.type) return;
 								onChangeFn({
 									...rule,
-									space:
-										type === "origin"
-											? {
-													type,
-												}
-											: {
-													type,
-													spaceUid: "",
-												},
+									space: match(type)
+										.with("origin", (type) => ({
+											type,
+										}))
+										.with("space", (type) => ({
+											type,
+											spaceUid: "",
+										}))
+										.exhaustive(),
 								});
 							}}
 						/>
@@ -673,7 +673,7 @@ const RulePredicateFields = ({
 		.exhaustive();
 };
 
-/** A Rule has one primitive fact, optional inversion, and messages for both observed results. */
+/** A Rule has one primitive fact, optional inversion, and one optional blocking hint. */
 export const RuleFields = ({
 	value,
 	ownerItem,

@@ -23,6 +23,7 @@ import type { GraphBatchResult } from "~/graph/type/GraphBatchResult";
 import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryNode";
 import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphAuditResult } from "~/graph/type/GraphAuditResult";
 import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
 
@@ -238,11 +239,16 @@ const readGraphCallsFn = (
 					title: operation.title,
 					kind: operation.kind,
 					owner: operation.owner,
-					...(operation.kind === "line"
-						? {
-								lineUid: operation.lineUid,
-							}
-						: {}),
+					...match(operation)
+						.with(
+							{
+								kind: "line",
+							},
+							({ lineUid }) => ({
+								lineUid,
+							}),
+						)
+						.otherwise(() => ({})),
 				})),
 		)
 		.otherwise(() => undefined);
@@ -287,24 +293,41 @@ const readGraphSummaryFn = ({
 		: {
 				count: total.count,
 				complete: total.complete,
-				...(aggregation?.mode === "group"
-					? {
-							by: aggregation.by,
-							groups: aggregation.groups,
-						}
-					: {}),
+				...match(aggregation)
+					.with(
+						{
+							mode: "group",
+						},
+						({ by, groups }) => ({
+							by,
+							groups,
+						}),
+					)
+					.otherwise(() => ({})),
 			};
 };
 
 const readGraphAuditMatchesFn = (
 	query: GraphDiscoveryQuerySchema.Type,
 	{ audit }: Pick<GraphDiscoveryResult, "audit">,
-) =>
-	query.kind === "audit" && query.mode === "list" && audit !== undefined
-		? {
+): Partial<Pick<GraphAuditResult, "matches">> =>
+	match({
+		query,
+		audit,
+	})
+		.with(
+			{
+				query: {
+					kind: "audit",
+					mode: "list",
+				},
+				audit: P.not(undefined),
+			},
+			({ audit }) => ({
 				matches: audit.matches,
-			}
-		: {};
+			}),
+		)
+		.otherwise(() => ({}));
 
 type GraphBatchEntry = Pick<
 	GraphBatchResult["queries"][number],
@@ -407,28 +430,40 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 				Effect.flatMap((snapshot) =>
 					snapshot.discoveryFx(query).pipe(
 						Effect.map((result) => readGraphResultFn(query, result)),
-						Effect.catch((cause) => {
-							if (cause.missingNodeIds !== undefined)
-								return Effect.succeed(
-									readGraphMissingNodeResultFn(
-										cause.message,
-										readGraphMissingNodeNavigationFn(
-											cause.missingNodeIds,
-											snapshot,
+						Effect.catch((cause) =>
+							match(cause)
+								.with(
+									{
+										missingNodeIds: P.select(P.not(undefined)),
+									},
+									(missingNodeIds) =>
+										Effect.succeed(
+											readGraphMissingNodeResultFn(
+												cause.message,
+												readGraphMissingNodeNavigationFn(
+													missingNodeIds,
+													snapshot,
+												),
+											),
 										),
-									),
-								);
-							const code = readGraphRecoveryCodeFn(cause.reason);
-							return code === undefined
-								? Effect.fail(cause)
-								: Effect.succeed(
-										readGraphRecoveryResultFn(
-											cause,
-											code,
-											readGraphDiscoveryRestartFn(query, code, snapshot),
-										),
-									);
-						}),
+								)
+								.otherwise((cause) => {
+									const code = readGraphRecoveryCodeFn(cause.reason);
+									return code === undefined
+										? Effect.fail(cause)
+										: Effect.succeed(
+												readGraphRecoveryResultFn(
+													cause,
+													code,
+													readGraphDiscoveryRestartFn(
+														query,
+														code,
+														snapshot,
+													),
+												),
+											);
+								}),
+						),
 					),
 				),
 			),
