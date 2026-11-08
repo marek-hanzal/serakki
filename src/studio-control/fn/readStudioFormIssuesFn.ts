@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import type { readStudioFormValidationMessageFn } from "./readStudioFormValidationMessageFn";
 import type { StudioFormValidationIssue } from "~/studio-control/type/StudioFormValidationIssue";
 
@@ -21,7 +22,14 @@ export const readStudioFormIssuesFn = ({
 		.map((issue) => ({
 			message: readMessageFn?.(issue) ?? issue.message,
 			path: (issue.path ?? []).map((segment) =>
-				typeof segment === "object" ? segment.key : segment,
+				match(segment)
+					.with(
+						{
+							key: P.select(),
+						},
+						(key) => key,
+					)
+					.otherwise((segment) => segment),
 			),
 		}));
 };

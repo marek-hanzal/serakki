@@ -127,7 +127,12 @@ export const createItemAuthoringValidatorFn = (
 				issue.path,
 			);
 			if (!mechanicReference) continue;
-			if (issue.path[0] === "items" && issue.path[1] === item.uid) {
+			if (
+				isMatching({
+					0: "items",
+					1: item.uid,
+				})(issue.path)
+			) {
 				issues.push({
 					path: issue.path.slice(2),
 					message: issue.message,

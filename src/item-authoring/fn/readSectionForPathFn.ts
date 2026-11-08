@@ -1,4 +1,4 @@
-import { match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { SectionId } from "~/item-authoring/type/SectionId";
 
@@ -15,7 +15,11 @@ export const readSectionForPathFn = (
 		.with("groups", "groupMembershipChanges", () => "groups")
 		.with("lighting", () => "lighting")
 		.with("interactions", () =>
-			typeof path[1] === "number" ? (item.interactions?.[path[1]]?.on ?? "apply") : "apply",
+			isMatching({
+				1: P.number,
+			})(path)
+				? (item.interactions?.[path[1]]?.on ?? "apply")
+				: "apply",
 		)
 		.with("interval", () => "interval")
 		.with("conditions", () => "conditions")

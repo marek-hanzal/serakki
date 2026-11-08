@@ -1,3 +1,4 @@
+import { match, P } from "ts-pattern";
 import { Scrollable } from "~/ui/ui/Scrollable";
 import { useStudioShellNavigation } from "~/authoring-shell/ui/useStudioShellNavigation";
 import { StudioDraftConflictDialog } from "~/authoring-session/ui/StudioDraftConflictDialog";
@@ -114,16 +115,28 @@ export const StudioFormSectionPage = (props: Props) => {
 	} = props;
 	const scrollPanes = layout === "form" && detail !== undefined;
 	const contentMode = scrollPanes ? "viewport" : (props.contentMode ?? "scroll");
-	const confirmation = props.draft === undefined ? props.confirmation : props.draft.confirmation;
-	const error = props.draft === undefined ? props.error : props.draft.error;
-	const saving = props.draft === undefined ? props.saving : props.draft.pending;
-	const saveFn = props.draft === undefined ? props.saveFn : props.draft.saveFn;
-	const saveEnabled =
-		props.draft === undefined
-			? props.saveEnabled
-			: (props.draft.isNew || props.draft.dirty) && props.draft.canSave;
-	const discardLetterEnabled =
-		props.draft === undefined ? (props.discardLetterEnabled ?? true) : props.draft.isNew;
+	const { confirmation, error, saving, saveFn, saveEnabled, discardLetterEnabled } = match(props)
+		.with(
+			{
+				draft: P.select(P.not(undefined)),
+			},
+			(draft) => ({
+				confirmation: draft.confirmation,
+				error: draft.error,
+				saving: draft.pending,
+				saveFn: draft.saveFn,
+				saveEnabled: (draft.isNew || draft.dirty) && draft.canSave,
+				discardLetterEnabled: draft.isNew,
+			}),
+		)
+		.otherwise((direct) => ({
+			confirmation: direct.confirmation,
+			error: direct.error,
+			saving: direct.saving,
+			saveFn: direct.saveFn,
+			saveEnabled: direct.saveEnabled,
+			discardLetterEnabled: direct.discardLetterEnabled ?? true,
+		}));
 	const draftDiscardFn = props.draft?.discardFn;
 	const directDiscardFn = props.discardFn;
 	const discardFn = useCallback(async () => {

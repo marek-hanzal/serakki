@@ -5,7 +5,7 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readStudioProjectSourceFx } from "~/authoring-session/fx/readStudioProjectSourceFx";
 import { isStudioWriteConflictFn } from "~/authoring-session/fn/isStudioWriteConflictFn";
-import { isMatching, match } from "ts-pattern";
+import { isMatching, match, P } from "ts-pattern";
 import { readStudioFormIssuesFn } from "~/studio-control/fn/readStudioFormIssuesFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -76,7 +76,14 @@ const readFormValuesFn = (item: ItemSchema.Type): FormValues => ({
 
 const readFormValidationMessageFn = (issue: readSharedValidationMessageFn.Issue) => {
 	const last = issue.path?.at(-1);
-	const field = typeof last === "object" ? last.key : last;
+	const field = match(last)
+		.with(
+			{
+				key: P.select(),
+			},
+			(key) => key,
+		)
+		.otherwise((field) => field);
 	return match({
 		field,
 		issue,
@@ -147,8 +154,14 @@ export const useFormController = ({
 		readonly identity: string;
 		readonly values: FormValues;
 	}>();
-	const formValues =
-		draftBaseline?.identity === identity ? draftBaseline.values : canonicalValues;
+	const formValues = match(draftBaseline)
+		.with(
+			{
+				identity,
+			},
+			({ values }) => values,
+		)
+		.otherwise(() => canonicalValues);
 	const formId = useMemo(
 		() =>
 			JSON.stringify([
@@ -235,7 +248,15 @@ export const useFormController = ({
 						groupMembershipChanges: value.groupMembershipChanges,
 					}),
 			});
-			if (!attempt.saved) return;
+			if (
+				!isMatching(
+					{
+						saved: true,
+					},
+					attempt,
+				)
+			)
+				return;
 			const saved = attempt.value;
 			// Persistence survives the draft; completion UI belongs only to its original session.
 			if (!submission.isCurrentFn()) return;
@@ -260,12 +281,17 @@ export const useFormController = ({
 			if (currentFormRef.current !== form) return;
 			setDraftBaselineFn((current) => {
 				if (state.isDefaultValue && !state.isSubmitting) return undefined;
-				return current?.identity === identity
-					? current
-					: {
+				return match(current)
+					.with(
+						{
 							identity,
-							values: form.options.defaultValues ?? formValues,
-						};
+						},
+						(current) => current,
+					)
+					.otherwise(() => ({
+						identity,
+						values: form.options.defaultValues ?? formValues,
+					}));
 			});
 		});
 		return () => subscription.unsubscribe();
@@ -394,10 +420,12 @@ export const useFormController = ({
 			if (issue === undefined) return false;
 
 			const section = readSectionForPathFn(issue.path, values);
-			const invalidConditionUid =
-				issue.path[0] === "conditions" && typeof issue.path[1] === "number"
-					? values.conditions[issue.path[1]]?.uid
-					: undefined;
+			const invalidConditionUid = isMatching({
+				0: "conditions",
+				1: P.number,
+			})(issue.path)
+				? values.conditions[issue.path[1]]?.uid
+				: undefined;
 			if (invalidConditionUid === undefined) await onInvalidSectionFn(section, issue.path);
 			else await onInvalidSectionFn(section, issue.path, invalidConditionUid);
 			if (!isValidationCurrentFn()) return false;
