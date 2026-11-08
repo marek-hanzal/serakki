@@ -7,11 +7,17 @@
 1. Open an **[Atmosphere](../glossary.md#atmosphere) → Timeline**, choose **Edit**, then select or add a [phase](../glossary.md#atmosphere-phase) and open its **[Background](../glossary.md#background)** panel.
 2. Choose **Enable**, then set a **Background color**.
 3. Optionally select a **Background [Material](../glossary.md#material)**. Its transparency reveals the color underneath. Without a Material, only that color remains; an unset color is black.
-4. Set **Tile width (cells)**, then inspect the result in **General** and Save.
+4. Set **Scale** when a Material is selected, then inspect the result in **General** and Save.
 
 The Material repeats automatically and keeps its proportions. Tile width is **0.5–16 [Board](../glossary.md#board) cells at ordinary zoom**: larger values make broader clouds or larger patterns, rather than stretching one picture across the viewport.
 
 The background moves more slowly than the Board as the game camera pans and zooms. This **parallax** gives it depth by softening its camera motion to one quarter.
+
+## Make clouds drift
+
+Open the Atmosphere's **General → Edit** and set **[Background period (seconds)](../glossary.md#background-period)**. This is the time for one horizontal Material repeat at normal playback speed. Try **60** for a one-minute repeat; smaller values move faster. The period is shared by every phase of that Atmosphere.
+
+**0** stops automatic drift. Camera parallax still works. Pausing the simulation stops the drift; **Speed up** accelerates it with the simulation. Changing the Board clock blends the scenery into its position at the new time.
 
 ## Give each phase its own sky
 
@@ -37,6 +43,8 @@ Make a [Material](materials.md) with star [Artwork](../glossary.md#artwork) and 
 ## Light the scenery independently
 
 Selecting a [Material](../glossary.md#material) reveals **Scale** and its lighting controls. **[Bloom](../glossary.md#bloom)** appears when the Material has an active [Emissive](../glossary.md#emissive) or [Glow](../glossary.md#glow) halo. **Material light color** and **Material light intensity** control the even fill and soft repeating light on the Material. **Material brightness limit** and **Material saturation** shape the lit texture. The solid background color sits beneath it.
+
+Background **Bloom** multiplies that phase's existing Material halos: **0** hides the halos, **1** keeps their authored strength, and values up to **4** boost them. Set the emission maps and halo radius on the Material. Direct Emissive and Glow remain visible when this Bloom is zero.
 
 Set [Board](../glossary.md#board) and [Item](../glossary.md#item) ambient intensity to zero at a [phase](../glossary.md#atmosphere-phase) to keep its sky visible behind a dark Board. Local Item lamps and shadows do not light this distant scenery, and its Emissive/Glow does not supply gameplay light for [Illumination Rules](rules.md#illumination).
 

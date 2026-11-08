@@ -1,6 +1,6 @@
 # Playing Serakki
 
-**[Move](../glossary.md#move) [Items](../glossary.md#item), try combinations, and watch what changes.** Each world supplies its own recipes and rules.
+**Move [Items](../glossary.md#item), try combinations, and watch what changes.** Each world supplies its own recipes and rules.
 
 ## On the Board
 
@@ -12,6 +12,8 @@
 | Use a portal or container | Enter another [Space](../glossary.md#space) or that container’s [Inventory](../glossary.md#inventory). |
 
 Items can also act on their own: grow fruit, wander, change form, or react to light and nearby objects.
+
+While you [hold an Item](../glossary.md#held-item), it still occupies its starting cell. Other actions cannot spend or change it until you release it. Its work can advance, but completion waits; its timer pulses are skipped without catching up later. Items inside its existing Inventory keep running.
 
 If the container owning your current room is destroyed, its room and contents disappear immediately. You return to the world’s home, with a short message naming the lost room and where you arrived. Home keeps its current state. If your room is rebuilt while its identity survives, you stay in the rebuilt room and see a brief explanation.
 
@@ -33,6 +35,12 @@ Automation can let the factory attempt new work itself. Its setup decides whethe
 2. Check ingredients and their distance from the acting [Item](../glossary.md#item).
 3. Leave room for the results.
 4. Keep any required reusable tools within reach while work runs.
+
+## Player settings
+
+Open **Settings → Game → [Simple mode](../glossary.md#simple-mode)** for help choosing an interaction. While dragging, matching Apply / Receive targets stay readable and unrelated Items dim. Requirements still decide whether the drop succeeds. This choice applies to the current game and later games, independently of their saves.
+
+**Settings → Game → [Cheats](../glossary.md#cheats)** controls cheat permission globally too. Enabling it marks the loaded save as having used cheats; turning it off keeps that history. **Game Menu → Cheats → Speed up** is a choice saved with that game and works while global Cheats are enabled.
 
 > **Experiment with direction and placement.** Moving the same objects into a different arrangement can change what they do.
 

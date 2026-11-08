@@ -34,6 +34,8 @@ Intervals run direct Outcomes without [Inputs](../glossary.md#input). Use the In
 
 **Close** includes diagonals. Material searches include Board Items with running or paused Jobs. Consuming one aborts its work without refund or result.
 
+A [held Item](../glossary.md#held-item) cannot be spent as an ingredient until released. It still satisfies ordinary presence Rules, so dragging a reusable tool does not itself break **Run while**.
+
 Dropping an Item onto the producer does not feed these Inputs. That gesture follows [manual Apply / Receive or Swap rules](interactions.md#what-a-player-drop-chooses); Production selects ingredients from their actual Board cells.
 
 Consumption destroys each selected identity and its [Inventories](../glossary.md#inventory) at successful start. It cannot spoil or count toward later Conditions during work. Before start, every ingredient remains alive on the Board with ordinary timers and query visibility. Tools use ordinary Conditions: busy tools count and separate [Rules](../glossary.md#rule) may share one witness. Material selection separately excludes its exact consumer.

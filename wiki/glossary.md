@@ -28,7 +28,7 @@ In Studio, open **Game → Atmospheres**, then assign it through **Space → Atm
 
 ## Atmosphere phase
 
-A named daily part of an Atmosphere, such as Dawn or Night. It begins at **Phase start** and lasts until the next phase. Its incoming visual blend finishes at that start time.
+A named daily part of an Atmosphere, such as Dawn or Night. With several phases, it begins at **Phase start** and lasts until the next phase. Its incoming visual blend finishes at that start time. One phase is active all day.
 
 In Studio, open **Atmospheres → Timeline → Edit → Phases → Create phase**. [Guide](studio/atmospheres.md#build-a-day-night-cycle).
 
@@ -44,9 +44,15 @@ Decorative color and optional repeating Material behind a Board, visible around 
 
 In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then open **Background**. [Guide](studio/backgrounds.md).
 
+## Background period
+
+How long one horizontal repeat of an Atmosphere's Background Material takes at normal playback speed. Studio shows seconds. The period is shared by all phases; zero stops drift while camera parallax remains active.
+
+In Studio, open **Atmosphere → General → Edit → Background period (seconds)**. [Guide](studio/backgrounds.md#make-clouds-drift).
+
 ## Bloom
 
-A soft halo around bright visual content. Material bloom spreads Emissive or Glow; Atmosphere bloom controls the lit world's halo.
+A soft halo around bright visual content. Material bloom spreads Emissive or Glow; Atmosphere bloom controls the lit world's halo. A Background's Bloom scales its selected Material's existing halos for that phase.
 
 In Studio, open **Materials → Emissive / Glow** or an **Atmosphere phase**'s lighting settings. [Guide](studio/materials.md#make-eyes-glow).
 
@@ -56,11 +62,23 @@ The playable grid of one Space instance, containing its live Items. Studio's Boa
 
 In Studio, open **Board** to play, or **Space → Board** to edit the starting layout. [Guide](studio/board.md).
 
+## Board AO
+
+A soft contact shadow beneath the Board outline and its mask holes. Its color darkens the scenery underneath; white turns it off. It is independent of lamps and Bloom.
+
+In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, and set **Board AO**. [Guide](studio/atmospheres.md#shape-the-light).
+
 ## Build
 
 Prepare a playable Serapack from the saved project, with its required game resources.
 
 In Studio, open **Project → Build**. [Guide](studio/inspect-and-build.md#export-or-build).
+
+## Cheats
+
+A global player permission for cheat tools in the current and subsequent installed games. Enabling it marks the loaded save as having used cheats. Speed up remains a choice saved with that game and works while permission is enabled.
+
+In the game, open **Settings → Game → Cheats**. Studio's test Board supplies its own permission. [Guide](engine/game.md#player-settings).
 
 ## Condition
 
@@ -122,11 +140,23 @@ A separate visual emission layer supplied by a Material's Artwork map. It can ex
 
 In Studio, open **Visuals → Materials → Glow**. [Guide](studio/materials.md#choose-the-surface).
 
+## Ground fog
+
+A decorative layer of mist above the Board. Density sets its thickness near the floor, Height sets where it fades out, and its ambient color combines with light from Item lamps. It does not change Illumination Rules.
+
+In Studio, open an **Atmosphere → Timeline → Edit**, select a phase, then open **Ground fog**. [Guide](studio/atmospheres.md#shape-the-light).
+
 ## Group
 
 A shared name assigned to Item definitions. A selector can match any definition in that Group.
 
 In Studio, open **Item → Explore → Group** to edit membership. [Guide](studio/authoring.md#reuse-a-group).
+
+## Held Item
+
+The exact live Item being dragged. It still occupies its starting cell and satisfies presence Rules, while other actions cannot consume or change it. Paid work may advance; completion waits for release and Interval outputs are skipped while held.
+
+In Studio, drag an Item on the live **Board** to try this behavior. [Guide](studio/interactions.md#while-an-item-is-held).
 
 ## Illumination
 
@@ -307,6 +337,12 @@ In Studio, follow the participant heading when editing an interaction's Conditio
 Short sound effects assigned to gameplay or interface events, such as starting work or interacting with an Item.
 
 In Studio, open **Audio → SFX** and assign a recording to an event slot. [Guide](studio/sound.md#assign-sound-effects).
+
+## Simple mode
+
+A global player setting that highlights matching Apply / Receive targets during a drag by dimming unrelated Items. Actual requirements still decide whether the interaction succeeds.
+
+In the game, open **Settings → Game → Simple mode**. A recipe's **Interface → Simple** is configured separately in Studio and controls ingredient display. [Guide](engine/game.md#player-settings).
 
 ## Space
 

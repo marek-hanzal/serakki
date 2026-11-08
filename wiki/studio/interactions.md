@@ -45,8 +45,14 @@ Moving an Item earlier in the [Outcomes](../glossary.md#outcome) does not move t
 
 ## Work and repeated attempts
 
-**[Apply](../glossary.md#apply)** needs an idle dragged [Item](../glossary.md#item), with no active work. **[Receive](../glossary.md#receive)** can carry a busy Item while preserving its work.
+**[Apply](../glossary.md#apply)** and **[Receive](../glossary.md#receive)** both accept busy [Items](../glossary.md#item). A surviving identity keeps its paid work when the interaction moves it or changes its Counters. Remove or Replace discards that work through ordinary [Item cleanup](item-lifecycle.md).
 
 An unchanged rejected attempt keeps the same random choices. A committed interaction advances its surviving owner’s selection for the next interaction. Save/load preserves that history; [Replace](../glossary.md#replace) starts a fresh copy with new history.
 
 Automatic [Move](movement.md) uses these interaction priorities too, but never performs the ordinary player Swap. Its contact can run Apply/Receive, whose branches cannot contain another [Move](../glossary.md#move). Starting movement later through [Production](../glossary.md#production) or an [Interval](../glossary.md#interval) has its own time and rollback boundary.
+
+## While an Item is held
+
+A [held Item](../glossary.md#held-item) stays in its original cell until its drop commits. Rules still see it there, including tool-presence and Pattern checks. Other actions cannot consume it as an ingredient, start or cancel its Production, interact with it, or change it while it is held.
+
+Its paid Job can earn work, but completion waits for release. Its Intervals keep their timing and skip due outputs without catching up afterward. Existing Inventory contents continue independently. Rebuilding its containing room or destroying that room's owner can still destroy the held Item.

@@ -6,7 +6,7 @@
 
 ## Choose results before applying them
 
-1. **[Direct outcomes](../glossary.md#direct-outcomes)** use their ordered list immediately. **[Rolls](../glossary.md#roll-and-chance)** first check their optional [Available](../glossary.md#available) [Condition](../glossary.md#condition). **[Weighted sets](../glossary.md#weighted-sets)** check each alternative’s optional Available Condition and choose one eligible set by Set weight.
+1. After the action's requirements pass, **[Direct outcomes](../glossary.md#direct-outcomes)** use their ordered list. **[Rolls](../glossary.md#roll-and-chance)** use their shared Chance checks. **[Weighted sets](../glossary.md#weighted-sets)** check each alternative’s optional [Available](../glossary.md#available) [Condition](../glossary.md#condition) and choose one eligible set by Set weight.
 2. Direct outcomes need no Chance check. For Rolls, resolve groups in authored order; each Chance is shared by its whole group. **100%** passes without a random draw; separate rolls are independent.
 3. Check each result’s optional **Available** Condition, resolve admitted quantities and targets, then apply all resolved results in order. An unset Available field requires no Condition evaluation.
 
@@ -38,7 +38,7 @@ Nested Apply / Receive rules keep the outer attempt’s query population and fac
 | Transport to Previous Space has no history | Blocks the attempt. |
 | Required placement cannot fit, selected [Apply](../glossary.md#apply) / [Receive](../glossary.md#receive) rejects, or nobody accepts an [Order](../glossary.md#order) | Blocks the attempt. |
 
-> **[Production](../glossary.md#production) can pay for a valid no-op.** Its [Inputs](../glossary.md#input) were spent when work started. Put a waiting requirement on the action's **[Available](../glossary.md#available)** field so it controls the whole attempt.
+> **[Production](../glossary.md#production) can pay for a valid no-op.** Its [Inputs](../glossary.md#input) were spent when work started. Use the recipe's **[Available](../glossary.md#available)** to prevent unwanted starts and **[Run while](../glossary.md#run-while)** to pause paid work until a requirement passes. An Outcome's own Available skips that result when false.
 
 Missing authored references are configuration errors, not an invitation to try another random alternative.
 
@@ -56,7 +56,7 @@ Both Apply / Receive branches commit their direct Outcomes together. Their [Sequ
 
 ## Production already paid at start
 
-A refused start retains no request and pays nothing; all attempted input changes are undone. Successful start permanently spends material ingredients, including their belongings and [Inventories](../glossary.md#inventory), . Tools stay on the [Board](../glossary.md#board) and use ordinary live [Run while](../glossary.md#run-while) [Conditions](../glossary.md#condition); no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready [Job](../glossary.md#job), captured duration and earned work with no automatic output timeout.
+A refused start retains no request and pays nothing; all attempted input changes are undone. Successful start permanently spends material ingredients, including their belongings and [Inventories](../glossary.md#inventory). Tools stay on the [Board](../glossary.md#board) and use ordinary live [Run while](../glossary.md#run-while) [Conditions](../glossary.md#condition); no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready [Job](../glossary.md#job), captured duration and earned work with no automatic output timeout.
 
 This also applies to **zero-duration [Production](../glossary.md#production)**: it starts and pays, then waits as a ready Job at **0** for a later eligible [Tick](../glossary.md#tick). Run while must still pass at that step. A blocked output retains the Job for retry. Cancelling started work does not refund consumed materials.
 

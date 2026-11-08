@@ -4,15 +4,15 @@
 
 ## Choose the action
 
-In a recipe, add **[Outcomes](../glossary.md#outcome) → [Direct outcomes](../glossary.md#direct-outcomes) → [Order](../glossary.md#order)**:
+In a recipe's **View outcomes**, choose **Create outcome → [Order](../glossary.md#order)**:
 
 | Field | Meaning |
 | --- | --- |
 | **Target → [Self](../glossary.md#self)** | Start work on this branch's actual [Item](../glossary.md#item). |
 | **Target → Selected Item** | Find a [Board](../glossary.md#board) instance of the chosen Item in **[Search area](../glossary.md#search-area)**. |
-| **[Production Line](../glossary.md#production-recipe)** | Select an exact timed Line by its [UID](../glossary.md#uid), independently of its interface. |
+| **[Production Line](../glossary.md#production-recipe)** | Select an exact recipe by its [UID](../glossary.md#uid), independently of its interface or duration. |
 
-The recipient must be idle, satisfy its [Production](../glossary.md#production) [Available](../glossary.md#available) and have every material input ready. Success pays the complete recipe atomically and captures its fixed duration. [Groups](../glossary.md#group) cannot select a shared Production action.
+The recipient must be idle and unheld, satisfy its recipe's [Available](../glossary.md#available) and [Run while](../glossary.md#run-while), and have every material input ready. Success pays the complete recipe atomically and captures its fixed duration. [Groups](../glossary.md#group) cannot select a shared Production action.
 
 ## Grow from manual work to automation
 
@@ -37,7 +37,7 @@ A persistent automation marker may gate the factory Interval without being consu
 
 ## How a recipient is chosen
 
-[Order](../glossary.md#order) tries captured candidates nearest first by horizontal plus vertical distance, then in stable [Board](../glossary.md#board) order. Busy work, failed [Production](../glossary.md#production) [Available](../glossary.md#available) or incomplete inputs make it try another candidate. It stops at the first successful start. **[Visible](../glossary.md#visible)** is only presentation: a hidden Production may still run when its Available permits it.
+[Order](../glossary.md#order) tries captured candidates nearest first, counting a diagonal as one step, just like [Search area](../glossary.md#search-area). Equal distances use [Board](../glossary.md#board) row, column and stable Item identity. Busy or [held Items](../glossary.md#held-item), failed [Available](../glossary.md#available) or [Run while](../glossary.md#run-while), or incomplete inputs make it try another candidate. It stops at the first successful start. **[Visible](../glossary.md#visible)** controls presentation; hidden recipes can still run when their start requirements pass.
 
 Removed or changed-definition candidates are skipped. Newly spawned [Items](../glossary.md#item) are not added midway through an attempt. A later attempt searches again. A retired [Self](../glossary.md#self) makes **Order → Self** a no-op; it does not substitute a successor.
 

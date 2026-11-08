@@ -53,7 +53,7 @@ Place a controller [Item](../glossary.md#item) in the [Space](../glossary.md#spa
 - Add [Outcomes](../glossary.md#outcome) in the order they should run.
 - Choose **Rolls** and set **Chance** for a group of results that should happen only sometimes.
 - Choose **[Weighted sets](../glossary.md#weighted-sets)** when only one alternative should run; **Set weight** controls which set is chosen. Each set can contain Direct outcomes or Rolls.
-- Productions, [Intervals](../glossary.md#interval), [Apply](../glossary.md#apply) / [Receive](../glossary.md#receive) interactions, Rolls, weighted sets and individual Outcomes each have an optional **[Available](../glossary.md#available)** [Condition](../glossary.md#condition). Leave it unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
+- Production recipes, [Intervals](../glossary.md#interval), [Apply](../glossary.md#apply) / [Receive](../glossary.md#receive) participant branches, weighted sets and individual Outcomes each have an optional **[Available](../glossary.md#available)** [Condition](../glossary.md#condition). Rolls use **Chance** for their shared check. Leave Available unset for unrestricted availability, or assign a real requirement. A failed result Condition skips that result without rerolling.
 
 > **Leave room for results.** Ordinary drops require capacity for their whole quantity. [Replace](../glossary.md#replace) uses [Self](../glossary.md#self)’s released cell, without returning stored ingredients or tools.
 

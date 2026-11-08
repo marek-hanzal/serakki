@@ -18,13 +18,21 @@
 | **Saturation** | **0** grayscale, **1** ordinary color, **2** vivid color. |
 | **[Bloom](../glossary.md#bloom)** | Add a soft glow to the lit world. **0** turns it off. |
 | **Sun / Moon** | Enable directional light and set its shadow direction and strength. |
+| **[Board AO](../glossary.md#board-ao)** | Color the soft contact shadow beneath the Board outline and its holes. White turns it off. |
+| **[Ground fog](../glossary.md#ground-fog)** | Add a low layer of mist, with its own ambient color, density and height. |
 | **Shadow capacity** | Keep shadows visible under stronger competing light. |
 
 Keep night ambient low if lamps should stand out. Raising lamp power cannot overcome a low Brightness limit.
 
+**Shadow capacity** is shared under **General**. The other settings belong to each Timeline phase.
+
+For mist, open a phase's **Ground fog → Enable**. Start with **Density → 0.2** and **Height (cells) → 0.6**, then choose **Ambient color**. Density **0** makes it invisible; **Disable** removes that phase's fog. Board ambient intensity lights the fog's ambient color, and Item lamps add their own colors. Fog follows the phase's visual blend and leaves gameplay [Illumination](../glossary.md#illumination) checks unchanged.
+
 ## Build a day/night cycle
 
 Choose a [phase](../glossary.md#atmosphere-phase) on the **Timeline**, open **Edit**, and set its **Phase start** and **[Transition duration](../glossary.md#transition)** in HH:mm. A phase at **12:00** with a **00:30** blend begins blending at **11:30** and reaches its appearance across the [Board](../glossary.md#board) at **12:00**. The preceding appearance holds until that window begins. A duration of **00:00** switches immediately at the phase.
+
+A single phase is marked **All day**. Create a second phase to reveal **Phase start** and **Transition → Transition duration**.
 
 Every nonzero transition travels from left to right with a fixed soft edge. A blend must fit between its phase and the preceding phase, including across midnight. **Create phase** starts at the next free minute outside an existing blend. Edit **Phase start** to place it on the clock.
 
