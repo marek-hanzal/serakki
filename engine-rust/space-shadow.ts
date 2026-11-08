@@ -284,11 +284,12 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: captured,
 			operations: [
 				startFn("owner", "captured-origin"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, remote);
 				assert.equal(state.atmosphereBySpace?.[home]?.atmosphereUid, "warm");
-				assert.equal(state.atmosphereBySpace?.[home]?.transition?.elapsed, 0);
+				assert.equal(state.atmosphereBySpace?.[home]?.transition?.elapsed, 0.0375);
 				assert.equal(state.atmosphereBySpace?.[remote], undefined);
 				assert.equal(state.spaceUidByInstance[dropRoom], "drop-room");
 				assert.deepEqual(
@@ -338,6 +339,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				startFn("owner", "warm-front"),
 				advanceFn(1),
 				startFn("owner", "same-warm"),
+				advanceFn(1),
 			],
 			assertFinal: (state) =>
 				assert.deepEqual(state.atmosphereBySpace?.[home], {
@@ -345,7 +347,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					transition: {
 						fromAtmosphereUid: "clear",
 						duration: 0.07501,
-						elapsed: 0.0375,
+						elapsed: 0.075,
 					},
 				}),
 		},
@@ -373,6 +375,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: background,
 			operations: [
 				startFn("owner", "warm-background"),
+				advanceFn(1),
 				startFn("peer", "cold-current"),
 				advanceFn(1),
 				startFn("owner", "assign-clock"),
@@ -385,7 +388,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					transition: {
 						fromAtmosphereUid: "clear",
 						duration: 10,
-						elapsed: 0.075,
+						elapsed: 0.1125,
 					},
 				});
 				assert.deepEqual(state.atmosphereBySpace?.[remote], {
@@ -396,7 +399,8 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 						elapsed: 3.75,
 					},
 				});
-				assert.equal(state.time, 16.7126);
+				// The clock assignment completes on the background owner’s scheduled visit.
+				assert.equal(state.time, 16.5626);
 			},
 		},
 		{
@@ -404,7 +408,9 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: lazy,
 			operations: [
 				startFn("owner", "lazy-room"),
+				advanceFn(1),
 				startFn("owner", "enter-room"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, room);
@@ -434,7 +440,13 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					atmosphereUid: "warm",
 				});
 				assert.equal(state.atmosphereBySpace?.[room], undefined);
-				assert.deepEqual(state.jobs, source.state.jobs);
+				assert.deepEqual(
+					state.jobs,
+					source.state.jobs.map((job) => ({
+						...job,
+						remainingMs: job.remainingMs - 100,
+					})),
+				);
 			},
 		},
 		{
@@ -442,7 +454,9 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: binding,
 			operations: [
 				startFn("in-room", "reset-own-room"),
+				advanceFn(50),
 				startFn("owner", "enter-room"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, room);
@@ -463,7 +477,13 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 				assert.deepEqual(state.atmosphereBySpace?.[room], {
 					atmosphereUid: "warm",
 				});
-				assert.deepEqual(state.jobs, source.state.jobs);
+				assert.deepEqual(
+					state.jobs,
+					source.state.jobs.map((job) => ({
+						...job,
+						remainingMs: job.remainingMs - 200,
+					})),
+				);
 			},
 		},
 		{
@@ -471,6 +491,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: cleanup,
 			operations: [
 				startFn("owner", "reset-home"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, home);
@@ -490,7 +511,13 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 					state.items.find((item) => item.id === "peer"),
 					source.state.items.find((item) => item.id === "peer"),
 				);
-				assert.deepEqual(state.jobs, source.state.jobs);
+				assert.deepEqual(
+					state.jobs,
+					source.state.jobs.map((job) => ({
+						...job,
+						remainingMs: job.remainingMs - 100,
+					})),
+				);
 				assert.deepEqual(state.atmosphereBySpace, {
 					[remote]: {
 						atmosphereUid: "warm",
@@ -503,6 +530,7 @@ export const runSpaceShadowFx = Effect.fn("runSpaceShadowFx")(function* (input: 
 			fixture: blocked,
 			operations: [
 				startFn("owner", "late-block"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.currentSpace, source.state.currentSpace);

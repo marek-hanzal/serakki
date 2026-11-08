@@ -24,17 +24,6 @@ pub fn attempt_completion(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<CompletionStatus, EngineError> {
-    attempt_completion_in(draft, job_id, config, identity, &OutcomeExecution::new())
-}
-
-/// Nested immediate work inherits the outer causal allowance without inheriting its RNG.
-pub fn attempt_completion_in(
-    draft: &mut RuntimeDraft,
-    job_id: &str,
-    config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    execution: &OutcomeExecution,
-) -> Result<CompletionStatus, EngineError> {
     let job = draft
         .state
         .jobs
@@ -104,7 +93,7 @@ pub fn attempt_completion_in(
                     config,
                     identity,
                     &mut random,
-                    execution,
+                    &OutcomeExecution::new(),
                 )
             });
         match output {

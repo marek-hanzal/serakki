@@ -16,7 +16,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { locationFn, valueFn } from "./settleReactionsFx.test/fixture";
 
 // This higher boundary protects phase order and a single publication, not evaluator primitive behavior.
-it("closes Production and Reaction cascades in one publication without changing untouched Counters", () => {
+it("publishes each Tick cohort before a Reaction-ordered Job finishes on the next Tick", () => {
 	const config = createTickReactionConfigFn();
 	config.items.source.production!.lines[0]!.runtimeMs = 100;
 	Effect.runSync(
@@ -51,7 +51,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 			const work = yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
-			expect(work.attempts).toBe(2);
+			expect(work.attempts).toBe(1);
 			const first = yield* store.read;
 			expect(first.sequence).toBe(before.sequence + 1);
 			expect(first.previousRuntime).toBe(before.runtime);
@@ -61,7 +61,7 @@ it("closes Production and Reaction cascades in one publication without changing 
 				valueFn(first.runtime, "observer"),
 			]).toEqual([
 				1,
-				1,
+				0,
 				0,
 			]);
 			expect(valueFn(first.runtime, "observer", "energy")).toBe(5);
@@ -77,14 +77,21 @@ it("closes Production and Reaction cascades in one publication without changing 
 				runtime: hydrated,
 				elapsedMs: 100,
 			});
-			expect(first.runtime.jobs).toEqual([]);
+			expect(first.runtime.jobs).toEqual([
+				expect.objectContaining({
+					ownerItemId: "a:target",
+					remainingMs: 0,
+				}),
+			]);
 			expect(
 				first.events.filter((event) => event.type === "counter:changed").length,
-			).toBeGreaterThanOrEqual(4);
+			).toBeGreaterThanOrEqual(2);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			const second = yield* store.read;
+			expect(second.runtime.jobs).toEqual([]);
+			expect(valueFn(second.runtime, "a:target")).toBe(1);
 			expect(valueFn(second.runtime, "observer")).toBe(0);
 			expect(valueFn(second.runtime, "observer", "energy")).toBe(5);
 			expect(

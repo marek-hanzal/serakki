@@ -14,7 +14,7 @@ Request-level failures still have structuredContent: status failed, executionSta
 
 ## Spawning, immediate Production starts and movement
 
-`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and a required `productionUid` copied from `line_status.lines`. The owner must be idle, Available and Run while must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. A zero-duration start attempts its result synchronously. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
+`spawn_item` rejects occupied, disabled or out-of-bounds cells atomically. `start_line` takes `ownerItemId` and a required `productionUid` copied from `line_status.lines`. The owner must be idle, Available and Run while must pass and the complete material/Counter recipe must be ready. Success pays once and returns jobId, ownerItemId and the exact recipe UID; refusal changes nothing and retains no request. Zero-duration work also waits for a later eligible Tick. Blocked output keeps paid work. `move` follows ordinary drop, interaction and swap rules.
 
 ## Screenshots
 
@@ -52,7 +52,7 @@ const result = settled(await board_command({ commands: [
 ] }));
 ```
 
-This attempts an immediate Production start without advancing the world clock. Copy `jobId` from the successful `start_line` step when cancelling work that still exists. Instant completion may already have retired that Job. An Interval UID is not a Production target.
+This attempts an immediate Production start without advancing the world clock. Copy `jobId` from the successful `start_line` step when cancelling work that still exists. Every Job waits for a later eligible Tick, including zero duration; Manual mode requires explicit Tick advancement. An Interval UID is not a Production target.
 
 ## Compact live instances
 
@@ -86,21 +86,29 @@ function settled(response) {
 const setup = settled(await board_command({ commands: [
   { id: 'fresh-start', type: 'reset' },
   { id: 'manual-mode', type: 'mode', data: { mode: 'manual' } },
+  { id: 'viewed-board', type: 'board', data: {} },
   { id: 'find-bag', type: 'instances', data: { itemUid: bagUid } }
 ] }));
 const bags = setup.steps.find(step => step.id === 'find-bag');
 if (bags?.status !== 'success' || bags.type !== 'instances'
     || bags.result.instances.length !== 1) throw new Error('Select one exact bag instance');
-const ownerItemId = bags.result.instances[0].itemId;
+const viewedBoard = setup.steps.find(step => step.id === 'viewed-board');
+const bag = bags.result.instances[0];
+if (viewedBoard?.status !== 'success' || viewedBoard.type !== 'board'
+    || bag.location.space !== viewedBoard.result.space) {
+  throw new Error('Select a bag on the viewed Board for this one-step example');
+}
+const ownerItemId = bag.itemId;
 const observed = settled(await board_command({ commands: [
   { id: 'open-bag', type: 'start_line', data: { ownerItemId, productionUid: enterBagProduction.uid } },
+  { id: 'finish-entry', type: 'tick', data: { elapsedMs: 100 } },
   { id: 'read-board', type: 'board', data: {} },
   { id: 'read-items', type: 'instances', data: {} },
   { id: 'capture', type: 'screenshot' }
 ] }));
 ```
 
-**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Zero-duration work attempts completion before the command returns; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
+**Pitfall:** `productionUid` is required. Copy the exact portal recipe UID from the authored `enterBagProduction` or discover it through `line_status`; never substitute an Interval UID. `start_line.result.jobId` proves accepted paid start, not completed output. Every Job, including zero duration, waits for a later eligible Tick; blocked output retains the ready Job. Missing material refuses the command, so a later retry is explicit. The one-step example selects an owner on the viewed Board. A background owner waits for its normal rotation visit; inspect Job and Board status rather than assuming a 100 ms advance completed it. Further Tick steps advance already running timed work. With no explicit Space filter, board.result.space identifies the viewed instance; compare it and Item locations with the intended Inventory. Instance filters intersect; use singular itemUid. Authoring writes/reset invalidate previous live identities. Every command has a unique ID and board requires data: {}.
 
 ## Spawn an adaptive fixture, then use its returned identity
 

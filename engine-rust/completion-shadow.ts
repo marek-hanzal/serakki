@@ -50,7 +50,9 @@ const retimeFn = (time: number) =>
 
 const operations = [
 	startFn("producer", "empty"),
+	advanceFn(1),
 	startFn("producer", "instant-counter"),
+	advanceFn(1),
 	startFn("producer", "timed-counter"),
 	advanceFn(1),
 	advanceFn(1),
@@ -245,12 +247,12 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 						assert.equal(
 							observed.state.time,
 							720,
-							"Blocked completion leaked its Time output",
+							"Start leaked a deferred Time output",
 						);
 						assert.equal(
 							observed.state.items.length,
 							3,
-							"Blocked completion leaked its first spawn",
+							"Start leaked a deferred spawn",
 						);
 						assert.equal(
 							observed.state.items[0]?.counters?.charge?.value,
@@ -260,7 +262,7 @@ export const runCompletionShadowFx = Effect.fn("runCompletionShadowFx")(function
 						assert.equal(
 							observed.state.jobs[0]?.remainingMs,
 							0,
-							"Blocked instant work lost its ready Job",
+							"Zero-duration start lost its ready Job",
 						);
 					}
 					assert.deepEqual(

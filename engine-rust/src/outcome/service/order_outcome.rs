@@ -6,7 +6,6 @@ use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::identity_order::compare;
 use crate::item_location::Distance;
-use crate::outcome_execution::{BudgetAdmission, OutcomeExecution};
 use crate::outcome_result::OutcomeStatus;
 use crate::outcome_result::{OutcomeBlock, OutcomeBlockReason, OutcomeNoop};
 use crate::prepared_outcome::{ResolvedOrder, TableContext};
@@ -89,7 +88,6 @@ pub fn apply(
     condition_snapshot: &CheckpointState,
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
-    execution: &OutcomeExecution,
 ) -> Result<OutcomeStatus, EngineError> {
     if outcome
         .self_item_id
@@ -102,17 +100,6 @@ pub fn apply(
                 .clone()
                 .expect("Retired Self branch has an exact identity"),
         }));
-    }
-    match execution.admit() {
-        BudgetAdmission::Exhausted => {
-            return Ok(OutcomeStatus::Blocked(OutcomeBlock::new(
-                OutcomeBlockReason::OrderUnavailable {
-                    production_uid: outcome.production_uid.clone(),
-                },
-                "Order causal allowance is exhausted.",
-            )));
-        }
-        BudgetAdmission::Admitted => (),
     }
     for candidate in &outcome.candidates {
         if !draft
@@ -135,7 +122,6 @@ pub fn apply(
             config,
             identity,
             Some(&context),
-            execution,
         ) {
             Ok(_) => return Ok(OutcomeStatus::Applied),
             Err(error)

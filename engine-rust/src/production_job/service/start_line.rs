@@ -6,10 +6,8 @@ use crate::game_persistence::CheckpointState;
 use crate::game_runtime::RuntimeDraft;
 use crate::item_location::BoardLocation;
 use crate::job::Job;
-use crate::job_completion::attempt_completion_in;
 use crate::line_inputs::{InputResolution, apply_inputs, resolve_inputs};
 use crate::line_run_failure::LineRunFailure;
-use crate::outcome_execution::OutcomeExecution;
 use crate::outcome_result::OutcomeBlockReason;
 use crate::runtime_identity::RuntimeIdentity;
 use crate::runtime_item::RuntimeItem;
@@ -22,15 +20,7 @@ pub fn start_line(
     config: &GameConfig,
     identity: &mut RuntimeIdentity,
 ) -> Result<Job, EngineError> {
-    start_line_in(
-        draft,
-        owner_id,
-        production_uid,
-        config,
-        identity,
-        None,
-        &OutcomeExecution::new(),
-    )
+    start_line_in(draft, owner_id, production_uid, config, identity, None)
 }
 
 pub struct LineConditionContext<'a> {
@@ -41,32 +31,6 @@ pub struct LineConditionContext<'a> {
 
 /// Nested Order keeps captured Condition facts while paying from the live candidate.
 pub fn start_line_in(
-    draft: &mut RuntimeDraft,
-    owner_id: &str,
-    production_uid: &str,
-    config: &GameConfig,
-    identity: &mut RuntimeIdentity,
-    conditions: Option<&LineConditionContext<'_>>,
-    execution: &OutcomeExecution,
-) -> Result<Job, EngineError> {
-    let job = admit_paid_line(
-        draft,
-        owner_id,
-        production_uid,
-        config,
-        identity,
-        conditions,
-    )?;
-    if job.remaining_ms == 0 && draft.state.jobs.iter().any(|live| live.id == job.id) {
-        // Expected output blocks retain paid ready work; other errors reject the whole parent.
-        attempt_completion_in(draft, &job.id, config, identity, execution)?;
-    }
-    Ok(job)
-}
-
-/// Admission returns before synchronous completion: captured owner/input temporaries must
-/// leave the native stack before a bounded nested Order can admit its next paid Job.
-fn admit_paid_line(
     draft: &mut RuntimeDraft,
     owner_id: &str,
     production_uid: &str,

@@ -7,7 +7,7 @@ catalog or presentation authority.
 
 The core supports the five saved scalar controls, Production start and fixed-step replay:
 Self Counter payments, complete disjoint Board material allocation, recursive Inventory
-destruction, paid Job creation, immediate zero-duration completion and ordered committed
+destruction, paid Job creation, Tick-only completion for all durations and ordered committed
 events. Jobs, Item Intervals and Reactions share every authored Outcome variant through
 sequences, Chance rolls and weighted alternatives. This includes nested paid Orders,
 Move and Apply/Receive, fresh Item placement and exact Self relocation, lifecycle cleanup,
@@ -64,7 +64,7 @@ final state, then advances the sequence once. Event-free unchanged work publishe
 
 Production resolves start-only Available, Run while and every input before busy-owner admission.
 Both gates use captured Condition facts for nested Order; paid work subsequently rechecks only
-live Run while. Immediate zero-duration completion does not recheck gates after payment. Repeated Self
+live Run while, including ready zero-duration Jobs. Start pays and creates work without applying its output. Repeated Self
 costs share an integer-hundredths budget above the authored minimum. Material reach is
 Chebyshev; preference is Chebyshev distance, y, x and ID. One stable narrow-first matching uses
 alternating paths across overlapping selectors. Self and other Spaces cannot supply
@@ -162,7 +162,7 @@ complete State, commit sequences, result/error tags and the entire ordered event
 including exact removed Runtime snapshots. Identity entropy is aligned explicitly;
 no Job IDs, revisions or terminal snapshots are erased to manufacture equality. Rust's
 paid State also passes the current TS save hydration boundary.
-[completion-shadow.ts](completion-shadow.ts) compares continuous instant/timed completion,
+[completion-shadow.ts](completion-shadow.ts) compares continuous zero/timed Tick completion,
 post-clock continuation, pause/resume and background work, grouped and separately published
 steps, and a blocked Drop followed by material cleanup and successful retry. It also passes
 the resulting saved State through current TS hydration.
@@ -226,7 +226,7 @@ under [test/engine-rust](../test/engine-rust):
 - lighting_conditions.rs: pinned sources/time versus context environment, HDR/black/color
   thresholds and exact daily/midnight/handoff point windows.
 - job_completion.rs: complete blocked output rollback, paid retry/restore randomness,
-  synchronous zero-duration payment and pinned table gates.
+  deferred zero-duration payment and pinned completion gates.
 - tick.rs: post-clock frozen continuation, UTF-16 background rotation across save/load and
   complete budget rollback when a later step reaches an unported phase.
 - intervals.rs: consumed blocked/unavailable pulses, fresh/moved owner timing, saved UID
@@ -239,8 +239,8 @@ under [test/engine-rust](../test/engine-rust):
   destination capacity, initialized complete-cohort placement and unchanged addressed targets.
 - lifecycle_interaction.rs: same-cell replacement, transient/persistent codec separation,
   two-branch author/Self contexts, acknowledgement rollback and mandatory subject retirement.
-- order_outcomes.rs: captured population and gates with live payments, bounded immediate
-  recursion with a fresh paid retry, and two-dimensional material selection/cleanup.
+- order_outcomes.rs: captured population and gates with live payments, deferred chained
+  Jobs across frozen Tick cohorts, and two-dimensional material selection/cleanup.
 
 The shared [production-start.json](../test/engine-rust/production-start.json) is synthetic
 current-format content used by native tests and actual WASM comparison. No fixture depends

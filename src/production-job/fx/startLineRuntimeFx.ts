@@ -1,28 +1,20 @@
 import type { LineRun } from "~/production-job/type/LineRun";
 import { Effect } from "effect";
-import { NonExhaustiveError } from "ts-pattern";
 import type { EngineFact } from "~/game-event/type/EngineFact";
-import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
-import type { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import type { OutcomeRuntimeError } from "~/outcome/context/OutcomeRuntimeFx";
-import type { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { applyLineInputsFx } from "~/production-input/fx/applyLineInputsFx";
 import { createJobIdFx } from "~/production-job/fx/createJobIdFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
-import { attemptJobCompletionFx } from "~/production-job/fx/attemptJobCompletionFx";
 import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 
-/** Complete payment and paid work publish together. Instant work settles now;
- * a blocked output keeps that paid ready Job for ordinary completion retry. */
-export const startLineRuntimeFx: (
-	props: LineRun.StartProps,
-) => Effect.Effect<
-	LineRun.StartResult,
-	OutcomeRuntimeError | LineRunUnavailableError,
-	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
-> = Effect.fnUntraced(function* ({ ownerItemId, productionUid, runtime, ...context }) {
+/** Start pays the complete recipe and creates work; every Job completes through Tick. */
+export const startLineRuntimeFx = Effect.fnUntraced(function* ({
+	ownerItemId,
+	productionUid,
+	runtime,
+	...context
+}: LineRun.StartProps) {
 	const resolution = yield* resolveLineStartFx({
 		ownerItemId,
 		productionUid,
@@ -84,48 +76,9 @@ export const startLineRuntimeFx: (
 		},
 		...paid.facts,
 	];
-	if (job.remainingMs !== 0)
-		return {
-			job,
-			runtime: paid.runtime,
-			facts,
-		};
-	const completion = yield* attemptJobCompletionFx({
-		jobId: job.id,
+	return {
+		job,
 		runtime: paid.runtime,
-	}).pipe(
-		Effect.catchTags({
-			JobNotFoundError: (error) => Effect.die(error),
-			JobNotReadyError: (error) => Effect.die(error),
-		}),
-	);
-	switch (completion.type) {
-		case "blocked": {
-			return {
-				job,
-				runtime: paid.runtime,
-				facts,
-			};
-		}
-		case "completed": {
-			return {
-				job,
-				runtime: completion.runtime,
-				facts: [
-					...facts,
-					{
-						type: "job:completed",
-						space: owner.location.space,
-						jobId: job.id,
-						ownerItemId,
-						itemUid: owner.item.uid,
-						productionUid,
-					},
-					...completion.facts,
-				] satisfies readonly EngineFact[],
-			};
-		}
-		default:
-			throw new NonExhaustiveError(completion satisfies never);
-	}
+		facts,
+	};
 });

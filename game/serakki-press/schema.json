@@ -2459,7 +2459,7 @@
 				"productionUid"
 			],
 			"additionalProperties": false,
-			"description": "Immediately start one exact Production Line on an idle Item with complete inputs and Available. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
+			"description": "Immediately start one exact Production Line on an idle Item with complete inputs, Available and Run while. Acceptance creates paid work; completion, including zero duration, waits for an eligible Tick. Self uses the captured execution subject while it exists. Query tries Board Items of the selected definition within reach, nearest first. A successful start pays inputs atomically and creates paid work; refusal retains no intent. If no candidate can start, the owning attempt is blocked."
 		},
 		"ExactItemTargetSchema": {
 			"oneOf": [
@@ -3529,7 +3529,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"runtimeMs": {
-					"description": "Fixed work time in whole milliseconds, captured when a Job starts.",
+					"description": "Fixed work time in whole milliseconds, captured when a Job starts. Every Job completes in an eligible Tick; zero needs no work time but still waits for that Tick.",
 					"$ref": "urn:serakki:schema:project#/$defs/TimeSchema"
 				},
 				"ui": {

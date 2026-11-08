@@ -184,9 +184,13 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			fixture: movement,
 			operations: [
 				startFn("mover", "walk-contact"),
+				advanceFn(1),
 				startFn("mover", "walk-carrier"),
+				advanceFn(1),
 				startFn("mover", "walk-contact"),
+				advanceFn(1),
 				startFn("mover", "walk-contact"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				const mover = state.items.find((item) => item.id === "mover");
@@ -209,7 +213,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 					state.items.find((item) => item.id === "remote-goal")?.location.space,
 					remote,
 				);
-				assert.deepEqual(state.jobs, movement.state.jobs);
+				assert.deepEqual(state.jobs, []);
 			},
 		},
 		{
@@ -217,13 +221,15 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			fixture: late,
 			operations: [
 				startFn("mover", "late-placement"),
-				startFn("mover", "late-placement"),
-				startFn("carrier", "leave-home"),
 				advanceFn(1),
+				startFn("mover", "late-placement"),
+				advanceFn(1),
+				startFn("carrier", "leave-home"),
+				advanceFn(2),
 			],
 			assertFinal: (state) => {
 				assert.equal(state.jobs.length, 0);
-				assert.equal(state.time, 720.0375);
+				assert.equal(state.time, 720.15);
 				assert.deepEqual(state.items.find((item) => item.id === "mover")?.location, {
 					scope: "board",
 					space: home,
@@ -253,12 +259,19 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			fixture: destinations,
 			operations: [
 				startFn("mover", "visit-carrier"),
+				advanceFn(50),
 				startFn("mover", "visit-carrier"),
+				advanceFn(50),
 				startFn("mover", "visit-carrier"),
+				advanceFn(50),
 				startFn("mover", "go-previous"),
+				advanceFn(50),
 				startFn("mover", "go-global"),
+				advanceFn(50),
 				startFn("mover", "open-inventory"),
+				advanceFn(50),
 				startFn("mover", "positioned-drop"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				const mover = state.items.find((item) => item.id === "mover");
@@ -300,7 +313,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 						undefined,
 					],
 				);
-				assert.deepEqual(state.jobs, destinations.state.jobs);
+				assert.deepEqual(state.jobs, []);
 				assert.equal(state.currentSpace, home);
 				assert.equal(state.previousSpace, nestedRoom);
 			},
@@ -310,7 +323,9 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			fixture: contactRetry,
 			operations: [
 				startFn("mover", "retry-positioned"),
+				advanceFn(1),
 				startFn("mover", "retry-positioned"),
+				advanceFn(1),
 				{
 					op: "cheat.setEnabled",
 					payload: {
@@ -329,7 +344,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 				assert.equal(state.time, 900.0375);
 				assert.equal(state.jobs.length, 2);
 				assert.equal(state.jobs[0]?.id, "carrier-job");
-				assert.equal(state.jobs[0]?.remainingMs, 300);
+				assert.equal(state.jobs[0]?.remainingMs, 100);
 				assert.equal(state.jobs[1]?.ownerItemId, "mover");
 				assert.equal(state.jobs[1]?.remainingMs, 0);
 				assert.equal(state.items.filter((item) => item.location.space === fresh).length, 3);
@@ -351,6 +366,7 @@ export const runMovementShadowFx = Effect.fn("runMovementShadowFx")(function* (i
 			fixture: retired,
 			operations: [
 				startFn("mover", "replace-then-move"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.ok(!state.items.some((item) => item.id === "mover"));

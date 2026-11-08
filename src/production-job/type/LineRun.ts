@@ -1,8 +1,6 @@
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { JobSchema } from "~/production-job/schema/JobSchema";
-import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { TimeSchema } from "~/game-value/schema/TimeSchema";
 import type { InputRun } from "~/production-input/type/InputRun";
@@ -17,11 +15,6 @@ export namespace LineRun {
 		readonly conditionRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
-	}
-	export interface StartResult {
-		readonly job: JobSchema.Type;
-		readonly runtime: RuntimeSchema.Type;
-		readonly facts: readonly EngineFact[];
 	}
 
 	export interface Plan {

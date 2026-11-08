@@ -34,6 +34,11 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	materialInput: unknown,
 ) {
 	const orders = OutcomeFixtureSchema.parse(orderInput);
+	const ready = orders.config.items.machine?.conditions.find(({ uid }) => uid === "ready")?.root;
+	assert.ok(ready?.type === "group");
+	for (const rule of ready.children) {
+		if (rule.type === "time") rule.max = 720.1;
+	}
 	addOutcomeLineFn(orders, "controller", "twice", [
 		{
 			type: "item",
@@ -107,6 +112,12 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	]);
 
 	const contact = OutcomeFixtureSchema.parse(lifecycleInput);
+	contact.state.currentSpace = '["global","home"]';
+	const oldTime = contact.config.items.source?.conditions.find(
+		({ uid }) => uid === "old-time",
+	)?.root;
+	assert.ok(oldTime?.type === "time");
+	oldTime.max = 720.1;
 	addOutcomeLineFn(contact, "source", "contact", [
 		{
 			type: "time",
@@ -138,6 +149,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 		},
 	]);
 	const removal = OutcomeFixtureSchema.parse(lifecycleInput);
+	removal.state.currentSpace = '["global","home"]';
 	const removeRule = removal.config.items.source?.interactions?.[0];
 	assert.ok(removeRule);
 	removeRule.receiver = {
@@ -152,6 +164,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 		targetMove,
 	]);
 	const blocked = OutcomeFixtureSchema.parse(lifecycleInput);
+	blocked.state.currentSpace = '["global","home"]';
 	const blockedRule = blocked.config.items.source?.interactions?.[0];
 	assert.ok(blockedRule);
 	blockedRule.receiver = {
@@ -188,15 +201,16 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: orders,
 			operations: [
 				startFn("controller", "twice"),
+				advanceFn(2),
 			],
 			assertFinal: (state) => {
-				assert.equal(state.time, 900);
+				assert.equal(state.time, 900.0375);
 				const selected = state.items.find((item) => item.id === "b");
-				assert.equal(selected?.counters?.charge?.value, 0);
-				assert.equal(selected?.counters?.marks?.value, 2);
+				assert.equal(selected?.counters?.charge?.value, 1);
+				assert.equal(selected?.counters?.marks?.value, 1);
 				assert.equal(
 					state.items.find((item) => item.id === "a")?.counters?.charge?.value,
-					2,
+					1,
 				);
 				const newborn = state.items.find(
 					(item) =>
@@ -235,7 +249,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			},
 		},
 		{
-			name: "nested-order-shared-budget-and-fresh-outer-retry",
+			name: "self-order-keeps-next-tick-work-outside-current-cohort",
 			fixture: cycle,
 			operations: [
 				startFn("controller", "cycle"),
@@ -253,7 +267,9 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: playlist,
 			operations: [
 				startFn("controller", "named"),
+				advanceFn(1),
 				startFn("controller", "global"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => assert.equal(state.currentPlaylistUid, undefined),
 		},
@@ -272,7 +288,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 					state.items.find((item) => item.id === "target")?.counters?.charge?.value,
 					5,
 				);
-				assert.equal(state.time, 900.0375);
+				assert.equal(state.time, 900);
 			},
 		},
 		{
@@ -280,6 +296,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: replacement,
 			operations: [
 				startFn("source", "replace"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				assert.ok(
@@ -290,13 +307,8 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 				assert.equal(successor?.interactionSequence, undefined);
 				assert.equal(successor?.inventories, undefined);
 				assert.equal(state.currentSpace, '["global","home"]');
-				assert.deepEqual(
-					state.jobs.map((job) => job.id),
-					[
-						"target-job",
-					],
-				);
-				assert.equal(state.time, 850);
+				assert.deepEqual(state.jobs, []);
+				assert.equal(state.time, 851.65);
 			},
 		},
 		{
@@ -304,6 +316,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: removal,
 			operations: [
 				startFn("source", "remove-contact"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.ok(state.items.every((item) => item.id !== "target"));
@@ -366,6 +379,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 			fixture: largeMaterial,
 			operations: [
 				startFn("owner", "pick"),
+				advanceFn(1),
 				{
 					op: "cheat.setEnabled",
 					payload: {

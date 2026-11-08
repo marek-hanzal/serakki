@@ -1,5 +1,3 @@
-import type { LineRun } from "~/production-job/type/LineRun";
-import type { LineRunUnavailableError } from "~/production-job/error/LineRunUnavailableError";
 import type { MoveBlockedError } from "~/item-move/error/MoveBlockedError";
 import type { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { OrderReferenceError } from "~/outcome/error/OrderReferenceError";
@@ -66,17 +64,10 @@ interface OutcomeRuntimeFxService {
 		OutcomeRuntimeError,
 		GameConfigFx | RuntimeFx | OutcomeRuntimeFx
 	>;
-	readonly startProductionFx: (
-		props: LineRun.StartProps,
-	) => Effect.Effect<
-		LineRun.StartResult,
-		OutcomeRuntimeError | LineRunUnavailableError,
-		GameConfigFx | RuntimeFx | OutcomeRuntimeFx
-	>;
 }
 
 /**
- * Binds recursive Outcome → interaction/Production → Outcome settlement.
+ * Binds recursive Move Outcome → interaction → Outcome settlement.
  * The Runtime layer supplies the concrete operations once; this contract imports
  * only their domain values, so neither runtime nor type imports form a cycle.
  */

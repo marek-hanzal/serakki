@@ -88,8 +88,9 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
  * World time earns its quantum first; later explicit assignments win, including
  * assignments equal to step-start time. The clock jump earns no simulation work.
  * Frozen Jobs settle by stable ID, followed by Item intervals.
- * New work starts in its owning command or Outcome and earns time from the next step.
- * Nested Outcomes complete inside their caller's draft, never in a later Tick.
+ * New work starts in its owning command or Outcome and joins the next eligible step,
+ * including ready zero-duration work. Each admitted Outcome settles in its caller's draft;
+ * an Order only starts paid work and never completes that Job inline.
  * Reaction waves observe those results before navigation history settles.
  * Navigation history settles once before the next replayed step.
  */

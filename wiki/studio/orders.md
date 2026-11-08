@@ -45,7 +45,7 @@ Recipient Conditions use the attempt's pinned starting facts and captured physic
 
 ## Start and completion
 
-Success means paid work has started, not that its output has been delivered. Timed work earns time from a later simulation step. Zero-duration work attempts its output immediately; nested Orders share the existing bounded Outcome allowance. A blocked output retains the already-paid ready Job for normal retry, with no second payment or refund.
+Success means paid work has started, not that its output has been delivered. All work completes in a later eligible simulation step, including zero-duration recipes. An Order never completes its recipe inline, so its output cannot supply a later sibling in the same attempt. A blocked output retains the already-paid ready Job for normal retry, with no second payment or refund.
 
 No recipient starting blocks the caller's complete attempt. A later blocking Outcome also rolls back a provisional start, payments and ticket removal; it does not backtrack to another recipient. After a successful outer commit, later independent cancellation does not refund a consumed ticket.
 

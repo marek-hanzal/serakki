@@ -28,7 +28,7 @@ export const ProductionLineSchema = z
 		),
 		artwork: IdSchema.optional().describe("Optional Artwork shown for this Production Line."),
 		runtimeMs: TimeSchema.describe(
-			"Fixed work time in whole milliseconds, captured when a Job starts.",
+			"Fixed work time in whole milliseconds, captured when a Job starts. Every Job completes in an eligible Tick; zero needs no work time but still waits for that Tick.",
 		),
 		ui: z
 			.enum([

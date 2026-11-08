@@ -73,7 +73,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 								<field.DurationField
 									label="Duration (mm:ss)"
 									step={100}
-									description="Fixed work time captured when the job starts. Run while independently controls pause and resume."
+									description="Fixed work time captured at start. All Jobs finish on an eligible simulation step, including 00:00. Run while controls pause and resume."
 								/>
 							)}
 						</group.AppField>

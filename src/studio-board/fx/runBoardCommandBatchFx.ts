@@ -258,7 +258,7 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 							ownerItemId,
 							productionUid: request.productionUid,
 						},
-						text: `Started Job ${readSingleLineValueFn(request.jobId)} on item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. Inputs were paid atomically; instant work may already have completed.`,
+						text: `Started Job ${readSingleLineValueFn(request.jobId)} on item instance ${readSingleLineValueFn(ownerItemId)}, line ${readSingleLineValueFn(request.productionUid)}. Inputs were paid atomically; completion waits for an eligible Tick.`,
 					};
 				}
 				case "cancel_job": {

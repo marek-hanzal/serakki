@@ -82,7 +82,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 			yield* spawnFx("moving", "owner", 0);
 			yield* spawnFx("receiver", "portal", 1);
 			const before = yield* readFx;
-			// One explicit engine transaction retains event-time origins across both starts and completion.
+			// One explicit engine transaction retains event-time origins across both deferred completions.
 			yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const transported = yield* startLineRuntimeFx({
@@ -90,10 +90,14 @@ it("keeps each completion at its event-time Space after portal transport and own
 						productionUid: "run",
 						runtime,
 					});
+					const arrived = yield* replayRuntimeStepsFx({
+						runtime: transported.runtime,
+						elapsedMs: BackgroundSimulationWindowMs,
+					});
 					const working = yield* startLineRuntimeFx({
 						ownerItemId: "moving",
 						productionUid: "work",
-						runtime: transported.runtime,
+						runtime: arrived.runtime,
 					});
 					const completed = yield* replayRuntimeStepsFx({
 						runtime: working.runtime,
@@ -104,6 +108,7 @@ it("keeps each completion at its event-time Space after portal transport and own
 						completed.runtime,
 						[
 							...transported.facts,
+							...arrived.facts,
 							...working.facts,
 							...completed.facts,
 						],

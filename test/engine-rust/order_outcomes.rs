@@ -59,11 +59,13 @@ fn counter(state: &CheckpointState, item_id: &str, uid: &str) -> i64 {
         .hundredths()
 }
 
-// TS Order tests do not prove Rust's snapshot/live split: a fresh nearer machine is excluded,
-// a busy captured candidate is skipped, and two starts use captured gates but live payments.
+// Rust must preserve pinned Order gates/populations while live busy admission selects
+// distinct machines; newly admitted zero-duration Jobs cannot finish in the same Tick cohort.
 #[test]
 fn orders_keep_captured_population_conditions_and_origin_while_paying_live_inputs() {
     let mut source = source();
+    source["config"]["items"]["machine"]["conditions"][0]["root"]["children"][1]["max"] =
+        json!(721);
     let order = json!({"type":"order","target":{"type":"query","itemUid":"machine","distance":"any"},"productionUid":"spend"});
     add_line(
         &mut source,
@@ -74,7 +76,13 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
         ]),
     );
     let mut engine = engine(source);
-    let applied = engine.apply(&start("controller", "twice"));
+    let started = engine.apply(&start("controller", "twice"));
+    assert!(matches!(started.outcome, Outcome::Ok { .. }));
+    assert!(matches!(
+        started.events.as_slice(),
+        [GameEvent::JobStarted(_)]
+    ));
+    let applied = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
     assert!(matches!(applied.outcome, Outcome::Ok { .. }));
     assert_eq!(
         applied
@@ -82,17 +90,17 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
             .iter()
             .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
             .count(),
-        3
+        1
     );
     let state = &engine.checkpoint().state;
     assert_eq!(f64::from(state.time), 900.0);
     assert_eq!(
         (counter(state, "b", "charge"), counter(state, "b", "marks")),
-        (0, 200)
+        (100, 0)
     );
     assert_eq!(
         (counter(state, "a", "charge"), counter(state, "c", "charge")),
-        (200, 200)
+        (100, 200)
     );
     let newborn = state
         .items
@@ -101,14 +109,38 @@ fn orders_keep_captured_population_conditions_and_origin_while_paying_live_input
         .unwrap();
     assert_eq!(newborn.location.position.x, 0);
     assert_eq!(counter(state, &newborn.id, "charge"), 200);
+    assert_eq!(state.jobs.len(), 3);
+    assert_eq!(
+        state
+            .jobs
+            .iter()
+            .filter(|job| job.remaining_ms == 0)
+            .count(),
+        2
+    );
+    let completed = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
+    assert!(matches!(completed.outcome, Outcome::Ok { .. }));
+    assert_eq!(
+        completed
+            .events
+            .iter()
+            .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
+            .count(),
+        2
+    );
+    let state = &engine.checkpoint().state;
+    assert_eq!(
+        (counter(state, "a", "marks"), counter(state, "b", "marks")),
+        (100, 100)
+    );
     assert_eq!(state.jobs.len(), 1);
     assert_eq!(state.jobs[0].id, "c-job");
 }
 
-// A separately allocated budget would recurse indefinitely or publish too much nested paid
-// work. The Rust core must share exactly one allowance and renew it only at the next attempt.
+// A self-ordering zero recipe replaces its paid work only once per frozen Tick cohort.
+// Eager completion would recurse or issue multiple identities in the admitting command.
 #[test]
-fn nested_zero_duration_orders_share_the_outer_allowance_and_retry_with_a_fresh_budget() {
+fn zero_duration_order_chains_advance_one_job_per_tick_without_recursive_admission() {
     let mut source = source();
     add_line(
         &mut source,
@@ -120,22 +152,10 @@ fn nested_zero_duration_orders_share_the_outer_allowance_and_retry_with_a_fresh_
     let mut engine = engine(source);
     let applied = engine.apply(&start("controller", "cycle"));
     assert!(matches!(applied.outcome, Outcome::Ok { .. }));
-    assert_eq!(
-        applied
-            .events
-            .iter()
-            .filter(|event| matches!(event, GameEvent::JobStarted(_)))
-            .count(),
-        129
-    );
-    assert_eq!(
-        applied
-            .events
-            .iter()
-            .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
-            .count(),
-        128
-    );
+    assert!(matches!(
+        applied.events.as_slice(),
+        [GameEvent::JobStarted(_)]
+    ));
     let ready = engine
         .checkpoint()
         .state
@@ -143,39 +163,38 @@ fn nested_zero_duration_orders_share_the_outer_allowance_and_retry_with_a_fresh_
         .iter()
         .find(|job| job.owner_item_id == "controller")
         .unwrap();
-    assert_eq!(
-        (ready.id.as_str(), ready.remaining_ms),
-        ("job:orders:129", 0)
-    );
-    let applied = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
-    assert!(matches!(applied.outcome, Outcome::Ok { .. }));
-    assert_eq!(
-        applied
-            .events
+    assert_eq!((ready.id.as_str(), ready.remaining_ms), ("job:orders:1", 0));
+    for sequence in 2..=3 {
+        let applied = engine.apply(r#"{"op":"simulation.advance","payload":{"steps":1}}"#);
+        assert!(matches!(applied.outcome, Outcome::Ok { .. }));
+        assert_eq!(
+            applied
+                .events
+                .iter()
+                .filter(|event| matches!(event, GameEvent::JobStarted(_)))
+                .count(),
+            1
+        );
+        assert_eq!(
+            applied
+                .events
+                .iter()
+                .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
+                .count(),
+            1
+        );
+        let ready = engine
+            .checkpoint()
+            .state
+            .jobs
             .iter()
-            .filter(|event| matches!(event, GameEvent::JobStarted(_)))
-            .count(),
-        128
-    );
-    assert_eq!(
-        applied
-            .events
-            .iter()
-            .filter(|event| matches!(event, GameEvent::JobCompleted(_)))
-            .count(),
-        128
-    );
-    let ready = engine
-        .checkpoint()
-        .state
-        .jobs
-        .iter()
-        .find(|job| job.owner_item_id == "controller")
-        .unwrap();
-    assert_eq!(
-        (ready.id.as_str(), ready.remaining_ms),
-        ("job:orders:257", 0)
-    );
+            .find(|job| job.owner_item_id == "controller")
+            .unwrap();
+        assert_eq!(
+            (ready.id.as_str(), ready.remaining_ms),
+            (format!("job:orders:{sequence}").as_str(), 0)
+        );
+    }
 }
 
 // Existing one-row worlds cannot distinguish Manhattan from the current TS material order.

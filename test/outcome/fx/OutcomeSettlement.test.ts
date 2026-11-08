@@ -414,6 +414,9 @@ describe("Outcome settlement", () => {
 				yield* startActionLineFx({
 					ownerItemId: "owner-live",
 				});
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 100,
+				});
 				const transitions = yield* CommittedTransitionsFx;
 				return yield* transitions.read;
 			}).pipe(

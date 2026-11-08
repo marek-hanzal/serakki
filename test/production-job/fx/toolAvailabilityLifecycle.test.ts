@@ -62,7 +62,7 @@ const config = GameConfigSchema.parse({
 						title: "Work",
 						available: "start-energy",
 						runWhile: "tool",
-						runtimeMs: 2000,
+						runtimeMs: 0,
 						input: [
 							{
 								type: "counter",
@@ -86,6 +86,12 @@ const config = GameConfigSchema.parse({
 			},
 		},
 	},
+});
+const zeroLine = config.items.forge.production!.lines[0];
+config.items.forge.production!.lines.push({
+	...zeroLine,
+	uid: "work-timed",
+	runtimeMs: 2000,
 });
 const boardFn = (x: number, y = 0) => ({
 	scope: "board" as const,
@@ -157,22 +163,28 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			});
 			expect(yield* readRuntimeFx()).toEqual(beforeRefusal);
 			yield* moveToolFx(1);
-			for (const ownerItemId of [
-				"owner:a",
-				"owner:b",
-			])
+			for (const [ownerItemId, productionUid] of [
+				[
+					"owner:a",
+					"work",
+				],
+				[
+					"owner:b",
+					"work-timed",
+				],
+			] as const)
 				yield* startProductionLineFx({
 					ownerItemId,
-					productionUid: "work",
+					productionUid,
 				});
 			const started = yield* readRuntimeFx();
 			expect(started.jobs).toHaveLength(2);
 			expect(started.jobs.map(({ durationMs }) => durationMs)).toEqual([
-				2000,
+				0,
 				2000,
 			]);
 			expect(started.jobs.map(({ remainingMs }) => remainingMs)).toEqual([
-				2000,
+				0,
 				2000,
 			]);
 			expect(started.items.some(({ item }) => item.uid === "water")).toBe(false);
@@ -213,14 +225,12 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			});
 			expect((yield* readRuntimeFx()).jobs.map(({ remainingMs }) => remainingMs)).toEqual([
 				1900,
-				1900,
 			]);
 			yield* moveToolFx(4, 1);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,
 			});
 			expect((yield* readRuntimeFx()).jobs.map(({ remainingMs }) => remainingMs)).toEqual([
-				1900,
 				1900,
 			]);
 			yield* spawnItemFx({
@@ -232,9 +242,12 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				elapsedMs: 100,
 			});
 			const resumed = yield* readRuntimeFx();
-			expect(resumed.jobs.map(({ id }) => id)).toEqual(started.jobs.map(({ id }) => id));
+			expect(resumed.jobs.map(({ id }) => id)).toEqual(
+				started.jobs
+					.filter(({ ownerItemId }) => ownerItemId === "owner:b")
+					.map(({ id }) => id),
+			);
 			expect(resumed.jobs.map(({ remainingMs }) => remainingMs)).toEqual([
-				1800,
 				1800,
 			]);
 			expect(

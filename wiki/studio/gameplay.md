@@ -33,7 +33,7 @@ The Interval's **Available** Condition gates each pulse. A failed requirement sp
 
 ## Configure Production
 
-Open **Behavior → Production → Enable → View Production Lines → Create Production action**. Choose **Outcomes** for an instant action with an empty direct sequence, or **Line** to start a timed recipe with Inputs. Both create a Production recipe.
+Open **Behavior → Production → Enable → View Production Lines → Create Production action**. Choose **Outcomes** for a zero-duration recipe with an empty direct sequence, or **Line** to start a timed recipe with Inputs. Both create a Production recipe.
 
 Each recipe has a fixed **Duration**, **Available**, **Run while** and **Visible**. Start captures its duration. Available is required only to start. Run while is required to start and continue work; work pauses while false and resumes when true. Visible controls display. Leave a Condition unset to permit it.
 

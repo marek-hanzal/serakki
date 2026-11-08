@@ -5,6 +5,7 @@ use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
 use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
 use serakki_engine_experiment::game_random::SeededRandom;
 use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
+use serakki_engine_experiment::game_tick::replay;
 use serakki_engine_experiment::job_completion::{CompletionStatus, attempt_completion};
 use serakki_engine_experiment::production_job::start_line;
 use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
@@ -43,22 +44,36 @@ fn charge(state: &CheckpointState) -> i64 {
 // This new Rust boundary must not re-read a changed Counter/time gate or lose zero-work receipts.
 #[test]
 fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
-    let (config, initial) = fixture(source());
+    let mut source = source();
+    source["config"]["items"]["forge"]["conditions"][2]["root"]["max"] = json!(721);
+    let (config, initial) = fixture(source);
     let mut runtime = Runtime::new(initial, "session").unwrap();
     let mut identity = RuntimeIdentity::new("instant");
     let job = runtime
         .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
         .unwrap();
     assert_eq!((job.duration_ms, job.remaining_ms), (0, 0));
-    assert!(runtime.checkpoint().state.jobs.is_empty());
+    assert_eq!(
+        runtime.checkpoint().state.jobs.as_slice(),
+        std::slice::from_ref(&job)
+    );
     assert_eq!(runtime.checkpoint().sequence, 1);
+    assert_eq!(charge(&runtime.checkpoint().state), 400);
+    assert_eq!(f64::from(runtime.checkpoint().state.time), 720.0);
+    assert!(matches!(runtime.events(), [
+        GameEvent::JobStarted(start), GameEvent::CounterChanged { .. },
+    ] if start.job_id == job.id));
+    runtime
+        .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
+        .unwrap();
+    assert!(runtime.checkpoint().state.jobs.is_empty());
+    assert_eq!(runtime.checkpoint().sequence, 2);
     assert_eq!(charge(&runtime.checkpoint().state), 800);
     assert_eq!(f64::from(runtime.checkpoint().state.time), 100.0);
     assert!(matches!(runtime.events(), [
-        GameEvent::JobStarted(start), GameEvent::CounterChanged { .. },
         GameEvent::JobCompleted(completed), GameEvent::CounterChanged { .. },
         GameEvent::CounterChanged { .. }, GameEvent::CounterChanged { .. },
-    ] if start.job_id == job.id && completed.job_id == job.id));
+    ] if completed.job_id == job.id));
     let changes: Vec<_> = runtime
         .events()
         .iter()
@@ -73,7 +88,7 @@ fn zero_duration_pays_once_and_resolves_all_gates_before_ordered_application() {
             }
         })
         .collect();
-    assert_eq!(changes, [(500, 400), (400, 500), (500, 700), (700, 800)]);
+    assert_eq!(changes, [(400, 500), (500, 700), (700, 800)]);
     let draw = runtime
         .transact(|_, _, random| Ok(random.next_u64()))
         .unwrap();
@@ -226,10 +241,10 @@ fn blocked_ready_output_discards_every_partial_effect_and_retries_without_paymen
     );
 }
 
-// Invalid output configuration is not a retryable block. Its failure must reject the whole
-// zero-start payment and provisional Job instead of retaining work that can never progress.
+// Invalid output configuration is discovered at completion. It must reject the whole Tick
+// without reversing an earlier accepted payment or disguising the error as an output block.
 #[test]
-fn invalid_output_condition_rejects_the_parent_instead_of_retaining_blocked_work() {
+fn invalid_output_condition_rejects_the_tick_and_preserves_the_prior_paid_job() {
     let mut source = source();
     source["config"]["items"]["forge"]["conditions"]
         .as_array_mut()
@@ -244,8 +259,15 @@ fn invalid_output_condition_rejects_the_parent_instead_of_retaining_blocked_work
     let (config, initial) = fixture(source);
     let mut runtime = Runtime::new(initial.clone(), "errors").unwrap();
     let mut identity = RuntimeIdentity::new("errors");
-    let error = runtime
+    let job = runtime
         .transact(|_, draft, _| start_line(draft, "owner", "instant", &config, &mut identity))
+        .unwrap();
+    let paid = runtime.checkpoint().clone();
+    let paid_events = runtime.events().to_vec();
+    assert_eq!(paid.state.jobs, [job]);
+    assert_eq!(charge(&paid.state), 400);
+    let error = runtime
+        .transact_settled(|_, draft, _| replay(draft, 100, &config, &mut identity))
         .unwrap_err();
     assert!(
         matches!(&error.kind, ErrorKind::Domain(domain) if matches!(domain.as_ref(),
@@ -253,8 +275,8 @@ fn invalid_output_condition_rejects_the_parent_instead_of_retaining_blocked_work
             if counter_uid == "missing"
         ))
     );
-    assert_eq!(runtime.checkpoint(), &initial);
-    assert!(runtime.events().is_empty());
+    assert_eq!(runtime.checkpoint(), &paid);
+    assert_eq!(runtime.events(), paid_events);
 }
 
 // TS dies on corrupt canonical paid work. A native recoverable error would allow a caller

@@ -2,13 +2,15 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
+import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { configFn, prepareFx, attemptFx, productionUid } from "./OrderOutcome.test/fixture";
 
-it("bounds recursive zero-time Orders while retaining already-paid blocked work", () => {
+it("defers a self-ordering zero-duration Job to one completion per Tick cohort", () => {
 	const config = configFn();
 	const line = config.items.forge.production!.lines.find(({ uid }) => uid === productionUid)!;
+	config.items.water.reactions = undefined;
 	line.runtimeMs = 0;
 	line.input = [];
 	line.outcome = {
@@ -23,37 +25,50 @@ it("bounds recursive zero-time Orders while retaining already-paid blocked work"
 			},
 		],
 	};
+	let identities = 0;
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* prepareFx();
-			const before = yield* readRuntimeFx();
-			let identities = 0;
-			const applied = yield* attemptFx(config, before).pipe(
-				Effect.provideService(
-					RuntimeIdentityFx,
-					Effect.sync(() => `instant:${++identities}`),
-				),
-			);
+			identities = 0;
+			const applied = yield* attemptFx(config, yield* readRuntimeFx());
+			if (applied.type === "block") throw new Error("Expected accepted zero-duration work.");
+			expect(identities).toBe(1);
+			const first = yield* advanceRuntimeStepFx(applied.runtime);
+			expect(identities).toBe(2);
+			const second = yield* advanceRuntimeStepFx(first.runtime);
 			return {
 				applied,
-				identities,
+				first,
+				second,
 			};
 		}).pipe(
 			useGameFx({
 				config,
 			}),
+			Effect.provideService(
+				RuntimeIdentityFx,
+				Effect.sync(() => `deferred:${++identities}`),
+			),
 		),
 	);
-	expect(result.applied.type).toBe("success");
-	expect(result.identities).toBeGreaterThan(1);
-	expect(result.identities).toBeLessThanOrEqual(128);
-	expect(result.applied.runtime.jobs).toEqual([
-		expect.objectContaining({
-			ownerItemId: "near",
-			productionUid,
-			remainingMs: 0,
-		}),
-	]);
+	expect(identities).toBe(3);
+	for (const [index, step] of [
+		result.applied,
+		result.first,
+		result.second,
+	].entries()) {
+		expect(step.runtime.jobs).toEqual([
+			expect.objectContaining({
+				id: `job:deferred:${index + 1}`,
+				ownerItemId: "near",
+				productionUid,
+				remainingMs: 0,
+			}),
+		]);
+		expect(step.facts.filter(({ type }) => type === "job:completed")).toHaveLength(
+			index === 0 ? 0 : 1,
+		);
+	}
 });
 
 it("lets a ticket Interval order one factory, spend its own unit and retire without charging timed work again", () => {

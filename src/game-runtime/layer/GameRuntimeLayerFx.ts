@@ -1,5 +1,4 @@
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
-import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { Effect, Layer } from "effect";
 
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
@@ -72,7 +71,6 @@ export const GameRuntimeLayerFx = ({ config, initialRuntime }: GameRuntimeLayerP
 
 	const outcomeLayer = Layer.succeed(OutcomeRuntimeFx, {
 		applyInteractionFx: applyInteractionRuntimeFx,
-		startProductionFx: startLineRuntimeFx,
 	});
 
 	return Layer.mergeAll(

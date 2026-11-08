@@ -539,7 +539,6 @@ pub fn execute_table(
                         &table.condition_snapshot,
                         config,
                         identity,
-                        execution,
                     );
                 }
                 ResolvedOutcome::Move(movement) => {

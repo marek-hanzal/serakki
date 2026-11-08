@@ -240,6 +240,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 	);
 
 	const captured = structuredClone(spatial);
+	captured.state.currentSpace = home;
 	const capturedMachine = captured.config.items.machine;
 	assert.ok(capturedMachine);
 	const capturedLine = addGateFn(
@@ -266,7 +267,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				{
 					type: "time",
 					min: 720,
-					max: 720,
+					max: 720.1,
 				},
 			],
 		},
@@ -466,7 +467,8 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 		],
 	);
 	workLine.runWhile = "work-hours";
-	workLine.runtimeMs = 200;
+	// Clock changes are Jobs too; retain work across the Tick that closes Run while.
+	workLine.runtimeMs = 300;
 	workLine.input = [
 		{
 			type: "counter",
@@ -683,8 +685,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: spatial,
 			operations: [
 				startFn("controller", "denied"),
+				advanceFn(1),
 				startFn("controller", "observe"),
+				advanceFn(50),
 				startFn("controller", "denied"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(
@@ -699,6 +704,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: captured,
 			operations: [
 				startFn("controller", "dispatch"),
+				advanceFn(2),
 			],
 			assertFinal: (state) => {
 				assert.equal(
@@ -710,7 +716,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 					1,
 				);
 				assert.ok(state.items.every((item) => item.itemUid !== "stock"));
-				assert.equal(state.time, 900);
+				assert.equal(state.time, 900.0375);
 			},
 		},
 		{
@@ -718,6 +724,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: born,
 			operations: [
 				startFn("controller", "birth"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				const newborn = state.items.find((item) => item.itemUid === "stock");
@@ -731,6 +738,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: invalid,
 			operations: [
 				startFn("controller", "invalid-later-reference"),
+				advanceFn(1),
 				{
 					op: "cheat.setEnabled",
 					payload: {
@@ -748,8 +756,11 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: work,
 			operations: [
 				startFn("a", "night-clock"),
+				advanceFn(1),
 				startFn("controller", "work"),
+				advanceFn(1),
 				startFn("a", "day-clock"),
+				advanceFn(1),
 				startFn("controller", "work"),
 				advanceFn(1),
 				startFn("a", "night-clock"),
@@ -757,6 +768,7 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 				startFn("a", "day-clock"),
 				advanceFn(1),
 				startFn("controller", "work"),
+				advanceFn(1),
 			],
 			assertFinal: (state) => {
 				assert.equal(
@@ -771,9 +783,13 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: numeric,
 			operations: [
 				startFn("observer", "exact-lux"),
+				advanceFn(1),
 				startFn("observer", "higher-lux"),
+				advanceFn(1),
 				startFn("observer", "exact-color"),
+				advanceFn(1),
 				startFn("observer", "below-color"),
+				advanceFn(1),
 			],
 			assertFinal: (state) =>
 				assert.equal(
@@ -786,7 +802,9 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: darkness,
 			operations: [
 				startFn("observer", "dark-white"),
+				advanceFn(1),
 				startFn("observer", "dark-black"),
+				advanceFn(1),
 			],
 			assertFinal: (state) =>
 				assert.equal(
@@ -799,33 +817,52 @@ export const runConditionsShadowFx = Effect.fn("runConditionsShadowFx")(function
 			fixture: points,
 			operations: [
 				startFn("observer", "cycle"),
+				advanceFn(1),
 				startFn("observer", "noon"),
+				advanceFn(1),
 				startFn("observer", "clock:690"),
+				advanceFn(1),
 				startFn("observer", "night"),
+				advanceFn(1),
 				startFn("observer", "noon"),
+				advanceFn(1),
 				startFn("observer", "clock:720"),
+				advanceFn(1),
 				startFn("observer", "noon"),
+				advanceFn(1),
 				startFn("observer", "clock:1080"),
+				advanceFn(1),
 				startFn("observer", "evening"),
+				advanceFn(1),
 				startFn("observer", "clock:1409.9"),
+				advanceFn(1),
 				startFn("observer", "evening"),
+				advanceFn(1),
 				startFn("observer", "night"),
+				advanceFn(1),
 				startFn("observer", "clock:0.1"),
+				advanceFn(1),
 				startFn("observer", "night"),
+				advanceFn(1),
 				startFn("observer", "blue-handoff"),
+				advanceFn(1),
 				startFn("observer", "blue-point"),
 				advanceFn(2),
 				startFn("observer", "blue-point"),
 				advanceFn(1),
 				startFn("observer", "blue-point"),
+				advanceFn(1),
 				startFn("observer", "global-night"),
+				advanceFn(1),
 				startFn("observer", "initialize-global"),
+				advanceFn(1),
 				startFn("observer", "global-night"),
+				advanceFn(50),
 			],
 			assertFinal: (state) => {
 				assert.equal(
 					state.items.find((item) => item.id === "observer")?.counters?.marks?.value,
-					6,
+					7,
 				);
 				assert.equal(state.currentSpace, '["global","cycle-room"]');
 				assert.equal(state.atmosphereBySpace?.[home]?.transition, undefined);
