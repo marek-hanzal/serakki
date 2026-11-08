@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-use crate::atmosphere_state::AtmosphereStateBySpace;
+use crate::atmosphere_state::{AtmosphereStateBySpace, deserialize_states};
 use crate::counter::CounterState;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_cheat::CheatState;
@@ -23,6 +23,15 @@ where
     T: Deserialize<'de>,
 {
     T::deserialize(deserializer).map(Some)
+}
+
+fn deserialize_atmosphere_by_space<'de, D>(
+    deserializer: D,
+) -> Result<Option<AtmosphereStateBySpace>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    deserialize_states(deserializer).map(Some)
 }
 
 #[derive(Deserialize, Serialize)]
@@ -88,7 +97,7 @@ struct SavedState {
     jobs: Vec<Job>,
     #[serde(
         default,
-        deserialize_with = "deserialize_optional",
+        deserialize_with = "deserialize_atmosphere_by_space",
         skip_serializing_if = "Option::is_none"
     )]
     atmosphere_by_space: Option<AtmosphereStateBySpace>,

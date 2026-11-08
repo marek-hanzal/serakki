@@ -16,12 +16,7 @@ pub fn check(state: &CheckpointState, config: &GameConfig) -> Vec<RuntimeCheckIs
                 !config
                     .atmospheres
                     .contains_key(&transition.from_atmosphere_uid)
-                    || !transition.duration.is_finite()
-                    || transition.duration <= 0.0
-                    || transition.duration > 1440.0
-                    || !transition.elapsed.is_finite()
-                    || transition.elapsed < 0.0
-                    || transition.elapsed >= transition.duration
+                    || !transition.is_valid()
             });
         if invalid {
             issues.push(RuntimeCheckIssue::AtmosphereState {

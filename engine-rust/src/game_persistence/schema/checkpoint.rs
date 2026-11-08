@@ -2,7 +2,7 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer, ser::SerializeSeq}
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-use crate::atmosphere_state::AtmosphereStateBySpace;
+use crate::atmosphere_state::{AtmosphereStateBySpace, deserialize_states};
 use crate::game_cheat::CheatState;
 use crate::game_time::GameTime;
 use crate::job::Job;
@@ -15,6 +15,15 @@ where
     T: Deserialize<'de>,
 {
     T::deserialize(deserializer).map(Some)
+}
+
+fn deserialize_atmosphere_by_space<'de, D>(
+    deserializer: D,
+) -> Result<Option<Rc<AtmosphereStateBySpace>>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    deserialize_states(deserializer).map(|states| Some(Rc::new(states)))
 }
 
 /// Only a TS-admitted, normalized State checkpoint may bootstrap this partial backend.
@@ -52,7 +61,7 @@ pub struct CheckpointState {
     /// Snapshots pin sparse overrides; actual room or front writes detach the map.
     #[serde(
         default,
-        deserialize_with = "deserialize_optional",
+        deserialize_with = "deserialize_atmosphere_by_space",
         skip_serializing_if = "Option::is_none"
     )]
     pub atmosphere_by_space: Option<Rc<AtmosphereStateBySpace>>,

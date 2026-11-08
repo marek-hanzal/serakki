@@ -99,13 +99,7 @@ pub fn advance(state: &mut CheckpointState, spaces: &HashSet<String>) -> Result<
         let Some(transition) = &mut state.transition else {
             continue;
         };
-        if !transition.duration.is_finite()
-            || transition.duration <= 0.0
-            || transition.duration > 1440.0
-            || !transition.elapsed.is_finite()
-            || transition.elapsed < 0.0
-            || transition.elapsed >= transition.duration
-        {
+        if !transition.is_valid() {
             return Err(EngineError::new(
                 ErrorKind::InvalidRuntime,
                 "Atmosphere transition state is invalid.",

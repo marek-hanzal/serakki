@@ -1797,6 +1797,142 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 			accepted,
 		});
 	}
+	const atmosphere = fixture.config.atmospheres[0];
+	assert.ok(atmosphere);
+	const atmosphereTransitionAdmission = [];
+	for (const [name, space, atmosphereUid, transition, accepted] of [
+		[
+			"omitted-atmosphere-transition",
+			home,
+			atmosphere.uid,
+			undefined,
+			true,
+		],
+		[
+			"null-atmosphere-transition",
+			home,
+			atmosphere.uid,
+			null,
+			false,
+		],
+		[
+			"zero-duration-atmosphere-transition",
+			home,
+			atmosphere.uid,
+			{
+				fromAtmosphereUid: atmosphere.uid,
+				duration: 0,
+				elapsed: 0,
+			},
+			false,
+		],
+		[
+			"completed-atmosphere-transition",
+			home,
+			atmosphere.uid,
+			{
+				fromAtmosphereUid: atmosphere.uid,
+				duration: 1,
+				elapsed: 1,
+			},
+			false,
+		],
+		[
+			"empty-atmosphere-target-uid",
+			home,
+			"",
+			undefined,
+			false,
+		],
+		[
+			"empty-atmosphere-from-uid",
+			home,
+			atmosphere.uid,
+			{
+				fromAtmosphereUid: "",
+				duration: 1,
+				elapsed: 0,
+			},
+			false,
+		],
+		[
+			"empty-atmosphere-instance-key",
+			"",
+			atmosphere.uid,
+			undefined,
+			false,
+		],
+	] as const) {
+		const settled = {
+			atmosphereUid,
+		};
+		const state = {
+			...fixture.state,
+			atmosphereBySpace: {
+				...fixture.state.atmosphereBySpace,
+				[space]:
+					transition === undefined
+						? settled
+						: {
+								...settled,
+								transition,
+							},
+			},
+		};
+		const admitted = StateSchema.safeParse(state);
+		assert.equal(admitted.success, accepted, `${name}: TS saved transition`);
+		const source = JSON.stringify({
+			config: fixture.config,
+			initial: {
+				kind: "restore",
+				state,
+			},
+			seed: name,
+			identityNamespace: name,
+			preferences: {
+				simpleMode: false,
+				cheats: false,
+			},
+		});
+		if (accepted) {
+			assert.ok(admitted.success);
+			const identities = state.items.map((_, index) => `${name}:${index}`);
+			const rust = WasmEngine.from_session_json(source, JSON.stringify(identities));
+			try {
+				const receipt = readRecordedFn(rust.bootstrap_json());
+				assert.deepEqual(receipt.state, wireFn(admitted.data));
+				assert.deepEqual(receipt.identityReplay, {
+					status: "matched",
+					consumed: identities.length,
+					provided: identities.length,
+				});
+				assert.equal(receipt.sequence, 0);
+				assert.deepEqual(receipt.events, []);
+				assert.deepEqual(receipt.outcome, {
+					kind: "ok",
+					result: {
+						kind: "void",
+					},
+				});
+			} finally {
+				rust.free();
+			}
+		} else {
+			assert.throws(
+				() => WasmEngine.from_session_json(source, "[]"),
+				(cause: unknown) => {
+					const error = RustErrorSchema.parse(cause);
+					assert.equal(error.code, "invalid-runtime");
+					assert.notEqual(error.domainTag, "IdentityReplayError");
+					return true;
+				},
+			);
+		}
+		atmosphereTransitionAdmission.push({
+			name,
+			accepted,
+		});
+	}
 	const rows = [];
 	for (const trace of traces) rows.push(yield* runTraceFx(trace));
 	return {
@@ -1804,6 +1940,7 @@ export const runRecordedShadowFx = Effect.fn("runRecordedShadowFx")(function* (
 		independentBootstrap: true,
 		counterBoundAdmission,
 		counterMapAdmission,
+		atmosphereTransitionAdmission,
 		rawResults: true,
 		completeIdentityReplay: true,
 	};

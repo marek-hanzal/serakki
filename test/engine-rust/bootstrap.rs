@@ -267,8 +267,12 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
         ("", "currentPlaylistUid"),
         ("", "previousSpace"),
         ("", "atmosphereBySpace"),
+        (r#"/atmosphereBySpace/["global","home"]"#, "transition"),
     ] {
         let mut invalid = portable.clone();
+        if field == "transition" {
+            invalid["atmosphereBySpace"] = json!({HOME:{"atmosphereUid":"warm"}});
+        }
         invalid
             .pointer_mut(owner)
             .unwrap()
@@ -284,6 +288,40 @@ fn original_save_hydrates_receipts_rooms_paid_work_and_revisions_without_initial
         assert!(
             serde_json::from_value::<CheckpointState>(invalid).is_err(),
             "{field}"
+        );
+    }
+    for atmosphere_by_space in [
+        json!({HOME:{"atmosphereUid":"warm","transition":{
+            "fromAtmosphereUid":"cold","duration":0,"elapsed":0
+        }}}),
+        json!({HOME:{"atmosphereUid":"warm","transition":{
+            "fromAtmosphereUid":"cold","duration":1,"elapsed":1
+        }}}),
+        json!({HOME:{"atmosphereUid":""}}),
+        json!({HOME:{"atmosphereUid":"warm","transition":{
+            "fromAtmosphereUid":"","duration":1,"elapsed":0
+        }}}),
+        json!({"":{"atmosphereUid":"warm"}}),
+    ] {
+        let mut invalid = expected.clone();
+        invalid["atmosphereBySpace"] = atmosphere_by_space.clone();
+        identity.begin_replay(Vec::new());
+        let error = from_state(invalid.clone(), &config, &mut identity)
+            .expect_err("Invalid Atmosphere shape must reject before hydration");
+        assert!(
+            matches!(error.kind, ErrorKind::InvalidRuntime),
+            "{atmosphere_by_space}"
+        );
+        let receipt = identity.finish_replay();
+        assert_eq!(
+            receipt.status,
+            IdentityReplayStatus::Matched,
+            "{atmosphere_by_space}"
+        );
+        assert_eq!(receipt.consumed, 0, "{atmosphere_by_space}");
+        assert!(
+            serde_json::from_value::<CheckpointState>(invalid).is_err(),
+            "{atmosphere_by_space}"
         );
     }
 }
