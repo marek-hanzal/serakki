@@ -24,6 +24,7 @@ import { readGameBoardViewFx } from "~/game-view/fx/readGameBoardViewFx";
 import { readGameDetailViewFx } from "~/game-view/fx/readGameDetailViewFx";
 import { readGameNavigationNoticeFn } from "~/game-view/fn/readGameNavigationNoticeFn";
 import { createGameViewFrameFn } from "~/game-worker/fn/createGameViewFrameFn";
+import type { createGameWorkerInteractionFx } from "~/game-worker/fx/createGameWorkerInteractionFx";
 import { GameWorkerLimits } from "~/game-worker/constant/GameWorkerLimits";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import type { GameWorkerClient } from "~/game-worker/type/GameWorkerClient";
@@ -51,7 +52,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	session,
 	config,
 	readSessionFn,
-	readInteractionFx,
+	readInteractionFn,
 	followFn,
 	postFrameFn,
 	failFn,
@@ -59,9 +60,7 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 	readonly session: GameSession;
 	readonly config: GameConfig;
 	readonly readSessionFn: (runtime: RuntimeSchema.Type) => GameWorkerProtocolSchema.Session;
-	readonly readInteractionFx: (
-		runtime: RuntimeSchema.Type,
-	) => Effect.Effect<GameViewSchema.Interaction | null, unknown>;
+	readonly readInteractionFn: () => createGameWorkerInteractionFx.ViewReader | null;
 	readonly followFn: (transition: CommittedTransitionSchema.Type) => void;
 	readonly postFrameFn: (frame: GameWorkerProtocolSchema.Frame) => void;
 	readonly failFn: (cause: unknown) => void;
@@ -223,7 +222,8 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 			const liveCurrentSpaceChanged = navigationBaselinePending ? null : pendingNavigation;
 			const shouldReset = reset;
 			const sessionView = readSessionFn(snapshot.runtime);
-			const interactionFx = readInteractionFx(snapshot.runtime);
+			const interactionReader = readInteractionFn();
+			const interactionSnapshot = interactionReader?.captureViewFn() ?? null;
 			facts = [];
 			reset = false;
 			dirty = false;
@@ -252,7 +252,13 @@ export const createGameWorkerPublicationFx = Effect.fn("createGameWorkerPublicat
 					return {
 						board,
 						detail,
-						interaction: yield* interactionFx,
+						interaction:
+							interactionReader === null
+								? null
+								: yield* interactionReader.readViewFx(
+										snapshot.runtime,
+										interactionSnapshot,
+									),
 					};
 				}).pipe(
 					Effect.provideService(ItemQueryCandidatesFx, queryCandidates),

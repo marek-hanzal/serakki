@@ -241,7 +241,10 @@ describe("Worker item interaction ownership", () => {
 				},
 			});
 			const view = await Effect.runPromise(
-				fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+				fixture.interaction.readViewFx(
+					fixture.session.getSnapshotFn(),
+					fixture.interaction.captureViewFn(),
+				),
 			);
 			expect(GameViewSchema.shape.interaction.parse(structuredClone(view))).toMatchObject({
 				state: "active",
@@ -285,7 +288,10 @@ describe("Worker item interaction ownership", () => {
 			).toBeUndefined();
 			expect(
 				await Effect.runPromise(
-					fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+					fixture.interaction.readViewFx(
+						fixture.session.getSnapshotFn(),
+						fixture.interaction.captureViewFn(),
+					),
 				),
 			).toBeNull();
 		} finally {
@@ -375,7 +381,10 @@ describe("Worker item interaction ownership", () => {
 				fixture.interaction.followFn(fixture.session.getSnapshotFn());
 				expect(
 					await Effect.runPromise(
-						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+						fixture.interaction.readViewFx(
+							fixture.session.getSnapshotFn(),
+							fixture.interaction.captureViewFn(),
+						),
 					),
 				).toMatchObject({
 					interactionId: 1,
@@ -403,7 +412,10 @@ describe("Worker item interaction ownership", () => {
 				});
 				expect(
 					await Effect.runPromise(
-						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+						fixture.interaction.readViewFx(
+							fixture.session.getSnapshotFn(),
+							fixture.interaction.captureViewFn(),
+						),
 					),
 				).toMatchObject({
 					interactionId: 2,
@@ -428,7 +440,10 @@ describe("Worker item interaction ownership", () => {
 				});
 				expect(
 					await Effect.runPromise(
-						fixture.interaction.readViewFx(fixture.session.getSnapshotFn()),
+						fixture.interaction.readViewFx(
+							fixture.session.getSnapshotFn(),
+							fixture.interaction.captureViewFn(),
+						),
 					),
 				).toMatchObject({
 					targetRevision: 4,

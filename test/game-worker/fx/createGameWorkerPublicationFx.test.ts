@@ -115,32 +115,35 @@ describe("Worker publication credit", () => {
 						entrySeen: false,
 						cheats: runtime.cheats,
 					}),
-					readInteractionFx: (runtime) =>
-						Effect.gen(function* () {
-							const plans = Option.getOrThrow(
-								yield* Effect.serviceOption(ConditionPlansFx),
-							);
-							expect(plans.config).toBe(config);
-							expect(plans.byRoot.size).toBeGreaterThan(0);
-							if (projections > 0) expect(plans).toBe(conditionPlans);
-							conditionPlans = plans;
-							const query = Option.getOrThrow(
-								yield* Effect.serviceOption(ItemQueryCandidatesFx),
-							);
-							const lighting = Option.getOrThrow(
-								yield* Effect.serviceOption(LightingSourcesFx),
-							);
-							for (const prepared of [
-								query,
-								lighting,
-							]) {
-								expect(prepared.runtime).toBe(runtime);
-								expect(preparations.has(prepared)).toBe(false);
-								preparations.add(prepared);
-							}
-							projections += 1;
-							return null;
-						}),
+					readInteractionFn: () => ({
+						captureViewFn: () => null,
+						readViewFx: (runtime) =>
+							Effect.gen(function* () {
+								const plans = Option.getOrThrow(
+									yield* Effect.serviceOption(ConditionPlansFx),
+								);
+								expect(plans.config).toBe(config);
+								expect(plans.byRoot.size).toBeGreaterThan(0);
+								if (projections > 0) expect(plans).toBe(conditionPlans);
+								conditionPlans = plans;
+								const query = Option.getOrThrow(
+									yield* Effect.serviceOption(ItemQueryCandidatesFx),
+								);
+								const lighting = Option.getOrThrow(
+									yield* Effect.serviceOption(LightingSourcesFx),
+								);
+								for (const prepared of [
+									query,
+									lighting,
+								]) {
+									expect(prepared.runtime).toBe(runtime);
+									expect(preparations.has(prepared)).toBe(false);
+									preparations.add(prepared);
+								}
+								projections += 1;
+								return null;
+							}),
+					}),
 					followFn: () => undefined,
 					postFrameFn: (frame) => frames.push(structuredClone(frame)),
 					failFn: (cause) => {

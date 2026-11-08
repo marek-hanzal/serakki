@@ -657,8 +657,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 				session: created,
 				config,
 				readSessionFn,
-				readInteractionFx: (runtime) =>
-					interaction?.readViewFx(runtime) ?? Effect.succeed(null),
+				readInteractionFn: () => interaction,
 				followFn: (transition) => {
 					const before = readControlFn().persistence.dirty;
 					if (transition.runtime !== transition.previousRuntime)

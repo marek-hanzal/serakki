@@ -31,7 +31,23 @@ interface Interaction {
 }
 
 export namespace createGameWorkerInteractionFx {
-	export interface Output {
+	export interface ViewSnapshot {
+		readonly id: number;
+		readonly source: GameWorkerProtocolSchema.BoardItem;
+		readonly target: GameWorkerProtocolSchema.InteractionDestination | null;
+		readonly targetRevision: number;
+		readonly invalidated: "source-unavailable" | "source-moved" | null;
+	}
+
+	export interface ViewReader {
+		readonly captureViewFn: () => ViewSnapshot | null;
+		readonly readViewFx: (
+			runtime: RuntimeSchema.Type,
+			value: ViewSnapshot | null,
+		) => Effect.Effect<GameViewSchema.Interaction | null, unknown>;
+	}
+
+	export interface Output extends ViewReader {
 		readonly startFx: (
 			payload: GameWorkerProtocolSchema.BoardItem & {
 				readonly interactionId: number;
@@ -46,9 +62,6 @@ export namespace createGameWorkerInteractionFx {
 		) => Effect.Effect<DropItemResult, unknown>;
 		readonly setTargetFn: (payload: GameWorkerProtocolSchema.InteractionTarget) => void;
 		readonly followFn: (runtime: RuntimeSchema.Type) => void;
-		readonly readViewFx: (
-			runtime: RuntimeSchema.Type,
-		) => Effect.Effect<GameViewSchema.Interaction | null, unknown>;
 		readonly closeFx: Effect.Effect<void>;
 	}
 }
@@ -305,15 +318,18 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 			candidateItemIds,
 		};
 	};
-	const readViewFx = (runtime: RuntimeSchema.Type) => {
-		// Capture the lease with the publication snapshot, before any projection can yield.
-		const value =
-			interaction === null
-				? null
-				: {
-						...interaction,
-					};
-		return Effect.gen(function* () {
+	// Capture the lease with the publication snapshot, before any projection can yield.
+	const captureViewFn = (): createGameWorkerInteractionFx.ViewSnapshot | null =>
+		interaction === null
+			? null
+			: {
+					...interaction,
+				};
+	const readViewFx = (
+		runtime: RuntimeSchema.Type,
+		value: createGameWorkerInteractionFx.ViewSnapshot | null,
+	) =>
+		Effect.gen(function* () {
 			if (value === null) return null;
 			if (value.invalidated !== null)
 				return {
@@ -347,7 +363,6 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 				assistance: readAssistanceFn(runtime, source),
 			} satisfies GameViewSchema.Interaction;
 		});
-	};
 	const closeFx = Effect.sync(() => {
 		if (interaction !== null) cancelFn(interaction.id);
 	}).pipe(Effect.andThen(FiberSet.awaitEmpty(releases)));
@@ -358,6 +373,7 @@ export const createGameWorkerInteractionFx = Effect.fn("createGameWorkerInteract
 		executeFx,
 		setTargetFn,
 		followFn,
+		captureViewFn,
 		readViewFx,
 		closeFx,
 	} satisfies createGameWorkerInteractionFx.Output;
