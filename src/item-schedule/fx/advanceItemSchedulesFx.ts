@@ -6,6 +6,8 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { advanceScheduleFn } from "~/item-schedule/fn/advanceScheduleFn";
 import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItemsFx";
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
+import { prepareCounterChangeFx } from "~/counter/fx/prepareCounterChangeFx";
+import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
@@ -81,10 +83,43 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 			items = [
 				...items,
 			];
-		items[itemIndex] = {
+		const clockItem = {
 			...item,
 			schedule,
 		};
+		items[itemIndex] = clockItem;
+		const singleTimer =
+			due.length === 1
+				? item.item.interval?.find((timer) => timer.uid === due[0].uid)
+				: undefined;
+		const counter = readUnconditionalCounterFn(singleTimer);
+		if (
+			counter !== undefined &&
+			Object.hasOwn(draft.spaceUidByInstance, item.location.space) &&
+			// Resolve against the pinned layout, never index mutable clock scratch.
+			// A duplicate cohort slot must agree with ordinary Counter application.
+			runtimeItemIndex?.findSlotFn(draft.items, item.id, item.item.uid) === itemIndex
+		) {
+			const prepared = yield* prepareCounterChangeFx({
+				item: clockItem,
+				outcome: counter,
+			});
+			items[itemIndex] = prepared.item;
+			if (prepared.facts.length > 0)
+				facts.push({
+					type: "outcome:applied",
+					originItemId: item.id,
+					effects: [
+						{
+							type: "counter",
+							facts: prepared.facts,
+						},
+					],
+				});
+			if (draft.items !== items) runtimeItemIndex.shareTopologyFn(draft.items, items);
+			draft = withClockUpdatesFn(draft, items);
+			continue;
+		}
 		for (const { uid, pulseSequence } of due) {
 			const currentIndex = yield* readSlotFx(item.id);
 			const current = currentIndex === undefined ? undefined : items[currentIndex];
@@ -124,6 +159,13 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 		facts,
 	};
 });
+
+const readUnconditionalCounterFn = (timer: IntervalSchema.Type | undefined) => {
+	if (timer?.type !== "sequence" || timer.available !== undefined || timer.outcome.length !== 1)
+		return undefined;
+	const outcome = timer.outcome[0];
+	return outcome.type === "counter" && outcome.available === undefined ? outcome : undefined;
+};
 
 const readItemIndexesFn = (items: RuntimeSchema.Type["items"]) =>
 	new Map(

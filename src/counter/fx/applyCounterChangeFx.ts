@@ -1,10 +1,7 @@
 import { Effect, Option } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { CounterEvaluationError } from "~/counter/error/CounterEvaluationError";
-import { clampCounterFn } from "~/counter/fn/clampCounterFn";
-import type { EngineFact } from "~/game-event/type/EngineFact";
+import { prepareCounterChangeFx } from "~/counter/fx/prepareCounterChangeFx";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Ordered mutations read live Self values; a retired identity never substitutes its successor. */
@@ -27,56 +24,23 @@ export const applyCounterChangeFx = Effect.fnUntraced(function* ({
 			runtime,
 			facts: [],
 		};
-	const previous = item.counters?.[outcome.counterUid];
-	const definition = item.item.counters?.find(({ uid }) => uid === outcome.counterUid);
-	if (
-		!Object.hasOwn(item.counters ?? {}, outcome.counterUid) ||
-		previous === undefined ||
-		definition === undefined
-	)
-		return yield* new CounterEvaluationError({
-			itemId: item.id,
-			counterUid: outcome.counterUid,
-			reason: "missing-counter",
-		});
-	const value = clampCounterFn(
-		(Math.round(previous.value * 100) + Math.round(outcome.delta * 100)) / 100,
-		definition,
-	);
-	if (value === previous.value)
+	const prepared = yield* prepareCounterChangeFx({
+		item,
+		outcome,
+	});
+	if (prepared.item === item)
 		return {
 			runtime,
 			facts: [],
 		};
-	const state = {
-		...previous,
-		value,
-	};
 	const items = runtime.items.slice();
-	items[index] = yield* reviseRuntimeItemFx({
-		item: {
-			...item,
-			counters: {
-				...item.counters,
-				[outcome.counterUid]: state,
-			},
-		},
-	});
+	items[index] = prepared.item;
 	runtimeItemIndex?.shareTopologyFn(runtime.items, items);
 	return {
 		runtime: {
 			...runtime,
 			items,
 		},
-		facts: [
-			{
-				type: "counter:changed",
-				itemId: item.id,
-				itemUid: item.item.uid,
-				counterUid: outcome.counterUid,
-				previous,
-				state,
-			} satisfies EngineFact,
-		],
+		facts: prepared.facts,
 	};
 });

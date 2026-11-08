@@ -1,0 +1,100 @@
+import { Effect } from "effect";
+import { expect, it } from "vitest";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { advanceItemSchedulesFx } from "~/item-schedule/fx/advanceItemSchedulesFx";
+import { useGameFx } from "~test/support/useGameFx";
+import { spawnFx } from "./advanceItemSchedulesFx.test/fixture";
+import { createClockConfig } from "./clockSchedule.test/fixture";
+
+it("keeps ordered Self Counter pulse facts and pinned snapshots intact through saturation", () => {
+	Effect.runSync(
+		Effect.gen(function* () {
+			yield* spawnFx("z-clock", "clock", 0);
+			yield* spawnFx("a-clock", "clock", 1);
+			const initial = yield* readRuntimeFx();
+			const original = structuredClone(initial);
+			Object.freeze(initial.items);
+			const first = yield* advanceItemSchedulesFx({
+				stepStart: initial,
+				runtime: initial,
+			});
+			expect(first.facts).toEqual(
+				[
+					"a-clock",
+					"z-clock",
+				].map((itemId) => ({
+					type: "outcome:applied",
+					originItemId: itemId,
+					effects: [
+						{
+							type: "counter",
+							facts: [
+								{
+									type: "counter:changed",
+									itemId,
+									itemUid: "clock",
+									counterUid: "hits",
+									previous: {
+										value: 0,
+									},
+									state: {
+										value: 1,
+									},
+								},
+							],
+						},
+					],
+				})),
+			);
+			const pinned = structuredClone(first.runtime);
+			Object.freeze(first.runtime.items);
+			const saturated = yield* advanceItemSchedulesFx({
+				stepStart: first.runtime,
+				runtime: first.runtime,
+			});
+			expect(saturated.facts).toEqual([]);
+			for (const [index, item] of saturated.runtime.items.entries()) {
+				expect(item.counters?.hits.value).toBe(1);
+				expect(item.schedule?.pulse).toEqual({
+					remainingMs: 100,
+					pulseSequence: 2,
+				});
+				expect(item.revision).toBe(first.runtime.items[index].revision);
+				expect(first.runtime.items[index].revision).not.toBe(initial.items[index].revision);
+			}
+			expect(initial).toEqual(original);
+			expect(first.runtime).toEqual(pinned);
+		}).pipe(
+			useGameFx({
+				config: createClockConfig({
+					production: undefined,
+					ui: "detail",
+					trigger: "open",
+					counters: [
+						{
+							uid: "hits",
+							title: "Hits",
+							min: 0,
+							max: 1,
+							initial: 0,
+						},
+					],
+					interval: [
+						{
+							uid: "pulse",
+							intervalMs: 100,
+							type: "sequence",
+							outcome: [
+								{
+									type: "counter",
+									counterUid: "hits",
+									delta: 2,
+								},
+							],
+						},
+					],
+				}),
+			}),
+		),
+	);
+});
