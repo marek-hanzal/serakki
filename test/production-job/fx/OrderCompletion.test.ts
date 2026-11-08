@@ -11,7 +11,7 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 // A normal refused Order at earned completion must retain work, never fail-stop the Game.
 it("keeps a zero-duration Production ready when nobody accepts Order, then retries through ordinary paid completion", () => {
 	const config = configFn();
-	for (const line of config.items.forge.production!.lines) line.available = undefined;
+	for (const line of config.items.forge.production!.lines) line.runWhile = undefined;
 	const source = config.items.water;
 	const { uid, title, conditionUid, ...plan } = source.reactions![0];
 	const outcome = OutcomePlanSchema.parse(plan);

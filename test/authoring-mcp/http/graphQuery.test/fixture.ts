@@ -13,7 +13,7 @@ export const createGraphDiscoveryFixtureFn = async () => {
 	const base = createJobTestConfig();
 	const feedLine = {
 		...base.items.forge!.production!.lines[0],
-		available: undefined,
+		runWhile: undefined,
 		uid: "line:puppy:feed",
 		title: "Feed Puppy",
 		description: "PRIVATE_LINE_DOCUMENT",

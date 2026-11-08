@@ -1,6 +1,6 @@
 # Inputs and crafting
 
-**Production Inputs describe what a recipe spends when work starts.** Use materials for ingredients and Counter costs for energy or wear. Reusable tools belong in **Available** Conditions.
+**Production Inputs describe what a recipe spends when work starts.** Use materials for ingredients and Counter costs for energy or wear. Reusable tools belong in **Run while** Conditions.
 
 ## Choose the requirement
 
@@ -21,11 +21,11 @@ Create **Raw fish**, **Cooked fish**, **Pan**, and **Stove**. On Stove:
 
 1. Open **Behavior → Production**, then choose **Enable → View Production Lines → Create Production action → Line**. Name it **Cook fish**.
 2. Add **Materials → Raw fish**, Quantity **1**, Search area **Close**.
-3. Create an **Available** Condition with a Pan count Rule: minimum **1**, Search area **Close**. Combine it with any other requirements using AND.
+3. Create a **Run while** Condition with a Pan count Rule: minimum **1**, Search area **Close**. Combine it with any other requirements using AND.
 4. Add **Set up outcomes → Direct outcomes → Create outcome → Drop - Local**. Select **Cooked fish** and set both quantity bounds to **1**.
 5. Set **Default → Yes** on Cook fish, and set its duration. Under **Item**, choose **Primary activation → Default Production**, then save.
 
-Place the Stove, fish and pan beside each other, then click the Stove. At start, the fish is permanently spent and the pan stays on its Board cell. On completion, Cooked fish appears. The same pan can serve another Stove simultaneously. If it disappears or leaves reach, live Available pauses the work; any matching pan brought back into reach resumes it. No particular pan identity is remembered.
+Place the Stove, fish and pan beside each other, then click the Stove. At start, the fish is permanently spent and the pan stays on its Board cell. On completion, Cooked fish appears. The same pan can serve another Stove simultaneously. If it disappears or leaves reach, live Run while pauses the work; any matching pan brought back into reach resumes it. No particular pan identity is remembered.
 
 ## Match the trigger
 

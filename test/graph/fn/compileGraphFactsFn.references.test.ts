@@ -370,7 +370,7 @@ it("retains independent current and assigned Start space provenance", () => {
 	]);
 });
 
-it("retains Production availability and visibility occurrences and keeps Item queries under their RuleSets", () => {
+it("retains distinct Production admission, continuation and visibility occurrences and keeps Item queries under their RuleSets", () => {
 	const config = adversarialConfigFn();
 	config.items.A!.production = {
 		lines: [
@@ -378,6 +378,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 				...config.items.A!.production!.lines[0],
 				uid: "A-production",
 				available: "available",
+				runWhile: "available",
 				runtimeMs: 0,
 				ui: "default",
 				visible: "visible",
@@ -422,6 +423,23 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			to: readGraphLogicIdFn({
 				kind: "condition",
 				ownerItemUid: "A",
+				uid: "available",
+			}),
+			source: [
+				"items",
+				"A",
+				"production",
+				"lines",
+				0,
+				"runWhile",
+			],
+			field: "runWhile",
+		},
+		{
+			from: "item:A",
+			to: readGraphLogicIdFn({
+				kind: "condition",
+				ownerItemUid: "A",
 				uid: "visible",
 			}),
 			source: [
@@ -435,7 +453,7 @@ it("retains Production availability and visibility occurrences and keeps Item qu
 			field: "visible",
 		},
 	]);
-	expect(new Set(gates.map(({ id }) => id)).size).toBe(2);
+	expect(new Set(gates.map(({ id }) => id)).size).toBe(3);
 	const rules = facts.edges.filter(
 		(edge) =>
 			edge.kind === "rule-reference" &&

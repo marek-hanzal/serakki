@@ -21,6 +21,7 @@ export namespace evaluateProductionLineFx {
 	}
 	export interface Result {
 		readonly availability: evaluateConditionGateFx.Result;
+		readonly runWhile: evaluateConditionGateFx.Result;
 		readonly input: readonly InputRun.Resolution[];
 		readonly plan?: {
 			readonly input: readonly InputRun.Plan[];
@@ -51,6 +52,16 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		contextRuntime: runtime,
 		subject,
 	});
+	const runWhile = yield* evaluateConditionGateFx({
+		definitions,
+		conditionUid: line.runWhile,
+		explain,
+		origin: conditionOrigin ?? origin,
+		subjectItemId: ownerItemId,
+		runtime: conditionRuntime ?? runtime,
+		contextRuntime: runtime,
+		subject,
+	});
 	// A subject captured for older Conditions cannot supply current-draft Counter affordability.
 	const input = yield* resolveLineInputsFx({
 		inputs: line.input,
@@ -66,6 +77,7 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		if (!resolved.resolution.ready || resolved.plan === undefined)
 			return {
 				availability,
+				runWhile,
 				input,
 				plan: undefined,
 			} satisfies evaluateProductionLineFx.Result;
@@ -73,11 +85,13 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 	}
 	return {
 		availability,
+		runWhile,
 		input,
-		plan: availability.active
-			? {
-					input: plans,
-				}
-			: undefined,
+		plan:
+			availability.active && runWhile.active
+				? {
+						input: plans,
+					}
+				: undefined,
 	} satisfies evaluateProductionLineFx.Result;
 });

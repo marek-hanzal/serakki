@@ -36,6 +36,7 @@ export namespace LineRun {
 		readonly productionUid: IdSchema.Type;
 		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
+		readonly runWhile: evaluateConditionGateFx.Result;
 		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Resolution[];
 		readonly ready: boolean;

@@ -42,7 +42,7 @@ export const createConfigFn = () => {
 							}),
 							title: "Shared",
 							uid: "line:first",
-							available: "condition:first",
+							runWhile: "condition:first",
 							runtimeMs: 0,
 							ui: "default",
 						},

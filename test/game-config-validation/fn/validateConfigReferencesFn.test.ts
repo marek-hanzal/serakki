@@ -459,6 +459,7 @@ describe("completed config reference validation", () => {
 						runtimeMs: 0,
 						ui: "default",
 						visible: "condition:missing",
+						runWhile: "condition:missing-run",
 					},
 				],
 			},
@@ -545,6 +546,19 @@ describe("completed config reference validation", () => {
 					"visible",
 				],
 				referenceId: "condition:missing",
+			}),
+		);
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				path: [
+					"items",
+					producer.uid,
+					"production",
+					"lines",
+					1,
+					"runWhile",
+				],
+				referenceId: "condition:missing-run",
 			}),
 		);
 		for (const [field, referenceId] of [

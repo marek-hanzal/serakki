@@ -151,24 +151,35 @@ const OperationSummary = ({
 				kind: "line",
 			},
 			({ data, default: isDefault, selfItemUids }) => {
-				const conditions = [
-					...(data.available === undefined
+				const conditions = (
+					[
+						[
+							"available",
+							"Available",
+							data.available,
+						],
+						[
+							"runWhile",
+							"Run while",
+							data.runWhile,
+						],
+						[
+							"visible",
+							"Visible",
+							data.visible,
+						],
+					] as const
+				).flatMap(([field, label, uid]) =>
+					uid === undefined
 						? []
 						: [
 								{
-									field: "available",
-									uid: data.available,
+									field,
+									label,
+									uid,
 								},
-							]),
-					...(data.visible === undefined
-						? []
-						: [
-								{
-									field: "visible",
-									uid: data.visible,
-								},
-							]),
-				];
+							],
+				);
 				return (
 					<>
 						<h4 className="font-semibold text-foreground">
@@ -178,15 +189,12 @@ const OperationSummary = ({
 							{`Manual · Base time ${formatDurationFn(data.runtimeMs)}${isDefault ? " · Default" : ""}`}
 						</p>
 						<dl className="grid gap-1 text-xs">
-							{conditions.map(({ field, uid }) => (
+							{conditions.map(({ field, label, uid }) => (
 								<div
 									key={field}
 									className="flex flex-wrap items-center gap-2"
 								>
-									<dt className="text-muted">
-										{field[0].toUpperCase()}
-										{field.slice(1)} Condition
-									</dt>
+									<dt className="text-muted">{label} Condition</dt>
 									<dd>
 										<Node
 											id={

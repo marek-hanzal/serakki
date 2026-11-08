@@ -23,7 +23,7 @@ it("consumes Board material with saved interval receipts without replaying its O
 					lines: [
 						{
 							...base.items.forge.production!.lines[0],
-							available: undefined,
+							runWhile: undefined,
 							runtimeMs: 200,
 							input: [
 								{

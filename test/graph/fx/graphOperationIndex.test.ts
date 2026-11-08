@@ -149,6 +149,11 @@ it("uses canonical Studio relevance for each operation search scope and pins sea
 it("combines scalar filters without treating missing fields as false and applies exclusive numeric bounds", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = searchProjectFn();
+	const digest = requireConfigItem(project.config, "A").production!.lines.find(
+		({ uid }) => uid === "production:b",
+	)!;
+	digest.available = "condition:daytime";
+	digest.runWhile = "condition:nighttime";
 	const hidden = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>
@@ -157,6 +162,7 @@ it("combines scalar filters without treating missing fields as false and applies
 					filter: {
 						visibleConditionUid: "condition:nighttime",
 						availableConditionUid: "condition:daytime",
+						runWhileConditionUid: "condition:nighttime",
 						runtimeSeconds: {
 							gte: 2,
 							lte: 2,
@@ -171,6 +177,10 @@ it("combines scalar filters without treating missing fields as false and applies
 	expect(hidden.operations.map((operation) => operation.title)).toEqual([
 		"Digest",
 	]);
+	expect(hidden.operations[0]).toMatchObject({
+		availableConditionUid: "condition:daytime",
+		runWhileConditionUid: "condition:nighttime",
+	});
 	const weighted = await Effect.runPromise(
 		graph.publishFx(project).pipe(
 			Effect.flatMap((publishedGraph) =>

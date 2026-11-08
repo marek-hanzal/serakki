@@ -238,7 +238,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			section: "production.lines",
 			value: {
 				...production,
-				available: "ready",
+				runWhile: "ready",
 				runtimeMs: 2500,
 			},
 		},
@@ -293,7 +293,7 @@ it("admits forward local references and removes bindings plus definitions in one
 			lines: [
 				{
 					...production,
-					available: "ready",
+					runWhile: "ready",
 					runtimeMs: 2500,
 				},
 			],
@@ -345,7 +345,7 @@ it("admits forward local references and removes bindings plus definitions in one
 		uid: production.uid,
 		value: {
 			...production,
-			available: "ready",
+			runWhile: "ready",
 			runtimeMs: 2500,
 		},
 	});

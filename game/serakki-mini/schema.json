@@ -3521,7 +3521,11 @@
 					"$ref": "urn:serakki:schema:project#/$defs/OutcomePlanSchema"
 				},
 				"available": {
-					"description": "Optional Item-local Condition required to admit or continue work on this Production Line. Omission permits availability.",
+					"description": "Optional Item-local Condition required only to start this recipe. Omission permits start availability.",
+					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
+				},
+				"runWhile": {
+					"description": "Optional Item-local Condition required to start and continue work. Work pauses while this Condition is false.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				},
 				"artwork": {

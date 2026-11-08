@@ -26,7 +26,7 @@ export const config = GameConfigSchema.parse({
 				...baseConfig.items.forge.production!,
 				lines: baseConfig.items.forge.production!.lines.map((line) => ({
 					...line,
-					available: undefined,
+					runWhile: undefined,
 				})),
 			},
 			conditions: [
@@ -222,7 +222,7 @@ export const liveOwnerFn = () =>
 			...config.items.forge.production!,
 			lines: config.items.forge.production!.lines.map((production) => ({
 				...production,
-				available: "condition:runnable:ready",
+				runWhile: "condition:runnable:ready",
 			})),
 		},
 	});

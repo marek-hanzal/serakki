@@ -502,7 +502,7 @@ it("keeps use, set and Order conditions in their exact Item namespace and shows 
 					...line,
 					uid: "item-line",
 					runtimeMs: 1000,
-					available: "condition:daytime",
+					runWhile: "condition:daytime",
 				},
 			}),
 		),

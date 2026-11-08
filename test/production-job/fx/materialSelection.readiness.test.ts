@@ -98,7 +98,7 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 												lines: item.item.production!.lines.map(
 													(production) => ({
 														...production,
-														available: "condition:nighttime",
+														runWhile: "condition:nighttime",
 													}),
 												),
 											},
@@ -128,7 +128,7 @@ it("projects paid Production work while Reaction-only owners expose no work", ()
 												lines: item.item.production!.lines.map(
 													(production) => ({
 														...production,
-														available: undefined,
+														runWhile: undefined,
 													}),
 												),
 											},

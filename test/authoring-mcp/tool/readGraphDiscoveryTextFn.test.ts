@@ -251,6 +251,7 @@ it("retains line hydration identity without replaying operation details for ever
 					default: true,
 					visibleConditionUid: "always",
 					availableConditionUid: "always",
+					runWhileConditionUid: "ongoing",
 					hasOutcomes: true,
 				},
 			],
@@ -279,6 +280,8 @@ it("retains line hydration identity without replaying operation details for ever
 	expect(text.match(/operationId=/g)).toHaveLength(1);
 	expect(text.match(/--line-material-->/g)).toHaveLength(2);
 	expect(text).toContain("distance=far; quantity=2");
+	expect(text).toContain("runWhile Condition=");
+	expect(text).toContain("ongoing");
 });
 
 it.each([

@@ -57,7 +57,7 @@ Both Apply / Receive branches commit their direct Outcomes together, including n
 
 ## Production already paid at start
 
-A refused start retains no request and pays nothing; all attempted input changes are undone. Successful start permanently spends material ingredients, including their belongings and Inventories, and pays Counter costs. Tools stay on the Board and use ordinary live Available Conditions; no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready Job, captured duration and earned work with no automatic output timeout.
+A refused start retains no request and pays nothing; all attempted input changes are undone. Successful start permanently spends material ingredients, including their belongings and Inventories, and pays Counter costs. Tools stay on the Board and use ordinary live Run while Conditions; no identity is held for work. A blocked completion does **not** undo the start or charge again. It keeps the same ready Job, captured duration and earned work with no automatic output timeout.
 
 This also applies to **zero-duration Production**: it can start, pay, and remain as a ready Job at **0** when output is blocked. Cancelling started work does not refund consumed materials or Counter payments.
 

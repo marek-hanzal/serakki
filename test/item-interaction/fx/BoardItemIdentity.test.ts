@@ -47,7 +47,7 @@ const config = GameConfigSchema.parse({
 								lines: item.production.lines.map((line) => ({
 									...line,
 									input: [],
-									available: undefined,
+									runWhile: undefined,
 								})),
 							},
 						}),

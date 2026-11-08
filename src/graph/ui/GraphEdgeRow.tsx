@@ -23,7 +23,7 @@ const ConditionFact = ({
 	owner,
 	nodes,
 }: {
-	readonly field: "available" | "visible" | "trigger";
+	readonly field: "available" | "runWhile" | "visible" | "trigger";
 	readonly conditionUid?: string;
 	readonly owner: string;
 	readonly nodes: readonly GraphNode[];
@@ -36,7 +36,12 @@ const ConditionFact = ({
 	});
 	return (
 		<DetailFact
-			label={`${field[0].toUpperCase()}${field.slice(1)} Condition`}
+			label={`${match(field)
+				.with("available", () => "Available")
+				.with("runWhile", () => "Run while")
+				.with("visible", () => "Visible")
+				.with("trigger", () => "Trigger")
+				.exhaustive()} Condition`}
 			value={
 				<GraphNodeReference
 					id={id}
@@ -82,6 +87,12 @@ const GraphOperationDetails = ({
 					<ConditionFact
 						field="available"
 						conditionUid={data.available}
+						owner={operation.owner}
+						nodes={nodes}
+					/>
+					<ConditionFact
+						field="runWhile"
+						conditionUid={data.runWhile}
 						owner={operation.owner}
 						nodes={nodes}
 					/>
@@ -271,7 +282,11 @@ export const GraphEdgeRow = ({
 					{GraphEdgeKindLabels[edge.kind]}
 					{annotations.conditionField === undefined
 						? null
-						: ` · ${annotations.conditionField}`}
+						: ` · ${match(annotations.conditionField)
+								.with("available", () => "Available")
+								.with("runWhile", () => "Run while")
+								.with("visible", () => "Visible")
+								.exhaustive()}`}
 					{annotations.outcomeConditionField === undefined
 						? null
 						: ` · ${annotations.outcomeConditionField}`}

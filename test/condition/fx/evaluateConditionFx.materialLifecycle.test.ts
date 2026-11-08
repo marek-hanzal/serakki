@@ -67,7 +67,7 @@ it.each([
 										quantity: 1,
 									},
 								],
-								available: "condition:material-present",
+								runWhile: "condition:material-present",
 								runtimeMs: 1000,
 								ui: "default",
 							},

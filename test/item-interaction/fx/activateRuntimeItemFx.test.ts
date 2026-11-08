@@ -29,7 +29,7 @@ const configFn = (patch: Partial<ItemSchema.Type> = {}) => {
 					defaultLineUid: forge.production?.lines[0]?.uid,
 					lines: forge.production!.lines.map((line) => ({
 						...line,
-						available: undefined,
+						runWhile: undefined,
 					})),
 				},
 				...patch,
@@ -189,7 +189,7 @@ describe("activateRuntimeItemFx", () => {
 						...production,
 						lines: production.lines.map((line) => ({
 							...line,
-							available: "condition:nighttime",
+							runWhile: "condition:nighttime",
 						})),
 					},
 				},
@@ -293,7 +293,7 @@ describe("activateRuntimeItemFx", () => {
 							...invalid.items.forge.production!,
 							lines: invalid.items.forge.production!.lines.map((production) => ({
 								...production,
-								available: "condition:daytime",
+								runWhile: "condition:daytime",
 							})),
 						},
 						conditions: invalid.items.forge.conditions.map((condition) => ({

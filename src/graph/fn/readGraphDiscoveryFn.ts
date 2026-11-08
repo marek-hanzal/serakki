@@ -277,6 +277,7 @@ const readOperationReferenceNodeIdsFn = (operation: GraphDiscoveryOperation) => 
 				selfItemUids: line.selfItemUids,
 				conditions: [
 					line.availableConditionUid,
+					line.runWhileConditionUid,
 					line.visibleConditionUid,
 				],
 			}),

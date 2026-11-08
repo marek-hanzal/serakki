@@ -1,6 +1,8 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameViewSchema } from "~/game-view/schema/GameViewSchema";
@@ -78,6 +80,57 @@ it("projects fixed duration and accepted Stop and Clear independently of new inp
 		},
 	]);
 	expect(GameViewSchema.shape.detail.parse(structuredClone(detail))).toEqual(detail);
+	const startClosed = {
+		...fixture.accepted,
+		items: fixture.accepted.items.map((item) => ({
+			...item,
+			item: {
+				...item.item,
+				production: {
+					...item.item.production!,
+					lines: item.item.production!.lines.map((line) => ({
+						...line,
+						available: "condition:nighttime",
+						runWhile: "condition:daytime",
+					})),
+				},
+			},
+		})),
+	};
+	const paidLine = projectFn(startClosed).lines.find(
+		(line) => line.productionUid === "first-use",
+	);
+	expect(paidLine).toMatchObject({
+		enabled: true,
+		playReady: false,
+		blockingHint: undefined,
+		controls: {
+			canCancel: true,
+		},
+		work: {
+			status: "running",
+		},
+	});
+	expect(
+		projectFn({
+			...startClosed,
+			jobs: [],
+		}).lines.every((line) => !line.enabled),
+	).toBe(true);
+	expect(
+		Effect.runSync(
+			readItemLineControlEnabledFx({
+				ownerItemId: owner.id,
+				productionUid: "first-use",
+				jobId: "accepted-job",
+			}).pipe(
+				Effect.provideService(RuntimeFx, {
+					read: Effect.succeed(startClosed),
+				}),
+				Effect.provideService(GameConfigFx, fixture.config),
+			),
+		),
+	).toBe(true);
 });
 
 it("keeps the watch on a same-identity transformation and projects its new definition", () => {

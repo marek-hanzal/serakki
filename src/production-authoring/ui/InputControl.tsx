@@ -23,7 +23,7 @@ export const InputControl = ({
 					description={
 						<Markdown>
 							{
-								"The matching Board items permanently consumed by this input. Every input needs its complete quantity, and one identity cannot fill two inputs.\n\nProduction consumes the whole cohort atomically at Job start. Immediate consumers pay inputs with their Outcomes; a blocked attempt spends nothing.\n\nReusable tools belong in an ordinary query Rule on Available. They stay on the Board and can be shared. A running Production pauses when Available fails and resumes when any matching tool satisfies it again."
+								"The matching Board items permanently consumed by this input. Every input needs its complete quantity, and one identity cannot fill two inputs.\n\nProduction consumes the whole cohort atomically at Job start. Immediate consumers pay inputs with their Outcomes; a blocked attempt spends nothing.\n\nReusable tools belong in an ordinary query Rule. Use Available when the tool is needed only at start, or Run while when it must remain present. Tools stay on the Board and can be shared. A running Production pauses when Run while fails and resumes when any matching tool satisfies it again."
 							}
 						</Markdown>
 					}

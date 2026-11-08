@@ -378,7 +378,7 @@ it("keeps disabled, zero-chance, missing and parallel authored output occurrence
 							outcome: outputFn("missing"),
 						}),
 						uid: "use:disabled",
-						available: "condition:nighttime",
+						runWhile: "condition:nighttime",
 						runtimeMs: 0,
 					},
 				],

@@ -1122,7 +1122,7 @@ it("keeps unsaved local references together through Save", async () => {
 			lines: [
 				{
 					uid: "production:original",
-					available: "condition:daytime",
+					runWhile: "condition:daytime",
 					title: "Original",
 					input: [],
 					runtimeMs: 1_000,
@@ -1149,10 +1149,10 @@ it("keeps unsaved local references together through Save", async () => {
 			)!
 			.click(),
 	);
-	const openAvailable = container.querySelector<HTMLButtonElement>(
-		'[data-ui="ProductionFields"] [data-action="edit condition available"]',
+	const openRunWhile = container.querySelector<HTMLButtonElement>(
+		'[data-ui="ProductionFields"] [data-action="edit condition run while"]',
 	);
-	if (openAvailable === null) throw new Error("Missing Production Available editor.");
+	if (openRunWhile === null) throw new Error("Missing Production Run while editor.");
 	const rulesPanel =
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Rules"] > fieldset[data-ui-present="true"]';
 	const chooseTimeRuleFn = async () => {
@@ -1162,11 +1162,27 @@ it("keeps unsaved local references together through Save", async () => {
 		if (choice === null) throw new Error("Missing direct Rule creation.");
 		await act(async () => choice.click());
 	};
-	await act(async () => openAvailable.click());
+	await act(async () => openRunWhile.click());
 	expect(container.querySelector(`${rulesPanel} [data-ui="ConditionTree"]`)).not.toBeNull();
 	expect(container.querySelector('[data-ui-title="Conditions"]')).toBeNull();
 	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	expect(session?.form.state.values.production?.lines[0].available).toBe("condition:daytime");
+	expect(session?.form.state.values.production?.lines[0].runWhile).toBe("condition:daytime");
+	await act(async () =>
+		container
+			.querySelector<HTMLButtonElement>(
+				'[data-ui="ProductionFields"] [data-action="clear condition run while"]',
+			)!
+			.click(),
+	);
+	expect(session?.form.state.values.production?.lines[0].runWhile).toBeUndefined();
+	await act(async () => openRunWhile.click());
+	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
+	await chooseTimeRuleFn();
+	const firstDraftUid = session?.form.state.values.production?.lines[0].runWhile;
+	expect(firstDraftUid).toBeTruthy();
+	await act(async () =>
+		session?.form.setFieldValue("production.lines[0].available", firstDraftUid),
+	);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
@@ -1175,24 +1191,22 @@ it("keeps unsaved local references together through Save", async () => {
 			.click(),
 	);
 	expect(session?.form.state.values.production?.lines[0].available).toBeUndefined();
-	await act(async () => openAvailable.click());
-	expect(session?.form.state.values.conditions).toHaveLength(configured.conditions.length);
-	await chooseTimeRuleFn();
-	const firstDraftUid = session?.form.state.values.production?.lines[0].available;
-	expect(firstDraftUid).toBeTruthy();
+	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
+		true,
+	);
 	await act(async () =>
 		container
 			.querySelector<HTMLButtonElement>(
-				'[data-ui="ProductionFields"] [data-action="clear condition available"]',
+				'[data-ui="ProductionFields"] [data-action="clear condition run while"]',
 			)!
 			.click(),
 	);
 	expect(session?.form.state.values.conditions.some(({ uid }) => uid === firstDraftUid)).toBe(
 		false,
 	);
-	await act(async () => openAvailable.click());
+	await act(async () => openRunWhile.click());
 	await chooseTimeRuleFn();
-	const conditionUid = session?.form.state.values.production?.lines[0].available;
+	const conditionUid = session?.form.state.values.production?.lines[0].runWhile;
 	if (session === undefined || conditionUid === undefined)
 		throw new Error("Missing draft Condition.");
 	expect(configured.conditions.some(({ uid }) => uid === conditionUid)).toBe(false);
@@ -1418,6 +1432,9 @@ it("keeps unsaved local references together through Save", async () => {
 	await act(async () =>
 		container.querySelector<HTMLButtonElement>('[data-action="open production list"]')!.click(),
 	);
+	await act(async () =>
+		session?.form.setFieldValue("production.lines[0].available", "condition:daytime"),
+	);
 	const duplicateProduction = container.querySelector<HTMLButtonElement>(
 		'[data-ui="StudioCollectionPanel"][data-ui-title="Production"] [data-ui="StudioCollectionDuplicate"]',
 	);
@@ -1455,10 +1472,12 @@ it("keeps unsaved local references together through Save", async () => {
 		expect(await session?.saveFn()).toBe(true);
 	});
 	const saved = state.saveItem.mock.lastCall?.[0].item;
-	expect(saved.production.lines[0].available).toBe(conditionUid);
+	expect(saved.production.lines[0].runWhile).toBe(conditionUid);
+	expect(saved.production.lines[0].available).toBe("condition:daytime");
 	expect(saved.production.lines[1]).toMatchObject({
 		uid: productionUid,
-		available: conditionUid,
+		available: "condition:daytime",
+		runWhile: conditionUid,
 		title: "Copied recipe",
 		runtimeMs: 2500,
 	});

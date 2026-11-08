@@ -1048,32 +1048,20 @@ export const compileGraphFactsFn = (config: GameConfig): GraphFacts => {
 						selector: input.query.selector,
 					});
 			}
-			if (line.available !== undefined) {
-				const conditionField = "available";
+			for (const conditionField of [
+				"available",
+				"runWhile",
+				"visible",
+			] as const) {
+				const conditionUid = line[conditionField];
+				if (conditionUid === undefined) continue;
 				const conditionSource = [
 					...source,
 					conditionField,
 				];
 				edgeFn(
 					owner,
-					logicNodeFn("condition", item.uid, line.available, conditionSource),
-					"line-condition",
-					conditionSource,
-					id,
-					{
-						conditionField,
-					},
-				);
-			}
-			if (line.visible !== undefined) {
-				const conditionField = "visible";
-				const conditionSource = [
-					...source,
-					conditionField,
-				];
-				edgeFn(
-					owner,
-					logicNodeFn("condition", item.uid, line[conditionField], conditionSource),
+					logicNodeFn("condition", item.uid, conditionUid, conditionSource),
 					"line-condition",
 					conditionSource,
 					id,

@@ -56,10 +56,10 @@ export const createJobRunnableSnapshotFx = Effect.fnUntraced(function* (
 				productionUid: job.productionUid,
 				runtime,
 			}).pipe(Effect.provideService(RuntimeItemIndexFx, index));
-			if (line.available === undefined) return true;
+			if (line.runWhile === undefined) return true;
 			const gate = yield* evaluateConditionGateFx({
 				definitions: owner.item,
-				conditionUid: line.available,
+				conditionUid: line.runWhile,
 				explain: false,
 				origin: owner.location,
 				subject: owner,

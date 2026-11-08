@@ -35,6 +35,7 @@ export const readGraphOperationSummaryFn = (
 				runtimeSeconds: data.runtimeMs / 1000,
 				default: isDefault,
 				visibleConditionUid: data.visible,
+				runWhileConditionUid: data.runWhile,
 				availableConditionUid: data.available,
 			}),
 		)

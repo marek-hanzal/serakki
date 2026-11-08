@@ -2944,7 +2944,7 @@
 							"runtimeMs": 4000,
 							"ui": "default",
 							"artwork": "qud54xyf49cxjosjci8qos91",
-							"available": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
+							"runWhile": "c1631b34-0a8b-5cd7-8271-922ea845ac4d"
 						},
 						{
 							"uid": "4d950e2e-44c0-518d-914c-61aa8f6452a3",
@@ -4247,7 +4247,7 @@
 							"ui": "default",
 							"artwork": "healing-kit",
 							"visible": "4eb9a1bc-5121-5053-920c-0b8ec0372f2a",
-							"available": "2e00e4f9-20d6-5ae8-8d10-747ff750caba"
+							"runWhile": "2e00e4f9-20d6-5ae8-8d10-747ff750caba"
 						},
 						{
 							"uid": "11eaf4bb-8ce1-47b1-8a21-96759a429933",
@@ -4284,7 +4284,7 @@
 							"runtimeMs": 1000,
 							"ui": "default",
 							"artwork": "teddy-bear",
-							"available": "ac3e98f3-7076-5070-bb88-74e03904af52"
+							"runWhile": "ac3e98f3-7076-5070-bb88-74e03904af52"
 						}
 					]
 				},
@@ -4590,7 +4590,7 @@
 							"runtimeMs": 2500,
 							"ui": "default",
 							"artwork": "hzgy418nxmqmapwtgw8yfit9",
-							"available": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
+							"runWhile": "1e441542-4ca4-5e59-8181-c8abd2f71fef"
 						}
 					],
 					"defaultLineUid": "47b3f60a-2ff4-4c8a-aed8-9339ab064cd7"
@@ -4808,7 +4808,7 @@
 							"runtimeMs": 3000,
 							"ui": "default",
 							"artwork": "z1pya02t17lubxl4q8uvdjca",
-							"available": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
+							"runWhile": "5fad6e5e-b5ac-5449-80fb-109f72541f25"
 						}
 					],
 					"defaultLineUid": "414db96f-d5df-4832-bbbb-ce858683a131"
@@ -5547,7 +5547,7 @@
 							"runtimeMs": 3000,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
-							"available": "984fcfc7-41db-520d-a12b-2f94d364580c"
+							"runWhile": "984fcfc7-41db-520d-a12b-2f94d364580c"
 						}
 					],
 					"defaultLineUid": "16daaf17-c3c1-445b-bc13-b5e8026a1322"
@@ -5686,7 +5686,7 @@
 							"runtimeMs": 5000,
 							"ui": "default",
 							"artwork": "lve385wg0a74ayd5278jlwre",
-							"available": "6007fb56-75f5-5855-abfd-8b60421a265d"
+							"runWhile": "6007fb56-75f5-5855-abfd-8b60421a265d"
 						}
 					],
 					"defaultLineUid": "1b233525-3ff2-441c-ba07-2efef347662e"
@@ -6187,7 +6187,7 @@
 							},
 							"runtimeMs": 700,
 							"ui": "default",
-							"available": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
+							"runWhile": "18502d5f-e22f-5cbe-ac3d-f329bb2bcf20"
 						}
 					],
 					"defaultLineUid": "932c6cbf-076d-4138-b640-05cd41bb317c"
@@ -6333,7 +6333,7 @@
 							},
 							"runtimeMs": 700,
 							"ui": "default",
-							"available": "f22172f1-e6ba-5855-86e8-72ab0869c549"
+							"runWhile": "f22172f1-e6ba-5855-86e8-72ab0869c549"
 						}
 					],
 					"defaultLineUid": "fe06032b-f032-4af6-9589-4462a972fd5a"
@@ -6464,7 +6464,7 @@
 							},
 							"runtimeMs": 1200,
 							"ui": "default",
-							"available": "834d9956-68ce-5021-b734-b28ce04586d0"
+							"runWhile": "834d9956-68ce-5021-b734-b28ce04586d0"
 						}
 					],
 					"defaultLineUid": "178bfe48-2683-44ef-a8c8-145e519d9b01"
@@ -6653,7 +6653,7 @@
 							},
 							"runtimeMs": 1500,
 							"ui": "default",
-							"available": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
+							"runWhile": "277f4806-ac25-50dc-ac8f-cc04f22f5b47"
 						}
 					],
 					"defaultLineUid": "61bbceda-98c2-461c-a84b-31e97222aaaa"
@@ -6831,7 +6831,7 @@
 							},
 							"runtimeMs": 1600,
 							"ui": "default",
-							"available": "e7efa191-a2be-5133-85db-789386b071ef"
+							"runWhile": "e7efa191-a2be-5133-85db-789386b071ef"
 						}
 					],
 					"defaultLineUid": "c3d536d9-ddaf-4032-a0d4-11786727df04"

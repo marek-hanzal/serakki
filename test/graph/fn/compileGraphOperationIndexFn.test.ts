@@ -211,7 +211,7 @@ it("keeps parallel authored roles while sharing one whole operation and each aut
 										outcome: outputFn("product"),
 									}),
 									runtimeMs: 0,
-									available: "condition:nighttime",
+									runWhile: "condition:nighttime",
 								},
 								{
 									...lineFn("active", {

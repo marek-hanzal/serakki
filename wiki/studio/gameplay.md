@@ -35,7 +35,7 @@ The Interval's **Available** Condition gates each pulse. A failed requirement sp
 
 Open **Behavior → Production → Enable → View Production Lines → Create Production action**. Choose **Outcomes** for an instant action with an empty direct sequence, or **Line** to start a timed recipe with Inputs. Both create a Production recipe.
 
-Each recipe has a fixed **Duration**, **Available** and **Visible**. Start captures its duration. Available controls admission and continued pause/resume. Visible controls display. Leave a Condition unset to permit it.
+Each recipe has a fixed **Duration**, **Available**, **Run while** and **Visible**. Start captures its duration. Available is required only to start. Run while is required to start and continue work; work pauses while false and resumes when true. Visible controls display. Leave a Condition unset to permit it.
 
 Select a row in **View Production Lines** to open its recipe and work settings. Create, duplicate, remove and reorder recipes from the list.
 
@@ -53,7 +53,7 @@ In the Item’s **Item** section, choose **Item interface**:
 
 **Primary activation → Open** opens that interface. **Default Production** tries the default action directly and opens the interface if it cannot start. Choose Default on the intended Production; use the full Production interface when players need several choices.
 
-Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** controls permission. The Item’s progress setting controls the Board indicator, not its timers.
+Each Production has its own **Duration**, and its **Interface → Simple** hides ingredients while keeping their requirements. Start requires an idle owner and complete inputs; a refused click retains no future intent. **Visible** controls visibility; that Production’s **Available** permits start and **Run while** also controls continued work. The Item’s progress setting controls the Board indicator, not its timers.
 
 [Restrict a workbench to the workshop.](examples/workshop-only.md)
 

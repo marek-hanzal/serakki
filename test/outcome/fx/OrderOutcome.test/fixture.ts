@@ -54,7 +54,7 @@ export const configFn = (material = false) => {
 	const forge = base.items.forge;
 	const recipe = {
 		...forge.production!.lines[0],
-		available: undefined,
+		runWhile: undefined,
 		input: [
 			{
 				type: "counter",

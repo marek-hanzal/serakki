@@ -200,7 +200,7 @@ export const config = GameConfigSchema.parse({
 								},
 							],
 						},
-						available: "blue",
+						runWhile: "blue",
 						runtimeMs: 300,
 						ui: "default",
 					},

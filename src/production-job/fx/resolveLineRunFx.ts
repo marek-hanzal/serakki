@@ -71,8 +71,9 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	return {
 		ownerItemId,
 		productionUid,
-		available: compiled.availability.active,
+		available: compiled.availability.active && compiled.runWhile.active,
 		availability: compiled.availability,
+		runWhile: compiled.runWhile,
 		runtimeMs,
 		input: compiled.input,
 		ready: plan !== undefined,

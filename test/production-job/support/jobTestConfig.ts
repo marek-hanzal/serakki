@@ -118,7 +118,7 @@ export const createJobTestConfig = (runtimeMs = 1_000) =>
 									quantity: 3,
 								},
 							],
-							available: "condition:tool",
+							runWhile: "condition:tool",
 							runtimeMs,
 							ui: "default",
 						},

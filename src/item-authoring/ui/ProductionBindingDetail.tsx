@@ -64,6 +64,15 @@ export const ProductionBindingDetail = ({
 						}
 					/>
 					<Fact
+						label="Run while"
+						value={
+							production.runWhile === undefined
+								? "Always"
+								: (item.conditions.find(({ uid }) => uid === production.runWhile)
+										?.title ?? "Condition not found.")
+						}
+					/>
+					<Fact
 						label="Visible"
 						value={
 							production.visible === undefined

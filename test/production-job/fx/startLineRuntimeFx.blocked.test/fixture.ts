@@ -97,7 +97,7 @@ export const createBlockedStartFixture = (blocker: Blocker) => {
 								},
 								material,
 							],
-							available:
+							runWhile:
 								blocker === "rule"
 									? "condition:fixture:fixture:0:enable"
 									: "condition:daytime",

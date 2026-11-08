@@ -18,7 +18,7 @@ export interface GraphEdge {
 	readonly annotations: {
 		/** Authored selector shared by its expanded concrete definition participants. */
 		readonly selector?: SelectorSchema.Type;
-		readonly conditionField?: "available" | "visible";
+		readonly conditionField?: "available" | "runWhile" | "visible";
 		readonly outcomeConditionField?: "available";
 		readonly not?: boolean;
 		readonly input?: InputSchema.Type;

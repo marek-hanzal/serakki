@@ -120,8 +120,8 @@ const readPaymentFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Fin
 			if (input.type !== "counter") continue;
 			const counter = item.counters?.find(({ uid }) => uid === input.counterUid);
 			if (counter === undefined) continue;
-			if (production.available !== undefined) {
-				const gate = "available";
+			if (production.runWhile !== undefined) {
+				const gate = "runWhile";
 				const conditionIndex = item.conditions.findIndex(
 					({ uid }) => uid === production[gate],
 				);
@@ -140,10 +140,10 @@ const readPaymentFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Fin
 					code: "production:payment-live-gate",
 					severity: DiagnosticSeverityEnumSchema.enum.Warning,
 					title: "Paid Counter also controls continuation",
-					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(item.title)} at start. Its live Available Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
+					detail: `Production ${readSingleLineValueFn(production.uid)} uses Line ${readSingleLineValueFn(line.title)} and pays ${input.cost} ${readSingleLineValueFn(counter.title)} from ${readSingleLineValueFn(item.title)} at start. Its Run while Condition also reads that Counter. If the complete gate becomes blocking after payment, an already paid Job can pause. Affordability is not checked again during progress.`,
 					evidence: `Payment and Rule use the same runtime instance and Item-local Counter. Condition ${readSingleLineValueFn(condition.title)} retains its authored AND, OR and NOT operators. Whether the Job pauses depends on the complete gate.`,
 					recommendation:
-						"If this gate only checks affordability, remove the redundant balance requirement through normal Production/Condition editing: the Counter Input already checks and pays the cost at start. Keep the gate when ongoing balance should deliberately control progress.",
+						"Use Available for a start-only requirement, or remove a redundant affordability check: the Counter Input already checks and pays the cost at start. Keep Run while when ongoing balance should deliberately control progress.",
 					sources: [
 						readSourceFn(
 							item,
@@ -172,7 +172,7 @@ const readPaymentFindingsFn = (item: ItemSchema.Type): readItemDiagnosticsFn.Fin
 						readSourceFn(
 							item,
 							"production",
-							`Production Available binding`,
+							`Production Run while binding`,
 							[
 								"production",
 								"lines",
@@ -286,8 +286,8 @@ export const readItemDiagnosticsFn = ({
 			return left.id < right.id ? -1 : 1;
 		}),
 		coverage: [
-			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus live Enable/Disable Counter Rules.",
-			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining authored OR/AND/NOT expressions. They exclude Show/Hide, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate.",
+			"Checks: missing authored Default for Simple Production UI / Default Production trigger; Production Counter payment versus Run while Counter Rules.",
+			"Payment checks follow local Condition tree references and exact Counter namespaces, retaining authored OR/AND/NOT expressions. They exclude start-only Available, Visible, immediate consumers and decreases that cannot make that Rule block progress. They do not evaluate the complete gate.",
 			"No supported findings is not proof of safe or complete gameplay. Advisories never block Save/Build, change content or advance a Board.",
 		],
 	};

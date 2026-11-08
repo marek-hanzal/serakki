@@ -18,6 +18,7 @@ const defaultProduction: ProductionDraft.Production = {
 	runtimeMs: 0,
 	ui: "default",
 	available: undefined,
+	runWhile: undefined,
 	visible: undefined,
 };
 const defaultProps: {
@@ -86,7 +87,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 								<field.DurationField
 									label="Duration (mm:ss)"
 									step={100}
-									description="Fixed work time captured when the job starts. Available independently controls pause and resume."
+									description="Fixed work time captured when the job starts. Run while independently controls pause and resume."
 								/>
 							)}
 						</group.AppField>
@@ -152,7 +153,20 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
-							description="Admit and continue work on this Line when the selected Condition passes. Without a Condition it is always available."
+							description="Required to start this recipe."
+						/>
+					)}
+				</group.AppField>
+				<group.AppField name="runWhile">
+					{(field) => (
+						<ConditionControl
+							label="Run while"
+							optional
+							value={field.state.value}
+							error={readStudioFieldErrorFn(field.state.meta.errors)}
+							onBlurFn={field.handleBlur}
+							onChangeFn={field.handleChange}
+							description="Required to start and continue work. Work pauses while this condition is false."
 						/>
 					)}
 				</group.AppField>
@@ -165,7 +179,7 @@ export const ProductionFields = StudioForm.withFieldGroup({
 							error={readStudioFieldErrorFn(field.state.meta.errors)}
 							onBlurFn={field.handleBlur}
 							onChangeFn={field.handleChange}
-							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Available independently controls whether it can run."
+							description="Show this Line when the selected Condition passes. Without a Condition it is always visible. Visibility never pauses work."
 						/>
 					)}
 				</group.AppField>

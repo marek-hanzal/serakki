@@ -154,6 +154,7 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 							}),
 							uid: "energy",
 							available: "condition:daytime",
+							runWhile: "condition:nighttime",
 							runtimeMs: 100,
 						},
 						{
@@ -260,6 +261,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			(SELECT count(*) FROM conditions) AS conditions,
 			(SELECT count(DISTINCT uid) FROM conditions) AS condition_uids,
 			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.available_condition_uid) AS qualified_gates,
+			(SELECT count(*) FROM line_uses u JOIN conditions c ON c.owner_id=u.owner_id AND c.uid=u.run_while_condition_uid) AS qualified_run_gates,
+			(SELECT run_while_condition_uid FROM line_uses WHERE owner_item_uid=i.uid AND is_default=1) AS run_gate,
 			(SELECT line_uid FROM line_uses WHERE owner_item_uid=i.uid AND is_default=1) AS authored_default,
 			(SELECT count(*) FROM graph_edges) AS edges FROM items i WHERE i.uid=?`,
 			}),
@@ -275,6 +278,8 @@ it("preserves shared Line use and leaf Outcome multiplicity without counting rel
 			conditions: 6,
 			condition_uids: 4,
 			qualified_gates: 2,
+			qualified_run_gates: 1,
+			run_gate: "condition:nighttime",
 			authored_default: "energy",
 		});
 		expect(JSON.parse(rows).edges).toBeGreaterThan(3);

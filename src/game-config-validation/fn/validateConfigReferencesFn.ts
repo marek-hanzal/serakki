@@ -824,11 +824,16 @@ const validateItemProductionsFn = ({
 				source,
 			}),
 		);
-		if (
-			production.visible !== undefined &&
-			!item.conditions.some(({ uid }) => uid === production.visible)
-		) {
-			const field = "visible";
+		for (const field of [
+			"runWhile",
+			"visible",
+		] as const) {
+			const conditionUid = production[field];
+			if (
+				conditionUid === undefined ||
+				item.conditions.some(({ uid }) => uid === conditionUid)
+			)
+				continue;
 			diagnostics.push({
 				code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
 				severity: DiagnosticSeverityEnumSchema.enum.Error,
@@ -841,9 +846,9 @@ const validateItemProductionsFn = ({
 					field,
 				],
 				source,
-				message: `Production ${production.uid} ${field} references missing Condition ${production[field]}.`,
+				message: `Production ${production.uid} ${field} references missing Condition ${conditionUid}.`,
 				reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-				referenceId: production[field],
+				referenceId: conditionUid,
 			});
 		}
 	}

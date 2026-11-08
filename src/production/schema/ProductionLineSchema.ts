@@ -21,7 +21,10 @@ export const ProductionLineSchema = z
 			"The optional result. A Line may consume its inputs without producing an outcome.",
 		),
 		available: IdSchema.optional().describe(
-			"Optional Item-local Condition required to admit or continue work on this Production Line. Omission permits availability.",
+			"Optional Item-local Condition required only to start this recipe. Omission permits start availability.",
+		),
+		runWhile: IdSchema.optional().describe(
+			"Optional Item-local Condition required to start and continue work. Work pauses while this Condition is false.",
 		),
 		artwork: IdSchema.optional().describe("Optional Artwork shown for this Production Line."),
 		runtimeMs: TimeSchema.describe(

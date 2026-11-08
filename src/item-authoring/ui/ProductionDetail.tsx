@@ -52,6 +52,7 @@ export const ProductionDetail = ({
 				itemSearchTermsFn={(index) => [
 					production.lines[index].uid,
 					production.lines[index].available ?? "",
+					production.lines[index].runWhile ?? "",
 					production.lines[index].visible ?? "",
 				]}
 				itemRelatedSearchTermsFn={(index) => {
@@ -62,6 +63,7 @@ export const ProductionDetail = ({
 						item,
 						[
 							production.lines[index].available,
+							production.lines[index].runWhile,
 							production.lines[index].visible,
 						].flatMap((uid) =>
 							uid === undefined

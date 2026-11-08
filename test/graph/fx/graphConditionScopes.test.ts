@@ -102,7 +102,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 								},
 							}),
 							uid: "production:produce",
-							available: "global",
+							runWhile: "global",
 							runtimeMs: 30000,
 							visible: "local",
 						},
@@ -191,7 +191,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 				ownerItemUid: "owner",
 				uid: "global",
 			}),
-			"available",
+			"runWhile",
 		],
 		[
 			readGraphLogicIdFn({
@@ -210,7 +210,7 @@ it("publishes RuleSet query scope separately from Line gates while inputs stay B
 		}),
 	);
 	expect(flow.flows?.[0]?.steps[0]?.evidence.facts).toContain(
-		"Available Condition: Global marker [" +
+		"Run while Condition (start and continuation): Global marker [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",

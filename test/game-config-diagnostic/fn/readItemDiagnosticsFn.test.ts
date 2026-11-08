@@ -39,7 +39,7 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 	const rows = [
 		{
 			uid: "paid",
-			available: "balance",
+			runWhile: "balance",
 		},
 		{
 			uid: "visibility",
@@ -47,15 +47,15 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 
 		{
 			uid: "not",
-			available: "not-empty",
+			runWhile: "not-empty",
 		},
 		{
 			uid: "double-not",
-			available: "double-not",
+			runWhile: "double-not",
 		},
 		{
 			uid: "harmless-decrease",
-			available: "empty",
+			runWhile: "empty",
 		},
 	];
 	const lines = rows.map(
@@ -137,13 +137,19 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 				...rows.map((row, index) => ({
 					...lines[index],
 					uid: `use:${row.uid}`,
-					available: row.available,
+					runWhile: row.runWhile,
 					runtimeMs: 1000,
 					visible: "balance",
 				})),
 				{
 					...lines[0],
 					uid: "second-use",
+					runWhile: "balance",
+					runtimeMs: 2000,
+				},
+				{
+					...lines[0],
+					uid: "start-only",
 					available: "balance",
 					runtimeMs: 2000,
 				},
@@ -173,13 +179,21 @@ it("keeps Production payment advice on exact Counter namespaces and live gates, 
 		itemUid: item.uid,
 	});
 	expect(report?.findings.map(({ id }) => id)).toEqual([
-		"production:payment-live-gate/forge/second-use/0/available",
-		"production:payment-live-gate/forge/use:double-not/0/available",
-		"production:payment-live-gate/forge/use:not/0/available",
-		"production:payment-live-gate/forge/use:paid/0/available",
+		"production:payment-live-gate/forge/second-use/0/runWhile",
+		"production:payment-live-gate/forge/use:double-not/0/runWhile",
+		"production:payment-live-gate/forge/use:not/0/runWhile",
+		"production:payment-live-gate/forge/use:paid/0/runWhile",
 	]);
 	const paid = report?.findings.find(({ id }) => id.includes("/use:paid/"));
 	expect(paid?.sources.filter(({ section }) => section === "conditions")).toHaveLength(3);
+	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
+		"items",
+		"forge",
+		"production",
+		"lines",
+		0,
+		"runWhile",
+	]);
 	expect(paid?.sources.map(({ path }) => path)).toContainEqual([
 		"items",
 		"forge",

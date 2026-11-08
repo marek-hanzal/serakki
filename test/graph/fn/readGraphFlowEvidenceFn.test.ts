@@ -60,7 +60,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 										},
 									}),
 									uid: "use:digest",
-									available: "condition:nighttime",
+									runWhile: "condition:nighttime",
 									runtimeMs: 0,
 								},
 							],
@@ -137,7 +137,7 @@ it("preserves selected branch provenance, disabled and zero-chance facts, and ex
 		"item:input",
 	]);
 	expect(text).toContain(
-		"Available Condition: Nighttime [" +
+		"Run while Condition (start and continuation): Nighttime [" +
 			JSON.stringify(
 				readGraphLogicIdFn({
 					kind: "condition",

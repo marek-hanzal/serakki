@@ -288,7 +288,7 @@ export const factualAuditProjectFn = () => ({
 							...line,
 							uid: `build-use-${index}`,
 							runtimeMs: 0,
-							available: "condition:nighttime",
+							runWhile: "condition:nighttime",
 						})),
 					},
 				}),

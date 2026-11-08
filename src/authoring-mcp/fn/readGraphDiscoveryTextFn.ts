@@ -89,6 +89,11 @@ const operationDetailsFn = (
 					: [
 							`available Condition=${labelFn(readConditionIdFn(line.owner, line.availableConditionUid))}`,
 						]),
+				...(line.runWhileConditionUid === undefined
+					? []
+					: [
+							`runWhile Condition=${labelFn(readConditionIdFn(line.owner, line.runWhileConditionUid))}`,
+						]),
 				`outcomes=${line.hasOutcomes}`,
 				...(line.outcomeForm === undefined
 					? []

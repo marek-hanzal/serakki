@@ -39,7 +39,7 @@ it("does not announce new work during a Space-reset completion", () => {
 						...production,
 						...forge.production!.lines[0],
 						input: [],
-						available: undefined,
+						runWhile: undefined,
 						outcome: {
 							type: "roll-set",
 							sets: [

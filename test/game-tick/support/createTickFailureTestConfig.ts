@@ -28,7 +28,7 @@ export const createTickFailureTestConfig = () => {
 						{
 							...line,
 							input: [],
-							available: undefined,
+							runWhile: undefined,
 							outcome: {
 								type: "roll-set",
 								sets: [

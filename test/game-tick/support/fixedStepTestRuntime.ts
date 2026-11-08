@@ -112,7 +112,7 @@ export const createFixedStepTestConfig = () => {
 							title: "Depend",
 							description: "Wait for the permit.",
 							input: [],
-							available: "condition:fixture:fixedStepTestRuntime:0:enable",
+							runWhile: "condition:fixture:fixedStepTestRuntime:0:enable",
 							runtimeMs: 400,
 							ui: "default",
 						},

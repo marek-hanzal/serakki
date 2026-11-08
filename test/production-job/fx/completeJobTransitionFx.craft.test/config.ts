@@ -114,7 +114,7 @@ const craftItem = ({
 					uid: `line:${id}`,
 					description: `line:${id}`,
 					input: [],
-					available: inputItemUid === undefined ? undefined : "tool",
+					runWhile: inputItemUid === undefined ? undefined : "tool",
 					outcome: OutcomePlanSchema.parse({
 						type: "roll-set",
 						sets: (

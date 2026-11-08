@@ -64,7 +64,7 @@ export const createRandomCompletionConfig = () => {
 						...production,
 						...line,
 						input: [],
-						available: undefined,
+						runWhile: undefined,
 						outcome: {
 							type: "roll-set",
 							sets: [

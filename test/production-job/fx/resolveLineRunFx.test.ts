@@ -40,7 +40,7 @@ describe("resolveLineRunFx", () => {
 			runtimeMs: 1000,
 		});
 		expect(blocked.plan).toBeUndefined();
-		expect(blocked.availability).toMatchObject({
+		expect(blocked.runWhile).toMatchObject({
 			active: false,
 			hint: "Remove the blocker.",
 			ruleSetUid: "ruleset:ready",

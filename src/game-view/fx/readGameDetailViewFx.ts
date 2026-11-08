@@ -104,8 +104,20 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 		subjectItemId: owner.id,
 		runtime,
 	});
+	const runWhile = yield* evaluateConditionGateFx({
+		definitions: owner.item,
+		conditionUid: line.runWhile,
+		origin,
+		subject: owner,
+		subjectItemId: owner.id,
+		runtime,
+	});
 	const runtimeMs = line.runtimeMs;
-	const enabled = availability.active;
+	const paid = runtime.jobs.some(
+		(job) => job.ownerItemId === owner.id && job.productionUid === line.uid,
+	);
+	// Available admits a new run; an existing paid Job depends only on Run while.
+	const enabled = (paid || availability.active) && runWhile.active;
 	const resolvedInputs = yield* resolveLineInputsFx({
 		inputs: line.input,
 		ownerItemId: owner.id,
@@ -119,14 +131,15 @@ const readDetailLineStateFx = Effect.fnUntraced(function* ({
 	const materialVisualAvailable = materialsAvailable;
 	const playReady =
 		visible &&
-		enabled &&
+		availability.active &&
+		runWhile.active &&
 		materialsAvailable &&
 		!runtime.jobs.some((job) => job.ownerItemId === owner.id);
 	return {
 		line,
 		runtimeMs,
 		blockingHint: readBlockingHintFn({
-			gate: availability,
+			gate: !paid && !availability.active ? availability : runWhile,
 			visible,
 		}),
 		visible,

@@ -63,7 +63,7 @@ export const queueConfig = prepareGameConfigFn(
 							uid: "timed",
 							title: "Timed",
 							input: [],
-							available: "condition:timed-available",
+							runWhile: "condition:timed-available",
 							runtimeMs: 1000,
 							ui: "default",
 						},

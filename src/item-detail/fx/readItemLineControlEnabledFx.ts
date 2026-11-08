@@ -37,13 +37,23 @@ export const readItemLineControlEnabledFx = Effect.fnUntraced(function* ({
 		productionUid,
 	});
 	if (line === undefined) return false;
-	return (yield* evaluateConditionGateFx({
-		explain: false,
-		definitions: owner.item,
-		conditionUid: line.available,
-
-		origin: owner.location,
-		subjectItemId: owner.id,
-		runtime,
-	})).active;
+	const paid = runtime.jobs.some(
+		(candidate) =>
+			candidate.ownerItemId === ownerItemId && candidate.productionUid === productionUid,
+	);
+	for (const conditionUid of [
+		paid ? undefined : line.available,
+		line.runWhile,
+	]) {
+		const gate = yield* evaluateConditionGateFx({
+			explain: false,
+			definitions: owner.item,
+			conditionUid,
+			origin: owner.location,
+			subjectItemId: owner.id,
+			runtime,
+		});
+		if (!gate.active) return false;
+	}
+	return true;
 });

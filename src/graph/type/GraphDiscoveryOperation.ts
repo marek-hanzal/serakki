@@ -16,6 +16,7 @@ export type GraphDiscoveryOperation = {
 			readonly runtimeSeconds?: number;
 			readonly default?: boolean;
 			readonly visibleConditionUid?: string;
+			readonly runWhileConditionUid?: string;
 			readonly availableConditionUid?: string;
 	  }
 	| {

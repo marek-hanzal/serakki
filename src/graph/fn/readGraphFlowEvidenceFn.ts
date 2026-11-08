@@ -81,12 +81,24 @@ export const readGraphFlowEvidenceFn = (
 				...(data.available === undefined
 					? []
 					: [
-							`Available Condition: ${labelFn(
+							`Available Condition (start only): ${labelFn(
 								nodes,
 								readGraphLogicIdFn({
 									kind: "condition",
 									...logicOwner,
 									uid: data.available,
+								}),
+							)}`,
+						]),
+				...(data.runWhile === undefined
+					? []
+					: [
+							`Run while Condition (start and continuation): ${labelFn(
+								nodes,
+								readGraphLogicIdFn({
+									kind: "condition",
+									...logicOwner,
+									uid: data.runWhile,
 								}),
 							)}`,
 						]),

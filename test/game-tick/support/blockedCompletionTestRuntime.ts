@@ -49,7 +49,7 @@ export const createBlockedCompletionTestConfig = () => {
 						{
 							...forge.production!.lines[0],
 							...line,
-							available: "condition:daytime",
+							runWhile: "condition:daytime",
 							outcome: {
 								type: "roll-set",
 								sets: [
@@ -94,7 +94,7 @@ export const createBlockedCompletionTestConfig = () => {
 							...forge.production!.lines[0],
 							...line,
 							input: [],
-							available: undefined,
+							runWhile: undefined,
 							outcome: undefined,
 							uid: "line:free-forge:run",
 						},

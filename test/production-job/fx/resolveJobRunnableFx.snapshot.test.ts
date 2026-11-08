@@ -98,7 +98,7 @@ describe("active-job pinned snapshot resolution", () => {
 						...config.items.forge.production!,
 						lines: config.items.forge.production!.lines.map((line) => ({
 							...line,
-							available: "condition:nighttime",
+							runWhile: "condition:nighttime",
 						})),
 					},
 				}),
@@ -153,7 +153,7 @@ describe("active-job pinned snapshot resolution", () => {
 							...config.items.forge.production!,
 							lines: config.items.forge.production!.lines.map((line) => ({
 								...line,
-								available: enable ? "condition:daytime" : "condition:nighttime",
+								runWhile: enable ? "condition:daytime" : "condition:nighttime",
 							})),
 						},
 					}),

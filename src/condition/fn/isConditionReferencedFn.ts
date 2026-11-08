@@ -1,11 +1,12 @@
 const referenceFields = new Set([
 	"available",
+	"runWhile",
 	"visible",
 	"conditionUid",
 	"unlock",
 ]);
 
-/** Draft consumers reference Conditions through four authored fields. */
+/** Draft consumers reference Conditions through explicit authored fields. */
 export const isConditionReferencedFn = (owner: object, uid: string): boolean => {
 	const pending = [
 		owner,

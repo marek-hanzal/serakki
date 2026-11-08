@@ -89,7 +89,7 @@ const createConfig = () => {
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						available: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
+						runWhile: "condition:fixture:MultiSpaceOwnershipGraph:0:enable",
 						outcome: {
 							type: "roll-set",
 							sets: [

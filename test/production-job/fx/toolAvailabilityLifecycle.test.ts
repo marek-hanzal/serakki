@@ -31,6 +31,15 @@ const config = GameConfigSchema.parse({
 			],
 			conditions: [
 				{
+					uid: "start-energy",
+					title: "Enough energy to begin",
+					root: {
+						type: "counter",
+						counterUid: "energy",
+						min: 2,
+					},
+				},
+				{
 					uid: "tool",
 					title: "Nearby tool",
 					root: {
@@ -51,7 +60,8 @@ const config = GameConfigSchema.parse({
 					{
 						uid: "work",
 						title: "Work",
-						available: "tool",
+						available: "start-energy",
+						runWhile: "tool",
 						runtimeMs: 2000,
 						input: [
 							{
@@ -134,6 +144,19 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 				itemUid: "tool",
 				location: boardFn(1),
 			});
+			yield* moveToolFx(4, 1);
+			const beforeRefusal = yield* readRuntimeFx();
+			expect(
+				yield* startProductionLineFx({
+					ownerItemId: "owner:a",
+					productionUid: "work",
+				}).pipe(Effect.flip),
+			).toMatchObject({
+				_tag: "LineRunUnavailableError",
+				reason: "disabled",
+			});
+			expect(yield* readRuntimeFx()).toEqual(beforeRefusal);
+			yield* moveToolFx(1);
 			for (const ownerItemId of [
 				"owner:a",
 				"owner:b",
@@ -228,6 +251,22 @@ it("shares a live Condition tool across paid Jobs and resumes after hydration wi
 			const completed = yield* readRuntimeFx();
 			expect(completed.jobs).toEqual([]);
 			expect(completed.items.filter(({ item }) => item.uid === "tool")).toHaveLength(2);
+			yield* spawnItemFx({
+				id: "next-water",
+				itemUid: "water",
+				location: boardFn(0, 1),
+			});
+			const beforeRestart = yield* readRuntimeFx();
+			expect(
+				yield* startProductionLineFx({
+					ownerItemId: "owner:a",
+					productionUid: "work",
+				}).pipe(Effect.flip),
+			).toMatchObject({
+				_tag: "LineRunUnavailableError",
+				reason: "disabled",
+			});
+			expect(yield* readRuntimeFx()).toEqual(beforeRestart);
 			expect(
 				completed.items
 					.filter(({ item }) => item.uid === "forge")

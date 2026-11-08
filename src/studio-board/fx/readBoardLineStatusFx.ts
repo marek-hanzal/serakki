@@ -75,10 +75,16 @@ export const readBoardLineStatusFx = Effect.fnUntraced(function* ({
 				subjectItemId: owner.id,
 				runtime,
 			});
-			const ruleBlockers = readProductionLineRuleBlockersFn({
-				conditionUid: line.available,
-				gate: start.run.availability,
-			});
+			const ruleBlockers = [
+				...readProductionLineRuleBlockersFn({
+					conditionUid: line.available,
+					gate: start.run.availability,
+				}),
+				...readProductionLineRuleBlockersFn({
+					conditionUid: line.runWhile,
+					gate: start.run.runWhile,
+				}),
+			];
 			const open = isLineAdmissionOpenFn({
 				owner,
 				productionUid: line.uid,

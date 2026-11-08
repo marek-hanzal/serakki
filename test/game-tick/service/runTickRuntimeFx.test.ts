@@ -76,7 +76,7 @@ const createLiveRuleConfig = () => {
 					...forge.production!,
 					lines: forge.production!.lines.map((production) => ({
 						...production,
-						available: "condition:fixture:runTickRuntimeFx:0:enable",
+						runWhile: "condition:fixture:runTickRuntimeFx:0:enable",
 					})),
 				},
 

@@ -65,7 +65,7 @@ describe("compiled Item catalog admission", () => {
 						uid: "assist",
 						title: "Assist",
 						input: [],
-						available: "water-ready",
+						runWhile: "water-ready",
 						runtimeMs: 1000,
 						ui: "default",
 						visible: "water-ready",

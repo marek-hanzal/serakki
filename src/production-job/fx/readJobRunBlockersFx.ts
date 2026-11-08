@@ -26,17 +26,17 @@ export const readJobRunBlockersFx = Effect.fnUntraced(function* ({
 		productionUid: job.productionUid,
 		runtime,
 	});
-	if (line.available === undefined) return [];
+	if (line.runWhile === undefined) return [];
 	const gate = yield* evaluateConditionGateFx({
 		definitions: owner.item,
-		conditionUid: line.available,
+		conditionUid: line.runWhile,
 		origin: owner.location,
 		subject: owner,
 		subjectItemId: owner.id,
 		runtime,
 	});
 	return readProductionLineRuleBlockersFn({
-		conditionUid: line.available,
+		conditionUid: line.runWhile,
 		gate,
 	});
 });

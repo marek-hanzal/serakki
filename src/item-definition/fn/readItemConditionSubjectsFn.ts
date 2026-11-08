@@ -78,6 +78,7 @@ export const readItemConditionSubjectsFn = <Item extends readItemConditionSubjec
 	for (const use of item.production?.lines ?? []) {
 		if (
 			use.available !== boundConditionUid &&
+			use.runWhile !== boundConditionUid &&
 			!readOutcomeConditionUidsFn(use.outcome).includes(boundConditionUid)
 		)
 			continue;
