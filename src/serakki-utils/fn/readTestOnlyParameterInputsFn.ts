@@ -1,5 +1,6 @@
 import * as ts from "@typescript/native/ast";
 import { type Checker, type Program, type Symbol, SymbolFlags } from "@typescript/native/sync";
+import { readRepositoryCallableFn } from "~/serakki-utils/fn/readRepositoryCallableFn";
 
 export namespace readTestOnlyParameterInputsFn {
 	export interface Input {
@@ -63,48 +64,6 @@ const unaliasFn = (checker: Checker, symbol: Symbol | undefined) =>
 
 const resolveSymbolFn = (checker: Checker, node: ts.Node) =>
 	unaliasFn(checker, checker.getSymbolAtLocation(node));
-
-const isConstFn = (node: ts.VariableDeclaration) => (node.parent.flags & ts.NodeFlags.Const) !== 0;
-
-const readEffectBodyFn = (call: ts.CallExpression, checker: Checker) => {
-	if (call.arguments.length !== 1) return undefined;
-	const body = call.arguments[0];
-	if (!ts.isArrowFunction(body) && !ts.isFunctionExpression(body)) return undefined;
-	const callee = call.expression;
-	const traced = ts.isCallExpression(callee);
-	if (
-		traced &&
-		(callee.arguments.length !== 1 || !ts.isStringLiteralLikeNode(callee.arguments[0]))
-	)
-		return undefined;
-	const factory = resolveSymbolFn(checker, traced ? callee.expression : callee);
-	if (
-		factory === undefined ||
-		(factory.name !== "fn" && (traced || factory.name !== "fnUntraced"))
-	)
-		return undefined;
-	return factory.declarations?.some((declaration) =>
-		declaration
-			.resolve()
-			?.getSourceFile()
-			.fileName.replaceAll("\\", "/")
-			.includes("/node_modules/effect/"),
-	)
-		? body
-		: undefined;
-};
-
-const readBodyFn = (
-	node: CallableDeclaration,
-	checker: Checker,
-): ts.FunctionLikeDeclaration | undefined => {
-	if (ts.isFunctionDeclaration(node)) return node.body === undefined ? undefined : node;
-	if (!isConstFn(node) || node.type !== undefined) return undefined;
-	const value = node.initializer;
-	if (value === undefined) return undefined;
-	if (ts.isArrowFunction(value) || ts.isFunctionExpression(value)) return value;
-	return ts.isCallExpression(value) ? readEffectBodyFn(value, checker) : undefined;
-};
 
 const makeSlotFn = (index: number, node: ts.Node, label: string, key?: string): Slot => ({
 	index,
@@ -271,7 +230,7 @@ const collectCallablesFn = (
 			for (const declaration of readCallableDeclarationsFn(statement)) {
 				const name = declaration.name;
 				if (name === undefined || !ts.isIdentifier(name)) continue;
-				const body = readBodyFn(declaration, checker);
+				const body = readRepositoryCallableFn(declaration, checker);
 				if (body === undefined || body.parameters.length === 0) continue;
 				const symbol = resolveSymbolFn(checker, name);
 				if (

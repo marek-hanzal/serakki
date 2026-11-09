@@ -16,6 +16,7 @@ import {
 	type InterfaceType,
 } from "@typescript/native/sync";
 import { readRepositoryUsageProgramFx } from "~/serakki-utils/fx/readRepositoryUsageProgramFx";
+import { readRepositoryCallableFn } from "~/serakki-utils/fn/readRepositoryCallableFn";
 import { readTestOnlyParameterInputsFn } from "~/serakki-utils/fn/readTestOnlyParameterInputsFn";
 
 export namespace analyzeRepositoryUsageFx {
@@ -579,13 +580,12 @@ const readInlineParameterMembersFn = (
 	return uses.filter(({ parameterIndex }) => !escaped.has(parameterIndex));
 };
 
-const readLazyRouteExportFn = (
-	node: ts.CallExpression,
-	checker: Checker,
-	recordFn: RecordUsageFn,
-) => {
+const readLazyExportFn = (node: ts.CallExpression, checker: Checker, recordFn: RecordUsageFn) => {
 	const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
-	if (!fromPackageFn(callee, "lazyRouteComponent", "@tanstack/react-router")) return;
+	const reactLazy = fromPackageFn(callee, "lazy", "@types/react");
+	if (!reactLazy && !fromPackageFn(callee, "lazyRouteComponent", "@tanstack/react-router"))
+		return;
+	if (reactLazy && node.arguments.length !== 1) return;
 	let importer = node.arguments[0];
 	if (importer === undefined) return;
 	if (ts.isCallExpression(importer)) {
@@ -983,7 +983,7 @@ const readCallReferenceFn = (
 	program: Program,
 	recordFn: RecordUsageFn,
 ) => {
-	readLazyRouteExportFn(node, checker, recordFn);
+	readLazyExportFn(node, checker, recordFn);
 	readLibraryCallFn(node, checker, recordFn);
 	if (!ts.isPropertyAccessExpression(node.expression)) return;
 	const receiver = node.expression.expression;
@@ -1015,7 +1015,8 @@ const readCallReferenceFn = (
 const isNamedInterfaceFn = (type: Type | undefined): type is InterfaceType =>
 	type?.isClassOrInterface() === true && (type.objectFlags & ObjectFlags.Interface) !== 0;
 
-type LinkMembersFn = (source: Type, target: Type) => void;
+type IsArrayInputFn = (node: ts.Expression) => boolean;
+type LinkMembersFn = (source: Type, target: Type, isArrayInputFn?: IsArrayInputFn) => void;
 
 const isNativeSetMethodFn = (declaration: ts.Declaration | undefined, program: Program) => {
 	if (declaration === undefined || !ts.isMethodSignatureDeclaration(declaration)) return false;
@@ -1080,6 +1081,183 @@ const linkCallbackParametersFn = (
 		const input = checker.getTypeFromTypeNode(inputType);
 		if (checker.isTypeAssignableTo(input, implementation)) linkFn(implementation, input);
 	}
+};
+
+const hasExplicitPropertiesFn = (object: ts.ObjectLiteralExpression) =>
+	!object.properties.some(
+		(member) => ts.isSpreadAssignment(member) || ts.isComputedPropertyName(member.name),
+	);
+
+const readPositionalParameterFn = (callable: ts.FunctionLikeDeclaration, index: number) => {
+	const first = callable.parameters[0]?.name;
+	const offset = first !== undefined && ts.isIdentifier(first) && first.text === "this" ? 1 : 0;
+	return callable.parameters[index + offset];
+};
+
+const isBindingWriteSiteFn = (name: ts.Identifier) => {
+	let target: ts.Node = name;
+	while (true) {
+		const usage = accessUsageFn(target);
+		if (usage === "write" || usage === "read-write") return true;
+		const parent = target.parent;
+		if (ts.isForOfStatement(parent) || ts.isForInStatement(parent))
+			return parent.initializer === target;
+		// An assignment may reach a binding through a destructuring pattern.
+		if (
+			ts.isArrayLiteralExpression(parent) ||
+			ts.isObjectLiteralExpression(parent) ||
+			ts.isParenthesizedExpression(parent) ||
+			ts.isSpreadElement(parent) ||
+			ts.isSpreadAssignment(parent) ||
+			(ts.isPropertyAssignment(parent) && parent.initializer === target) ||
+			(ts.isShorthandPropertyAssignment(parent) && parent.name === target)
+		)
+			target = parent;
+		else return false;
+	}
+};
+
+const hasBindingWriteFn = (body: ts.Node, name: ts.Identifier, checker: Checker) => {
+	const binding = checker.getSymbolAtLocation(name);
+	const visitFn = (node: ts.Node): true | undefined => {
+		if (ts.isIdentifier(node) && node.text === name.text && isBindingWriteSiteFn(node)) {
+			const symbol = ts.isShorthandPropertyAssignment(node.parent)
+				? checker.getShorthandAssignmentValueSymbol(node.parent)
+				: checker.getSymbolAtLocation(node);
+			if (symbol === binding) return true;
+		}
+		return node.forEachChild(visitFn);
+	};
+	return binding === undefined || visitFn(body) === true;
+};
+
+const readForwardedBindingsFn = (
+	call: ts.CallExpression,
+	file: ts.SourceFile,
+	isArrayInputFn: IsArrayInputFn,
+	checker: Checker,
+) => {
+	if (!ts.isIdentifier(call.expression) || call.arguments.some(ts.isSpreadElement)) return [];
+	const helper = checker.getSymbolAtLocation(call.expression)?.valueDeclaration?.resolve();
+	if (helper === undefined || helper.getSourceFile() !== file) return [];
+	const callable = readRepositoryCallableFn(helper, checker);
+	if (callable?.body === undefined) return [];
+
+	const bindings: Symbol[] = [];
+	for (const [index, argument] of call.arguments.entries()) {
+		if (!ts.isObjectLiteralExpression(argument) || !hasExplicitPropertiesFn(argument)) continue;
+		const binding = readPositionalParameterFn(callable, index)?.name;
+		if (binding === undefined || !ts.isObjectBindingPattern(binding)) continue;
+
+		for (const { propertyName, name, dotDotDotToken } of binding.elements) {
+			if (dotDotDotToken !== undefined || name === undefined || !ts.isIdentifier(name))
+				continue;
+			const key = literalNameFn(propertyName ?? name);
+			if (key === undefined) continue;
+			const property = argument.properties.find(
+				(candidate) =>
+					ts.isPropertyAssignment(candidate) && literalNameFn(candidate.name) === key,
+			);
+			if (property === undefined || !ts.isPropertyAssignment(property)) continue;
+			if (
+				!isArrayInputFn(property.initializer) ||
+				hasBindingWriteFn(callable.body, name, checker)
+			)
+				continue;
+			const symbol = checker.getSymbolAtLocation(name);
+			if (symbol !== undefined) bindings.push(symbol);
+		}
+	}
+	return bindings;
+};
+
+const readForwardedArrayInputsFn = (
+	owner: ts.FunctionDeclaration,
+	argumentIndex: number,
+	key: string,
+	checker: Checker,
+): IsArrayInputFn | undefined => {
+	const name = readPositionalParameterFn(owner, argumentIndex)?.name;
+	if (name === undefined || !ts.isIdentifier(name)) return undefined;
+	const parameter = checker.getSymbolAtLocation(name);
+	if (parameter === undefined) return undefined;
+	const member = readPropertyFn(checker, checker.getTypeAtLocation(name), key);
+	if (member === undefined || !checker.isReadonlySymbol(member)) return undefined;
+	if (owner.body === undefined || hasBindingWriteFn(owner.body, name, checker)) return undefined;
+
+	const isParameterFieldFn = (node: ts.Expression) =>
+		ts.isPropertyAccessExpression(node) &&
+		node.name.text === key &&
+		ts.isIdentifier(node.expression) &&
+		checker.getSymbolAtLocation(node.expression) === parameter;
+
+	const forwarded = new Set<Symbol>();
+	const file = owner.getSourceFile();
+	const visitFn = (node: ts.Node) => {
+		if (ts.isCallExpression(node))
+			for (const binding of readForwardedBindingsFn(node, file, isParameterFieldFn, checker))
+				forwarded.add(binding);
+		node.forEachChild(visitFn);
+	};
+	owner.body?.forEachChild(visitFn);
+	return (node) => {
+		if (isParameterFieldFn(node)) return true;
+		if (!ts.isIdentifier(node)) return false;
+		const symbol = checker.getSymbolAtLocation(node);
+		return symbol !== undefined && forwarded.has(symbol);
+	};
+};
+
+const readArrayItemSourceFn = (receiver: ts.Expression, checker: Checker) => {
+	if (ts.isElementAccessExpression(receiver)) return receiver.expression;
+	if (!ts.isIdentifier(receiver)) return undefined;
+	const parameter = checker.getSymbolAtLocation(receiver)?.valueDeclaration?.resolve();
+	if (parameter === undefined || !ts.isParameterDeclaration(parameter)) return undefined;
+	const callback = parameter.parent;
+	if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return undefined;
+	if (callback.parameters[0] !== parameter) return undefined;
+	const call = callback.parent;
+	if (!ts.isCallExpression(call) || call.arguments[1] !== callback) return undefined;
+	const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(call.expression));
+	return fromPackageFn(callee, "forEach", "effect") &&
+		!hasBindingWriteFn(callback.body, receiver, checker)
+		? call.arguments[0]
+		: undefined;
+};
+
+const readArrayArgumentMemberLinksFn = (
+	property: ts.PropertyAssignment,
+	checker: Checker,
+	linkFn: LinkMembersFn,
+) => {
+	const { parent: argument, initializer: value } = property;
+	if (!ts.isObjectLiteralExpression(argument)) return;
+	const call = argument.parent;
+	if (!ts.isCallExpression(call) || call.arguments.some(ts.isSpreadElement)) return;
+	const index = call.arguments.indexOf(argument);
+	if (index < 0 || !hasExplicitPropertiesFn(argument)) return;
+	if (!ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) return;
+
+	const input = checker.getTypeAtLocation(value);
+	const parameter = checker.getContextualType(value);
+	if (parameter === undefined || input === parameter) return;
+	if (!checker.isArrayType(input) || !checker.isArrayType(parameter)) return;
+	if (!checker.isTypeAssignableTo(input, parameter)) return;
+	const supplied = checker.getIndexTypeOfType(input, IndexKind.Number);
+	const received = checker.getIndexTypeOfType(parameter, IndexKind.Number);
+	if (!supplied?.isObjectType() || !received?.isObjectType() || supplied === received) return;
+
+	const owner = checker.getResolvedSignature(call).declaration?.resolve();
+	const key = literalNameFn(property.name);
+	if (
+		key === undefined ||
+		owner === undefined ||
+		!ts.isFunctionDeclaration(owner) ||
+		owner.body === undefined
+	)
+		return;
+	const isArrayInputFn = readForwardedArrayInputsFn(owner, index, key, checker);
+	if (isArrayInputFn !== undefined) linkFn(received, supplied, isArrayInputFn);
 };
 
 const readCallbackMemberLinksFn = (
@@ -1165,8 +1343,14 @@ const readProjectedMemberUsagesFn = ({
 	readonly candidateNames: ReadonlySet<string>;
 	readonly resolveUsageFn: (symbol: Symbol) => readonly SymbolUsage[];
 }) => {
-	const projectedReads = new Map<Symbol, Set<SymbolUsage>>();
-	const linkMembersFn: LinkMembersFn = (source, target) => {
+	const projectedReads = new Map<
+		Symbol,
+		{
+			readonly usage: SymbolUsage;
+			readonly isArrayInputFn?: IsArrayInputFn;
+		}[]
+	>();
+	const linkMembersFn: LinkMembersFn = (source, target, isArrayInputFn) => {
 		for (const property of checker.getPropertiesOfType(source)) {
 			if (!candidateNames.has(property.name)) continue;
 			const member = readPropertyFn(checker, target, property.name);
@@ -1174,17 +1358,22 @@ const readProjectedMemberUsagesFn = ({
 			const usages = resolveUsageFn(member);
 			if (usages.length === 0) continue;
 			for (const root of readRootSymbolsFn(checker, property)) {
-				const linked = projectedReads.get(root) ?? new Set<SymbolUsage>();
-				for (const usage of usages) linked.add(usage);
+				const linked = projectedReads.get(root) ?? [];
+				for (const usage of usages)
+					linked.push({
+						usage,
+						isArrayInputFn,
+					});
 				projectedReads.set(root, linked);
 			}
 		}
 	};
 	const scanLinksFn = (node: ts.Node) => {
 		if (ts.isCallExpression(node)) readSetMemberLinksFn(node, checker, program, linkMembersFn);
-		else if (ts.isPropertyAssignment(node))
+		else if (ts.isPropertyAssignment(node)) {
+			readArrayArgumentMemberLinksFn(node, checker, linkMembersFn);
 			readCallbackMemberLinksFn(node, checker, linkMembersFn);
-		else if (ts.isReturnStatement(node))
+		} else if (ts.isReturnStatement(node))
 			readCollapsedReturnMembersFn(node, checker, linkMembersFn);
 		node.forEachChild(scanLinksFn);
 	};
@@ -1196,9 +1385,20 @@ const readProjectedMemberUsagesFn = ({
 		const access = node.parent;
 		if (!ts.isPropertyAccessExpression(access) || access.name !== node) return [];
 		if (isPossibleAssignmentTargetFn(access)) return [];
-		return readRootSymbolsFn(checker, symbol).flatMap((root) => [
-			...(projectedReads.get(root) ?? []),
-		]);
+		return readRootSymbolsFn(checker, symbol).flatMap((root) =>
+			(projectedReads.get(root) ?? []).flatMap(({ usage, isArrayInputFn }) => {
+				if (isArrayInputFn === undefined)
+					return [
+						usage,
+					];
+				const array = readArrayItemSourceFn(access.expression, checker);
+				return array !== undefined && isArrayInputFn(array)
+					? [
+							usage,
+						]
+					: [];
+			}),
+		);
 	};
 };
 
