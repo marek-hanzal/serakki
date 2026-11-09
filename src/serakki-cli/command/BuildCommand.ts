@@ -5,13 +5,6 @@ import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { printGameDiagnosticsForCliFx } from "~/serakki-cli/fx/printGameDiagnosticsForCliFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 
-export namespace BuildCommand {
-	export interface Props {
-		input: string;
-		name?: string;
-	}
-}
-
 namespace runBuildCommandFx {
 	export interface Props {
 		readonly input: string;
@@ -51,9 +44,9 @@ const runBuildCommandFx = Effect.fn("runBuildCommandFx")(function* ({
 /**
  * CLI command that builds one optimized portable game directory.
  */
-export const BuildCommand = ({ input, name = "build" }: BuildCommand.Props) =>
+export const BuildCommand = ({ input }: { readonly input: string }) =>
 	Command.make(
-		name,
+		"build",
 		{
 			input: Flag.Directory("project").pipe(
 				Flag.withDefault(input),

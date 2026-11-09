@@ -17,13 +17,6 @@ import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 import { writeWikiPublicationFx } from "../../wiki/fx/writeWikiPublicationFx";
 import { writeThirdPartyNoticesFx } from "~/application-build/fx/writeThirdPartyNoticesFx";
 
-export namespace prepareWebsiteFx {
-	export interface Props {
-		readonly project?: string;
-		readonly prepared?: string;
-	}
-}
-
 /** Missing output folders inherit their nearest real parent; unresolved aliases stay rejected. */
 const readPhysicalOutputRootFx = Effect.fn("readPhysicalWebsiteOutputRootFx")(function* (
 	outputRoot: string,
@@ -84,8 +77,9 @@ const readPhysicalOutputRootFx = Effect.fn("readPhysicalWebsiteOutputRootFx")(fu
 // @PLAYTEST Review publication of PLAYTEST.md at closure without discarding the accepted historical agreement.
 export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 	project = "game/serakki-web",
-	prepared,
-}: prepareWebsiteFx.Props = {}) {
+}: {
+	readonly project?: string;
+} = {}) {
 	const started = yield* Clock.currentTimeMillis;
 	const projectRoot = resolve(project);
 	const outputRoot = resolve(".out/website-playground");
@@ -106,11 +100,6 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		"/__packs",
 		process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173",
 	).href;
-	// Prepared input is only this invocation's canonical Build, outside the replaced website output.
-	if (prepared !== undefined && resolve(prepared) !== join(projectRoot, "build"))
-		return yield* Effect.fail(
-			new Error("Prepared website input must be the selected project's build."),
-		);
 	const physicalProjectBoundary = (yield* Effect.tryPromise({
 		try: () => realpath(projectRoot),
 		catch: (cause) => cause,
@@ -128,13 +117,11 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		return yield* Effect.fail(
 			new Error("The selected project must not overlap the generated website output."),
 		);
-	const compiledInput =
-		prepared ??
-		(yield* buildGameDirectoryFx({
-			input: projectRoot,
-		})).build;
+	const { build } = yield* buildGameDirectoryFx({
+		input: projectRoot,
+	});
 	const directory = yield* readGameDirectoryFx({
-		input: compiledInput,
+		input: build,
 	});
 	const config = directory.config;
 	const compiled = yield* Clock.currentTimeMillis;
