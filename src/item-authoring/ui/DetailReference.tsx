@@ -2,27 +2,17 @@ import { useStudioEntry } from "~/studio-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { StudioItemThumbnail } from "~/authoring-form/ui/StudioItemThumbnail";
-import type { SectionId } from "~/item-authoring/type/SectionId";
 import { useStudioProject } from "~/authoring-session/ui/useStudioProject";
-import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 
-/** Links one known item reference to the requested detail section. */
+/** Links one known Item reference to its identity section. */
 export const DetailReference = ({
 	itemUid,
 	description,
 	eyebrow,
-	search = {},
-	sectionId = "identity",
-	stretched = false,
 }: {
 	readonly itemUid: string;
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;
-	readonly search?: {
-		readonly filter?: ItemConnectionFilterSchema.Type;
-	};
-	readonly sectionId?: SectionId;
-	readonly stretched?: boolean;
 }) => {
 	const studioEntry = useStudioEntry();
 
@@ -37,16 +27,15 @@ export const DetailReference = ({
 		);
 	return (
 		<ButtonLink
-			data-action={`open item ${item.uid} ${sectionId}`}
+			data-action={`open item ${item.uid} identity`}
 			from={studioEntry}
 			to="./items/$itemUid/detail/$sectionId"
 			params={{
 				itemUid: item.uid,
 				projectId: project.projectId,
-				sectionId,
+				sectionId: "identity",
 			}}
-			search={search}
-			className={`group min-h-0 min-w-0 justify-start gap-3 border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent${stretched ? " flex-1 before:absolute before:inset-0 before:content-['']" : ""}`}
+			className="group min-h-0 min-w-0 justify-start gap-3 border-0 bg-transparent p-0 text-left shadow-none hover:bg-transparent"
 		>
 			<StudioItemThumbnail
 				className="rounded-lg bg-surface/45 transition-colors group-hover:bg-accent/8"
