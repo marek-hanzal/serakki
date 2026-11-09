@@ -502,9 +502,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						(actor.size * tileArtworkGroundAnchor - actor.grabOffset.y) *
 							actor.container.scale.y) /
 					layout.cellSize;
-				let index = 0;
 				for (const visual of actor.visuals) {
-					index += 1;
 					if (visual.textureState !== "ready" || !visual.container.visible) continue;
 					// Lifecycle and face replacement are physical; assistance/drop dimming is cosmetic.
 					const alpha = actor.opacity * visual.opacity;
@@ -519,7 +517,6 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					const source = visual.item.lighting?.source;
 					if (source !== undefined && source.intensity > 0)
 						sources.push({
-							id: `${actor.instanceId}:${index}`,
 							ownerId: actor.instanceId,
 							x,
 							y,

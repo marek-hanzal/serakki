@@ -24,7 +24,6 @@ it("retains every circular source and weights saturation by ambient and local en
 			length: 12,
 		},
 		(_, index) => ({
-			id: `source-${index}`,
 			ownerId: `item-${index}`,
 			x: 3,
 			y: 4,

@@ -181,7 +181,6 @@ const bakeAppearanceFx = Effect.fnUntraced(function* (
 				length: 25,
 			},
 			(_, index) => ({
-				id: `background-key:${index}`,
 				ownerId: "background-key",
 				x: (index % 5) - 1.5,
 				y: Math.floor(index / 5) - 1.5,

@@ -72,7 +72,6 @@ it("retains complete filtered shadow footprints across local culling and passive
 				length: 16,
 			},
 			(_, index) => ({
-				id: `lamp:${index}`,
 				ownerId: `lamp:${index}`,
 				x: 0.5 + (index % 4),
 				y: 0.5 + Math.floor(index / 4),
@@ -208,7 +207,6 @@ it("retains complete filtered shadow footprints across local culling and passive
 				lamp,
 				{
 					...lamp,
-					id: "distant",
 					ownerId: "distant",
 					x: 30,
 					y: 30,

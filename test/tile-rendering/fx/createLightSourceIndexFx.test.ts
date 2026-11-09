@@ -51,7 +51,6 @@ it("keeps every ordered source through replacement, bounds changes, fallback and
 			length: 65,
 		},
 		(_, index) => ({
-			id: `source:${index}`,
 			ownerId: `owner:${index % 2}`,
 			x: selected.includes(index) ? 1 : 20 + (index % 10),
 			y: 1,

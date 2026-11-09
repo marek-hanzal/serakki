@@ -100,7 +100,6 @@ export const MaterialPreview = ({
 				? []
 				: [
 						{
-							id: "material-preview-light",
 							ownerId: "material-preview-light",
 							x: 1.5 + Math.cos((direction * Math.PI) / 180) * 0.75,
 							y: 1.5 + Math.sin((direction * Math.PI) / 180) * 0.75,

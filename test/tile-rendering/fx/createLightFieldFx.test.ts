@@ -56,7 +56,6 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 				length: 16,
 			},
 			(_, index) => ({
-				id: `lamp:${index}`,
 				ownerId: `lamp:${index}`,
 				x: index % 4,
 				y: Math.floor(index / 4),
@@ -159,7 +158,6 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 			0,
 			2,
 		].map((x, index) => ({
-			id: `lamp:${index}`,
 			ownerId: `lamp:${index}`,
 			x,
 			y: 0,
@@ -320,7 +318,6 @@ it("keeps two lazy shadow snapshots through repeated retarget, resize, failure a
 				length: count,
 			},
 			(_, index) => ({
-				id: `lamp:${index}`,
 				ownerId: `lamp:${index}`,
 				x: 10,
 				y: 10,

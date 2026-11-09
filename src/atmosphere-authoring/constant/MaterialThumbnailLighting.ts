@@ -31,7 +31,6 @@ export const MaterialThumbnailLighting = {
 	time: 720,
 	lights: [
 		{
-			id: "material-preview-light",
 			ownerId: "material-preview-light",
 			x: 1.5 - Math.SQRT1_2 * 0.75,
 			y: 1.5 - Math.SQRT1_2 * 0.75,
