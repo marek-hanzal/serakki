@@ -396,3 +396,37 @@ Unprofiled release WASM ran on the same Apple M3 Max on AC, in Node 26.13.0. Fou
 Dense-192 saved 1.096 and 1.598 ms per step in the two orders. Its heaviest cohort saved about 1.1 ms in each order. Measured step 675 took 235.64/235.46 → 236.93/237.69 ms in the two pairs. The 521.86 ms candidate maximum occurred at step 343 in the first pair. That same step improved from 475.24 to 460.50 ms in the reverse pair. Dense-64 P99 worsened in both orders. The candidate remains isolated because the small absolute gains and mixed tail results do not justify changing the shared retirement path.
 
 Raw samples, receipts and pooled analysis are in `.out/engine-rust/material-slot-trial/matched/2026-11-09T02-08-16.025Z/`. The paired summary SHA-256 is `2dd0e58e65bc4cad3f3584a552fd443161e973e412c767a54b14b339cb1f4a0f`. The isolated source patch, payment proof and validation logs are in `.out/engine-rust/material-slot-trial/`.
+
+## Rust Interval owner slot trial
+
+Both releases were prepared at `8fcfb00b9e172fe78d9c28fc732fd13a44a2671c` with identical kernel, map and case input bytes. The candidate reuses an available live `ItemPopulation` with unique IDs. It also carries a confirmed single removal through accepted drafts so a frozen Interval owner slot can be repaired by position. An appended successor with a frozen ID, a duplicate layout, Inventory cleanup or an unproved change retains the complete lookup.
+
+Separate count probes ran 350 warmup and 700 observed steps per world. Every original shifted lookup had a one-slot displacement and none could reuse a prepared population. The candidate still reused zero prepared populations in these two worlds. Its reductions came from the exact removal proof. The focused native scenario also exercised a prepared population.
+
+| Scenario | Whole Item array passes before → after | Item visits in those passes before → after | Stale lookups repaired |
+| --- | ---: | ---: | ---: |
+| dense-64 | 5,725 → 704 | 64,120,000 → 7,884,800 | 5,021 / 5,025 |
+| dense-192 | 11,631 → 704 | 390,801,600 → 23,654,400 | 10,927 / 10,931 |
+
+Strict Clippy and 53 native tests passed, including blocked and accepted Replace, a shifted later owner, ordered committed receipts and the successor's next-step pulse. The release candidate matched 577 TS shadow operations. In the separate coupled count run, every one of 2,100 steps matched full State, sequence and ordered events against the frozen TS source. The timing processes matched world, final State, work totals and all fourteen work cohorts.
+
+Unprofiled release WASM ran on Apple M3 Max on AC power with Node 26.13.0. The accepted before/after and after/before pairs each used fresh processes with 350 warmup and 700 measured steps. There are 1,400 pooled observations per version and case. Three whole pairs were excluded for observed foreign Node or TypeScript work. The largest gap between ambient observations in accepted pairs was 17.194 seconds.
+
+| Scenario | Core mean before → after (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 15.343 → 13.768 | 34.993 → 27.678 | 61.394 → 44.455 | 0 → 0 / 1,400 | 27.657 → 26.239 |
+| dense-192 | 90.970 → 79.718 | 225.379 → 163.731 | 371.609 → 223.055 | 364 → 313 / 1,400 | 132.914 → 123.936 |
+
+Dense-192 mean gains were 15.730 and 6.774 ms in the two accepted orders. Budget overruns were 181 → 122 and 183 → 191 per 700 steps. The same three expensive ordinals picked from the previous runs improved in both orders.
+
+| Logical step | First pair before → after (ms) | Reverse pair before → after (ms) | Full Item passes before → after |
+| --- | ---: | ---: | ---: |
+| dense-64 #693 | 86.52 → 50.22 | 87.80 → 49.16 | 127 → 1 |
+| dense-192 #343 | 656.97 → 234.59 | 489.37 → 327.06 | 253 → 1 |
+| dense-192 #676 | 543.42 → 287.23 | 446.82 → 239.48 | 232 → 1 |
+| dense-192 #693 | 560.35 → 269.86 | 473.84 → 244.94 | 253 → 1 |
+| dense-192 #76 | 136.58 → 150.73 | 153.72 → 228.00 | 1 → 1 |
+
+The candidate stays isolated. Six dense-192 steps above 100 ms in both baseline runs were slower in both paired candidate runs. Five of those six steps, including #76, had no stale-slot repair. Step #232 slowed by 13.57 and 10.62 ms despite avoiding seven scans. The paired results establish the regressions for these samples while leaving their cause unresolved.
+
+Raw timings and the paired summary are in `.out/engine-rust/interval-slot-trial/matched/2026-11-09T07-53-02.583Z/`. The summary SHA-256 is `3633e6e27b5a4ef6500e9ad92a3fc470620524ae547b62f0f728a6a40bac2a77`. Both count probes, artifact bindings, validation logs and the isolated patch are in `.out/engine-rust/interval-slot-trial/`.
