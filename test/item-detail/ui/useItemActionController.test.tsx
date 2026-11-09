@@ -63,6 +63,16 @@ const base = {
 	disabled: false,
 	ready: true,
 };
+const ownerIdentity = {
+	itemUid: "owner",
+	location: {
+		space: "space",
+		position: {
+			x: 0,
+			y: 0,
+		},
+	},
+};
 const renderController = async (initial = base) => {
 	const registry = AtomRegistry.make({
 		scheduleTask,
@@ -80,6 +90,10 @@ const renderController = async (initial = base) => {
 					<ItemDetailIntentContext.Provider
 						value={{
 							canSubmitFn: () => true,
+							owner: {
+								itemId: props.ownerItemId,
+								...ownerIdentity,
+							},
 							origin: {
 								kind: "detail",
 								watchId: 1,
@@ -124,6 +138,7 @@ it("admits a newly ready Action immediately and blocks a same-tick double start 
 	});
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
+		ownerIdentity,
 		origin: {
 			kind: "detail",
 			watchId: 1,
@@ -176,6 +191,7 @@ it("retires old start callbacks on recipe, owner, disabled state, Game replaceme
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
+		ownerIdentity,
 		origin: {
 			kind: "detail",
 			watchId: 1,

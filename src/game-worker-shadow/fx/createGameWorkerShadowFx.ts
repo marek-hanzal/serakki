@@ -89,6 +89,14 @@ const encodeComparableFn = (value: unknown) =>
 			: entry,
 	);
 
+// The native diagnostic replays domain start; the TS Worker owns the player's exact control.
+const playerStartPattern = {
+	op: "production.start",
+	payload: {
+		ownerIdentity: P._,
+	},
+} as const;
+
 interface FailureIdentity {
 	readonly kind: "tag" | "code";
 	readonly value: string;
@@ -333,9 +341,21 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			operation.op === "simulation.advance" &&
 			next !== before &&
 			(next.simulationElapsedMs ?? 0) > 0;
+		const wireOperation = match(operation)
+			.with(playerStartPattern, ({ op, payload: { ownerItemId, productionUid } }) => ({
+				op,
+				payload: {
+					origin: {
+						kind: "tool",
+					},
+					ownerItemId,
+					productionUid,
+				},
+			}))
+			.otherwise((intent) => intent);
 		try {
 			const { source, recordedApplyMs } = await transport.applyRecordedFn(
-				JSON.stringify(operation),
+				JSON.stringify(wireOperation),
 				JSON.stringify(identities),
 				measure,
 			);
@@ -436,6 +456,22 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 							if (intent === undefined) return stopFn("unlabelled-failure");
 							const error = Cause.findError(cause);
 							if (Result.isFailure(error)) return stopFn("primary-defect", intent.op);
+							// This admission refusal never reaches the domain start or mutates its Runtime.
+							if (
+								isMatching(playerStartPattern, intent) &&
+								isMatching(
+									P.union(
+										{
+											_tag: "BoardItemReferenceConflictError",
+										},
+										{
+											code: "control-unavailable",
+										},
+									),
+									error.success,
+								)
+							)
+								return;
 							const failure = match(error.success)
 								.with(
 									P.instanceOf(CheatModeDisabledError),

@@ -48,6 +48,16 @@ const base: useItemLineMakeController.Props = {
 	productionUid: "production:a",
 	disabled: false,
 };
+const ownerIdentity = {
+	itemUid: "owner",
+	location: {
+		space: "space",
+		position: {
+			x: 0,
+			y: 0,
+		},
+	},
+};
 const renderController = async (initial = base) => {
 	const registry = AtomRegistry.make({
 		scheduleTask,
@@ -65,6 +75,10 @@ const renderController = async (initial = base) => {
 					<ItemDetailIntentContext.Provider
 						value={{
 							canSubmitFn: () => true,
+							owner: {
+								itemId: props.ownerItemId,
+								...ownerIdentity,
+							},
 							origin: {
 								kind: "detail",
 								watchId: 1,
@@ -149,6 +163,7 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
+		ownerIdentity,
 		origin: {
 			kind: "detail",
 			watchId: 1,
@@ -220,6 +235,7 @@ it("keeps a departed line's late settlement separate from its successor's pendin
 			watchId: 1,
 		},
 		ownerItemId: "owner:a",
+		ownerIdentity,
 		productionUid: "production:b",
 	});
 });

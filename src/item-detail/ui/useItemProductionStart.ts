@@ -4,6 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useContext, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
+import type { BoardItemReference } from "~/item-interaction/type/BoardItemReference";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { requestGameWorkerFx } from "~/game-worker/fx/requestGameWorkerFx";
 import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -16,6 +17,13 @@ type StartPayload = Extract<
 	}
 >["payload"];
 
+type DetailOrigin = Extract<
+	GameWorkerProtocolSchema.Origin,
+	{
+		kind: "detail";
+	}
+>;
+
 export namespace useItemProductionStart {
 	export interface Props {
 		readonly ownerItemId: IdSchema.Type;
@@ -23,7 +31,7 @@ export namespace useItemProductionStart {
 	}
 
 	export interface Output {
-		readonly startFn: (origin: StartPayload["origin"]) => void;
+		readonly startFn: (origin: DetailOrigin, owner: BoardItemReference) => void;
 		readonly pending: boolean;
 	}
 }
@@ -56,12 +64,16 @@ export const useItemProductionStart = ({
 	// A typed admission rejection is ordinary; defects still reach the mounted error boundary.
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
 	const startFn = useCallback(
-		(origin: StartPayload["origin"]) => {
+		(origin: DetailOrigin, owner: BoardItemReference) => {
 			// Read the Atom before React publishes the first click's waiting result.
-			if (registry.get(commandAtom).waiting) return;
+			if (owner.itemId !== ownerItemId || registry.get(commandAtom).waiting) return;
 			submitFn({
 				origin,
 				ownerItemId,
+				ownerIdentity: {
+					itemUid: owner.itemUid,
+					location: owner.location,
+				},
 				productionUid,
 			});
 		},

@@ -37,6 +37,13 @@ it("applies a Worker-selected successor and terminal target without replaying op
 				kind: "live",
 				itemId: "third",
 				itemUid: "definition:third",
+				location: {
+					space: "space",
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
 			},
 		});
 		publishDetailFn({
@@ -87,6 +94,13 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 				kind: "live",
 				itemId: "stale",
 				itemUid: "definition:stale",
+				location: {
+					space: "space",
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
 			},
 		}),
 	);
@@ -102,6 +116,13 @@ it("ignores another watch and resets scroll policy on a manual target change", a
 				kind: "live",
 				itemId: "successor",
 				itemUid: "definition:next",
+				location: {
+					space: "space",
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
 			},
 		}),
 	);

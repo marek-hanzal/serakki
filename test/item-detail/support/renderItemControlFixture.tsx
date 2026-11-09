@@ -78,6 +78,7 @@ export const renderItemControlFixture = async <Props, Output>(
 									kind: "detail",
 									watchId: 1,
 								},
+								owner: undefined,
 								canSubmitFn: () => true,
 							}}
 						>

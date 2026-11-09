@@ -253,6 +253,7 @@ export const readGameDetailViewFx = Effect.fnUntraced(function* ({
 							kind: "live",
 							itemId: live.id,
 							itemUid: item.uid,
+							location: live.location,
 						},
 					};
 				},

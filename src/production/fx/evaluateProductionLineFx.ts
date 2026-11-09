@@ -15,6 +15,7 @@ export namespace evaluateProductionLineFx {
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionContextRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly subject?: evaluateConditionGateFx.Props["subject"];
 		readonly explain?: boolean;
@@ -37,6 +38,7 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 	origin,
 	runtime,
 	conditionRuntime,
+	conditionContextRuntime,
 	conditionOrigin,
 	subject,
 	explain,
@@ -49,7 +51,7 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		origin: conditionOrigin ?? origin,
 		subjectItemId: ownerItemId,
 		runtime: conditionRuntime ?? runtime,
-		contextRuntime: runtime,
+		contextRuntime: conditionContextRuntime,
 		subject,
 	});
 	const runWhile = yield* evaluateConditionGateFx({
@@ -59,7 +61,7 @@ export const evaluateProductionLineFx = Effect.fnUntraced(function* ({
 		origin: conditionOrigin ?? origin,
 		subjectItemId: ownerItemId,
 		runtime: conditionRuntime ?? runtime,
-		contextRuntime: runtime,
+		contextRuntime: conditionContextRuntime,
 		subject,
 	});
 	const input = resolveQueryMaterialInputsFn({

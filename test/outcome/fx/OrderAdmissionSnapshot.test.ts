@@ -11,7 +11,14 @@ import { applyOrderOutcomeFx } from "~/outcome/fx/applyOrderOutcomeFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
-import { configFn, prepareFx, order, productionUid, locationFn } from "./OrderOutcome.test/fixture";
+import {
+	attemptFx,
+	configFn,
+	prepareFx,
+	order,
+	productionUid,
+	locationFn,
+} from "./OrderOutcome.test/fixture";
 
 it("pins target Conditions while material admission reads siblings, and keeps nested Self's actual namespace and physical origin", () => {
 	const config = configFn(true);
@@ -203,3 +210,81 @@ it("pins target Conditions while material admission reads siblings, and keeps ne
 	]);
 	expect(nested.runtime.items.find(({ id }) => id === "nested")?.counters?.coins?.value).toBe(5);
 });
+
+it.each([
+	{
+		gate: "available",
+		atmosphereUid: "atmosphere:default",
+		starts: true,
+	},
+	{
+		gate: "runWhile",
+		atmosphereUid: "warm",
+		starts: false,
+	},
+] as const)(
+	"pins Order $gate before a sibling Atmosphere change",
+	({ gate, atmosphereUid, starts }) => {
+		const config = configFn();
+		config.atmospheres.push({
+			uid: "warm",
+			title: "Warm",
+			lighting: {
+				shadowCapacity: 1,
+				phases: [],
+			},
+		});
+		config.items.forge.conditions.push({
+			uid: "condition:atmosphere",
+			title: "Start Atmosphere",
+			root: {
+				type: "atmosphere-phase",
+				space: {
+					type: "origin",
+				},
+				atmosphereUid,
+				not: false,
+			},
+		});
+		const line = config.items.forge.production?.lines.find(({ uid }) => uid === productionUid);
+		if (line === undefined) throw new Error("Missing Order recipe.");
+		line[gate] = "condition:atmosphere";
+
+		const { before, attempted } = Effect.runSync(
+			Effect.gen(function* () {
+				yield* prepareFx();
+				const before = yield* readRuntimeFx();
+				const attempted = yield* attemptFx(config, before, [
+					{
+						type: "atmosphere",
+						atmosphereUid: "warm",
+						duration: 0,
+					},
+					order,
+				]);
+				return {
+					before,
+					attempted,
+				};
+			}).pipe(
+				useGameFx({
+					config,
+				}),
+			),
+		);
+		if (starts) {
+			expect(attempted.runtime.jobs).toEqual([
+				expect.objectContaining({
+					ownerItemId: "near",
+					productionUid,
+				}),
+			]);
+			expect(attempted.runtime.atmosphereBySpace?.[before.currentSpace]?.atmosphereUid).toBe(
+				"warm",
+			);
+		} else {
+			expect(attempted.runtime).toBe(before);
+			expect(attempted.facts).toEqual([]);
+		}
+	},
+);

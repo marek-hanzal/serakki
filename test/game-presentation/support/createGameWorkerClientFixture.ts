@@ -15,6 +15,13 @@ export const createDetailProjectionFn = (
 		kind: "live",
 		itemId,
 		itemUid,
+		location: {
+			space: "space",
+			position: {
+				x: 0,
+				y: 0,
+			},
+		},
 	},
 	materialUid: `art:${itemUid}`,
 	counters: [],

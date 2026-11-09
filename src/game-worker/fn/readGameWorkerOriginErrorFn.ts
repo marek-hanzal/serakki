@@ -61,7 +61,20 @@ export const readGameWorkerOriginErrorFn = ({
 		)
 		.with(
 			{
-				op: P.union("production.start", "production.cancelJob"),
+				op: "production.start",
+				payload: {
+					ownerIdentity: P._,
+				},
+			},
+			({ payload }) => ({
+				origin: payload.origin,
+				itemId: payload.ownerItemId,
+				sourceSpace: payload.ownerIdentity.location.space,
+			}),
+		)
+		.with(
+			{
+				op: "production.cancelJob",
 			},
 			({ payload }) => ({
 				origin: payload.origin,

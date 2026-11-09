@@ -13,6 +13,7 @@ export namespace LineRun {
 		readonly productionUid: IdSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionContextRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
 	}

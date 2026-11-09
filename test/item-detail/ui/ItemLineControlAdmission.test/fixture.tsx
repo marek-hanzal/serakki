@@ -165,6 +165,13 @@ export const setup = async ({
 				kind: "live" as const,
 				itemId: selection.itemId,
 				itemUid: "owner",
+				location: {
+					space: "space",
+					position: {
+						x: 0,
+						y: 0,
+					},
+				},
 			},
 		};
 		fixture.publishDetailFn(detail);

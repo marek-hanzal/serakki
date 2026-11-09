@@ -2,7 +2,13 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
-import { inventoryTestConfigFn, inventoryStateFn } from "~test/space/support/inventoryTestConfig";
+import {
+	enterInventoryFx,
+	inventoryStateFn,
+	inventoryTestConfigFn,
+} from "~test/space/support/inventoryTestConfig";
+import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
+import { useGameFx } from "~test/support/useGameFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -151,4 +157,48 @@ it("accepts an initialized global room containing no Items", () => {
 	});
 	state.spaceUidByInstance[state.currentSpace] = "empty";
 	expect(Result.isSuccess(hydrateFn(state, config))).toBe(true);
+});
+
+it("rejects loading from inside an Inventory when its configured global home is absent", () => {
+	const config = inventoryTestConfigFn();
+	const inside = Effect.runSync(
+		enterInventoryFx("first").pipe(
+			useGameFx({
+				config,
+				state: inventoryStateFn(),
+			}),
+		),
+	);
+	const state = fromRuntimeFn({
+		runtime: inside,
+	});
+	// The new home definition already exists in this save as an Inventory, not as a global.
+	expect(state.spaceUidByInstance[state.currentSpace]).toBe("room");
+	config.start.currentSpaceUid = "room";
+	config.start.initialSpaceUids = [
+		"room",
+	];
+	const home = readSpaceInstanceIdFn({
+		spaceUid: "room",
+	});
+
+	expect(hydrateFn(state, config)).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			_tag: "RuntimeInvalidError",
+			result: {
+				issues: [
+					{
+						type: "space:inventory",
+						space: home,
+						path: [
+							"spaceUidByInstance",
+							home,
+						],
+						reason: "uninitialized-instance",
+					},
+				],
+			},
+		},
+	});
 });

@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { OrderUnavailableError } from "~/outcome/error/OrderUnavailableError";
 import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
@@ -21,7 +20,6 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 			runtime,
 			facts: [],
 		};
-	const conditionRuntime = yield* readRuntimeFx();
 	const productionUid = outcome.productionUid;
 	for (const candidate of outcome.candidates) {
 		const target = runtime.items.find(({ id }) => id === candidate.itemId);
@@ -30,7 +28,8 @@ export const applyOrderOutcomeFx = Effect.fnUntraced(function* ({
 			productionUid,
 			ownerItemId: target.id,
 			runtime,
-			conditionRuntime,
+			conditionRuntime: outcome.conditionRuntime,
+			conditionContextRuntime: outcome.conditionContextRuntime,
 			conditionOrigin: candidate.origin,
 			conditionSubject: candidate.subject,
 		}).pipe(

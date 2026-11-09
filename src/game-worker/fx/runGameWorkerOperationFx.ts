@@ -9,9 +9,12 @@ import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerError
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readItemLinePresentationFx } from "~/item-detail/fx/readItemLinePresentationFx";
 import { readItemLineControlEnabledFx } from "~/item-detail/fx/readItemLineControlEnabledFx";
 import { activateRuntimeItemFx } from "~/item-interaction/fx/activateRuntimeItemFx";
+import { readBoardItemReferenceFx } from "~/item-interaction/fx/readBoardItemReferenceFx";
+import { startLineRuntimeFx } from "~/production-job/fx/startLineRuntimeFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 import { acknowledgeGameEntryFx } from "~/game-runtime/fx/acknowledgeGameEntryFx";
@@ -62,17 +65,20 @@ const assertLineControlFx = Effect.fnUntraced(function* (
 	},
 ) {
 	if (props.origin.kind === "tool") return;
-	const runtime = yield* readRuntimeFx();
-	const owner = runtime.items.find(({ id }) => id === props.ownerItemId);
-	const available =
-		owner !== undefined &&
-		(props.origin.kind !== "board" || owner.location.space === runtime.currentSpace);
-	if (!available)
-		return yield* Effect.fail({
-			code: "owner-unavailable",
-			message: "The action owner is unavailable.",
-			itemId: props.ownerItemId,
-		} satisfies GameWorkerErrorSchema.Type);
+	// Start already checked the exact producer. Board navigation cannot revoke an admitted start.
+	if (props.jobId !== undefined) {
+		const runtime = yield* readRuntimeFx();
+		const owner = runtime.items.find(({ id }) => id === props.ownerItemId);
+		if (
+			owner === undefined ||
+			(props.origin.kind === "board" && owner.location.space !== runtime.currentSpace)
+		)
+			return yield* Effect.fail({
+				code: "owner-unavailable",
+				message: "The action owner is unavailable.",
+				itemId: props.ownerItemId,
+			} satisfies GameWorkerErrorSchema.Type);
+	}
 	if (
 		!(yield* readItemLinePresentationFx(props)) ||
 		!(yield* readItemLineControlEnabledFx(props))
@@ -244,16 +250,50 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 			},
 			({ op, payload }) =>
 				Effect.gen(function* () {
-					const productionUid = payload.productionUid;
-					yield* assertLineControlFx({
-						origin: payload.origin,
-						ownerItemId: payload.ownerItemId,
-						productionUid,
-					});
-					const request = yield* startLineFx({
-						ownerItemId: payload.ownerItemId,
-						productionUid,
-					});
+					const request = yield* match(payload)
+						.with(
+							{
+								origin: {
+									kind: "tool",
+								},
+							},
+							({ ownerItemId, productionUid }) =>
+								startLineFx({
+									ownerItemId,
+									productionUid,
+								}),
+						)
+						.with(
+							{
+								ownerIdentity: P._,
+							},
+							(player) =>
+								modifyRuntimeFx((runtime) =>
+									Effect.gen(function* () {
+										const { ownerItemId, ownerIdentity, productionUid } =
+											player;
+										yield* readBoardItemReferenceFx({
+											reference: {
+												itemId: ownerItemId,
+												...ownerIdentity,
+											},
+											runtime,
+										});
+										yield* assertLineControlFx(player);
+										const started = yield* startLineRuntimeFx({
+											ownerItemId,
+											productionUid,
+											runtime,
+										});
+										return [
+											started.job,
+											started.runtime,
+											started.facts,
+										] as const;
+									}),
+								),
+						)
+						.exhaustive();
 					return {
 						op,
 						value: {

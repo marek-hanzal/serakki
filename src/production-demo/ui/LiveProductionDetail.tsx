@@ -23,9 +23,11 @@ const ProductionLines = ({
 	const { detail, stale } = useItemDetailSceneController({
 		target,
 	});
+	const projectedTarget = detail?.projection.target;
 	const intent = useMemo(
 		() => ({
 			canSubmitFn,
+			owner: projectedTarget?.kind === "live" ? projectedTarget : undefined,
 			origin: {
 				kind: "detail" as const,
 				watchId: target.watchId,
@@ -33,6 +35,7 @@ const ProductionLines = ({
 		}),
 		[
 			canSubmitFn,
+			projectedTarget,
 			target.watchId,
 		],
 	);

@@ -16,6 +16,7 @@ export namespace resolveLineRunFx {
 		readonly runtime: RuntimeSchema.Type;
 		/** Outer Outcome facts stay pinned while input admission reads the current draft. */
 		readonly conditionRuntime?: RuntimeSchema.Type;
+		readonly conditionContextRuntime?: RuntimeSchema.Type;
 		readonly conditionOrigin?: BoardLocationSchema.Type;
 		readonly conditionSubject?: RuntimeItemSchema.Type;
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
@@ -30,6 +31,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 	runtime,
 	snapshot,
 	conditionRuntime,
+	conditionContextRuntime,
 	conditionOrigin,
 	conditionSubject,
 	explain,
@@ -52,6 +54,7 @@ export const resolveLineRunFx = Effect.fnUntraced(function* ({
 		conditionOrigin,
 		subject: evaluationSubject,
 		conditionRuntime,
+		conditionContextRuntime,
 		definitions: owner.item,
 		line,
 		explain,

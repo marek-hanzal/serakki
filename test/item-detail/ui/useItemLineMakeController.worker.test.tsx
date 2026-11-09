@@ -93,6 +93,8 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 		});
 		const watchId = watch.watchId;
 		const detail = await watch.ready;
+		if (detail.target.kind !== "live") throw new Error("Missing live Detail owner.");
+		const ownerTarget = detail.target;
 		const line = detail.lines[0];
 		if (line === undefined || !line.playReady) throw new Error("Expected a ready producer.");
 		const worker = transport.workers[0];
@@ -121,6 +123,7 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 								kind: "detail",
 								watchId,
 							},
+							owner: ownerTarget,
 							canSubmitFn: () => true,
 						}}
 					>
@@ -195,6 +198,10 @@ it("settles accepted Make after its Atom and Detail watch retire without cancell
 						watchId,
 					},
 					ownerItemId: owner.itemId,
+					ownerIdentity: {
+						itemUid: ownerTarget.itemUid,
+						location: ownerTarget.location,
+					},
 					productionUid: line.productionUid,
 				},
 			}),

@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
@@ -7,6 +7,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
@@ -130,8 +132,7 @@ const withSessionFn = async (
 	}
 };
 
-const spawnOwnerFx = spawnItemFx({
-	id: ownerItemId,
+const ownerIdentity = {
 	itemUid: "forge",
 	location: {
 		space,
@@ -140,6 +141,10 @@ const spawnOwnerFx = spawnItemFx({
 			y: 0,
 		},
 	},
+};
+const spawnOwnerFx = spawnItemFx({
+	id: ownerItemId,
+	...ownerIdentity,
 });
 describe("runGameWorkerOperationFx", () => {
 	it("rejects retired UI intent, enforces visible controls, and retains tool domain admission", async () => {
@@ -151,6 +156,7 @@ describe("runGameWorkerOperationFx", () => {
 					op: "production.start",
 					payload: {
 						ownerItemId,
+						ownerIdentity,
 						origin: {
 							kind: "board",
 							boardEpoch: 6,
@@ -166,6 +172,7 @@ describe("runGameWorkerOperationFx", () => {
 					op: "production.start",
 					payload: {
 						ownerItemId: "another-owner",
+						ownerIdentity,
 						origin: detail,
 						productionUid: first,
 					},
@@ -178,6 +185,7 @@ describe("runGameWorkerOperationFx", () => {
 					op: "production.start",
 					payload: {
 						ownerItemId,
+						ownerIdentity,
 						origin: detail,
 						productionUid: hidden,
 					},
@@ -219,6 +227,129 @@ describe("runGameWorkerOperationFx", () => {
 			expect(session.getFatalErrorFn()).toBeNull();
 		});
 	});
+	it("rechecks the exact queued producer and Line without revoking an admitted Board origin", async () => {
+		const source = createJobTestConfig();
+		const line = source.items.forge.production!.lines[0];
+		line.visible = "condition:daytime";
+		source.start.initialSpaceUids.push("remote");
+		const remote = readSpaceInstanceIdFn({
+			spaceUid: "remote",
+		});
+		for (const change of [
+			"relocation",
+			"visibility",
+			"navigation",
+		] as const) {
+			await withSessionFn(async (session, requestFn) => {
+				const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+				const entered = Deferred.makeUnsafe<void>();
+				const release = Deferred.makeUnsafe<void>();
+				const precedingWrite = Effect.runPromise(
+					session.runFx(
+						modifyRuntimeFx((runtime) =>
+							Effect.gen(function* () {
+								yield* Deferred.succeed(entered, undefined);
+								yield* Deferred.await(release);
+								if (change === "navigation")
+									return [
+										undefined,
+										{
+											...runtime,
+											currentSpace: remote,
+										},
+									] as const;
+								if (change === "visibility")
+									return [
+										undefined,
+										{
+											...runtime,
+											time: 0,
+										},
+									] as const;
+								const moved = yield* reviseRuntimeItemFx({
+									item: {
+										...owner,
+										location: {
+											space,
+											position: {
+												x: 4,
+												y: 0,
+											},
+										},
+									},
+								});
+								return [
+									undefined,
+									{
+										...runtime,
+										items: runtime.items.map((item) =>
+											item.id === owner.id ? moved : item,
+										),
+									},
+								] as const;
+							}),
+						),
+					),
+				);
+				await Effect.runPromise(Deferred.await(entered));
+				const payload = {
+					origin:
+						change === "navigation"
+							? ({
+									kind: "board",
+									boardEpoch: context.boardEpoch,
+								} as const)
+							: detail,
+					ownerItemId,
+					ownerIdentity: {
+						itemUid: owner.item.uid,
+						location: owner.location,
+					},
+					productionUid: first,
+				};
+				const before = session.getTransitionSnapshotFn();
+				const start = requestFn({
+					op: "production.start",
+					payload,
+				});
+				Effect.runSync(Deferred.succeed(release, undefined));
+				if (change === "navigation") {
+					await Promise.all([
+						precedingWrite,
+						expect(start).resolves.toMatchObject({
+							value: {
+								ownerItemId,
+							},
+						}),
+					]);
+					const { runtime } = session.getTransitionSnapshotFn();
+					expect(runtime.currentSpace).toBe(remote);
+					expect(runtime.jobs).toMatchObject([
+						{
+							ownerItemId,
+							productionUid: first,
+						},
+					]);
+					expect(runtime.items.filter(({ item }) => item.uid === "water")).toHaveLength(
+						3,
+					);
+					return;
+				}
+				await Promise.all([
+					precedingWrite,
+					expect(start).rejects.toMatchObject({
+						code: change === "relocation" ? "stale-reference" : "control-unavailable",
+					}),
+				]);
+				const after = session.getTransitionSnapshotFn();
+				expect(after.sequence).toBe(before.sequence + 1);
+				expect(after.runtime.jobs).toEqual([]);
+				expect(after.runtime.items.map(({ id }) => id)).toEqual(
+					before.runtime.items.map(({ id }) => id),
+				);
+			}, source);
+		}
+	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
 			await Effect.runPromise(session.runFx(spawnOwnerFx));
@@ -227,6 +358,7 @@ describe("runGameWorkerOperationFx", () => {
 				payload: {
 					origin: detail,
 					ownerItemId,
+					ownerIdentity,
 					productionUid: first,
 				},
 			});

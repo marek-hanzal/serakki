@@ -107,11 +107,25 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 			await expect(
 				fixture.requestFn({
 					op: "production.start",
-					payload: {
-						origin,
-						ownerItemId: actor.id,
-						productionUid,
-					},
+					payload:
+						origin.kind === "tool"
+							? {
+									origin,
+									ownerItemId: actor.id,
+									productionUid,
+								}
+							: {
+									origin,
+									ownerItemId: actor.id,
+									ownerIdentity: {
+										itemUid: actor.itemUid,
+										location: {
+											space: board.space,
+											position: actor.position,
+										},
+									},
+									productionUid,
+								},
 				}),
 			).rejects.toMatchObject(
 				origin.kind === "tool"

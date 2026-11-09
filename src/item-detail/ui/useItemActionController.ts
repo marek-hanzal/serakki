@@ -57,13 +57,14 @@ export const useItemActionController = ({
 			if (!admission.active || disabled || !ready) return;
 			if (game.getViewFn().view.detail?.activeJob !== undefined) return;
 			if (
-				!intent?.canSubmitFn({
+				intent?.owner === undefined ||
+				!intent.canSubmitFn({
 					ownerItemId,
 					productionUid,
 				})
 			)
 				return;
-			startFn(intent.origin);
+			startFn(intent.origin, intent.owner);
 		},
 		pending,
 	};

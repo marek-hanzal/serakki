@@ -63,11 +63,12 @@ operation discriminator; no result is inferred from arrival order.
 UI Board/Detail origin is checked once when the server admits the intent. Closing its
 watch or panel cannot revoke an already accepted mutation; its UI operation outlives
 component retirement. Explicit cancellation remains a separate protocol operation.
-Board activation, interaction start/direct semantic execution and Delete carry `{itemId, itemUid, location}`: the same live identity,
+Board activation, player Production start, interaction start/direct semantic execution and Delete carry the exact Item ID, definition UID and location. The same live identity,
 definition and exact Board cell must still exist. Counter changes do not retire that reference.
 Interaction target occupants carry ID and definition, with their cell in the enclosing target slot.
 The Worker rechecks these semantic references and gameplay rules under the original Runtime
 write lock. Same-ID transforms, relocation, removal and replacement invalidate the intent.
+Player Production start also rechecks the live Line control inside that lock before payment.
 Exact `interaction.execute` and tool-origin `cheat.removeItem` retain revision checks; their references
 come from a pinned `studio.instances` query, never from the UI projection. Delete's wire
 payload explicitly distinguishes Board semantic intent from tool revision intent.

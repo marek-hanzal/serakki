@@ -1,4 +1,7 @@
 import { Effect } from "effect";
+import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
+import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { resolveItemFx } from "~/item-resolution/fx/resolveItemFx";
 import { createRevisionFx } from "~/item-revision/fx/createRevisionFx";
@@ -52,7 +55,7 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 		)
 		.exhaustive();
 	const items = yield* Effect.forEach(state.items, fromStateItemFx);
-	return yield* assertRuntimeFx({
+	const runtime = yield* assertRuntimeFx({
 		runtime: {
 			time: state.time,
 			...(state.spaceSimulationCursor === undefined
@@ -85,4 +88,26 @@ export const fromStateFx = Effect.fn("fromStateFx")(function* ({ state: source }
 			jobs: state.jobs,
 		} satisfies RuntimeSchema.Type,
 	});
+	const config = yield* GameConfigFx;
+	const home = readSpaceInstanceIdFn({
+		spaceUid: config.start.currentSpaceUid,
+	});
+	// Destroying a viewed Inventory must be able to return to this exact initialized instance.
+	if (!Object.hasOwn(runtime.spaceUidByInstance, home))
+		return yield* new RuntimeInvalidError({
+			result: {
+				issues: [
+					{
+						type: "space:inventory",
+						space: home,
+						path: [
+							"spaceUidByInstance",
+							home,
+						],
+						reason: "uninitialized-instance",
+					},
+				],
+			},
+		});
+	return runtime;
 });

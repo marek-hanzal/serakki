@@ -49,13 +49,14 @@ export const useItemLineMakeController = ({
 		makeFn: () => {
 			if (!admission.active || disabled) return;
 			if (
-				!intent?.canSubmitFn({
+				intent?.owner === undefined ||
+				!intent.canSubmitFn({
 					ownerItemId,
 					productionUid,
 				})
 			)
 				return;
-			startFn(intent.origin);
+			startFn(intent.origin, intent.owner);
 		},
 		pending,
 	};

@@ -1,6 +1,6 @@
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
+import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -14,7 +14,7 @@ import {
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 
 describe("Inventory lifecycle", () => {
-	it("returns to the existing rebuilt home instead of surviving history and preserves that state through hydration", () => {
+	it("returns to the existing rebuilt home instead of surviving history after hydration", () => {
 		const config = inventoryTestConfigFn();
 		const state = inventoryStateFn();
 		const home = state.currentSpace;
@@ -30,30 +30,17 @@ describe("Inventory lifecycle", () => {
 				y: 0,
 			},
 		];
-		const result = Effect.runSync(
+		const { first, second } = Effect.runSync(
 			Effect.gen(function* () {
-				const rebuilt = yield* resetSpaceFx({
+				yield* resetSpaceFx({
 					space: home,
 					spaceUid: "room-7",
 				});
 				const first = yield* enterInventoryFx("first");
 				const second = yield* enterInventoryFx("second");
-				const removed = yield* removeInventoryItemFx("second");
-				const transition = yield* (yield* CommittedTransitionsFx).read;
-				const hydrated = yield* fromStateFx({
-					state: fromRuntimeFn({
-						runtime: removed,
-					}),
-				});
-				const reused = yield* enterInventoryFx("first");
 				return {
-					rebuilt,
-					transition,
-					hydrated,
 					first,
 					second,
-					removed,
-					reused,
 				};
 			}).pipe(
 				useGameFx({
@@ -62,38 +49,56 @@ describe("Inventory lifecycle", () => {
 				}),
 			),
 		);
-		expect(result.second.previousSpace).toBe(result.first.currentSpace);
-		expect(result.removed.currentSpace).toBe(home);
-		expect(result.removed.spaceUidByInstance[home]).toBe("room-7");
-		const homeItems = result.rebuilt.items.filter((item) => item.location.space === home);
-		expect(homeItems).toHaveLength(1);
-		for (const item of homeItems)
-			expect(result.removed.items.find(({ id }) => id === item.id)).toBe(item);
+		const saved = fromRuntimeFn({
+			runtime: second,
+		});
+		const result = Effect.runSync(
+			Effect.gen(function* () {
+				const hydrated = yield* readRuntimeFx();
+				const removed = yield* removeInventoryItemFx("second");
+				const transition = yield* (yield* CommittedTransitionsFx).read;
+				const reused = yield* enterInventoryFx("first");
+				return {
+					transition,
+					hydrated,
+					removed,
+					reused,
+				};
+			}).pipe(
+				useGameFx({
+					config,
+					state: saved,
+				}),
+			),
+		);
+		expect(second.previousSpace).toBe(first.currentSpace);
 		expect(
 			fromRuntimeFn({
 				runtime: result.hydrated,
 			}),
-		).toEqual(
-			fromRuntimeFn({
-				runtime: result.removed,
-			}),
-		);
+		).toEqual(saved);
+		expect(result.removed.currentSpace).toBe(home);
+		expect(result.removed.spaceUidByInstance[home]).toBe("room-7");
+		const homeItems = result.hydrated.items.filter((item) => item.location.space === home);
+		expect(homeItems).toHaveLength(1);
+		for (const item of homeItems)
+			expect(result.removed.items.find(({ id }) => id === item.id)).toBe(item);
 		expect(
 			result.transition.events.filter((event) => event.type === "current-space:changed"),
 		).toEqual([
 			{
 				type: "current-space:changed",
-				previousSpace: result.second.currentSpace,
+				previousSpace: second.currentSpace,
 				currentSpace: home,
 				destroyedSpaceUid: "room",
 			},
 		]);
-		expect(result.removed.previousSpace).toBe(result.first.currentSpace);
-		expect(result.removed.spaceUidByInstance[result.second.currentSpace]).toBeUndefined();
+		expect(result.removed.previousSpace).toBe(first.currentSpace);
+		expect(result.removed.spaceUidByInstance[second.currentSpace]).toBeUndefined();
 		expect(
-			result.removed.items.some((item) => item.location.space === result.second.currentSpace),
+			result.removed.items.some((item) => item.location.space === second.currentSpace),
 		).toBe(false);
-		expect(result.reused.currentSpace).toBe(result.first.currentSpace);
+		expect(result.reused.currentSpace).toBe(first.currentSpace);
 	});
 
 	it("initializes self-referential spaces lazily and recursively deletes nested rooms with start fallback", () => {

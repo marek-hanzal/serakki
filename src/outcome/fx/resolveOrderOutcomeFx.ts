@@ -98,6 +98,8 @@ export const resolveOrderOutcomeFx = Effect.fnUntraced(function* ({
 		type: "order",
 		selfItemId,
 		productionUid: outcome.productionUid,
+		conditionRuntime: runtime,
+		conditionContextRuntime: contextRuntime,
 		candidates: candidates
 			.toSorted((left, right) =>
 				compareItemQueryCandidatesFn({

@@ -45,14 +45,15 @@ const toolOriginSchema = z
 		kind: z.literal("tool"),
 	})
 	.strict();
+const detailOriginSchema = z
+	.object({
+		kind: z.literal("detail"),
+		watchId: counterSchema,
+	})
+	.strict();
 const originSchema = z.discriminatedUnion("kind", [
 	boardOriginSchema,
-	z
-		.object({
-			kind: z.literal("detail"),
-			watchId: counterSchema,
-		})
-		.strict(),
+	detailOriginSchema,
 	toolOriginSchema,
 ]);
 const strictTargetSchema = z
@@ -343,12 +344,24 @@ const operationSchema = z.discriminatedUnion("op", [
 	z
 		.object({
 			op: z.literal("production.start"),
-			payload: z
-				.object({
-					...ownerFields,
+			payload: z.union([
+				z.strictObject({
+					origin: toolOriginSchema,
+					ownerItemId: IdSchema,
 					productionUid: IdSchema,
-				})
-				.strict(),
+				}),
+				z.strictObject({
+					origin: z.discriminatedUnion("kind", [
+						boardOriginSchema,
+						detailOriginSchema,
+					]),
+					ownerItemId: IdSchema,
+					ownerIdentity: boardItemSchema.omit({
+						itemId: true,
+					}),
+					productionUid: IdSchema,
+				}),
+			]),
 		})
 		.strict(),
 	z

@@ -210,6 +210,7 @@ it("keeps the watch on a same-identity transformation and projects its new defin
 		kind: "live",
 		itemId: owner.id,
 		itemUid: "supply",
+		location: owner.location,
 	});
 	expect(detail.lines).toEqual([]);
 	expect(detail.counters).toEqual([]);

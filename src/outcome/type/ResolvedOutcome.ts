@@ -1,6 +1,7 @@
 import type { AtmosphereOutcomeSchema } from "~/outcome/schema/AtmosphereOutcomeSchema";
 import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
@@ -36,6 +37,9 @@ export namespace ResolvedOutcome {
 		/** Only authored Self may no-op after retirement; Query candidates remain exact targets. */
 		readonly selfItemId?: IdSchema.Type;
 		readonly productionUid: OrderOutcomeSchema.Type["productionUid"];
+		/** Conditions retain the outer facts and the exact pre-effect Space context. */
+		readonly conditionRuntime: RuntimeSchema.Type;
+		readonly conditionContextRuntime?: RuntimeSchema.Type;
 		/** Query population and namespaces are pinned; application rechecks live admission. */
 		readonly candidates: readonly {
 			readonly itemId: IdSchema.Type;

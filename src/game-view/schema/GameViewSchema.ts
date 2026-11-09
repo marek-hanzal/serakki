@@ -75,6 +75,7 @@ const detailTargetSchema = z.discriminatedUnion("kind", [
 			kind: z.literal("live"),
 			itemId: IdSchema,
 			itemUid: IdSchema,
+			location: BoardLocationSchema,
 		})
 		.strict(),
 	z

@@ -1,4 +1,4 @@
-import { Cause, Effect } from "effect";
+import { Cause, Deferred, Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -445,6 +445,121 @@ describe("Rust Worker shadow lifetime", () => {
 			expect(store.readUnsafeFn()).toBe(initial);
 			shadow.closeFn();
 			expect(frees).toBe(1);
+		}).pipe(
+			Effect.provide(
+				GameRuntimeLayerFx({
+					config: prepareGameConfigFn(config),
+				}),
+			),
+		),
+	);
+
+	it.live("replays the domain start but excludes rejected player controls", () =>
+		Effect.gen(function* () {
+			const store = yield* RuntimeStoreFx;
+			const initial = store.readUnsafeFn();
+			const checkpoint = initialReplyFn(initial);
+			const operations: unknown[] = [];
+			const ready = yield* Deferred.make<createGameWorkerShadowFx.Report["kind"]>();
+			const settled = yield* Deferred.make<createGameWorkerShadowFx.Report["kind"]>();
+			const shadow = yield* createGameWorkerShadowFx({
+				preferences: {
+					simpleMode: false,
+					cheats: false,
+				},
+				transport: {
+					initializeFn: async () => JSON.stringify(checkpoint),
+					applyRecordedFn: async (operationJson) => {
+						operations.push(JSON.parse(operationJson));
+						return {
+							source: JSON.stringify({
+								...checkpoint,
+								outcome: {
+									kind: "error",
+									error: {
+										code: "admission-rejected",
+										message: "Incomplete materials",
+										domainTag: "LineRunUnavailableError",
+										domainData: {},
+									},
+								},
+							}),
+						};
+					},
+					closeFn: () => undefined,
+				},
+				config,
+				initial: {
+					kind: "new",
+				},
+				sessionId: "player-start",
+				reportFn: ({ kind }) => {
+					if (kind === "ready" || kind === "bootstrap-rejected" || kind === "stopped")
+						Deferred.doneUnsafe(ready, Effect.succeed(kind));
+					if (kind === "progress" || kind === "stopped")
+						Deferred.doneUnsafe(settled, Effect.succeed(kind));
+				},
+			});
+			yield* Effect.addFinalizer(() => Effect.sync(shadow.closeFn));
+			shadow.initializeFn(initial);
+			expect(yield* Deferred.await(ready).pipe(Effect.timeout("2 seconds"))).toBe("ready");
+			const domainPayload = {
+				origin: {
+					kind: "detail",
+					watchId: 1,
+				},
+				ownerItemId: "forge",
+				productionUid: "line:forge:run",
+			} as const;
+			const attempt = yield* shadow.observation.beginFx(initial).pipe(
+				Effect.provideService(GameWorkerShadowIntentFx, {
+					op: "production.start",
+					payload: {
+						...domainPayload,
+						ownerIdentity: {
+							itemUid: "forge",
+							location: {
+								space: "home",
+								position: {
+									x: 0,
+									y: 0,
+								},
+							},
+						},
+					},
+				}),
+			);
+			if (attempt.kind !== "active") throw new Error("Missing shadow replay admission.");
+			attempt.failedFn(
+				Cause.fail({
+					_tag: "BoardItemReferenceConflictError",
+				}),
+			);
+			attempt.failedFn(
+				Cause.fail({
+					code: "control-unavailable",
+				}),
+			);
+			attempt.failedFn(
+				Cause.fail({
+					_tag: "LineRunUnavailableError",
+				}),
+			);
+			expect(yield* Deferred.await(settled).pipe(Effect.timeout("2 seconds"))).toBe(
+				"progress",
+			);
+			expect(operations).toEqual([
+				{
+					op: "production.start",
+					payload: {
+						...domainPayload,
+						origin: {
+							kind: "tool",
+						},
+					},
+				},
+			]);
+			expect((yield* shadow.observation.beginFx(initial)).kind).toBe("active");
 		}).pipe(
 			Effect.provide(
 				GameRuntimeLayerFx({

@@ -39,9 +39,11 @@ const ItemDetailContent = ({
 		generation,
 		presentedTargetRef,
 	});
+	const projectedTarget = detail?.projection.target;
 	const intent = useMemo(
 		() => ({
 			canSubmitFn: controller.canSubmitFn,
+			owner: projectedTarget?.kind === "live" ? projectedTarget : undefined,
 			origin: {
 				kind: "detail" as const,
 				watchId: target.watchId,
@@ -49,6 +51,7 @@ const ItemDetailContent = ({
 		}),
 		[
 			controller.canSubmitFn,
+			projectedTarget,
 			target.watchId,
 		],
 	);
