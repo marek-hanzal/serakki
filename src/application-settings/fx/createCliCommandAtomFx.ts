@@ -82,7 +82,6 @@ export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
 								}
 							: {
 									kind: "pending",
-									action: request.command,
 									status: status.value,
 								};
 					}

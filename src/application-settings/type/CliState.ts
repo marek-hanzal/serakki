@@ -8,7 +8,6 @@ export type CliState<Status> =
 	  }
 	| {
 			readonly kind: "pending";
-			readonly action: "install" | "replace" | "uninstall";
 			readonly status: Status;
 	  }
 	| {

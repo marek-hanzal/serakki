@@ -99,7 +99,6 @@ describe("Settings CLI command", () => {
 		await vi.waitFor(() => expect(installFn).toHaveBeenCalledOnce());
 		expect(registry.get(CliCommandAtom)).toEqual({
 			kind: "pending",
-			action: "install",
 			status: {
 				type: "not-installed",
 				commandPath: "/tmp/serakki-cli",
