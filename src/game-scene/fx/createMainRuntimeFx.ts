@@ -549,6 +549,12 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			dropPresentation,
 			presentation,
 			transitionSettledFx: transitionPresenter.isSettledFx,
+			// While playback is running, ordinary clock interpolation has no fixed endpoint to wait for.
+			lightingSettledFx: Effect.suspend(() =>
+				game.getStatusFn().playback.running
+					? Effect.succeed(true)
+					: lightingOwner.isClockSettledFx,
+			),
 			game,
 			readAppliedFrameFn: () => latestTransition,
 			onDiagnosticFn: onCaptureDiagnosticFn,

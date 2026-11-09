@@ -7,6 +7,7 @@ import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { DropItemResultSchema } from "~/item-interaction/schema/DropItemResultSchema";
 import { RuntimeInstancesSchema } from "~/studio-board/schema/RuntimeInstancesSchema";
 import { RuntimeSnapshotSchema } from "~/studio-board/schema/RuntimeSnapshotSchema";
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 const SuccessBaseSchema = z
 	.object({
 		id: IdSchema,
@@ -91,6 +92,14 @@ const SuccessSchema = z.discriminatedUnion("type", [
 			DropItemResultSchema.options[2],
 			DropItemResultSchema.options[3],
 		]),
+	}).strict(),
+	SuccessBaseSchema.extend({
+		type: z.literal("set_time"),
+		result: z
+			.object({
+				time: GameTimeSchema,
+			})
+			.strict(),
 	}).strict(),
 	SuccessBaseSchema.extend({
 		type: z.literal("tick"),

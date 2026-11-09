@@ -1042,6 +1042,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			setStaticTimeFx,
 			readFn: () => current,
 			readBackgroundFn: () => background,
+			isClockSettledFx: Effect.sync(() => animation === undefined),
 			refreshFx,
 			setTimeFx: (time) => updateTimeFx(time),
 			closeFx,

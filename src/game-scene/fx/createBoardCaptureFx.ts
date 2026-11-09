@@ -16,6 +16,7 @@ interface Props {
 	readonly dropPresentation: Pick<DropPresentation, "isSettledFx">;
 	readonly presentation: Pick<PresentationRuntime, "isSettledFx">;
 	readonly transitionSettledFx: Effect.Effect<boolean>;
+	readonly lightingSettledFx: Effect.Effect<boolean>;
 	readonly game: Pick<GameEngine, "getFatalErrorFn" | "diagnosticSessionId">;
 	readonly readAppliedFrameFn: () => GameSceneFrame;
 	readonly onDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
@@ -37,6 +38,7 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 	dropPresentation,
 	presentation,
 	transitionSettledFx,
+	lightingSettledFx,
 	game,
 	readAppliedFrameFn,
 	onDiagnosticFn,
@@ -136,12 +138,13 @@ export const createBoardCaptureFx = Effect.fn("createBoardCaptureFx")(function* 
 						)
 							actorsSettled = false;
 					}
-					// Recheck the exact finite feedback, room transition and artwork owners after each render.
 					if (
+						// biome-ignore lint/plugin/review-long-condition: Each independent presentation owner must settle before copying this rendered frame.
 						!actorsSettled ||
 						!runSyncFn(dropPresentation.isSettledFx) ||
 						!runSyncFn(presentation.isSettledFx) ||
-						!runSyncFn(transitionSettledFx)
+						!runSyncFn(transitionSettledFx) ||
+						!runSyncFn(lightingSettledFx)
 					) {
 						cancelFrameFn = runSyncFn(
 							application.frames.scheduleAfterRenderFx(captureAfterRenderFn),

@@ -1,6 +1,7 @@
 import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInstancesInputSchema";
 import { z } from "zod";
 
+import { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StudioBoardModeSchema } from "~/studio-board/schema/StudioBoardModeSchema";
 
@@ -107,6 +108,17 @@ export const BoardCommandSchema = z
 									space: IdSchema,
 									x: CoordinateSchema,
 									y: CoordinateSchema,
+								})
+								.strict(),
+						})
+						.strict(),
+					z
+						.object({
+							id: IdSchema,
+							type: z.literal("set_time"),
+							data: z
+								.object({
+									time: GameTimeSchema,
 								})
 								.strict(),
 						})

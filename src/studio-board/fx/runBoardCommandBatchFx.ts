@@ -13,6 +13,7 @@ import type { BoardCommandBatchResultSchema } from "~/studio-board/schema/BoardC
 import { formatBoardLineStatusFn } from "~/studio-board/fn/formatBoardLineStatusFn";
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
 
 export namespace runBoardCommandBatchFx {
 	export type Session = Pick<GameWorkerClient, "sessionId" | "getStatusFn" | "requestFn">;
@@ -338,6 +339,18 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 						type: "move" as const,
 						result,
 						text: `Player drop result: ${result.kind}.`,
+					};
+				}
+				case "set_time": {
+					yield* requireManualFx;
+					const result = yield* requestFx({
+						op: "cheat.setWorldTime",
+						payload: command.data,
+					});
+					return {
+						type: "set_time" as const,
+						result,
+						text: `World time set to ${formatGameTimeFn(result.time)}.`,
 					};
 				}
 				case "tick":

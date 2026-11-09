@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
 	poseActive: new Set<TileActor>(),
 	presentationSettled: true,
 	boardSettled: true,
+	lightingSettled: true,
+	playbackRunning: false,
 	failAt: "",
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
@@ -191,6 +193,7 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 					shadowCapacity: 1,
 				}),
 				refreshFx: Effect.sync(state.refreshLighting),
+				isClockSettledFx: Effect.sync(() => state.lightingSettled),
 				applyFrameFx: (frame: GameSceneFrame) =>
 					Effect.sync(() => preparationControl.applyLightingFrameFn(frame)),
 			})),
@@ -403,6 +406,16 @@ const game = {
 	disposeFx: Effect.void,
 	disposeWithoutSaveFx: Effect.void,
 	flushSaveFx: Effect.void,
+	getStatusFn: () => {
+		const status = fixture.client.getStatusFn();
+		return {
+			...status,
+			playback: {
+				...status.playback,
+				running: state.playbackRunning,
+			},
+		};
+	},
 	getViewFn: () => ({
 		...fixture.client.getViewFn(),
 		publicationId: snapshotControl.current.publicationId,
@@ -475,6 +488,8 @@ export const resetSceneMocksFn = () => {
 	state.poseActive.clear();
 	state.presentationSettled = true;
 	state.boardSettled = true;
+	state.lightingSettled = true;
+	state.playbackRunning = false;
 	captureControl.fatalError = null;
 	state.failAt = "";
 	closeControl.barrierFx = Effect.void;

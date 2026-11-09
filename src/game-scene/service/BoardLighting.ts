@@ -8,6 +8,8 @@ import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 export interface BoardLighting {
 	readonly readFn: () => AtmosphereLighting;
 	readonly readBackgroundFn: () => readonly AtmosphereBackgroundSample[];
+	/** The accepted clock and environment have reached their display endpoint. */
+	readonly isClockSettledFx: Effect.Effect<boolean>;
 	/** Accepts one applied publication; Board identity and committed steps own the clock policy. */
 	readonly applyFrameFx: (frame: GameSceneFrame) => Effect.Effect<void>;
 	/** Explicit authoring clock; live scenes use applyFrameFx instead of supplying elapsed budgets. */

@@ -334,9 +334,11 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	if (noon === undefined) throw new Error("Missing Noon Tick display tween.");
 	noon.updateFn((noon.from + noon.to) / 2);
 	expect(owner.readFn()).toEqual(beforeNoon);
+	expect(Effect.runSync(owner.isClockSettledFx)).toBe(false);
 	noon.updateFn(noon.to);
 	noon.completeFn?.();
 	expect(owner.readFn().boardOcclusionColor).toBe(0x201b50);
+	expect(Effect.runSync(owner.isClockSettledFx)).toBe(true);
 
 	// A Tick received during a clock jump resumes the timeline without recurring shadow crossfades.
 	const assignedTime = 511.1234;
@@ -349,6 +351,7 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	jump.updateFn(jump.to);
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, assignedTime));
 	jump.completeFn?.();
+	expect(Effect.runSync(owner.isClockSettledFx)).toBe(false);
 	for (let tick = 0; tick < 3; tick++) {
 		const resumed = tweens.at(-1)!;
 		resumed.updateFn((resumed.from + resumed.to) / 2);

@@ -523,13 +523,44 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 						elapsedMs: 100,
 					},
 				},
+				{
+					id: "before-clock-assignment",
+					type: "runtime",
+				},
+				{
+					id: "assign-clock",
+					type: "set_time",
+					data: {
+						time: 360.125,
+					},
+				},
+				{
+					id: "after-clock-assignment",
+					type: "runtime",
+				},
 			]);
-			expect(result.steps.map(({ status }) => status)).toEqual([
-				"success",
-				"success",
-				"success",
-				"success",
-			]);
+			expect(result.status).toBe("success");
+			const [, , , , beforeAssignment, assignment, afterAssignment] = result.steps;
+			if (
+				beforeAssignment?.status !== "success" ||
+				beforeAssignment.type !== "runtime" ||
+				afterAssignment?.status !== "success" ||
+				afterAssignment.type !== "runtime"
+			)
+				throw new Error("Expected world snapshots around the clock assignment.");
+			expect(assignment).toMatchObject({
+				type: "set_time",
+				result: {
+					time: 360.125,
+				},
+			});
+			expect(beforeAssignment.result).toMatchObject({
+				time: 720.0375,
+			});
+			expect(afterAssignment.result).toEqual({
+				...beforeAssignment.result,
+				time: 360.125,
+			});
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);

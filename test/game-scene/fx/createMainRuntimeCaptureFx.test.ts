@@ -201,7 +201,7 @@ describe("settled Board capture", () => {
 		expect(await Effect.runPromise(Fiber.join(retry))).toBe("data:image/png;base64,captured");
 		await Effect.runPromise(runtime.closeFx);
 	});
-	it("waits through loading replacement, interaction feedback and Board barrier before copying", async () => {
+	it("waits through loading replacement, interaction feedback, Board and stopped-clock lighting before copying", async () => {
 		const scheduled = useCaptureFramesFn();
 		const actor = createDragActor(createItem("interaction-target", 0));
 		const replacement = createDragActor(createItem("new-artwork", 0)).currentVisual;
@@ -225,10 +225,22 @@ describe("settled Board capture", () => {
 		scheduled.runNextFn();
 		expect(state.captureExtract).not.toHaveBeenCalled();
 		state.boardSettled = true;
+		state.lightingSettled = false;
+		scheduled.runNextFn();
+		expect(state.captureExtract).not.toHaveBeenCalled();
+		state.lightingSettled = true;
 		actor.hoverLayer.scale.setScalar(1.08);
 		scheduled.runNextFn();
 		expect(await Effect.runPromise(Fiber.join(pending))).toBe("data:image/png;base64,captured");
 		expect(state.captureExtract).toHaveBeenCalledOnce();
+
+		state.playbackRunning = true;
+		state.lightingSettled = false;
+		const liveCapture = Effect.runFork(runtime.capturePngFx);
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(liveCapture))).toBe(
+			"data:image/png;base64,captured",
+		);
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it("rejects failed artwork without extracting the previous face or poisoning later captures", async () => {
