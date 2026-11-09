@@ -655,6 +655,12 @@ export const createServerFx = Effect.fn("createServerFx")(
 				},
 				catch: (cause) => cause,
 			});
+			const schemaResources = Object.keys(schemas).map((id) => ({
+				id,
+				uri: id.startsWith("urn:serakki:schema:")
+					? id
+					: `serakki://schema/${encodeURIComponent(id.toWellFormed())}`,
+			}));
 			const graph = yield* createProjectGraphFx();
 			const sql = yield* createNodeProjectSqlFx;
 			const sqlAdmission = yield* Semaphore.make(1);
@@ -869,7 +875,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Find Studio workflows with knowledge_search before authoring, Build validation or Board verification. Use the Read call for a focused section or read the Full topic MCP resource for the whole guide. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large write tools accept serialized JSON in input. For configuration analytics start with sql_schema, then sql or sql_json.",
+										"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read complete JSON schemas through MCP resources using the schema ID named by the tool. Use schema for text, pointers or reference expansion. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input. For configuration analytics start with sql_schema.",
 								},
 							);
 							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
@@ -1375,12 +1381,37 @@ export const createServerFx = Effect.fn("createServerFx")(
 										),
 									),
 							);
+							for (const { id, uri } of schemaResources) {
+								const mimeType = "application/schema+json";
+								server.registerResource(
+									id,
+									uri,
+									{
+										mimeType,
+									},
+									async (_, context) => {
+										const text = await runPromiseFn(
+											readSchemaDetailTextFx(schemas, id),
+											context.mcpReq.signal,
+										);
+										return {
+											contents: [
+												{
+													uri,
+													mimeType,
+													text,
+												},
+											],
+										};
+									},
+								);
+							}
 							server.registerTool(
 								"schema",
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Read a registered schema by exact id as text fields/constraints or exact compact JSON. Required format: text or json. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints and text required/optional labels are local. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
+										"Inspect a registered schema by exact id. Complete JSON documents are also MCP resources named by their schema IDs. Required format: text or json. Optional RFC 6901 pointer selects before resolveDepth 0–2 expansion; fragments omit parent constraints and text required/optional labels are local. Remaining refs retain identity. Invalid paths or source/output above 64 KiB fail; narrow pointer/depth. No open project needed.",
 									inputSchema:
 										yield* createCatalogInputSchemaFx(SchemaReadInputSchema),
 								},
@@ -1428,7 +1459,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									"edit_item",
 									{
 										annotations: StudioToolAnnotations.replace,
-										description: `Replace supplied top-level Item values; omitted fields stay, null clears optional fields. Read JSON before replacing nested values. Prefer edit_items for multiple Items. Input schema: ${JSON.stringify(schemaId)}.`,
+										description: `Replace supplied top-level Item values; omitted fields stay, null clears optional fields. Read JSON before replacing nested values. Prefer edit_items for multiple Items. Read the input schema MCP resource ${JSON.stringify(schemaId)} for the serialized payload.`,
 										inputSchema:
 											yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 									},

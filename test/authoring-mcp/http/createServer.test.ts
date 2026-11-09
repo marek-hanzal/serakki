@@ -133,6 +133,61 @@ it("opens the selected handbook excerpt and its complete topic resource without 
 	]);
 });
 
+it("publishes exact registered schema documents as resources without an open project", async () => {
+	const { ownership, port } = await createMcpHarness();
+	await Effect.runPromise(ownership.startLocalFx);
+	const client = await connectMcpClient(port);
+	const { resources } = await client.listResources();
+	for (const [id, uri] of [
+		[
+			"urn:serakki:schema:mcp:edit-item-input",
+			"urn:serakki:schema:mcp:edit-item-input",
+		],
+		[
+			"ItemPatchSchema",
+			"serakki://schema/ItemPatchSchema",
+		],
+	]) {
+		const mimeType = "application/schema+json";
+		expect(resources).toContainEqual(
+			expect.objectContaining({
+				name: id,
+				uri,
+				mimeType,
+			}),
+		);
+		const tool = await client.callTool({
+			name: "schema",
+			arguments: {
+				id,
+				format: "json",
+			},
+		});
+		expect(tool.isError).not.toBe(true);
+		const content = tool.content[0];
+		if (
+			!isMatching(
+				{
+					type: "text",
+					text: P.string,
+				},
+				content,
+			)
+		)
+			throw new Error(`Missing registered schema ${id}.`);
+		const resource = await client.readResource({
+			uri,
+		});
+		expect(resource.contents).toEqual([
+			{
+				uri,
+				mimeType,
+				text: content.text,
+			},
+		]);
+	}
+});
+
 it("serves the active project for writes and clears only the matching context", async () => {
 	const { ownership, port, repository } = await createMcpHarness();
 	const { config, resources } = studioTestPayload;
