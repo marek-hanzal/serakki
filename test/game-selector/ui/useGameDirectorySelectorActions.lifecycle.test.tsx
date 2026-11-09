@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Deferred, Effect, Layer, SubscriptionRef } from "effect";
+import { Deferred, Effect, Fiber, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import * as Reactivity from "effect/reactivity/Reactivity";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, expect, it, vi } from "vitest";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
@@ -15,18 +14,12 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
+import { delegateSelectorServiceFn } from "./GameDirectorySelector.test/delegateSelectorServiceFn";
 
 const navigation = vi.hoisted(() => ({
 	navigateFn: vi.fn(() => Promise.resolve()),
 	invalidateFn: vi.fn(() => Promise.resolve()),
 }));
-const runtime = vi.hoisted(
-	(): {
-		completeFn: () => void;
-	} => ({
-		completeFn: () => undefined,
-	}),
-);
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => navigation.navigateFn,
 	useRouter: () => ({
@@ -37,32 +30,23 @@ vi.mock("@tanstack/react-router", () => ({
 	}),
 	useRouterState: () => false,
 }));
-// Process retirement has its own suite; this fixture isolates the mounted command Scope.
-vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
-	const original =
-		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
-	return {
-		...original,
-		RendererRuntime: {
-			contextEffect: original.RendererRuntime.contextEffect,
-			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => {
-				const completeFn = runtime.completeFn;
-				return effect.pipe(Effect.ensuring(Effect.sync(completeFn)));
-			},
-		},
-	};
-});
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
+let selectorCase:
+	| {
+			readonly catalog: GameDirectoryCatalog;
+			readonly selection: GameDirectorySelection;
+	  }
+	| undefined;
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const registry of registries.splice(0)) registry.dispose();
+	selectorCase = undefined;
 	navigation.navigateFn.mockClear();
 	navigation.invalidateFn.mockClear();
-	runtime.completeFn = () => undefined;
 });
 
 const descriptor = (packageId: string): GameDirectoryDescriptor => ({
@@ -88,18 +72,31 @@ const createCatalogFn = (overrides: Partial<GameDirectoryCatalog> = {}): GameDir
 	removeFx: () => Effect.die("Unexpected remove"),
 	...overrides,
 });
+beforeAll(() =>
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.mergeAll(
+				Layer.succeed(
+					GameDirectoryCatalog,
+					delegateSelectorServiceFn(createCatalogFn(), () => selectorCase?.catalog),
+				),
+				Layer.succeed(
+					GameDirectorySelection,
+					delegateSelectorServiceFn({}, () => selectorCase?.selection),
+				),
+			),
+		),
+	),
+);
+afterAll(() => RendererRuntime.dispose());
+
 const renderFn = async (catalog: GameDirectoryCatalog, selection: GameDirectorySelection = {}) => {
+	selectorCase = {
+		catalog,
+		selection,
+	};
 	const registry = AtomRegistry.make({
 		scheduleTask,
-		initialValues: [
-			[
-				RendererCommandRuntime.layer,
-				Layer.mergeAll(
-					Layer.succeed(GameDirectoryCatalog, catalog),
-					Layer.succeed(GameDirectorySelection, selection),
-				).pipe(Layer.provideMerge(Reactivity.layer)),
-			],
-		],
 	});
 	registries.push(registry);
 	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
@@ -259,24 +256,22 @@ it("lets an acquired durable removal converge after its selector and registry re
 });
 
 it("does not invalidate a successor route when a retired accepted refresh finishes", async () => {
-	const started = Effect.runSync(Deferred.make<void>());
+	const started = Effect.runSync(Deferred.make<Fiber.Fiber<unknown, unknown>>());
 	const release = Effect.runSync(Deferred.make<void>());
-	const refreshFx = Deferred.succeed(started, undefined).pipe(
-		Effect.andThen(Deferred.await(release)),
-		Effect.uninterruptible,
-	);
+	const refreshFx = Effect.gen(function* () {
+		const fiber = yield* Effect.fiber;
+		yield* Deferred.succeed(started, fiber);
+		yield* Deferred.await(release);
+	}).pipe(Effect.uninterruptible);
 	const view = await renderFn(
 		createCatalogFn({
 			refreshFx,
 		}),
 	);
-	const completed = new Promise<void>((resolveFn) => {
-		runtime.completeFn = resolveFn;
-	});
 	await act(async () => view.readFn().refreshGamesFn());
-	await Effect.runPromise(Deferred.await(started));
+	const fiber = await Effect.runPromise(Deferred.await(started));
 	await view.unmountFn();
 	Effect.runSync(Deferred.succeed(release, undefined));
-	await completed;
+	await Effect.runPromise(Fiber.await(fiber));
 	expect(navigation.invalidateFn).not.toHaveBeenCalled();
 });

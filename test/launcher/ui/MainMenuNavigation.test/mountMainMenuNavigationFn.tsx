@@ -9,12 +9,11 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import * as Reactivity from "effect/reactivity/Reactivity";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { Route as MainMenuRoute } from "~/@routes/desktop/_launcher/main-menu";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import type { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
@@ -27,9 +26,39 @@ import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsF
 
 import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
+let closeRequestFx: NonNullable<RendererLifecycle["requestCloseFx"]> = Effect.void;
+let exportRequestFx: DiagnosticsFiles["exportFx"];
+const lifecycle: RendererLifecycle = {
+	requestCloseFx: Effect.suspend(() => closeRequestFx),
+	waitUntilVisibleFx: Effect.succeed(0),
+	subscribeSimulationPauseFx: () => Effect.void,
+	subscribeSystemPauseFx: () => Effect.void,
+};
+beforeAll(() =>
+	Effect.runSync(
+		RendererRuntime.installFx(
+			Layer.mergeAll(
+				Layer.succeed(RendererLifecycle, lifecycle),
+				Layer.succeed(DiagnosticsFiles, {
+					get exportFx() {
+						return exportRequestFx;
+					},
+				}),
+				Layer.effect(
+					ApplicationDiagnostics,
+					createTestApplicationDiagnosticsFx(() => undefined),
+				),
+			),
+		),
+	),
+);
+afterAll(() => RendererRuntime.dispose());
+
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
 	for (const cleanupFn of cleanups.splice(0).reverse()) await cleanupFn();
+	closeRequestFx = Effect.void;
+	exportRequestFx = undefined;
 	vi.restoreAllMocks();
 });
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -85,37 +114,14 @@ export const mountMainMenuNavigationFn = async ({
 		removeFx: () => Effect.die("unused"),
 	};
 	const closeFn = vi.fn();
-	const lifecycle: RendererLifecycle = {
-		requestCloseFx: Effect.sync(closeFn).pipe(Effect.andThen(requestCloseFx)),
-		waitUntilVisibleFx: Effect.succeed(0),
-		subscribeSimulationPauseFx: () => Effect.void,
-		subscribeSystemPauseFx: () => Effect.void,
-	};
+	closeRequestFx = Effect.sync(closeFn).pipe(Effect.andThen(requestCloseFx));
+	exportRequestFx =
+		diagnosticsExportFx === undefined
+			? undefined
+			: Effect.sync(exportFn).pipe(Effect.andThen(diagnosticsExportFx));
 	const registry = AtomRegistry.make({
 		scheduleTask,
 		defaultIdleTTL: 400,
-		initialValues: [
-			[
-				RendererCommandRuntime.layer,
-				Layer.mergeAll(
-					Layer.succeed(RendererLifecycle, lifecycle),
-					Layer.succeed(
-						DiagnosticsFiles,
-						diagnosticsExportFx === undefined
-							? {}
-							: {
-									exportFx: Effect.sync(exportFn).pipe(
-										Effect.andThen(diagnosticsExportFx),
-									),
-								},
-					),
-					Layer.effect(
-						ApplicationDiagnostics,
-						createTestApplicationDiagnosticsFx(() => undefined),
-					),
-				).pipe(Layer.provideMerge(Reactivity.layer)),
-			],
-		],
 	});
 	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
 	registry.set(RendererLifecycleOwnerAtom, lifecycle);

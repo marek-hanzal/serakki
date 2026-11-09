@@ -56,7 +56,6 @@ const commandFn = <A, E, Arg = void>(
  * Importing a feature still neither selects a host nor acquires its Context.
  */
 export const RendererCommandRuntime = Object.freeze({
-	layer: runtime.layer,
 	fn: commandFn,
 	atom: <A, E>(
 		createFx:

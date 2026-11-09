@@ -7,20 +7,6 @@ import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
 
-// Registry commands remain real; process-wide supervision has its authoritative lower suite.
-vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginalFn) => {
-	const original =
-		await importOriginalFn<typeof import("~/application-runtime/service/RendererRuntime")>();
-	return {
-		...original,
-		RendererRuntime: {
-			contextEffect: original.RendererRuntime.contextEffect,
-			runFork: Effect.runFork,
-			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
-		},
-	};
-});
-
 const buttonFn = (host: HTMLElement) => {
 	const button = host.querySelector<HTMLButtonElement>('[data-action="export diagnostics"]');
 	if (!button) throw new Error("Missing diagnostics export button.");

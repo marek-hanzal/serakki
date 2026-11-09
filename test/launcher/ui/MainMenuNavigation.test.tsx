@@ -13,19 +13,6 @@ vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 	SerakkiBuild: build,
 }));
 
-// The registry still owns real feature commands; only process-wide supervision is outside this UI proof.
-vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
-	const original =
-		await importOriginal<typeof import("~/application-runtime/service/RendererRuntime")>();
-	return {
-		...original,
-		RendererRuntime: {
-			contextEffect: original.RendererRuntime.contextEffect,
-			runFork: Effect.runFork,
-			runAtomCommandFx: <A, E, R>(effect: Effect.Effect<A, E, R>) => effect,
-		},
-	};
-});
 const keyFn = (key: string) =>
 	new KeyboardEvent("keydown", {
 		key,

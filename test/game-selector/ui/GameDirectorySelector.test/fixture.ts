@@ -1,5 +1,4 @@
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
@@ -10,28 +9,17 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { createTestGameDirectoryStorageFx } from "~test/support/fx/createTestGameDirectoryStorageFx";
 import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { StudioProjectTransfer } from "~/project-authoring/service/StudioProjectTransfer";
-import { StudioProjectDirectories } from "~/project-authoring/service/StudioProjectDirectories";
-import { createElectronStudioProjectTransferFx } from "~/project-authoring/fx/createElectronStudioProjectTransferFx";
-import { createTestStudioProjectDirectoriesFx } from "~test/support/fx/createTestStudioProjectDirectoriesFx";
-import { StudioProjectHost } from "~/project-authoring/service/StudioProjectHost";
-import { createTestStudioProjectHostFx } from "~test/support/fx/createTestStudioProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableStudioProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import * as Reactivity from "effect/reactivity/Reactivity";
 
 import { act, Component, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
-afterAll(() => RendererRuntime.dispose());
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
@@ -39,11 +27,50 @@ import { YourGames } from "~/game-selector/ui/YourGames";
 import type { useYourGamesCollectionController } from "~/game-selector/ui/useYourGamesCollectionController";
 import { Route as StudioProjectRoute } from "~/@routes/desktop/studio/$projectId";
 import { Route as EnterGameRoute } from "~/@routes/desktop/enter-game/$packageId";
+import { delegateSelectorServiceFn } from "./delegateSelectorServiceFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
+let selectorCase:
+	| {
+			readonly catalog: GameDirectoryCatalog;
+			readonly selection?: GameDirectorySelection;
+			readonly storage?: GameDirectoryStorage;
+			readonly repository: ProjectRepository.Service;
+	  }
+	| undefined;
+const selectorLayer = Layer.mergeAll(
+	Layer.effect(
+		GameDirectoryCatalog,
+		Effect.map(GameDirectoryCatalog, (service) =>
+			delegateSelectorServiceFn(service, () => selectorCase?.catalog),
+		),
+	),
+	Layer.effect(
+		GameDirectorySelection,
+		Effect.map(GameDirectorySelection, (service) =>
+			delegateSelectorServiceFn(service, () => selectorCase?.selection),
+		),
+	),
+	Layer.effect(
+		GameDirectoryStorage,
+		Effect.map(GameDirectoryStorage, (service) =>
+			delegateSelectorServiceFn(service, () => selectorCase?.storage),
+		),
+	),
+	Layer.succeed(
+		ProjectRepository,
+		delegateSelectorServiceFn(
+			UnavailableStudioProjectRepository,
+			() => selectorCase?.repository,
+		),
+	),
+).pipe(Layer.provideMerge(TestRendererLayer));
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(selectorLayer)));
+afterAll(() => RendererRuntime.dispose());
+
 class SelectorFailureBoundary extends Component<
 	PropsWithChildren,
 	{
@@ -67,6 +94,7 @@ export const cleanupGameDirectorySelectorTests = async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const registry of registries.splice(0)) registry.dispose();
+	selectorCase = undefined;
 	document.body.replaceChildren();
 	Reflect.deleteProperty(window, "serakki");
 };
@@ -119,58 +147,21 @@ export const renderGameDirectorySelector = async ({
 		value: vi.fn(),
 	});
 
-	const selectedGameDirectoryCatalog0 = catalog;
+	selectorCase = {
+		catalog,
+		selection: directorySelection,
+		storage: directoryStorage,
+		repository: projectRepository ?? {
+			...UnavailableStudioProjectRepository,
+			listProjectsFx: Effect.sync(loadProjectsFn),
+		},
+	};
 	const registry = AtomRegistry.make({
-		initialValues: [
-			[
-				RendererCommandRuntime.layer,
-				Layer.mergeAll(
-					Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog0),
-					Layer.succeed(
-						GameDirectorySelection,
-						directorySelection ?? {
-							selectImportDirectoryFx: Effect.tryPromise({
-								try: selectImportFileFn,
-								catch: (cause) => cause,
-							}),
-						},
-					),
-					directoryStorage === undefined
-						? Layer.effect(
-								GameDirectoryStorage,
-								createTestGameDirectoryStorageFx(
-									() => readTestRendererApiFn().directory,
-								),
-							)
-						: Layer.succeed(GameDirectoryStorage, directoryStorage),
-					Layer.effect(
-						StudioProjectHost,
-						createTestStudioProjectHostFx(() => readTestRendererApiFn().studio),
-					),
-					Layer.effect(
-						StudioProjectTransfer,
-						createElectronStudioProjectTransferFx(() => readTestRendererApiFn().studio),
-					),
-					Layer.effect(
-						StudioProjectDirectories,
-						createTestStudioProjectDirectoriesFx(() => readTestRendererApiFn().studio),
-					),
-					Layer.succeed(
-						ProjectRepository,
-						projectRepository ?? {
-							...UnavailableStudioProjectRepository,
-							listProjectsFx: Effect.sync(loadProjectsFn),
-						},
-					),
-				).pipe(Layer.provideMerge(Reactivity.layer)),
-			],
-		],
-
 		defaultIdleTTL: 400,
 		scheduleTask,
 	});
 	registries.push(registry);
-	registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog0);
+	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
 
 	const rootRoute = createRootRoute();
 	const selectorRoute = createRoute({
