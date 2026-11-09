@@ -110,6 +110,7 @@ it("supersedes settled save feedback with quick-load intent without releasing ac
 		],
 	});
 	const h = await renderActionsFn(game, {
+		captureLoadAdmissionFn: () => () => true,
 		mainMenuFn: async () => undefined,
 		hardResetFn: async () => undefined,
 		loadFn,
@@ -150,6 +151,48 @@ it("supersedes settled save feedback with quick-load intent without releasing ac
 	expect(game.getFatalErrorFn()).toBeNull();
 });
 
+it("admits quick-load only while the captured navigation visit stays current", async () => {
+	const lookup = Deferred.makeUnsafe<void>();
+	const listSavesFn = vi.fn(() =>
+		Deferred.await(lookup).pipe(
+			Effect.as([
+				{
+					slot: "manual" as const,
+					savedAt: 1_700_000_000_000,
+				},
+			]),
+		),
+	);
+	const game = await createGameFn(Effect.void, Effect.suspend(listSavesFn));
+	const loadFn = vi.fn(async () => undefined);
+	let visit: object | undefined;
+	const h = await renderActionsFn(game, {
+		captureLoadAdmissionFn: () => {
+			const capturedVisit = visit;
+			return () => capturedVisit !== undefined && capturedVisit === visit;
+		},
+		mainMenuFn: async () => undefined,
+		hardResetFn: async () => undefined,
+		loadFn,
+	});
+
+	await h.pressFn("F9");
+	expect(listSavesFn).not.toHaveBeenCalled();
+	expect(h.readFn().pending).toBe(false);
+
+	visit = {};
+	await h.pressFn("F9");
+	expect(listSavesFn).toHaveBeenCalledOnce();
+	visit = {};
+	expect(h.readFn().activeAction).toBe("load");
+	expect(game.presentation.isRetiredFn()).toBe(false);
+	await act(async () => Effect.runSync(Deferred.succeed(lookup, undefined)));
+
+	expect(loadFn).not.toHaveBeenCalled();
+	expect(h.readFn().pending).toBe(false);
+	expect(game.getStatusFn().lifecycle).toBe("active");
+});
+
 it("presents rejected save validation without retiring the Game or blocking quick-save", async () => {
 	const rejected = {
 		code: "admission-rejected",
@@ -167,6 +210,7 @@ it("presents rejected save validation without retiring the Game or blocking quic
 	);
 	const loadFn = vi.fn(() => Promise.reject(Cause.fail(rejected)));
 	const h = await renderActionsFn(game, {
+		captureLoadAdmissionFn: () => () => true,
 		mainMenuFn: async () => undefined,
 		hardResetFn: async () => undefined,
 		loadFn,

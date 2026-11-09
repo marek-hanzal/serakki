@@ -133,6 +133,7 @@ const renderSettingsFn = async (actualReceipt = false) => {
 			game: engine,
 			phase: menu.phase,
 			navigation: {
+				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn: async () => {},
 				loadFn: async () => {},
 				hardResetFn: async () => {},

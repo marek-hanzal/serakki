@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import { Deferred, Effect, Exit } from "effect";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import { acquireGameEntryFx } from "~/installed-game/fx/acquireGameEntryFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 
 import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
@@ -56,11 +55,11 @@ describe("GameEngineResourceFx / failed-save recovery", () => {
 		const receipt = recoveryHarness.runtime.runSync(
 			GameEngineResourceFx.pipe(Effect.flatMap((service) => service.failedBootstrapFx)),
 		);
-		const replacement = await recoveryHarness.runtime.runPromiseExit(
-			acquireGameEntryFx("package:other", true),
-		);
-		expect(Exit.isFailure(replacement)).toBe(true);
-		if (Exit.isFailure(replacement)) expect(replacement.cause).toEqual(receipt?.cause);
+		const replacement = recoveryHarness.startLeaseExit("package:other");
+		const replacementExit = await replacement.promise;
+		await replacement.close();
+		expect(Exit.isFailure(replacementExit)).toBe(true);
+		if (Exit.isFailure(replacementExit)) expect(replacementExit.cause).toEqual(receipt?.cause);
 		expect(clearSaveFx).not.toHaveBeenCalled();
 		expect(createAfterRecovery).toHaveBeenCalledOnce();
 		await expect(recoveryHarness.discardFailed("package:save")).rejects.toThrow(

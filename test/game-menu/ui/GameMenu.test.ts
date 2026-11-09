@@ -501,6 +501,7 @@ describe("GameMenu", () => {
 			.mockImplementationOnce(() => successor.promise);
 		const { container, setGameFn } = await renderMenu({
 			navigation: {
+				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
 				loadFn: async () => undefined,
 				hardResetFn: async () => undefined,
@@ -537,6 +538,7 @@ describe("GameMenu", () => {
 		const { container, setGameFn } = await renderMenu({
 			game: createGame(Effect.sync(saveFn)),
 			navigation: {
+				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
 				loadFn: async () => undefined,
 				hardResetFn,
@@ -591,6 +593,7 @@ describe("GameMenu", () => {
 			const { container, caughtFn } = await renderMenu({
 				game,
 				navigation: {
+					captureLoadAdmissionFn: () => () => true,
 					mainMenuFn: () => Promise.reject(cause),
 					loadFn: async () => undefined,
 					hardResetFn: async () => undefined,
@@ -623,6 +626,7 @@ describe("GameMenu", () => {
 		const { container, setGameFn, caughtFn } = await renderMenu({
 			game: original,
 			navigation: {
+				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn,
 				loadFn: async () => undefined,
 				hardResetFn: async () => undefined,
@@ -749,6 +753,7 @@ describe("GameMenu", () => {
 		const { container, caughtFn } = await renderMenu({
 			game,
 			navigation: {
+				captureLoadAdmissionFn: () => () => true,
 				mainMenuFn: async () => undefined,
 				hardResetFn: async () => undefined,
 				loadFn,
