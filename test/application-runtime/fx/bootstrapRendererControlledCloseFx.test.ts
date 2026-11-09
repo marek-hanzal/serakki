@@ -78,7 +78,6 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		rendererRuntime.runSync(
 			bootstrapRendererControlledCloseFx({
 				lifecycle: lifecycle.lifecycle,
-				requestStudioLeaveFx: Effect.succeed(true),
 				rendererRuntime,
 				router: router.router,
 			}).pipe(Effect.provideService(Scope.Scope, closeScope)),

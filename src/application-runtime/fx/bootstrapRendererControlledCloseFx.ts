@@ -38,7 +38,6 @@ interface Props {
 		>,
 		"runPromise" | "runPromiseExit"
 	>;
-	readonly requestStudioLeaveFx?: Effect.Effect<boolean, never, StudioUnsavedChanges>;
 	readonly router: ExitRouter;
 }
 
@@ -52,14 +51,7 @@ interface Props {
  * it never saves or disposes a Game itself.
  */
 export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererControlledCloseFx")(
-	({
-		lifecycle,
-		requestStudioLeaveFx = Effect.flatMap(StudioUnsavedChanges, (owner) =>
-			Effect.promise(() => owner.requestLeaveFn()),
-		),
-		rendererRuntime,
-		router,
-	}: Props) =>
+	({ lifecycle, rendererRuntime, router }: Props) =>
 		Effect.gen(function* () {
 			const scope = yield* Scope.fork(yield* Scope.Scope);
 			yield* Effect.gen(function* () {
@@ -95,7 +87,12 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 					);
 				};
 				const requestStudioLeaveFn = async () => {
-					if (!(await rendererRuntime.runPromise(requestStudioLeaveFx))) {
+					const canLeave = await rendererRuntime.runPromise(
+						Effect.flatMap(StudioUnsavedChanges, (owner) =>
+							Effect.promise(() => owner.requestLeaveFn()),
+						),
+					);
+					if (!canLeave) {
 						throw new Error(
 							"Native close was canceled because the Studio has unsaved changes.",
 						);

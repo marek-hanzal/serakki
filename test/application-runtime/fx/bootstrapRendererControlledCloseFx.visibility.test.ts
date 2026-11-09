@@ -53,7 +53,6 @@ const openCloseFn = async (saveError?: Error) => {
 	rendererRuntime.runSync(
 		bootstrapRendererControlledCloseFx({
 			lifecycle: lifecycle.lifecycle,
-			requestStudioLeaveFx: Effect.succeed(true),
 			rendererRuntime,
 			router: {
 				state,

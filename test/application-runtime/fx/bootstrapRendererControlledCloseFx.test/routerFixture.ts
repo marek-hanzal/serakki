@@ -126,7 +126,6 @@ export const createCloseRouterFn = async (
 		bootstrapRendererControlledCloseFx({
 			rendererRuntime,
 			router,
-			requestStudioLeaveFx: Effect.succeed(true),
 			lifecycle: {
 				onBeforeCloseFn: (fn) => {
 					requestFn = fn;
