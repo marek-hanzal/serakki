@@ -434,8 +434,11 @@ const createPresentation = (animator: ActorAnimator) => {
 						actor: props.actor,
 						channel: "pose",
 						durationMs: 180,
-						toX: props.target.x,
-						toY: props.target.y,
+						readPoseFn: () => ({
+							scale: props.actor.container.scale.x,
+							x: props.target.x,
+							y: props.target.y,
+						}),
 					});
 				}),
 			isTravelingFx: (actor) =>

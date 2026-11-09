@@ -178,6 +178,7 @@ describe("actor animator", () => {
 
 	it("setFx cancels only its physical channel and applies the write", () => {
 		const actor = createActor();
+		actor.container.position.z = 20;
 		const { animator, tweens } = createAnimator();
 
 		Effect.runSync(
@@ -195,8 +196,11 @@ describe("actor animator", () => {
 				channel: "pose",
 				durationMs: 520,
 				ownerKey: "travel",
-				toX: 100,
-				toY: 200,
+				readPoseFn: (progress) => ({
+					scale: 0.75 + progress * 0.5,
+					x: 10 + progress * 90,
+					y: 20 + progress * 180,
+				}),
 			}),
 		);
 
@@ -211,6 +215,13 @@ describe("actor animator", () => {
 		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
 		expect(tweens[1]?.stop).not.toHaveBeenCalled();
 		expect(actor.opacity).toBe(0.25);
+		tweens[1]?.update(0.5);
+		expect(actor.container.position).toMatchObject({
+			x: 55,
+			y: 110,
+			z: 10,
+		});
+		expect(actor.container.scale.x).toBe(1);
 	});
 
 	it("cancelActorFx stops every channel owned by the exact actor only", () => {
@@ -242,8 +253,11 @@ describe("actor animator", () => {
 							channel,
 							durationMs: 300,
 							ownerKey,
-							toX: 100,
-							toY: 200,
+							readPoseFn: () => ({
+								scale: 0.75,
+								x: 100,
+								y: 200,
+							}),
 						})
 					: animator.animateFx({
 							actor,
@@ -300,15 +314,18 @@ describe("actor animator", () => {
 				durationMs: 300,
 				onCancelFn: () => {
 					actor.closed = true;
-					Object.defineProperty(actor.container, "x", {
+					Object.defineProperty(actor.container.position, "z", {
 						get: () => {
 							throw new Error("destroyed transform was read");
 						},
 					});
 				},
 				ownerKey: "delivery:arrival",
-				toX: 100,
-				toY: 200,
+				readPoseFn: () => ({
+					scale: 0.75,
+					x: 100,
+					y: 200,
+				}),
 			}),
 		);
 
@@ -319,8 +336,11 @@ describe("actor animator", () => {
 					channel: "pose",
 					durationMs: 300,
 					ownerKey: "delivery:return",
-					toX: 10,
-					toY: 20,
+					readPoseFn: () => ({
+						scale: 0.75,
+						x: 10,
+						y: 20,
+					}),
 				}),
 			),
 		).not.toThrow();
@@ -347,8 +367,11 @@ describe("actor animator", () => {
 				channel: "pose",
 				durationMs: 300,
 				ownerKey: "third-actor-pose",
-				toX: 50,
-				toY: 60,
+				readPoseFn: () => ({
+					scale: 0.75,
+					x: 50,
+					y: 60,
+				}),
 			}),
 		);
 

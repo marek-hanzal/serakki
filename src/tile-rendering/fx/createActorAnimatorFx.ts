@@ -156,10 +156,7 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 						// Do not start a successor animation after either has retired.
 						if (closed || actor.closed) return;
 
-						const fromX = actor.container.position.x;
-						const fromY = actor.container.position.y;
 						const fromZ = actor.container.position.z;
-						const fromScale = actor.container.scale.x;
 						const fromAlpha = actor.opacity;
 						const fromAssistanceAlpha = actor.assistanceOpacity;
 						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
@@ -259,27 +256,12 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 													channel: "pose",
 												},
 												(animation) => {
-													const pose = animation.readPoseFn?.(progress);
-													actor.container.position.x =
-														pose?.x ??
-														fromX +
-															((animation.toX ?? fromX) - fromX) *
-																progress;
-													actor.container.position.y =
-														pose?.y ??
-														fromY +
-															((animation.toY ?? fromY) - fromY) *
-																progress;
+													const pose = animation.readPoseFn(progress);
+													actor.container.position.x = pose.x;
+													actor.container.position.y = pose.y;
 													actor.container.position.z =
-														pose?.z ??
-														fromZ * Math.max(0, 1 - progress);
-													const scale =
-														pose?.scale ??
-														fromScale +
-															((animation.toScale ?? fromScale) -
-																fromScale) *
-																progress;
-													actor.container.scale.setScalar(scale);
+														pose.z ?? fromZ * Math.max(0, 1 - progress);
+													actor.container.scale.setScalar(pose.scale);
 												},
 											)
 											.with(

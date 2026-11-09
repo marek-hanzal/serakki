@@ -56,10 +56,7 @@ export namespace ActorAnimator {
 		  })
 		| (AnimationBase & {
 				readonly channel: "pose";
-				readonly readPoseFn?: (progress: number) => Pose;
-				readonly toScale?: number;
-				readonly toX?: number;
-				readonly toY?: number;
+				readonly readPoseFn: (progress: number) => Pose & { readonly scale: number };
 		  })
 		| (AnimationBase & {
 				readonly channel: "lifecycle-opacity" | "assistance-opacity";

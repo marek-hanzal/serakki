@@ -738,11 +738,11 @@ export const flushMicrotasks = async () => {
 };
 
 export const samplePoseAnimation = (animation: ActorAnimator.Animation, progress: number) => {
-	if (animation.channel !== "pose" || animation.readPoseFn === undefined) {
+	if (animation.channel !== "pose") {
 		throw new Error("Expected a semantic pose animation.");
 	}
 	const pose = animation.readPoseFn(progress);
 	animation.actor.container.position.set(pose.x, pose.y, 0);
-	if (pose.scale !== undefined) animation.actor.container.scale.setScalar(pose.scale);
+	animation.actor.container.scale.setScalar(pose.scale);
 	return pose;
 };

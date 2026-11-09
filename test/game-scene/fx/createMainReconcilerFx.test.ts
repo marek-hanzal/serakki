@@ -974,7 +974,11 @@ describe("main reconciliation / external visible identity", () => {
 					actor,
 					channel: "pose",
 					durationMs: 100,
-					toX: 80,
+					readPoseFn: () => ({
+						scale: actor.container.scale.x,
+						x: 80,
+						y: actor.container.position.y,
+					}),
 				}),
 			);
 			expect(query()[0]?.moving).toBe(true);
