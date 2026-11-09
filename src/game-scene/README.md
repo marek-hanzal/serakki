@@ -121,11 +121,13 @@ authored Material or Engine state.
   slot still retires obsolete departure feedback.
   Material consumption retires the existing Board actor through ordinary departure feedback;
   there is no delivery identity, flight generation or storage destination to reconstruct.
-- Move keeps the same actor during empty-cell travel. When Move interacts with an occupied cell, its
-  actor travels to the target before the target's ordinary Apply/Receive replacement or departure begins.
-  A surviving actor then travels to its canonical relocation cell. Each source retains its active
-  contact and at most the newest queued contact. Faster commits replace older queued destinations
-  and immediately release their stale targets; completed contacts are removed rather than archived.
+- Move keeps the same actor and uses a short hop along the placement arc for each visible step.
+  When Move interacts with an occupied cell, its actor lands at the target before the target's
+  ordinary Apply/Receive replacement or departure begins. A surviving actor then hops to its
+  canonical relocation cell. A redirected hop starts at the visible height and adjusts its lift
+  to keep repeated redirects from accumulating height. Each source retains its active contact and
+  at most the newest queued contact. Faster commits replace older queued destinations and immediately
+  release their stale targets. The scene removes completed contacts.
   `move-contact` hints precede ordinary departure feedback. An outgoing actor
   waits only for earlier incoming contacts, so a later contact cannot form a visual dependency cycle.
   Move contacts retain their exact visible target until arrival when needed;

@@ -324,6 +324,15 @@ describe("scene presentation requests", () => {
 		expect(actor.lifecycleLayer.scale.x).toBe(1);
 		scene.tweens[2]?.updateFn(0.5);
 		expect(actor.container.position.x).toBe(50);
+		expect(actor.container.position.z).toBeGreaterThan(0);
+		scene.tweens[2]?.updateFn(1);
+		scene.tweens[2]?.completeFn();
+		expect(actor.container.position).toMatchObject({
+			x: target.x,
+			y: target.y,
+			z: 0,
+		});
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 		scene.tweens[0]?.completeFn();
 		scene.tweens[1]?.completeFn();
 		expect(completed).toHaveBeenCalledOnce();
@@ -449,6 +458,8 @@ describe("scene presentation requests", () => {
 				onCompleteFn: travelCompleted,
 			}),
 		);
+		expect(actor.container.position).toEqual(airborne);
+		scene.tweens[3]?.updateFn(0);
 		expect(actor.container.position).toEqual(airborne);
 		scene.tweens[3]?.updateFn(0.5);
 		expect(actor.container.position.z).toBeCloseTo(airborne.z / 2);
