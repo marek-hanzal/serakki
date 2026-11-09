@@ -16,9 +16,3 @@ export const GameDiagnosticLogRecordSchema = z
 		properties: z.record(z.string(), DiagnosticValueSchema),
 	})
 	.strict();
-
-export type GameDiagnosticLogRecordSchema = typeof GameDiagnosticLogRecordSchema;
-
-export namespace GameDiagnosticLogRecordSchema {
-	export type Type = z.infer<GameDiagnosticLogRecordSchema>;
-}

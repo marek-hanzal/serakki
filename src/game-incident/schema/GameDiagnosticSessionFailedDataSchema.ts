@@ -13,9 +13,3 @@ export const GameDiagnosticSessionFailedDataSchema = z
 		relatedItemsTruncated: z.boolean(),
 	})
 	.strict();
-
-export type GameDiagnosticSessionFailedDataSchema = typeof GameDiagnosticSessionFailedDataSchema;
-
-export namespace GameDiagnosticSessionFailedDataSchema {
-	export type Type = z.infer<GameDiagnosticSessionFailedDataSchema>;
-}

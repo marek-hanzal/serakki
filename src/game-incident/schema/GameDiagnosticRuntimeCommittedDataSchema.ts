@@ -10,10 +10,3 @@ export const GameDiagnosticRuntimeCommittedDataSchema = z
 		historyTruncated: z.boolean(),
 	})
 	.strict();
-
-export type GameDiagnosticRuntimeCommittedDataSchema =
-	typeof GameDiagnosticRuntimeCommittedDataSchema;
-
-export namespace GameDiagnosticRuntimeCommittedDataSchema {
-	export type Type = z.infer<GameDiagnosticRuntimeCommittedDataSchema>;
-}

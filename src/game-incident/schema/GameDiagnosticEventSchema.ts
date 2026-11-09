@@ -8,9 +8,3 @@ export const GameDiagnosticEventSchema = z
 		relatedItems: z.array(GameDiagnosticItemReferenceSchema).max(100),
 	})
 	.strict();
-
-export type GameDiagnosticEventSchema = typeof GameDiagnosticEventSchema;
-
-export namespace GameDiagnosticEventSchema {
-	export type Type = z.infer<GameDiagnosticEventSchema>;
-}

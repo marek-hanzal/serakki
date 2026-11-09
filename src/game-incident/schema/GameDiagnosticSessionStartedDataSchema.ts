@@ -22,9 +22,3 @@ export const GameDiagnosticSessionStartedDataSchema = z.union([
 		})
 		.strict(),
 ]);
-
-export type GameDiagnosticSessionStartedDataSchema = typeof GameDiagnosticSessionStartedDataSchema;
-
-export namespace GameDiagnosticSessionStartedDataSchema {
-	export type Type = z.infer<GameDiagnosticSessionStartedDataSchema>;
-}

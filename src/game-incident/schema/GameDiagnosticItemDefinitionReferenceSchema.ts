@@ -6,10 +6,3 @@ export const GameDiagnosticItemDefinitionReferenceSchema = z
 		title: z.string(),
 	})
 	.strict();
-
-export type GameDiagnosticItemDefinitionReferenceSchema =
-	typeof GameDiagnosticItemDefinitionReferenceSchema;
-
-export namespace GameDiagnosticItemDefinitionReferenceSchema {
-	export type Type = z.infer<GameDiagnosticItemDefinitionReferenceSchema>;
-}
