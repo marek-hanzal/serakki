@@ -3,7 +3,6 @@ const referenceFields = new Set([
 	"runWhile",
 	"visible",
 	"conditionUid",
-	"unlock",
 ]);
 
 /** Draft consumers reference Conditions through explicit authored fields. */

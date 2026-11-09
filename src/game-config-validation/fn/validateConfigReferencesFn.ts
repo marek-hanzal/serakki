@@ -252,56 +252,35 @@ const validateOutcomeContextFn = ({
 	return diagnostics;
 };
 
-const validateConditionReferencesFn = ({
+const validateAvailableConditionReferenceFn = ({
 	label = "Outcome",
 	item,
 	available,
-	unlock,
 	path,
 	source,
 }: {
 	item: Pick<ItemSchema.Type, "conditions">;
 	available?: string;
-	unlock?: string;
 	label?: string;
 	path: DiagnosticPathSchema.Type;
 	source?: string;
-}): GameDiagnosticsSchema.Type =>
-	[
-		...(available === undefined
-			? []
-			: [
-					{
-						field: "available",
-						uid: available,
-					},
-				]),
-		...(unlock === undefined
-			? []
-			: [
-					{
-						field: "unlock",
-						uid: unlock,
-					},
-				]),
-	].flatMap(({ field, uid: conditionUid }) =>
-		item.conditions.some(({ uid }) => uid === conditionUid)
-			? []
-			: [
-					{
-						code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
-						severity: DiagnosticSeverityEnumSchema.enum.Error,
-						path: [
-							...path,
-							field,
-						],
-						source,
-						message: `${label} ${field} references missing Condition ${conditionUid}.`,
-						reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
-						referenceId: conditionUid,
-					} satisfies GameDiagnosticSchema.Type,
-				],
-	);
+}): GameDiagnosticsSchema.Type => {
+	if (available === undefined || item.conditions.some(({ uid }) => uid === available)) return [];
+	return [
+		{
+			code: DiagnosticCodeEnumSchema.enum.ConfigMissingReference,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				...path,
+				"available",
+			],
+			source,
+			message: `${label} available references missing Condition ${available}.`,
+			reference: DiagnosticRecordEntityEnumSchema.enum.Condition,
+			referenceId: available,
+		},
+	];
+};
 
 const validateCounterReferenceFn = ({
 	config,
@@ -514,7 +493,7 @@ const validateOutcomeFn = ({
 
 	return [
 		...diagnostics,
-		...validateConditionReferencesFn({
+		...validateAvailableConditionReferenceFn({
 			item,
 			available: drop.available,
 			path,
@@ -540,7 +519,7 @@ const validateOutcomeReferencesFn = ({
 	path: DiagnosticPathSchema.Type;
 	source?: string;
 }) => {
-	const diagnostics = validateConditionReferencesFn({
+	const diagnostics = validateAvailableConditionReferenceFn({
 		item,
 		available: match(outcome)
 			.with(
@@ -557,7 +536,7 @@ const validateOutcomeReferencesFn = ({
 
 	for (const [setIndex, set] of readOutcomeSetsFn(outcome).entries()) {
 		diagnostics.push(
-			...validateConditionReferencesFn({
+			...validateAvailableConditionReferenceFn({
 				item,
 				available: match(set)
 					.with(
@@ -778,7 +757,7 @@ const validateItemProductionsFn = ({
 
 	for (const [index, production] of (item.production?.lines ?? []).entries()) {
 		diagnostics.push(
-			...validateConditionReferencesFn({
+			...validateAvailableConditionReferenceFn({
 				item,
 				available: production.available,
 				label: `Production ${production.uid}`,
