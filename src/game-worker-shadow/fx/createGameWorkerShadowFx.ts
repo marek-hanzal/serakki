@@ -41,6 +41,10 @@ export namespace createGameWorkerShadowFx {
 		readonly preferences: GameWorkerProtocolSchema.Open["preferences"];
 		readonly sessionId: string;
 		readonly reportFn: (report: Report) => void;
+		readonly recordAdvanceFn?: (
+			next: CommittedTransitionSchema.Type,
+			durationMs: number,
+		) => void;
 	}
 	export interface Output {
 		readonly observation: RuntimeStoreObservationFx.Service;
@@ -198,6 +202,7 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 	preferences,
 	sessionId,
 	reportFn,
+	recordAdvanceFn,
 }: createGameWorkerShadowFx.Props): Effect.fn.Return<createGameWorkerShadowFx.Output> {
 	let phase: "pending" | "running" | "stopped" | "closed" = "pending";
 	let replayTail = Promise.resolve();
@@ -323,10 +328,16 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			);
 			return;
 		}
+		const measure =
+			recordAdvanceFn !== undefined &&
+			operation.op === "simulation.advance" &&
+			next !== before &&
+			(next.simulationElapsedMs ?? 0) > 0;
 		try {
-			const source = await transport.applyRecordedFn(
+			const { source, recordedApplyMs } = await transport.applyRecordedFn(
 				JSON.stringify(operation),
 				JSON.stringify(identities),
+				measure,
 			);
 			if (!isActiveFn()) return;
 			const reply: unknown = JSON.parse(source);
@@ -366,6 +377,13 @@ export const createGameWorkerShadowFx = Effect.fn("createGameWorkerShadowFx")(fu
 			}
 			attempts += 1;
 			throughSequence = next.sequence;
+			if (measure && recordedApplyMs !== undefined) {
+				try {
+					recordAdvanceFn(next, recordedApplyMs);
+				} catch {
+					// Metrics cannot retire otherwise matched Rust coverage.
+				}
+			}
 			if (attempts === 1 || attempts % 64 === 0)
 				reportSafeFn({
 					kind: "progress",

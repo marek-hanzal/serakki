@@ -1,24 +1,24 @@
 use std::rc::Rc;
 
-use serakki_engine_experiment::board_geometry::BoardGeometry;
-use serakki_engine_experiment::counter::CounterNumber;
-use serakki_engine_experiment::drop_outcome::{ItemDropApply, apply_item};
-use serakki_engine_experiment::game_config::GameConfig;
-use serakki_engine_experiment::game_event::GameEvent;
-use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
-use serakki_engine_experiment::game_random::SeededRandom;
-use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
-use serakki_engine_experiment::interaction_failure::InteractionFailure;
-use serakki_engine_experiment::item_location::Position;
-use serakki_engine_experiment::item_query::Selector;
-use serakki_engine_experiment::move_failure::MoveFailure;
-use serakki_engine_experiment::move_outcome::apply as apply_move;
-use serakki_engine_experiment::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
-use serakki_engine_experiment::outcome_attempt::attempt;
-use serakki_engine_experiment::outcome_result::{OutcomeBlockReason, OutcomeStatus};
-use serakki_engine_experiment::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
-use serakki_engine_experiment::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
-use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serakki_engine::board_geometry::BoardGeometry;
+use serakki_engine::counter::CounterNumber;
+use serakki_engine::drop_outcome::{ItemDropApply, apply_item};
+use serakki_engine::game_config::GameConfig;
+use serakki_engine::game_event::GameEvent;
+use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine::game_random::SeededRandom;
+use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
+use serakki_engine::interaction_failure::InteractionFailure;
+use serakki_engine::item_location::Position;
+use serakki_engine::item_query::Selector;
+use serakki_engine::move_failure::MoveFailure;
+use serakki_engine::move_outcome::apply as apply_move;
+use serakki_engine::move_path::{MoveGoal, MovePlan, MoveTarget, read_move_path};
+use serakki_engine::outcome_attempt::attempt;
+use serakki_engine::outcome_result::{OutcomeBlockReason, OutcomeStatus};
+use serakki_engine::prepared_outcome::{Placement, ResolvedItemDrop, ResolvedMove};
+use serakki_engine::runtime_identity::{IdentityReplayStatus, RuntimeIdentity};
+use serakki_engine::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
 
 const HOME: &str = r#"["global","home"]"#;
@@ -702,11 +702,9 @@ fn placement_keeps_identity_and_active_geometry_without_contacts_or_partial_quan
                 item_uid: "parcel".into(),
                 quantity: 1,
                 placement: Placement::Random,
-                destination: Some(
-                    serakki_engine_experiment::prepared_outcome::DropDestination::Space {
-                        space_uid: "fresh".into(),
-                    },
-                ),
+                destination: Some(serakki_engine::prepared_outcome::DropDestination::Space {
+                    space_uid: "fresh".into(),
+                }),
                 target: None,
             };
             apply_item(

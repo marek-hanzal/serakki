@@ -1,18 +1,18 @@
 use std::rc::Rc;
 
-use serakki_engine_experiment::engine_error::{EngineError, ErrorKind};
-use serakki_engine_experiment::game_config::GameConfig;
-use serakki_engine_experiment::game_event::{EngineFact, GameEvent};
-use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
-use serakki_engine_experiment::game_runtime::{Runtime, RuntimeDraft};
-use serakki_engine_experiment::interaction::{InteractionApply, apply};
-use serakki_engine_experiment::interaction_failure::{InteractionBranch, InteractionFailure};
-use serakki_engine_experiment::lifecycle_outcome::{remove_self, replace_self};
-use serakki_engine_experiment::outcome_result::OutcomeStatus;
-use serakki_engine_experiment::outcome_result::{OutcomeBlock, OutcomeBlockReason};
-use serakki_engine_experiment::read_interaction::{InteractionSelection, select};
-use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
-use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serakki_engine::engine_error::{EngineError, ErrorKind};
+use serakki_engine::game_config::GameConfig;
+use serakki_engine::game_event::{EngineFact, GameEvent};
+use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine::game_runtime::{Runtime, RuntimeDraft};
+use serakki_engine::interaction::{InteractionApply, apply};
+use serakki_engine::interaction_failure::{InteractionBranch, InteractionFailure};
+use serakki_engine::lifecycle_outcome::{remove_self, replace_self};
+use serakki_engine::outcome_result::OutcomeStatus;
+use serakki_engine::outcome_result::{OutcomeBlock, OutcomeBlockReason};
+use serakki_engine::read_interaction::{InteractionSelection, select};
+use serakki_engine::runtime_identity::RuntimeIdentity;
+use serakki_engine::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
 
 fn source() -> Value {
@@ -113,7 +113,7 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
     let mut runtime = Runtime::new(initial.clone(), "transfer").unwrap();
     runtime
         .transact(&config, |_, draft, _| {
-            serakki_engine_experiment::outcome_attempt::attempt(
+            serakki_engine::outcome_attempt::attempt(
                 draft,
                 0,
                 &blocked,
@@ -128,7 +128,7 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
     assert!(runtime.events().is_empty());
     runtime
         .transact(&config, |_, draft, _| {
-            serakki_engine_experiment::outcome_attempt::attempt(
+            serakki_engine::outcome_attempt::attempt(
                 draft,
                 0,
                 &plan,
@@ -164,7 +164,7 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
             .iter()
             .all(|item| item.id != "source" && item.id != "interior")
     );
-    let restored = serakki_engine_experiment::restore_state::from_state(
+    let restored = serakki_engine::restore_state::from_state(
         serde_json::to_value(&after.state).unwrap(),
         &config,
         &mut identity,
@@ -180,7 +180,7 @@ fn explicit_transfer_copies_live_bounds_to_the_exact_newborn_without_rebinding_s
         successor.counters
     );
     runtime.transact(&config, |_, draft, random| {
-        serakki_engine_experiment::outcome::apply_outcome_plan(
+        serakki_engine::outcome::apply_outcome_plan(
             draft, &after.state, &old_self,
             &json!({"type":"sequence","outcome":[{"type":"counter-transfer","counterUid":"charge"}]}),
             &config, &mut identity, random
@@ -518,7 +518,7 @@ fn unavailable_interactions_retain_nested_negated_and_silent_rule_witnesses() {
         let replay = identity.finish_replay();
         assert_eq!(
             replay.status,
-            serakki_engine_experiment::runtime_identity::IdentityReplayStatus::Matched
+            serakki_engine::runtime_identity::IdentityReplayStatus::Matched
         );
         assert_eq!(replay.consumed, 0);
     }

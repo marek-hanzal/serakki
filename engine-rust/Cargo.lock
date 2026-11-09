@@ -252,7 +252,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
-name = "serakki-engine-experiment"
+name = "serakki-engine"
 version = "0.1.0"
 dependencies = [
  "ryu-js",
@@ -267,7 +267,7 @@ dependencies = [
  "napi",
  "napi-build",
  "napi-derive",
- "serakki-engine-experiment",
+ "serakki-engine",
  "serde",
  "serde_json",
 ]

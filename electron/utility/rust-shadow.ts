@@ -27,21 +27,32 @@ process.parentPort.once("message", ({ ports }) => {
 			)
 				throw new Error("Invalid Rust shadow request.");
 
-			let source: string;
+			let applied: RustShadowTransport.Applied;
 			if (data.kind === "initialize" && engine === undefined) {
 				engine = loadNativeRustEngineFn(binding).fromSessionFn(
 					data.source,
 					data.identities,
 				);
-				source = engine.bootstrap_json();
+				applied = {
+					source: engine.bootstrap_json(),
+				};
 			} else if (data.kind === "apply" && engine !== undefined) {
-				source = engine.apply_recorded_json(data.source, data.identities);
+				applied = isMatching(
+					{
+						measure: true,
+					},
+					data,
+				)
+					? engine.apply_recorded_measured_json(data.source, data.identities)
+					: {
+							source: engine.apply_recorded_json(data.source, data.identities),
+						};
 			} else {
 				throw new Error("Rust shadow request is out of sequence.");
 			}
 			port.postMessage({
 				kind: "result",
-				source,
+				...applied,
 			} satisfies RustShadowTransport.Reply);
 		} catch (cause) {
 			port.postMessage({

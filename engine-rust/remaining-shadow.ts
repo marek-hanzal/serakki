@@ -112,8 +112,8 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 				title: "Quiet",
 				tracks: [],
 			},
-			experiment: {
-				title: "Experiment",
+			background: {
+				title: "Board Ambience",
 				tracks: [],
 			},
 		},
@@ -121,7 +121,7 @@ export const runRemainingShadowFx = Effect.fn("runRemainingShadowFx")(function* 
 	addOutcomeLineFn(playlist, "controller", "named", [
 		{
 			type: "playlist",
-			playlistUid: "experiment",
+			playlistUid: "background",
 		},
 	]);
 	addOutcomeLineFn(playlist, "controller", "quiet", [

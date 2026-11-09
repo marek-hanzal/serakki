@@ -4,6 +4,13 @@ interface NativeEngine {
 	apply_json(operationJson: string): string;
 	apply_measured_json(operationJson: string): string;
 	apply_recorded_json(operationJson: string, identitiesJson: string): string;
+	apply_recorded_measured_json(
+		operationJson: string,
+		identitiesJson: string,
+	): {
+		readonly source: string;
+		readonly recordedApplyMs: number;
+	};
 	checkpoint_json(): string;
 	bootstrap_json(): string;
 	free(): void;

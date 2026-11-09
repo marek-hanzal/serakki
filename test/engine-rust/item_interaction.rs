@@ -1,23 +1,23 @@
 use std::rc::Rc;
 
-use serakki_engine_experiment::counter::CounterNumber;
-use serakki_engine_experiment::drop_command::DropCommand;
-use serakki_engine_experiment::drop_item::drop;
-use serakki_engine_experiment::drop_result::{DropRejectedReason, DropResult};
-use serakki_engine_experiment::engine_error::{DomainError, EngineError, ErrorKind};
-use serakki_engine_experiment::game_config::GameConfig;
-use serakki_engine_experiment::game_event::GameEvent;
-use serakki_engine_experiment::game_persistence::{Checkpoint, CheckpointState};
-use serakki_engine_experiment::game_runtime::Runtime;
-use serakki_engine_experiment::hold_item::{HoldResult, HoldUnavailable, hold};
-use serakki_engine_experiment::item_hold::ItemHold;
-use serakki_engine_experiment::item_location::{BoardLocation, Position};
-use serakki_engine_experiment::item_reference::{
+use serakki_engine::counter::CounterNumber;
+use serakki_engine::drop_command::DropCommand;
+use serakki_engine::drop_item::drop;
+use serakki_engine::drop_result::{DropRejectedReason, DropResult};
+use serakki_engine::engine_error::{DomainError, EngineError, ErrorKind};
+use serakki_engine::game_config::GameConfig;
+use serakki_engine::game_event::GameEvent;
+use serakki_engine::game_persistence::{Checkpoint, CheckpointState};
+use serakki_engine::game_runtime::Runtime;
+use serakki_engine::hold_item::{HoldResult, HoldUnavailable, hold};
+use serakki_engine::item_hold::ItemHold;
+use serakki_engine::item_location::{BoardLocation, Position};
+use serakki_engine::item_reference::{
     BoardItemReference, ExactItemReference, ItemCommandReference,
 };
-use serakki_engine_experiment::release_item::{ReleaseNoop, ReleaseResult, release};
-use serakki_engine_experiment::runtime_identity::RuntimeIdentity;
-use serakki_engine_experiment::runtime_item::RuntimeItem;
+use serakki_engine::release_item::{ReleaseNoop, ReleaseResult, release};
+use serakki_engine::runtime_identity::RuntimeIdentity;
+use serakki_engine::runtime_item::RuntimeItem;
 use serde_json::{Value, json};
 
 fn fixture() -> (Value, Checkpoint) {
@@ -256,7 +256,7 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
     });
     let refused = runtime
         .transact(&config, |_, draft, _| {
-            serakki_engine_experiment::cheat_remove::remove(draft, &reference, &config, false)
+            serakki_engine::cheat_remove::remove(draft, &reference, &config, false)
         })
         .unwrap_err();
     assert!(
@@ -265,7 +265,7 @@ fn semantic_move_and_exact_swap_return_canonical_actors_without_restarting_paid_
     assert_eq!(runtime.checkpoint(), &before);
     let removed = runtime
         .transact(&config, |_, draft, _| {
-            serakki_engine_experiment::cheat_remove::remove(draft, &reference, &config, true)
+            serakki_engine::cheat_remove::remove(draft, &reference, &config, true)
         })
         .unwrap();
     assert_eq!(removed.id, "carrier");

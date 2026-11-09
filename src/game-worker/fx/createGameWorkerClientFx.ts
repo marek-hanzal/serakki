@@ -1,3 +1,4 @@
+import { GameWorkerPerformancePort } from "~/game-performance/context/GameWorkerPerformancePort";
 import { GameWorkerShadowPort } from "~/game-worker-shadow/context/GameWorkerShadowPort";
 import { Effect } from "effect";
 import { isMatching, match } from "ts-pattern";
@@ -75,6 +76,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	diagnosticsFn,
 }: createGameWorkerClientFx.Props) {
 	const attachShadowFn = yield* GameWorkerShadowPort;
+	const attachPerformanceFx = yield* GameWorkerPerformancePort;
 	const transport = yield* Effect.sync(
 		() =>
 			new Worker(new URL("../worker/gameEngine.worker.ts", import.meta.url), {
@@ -794,6 +796,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	};
 	// Rollback retains accepted host I/O even if the Worker failed before acquisition completed.
 	yield* Effect.addFinalizer(() => Effect.promise(() => closeFn("discard")));
+	if (attachPerformanceFx !== undefined) yield* attachPerformanceFx(transport);
 	const opened = yield* Effect.tryPromise({
 		try: (signal) =>
 			requestFn(

@@ -78,7 +78,7 @@ describe("Rust Worker shadow lifetime", () => {
 					applyRecordedFn: async (operationJson, identitiesJson) => {
 						operations.push(operationJson);
 						receipts.push(identitiesJson);
-						return JSON.stringify({
+						const source = JSON.stringify({
 							...checkpoint,
 							sequence:
 								mode === "mismatch" ? checkpoint.sequence + 1 : checkpoint.sequence,
@@ -108,6 +108,9 @@ describe("Rust Worker shadow lifetime", () => {
 											},
 										},
 						});
+						return {
+							source,
+						};
 					},
 					closeFn: () => {
 						frees += 1;
@@ -227,7 +230,9 @@ describe("Rust Worker shadow lifetime", () => {
 						}),
 					applyRecordedFn: async () => {
 						replayed = true;
-						return JSON.stringify(initialReplyFn(initial));
+						return {
+							source: JSON.stringify(initialReplyFn(initial)),
+						};
 					},
 					closeFn: () => {
 						closed += 1;
@@ -375,7 +380,7 @@ describe("Rust Worker shadow lifetime", () => {
 				initializeFn: async () => JSON.stringify(checkpoint),
 				applyRecordedFn: async () => {
 					applies += 1;
-					return JSON.stringify({
+					const source = JSON.stringify({
 						...checkpoint,
 						outcome: {
 							kind: "ok",
@@ -385,6 +390,9 @@ describe("Rust Worker shadow lifetime", () => {
 							},
 						},
 					});
+					return {
+						source,
+					};
 				},
 				closeFn: () => {
 					frees += 1;
@@ -484,7 +492,9 @@ describe("Rust Worker shadow lifetime", () => {
 							stage === "bootstrap" ? rawBootstrap : bootstrap,
 						applyRecordedFn: async () => {
 							applies += 1;
-							return applies === 1 ? replay : rawReplay;
+							return {
+								source: applies === 1 ? replay : rawReplay,
+							};
 						},
 						closeFn: () => {
 							frees += 1;

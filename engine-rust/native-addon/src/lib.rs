@@ -2,8 +2,8 @@ use std::time::Instant;
 
 use napi::{Error, Result};
 use napi_derive::napi;
-use serakki_engine_experiment::engine_error::{EngineError, ErrorKind};
-use serakki_engine_experiment::game_worker::{Applied, Engine};
+use serakki_engine::engine_error::{EngineError, ErrorKind};
+use serakki_engine::game_worker::{Applied, Engine};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -11,6 +11,12 @@ use serde::Serialize;
 struct MeasuredApplied<'a> {
     core_ms: f64,
     applied: Applied<'a>,
+}
+
+#[napi(object)]
+pub struct MeasuredRecordedApply {
+    pub source: String,
+    pub recorded_apply_ms: f64,
 }
 
 fn encode(value: &impl Serialize) -> Result<String> {
@@ -89,6 +95,23 @@ impl NativeEngine {
                 .engine_mut()?
                 .apply_recorded(&source, parse_identities(&identities)?),
         )
+    }
+
+    #[napi(js_name = "apply_recorded_measured_json")]
+    pub fn apply_recorded_measured_json(
+        &mut self,
+        source: String,
+        identities: String,
+    ) -> Result<MeasuredRecordedApply> {
+        let identities = parse_identities(&identities)?;
+        let engine = self.engine_mut()?;
+        let start = Instant::now();
+        let applied = engine.apply_recorded(&source, identities);
+        let recorded_apply_ms = start.elapsed().as_secs_f64() * 1000.0;
+        Ok(MeasuredRecordedApply {
+            source: encode(&applied)?,
+            recorded_apply_ms,
+        })
     }
 
     #[napi(js_name = "checkpoint_json")]

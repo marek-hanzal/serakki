@@ -16,6 +16,7 @@ export namespace SerakkiElectronApi {
 		overlayOpen: "serakki:overlay:open",
 		backendClientBind: "serakki:backend:client:bind",
 		rustShadowConnect: "serakki:rust-shadow:connect",
+		enginePerformanceConnect: "serakki:engine-performance:connect",
 		directorySelectImportFile: "serakki:directory:select-import-file",
 		clipboardWriteText: "serakki:clipboard:write-text",
 		cliStatus: "serakki:cli:status",

@@ -98,7 +98,7 @@ launch. Relaunch after rebuilding the addon to load a new copy. The
 The complete matrix atomically replaces `benchmark/engine.md`. Selected case names
 keep a focused report under `.out/engine-rust/benchmark/`. `argc rust-profile <run-directory>
 <scenario>` samples the frozen native benchmark input and binary in V8. The
-[experiment contract](../../../engine-rust/README.md#paired-performance-experiment)
+[benchmark contract](../../../engine-rust/README.md#paired-performance-benchmark)
 defines setup, timing, validation and transport coverage.
 
 ## Application builds and infrastructure
@@ -240,7 +240,7 @@ Pass a repository-relative file or directory, for example
 `.out/dead-code/scoped.md`. `argc dead-code .` writes the full detail. All runs
 inspect references across the TypeScript application, including Electron, CLI, Worker and tooling
 entrypoints. Tests appear as separate evidence and do not make a production
-symbol live. Rust and its experiment tooling are outside this analysis.
+symbol live. Rust and its benchmark tooling are outside this analysis.
 
 `argc check` generates the repository-wide overview before its existing checks. Findings
 are advisory. If analysis fails, the report records the failure, `argc check`
@@ -539,7 +539,7 @@ separate; application identity and data-directory ownership are unchanged.
 ### Engine benchmark
 
 Run `argc benchmark` without arguments for the TS reference series, or
-`argc rust-benchmark` for the paired TS/Rust continuation experiment. Both own the single
+`argc rust-benchmark` for the paired TS/Rust benchmark. Both own the single
 tracked `benchmark/engine.md`; Git retains previous results. The TS-only utility builds its own
 minified Node runner under `.out/engine-benchmark/`, runs the fixed named scenario
 matrix sequentially in fresh processes, and atomically replaces

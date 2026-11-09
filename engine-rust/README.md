@@ -1,6 +1,6 @@
-# Experimental Rust engine
+# Serakki Engine
 
-This experimental partial backend runs beside the TypeScript reference. Standalone
+The native Rust implementation runs beside the TypeScript engine. Standalone
 tools and the desktop [Worker shadow](../src/game-worker-shadow/README.md) exercise the
 same core. TS retains canonical Worker authority; Rust has no save writer, resource
 catalog or presentation authority.
@@ -381,7 +381,7 @@ adapter returns `invalid-message` for JSON that TS admits. This affects TS-admit
 identities, saves and identity tapes, not merely presentation titles. It remains an explicit
 transport parity gap alongside the separate TS-owned full Config validation boundary.
 
-## Paired performance experiment
+## Paired performance benchmark
 
 `argc rust-benchmark` builds the release native addon and a frozen minified Node runner with its source
 map for JS profile attribution, then exercises
@@ -420,4 +420,4 @@ warmup, simulation and snapshot processing; interpret named self/inclusive stack
 unattributed samples separately. Profiled times do not replace an unprofiled paired run.
 
 Commands live in [Argcfile.sh](../Argcfile.sh); see
-[development](../wiki/_internal/engineering/development.md#experimental-rust-engine).
+[development](../wiki/_internal/engineering/development.md#native-rust-engine-shadow).

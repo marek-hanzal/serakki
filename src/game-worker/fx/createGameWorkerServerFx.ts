@@ -1,3 +1,5 @@
+import { createEnginePerformanceFx } from "~/game-performance/fx/createEnginePerformanceFx";
+import { ObserveSimulationAdvance } from "~/game-tick/context/ObserveSimulationAdvance";
 import { protectGameWorkerCommitFx } from "~/game-worker/fx/protectGameWorkerCommitFx";
 import { Cause, Deferred, Effect, Exit, Fiber, FiberSet, Scope, Semaphore } from "effect";
 import { match, P } from "ts-pattern";
@@ -181,10 +183,12 @@ const readLifecycleAdmissionFn = (
 export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(function* ({
 	postMessageFn,
 	readRustShadowTransportFn,
+	readPerformancePortFn,
 	reportRustShadowFn = (report) => console.info("[serakki:rust-shadow]", report),
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
 	readonly readRustShadowTransportFn?: () => RustShadowTransport | undefined;
+	readonly readPerformancePortFn?: () => MessagePort | undefined;
 	readonly reportRustShadowFn?: (report: createGameWorkerShadowFx.Report) => void;
 }) {
 	const ownerScope = yield* Scope.make();
@@ -580,6 +584,14 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 			};
 			config = prepareGameConfigFn(payload.config);
 			mode = payload.simulation.mode;
+			const performancePort = readPerformancePortFn?.();
+			const performance =
+				performancePort !== undefined && sessionId !== null
+					? yield* createEnginePerformanceFx(performancePort, sessionId).pipe(
+							Scope.provide(ownerScope),
+							Effect.catchDefect(() => Effect.succeed(undefined)),
+						)
+					: undefined;
 			const rustShadowTransport = readRustShadowTransportFn?.();
 			if (rustShadowTransport !== undefined && sessionId !== null) {
 				shadow = yield* createGameWorkerShadowFx({
@@ -589,6 +601,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					preferences: payload.preferences,
 					sessionId,
 					reportFn: reportRustShadowFn,
+					recordAdvanceFn: performance?.recordRustFn,
 				});
 				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
 			}
@@ -626,7 +639,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 						}),
 					)
 					.otherwise(() => ({})),
-			}).pipe(Effect.provideService(RuntimeStoreObservationFx, shadow?.observation));
+			}).pipe(
+				Effect.provideService(RuntimeStoreObservationFx, shadow?.observation),
+				Effect.provideService(ObserveSimulationAdvance, performance?.recordTsFn),
+			);
 			const created = yield* (
 				shadow === null
 					? createFx

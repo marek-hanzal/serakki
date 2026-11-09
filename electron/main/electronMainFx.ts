@@ -1,4 +1,5 @@
 import { registerRustShadowIpcFx } from "./registerRustShadowIpcFx";
+import { registerEnginePerformanceIpcFx } from "./diagnostics/registerEnginePerformanceIpcFx";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
@@ -618,6 +619,9 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 		releaseClientFn,
 	});
 	yield* registerRustShadowIpcFx(trustedRenderer).pipe(Scope.provide(backendScope));
+	yield* registerEnginePerformanceIpcFx(userDataPaths.diagnostics, trustedRenderer).pipe(
+		Scope.provide(backendScope),
+	);
 	yield* registerSerakkiElectronIpcFx({
 		developerMode,
 		platformIdentity: platform.identity,

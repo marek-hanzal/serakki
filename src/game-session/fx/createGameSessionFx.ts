@@ -1,3 +1,4 @@
+import { ObserveSimulationAdvance } from "~/game-tick/context/ObserveSimulationAdvance";
 import { isMatching, match, P } from "ts-pattern";
 import {
 	Clock,
@@ -167,12 +168,14 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				const identityFx = yield* RuntimeIdentityFx;
 				const tickClockFx = yield* TickClockFx;
 				const storeObservation = yield* RuntimeStoreObservationFx;
+				const observeAdvanceFn = yield* ObserveSimulationAdvance;
 				const hostLayer = Layer.mergeAll(
 					Layer.succeed(Clock.Clock, clock),
 					Layer.succeed(Scheduler.Scheduler, hostScheduler),
 					Layer.succeed(RuntimeIdentityFx, identityFx),
 					Layer.succeed(TickClockFx, tickClockFx),
 					Layer.succeed(RuntimeStoreObservationFx, storeObservation),
+					Layer.succeed(ObserveSimulationAdvance, observeAdvanceFn),
 				);
 				const ownerScope = yield* Scope.make();
 				const lifecycle = MutableRef.make<SessionLifecycle>({

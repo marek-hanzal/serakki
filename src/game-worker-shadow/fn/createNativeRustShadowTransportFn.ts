@@ -11,7 +11,7 @@ export const createNativeRustShadowTransportFn = (
 	let closed = false;
 	let pending:
 		| {
-				readonly resolveFn: (source: string) => void;
+				readonly resolveFn: (applied: RustShadowTransport.Applied) => void;
 				readonly rejectFn: (cause: unknown) => void;
 				readonly timeout: ReturnType<typeof setTimeout>;
 		  }
@@ -54,7 +54,21 @@ export const createNativeRustShadowTransportFn = (
 				reply,
 			)
 		) {
-			request.resolveFn(reply.source);
+			const recordedApplyMs =
+				isMatching(
+					{
+						recordedApplyMs: P.number,
+					},
+					reply,
+				) &&
+				Number.isFinite(reply.recordedApplyMs) &&
+				reply.recordedApplyMs >= 0
+					? reply.recordedApplyMs
+					: undefined;
+			request.resolveFn({
+				source: reply.source,
+				recordedApplyMs,
+			});
 		} else if (
 			isMatching(
 				{
@@ -72,7 +86,7 @@ export const createNativeRustShadowTransportFn = (
 	};
 
 	const requestFn = (request: RustShadowTransport.Request) =>
-		new Promise<string>((resolveFn, rejectFn) => {
+		new Promise<RustShadowTransport.Applied>((resolveFn, rejectFn) => {
 			if (closed || pending !== undefined) {
 				rejectFn(new Error("Rust shadow channel is unavailable."));
 				return;
@@ -94,12 +108,13 @@ export const createNativeRustShadowTransportFn = (
 				kind: "initialize",
 				source,
 				identities,
-			}),
-		applyRecordedFn: (source, identities) =>
+			}).then(({ source }) => source),
+		applyRecordedFn: (source, identities, measure) =>
 			requestFn({
 				kind: "apply",
 				source,
 				identities,
+				measure,
 			}),
 		closeFn,
 	};

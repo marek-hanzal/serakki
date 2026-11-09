@@ -688,6 +688,6 @@ The original matrix matched exact Applied bytes, sequence and applied actor delt
 
 In the corrected dense-192 run, the native mean core CPU improvement was 26.36% with WASM first and 26.13% with native first. The same 226 logical renderer round trips crossed below 100 ms in both native copies. No logical round trip crossed the other way in both copies. The synthetic Board deltas had a JSON-equivalent P95 of 3,472 bytes. The separate 8,268,953-byte checkpoint transfer took 37.9 and 38.3 ms with WASM and 33.6 and 32.8 ms with native, measured from request through renderer parse. These are two samples per variant.
 
-A separate dense-64 run compared the corrected portable native release with `-Ctarget-cpu=native` applied across the Rust dependency graph. Mean core CPU was 10.034 → 10.085 ms and the renderer round trip was 21.302 → 21.338 ms. All 1,050 steps matched. The portable release is the reference for the desktop experiment.
+A separate dense-64 run compared the corrected portable native release with `-Ctarget-cpu=native` applied across the Rust dependency graph. Mean core CPU was 10.034 → 10.085 ms and the renderer round trip was 21.302 → 21.338 ms. All 1,050 steps matched. The portable release is the reference for the desktop Rust shadow.
 
 The prototype and receipts are under `.out/engine-rust/native-probe/`. The original comparison is in `ab-2026-11-09T13-08-58Z/`, the corrected comparison in `fixed/`, and the host-specific compiler trial in `tuned/`. The formatter and report are in the isolated `codex/native-engine-probe` worktree.

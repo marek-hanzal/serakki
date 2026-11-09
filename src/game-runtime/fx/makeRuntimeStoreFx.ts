@@ -42,7 +42,7 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 								if (attempt.kind === "active")
 									attempt.committedFn(nextTransition, result);
 							} catch {
-								// Experimental observers cannot revoke an assigned primary commit.
+								// Observers cannot revoke an assigned primary commit.
 							}
 							return result;
 						}),
