@@ -19,15 +19,11 @@ export namespace LineRun {
 	}
 
 	export interface Plan {
-		readonly ownerItemId: IdSchema.Type;
-		readonly productionUid: IdSchema.Type;
 		readonly runtimeMs: TimeSchema.Type;
 		readonly input: readonly InputRun.Plan[];
 	}
 
 	export interface Resolution {
-		readonly ownerItemId: IdSchema.Type;
-		readonly productionUid: IdSchema.Type;
 		readonly available: boolean;
 		readonly availability: evaluateConditionGateFx.Result;
 		readonly runWhile: evaluateConditionGateFx.Result;

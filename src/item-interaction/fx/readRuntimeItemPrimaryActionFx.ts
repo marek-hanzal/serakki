@@ -14,7 +14,6 @@ export namespace readRuntimeItemPrimaryActionFx {
 		  }
 		| {
 				readonly kind: "start-action-line";
-				readonly productionUid: string;
 				readonly canStart: boolean;
 		  };
 
@@ -57,7 +56,6 @@ export const readRuntimeItemPrimaryActionFx = Effect.fnUntraced(function* ({
 		const canStart = visibility.active && resolution.ready;
 		return {
 			kind: "start-action-line" as const,
-			productionUid: actionLine.uid,
 			canStart,
 		} satisfies readRuntimeItemPrimaryActionFx.Result;
 	}

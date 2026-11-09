@@ -166,12 +166,10 @@ describe("Action recipe visibility", () => {
 
 		expect(result.visibleAction).toMatchObject({
 			kind: "start-action-line",
-			productionUid: lineUid,
 			canStart: true,
 		});
 		expect(result.hiddenAction).toEqual({
 			kind: "start-action-line",
-			productionUid: lineUid,
 			canStart: false,
 		});
 		for (const attempt of [
@@ -192,7 +190,6 @@ describe("Action recipe visibility", () => {
 		expect(result.restarted.productionUid).toBe(lineUid);
 		expect(result.restoredAction).toMatchObject({
 			kind: "start-action-line",
-			productionUid: lineUid,
 			canStart: true,
 		});
 	});

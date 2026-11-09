@@ -21,8 +21,6 @@ export namespace resolveLineStartFx {
 		readonly snapshot?: createLineAdmissionSnapshotFx.Result;
 	}
 	export interface Result {
-		readonly ownerItemId: IdSchema.Type;
-		readonly productionUid: IdSchema.Type;
 		readonly run: LineRun.Resolution;
 		readonly jobs: readonly JobSchema.Type[];
 		readonly ready: boolean;
@@ -60,8 +58,6 @@ export const resolveLineStartFx = Effect.fnUntraced(function* ({
 					runtime,
 				});
 	return {
-		ownerItemId,
-		productionUid,
 		run,
 		jobs,
 		ready: run.ready && jobs.length === 0,

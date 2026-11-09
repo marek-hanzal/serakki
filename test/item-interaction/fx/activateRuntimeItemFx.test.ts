@@ -158,7 +158,6 @@ describe("activateRuntimeItemFx", () => {
 		const production = configFn().items.forge.production;
 		if (production?.lines[0] === undefined)
 			throw new Error("Expected a sole Action recipe fixture.");
-		const productionUid = production.lines[0].uid;
 		for (const [scenario, patch] of [
 			[
 				"absent",
@@ -251,7 +250,6 @@ describe("activateRuntimeItemFx", () => {
 						}
 					: {
 							kind: "start-action-line",
-							productionUid,
 							canStart: false,
 						},
 			);

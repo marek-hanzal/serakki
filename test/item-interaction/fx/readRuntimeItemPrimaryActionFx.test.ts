@@ -160,11 +160,11 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 			if (active) {
 				expect(result.action).toEqual({
 					kind: "start-action-line",
-					productionUid: "line:produce",
 					canStart: true,
 				});
 				expect(Result.isSuccess(result.admission)).toBe(true);
 				expect(result.after.jobs).toHaveLength(1);
+				expect(result.after.jobs[0]?.productionUid).toBe("line:produce");
 			} else {
 				expect(result.action).toEqual({
 					kind: "none",

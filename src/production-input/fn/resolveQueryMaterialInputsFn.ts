@@ -64,7 +64,6 @@ export const resolveQueryMaterialInputsFn = ({
 	return inputs.map((input, inputIndex) => {
 		const selected = allocations.get(inputIndex) ?? [];
 		const resolution: InputRun.MaterialResolution = {
-			required: input.quantity,
 			availableQuantity: selected.length,
 			missingQuantity: Math.max(0, input.quantity - selected.length),
 			ready: selected.length === input.quantity,
