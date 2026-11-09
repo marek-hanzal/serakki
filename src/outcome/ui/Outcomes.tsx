@@ -1,7 +1,5 @@
 import { useGameTranslation } from "~/game-language/ui/useGameTranslation";
 import { formatGameTimeFn } from "~/game-time/fn/formatGameTimeFn";
-import { Info } from "lucide-react";
-import { twMerge } from "tailwind-merge";
 import { isMatching, match, P } from "ts-pattern";
 import type { ReactNode } from "react";
 
@@ -9,8 +7,6 @@ import type { OutcomeProjection } from "~/outcome/type/OutcomeProjection";
 import { QuantityValue } from "~/item-definition/ui/QuantityValue";
 import { useGamePackTranslation } from "~/game-presentation/ui/useGamePackTranslation";
 import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
-
-type OutcomesVariant = "compact" | "studio-tree";
 
 type NonItemOutcome =
 	| OutcomeProjection.Order
@@ -39,52 +35,32 @@ const OutcomeItem = <Item extends OutcomeProjection.Item>({
 	eyebrow,
 	renderItemDetailFn,
 	renderItemFn,
-	variant,
 }: {
 	readonly item: Item;
 	readonly renderItemDetailFn?: (item: Item) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
-	readonly variant: OutcomesVariant;
 	readonly eyebrow?: ReactNode;
 }) => {
 	const { translate } = useGameTranslation();
-	const destinationLabel =
-		item.destinationLabel ??
-		(item.spaceUid === undefined ? undefined : (item.spaceTitle ?? item.spaceUid));
 	return (
 		<div
 			className="grid gap-1.5"
 			data-ui="TileLineOutcomeItem"
 		>
-			<div
-				className={twMerge(
-					"flex min-w-0 items-center justify-between gap-4 text-sm",
-					variant === "studio-tree" && "border-l-2 border-accent",
-				)}
-			>
+			<div className="flex min-w-0 items-center justify-between gap-4 text-sm border-l-2 border-accent">
 				{renderItemFn(item, eyebrow)}
 				<span className="shrink-0 text-lg font-bold tabular-nums text-foreground">
 					×<QuantityValue quantity={item.quantity} />
 				</span>
 			</div>
-			{destinationLabel === undefined ? null : (
+			{item.destinationLabel === undefined ? null : (
 				<p className="text-xs text-muted">
-					{translate("Target space:")} {destinationLabel}
+					{translate("Target space:")} {item.destinationLabel}
 				</p>
 			)}
 			{item.targetLabel === undefined ? null : (
 				<p className="text-xs text-muted">Target: {item.targetLabel}</p>
 			)}
-			{item.activeRuleHints.map((hint, index) => (
-				<p
-					className="flex items-start gap-1.5 text-xs text-muted"
-					data-ui="TileLineOutcomeRuleHint"
-					key={`${hint}-${index}`}
-				>
-					<Info className="mt-px size-3.5 shrink-0 text-secondary-foreground" />
-					<span>{hint}</span>
-				</p>
-			))}
 			{renderItemDetailFn?.(item)}
 		</div>
 	);
@@ -97,7 +73,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	renderNonItemDetailFn,
 	renderItemFn,
 	renderSpaceReferenceFn,
-	variant,
 }: {
 	readonly outcome: OutcomeProjection.Roll<Item>["outcome"];
 	readonly chance?: number;
@@ -105,7 +80,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 	readonly renderNonItemDetailFn?: (outcome: NonItemOutcome) => ReactNode;
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
-	readonly variant: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
 	const { translateCounterFn, translateItemFn, translateLineFn } = useGamePackTranslation();
@@ -158,11 +132,9 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 								)
 								.otherwise(({ title, productionUid }) => title ?? productionUid)}
 						</span>
-						{variant === "studio-tree" ? (
-							<span className="text-xs text-muted">
-								Production UID: {order.productionUid}
-							</span>
-						) : null}
+						<span className="text-xs text-muted">
+							Production UID: {order.productionUid}
+						</span>
 					</span>
 				),
 			)
@@ -329,7 +301,7 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 		);
 	return (
 		<div
-			className={variant === "studio-tree" ? "flex flex-col gap-3" : "flex flex-col gap-1.5"}
+			className="flex flex-col gap-3"
 			data-ui={chance === undefined ? "TileLineOutcomeSequence" : "TileLineOutcomeRoll"}
 		>
 			{outcome.map((item, index) =>
@@ -340,7 +312,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 						eyebrow={eyebrow}
 						renderItemDetailFn={renderItemDetailFn}
 						renderItemFn={renderItemFn}
-						variant={variant}
 					/>
 				) : (
 					<div
@@ -352,14 +323,6 @@ const OutcomeGroup = <Item extends OutcomeProjection.Item>({
 							{eyebrow}
 							{renderNonItemFn(item)}
 						</div>
-						{item.activeRuleHints.map((hint, hintIndex) => (
-							<p
-								key={hintIndex}
-								className="text-xs text-muted"
-							>
-								{hint}
-							</p>
-						))}
 						{renderNonItemDetailFn?.(item)}
 					</div>
 				),
@@ -377,7 +340,6 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	renderItemFn,
 	renderSetDetailFn,
 	renderSpaceReferenceFn,
-	variant = "compact",
 }: {
 	readonly emptyLabel?: ReactNode;
 	readonly outcome: readonly OutcomeProjection.Set<Item>[];
@@ -386,7 +348,6 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 	readonly renderItemFn: (item: Item, eyebrow?: ReactNode) => ReactNode;
 	readonly renderSetDetailFn?: (set: OutcomeProjection.Set<Item>) => ReactNode;
 	readonly renderSpaceReferenceFn?: (spaceUid: string, label: ReactNode) => ReactNode;
-	readonly variant?: OutcomesVariant;
 }) => {
 	const { translate } = useGameTranslation();
 
@@ -395,7 +356,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 		<section
 			className="min-w-0"
 			data-ui="Outcomes"
-			data-variant={variant}
+			data-variant="studio-tree"
 		>
 			{outcome.length === 0 ? (
 				<p className="py-3 text-sm text-muted">{emptyLabel ?? translate("No outcome")}</p>
@@ -425,23 +386,7 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 								</header>
 							) : null}
 							{renderSetDetailFn?.(set)}
-							{set.activeRuleHints.map((hint, index) => (
-								<p
-									className="mb-1.5 flex items-start gap-1.5 text-xs text-muted"
-									data-ui="TileLineOutcomeSetRuleHint"
-									key={`${hint}-${index}`}
-								>
-									<Info className="mt-px size-3.5 shrink-0 text-secondary-foreground" />
-									<span>{hint}</span>
-								</p>
-							))}
-							<div
-								className={
-									variant === "studio-tree"
-										? "flex flex-col gap-3"
-										: "flex flex-col gap-1.5"
-								}
-							>
+							<div className="flex flex-col gap-3">
 								{match(set)
 									.with(
 										{
@@ -454,7 +399,6 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 												renderNonItemDetailFn={renderNonItemDetailFn}
 												renderItemFn={renderItemFn}
 												renderSpaceReferenceFn={renderSpaceReferenceFn}
-												variant={variant}
 											/>
 										),
 									)
@@ -472,7 +416,6 @@ export const Outcomes = <Item extends OutcomeProjection.Item>({
 													renderNonItemDetailFn={renderNonItemDetailFn}
 													renderItemFn={renderItemFn}
 													renderSpaceReferenceFn={renderSpaceReferenceFn}
-													variant={variant}
 												/>
 											)),
 									)

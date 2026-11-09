@@ -180,7 +180,6 @@ export const OutcomeDetail = ({
 				renderSpaceReferenceFn={(spaceUid, label) => (
 					<SpaceDetailReference spaceUid={spaceUid}>{label}</SpaceDetailReference>
 				)}
-				variant="studio-tree"
 			/>
 		</section>
 	);

@@ -62,7 +62,6 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				...outcome,
 				title: atmospheres?.find(({ uid }) => uid === outcome.atmosphereUid)?.title,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -71,7 +70,6 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				...outcome,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -112,7 +110,6 @@ const projectOutcomeFn = (
 					lineUid: production?.uid,
 					title: production?.title,
 					targetItemTitle: showTargetItemTitle ? owner?.title : undefined,
-					activeRuleHints: [],
 				};
 			},
 		)
@@ -123,7 +120,6 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				...outcome,
 				title: counters.find(({ uid }) => uid === outcome.counterUid)?.title,
-				activeRuleHints: [],
 			}),
 		)
 
@@ -135,7 +131,6 @@ const projectOutcomeFn = (
 				type: outcome.type,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -145,7 +140,6 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				type: "remove",
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -156,7 +150,6 @@ const projectOutcomeFn = (
 				type: "playlist",
 				title: playlists?.[outcome.playlistUid]?.title,
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -173,7 +166,6 @@ const projectOutcomeFn = (
 								items,
 							}),
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -190,7 +182,6 @@ const projectOutcomeFn = (
 						}),
 				title: spaces.find((definition) => definition.uid === outcome.spaceUid)?.title,
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -212,7 +203,6 @@ const projectOutcomeFn = (
 					)
 					.otherwise(() => ({})),
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 
@@ -229,7 +219,6 @@ const projectOutcomeFn = (
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.with(
@@ -255,7 +244,6 @@ const projectOutcomeFn = (
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
 				available: outcome.available,
-				activeRuleHints: [],
 			}),
 		)
 		.exhaustive();
@@ -274,7 +262,6 @@ export const projectAuthoredOutcomeFn = (
 	counters: readonly CounterSchema.Type[] = [],
 ): readonly OutcomeProjection.Set<OutcomeProjection.AuthoredItem>[] =>
 	readOutcomeSetsFn(table).map((set) => ({
-		activeRuleHints: [],
 		...match(set)
 			.with(
 				{
