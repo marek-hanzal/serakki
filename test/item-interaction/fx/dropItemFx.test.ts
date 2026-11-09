@@ -4,7 +4,6 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 
 import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
-import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 
 import { emptyLocation, run, sourceLocation } from "../support/dropItemFixture";
 
@@ -35,7 +34,6 @@ describe("readDropItemPreviewFx / preview", () => {
 
 		expect(preview).toEqual({
 			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.StaleSource,
 		});
 	});
 });

@@ -297,9 +297,8 @@ it("rejects outside and masked destinations in preview and commit without changi
 		}),
 	);
 	for (const outcome of result.outcomes) {
-		expect(outcome.preview).toMatchObject({
+		expect(outcome.preview).toEqual({
 			kind: DropItemResultKind.Reject,
-			reason: DropItemRejectedReason.InvalidTarget,
 		});
 		expect(outcome.commit).toMatchObject({
 			kind: DropItemResultKind.Reject,
@@ -361,7 +360,6 @@ it("rejects an empty target in another space in both preview and commit", () => 
 
 	expect(result.preview).toEqual({
 		kind: DropItemResultKind.Reject,
-		reason: DropItemRejectedReason.InvalidTarget,
 	});
 	expect(result.commit).toMatchObject({
 		kind: DropItemResultKind.Reject,

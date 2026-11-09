@@ -149,9 +149,8 @@ describe("held item drop", () => {
 							occupant: null,
 						},
 					}),
-				).toMatchObject({
+				).toEqual({
 					kind: "reject",
-					reason: "stale-source",
 				});
 				expect((yield* (yield* RuntimeFx).read).items[0]).toMatchObject({
 					location: source.location,

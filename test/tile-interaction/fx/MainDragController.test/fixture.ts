@@ -5,7 +5,6 @@ import { Effect } from "effect";
 import { Group, Vector3 } from "three/webgpu";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 import { vi } from "vitest";
-import { match } from "ts-pattern";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
@@ -385,19 +384,7 @@ export const mountController = ({
 	const targets: GameWorkerProtocolSchema.InteractionTarget[] = [];
 	const publishPreviewFn = (kind = previewState.kind) => {
 		if (drag?.state !== "active") return;
-		drag.preview = match(kind)
-			.returnType<GameViewSchema.InteractionPreview>()
-			.with("reject", (kind) => ({
-				kind,
-				reason: "occupied",
-			}))
-			.with("ignored", (kind) => ({
-				kind,
-				reason: "same-location",
-			}))
-			.otherwise((kind) => ({
-				kind,
-			}));
+		drag.preview = { kind };
 	};
 	const requestFn = (operation: GameWorkerProtocolSchema.Operation): Promise<unknown> => {
 		requests.push(operation);

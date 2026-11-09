@@ -4,6 +4,7 @@ import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeInteger
 import { TimeSchema } from "~/game-value/schema/TimeSchema";
 import { PositionSchema } from "~/item-location/schema/PositionSchema";
 import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { CounterNumberSchema } from "~/counter/schema/CounterNumberSchema";
 
@@ -170,36 +171,10 @@ const interactionSchema = z.discriminatedUnion("state", [
 			sourceItemId: IdSchema,
 			targetRevision: NonNegativeIntegerSchema,
 			preview: z
-				.union([
-					z
-						.object({
-							kind: z.enum([
-								"move",
-								"swap",
-								"interaction",
-							]),
-						})
-						.strict(),
-					z
-						.object({
-							kind: z.literal("ignored"),
-							reason: z.literal("same-location"),
-						})
-						.strict(),
-					z
-						.object({
-							kind: z.literal("reject"),
-							reason: z.enum([
-								"occupied",
-								"blocked",
-								"stale-source",
-								"stale-target",
-								"invalid-source",
-								"invalid-target",
-							]),
-						})
-						.strict(),
-				])
+				.object({
+					kind: z.enum(DropItemResultKind),
+				})
+				.strict()
 				.nullable(),
 			assistance: z
 				.object({
