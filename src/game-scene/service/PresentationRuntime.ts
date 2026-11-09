@@ -1,5 +1,6 @@
 import { Context, type Effect } from "effect";
 
+import type { transitionActorVisualFx } from "~/tile-rendering/fx/transitionActorVisualFx";
 import type { TileActor } from "~/tile-rendering/type/TileActor";
 
 export namespace PresentationRuntime {
@@ -32,11 +33,7 @@ export interface PresentationRuntime {
 		readonly outgoing: TileActor;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
-	readonly crossfadeArtworkFx: (props: {
-		readonly actor: TileActor;
-		readonly onCancelFn: () => void;
-		readonly onCompleteFn: () => void;
-	}) => Effect.Effect<void, never, never>;
+	readonly crossfadeArtworkFx: transitionActorVisualFx.Props["crossfadeArtworkFx"];
 	readonly travelFx: (props: {
 		readonly actor: TileActor;
 		readonly swap?: boolean;

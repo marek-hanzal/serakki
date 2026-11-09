@@ -14,11 +14,7 @@ import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArt
 export namespace updateTileActorFx {
 	export interface Props {
 		readonly actor: TileActor;
-		readonly crossfadeArtworkFx: (props: {
-			readonly actor: TileActor;
-			readonly onCancelFn: () => void;
-			readonly onCompleteFn: () => void;
-		}) => Effect.Effect<void>;
+		readonly crossfadeArtworkFx: transitionActorVisualFx.Props["crossfadeArtworkFx"];
 		readonly frames: DemandFrameLoop;
 		readonly item: TileActorItem;
 		readonly palette: ScenePalette;
