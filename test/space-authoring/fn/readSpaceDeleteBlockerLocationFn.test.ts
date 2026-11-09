@@ -121,7 +121,6 @@ it.each([
 			kind: "item",
 			sectionId: production ? "production" : "interval",
 			search: {
-				lineUid: production ? "line:production-expired" : undefined,
 				productionUid: production ? "line:production-expired" : undefined,
 				intervalUid: production ? undefined : "react",
 				interaction: undefined,

@@ -33,7 +33,6 @@ export namespace readSpaceDeleteBlockerLocationFn {
 				readonly search: {
 					readonly ruleSetUid?: string;
 					readonly conditionUid?: string;
-					readonly lineUid?: string;
 					readonly productionUid?: string;
 					readonly intervalUid?: string;
 					readonly interaction?: number;
@@ -116,7 +115,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 							const production = item.production?.lines[index];
 							return {
 								label: production?.title || `Production ${index + 1}`,
-								lineUid: production?.uid,
 								productionUid: production?.uid,
 							};
 						},
@@ -223,7 +221,6 @@ export const readSpaceDeleteBlockerLocationFn = ({
 					search: {
 						ruleSetUid: ruleSet?.uid,
 						conditionUid: condition?.uid,
-						lineUid: recipe?.lineUid,
 						productionUid: recipe?.productionUid,
 						intervalUid,
 						interaction: interactionIndex,
