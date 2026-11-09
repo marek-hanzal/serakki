@@ -584,3 +584,28 @@ Performance was effectively unchanged over the adopted common pass. Dense-192 me
 All four copies matched exact Applied bytes at every step, including warmup, across both workloads. The workload inputs match the earlier full TypeScript parity replay byte for byte. Both exact WASM variants also passed the 577-operation differential suite independently against TypeScript at `297ea9a8f` after the material payment and Item retirement changes. This comparison covers performance on Apple Silicon.
 
 Raw rows are in `.out/engine-rust/simd-integration/cpu-2026-11-09T11-30-27Z-dense-64/` and `cpu-2026-11-09T11-30-27Z-dense-192/` in the same directory. The `simd-cpu-summary.json` SHA-256 is `feccce18eae00663182ba627f7b5f517a38a0471b1d21a8d0917b01652c7d20f`. Worker smoke receipts are under `.out/playwright/simd-integration/`.
+
+## TypeScript S1 private array across single Counter pulses
+
+Single unconditional Counter pulses keep the Item array private across owners. A general Outcome pins the latest draft before reading it. Later writes copy a pinned array before changing it.
+
+Obsidian ran fresh minified Node 26.13.0 processes with 350 warmup and 700 measured ticks each. The 192-Space inputs used the existing buckets and 33,600 Items. Fused-192 used baseline → candidate → candidate → baseline, then baseline → candidate. Dense-192 used candidate → baseline → baseline → candidate to control the workload with its ordinary Intervals. Baseline `8d8ddfe5cac07e0c0ecc9c28aed22f8ce5b9c0da` includes Item-copy reduction, Job renewal and narrow Core-06. The candidate patch SHA-256 is `930d3f92960a528507dade6e2af8d5bdbc2398cd27d9226b01ab8a1e7ff0b436`.
+
+| Case | Samples per source | Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Max (ms) | Steps over 100 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fused-192 | 2,100 | 201.63 → 196.11 | 166.41 → 161.83 | 460.22 → 463.16 | 713.13 → 709.15 | 1153.40 → 1112.25 | 1713 → 1670 |
+| dense-192 | 1,400 | 198.92 → 199.90 | 165.37 → 164.31 | 466.77 → 463.00 | 695.67 → 705.58 | 1130.65 → 1096.37 | 1132 → 1136 |
+
+| Case | Step 535 baseline (ms) | Step 535 candidate (ms) | Steps 534–535 baseline (ms) | Steps 534–535 candidate (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| fused-192 | 150.8, 192.3, 202.6 | 147.1, 198.1, 150.2 | 425.4, 399.3, 416.9 | 377.8, 418.7, 380.7 |
+| dense-192 | 200.1, 198.2 | 171.1, 207.5 | 434.5, 419.3 | 459.1, 461.8 |
+
+Fused-192 process means were 204.6, 197.5, 202.7 ms before and 194.0, 199.0, 195.3 ms with the candidate. Of 616 ordinals exceeding 100 ms in at least one sample, all candidate samples beat all baselines on 89 and trailed all on 17. All timing runs matched the corresponding world, final persisted State, cadence and work.
+
+The separate 100-tick fused-192 replay matched persisted State, transition sequence and all 48,085 ordered events. It counted 10,604 pulses through the changed single-Counter path and 21,057 → 10,457 scheduler-owned Item-array copies.
+The separate 100-tick dense-192 replay matched persisted State, transition sequence and all 57,699 ordered events. It counted 0 pulses through the changed single-Counter path and 10,452 → 10,452 scheduler-owned Item-array copies.
+
+The focused mixed-pulse case verified that a general Outcome saw earlier fused writes in stable owner order. The later fused write preserved the frozen snapshot used by that Outcome.
+
+Raw timings, per-step results, source bindings and proof archives are under `.out/s1-current/`.

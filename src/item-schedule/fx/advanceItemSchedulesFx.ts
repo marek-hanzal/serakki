@@ -126,8 +126,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 						},
 					],
 				});
-			if (draft.items !== items) runtimeItemIndex.shareTopologyFn(draft.items, items);
-			draft = withClockUpdatesFn(draft, items);
+			// This pulse only reads its own Item, so scratch stays private until a Runtime reader.
 			continue;
 		}
 		for (const { uid, pulseSequence } of due) {
