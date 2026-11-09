@@ -63,7 +63,6 @@ export namespace useStudioCatalogEntryDraft {
 		},
 	> extends State {
 		readonly value: Draft;
-		readonly validation: z.ZodSafeParseResult<Draft>;
 		readonly validationIssues: ReadonlyArray<StudioFormValidationIssue>;
 		readonly editFn: (change: Partial<Omit<Draft, "uid">>) => void;
 	}
@@ -334,7 +333,6 @@ export const useStudioCatalogEntryDraft = <
 	if (failure !== undefined) throw failure;
 	return {
 		value,
-		validation,
 		validationIssues,
 		editFn,
 		isNew,
