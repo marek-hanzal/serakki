@@ -23,7 +23,6 @@ export namespace createGameAudioRuntimeFx {
 			readonly config: Pick<GameConfig, "music" | "sfx">;
 		};
 		readonly sound: SoundSettings;
-		readonly crossfadeSeconds?: number;
 	}
 
 	export interface Result {
@@ -39,11 +38,12 @@ export namespace createGameAudioRuntimeFx {
 	}
 }
 
+const crossfadeSeconds = 2;
+
 /** Owns one immutable package's streamed Music and bounded lazy SFX mixer. */
 export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(function* ({
 	game,
 	sound: initialSound,
-	crossfadeSeconds = 2,
 }: createGameAudioRuntimeFx.Props) {
 	const random = yield* Random.Random;
 	const media = yield* createMediaElementSourcesFx();
