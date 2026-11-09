@@ -874,6 +874,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 								},
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
+									capabilities: {
+										resources: {
+											listChanged: false,
+										},
+									},
 									instructions:
 										"Find Studio workflows with knowledge_search. Use Read for a section and the Full topic resource for the guide. Read complete JSON schemas through MCP resources using the schema ID named by the tool. Use schema for text, pointers or reference expansion. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large writes accept serialized JSON in input. For configuration analytics start with sql_schema.",
 								},
@@ -2037,6 +2042,9 @@ export const createServerFx = Effect.fn("createServerFx")(
 								registerNoteToolsFx({
 									notifyProjectChangedFn,
 									readNotesFx,
+									repository,
+									readProjectContextFn,
+									runPromiseFn,
 									writeProjectFx,
 
 									runToolFn,

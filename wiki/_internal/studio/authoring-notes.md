@@ -8,6 +8,10 @@ Notes live in the authoring snapshot and are excluded from compiled game directo
 
 All Note writes require a current project `token`. For a new Note, use the token from `project_json` or a recent authoring receipt. Supply Markdown and both complete unique lists of existing Item/resource UIDs. Use `[]` for no links. For edits and deletes, copy the token from the read used to prepare the change. Editing replaces content and both link lists, so omitting a previously linked UID unlinks it. A successful write returns the next token in `structuredContent.token`. On `STALE_PROJECT_SNAPSHOT`, reread the relevant Notes and apply the intended change to the current content.
 
+## Read or share a Note as Markdown
+
+Find the relevant Note with `note_collection` and open the Markdown resource URI in `structuredContent.matches[].resourceUri`. The same address appears in the MCP resource list while its project is open. Share it to let another agent open the complete Markdown directly in that project. Each read serves the latest accepted content at the same address. A closed or different project, or a deleted Note, makes the address unavailable. List again after switching projects or changing the collection. Use the pinned `note_detail` call for link metadata, timestamps and edit tokens.
+
 ## Replace a Note without losing links
 
 For a newly created Note, use `structuredContent.noteId` from `create_note` to read it with `note_detail`. The creation receipt also contains the token for a follow-up `edit_note`.

@@ -1,5 +1,9 @@
 import { readAuthoringTextResultFn } from "~/authoring-mcp/fn/readAuthoringTextResultFn";
-import type { CallToolResult } from "@modelcontextprotocol/server";
+import {
+	type CallToolResult,
+	ResourceNotFoundError,
+	ResourceTemplate,
+} from "@modelcontextprotocol/server";
 import { readStaleProjectReadResultFn } from "~/authoring-mcp/fn/readStaleProjectReadResultFn";
 import { ProjectDetailTokenSchema } from "~/authoring-mcp/schema/ProjectDetailTokenSchema";
 import { readStaleCollectionPageResultFn } from "~/authoring-mcp/fn/readStaleCollectionPageResultFn";
@@ -15,6 +19,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 
 import type { StudioMcpConfigTools } from "~/authoring-mcp/type/StudioMcpConfigTools";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -133,6 +138,14 @@ namespace NoteCollectionInputSchema {
 	export type Type = z.output<NoteCollectionInputSchema>;
 }
 
+const noteResourceRoot = "serakki://notes";
+const noteResourceMimeType = "text/markdown";
+
+// Preserve exact IDs, including JSON-escaped characters, in non-normalizing path segments.
+const encodeNoteResourceIdFn = (id: string) => encodeURIComponent(JSON.stringify(id).slice(1, -1));
+const readNoteResourceUriFn = (projectId: string, noteId: string) =>
+	`${noteResourceRoot}/p-${encodeNoteResourceIdFn(projectId)}/n-${encodeNoteResourceIdFn(noteId)}`;
+
 const readExcerptFn = (content: string) => {
 	const normalized = content.replaceAll(/[\s\u001c-\u001e\u0085]+/gu, " ").trim();
 	const characters = [
@@ -211,6 +224,7 @@ const readNoteCollectionResultFn = (
 	const rows = pageNotes.map((note) => ({
 		note,
 		excerpt: readExcerptFn(note.content),
+		resourceUri: readNoteResourceUriFn(project.projectId, note.noteId),
 		read: {
 			name: "note_detail",
 			arguments: {
@@ -234,10 +248,11 @@ const readNoteCollectionResultFn = (
 		`Page: ${input.page} of ${totalPages}; limit: ${input.limit}; returned: ${pageNotes.length}`,
 		...pageLines,
 		"",
-		...rows.map(({ note, read, excerpt }) =>
+		...rows.map(({ note, read, excerpt, resourceUri }) =>
 			[
 				`- ${excerpt}`,
 				`  Note ID: ${readSingleLineValueFn(note.noteId)}`,
+				`  Markdown resource: ${resourceUri}`,
 				`  Read: ${formatMcpToolCallFn(read)}`,
 				`  Updated: ${new Date(note.updatedAtMs).toISOString()}`,
 				...readNoteLinksFn(note, project).map((link) => `  ${link}`),
@@ -248,13 +263,16 @@ const readNoteCollectionResultFn = (
 		text,
 		token,
 		navigation,
-		rows.map(({ note: { noteId, updatedAtMs, itemUids, resourceUids }, excerpt }) => ({
-			noteId,
-			excerpt,
-			updatedAtMs,
-			itemUids,
-			resourceUids,
-		})),
+		rows.map(
+			({ note: { noteId, updatedAtMs, itemUids, resourceUids }, excerpt, resourceUri }) => ({
+				noteId,
+				excerpt,
+				resourceUri,
+				updatedAtMs,
+				itemUids,
+				resourceUids,
+			}),
+		),
 		rows.map(({ read }) => read),
 	);
 };
@@ -284,19 +302,90 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readNotesFx,
+	repository,
+	readProjectContextFn,
+	runPromiseFn,
 	writeProjectFx,
 	runToolFn,
 	server,
 }: Pick<
 	StudioMcpConfigTools,
-	"notifyProjectChangedFn" | "readNotesFx" | "writeProjectFx" | "runToolFn" | "server"
->) {
+	| "notifyProjectChangedFn"
+	| "readNotesFx"
+	| "repository"
+	| "writeProjectFx"
+	| "runToolFn"
+	| "server"
+> & {
+	readonly readProjectContextFn: () => string | undefined;
+	readonly runPromiseFn: <Value, Error>(
+		effect: Effect.Effect<Value, Error, ProjectRepository>,
+		signal?: AbortSignal,
+	) => Promise<Value>;
+}) {
+	const readOpenNotesFx = () =>
+		Effect.gen(function* () {
+			const projectId = readProjectContextFn();
+			if (projectId === undefined) return undefined;
+			// The Note list fails when the accepted project disappeared. Static resources still list.
+			const notes = yield* repository
+				.listNotesFx(projectId)
+				.pipe(Effect.catch(() => Effect.succeed(undefined)));
+			if (notes === undefined || projectId !== readProjectContextFn()) return undefined;
+			return {
+				projectId,
+				notes,
+			};
+		});
+	server.registerResource(
+		"project-note",
+		new ResourceTemplate(`${noteResourceRoot}/p-{projectId}/n-{noteId}`, {
+			list: async (context) => {
+				const snapshot = await runPromiseFn(readOpenNotesFx(), context.mcpReq.signal);
+				if (snapshot === undefined || snapshot.projectId !== readProjectContextFn())
+					return {
+						resources: [],
+					};
+				return {
+					resources: snapshot.notes.map(({ noteId }) => ({
+						name: noteId,
+						uri: readNoteResourceUriFn(snapshot.projectId, noteId),
+					})),
+				};
+			},
+		}),
+		{
+			mimeType: noteResourceMimeType,
+		},
+		async (uri, { projectId }, context) => {
+			const snapshot = await runPromiseFn(readOpenNotesFx(), context.mcpReq.signal);
+			if (
+				snapshot === undefined ||
+				snapshot.projectId !== readProjectContextFn() ||
+				encodeNoteResourceIdFn(snapshot.projectId) !== projectId
+			)
+				throw new ResourceNotFoundError(uri.href);
+			const note = snapshot.notes.find(
+				({ noteId }) => readNoteResourceUriFn(snapshot.projectId, noteId) === uri.href,
+			);
+			if (note === undefined) throw new ResourceNotFoundError(uri.href);
+			return {
+				contents: [
+					{
+						uri: uri.href,
+						mimeType: noteResourceMimeType,
+						text: note.content,
+					},
+				],
+			};
+		},
+	);
 	server.registerTool(
 		"note_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"List Notes with previews, IDs, timestamps and their project token. Search complete content by fuzzy relevance, or list newest first. Link filters intersect with search before pagination. Use Continue or structuredContent.previous/continue to keep the same filters and limit. Use structuredContent.reads to open each full Note.",
+				"Find project Notes by full-content search or linked Item/resource. Open the Markdown resource at matches[].resourceUri for reading or sharing a stable reference. Use structuredContent.reads for pinned Note details, timestamps and edit tokens. Use Continue for more results.",
 			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>

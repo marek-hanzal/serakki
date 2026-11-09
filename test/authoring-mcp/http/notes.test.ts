@@ -251,6 +251,47 @@ describe("Studio MCP project notes", () => {
 		expect(collection.isError).not.toBe(true);
 		expect(readTextFn(collection)).toContain(`Token: ${createdToken}`);
 		expect(readTextFn(collection)).toContain(created.noteId);
+		const navigation = collection.structuredContent;
+		if (
+			!isMatching(
+				{
+					matches: [
+						{
+							noteId,
+							resourceUri: P.string,
+						},
+					],
+				},
+				navigation,
+			)
+		)
+			throw new Error("Missing Note Markdown address.");
+		const uri = navigation.matches[0].resourceUri;
+		expect((await client.listResources()).resources).toContainEqual(
+			expect.objectContaining({
+				name: noteId,
+				uri,
+				mimeType: "text/markdown",
+			}),
+		);
+		expect(
+			(
+				await client.readResource({
+					uri,
+				})
+			).contents,
+		).toEqual([
+			{
+				uri,
+				mimeType: "text/markdown",
+				text: created.content,
+			},
+		]);
+		await expect(
+			client.readResource({
+				uri: uri.replace("/p-note-mutation/", "/p-other-project/"),
+			}),
+		).rejects.toBeDefined();
 		const detail = await client.callTool({
 			name: "note_detail",
 			arguments: {
@@ -299,6 +340,42 @@ describe("Studio MCP project notes", () => {
 			updatedAtMs: expect.any(Number),
 		});
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
+		expect(
+			(
+				await client.readResource({
+					uri,
+				})
+			).contents,
+		).toEqual([
+			{
+				uri,
+				mimeType: "text/markdown",
+				text: updated.content,
+			},
+		]);
+		ownership.clearProjectContextFn("note-mutation");
+		expect(
+			(await client.listResources()).resources.map((resource) => resource.uri),
+		).not.toContain(uri);
+		await expect(
+			client.readResource({
+				uri,
+			}),
+		).rejects.toBeDefined();
+		ownership.setProjectContextFn("note-mutation");
+		ownership.setProjectContextFn("missing-project");
+		const missingProjectUris = (await client.listResources()).resources.map(
+			(resource) => resource.uri,
+		);
+		expect(missingProjectUris).toContain("serakki://knowledge/overview");
+		expect(missingProjectUris).not.toContain(uri);
+		await expect(
+			client.readResource({
+				uri,
+			}),
+		).rejects.toBeDefined();
+		ownership.setProjectContextFn("note-mutation");
+		const reopenedToken = await readMcpProjectTokenFn(client);
 
 		const staleEdit = await client.callTool({
 			name: "edit_note",
@@ -336,7 +413,7 @@ describe("Studio MCP project notes", () => {
 			name: "delete_note",
 			arguments: {
 				noteId: updated.noteId,
-				token: editedToken,
+				token: reopenedToken,
 			},
 		});
 		expect(deleted.isError).not.toBe(true);
@@ -344,6 +421,11 @@ describe("Studio MCP project notes", () => {
 		expect(deletedToken).not.toBe(editedToken);
 		expect(deletedToken).toBe(await readMcpProjectTokenFn(client));
 		expect(await Effect.runPromise(repository.listNotesFx("note-mutation"))).toEqual([]);
+		await expect(
+			client.readResource({
+				uri,
+			}),
+		).rejects.toBeDefined();
 		expect(notifyProjectChanged).toHaveBeenCalledTimes(3);
 	});
 });
