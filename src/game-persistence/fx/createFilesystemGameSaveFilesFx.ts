@@ -36,16 +36,13 @@ const failSaveFilesFx = (operation: string, cause: Cause.Cause<unknown>) => {
 
 interface Props {
 	readonly root: string;
-	readonly fileSystem?: FileSystem.FileSystem;
 }
 
 /** All slots share one package lock; each timestamp is published atomically with its bytes. */
 export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSaveFilesFx")(
-	function* ({ root, fileSystem: providedFileSystem }: Props) {
-		const fileSystem = providedFileSystem ?? (yield* FileSystem.FileSystem);
-		const filesystemWrite = yield* createFilesystemWriteFx().pipe(
-			Effect.provideService(FileSystem.FileSystem, fileSystem),
-		);
+	function* ({ root }: Props) {
+		const fileSystem = yield* FileSystem.FileSystem;
+		const filesystemWrite = yield* createFilesystemWriteFx();
 		const withKeyLockFx = <A, E>(
 			key: GameSaveStorage.Key,
 			operationFx: (directory: string) => Effect.Effect<A, E>,

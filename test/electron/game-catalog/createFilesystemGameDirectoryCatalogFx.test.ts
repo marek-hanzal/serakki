@@ -25,8 +25,13 @@ const createCatalog = (mode: "game" | "mini" = "game", fileSystem?: FileSystem.F
 			bundledRoot: join(root, "bundled"),
 			apiBaseUrl: "http://127.0.0.1:1234/api",
 			userRoot: join(root, "catalog"),
-			fileSystem,
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(
+			(effect) =>
+				fileSystem === undefined
+					? effect
+					: Effect.provideService(effect, FileSystem.FileSystem, fileSystem),
+			Effect.provide(NodeServices.layer),
+		),
 	);
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-game-directory-catalog-")));

@@ -27,7 +27,6 @@ export namespace createFilesystemGameDirectoryCatalogFx {
 		readonly bundledRoot: string;
 		readonly apiBaseUrl: string;
 		readonly userRoot: string;
-		readonly fileSystem?: FileSystem.FileSystem;
 	}
 }
 
@@ -41,9 +40,8 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 	bundledRoot,
 	apiBaseUrl,
 	userRoot,
-	fileSystem: provided,
 }: createFilesystemGameDirectoryCatalogFx.Props) {
-	const fileSystem = provided ?? (yield* FileSystem.FileSystem);
+	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const filesystemWrite = yield* createFilesystemWriteFx();
 	const operations = yield* Semaphore.make(1);

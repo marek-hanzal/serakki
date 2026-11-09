@@ -22,8 +22,10 @@ const repositoryFn = (fileSystem: FileSystem.FileSystem) =>
 	Effect.runPromise(
 		createFilesystemGameSaveFilesFx({
 			root,
-			fileSystem,
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(
+			Effect.provideService(FileSystem.FileSystem, fileSystem),
+			Effect.provide(NodeServices.layer),
+		),
 	);
 const fatalCauseFn = (exit: Exit.Exit<unknown, unknown>) => {
 	expect(Exit.isFailure(exit)).toBe(true);

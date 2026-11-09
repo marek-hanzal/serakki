@@ -19,8 +19,13 @@ const createRepository = (fileSystem?: FileSystem.FileSystem) =>
 	Effect.runPromise(
 		createFilesystemGameSaveFilesFx({
 			root: join(root, "serakki", "game", "saves"),
-			fileSystem,
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(
+			(effect) =>
+				fileSystem === undefined
+					? effect
+					: Effect.provideService(effect, FileSystem.FileSystem, fileSystem),
+			Effect.provide(NodeServices.layer),
+		),
 	);
 
 const readNodeFileSystem = () =>
