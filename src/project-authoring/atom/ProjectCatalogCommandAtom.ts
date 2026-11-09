@@ -30,7 +30,6 @@ export namespace ProjectCatalogCommandAtom {
 		readonly identity?: object;
 	};
 
-	export type Action = Command["action"];
 	export interface Request {
 		readonly command: Command;
 		readonly identity: object;
