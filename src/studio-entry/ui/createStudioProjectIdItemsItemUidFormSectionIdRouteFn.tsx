@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { match } from "ts-pattern";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 
 export const createStudioProjectIdItemsItemUidFormSectionIdRouteFn = (
@@ -7,8 +8,11 @@ export const createStudioProjectIdItemsItemUidFormSectionIdRouteFn = (
 		| "/studio-demo/studio/$projectId/items/$itemUid/form/$sectionId",
 ) => {
 	return createFileRoute(routeId)({
-		beforeLoad: ({ params }) => {
-			if (readSectionsFn("form").some((section) => section.id === params.sectionId)) return;
+		beforeLoad: ({ params, search }) => {
+			const admitted = match(params.sectionId)
+				.with("conditions", () => search.conditionUid !== undefined)
+				.otherwise((id) => readSectionsFn("form").some((section) => section.id === id));
+			if (admitted) return;
 			throw redirect({
 				to: routeId,
 				params: {

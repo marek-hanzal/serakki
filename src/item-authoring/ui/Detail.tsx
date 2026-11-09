@@ -74,9 +74,12 @@ export const Detail = ({
 		projectId: project.projectId,
 		itemUid: item.uid,
 	};
-	const editableSectionId = readSectionsFn("form").some((section) => section.id === sectionId)
-		? sectionId
-		: "identity";
+	const editableSectionId = match(sectionId)
+		.returnType<SectionId>()
+		.with("conditions", (id) => (search.conditionUid === undefined ? "identity" : id))
+		.otherwise((id) =>
+			readSectionsFn("form").some((section) => section.id === id) ? id : "identity",
+		);
 	const help = ItemSectionHelp[sectionId];
 	const section = sections.find((candidate) => candidate.id === sectionId);
 	const sectionTitle = match(sectionId)

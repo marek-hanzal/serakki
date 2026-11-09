@@ -14,6 +14,51 @@ beforeEach(setUpStudioProjectRouteTest);
 afterEach(tearDownStudioProjectRouteTest);
 
 describe("Studio project route lifecycle", () => {
+	it("opens an exact hidden Condition for inspection and repair, and redirects untargeted visits", async () => {
+		const harness = await createStudioProjectRouteHarness();
+		Effect.runSync(Deferred.succeed(harness.releaseProjectA, undefined));
+		const { router } = harness;
+		await router.load();
+		const params = {
+			projectId: "project-a",
+			itemUid: "water",
+			sectionId: "conditions",
+		};
+		const conditionUid = "condition:daytime";
+		for (const [mode, to] of [
+			[
+				"detail",
+				"/desktop/studio/$projectId/items/$itemUid/detail/$sectionId",
+			],
+			[
+				"form",
+				"/desktop/studio/$projectId/items/$itemUid/form/$sectionId",
+			],
+		] as const) {
+			await router.navigate({
+				to,
+				params,
+				search: {
+					conditionUid,
+				},
+			});
+			expect(router.state.location.pathname).toBe(
+				`/desktop/studio/project-a/items/water/${mode}/conditions`,
+			);
+			expect(router.state.matches.at(-1)?.search).toMatchObject({
+				conditionUid,
+			});
+			await router.navigate({
+				to,
+				params,
+				search: {},
+			});
+			expect(router.state.location.pathname).toBe(
+				`/desktop/studio/project-a/items/water/${mode}/identity`,
+			);
+		}
+	});
+
 	it("discards project A before publishing project B and releases B on leave", async () => {
 		const harness = await createStudioProjectRouteHarness();
 		await harness.router.load();

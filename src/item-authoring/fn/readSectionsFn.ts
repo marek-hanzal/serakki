@@ -22,11 +22,6 @@ const FormSections = [
 		shortcut: "g",
 	},
 	{
-		id: "conditions",
-		label: "Conditions",
-		shortcut: "c",
-	},
-	{
 		id: "apply",
 		label: "Apply",
 		shortcut: "m",
@@ -80,5 +75,4 @@ const DetailSections = [
 /** Detail and authoring share capability order; analysis and project tools extend detail. */
 export const readSectionsFn = (
 	mode: "detail" | "form" = "detail",
-): ReadonlyArray<SectionDescriptor> =>
-	(mode === "form" ? FormSections : DetailSections).filter(({ id }) => id !== "conditions");
+): ReadonlyArray<SectionDescriptor> => (mode === "form" ? FormSections : DetailSections).slice();
