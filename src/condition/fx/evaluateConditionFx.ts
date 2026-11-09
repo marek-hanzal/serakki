@@ -20,7 +20,6 @@ import type { ConditionResult } from "~/condition/type/ConditionResult";
 import { compileConditionFn } from "~/condition/fn/compileConditionFn";
 import { ConditionPlansFx } from "~/condition/context/ConditionPlansFx";
 import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
-import type { SpaceNotFoundError } from "~/space/error/SpaceNotFoundError";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { HasCounterRuleSchema } from "~/counter/schema/HasCounterRuleSchema";
 import type { CounterRuleSchema } from "~/counter/schema/CounterRuleSchema";
@@ -39,8 +38,6 @@ export namespace evaluateConditionFx {
 		/** Gameplay callers can stop as soon as the boolean is decided. */
 		readonly explain?: boolean;
 	}
-
-	export type Error = ConditionEvaluationError | ItemNotFoundError | SpaceNotFoundError;
 
 	export type Result = ConditionResult;
 }

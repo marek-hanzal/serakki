@@ -45,11 +45,6 @@ export namespace forceDeleteFx {
 		readonly config: GameConfig;
 		readonly itemUid: string;
 	}
-
-	export interface Result {
-		readonly config: GameConfig;
-		readonly impact: Impact;
-	}
 }
 
 const createItemCleanupFn = (): ItemCleanup => ({
