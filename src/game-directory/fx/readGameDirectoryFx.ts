@@ -5,18 +5,12 @@ import { admitGamePackFx } from "~/game-pack/fx/admitGamePackFx";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import type { GameDirectory } from "../type/GameDirectory";
 
-export namespace readGameDirectoryFx {
-	export interface Props {
-		readonly input: string;
-		readonly expectedPackageId?: string;
-	}
-}
-
 /** Game accepts only a compiled pack; Studio sources never provide a fallback. */
 export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 	input,
-	expectedPackageId,
-}: readGameDirectoryFx.Props) {
+}: {
+	readonly input: string;
+}) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const root = yield* fileSystem.realPath(path.resolve(input));
@@ -38,12 +32,6 @@ export const readGameDirectoryFx = Effect.fn("readGameDirectoryFx")(function* ({
 					}),
 	});
 	yield* admitGamePackFx(pack);
-	if (expectedPackageId !== undefined && expectedPackageId !== pack.projectId)
-		return yield* Effect.fail(
-			new Error(
-				`Game was addressed as package ${expectedPackageId}, but its pack declares ${pack.projectId}.`,
-			),
-		);
 	return {
 		root,
 		config: pack.config,

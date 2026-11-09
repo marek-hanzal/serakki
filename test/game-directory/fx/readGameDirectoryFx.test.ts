@@ -155,18 +155,39 @@ describe("compiled game admission", () => {
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
 				yield* writeTestGameDirectoryFx(root, config);
+				const packPath = path.join(root, "pack.json");
+				const pack = JSON.parse(yield* fs.readFileString(packPath));
+				yield* fs.writeFileString(
+					packPath,
+					JSON.stringify({
+						...pack,
+						projectId: "another",
+					}),
+				);
 				expect(
-					(yield* Effect.result(
+					yield* Effect.result(
 						readGameDirectoryFx({
 							input: root,
-							expectedPackageId: "another",
 						}),
-					))._tag,
-				).toBe("Failure");
-				const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
+					),
+				).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						name: "ZodError",
+						issues: [
+							{
+								code: "custom",
+								message: "Pack identity must match its config.",
+								path: [
+									"projectId",
+								],
+							},
+						],
+					},
+				});
 				pack.config.spaces[0].atmosphereUid = "absent";
 				pack.resources[0].type = "artwork";
-				yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
+				yield* fs.writeFileString(packPath, JSON.stringify(pack));
 				expect(
 					yield* Effect.result(
 						readGameDirectoryFx({
