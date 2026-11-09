@@ -9,6 +9,7 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { JobNotFoundError } from "~/production-job/error/JobNotFoundError";
 import { JobNotReadyError } from "~/production-job/error/JobNotReadyError";
 import { makeJobSettlementRandomFx } from "~/production-job/fx/makeJobSettlementRandomFx";
+import type { JobSchema } from "~/production-job/schema/JobSchema";
 import { readProductionLineFn } from "~/production/fn/readProductionLineFn";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
@@ -18,6 +19,18 @@ interface CompleteJobTransitionProps {
 	jobId: IdSchema.Type;
 	runtime: RuntimeSchema.Type;
 }
+
+/** A reusable prefix must contain the same Job objects in the same order. */
+const readJobAppendStartFn = (
+	detached: readonly JobSchema.Type[],
+	settled: readonly JobSchema.Type[],
+) => {
+	if (settled === detached) return detached.length;
+	if (settled.length <= detached.length) return undefined;
+	for (let ordinal = 0; ordinal < detached.length; ordinal++)
+		if (settled[ordinal] !== detached[ordinal]) return undefined;
+	return detached.length;
+};
 
 /**
  * Applies one already-paid Production output.
@@ -84,7 +97,10 @@ export const completeJobTransitionFx = Effect.fnUntraced(function* ({
 				case "success":
 					return {
 						runtime: applied.runtime,
-						jobsDetachedOnly: applied.runtime.jobs === completionRuntime.jobs,
+						jobAppendStart: readJobAppendStartFn(
+							completionRuntime.jobs,
+							applied.runtime.jobs,
+						),
 						facts:
 							applied.effects.length === 0
 								? []

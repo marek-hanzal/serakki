@@ -64,7 +64,7 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 					type: "completed",
 					runtime: afterFirst,
 					facts: [],
-					jobsDetachedOnly: false,
+					jobAppendStart: undefined,
 				};
 			}
 			expect(draft).toBe(afterFirst);
@@ -77,7 +77,7 @@ it("uses fresh jobs after completion mutations, preserves blocked work, and excl
 			expect(jobId).toBe("job:4");
 			return {
 				type: "completed",
-				jobsDetachedOnly: true,
+				jobAppendStart: draft.jobs.length - 1,
 				runtime: {
 					...draft,
 					jobs: draft.jobs.filter((job) => job.id !== jobId),

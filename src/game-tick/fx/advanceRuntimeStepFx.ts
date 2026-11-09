@@ -24,7 +24,7 @@ interface RuntimeStepResult {
 }
 
 interface JobCompletionStepResult extends RuntimeStepResult {
-	readonly jobsDetachedOnly: boolean;
+	readonly jobAppendStart: number | undefined;
 }
 
 const sortJobsFn = (jobs: readonly JobSchema.Type[]) =>
@@ -55,7 +55,7 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 			return yield* Effect.succeed({
 				runtime,
 				facts: [],
-				jobsDetachedOnly: false,
+				jobAppendStart: undefined,
 			} satisfies JobCompletionStepResult);
 		}
 		case "completed": {
@@ -66,7 +66,7 @@ const completeReadyJobFx = Effect.fnUntraced(function* (
 				});
 				return {
 					runtime: completion.runtime,
-					jobsDetachedOnly: completion.jobsDetachedOnly,
+					jobAppendStart: completion.jobAppendStart,
 					facts: [
 						{
 							type: GameEventEnumSchema.enum.JobCompleted,
@@ -147,10 +147,14 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		const liveJob = jobsById.get(job.id);
 		if (liveJob === undefined || liveJob.remainingMs !== 0) continue;
 		const completion = yield* completeReadyJobFx(liveJob, draft);
-		// Ordinary detachment preserves every other indexed Job; arbitrary Outcomes still rebuild.
-		if (completion.jobsDetachedOnly) jobsById.delete(liveJob.id);
-		else if (completion.runtime.jobs !== draft.jobs)
-			jobsById = indexJobsFn(completion.runtime.jobs);
+		const settledJobs = completion.runtime.jobs;
+		if (completion.jobAppendStart !== undefined) {
+			jobsById.delete(liveJob.id);
+			for (let ordinal = completion.jobAppendStart; ordinal < settledJobs.length; ordinal++) {
+				const appended = settledJobs[ordinal];
+				if (!jobsById.has(appended.id)) jobsById.set(appended.id, appended);
+			}
+		} else if (settledJobs !== draft.jobs) jobsById = indexJobsFn(settledJobs);
 		draft = completion.runtime;
 		facts.push(...completion.facts);
 	}

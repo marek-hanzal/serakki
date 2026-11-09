@@ -523,3 +523,17 @@ Obsidian ran four fresh minified Node 26.13.0 processes in before → candidate 
 Of 318 ordinals that exceeded 100 ms in at least one run, both candidate samples beat both baseline samples at 168 and trailed both at eight. Step 326 went from 952–985 to 844–858 ms. Step 325 went from 430–435 to 460–465 ms in clean runs and improved in the separately instrumented pair. Adoption follows the repeated aggregate and tail gains across the synthetic runs.
 
 A separate 100-step replay matched persisted State, transition sequence and the ordering of all 57,699 events. Item-array copies in the Interval phase fell from 21,534 to 10,452. Raw receipts and diagnostic results are in `.out/interval-pulse-copies/`.
+
+## TypeScript Job index reuse after renewal
+
+When a completed Job's Outcome retains the exact detached Job references in order, Tick removes the completed ID from its lookup and adds the appended Jobs. A structural change still rebuilds the lookup.
+
+Obsidian ran two baseline and two candidate processes in before → candidate → candidate → before order on dense-192 with the existing Space buckets and 33,600 Items. Each minified Node 26.13.0 run used 350 warmup and 350 measured steps. Baseline `2e559caa5e1995376407d333422a8a244ef7221b` and candidate patch SHA-256 `4d750b9f907ab6f18f45cb23f81ea2494828726a5b9fa78e20d4ec5d58999f3f` matched cadence, work and final persisted State.
+
+| Mean (ms) | P50 (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 204.66 → 198.77 | 166.33 → 172.00 | 458.56 → 441.38 | 629.14 → 619.70 | 950.61 → 955.24 | 579 → 566 / 700 |
+
+Both candidate process means were below both baseline means. Of 309 ordinals that exceeded 100 ms in at least one process, both candidate samples beat both baseline samples on 81 and trailed both on 37.
+
+A separate 100-step replay matched persisted State, transition sequence and all 57,699 ordered events. The candidate lookup matched a full rebuild by exact Job reference after 1,208 completion attempts, including 1,208 renewals. Raw receipts and per-step results are under `.out/job-renewal-current/`.
