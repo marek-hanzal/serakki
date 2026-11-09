@@ -311,14 +311,10 @@ const ruleBodyFn = (rule: RuleSchema.Type, config: GameConfig): readonly Sentenc
 		.exhaustive();
 };
 
-/** Plain picker labels and rich summaries project the same primitive sentence. */
 export const readRuleSentenceFn = (
 	rule: RuleSchema.Type,
 	config: GameConfig,
-): {
-	readonly text: string;
-	readonly content: ReactNode;
-} => {
+): ReactNode => {
 	const body = ruleBodyFn(rule, config);
 	const fragments: readonly SentenceFragment[] = rule.not
 		? [
@@ -335,38 +331,35 @@ export const readRuleSentenceFn = (
 				},
 			]
 		: body;
-	return {
-		text: fragments.map(({ text }) => text).join(""),
-		content: fragments.map(({ text, emphasis }, index) =>
-			match(emphasis)
-				.with("value", () => (
-					<strong
-						key={index}
-						className="text-sm font-semibold tabular-nums text-foreground"
-					>
-						{text}
-					</strong>
-				))
-				.with("measure", () => (
-					<strong
-						key={index}
-						className="text-base font-semibold tabular-nums text-accent"
-					>
-						{text}
-					</strong>
-				))
-				.with("operator", () => (
-					<strong
-						key={index}
-						className="text-sm font-semibold text-accent"
-					>
-						{text}
-					</strong>
-				))
-				.with(undefined, () => text)
-				.exhaustive(),
-		),
-	};
+	return fragments.map(({ text, emphasis }, index) =>
+		match(emphasis)
+			.with("value", () => (
+				<strong
+					key={index}
+					className="text-sm font-semibold tabular-nums text-foreground"
+				>
+					{text}
+				</strong>
+			))
+			.with("measure", () => (
+				<strong
+					key={index}
+					className="text-base font-semibold tabular-nums text-accent"
+				>
+					{text}
+				</strong>
+			))
+			.with("operator", () => (
+				<strong
+					key={index}
+					className="text-sm font-semibold text-accent"
+				>
+					{text}
+				</strong>
+			))
+			.with(undefined, () => text)
+			.exhaustive(),
+	);
 };
 
 const conditionBodyFn = (
@@ -374,7 +367,7 @@ const conditionBodyFn = (
 	config: GameConfig,
 	nested = false,
 ): ReactNode => {
-	if (node.type !== "group") return readRuleSentenceFn(node, config).content;
+	if (node.type !== "group") return readRuleSentenceFn(node, config);
 	if (node.children.length === 0) return undefined;
 	const body = node.children.map((child, index) => (
 		<Fragment key={child.type === "group" ? child.uid : index}>

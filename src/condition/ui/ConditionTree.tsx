@@ -249,7 +249,7 @@ export const ConditionTree = ({
 														not: false,
 													},
 													config,
-												).content
+												)
 											}
 										</p>
 									)}
