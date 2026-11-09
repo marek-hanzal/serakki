@@ -35,10 +35,8 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 		if (!Object.hasOwn(draft.spaceUidByInstance, table.origin.space)) break;
 		const outcome = table.outcome[cursor++];
 		let result: applyOutcomeFx.Result;
-		if (
-			outcome.type === "counter" &&
-			Object.hasOwn(draft.spaceUidByInstance, table.placementOrigin.space)
-		) {
+		if (outcome.type === "counter") {
+			if (!Object.hasOwn(draft.spaceUidByInstance, table.placementOrigin.space)) continue;
 			const counters: ResolvedOutcome.Counter[] = [
 				outcome,
 			];
@@ -87,7 +85,7 @@ export const applyOutcomeTableFx = Effect.fnUntraced(function* ({
 
 		draft = result.runtime;
 		replacement = result.replacement ?? replacement;
-		effects.push(...result.effects);
+		for (const effect of result.effects) effects.push(effect);
 	}
 	return {
 		type: "success",

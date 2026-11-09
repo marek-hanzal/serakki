@@ -3,7 +3,6 @@ import { applyOrderOutcomeFx } from "./applyOrderOutcomeFx";
 import { applySelfDropOutcomeFx } from "./applySelfDropOutcomeFx";
 import { setRuntimeGameTimeFn } from "~/game-time/fn/setRuntimeGameTimeFn";
 import { replaceOutcomeSelfFx } from "./replaceOutcomeSelfFx";
-import { applyCounterChangesFx } from "~/counter/fx/applyCounterChangesFx";
 import { resolveSpaceInstanceFx } from "~/space/fx/resolveSpaceInstanceFx";
 import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { transitionAtmosphereRuntimeFx } from "~/atmosphere/fx/transitionAtmosphereRuntimeFx";
@@ -21,7 +20,7 @@ import { applyCounterTransferFx } from "./applyCounterTransferFx";
 
 export namespace applyOutcomeFx {
 	export interface Props {
-		readonly outcome: ResolvedOutcome;
+		readonly outcome: Exclude<ResolvedOutcome, ResolvedOutcome.Counter>;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
 		readonly admitMoveFx?: Effect.Effect<boolean>;
@@ -136,19 +135,6 @@ export const applyOutcomeFx = Effect.fnUntraced(function* ({
 							type: "replace",
 							facts: applied.facts,
 						});
-				});
-				break;
-			}
-			case "counter": {
-				yield* Effect.gen(function* () {
-					const applied = yield* applyCounterChangesFx({
-						outcome: [
-							outcome,
-						],
-						runtime: draft,
-					});
-					draft = applied.runtime;
-					effects.push(...applied.effects);
 				});
 				break;
 			}
