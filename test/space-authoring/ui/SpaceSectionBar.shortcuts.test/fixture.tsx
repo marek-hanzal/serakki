@@ -52,7 +52,6 @@ const Surface = ({ destination }: { readonly destination: "detail" | "form" | "n
 				projectId={project.projectId}
 				destination="detail"
 				spaceUid={spaceUid}
-				section={sectionId === "delete" ? "delete" : section}
 			/>
 		);
 	const space = project.config.spaces?.find((entry) => entry.uid === spaceUid);

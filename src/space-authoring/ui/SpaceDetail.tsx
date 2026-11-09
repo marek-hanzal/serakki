@@ -154,7 +154,6 @@ export const SpaceDetail = ({
 							</LinkButton>
 						)
 					}
-					section={section}
 					projectId={project.projectId}
 					spaceUid={spaceUid}
 					destination="detail"

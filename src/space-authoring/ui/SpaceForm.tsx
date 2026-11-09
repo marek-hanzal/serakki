@@ -203,7 +203,6 @@ export const SpaceForm = ({ space, section }: SpaceFormProps) => {
 			confirmation={controller.confirmation}
 			secondaryNavigation={
 				<SpaceSectionBar
-					section={section}
 					projectId={project.projectId}
 					{...(space === undefined
 						? {
