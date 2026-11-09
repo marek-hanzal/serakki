@@ -43,7 +43,6 @@ describe("createGameAudioRuntimeFx", () => {
 					],
 					getResourceUrlFn: (id) => `serakki://resource/${id}`,
 				},
-				maximumSfxVoices: 0,
 				sound: {
 					master: 80,
 					music: 50,
@@ -120,7 +119,6 @@ describe("createGameAudioRuntimeFx", () => {
 						],
 						getResourceUrlFn,
 					},
-					maximumSfxVoices: 1,
 					sound: {
 						...sound,
 						[channel]: 0,
@@ -129,9 +127,9 @@ describe("createGameAudioRuntimeFx", () => {
 			);
 			await Effect.runPromise(runtime.unlockFx);
 			const music = harness.audios.find(({ src }) => src.endsWith("/theme"));
-			const sfx = harness.audios.find(({ preload }) => preload === "none");
-			if (music === undefined || sfx === undefined)
-				throw new Error("Expected music and SFX voices.");
+			const sfx = harness.audios.filter(({ preload }) => preload === "none");
+			if (music === undefined) throw new Error("Expected a Music voice.");
+			expect(sfx).toHaveLength(8);
 			music.currentTime = 37;
 			music.pause.mockClear();
 			getResourceUrlFn.mockClear();
@@ -143,17 +141,24 @@ describe("createGameAudioRuntimeFx", () => {
 			];
 			await Effect.runPromise(runtime.playFx(cues));
 			expect(getResourceUrlFn).not.toHaveBeenCalled();
-			expect(sfx.load).not.toHaveBeenCalled();
-			expect(sfx.play).not.toHaveBeenCalled();
+			for (const voice of sfx) {
+				expect(voice.load).not.toHaveBeenCalled();
+				expect(voice.play).not.toHaveBeenCalled();
+			}
 			Effect.runSync(runtime.setSoundFx(sound));
-			expect(sfx.play).not.toHaveBeenCalled();
+			expect(getResourceUrlFn).not.toHaveBeenCalled();
+			expect(sfx.every(({ play }) => play.mock.calls.length === 0)).toBe(true);
 			expect(music.currentTime).toBe(37);
 			expect(music.play).toHaveBeenCalledOnce();
 			expect(music.pause).not.toHaveBeenCalled();
 			await Effect.runPromise(runtime.playFx(cues));
-			expect(sfx.play).toHaveBeenCalledOnce();
-			expect(sfx.load).toHaveBeenCalledOnce();
-			sfx.dispatchEvent(new Event("ended"));
+			const playing = sfx.filter(({ play }) => play.mock.calls.length > 0);
+			expect(playing).toHaveLength(1);
+			const [voice] = playing;
+			if (voice === undefined) throw new Error("Expected an unmuted SFX voice.");
+			expect(voice.play).toHaveBeenCalledOnce();
+			expect(voice.load).toHaveBeenCalledOnce();
+			voice.dispatchEvent(new Event("ended"));
 			Effect.runSync(
 				runtime.setSoundFx({
 					...sound,
@@ -161,7 +166,9 @@ describe("createGameAudioRuntimeFx", () => {
 				}),
 			);
 			await Effect.runPromise(runtime.playFx(cues));
-			expect(sfx.play).toHaveBeenCalledOnce();
+			expect(getResourceUrlFn).toHaveBeenCalledExactlyOnceWith("cue");
+			expect(sfx.filter(({ play }) => play.mock.calls.length > 0)).toEqual(playing);
+			expect(voice.play).toHaveBeenCalledOnce();
 			await Effect.runPromise(runtime.closeFx);
 		},
 	);
@@ -186,7 +193,6 @@ describe("createGameAudioRuntimeFx", () => {
 					],
 					getResourceUrlFn: (id) => `serakki://resource/${id}`,
 				},
-				maximumSfxVoices: 1,
 				sound: {
 					master: 100,
 					music: 100,
@@ -196,43 +202,53 @@ describe("createGameAudioRuntimeFx", () => {
 		);
 		await Effect.runPromise(runtime.unlockFx);
 
+		const cue = {
+			event: "job:started" as const,
+			strength: 1,
+		};
+		await Effect.runPromise(
+			runtime.playFx(
+				Array.from(
+					{
+						length: 8,
+					},
+					() => cue,
+				),
+			),
+		);
+		const sfx = harness.audios.filter(({ preload }) => preload === "none");
+		expect(sfx).toHaveLength(8);
+		for (const voice of sfx) {
+			expect(voice.src).toBe("serakki://resource/custom-job-start");
+			expect(voice.play).toHaveBeenCalledOnce();
+		}
+
 		await Effect.runPromise(
 			runtime.playFx([
 				{
-					event: "job:started",
-					strength: 1,
-				},
-				{
-					event: "job:started",
+					...cue,
 					strength: 2,
 				},
 			]),
 		);
-		const sfx = harness.audios.find(({ preload }) => preload === "none");
-		if (sfx === undefined) throw new Error("Expected one streamed SFX voice.");
-		expect(sfx.src).toBe("serakki://resource/custom-job-start");
-		expect(sfx.play).toHaveBeenCalledOnce();
+		expect(harness.audios.filter(({ preload }) => preload === "none")).toHaveLength(8);
+		for (const voice of sfx) {
+			expect(voice.play).toHaveBeenCalledOnce();
+			expect(voice.load).toHaveBeenCalledOnce();
+			expect(voice.pause).not.toHaveBeenCalled();
+		}
 
+		const released = sfx[3];
+		if (released === undefined) throw new Error("Expected an occupied SFX voice.");
+		released.dispatchEvent(new Event("ended"));
 		await Effect.runPromise(
 			runtime.playFx([
-				{
-					event: "job:started",
-					strength: 1,
-				},
+				cue,
 			]),
 		);
-		expect(sfx.play).toHaveBeenCalledOnce();
-
-		sfx.dispatchEvent(new Event("ended"));
-		await Effect.runPromise(
-			runtime.playFx([
-				{
-					event: "job:started",
-					strength: 1,
-				},
-			]),
-		);
-		expect(sfx.play).toHaveBeenCalledTimes(2);
+		for (const voice of sfx) {
+			expect(voice.play).toHaveBeenCalledTimes(voice === released ? 2 : 1);
+		}
 		await Effect.runPromise(runtime.closeFx);
 	});
 
@@ -267,7 +283,6 @@ describe("createGameAudioRuntimeFx", () => {
 					],
 					getResourceUrlFn: (id) => `serakki://resource/${id}`,
 				},
-				maximumSfxVoices: 0,
 				sound: {
 					master: 100,
 					music: 100,
@@ -328,7 +343,6 @@ describe("createGameAudioRuntimeFx", () => {
 						})),
 						getResourceUrlFn: (id) => `serakki://resource/${id}`,
 					},
-					maximumSfxVoices: 0,
 					sound: {
 						master: 100,
 						music: 100,

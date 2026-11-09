@@ -24,7 +24,6 @@ export namespace createGameAudioRuntimeFx {
 		};
 		readonly sound: SoundSettings;
 		readonly crossfadeSeconds?: number;
-		readonly maximumSfxVoices?: number;
 	}
 
 	export interface Result {
@@ -45,7 +44,6 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 	game,
 	sound: initialSound,
 	crossfadeSeconds = 2,
-	maximumSfxVoices = 8,
 }: createGameAudioRuntimeFx.Props) {
 	const random = yield* Random.Random;
 	const media = yield* createMediaElementSourcesFx();
@@ -241,7 +239,7 @@ export const createGameAudioRuntimeFx = Effect.fn("createGameAudioRuntimeFx")(fu
 			];
 			sfxSlots = Array.from(
 				{
-					length: maximumSfxVoices,
+					length: 8,
 				},
 				() => createSfxSlotFn(activeContext),
 			);

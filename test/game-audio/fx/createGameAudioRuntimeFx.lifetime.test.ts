@@ -55,7 +55,6 @@ const setupFx = Effect.gen(function* () {
 				})),
 				getResourceUrlFn: (uid) => `serakki://resource/${uid}`,
 			},
-			maximumSfxVoices: 0,
 			sound: {
 				master: 100,
 				music: 100,
