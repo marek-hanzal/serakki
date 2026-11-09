@@ -19,19 +19,6 @@ export namespace GameDirectoryCatalog {
 				readonly cause: Cause.Cause<unknown>;
 		  };
 
-	export interface Props {
-		readonly listFx?: Effect.Effect<ReadonlyArray<GameDirectoryDescriptor>, unknown, never>;
-		readonly importFileFx?: (
-			sourcePath: string,
-		) => Effect.Effect<GameDirectoryDescriptor, unknown, never>;
-		readonly installFx?: (props: {
-			readonly packageId: string;
-			readonly expectedRevision: number;
-			readonly contentHash: string;
-		}) => Effect.Effect<GameDirectoryDescriptor, unknown, never>;
-		readonly removeFx?: (packageId: string) => Effect.Effect<void, unknown, never>;
-	}
-
 	export interface PackageSnapshot {
 		readonly packageId: string;
 		readonly contentHash: string;

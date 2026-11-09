@@ -25,7 +25,7 @@ import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirect
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
 export const artifact = {
@@ -56,48 +56,53 @@ export const artifact = {
 	})),
 } satisfies StudioProjectBuildSchema.Type;
 
-export const descriptorFn = (version = "1.0"): GameDirectoryDescriptor => ({
+export const descriptorFn = (version = "1.0"): GameDirectoryFileSchema.Type => ({
 	packageId: artifact.projectId,
+	filename: "build-actions",
 	version,
 	contentHash: "a".repeat(64),
 	title: "Build actions",
 	serakki: SerakkiAppVersion,
 	projectRevision: 6,
 	source: "user",
+	overridesBundled: false,
 });
 
 /** Real command runtime, catalog and Atom registry; only host I/O is gated by tests. */
 export const createHostFn = async () => {
 	const saveFx = vi.mocked(saveStudioBuildFx);
-	const installFx = vi.fn<NonNullable<GameDirectoryCatalog.Props["installFx"]>>();
-	let games: ReadonlyArray<GameDirectoryDescriptor> = [];
+	const installFx = vi.fn<GameDirectoryStorage["installStudioBuildFx"]>();
+	let games: readonly GameDirectoryFileSchema.Type[] = [];
 	const catalog = Effect.runSync(
-		createGameDirectoryCatalogFx({
-			listFx: Effect.sync(() => games),
-			installFx: (request) =>
-				installFx(request).pipe(
-					Effect.tap((installed) =>
-						Effect.sync(() => {
-							games = [
-								...games.filter(
-									({ packageId }) => packageId !== installed.packageId,
-								),
-								installed,
-							];
-						}),
+		createGameDirectoryCatalogFx().pipe(
+			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
+				listFx: Effect.sync(() => games),
+				installStudioBuildFx: (request) =>
+					installFx(request).pipe(
+						Effect.tap((installed) =>
+							Effect.sync(() => {
+								games = [
+									...games.filter(
+										({ packageId }) => packageId !== installed.packageId,
+									),
+									installed,
+								];
+							}),
+						),
 					),
-				),
-		}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+			}),
+		),
 	);
 	Effect.runSync(RendererRuntime.installFx(Layer.succeed(GameDirectoryCatalog, catalog)));
 	RendererAtomRegistry.set(GameDirectoryCatalogOwnerAtom, catalog);
 	return {
 		saveFx,
 		installFx,
-		setGamesFn: (available: ReadonlyArray<GameDirectoryDescriptor>) => {
+		setGamesFn: (available: readonly GameDirectoryFileSchema.Type[]) => {
 			games = available;
 		},
-		resetFn: async (installed: ReadonlyArray<GameDirectoryDescriptor> = []) => {
+		resetFn: async (installed: readonly GameDirectoryFileSchema.Type[] = []) => {
 			games = installed;
 			saveFx.mockReset().mockReturnValue(Effect.void);
 			installFx.mockReset().mockImplementation((request) =>

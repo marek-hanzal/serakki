@@ -236,10 +236,13 @@ it("lets an acquired durable removal converge after its selector and registry re
 		),
 	);
 	const catalog = Effect.runSync(
-		createGameDirectoryCatalogFx({
-			listFx: Effect.succeed([]),
-			removeFx: removeFn,
-		}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+		createGameDirectoryCatalogFx().pipe(
+			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
+				listFx: Effect.succeed([]),
+				removeFx: removeFn,
+			}),
+		),
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const view = await renderFn(catalog);

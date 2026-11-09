@@ -43,10 +43,13 @@ export let awaitIdleFn = vi.fn<() => Promise<void>>(async () => undefined);
 export let removeCatalogFn = vi.fn<() => Promise<void>>(async () => undefined);
 export const catalogIdleFn = vi.fn();
 export const catalog = Effect.runSync(
-	createGameDirectoryCatalogFx({
-		listFx: Effect.succeed([]),
-		removeFx: () => Effect.promise(() => removeCatalogFn()),
-	}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+	createGameDirectoryCatalogFx().pipe(
+		Effect.provideService(GameDirectoryStorage, {
+			...UnusedGameDirectoryStorage,
+			listFx: Effect.succeed([]),
+			removeFx: () => Effect.promise(() => removeCatalogFn()),
+		}),
+	),
 );
 let root: ReturnType<typeof createRoot> | undefined;
 

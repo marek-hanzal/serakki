@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuiltStudioGameDirectoryFx";
 import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
@@ -43,17 +43,19 @@ const artifact = {
 } satisfies StudioProjectBuildSchema.Type;
 
 const descriptor = (
-	version: GameDirectoryDescriptor["version"],
-	source: GameDirectoryDescriptor["source"] = "user",
+	version: GameDirectoryFileSchema.Type["version"],
+	source: GameDirectoryFileSchema.Type["source"] = "user",
 	contentHash = "a".repeat(64),
-): GameDirectoryDescriptor => ({
+): GameDirectoryFileSchema.Type => ({
 	packageId: artifact.projectId,
+	filename: "installed",
 	contentHash,
 	title: "Installed title is not identity",
 	version,
 	serakki: SerakkiAppVersion,
 	projectRevision: 1,
 	source,
+	overridesBundled: false,
 });
 
 describe("Studio Build install admission", () => {
@@ -63,12 +65,15 @@ describe("Studio Build install admission", () => {
 			Effect.succeed(descriptor("2.0", "user", artifact.contentHash)),
 		);
 		const catalog = Effect.runSync(
-			createGameDirectoryCatalogFx({
-				listFx: Effect.succeed([
-					installed,
-				]),
-				installFx: install,
-			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+			createGameDirectoryCatalogFx().pipe(
+				Effect.provideService(GameDirectoryStorage, {
+					...UnusedGameDirectoryStorage,
+					listFx: Effect.succeed([
+						installed,
+					]),
+					installStudioBuildFx: install,
+				}),
+			),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 		await expect(

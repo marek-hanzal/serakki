@@ -2,34 +2,37 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Deferred, Effect, Exit, Fiber, Stream, SubscriptionRef } from "effect";
 import { describe, expect, it } from "@effect/vitest";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { builtIn, imported } from "~test/game-catalog/fx/createGameDirectoryCatalogFx.test/fixture";
 
 describe("createGameDirectoryCatalogFx concurrency", () => {
 	it.effect("settles an admitted operation before honoring caller interruption", () =>
 		Effect.gen(function* () {
-			let descriptors: ReadonlyArray<GameDirectoryDescriptor> = [
+			let descriptors: readonly GameDirectoryFileSchema.Type[] = [
 				builtIn,
 			];
 			const importStarted = yield* Deferred.make<void>();
 			const finishImport = yield* Deferred.make<void>();
-			const catalog = yield* createGameDirectoryCatalogFx({
-				listFx: Effect.sync(() => descriptors),
-				importFileFx: () =>
-					Deferred.succeed(importStarted, undefined).pipe(
-						Effect.andThen(Deferred.await(finishImport)),
-						Effect.tap(() =>
-							Effect.sync(() => {
-								descriptors = [
-									builtIn,
-									imported,
-								];
-							}),
+			const catalog = yield* createGameDirectoryCatalogFx().pipe(
+				Effect.provideService(GameDirectoryStorage, {
+					...UnusedGameDirectoryStorage,
+					listFx: Effect.sync(() => descriptors),
+					importFx: () =>
+						Deferred.succeed(importStarted, undefined).pipe(
+							Effect.andThen(Deferred.await(finishImport)),
+							Effect.tap(() =>
+								Effect.sync(() => {
+									descriptors = [
+										builtIn,
+										imported,
+									];
+								}),
+							),
+							Effect.as(imported),
 						),
-						Effect.as(imported),
-					),
-			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage));
+				}),
+			);
 
 			const importing = yield* catalog.importFileFx("/selected/game").pipe(Effect.forkChild);
 			yield* Deferred.await(importStarted);
@@ -57,40 +60,43 @@ describe("createGameDirectoryCatalogFx concurrency", () => {
 		"serializes concurrent refresh, import, and remove without reordering catalog truth",
 		() =>
 			Effect.gen(function* () {
-				let descriptors: ReadonlyArray<GameDirectoryDescriptor> = [
+				let descriptors: readonly GameDirectoryFileSchema.Type[] = [
 					builtIn,
 				];
 				let listAttempt = 0;
 				const firstListStarted = yield* Deferred.make<void>();
 				const releaseFirstList = yield* Deferred.make<void>();
 				const order: string[] = [];
-				const catalog = yield* createGameDirectoryCatalogFx({
-					listFx: Effect.gen(function* () {
-						listAttempt += 1;
-						order.push(`list:${listAttempt}`);
-						if (listAttempt === 1) {
-							yield* Deferred.succeed(firstListStarted, undefined);
-							yield* Deferred.await(releaseFirstList);
-						}
-						return descriptors;
+				const catalog = yield* createGameDirectoryCatalogFx().pipe(
+					Effect.provideService(GameDirectoryStorage, {
+						...UnusedGameDirectoryStorage,
+						listFx: Effect.gen(function* () {
+							listAttempt += 1;
+							order.push(`list:${listAttempt}`);
+							if (listAttempt === 1) {
+								yield* Deferred.succeed(firstListStarted, undefined);
+								yield* Deferred.await(releaseFirstList);
+							}
+							return descriptors;
+						}),
+						importFx: () =>
+							Effect.sync(() => {
+								order.push("import");
+								descriptors = [
+									builtIn,
+									imported,
+								];
+								return imported;
+							}),
+						removeFx: () =>
+							Effect.sync(() => {
+								order.push("remove");
+								descriptors = [
+									builtIn,
+								];
+							}),
 					}),
-					importFileFx: () =>
-						Effect.sync(() => {
-							order.push("import");
-							descriptors = [
-								builtIn,
-								imported,
-							];
-							return imported;
-						}),
-					removeFx: () =>
-						Effect.sync(() => {
-							order.push("remove");
-							descriptors = [
-								builtIn,
-							];
-						}),
-				}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage));
+				);
 				const observed = yield* SubscriptionRef.changes(catalog.state).pipe(
 					Stream.take(5),
 					Stream.runCollect,

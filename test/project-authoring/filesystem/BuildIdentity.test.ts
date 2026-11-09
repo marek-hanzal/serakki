@@ -13,7 +13,7 @@ import { installBuiltStudioGameDirectoryFx } from "~/studio-build/fx/installBuil
 import { readStudioBuildInstallPlanFn } from "~/studio-build/fn/readStudioBuildInstallPlanFn";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
@@ -44,18 +44,20 @@ const setupFn = async (installedMajor?: number) => {
 	const project = await harness.createProject(repository, "project-identity");
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root.");
-	let installed: ReadonlyArray<GameDirectoryDescriptor> =
+	let installed: readonly GameDirectoryFileSchema.Type[] =
 		installedMajor === undefined
 			? []
 			: [
 					{
 						packageId: project.projectId,
+						filename: "installed",
 						title: "Installed",
 						version: `${installedMajor}.0`,
 						contentHash: "a".repeat(64),
 						projectRevision: project.revision,
 						serakki: SerakkiAppVersion,
 						source: "user",
+						overridesBundled: false,
 					},
 				];
 	const consumeFx = vi.fn((path: string) =>
@@ -63,14 +65,16 @@ const setupFn = async (installedMajor?: number) => {
 			input: path,
 		}).pipe(
 			Effect.map((layout) => {
-				const descriptor: GameDirectoryDescriptor = {
+				const descriptor: GameDirectoryFileSchema.Type = {
 					packageId: project.projectId,
+					filename: "installed",
 					title: "Installed",
 					version: layout.version,
 					contentHash: layout.contentHash,
 					projectRevision: layout.projectRevision,
 					serakki: layout.serakki,
 					source: "user",
+					overridesBundled: false,
 				};
 				installed = [
 					descriptor,
@@ -81,19 +85,22 @@ const setupFn = async (installedMajor?: number) => {
 		),
 	);
 	const catalog = Effect.runSync(
-		createGameDirectoryCatalogFx({
-			listFx: Effect.sync(() => installed),
-			installFx: (request) =>
-				repository.withProjectBuildPathFx(
-					{
-						projectId: request.packageId,
-						expectedRevision: request.expectedRevision,
-						contentHash: request.contentHash,
-						requireCurrentProject: true,
-					},
-					consumeFx,
-				),
-		}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+		createGameDirectoryCatalogFx().pipe(
+			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
+				listFx: Effect.sync(() => installed),
+				installStudioBuildFx: (request) =>
+					repository.withProjectBuildPathFx(
+						{
+							projectId: request.packageId,
+							expectedRevision: request.expectedRevision,
+							contentHash: request.contentHash,
+							requireCurrentProject: true,
+						},
+						consumeFx,
+					),
+			}),
+		),
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const replaceFromDiskFn = async () => {

@@ -9,12 +9,15 @@ describe("createGameDirectoryCatalogFx state", () => {
 	it("rejects a stale package snapshot before mutation without replacing ready truth", async () => {
 		const install = vi.fn(() => Effect.succeed(imported));
 		const catalog = Effect.runSync(
-			createGameDirectoryCatalogFx({
-				listFx: Effect.succeed([
-					builtIn,
-				]),
-				installFx: install,
-			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+			createGameDirectoryCatalogFx().pipe(
+				Effect.provideService(GameDirectoryStorage, {
+					...UnusedGameDirectoryStorage,
+					listFx: Effect.succeed([
+						builtIn,
+					]),
+					installStudioBuildFx: install,
+				}),
+			),
 		);
 		await Effect.runPromise(catalog.refreshFx);
 
@@ -44,9 +47,12 @@ describe("createGameDirectoryCatalogFx state", () => {
 	it("publishes the same failed request that rejects its caller", async () => {
 		const failure = new Error("catalog unavailable");
 		const catalog = Effect.runSync(
-			createGameDirectoryCatalogFx({
-				listFx: Effect.fail(failure),
-			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+			createGameDirectoryCatalogFx().pipe(
+				Effect.provideService(GameDirectoryStorage, {
+					...UnusedGameDirectoryStorage,
+					listFx: Effect.fail(failure),
+				}),
+			),
 		);
 		const observed = Effect.runPromise(
 			SubscriptionRef.changes(catalog.state).pipe(Stream.take(2), Stream.runCollect),

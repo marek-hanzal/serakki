@@ -48,10 +48,13 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 export const removeFn = vi.fn<() => Promise<void>>(async () => undefined);
 export const catalogIdleFn = vi.fn();
 export const catalog = Effect.runSync(
-	createGameDirectoryCatalogFx({
-		listFx: Effect.succeed([]),
-		removeFx: () => Effect.promise(() => removeFn()),
-	}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
+	createGameDirectoryCatalogFx().pipe(
+		Effect.provideService(GameDirectoryStorage, {
+			...UnusedGameDirectoryStorage,
+			listFx: Effect.succeed([]),
+			removeFx: () => Effect.promise(() => removeFn()),
+		}),
+	),
 );
 beforeAll(() =>
 	Effect.runPromise(
