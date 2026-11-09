@@ -15,9 +15,7 @@ import { createMcpHttpHandlerFx } from "~/authoring-mcp/fx/createMcpHttpHandlerF
 export namespace createStudioMcpOwnershipFx {
 	export interface Output {
 		readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
-		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 		readonly readOverviewFx: Effect.Effect<StudioMcpOverviewSchema.Type, unknown, never>;
-		readonly publishOverviewFx: Effect.Effect<void, unknown, never>;
 		readonly startLocalFx: Effect.Effect<StudioMcpCommandResultSchema.Type, unknown, never>;
 		readonly stopLocalFx: Effect.Effect<StudioMcpCommandResultSchema.Type, unknown, never>;
 		readonly captureBuildFx: (
@@ -100,10 +98,6 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 				local: localStatus,
 			}) satisfies StudioMcpOverviewSchema.Type,
 	);
-	const publishOverviewFx = readOverviewFx.pipe(
-		Effect.tap((overview) => Effect.sync(() => notifyOverviewChangedFn(overview))),
-		Effect.asVoid,
-	);
 	const startLocalFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
 			if (localStatus.type === "ready")
@@ -149,9 +143,7 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 	);
 	return {
 		handleRequestFn: mcpHttp.handleRequestFn,
-		readLocalStatusFn: () => localStatus,
 		readOverviewFx,
-		publishOverviewFx,
 		startLocalFx,
 		stopLocalFx,
 		captureBuildFx: (projectId, buildFx) =>

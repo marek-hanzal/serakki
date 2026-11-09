@@ -12,11 +12,7 @@ import { createLocalTestApiFn } from "./createLocalTestApiFn";
 const unusedFx = Effect.die("Unexpected test host capability.");
 const ownership: createStudioMcpOwnershipFx.Output = {
 	handleRequestFn: () => false,
-	readLocalStatusFn: () => ({
-		type: "inactive",
-	}),
 	readOverviewFx: unusedFx,
-	publishOverviewFx: unusedFx,
 	startLocalFx: unusedFx,
 	stopLocalFx: unusedFx,
 	captureBuildFx: (_projectId, buildFx) => buildFx,

@@ -19,11 +19,7 @@ it("rejects an old context body after reconnect without replacing or aborting th
 	const unusedFx = Effect.die("Unexpected MCP ownership operation.");
 	const ownership: createStudioMcpOwnershipFx.Output = {
 		handleRequestFn: () => false,
-		readLocalStatusFn: () => ({
-			type: "inactive",
-		}),
 		readOverviewFx: unusedFx,
-		publishOverviewFx: unusedFx,
 		startLocalFx: unusedFx,
 		stopLocalFx: unusedFx,
 		captureBuildFx: (_projectId, buildFx) => buildFx,
