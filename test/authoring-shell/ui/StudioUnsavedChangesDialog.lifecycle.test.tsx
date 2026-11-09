@@ -119,7 +119,10 @@ it("rejects old Discard when a successor draft replaces the prompt", async () =>
 	await expect(next.leaving).resolves.toBe(false);
 });
 
-it("routes Escape through the current dialog's guarded Discard", async () => {
+it.each([
+	"Escape",
+	"d",
+])("routes %s through the current dialog's guarded Discard", async (key) => {
 	const f = await mountFn();
 	const draft = draftFn();
 	await act(async () => {
@@ -131,7 +134,7 @@ it("routes Escape through the current dialog's guarded Discard", async () => {
 	await act(async () =>
 		button.dispatchEvent(
 			new KeyboardEvent("keydown", {
-				key: "Escape",
+				key,
 				bubbles: true,
 				cancelable: true,
 			}),

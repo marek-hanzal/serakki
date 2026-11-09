@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useStudioDiscardShortcut } from "~/studio-control/ui/useStudioDiscardShortcut";
+import { Overlay } from "~/ui/ui/Overlay";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -16,16 +17,13 @@ afterEach(async () => {
 const Probe = ({
 	discardEnabled = true,
 	discardFn,
-	scope,
 }: {
 	readonly discardEnabled?: boolean;
 	readonly discardFn: () => void | Promise<unknown>;
-	readonly scope?: "page" | "overlay" | "dialog";
 }) => {
 	useStudioDiscardShortcut({
 		discardEnabled,
 		discardFn,
-		scope,
 	});
 	return (
 		<>
@@ -86,60 +84,29 @@ describe("Studio Discard shortcut", () => {
 		expect(conflictingFn).not.toHaveBeenCalled();
 	});
 
-	it("discards the overlay form without discarding the page beneath it", async () => {
+	it("leaves d to the open Overlay without discarding the page beneath it", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
 		const pageDiscardFn = vi.fn();
-		const overlayDiscardFn = vi.fn();
 		await act(async () =>
 			root.render(
 				<>
 					<Probe discardFn={pageDiscardFn} />
-					<div data-ui="Overlay">
-						<Probe
-							discardFn={overlayDiscardFn}
-							scope="overlay"
-						/>
-					</div>
+					<Overlay onCloseFn={() => {}}>
+						<button type="button">Overlay action</button>
+					</Overlay>
 				</>,
 			),
 		);
-		const overlay = container.querySelector('[data-ui="Overlay"]')!;
+		const overlayButton = document.querySelector('[data-ui="Overlay"] button');
+		const pageButton = container.querySelector("button");
+		if (overlayButton === null || pageButton === null) throw new Error("Missing test actions.");
 		await act(async () => {
-			pressKey(overlay.querySelector("textarea")!, "d");
-			pressKey(overlay.querySelector("button")!, "d");
+			expect(pressKey(overlayButton, "d").defaultPrevented).toBe(false);
+			pressKey(pageButton, "d");
 		});
-		expect(overlayDiscardFn).toHaveBeenCalledOnce();
-		expect(pageDiscardFn).not.toHaveBeenCalled();
-	});
-
-	it("routes d to the unsaved-changes dialog before the underlying form", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const pageDiscardFn = vi.fn();
-		const dialogDiscardFn = vi.fn();
-		await act(async () =>
-			root.render(
-				<>
-					<Probe discardFn={pageDiscardFn} />
-					<div data-ui="StudioUnsavedChangesDialog">
-						<Probe
-							discardFn={dialogDiscardFn}
-							scope="dialog"
-						/>
-					</div>
-				</>,
-			),
-		);
-		const dialog = container.querySelector('[data-ui="StudioUnsavedChangesDialog"]')!;
-		await act(async () => {
-			pressKey(dialog.querySelector("button")!, "d");
-		});
-		expect(dialogDiscardFn).toHaveBeenCalledOnce();
 		expect(pageDiscardFn).not.toHaveBeenCalled();
 	});
 
