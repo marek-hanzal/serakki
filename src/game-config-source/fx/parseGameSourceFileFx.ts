@@ -20,7 +20,6 @@ export namespace parseGameSourceFileFx {
 		readonly source?: GameSourceFile;
 		readonly project?: ProjectSchema.Type;
 		readonly projectIdentity?: {
-			readonly packageId: string;
 			readonly version: GameVersionSchema.Type;
 		};
 		readonly diagnostics: GameDiagnosticsSchema.Type;
@@ -79,7 +78,6 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 					value: parsed.data.config,
 				},
 				projectIdentity: {
-					packageId: parsed.data.config.meta.id,
 					version: formatVersionFn(parsed.data.version),
 				},
 				diagnostics: [],

@@ -29,7 +29,6 @@ describe("parseGameSourceFileFx", () => {
 
 		expect(result.diagnostics).toEqual([]);
 		expect(result.projectIdentity).toEqual({
-			packageId: config.meta.id,
 			version: "4.2-preview.1",
 		});
 		expect(result.source?.value).not.toHaveProperty("version");
