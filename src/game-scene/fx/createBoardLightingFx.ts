@@ -830,7 +830,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 				};
 			});
 		// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Clock acceptance, retarget coalescing, source capture and driver replacement share one lighting generation and its mutable handoff.
-		const setTimeFx = Effect.fnUntraced(function* (
+		const updateTimeFx = Effect.fnUntraced(function* (
 			next: GameTimeSchema.Type,
 			simulationElapsedMs = 0,
 			resumePending = false,
@@ -947,7 +947,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 					if (!pendingRetarget) return;
 					pendingRetarget = false;
 					targetProfile = profile;
-					runSyncFn(setTimeFx(target, 0, true));
+					runSyncFn(updateTimeFx(target, 0, true));
 				},
 				onUpdateFn: (value) => {
 					if (closed || generation !== ownGeneration) return;
@@ -1028,7 +1028,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 						boardEpoch: frame.board.boardEpoch,
 					},
 					(clock) =>
-						setTimeFx(
+						updateTimeFx(
 							frame.worldTime,
 							Math.max(0, frame.simulationStep - clock.simulationStep) *
 								SimulationStepMs,
@@ -1046,7 +1046,7 @@ export const createBoardLightingFx = Effect.fn("createBoardLightingFx")(function
 			readFn: () => current,
 			readBackgroundFn: () => background,
 			refreshFx,
-			setTimeFx,
+			setTimeFx: (time) => updateTimeFx(time),
 			closeFx,
 		} satisfies BoardLighting;
 	}).pipe(

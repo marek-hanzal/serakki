@@ -65,7 +65,6 @@ interface CreateMainRuntimeProps {
 	readonly showGridLines?: boolean;
 	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
-	readonly readArtworkLightingFn?: () => ArtworkSurfaceLighting;
 	readonly graphics?: {
 		readonly readFn: () => GraphicsSettingsSchema.Type;
 		readonly subscribeFn: (onChangeFn: () => void) => () => void;
@@ -90,7 +89,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	showGridLines,
 	reveal = false,
 	onCaptureDiagnosticFn,
-	readArtworkLightingFn,
 	graphics,
 }: CreateMainRuntimeProps) {
 	const context = yield* Effect.context<never>();
@@ -281,7 +279,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				readGraphicsSettingsFn: graphics?.readFn,
 				surfaceLighting: {
 					sources: artworkLights,
-					readSettingsFn: readArtworkLightingFn ?? (() => defaultSurfaceSettings),
+					readSettingsFn: () => defaultSurfaceSettings,
 				},
 				time: latestTransition.worldTime,
 				readEnvironmentFn: () => atmosphereEnvironment,
@@ -587,7 +585,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			canvas: application.canvas,
 			capturePngFx: capture.capturePngFx,
 			cancelInteractionFx: camera.cancelInteractionFx,
-			refreshLightingFx: lightingOwner.refreshFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
 			closeFx,
 		} satisfies MainRuntime;

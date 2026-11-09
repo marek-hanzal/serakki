@@ -11,10 +11,7 @@ export interface BoardLighting {
 	/** Accepts one applied publication; Board identity and committed steps own the clock policy. */
 	readonly applyFrameFx: (frame: GameSceneFrame) => Effect.Effect<void>;
 	/** Explicit authoring clock; live scenes use applyFrameFx instead of supplying elapsed budgets. */
-	readonly setTimeFx: (
-		time: GameTimeSchema.Type,
-		simulationElapsedMs?: number,
-	) => Effect.Effect<void>;
+	readonly setTimeFx: (time: GameTimeSchema.Type) => Effect.Effect<void>;
 	/** Settles a new Board or immutable capture at its committed environment without a live handoff. */
 	readonly setStaticTimeFx: (time: GameTimeSchema.Type) => Effect.Effect<void>;
 	readonly refreshFx: Effect.Effect<void>;
