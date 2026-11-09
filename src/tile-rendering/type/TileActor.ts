@@ -34,8 +34,6 @@ export interface TileActor {
 	visualTransitionGeneration: number;
 	dragging: boolean;
 	dragOcclusion: number;
-	dragOffsetX: number;
-	dragOffsetY: number;
 	onPointerDownFn:
 		| ((
 				event: PointerEvent,

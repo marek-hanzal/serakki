@@ -73,8 +73,6 @@ export const createTileActorFx = Effect.fn("createTileActorFx")(function* ({
 		visualTransitionGeneration: 0,
 		dragging: false,
 		dragOcclusion: 0,
-		dragOffsetX: 0,
-		dragOffsetY: 0,
 		onPointerDownFn: null,
 	} satisfies TileActor;
 });

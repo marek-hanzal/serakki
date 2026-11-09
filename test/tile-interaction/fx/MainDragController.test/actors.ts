@@ -78,8 +78,6 @@ export const createDragActor = (actorItem: TileActorItem): TileActor => {
 		currentVisual: visual,
 		dragging: false,
 		dragOcclusion: 0,
-		dragOffsetX: 0,
-		dragOffsetY: 0,
 		instanceId: `test:${actorItem.id}`,
 		item: actorItem,
 		lifecycleLayer,
