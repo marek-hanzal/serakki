@@ -118,10 +118,10 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				for (const slot of slots) activeBySlot.set(slot, request);
 				return request;
 			});
-			const completeFn = (request: ActiveActorRequest, onCompleteFn?: () => void) => {
+			const completeFn = (request: ActiveActorRequest, onCompleteFn: () => void) => {
 				if (!ownsFn(request)) return;
 				releaseFn(request);
-				onCompleteFn?.();
+				onCompleteFn();
 			};
 			const startWhenReadyFx = Effect.fn("PresentationRuntime.startWhenReadyFx")(function* (
 				request: ActiveActorRequest,
@@ -390,12 +390,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						}),
 					);
 				}),
-				appearFx: Effect.fn("PresentationRuntime.appearFx")(function* ({
-					actor,
-					delayMs,
-					durationMs = enterDurationMs,
-					onCompleteFn,
-				}) {
+				appearFx: Effect.fn("PresentationRuntime.appearFx")(function* ({ actor }) {
 					const request = yield* beginFx(
 						[
 							{
@@ -425,13 +420,12 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							const finishFn = () => {
 								if (++completeChannels !== 2 || !ownsFn(request)) return;
 								actor.interactive = true;
-								completeFn(request, onCompleteFn);
+								releaseFn(request);
 							};
 							yield* animator.animateFx({
 								actor,
 								channel: "lifecycle-opacity",
-								delayMs,
-								durationMs,
+								durationMs: enterDurationMs,
 								onCompleteFn: finishFn,
 								ownerKey: request.keys[0],
 								toAlpha: 1,
@@ -439,8 +433,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 							yield* animator.animateFx({
 								actor,
 								channel: "lifecycle-scale",
-								delayMs,
-								durationMs,
+								durationMs: enterDurationMs,
 								onCompleteFn: finishFn,
 								ownerKey: request.keys[1],
 								toScale: 1,
@@ -450,7 +443,6 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				}),
 				disappearFx: Effect.fn("PresentationRuntime.disappearFx")(function* ({
 					actor,
-					durationMs = exitDurationMs,
 					onCompleteFn,
 				}) {
 					const request = yield* beginFx(
@@ -471,7 +463,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					yield* animator.animateFx({
 						actor,
 						channel: "lifecycle-opacity",
-						durationMs,
+						durationMs: exitDurationMs,
 						onCompleteFn: finishFn,
 						ownerKey: request.keys[0],
 						toAlpha: 0,
@@ -479,7 +471,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					yield* animator.animateFx({
 						actor,
 						channel: "lifecycle-scale",
-						durationMs,
+						durationMs: exitDurationMs,
 						onCompleteFn: finishFn,
 						ownerKey: request.keys[1],
 						toScale: 0.8,
@@ -507,7 +499,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					// An interrupted crossfade still has to retire its outgoing actor.
 					request.onRetireFn = (replacementSlots) => {
 						runSyncFn(restoreAppearanceFx(incoming, replacementSlots));
-						onCompleteFn?.();
+						onCompleteFn();
 					};
 					incoming.interactive = false;
 					yield* animator.setFx({
@@ -557,14 +549,14 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 						1,
 					);
 					if (request === null) {
-						(onCancelFn ?? onCompleteFn)();
+						onCancelFn();
 						return;
 					}
 					// A successor inherits the live blend. Explicit cancellation must not
 					// continue a coalesced replacement in a new animation request.
 					request.onRetireFn = (replacementSlots) => {
 						if (!replacementSlots.includes(slotFn(actor, "artwork")))
-							(onCancelFn ?? onCompleteFn)();
+							onCancelFn();
 					};
 					yield* animator.animateFx({
 						actor,

@@ -301,9 +301,11 @@ describe("scene presentation requests", () => {
 		);
 		scene.tweens[0]?.updateFn(0.4);
 		scene.tweens[1]?.updateFn(0.4);
+		const departed = vi.fn(() => Effect.runSync(destroyTileActorFx(outgoing)));
 		Effect.runSync(
 			scene.presentation.disappearFx({
 				actor: outgoing,
+				onCompleteFn: departed,
 			}),
 		);
 		expect(outgoing.closed).toBe(true);
@@ -313,11 +315,13 @@ describe("scene presentation requests", () => {
 			y: 0,
 			size: 100,
 		};
+		const traveled = vi.fn();
 		Effect.runSync(
 			scene.presentation.travelFx({
 				actor,
 				target,
 				readTargetFn: () => target,
+				onCompleteFn: traveled,
 			}),
 		);
 		expect(actor.opacity).toBe(1);
@@ -325,6 +329,7 @@ describe("scene presentation requests", () => {
 		scene.tweens[2]?.updateFn(0.5);
 		expect(actor.container.position.x).toBe(50);
 		expect(actor.container.position.z).toBeGreaterThan(0);
+		expect(traveled).not.toHaveBeenCalled();
 		scene.tweens[2]?.updateFn(1);
 		scene.tweens[2]?.completeFn();
 		expect(actor.container.position).toMatchObject({
@@ -336,6 +341,8 @@ describe("scene presentation requests", () => {
 		scene.tweens[0]?.completeFn();
 		scene.tweens[1]?.completeFn();
 		expect(completed).toHaveBeenCalledOnce();
+		expect(departed).not.toHaveBeenCalled();
+		expect(traveled).toHaveBeenCalledOnce();
 	});
 
 	it("lifts from the captured origin and lands on the retargeted cell at ground height", () => {

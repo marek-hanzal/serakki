@@ -19,33 +19,29 @@ export interface PresentationRuntime {
 		readonly origin: PresentationRuntime.Target;
 		readonly readTargetFn: () => PresentationRuntime.Target | null;
 		readonly target: PresentationRuntime.Target;
-		readonly onCompleteFn?: () => void;
+		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly appearFx: (props: {
 		readonly actor: TileActor;
-		readonly delayMs?: number;
-		readonly durationMs?: number;
-		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly disappearFx: (props: {
 		readonly actor: TileActor;
-		readonly durationMs?: number;
-		readonly onCompleteFn?: () => void;
+		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeFx: (props: {
 		readonly incoming: TileActor;
 		readonly outgoing: TileActor;
-		readonly onCompleteFn?: () => void;
+		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeArtworkFx: (props: {
 		readonly actor: TileActor;
-		readonly onCancelFn?: () => void;
+		readonly onCancelFn: () => void;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly travelFx: (props: {
 		readonly actor: TileActor;
 		readonly swap?: boolean;
-		readonly onCompleteFn?: () => void;
+		readonly onCompleteFn: () => void;
 		readonly readTargetFn: () => PresentationRuntime.Target | null;
 		readonly target: PresentationRuntime.Target;
 	}) => Effect.Effect<void, never, never>;
