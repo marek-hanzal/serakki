@@ -6,7 +6,7 @@ import {
 import { createServer, type RequestListener } from "node:http";
 import { toNodeHandler } from "srvx/node";
 import { Effect, Exit, Scope } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 
 it("keeps finite requests usable across SSE reconnect while rejecting obsolete live commands and disposed requests", async () => {
@@ -243,47 +243,50 @@ it("rejects a finite response body that completes after scope disposal before an
 		readingFn = resolveFn;
 	});
 	const requests: string[] = [];
+	const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+		requests.push(String(input));
+		if (!String(input).endsWith("/held")) return Response.json(null);
+		return new Response(
+			new ReadableStream<Uint8Array>({
+				start(controller) {
+					finishFn = () => {
+						finishFn = () => {};
+						controller.enqueue(new TextEncoder().encode("late"));
+						controller.close();
+					};
+				},
+				pull() {
+					readingFn();
+				},
+			}),
+		);
+	});
+	onTestFinished(async () => {
+		try {
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+		} finally {
+			fetchFn.mockRestore();
+			finishFn();
+		}
+	});
 	const connection = await Effect.runPromise(
 		createBackendConnectionFx({
 			bindClientFn: async () => {},
 			baseUrl: "https://data.serakki.test/api",
-			fetchFn: async (input) => {
-				requests.push(String(input));
-				if (!String(input).endsWith("/held")) return Response.json(null);
-				return new Response(
-					new ReadableStream<Uint8Array>({
-						start(controller) {
-							finishFn = () => {
-								finishFn = () => {};
-								controller.enqueue(new TextEncoder().encode("late"));
-								controller.close();
-							};
-						},
-						pull() {
-							readingFn();
-						},
-					}),
-				);
-			},
 		}).pipe(Scope.provide(scope)),
 	);
-	try {
-		await Effect.runPromise(connection.readyFx);
+	await Effect.runPromise(connection.readyFx);
 
-		const pending = connection.fetchFn(`${connection.baseUrl}/held`);
-		const rejected = expect(pending).rejects.toThrow("connection changed");
-		await reading;
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-		finishFn();
-		await rejected;
-		expect(requests).toEqual([
-			`${connection.baseUrl}/client/open`,
-			`${connection.baseUrl}/events`,
-			`${connection.baseUrl}/held`,
-			`${connection.baseUrl}/client/close`,
-		]);
-	} finally {
-		finishFn();
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-	}
+	const pending = connection.fetchFn(`${connection.baseUrl}/held`);
+	const rejected = expect(pending).rejects.toThrow("connection changed");
+	await reading;
+	await Effect.runPromise(Scope.close(scope, Exit.void));
+	finishFn();
+	await rejected;
+	expect(requests).toEqual([
+		`${connection.baseUrl}/client/open`,
+		`${connection.baseUrl}/events`,
+		`${connection.baseUrl}/held`,
+		`${connection.baseUrl}/client/close`,
+	]);
 });

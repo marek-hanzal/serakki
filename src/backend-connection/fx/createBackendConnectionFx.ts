@@ -9,16 +9,12 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 /** The Electron client owns finite HTTP and a separately reconnecting Studio event channel. */
 export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
 	baseUrl,
-	clientId: providedClientId,
-	fetchFn = fetch,
 	bindClientFn,
 }: {
 	readonly baseUrl: string;
-	readonly clientId?: string;
-	readonly fetchFn?: typeof fetch;
 	readonly bindClientFn: (clientId: string) => Promise<void>;
 }) {
-	const clientId = providedClientId ?? (yield* yield* RuntimeIdentityFx);
+	const clientId = yield* yield* RuntimeIdentityFx;
 	const eventReady = yield* Deferred.make<void, unknown>();
 	const listeners = new Set<() => void>();
 	const eventListeners = new Set<(event: BackendEventSchema.Type) => void>();
@@ -47,7 +43,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		const headers = new Headers(input instanceof Request ? input.headers : undefined);
 		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
 		headers.set("x-serakki-client", clientId);
-		const response = await fetchFn(input, {
+		const response = await fetch(input, {
 			...init,
 			headers,
 			credentials: "include",

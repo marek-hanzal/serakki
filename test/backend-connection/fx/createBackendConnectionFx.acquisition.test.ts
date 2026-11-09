@@ -5,6 +5,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { toNodeHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";
 import {
 	createSessionHarnessFn,
@@ -104,8 +105,10 @@ it.each([
 				createBackendConnectionFx({
 					bindClientFn: async () => {},
 					baseUrl: server.baseUrl,
-					clientId: idB,
-				}).pipe(Scope.provide(scope)),
+				}).pipe(
+					Effect.provideService(RuntimeIdentityFx, Effect.succeed(idB)),
+					Scope.provide(scope),
+				),
 			);
 			await Effect.runPromise(Deferred.await(opening));
 			if (cancellation === "fiber interruption") {
@@ -173,8 +176,10 @@ it("releases an accepted opening when its acquisition is interrupted before the 
 			createBackendConnectionFx({
 				bindClientFn: async () => {},
 				baseUrl: server.baseUrl,
-				clientId: idB,
-			}).pipe(Scope.provide(scope)),
+			}).pipe(
+				Effect.provideService(RuntimeIdentityFx, Effect.succeed(idB)),
+				Scope.provide(scope),
+			),
 		);
 		await Effect.runPromise(Deferred.await(accepted));
 		expect(clients.isActiveFn(idB)).toBe(true);
