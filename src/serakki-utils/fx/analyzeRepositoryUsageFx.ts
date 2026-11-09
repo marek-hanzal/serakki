@@ -442,7 +442,7 @@ const readPatternPropertiesFn = (
 	}
 };
 
-const readPatternCallFn = (
+const readLibraryCallFn = (
 	node: ts.CallExpression,
 	checker: ts.TypeChecker,
 	recordFn: RecordUsageFn,
@@ -468,9 +468,16 @@ const readPatternCallFn = (
 		recordFn(checker.getPropertiesOfType(type), "dynamic", first);
 		return;
 	}
-	const value = node.arguments[1];
-	if (fromPackageFn(symbol, "isMatching", "ts-pattern") && value !== undefined)
-		readPatternPropertiesFn(checker, checker.getTypeAtLocation(value), first, recordFn);
+	const second = node.arguments[1];
+	if (second === undefined) return;
+	if (fromPackageFn(symbol, "isMatching", "ts-pattern"))
+		readPatternPropertiesFn(checker, checker.getTypeAtLocation(second), first, recordFn);
+	else if (
+		fromPackageFn(symbol, "springValue", "motion-dom") &&
+		!ts.isSpreadElement(first) &&
+		!ts.isSpreadElement(second)
+	)
+		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(second)), "dynamic", second);
 };
 
 const recordMemberFn = (
@@ -542,6 +549,19 @@ const readStructuredReferenceFn = (
 	}
 };
 
+const recordSerializedValueFn = (
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+	type: ts.Type,
+	site: ts.Node,
+) => {
+	recordFn(checker.getPropertiesOfType(type), "dynamic", site);
+	if (!checker.isArrayType(type)) return;
+	const element = checker.getIndexTypeOfType(type, ts.IndexKind.Number);
+	if (element !== undefined)
+		recordFn(checker.getPropertiesOfType(element), "dynamic", site);
+};
+
 const readSerializedLiteralFn = (
 	literal: ts.ObjectLiteralExpression,
 	checker: ts.TypeChecker,
@@ -551,16 +571,15 @@ const readSerializedLiteralFn = (
 		if (ts.isShorthandPropertyAssignment(property)) {
 			const value = checker.getShorthandAssignmentValueSymbol(property);
 			if (value !== undefined)
-				recordFn(
-					checker.getPropertiesOfType(
-						checker.getTypeOfSymbolAtLocation(value, property.name),
-					),
-					"dynamic",
+				recordSerializedValueFn(
+					checker,
+					recordFn,
+					checker.getTypeOfSymbolAtLocation(value, property.name),
 					property.name,
 				);
 		} else if (ts.isPropertyAssignment(property)) {
 			const value = property.initializer;
-			recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(value)), "dynamic", value);
+			recordSerializedValueFn(checker, recordFn, checker.getTypeAtLocation(value), value);
 			if (ts.isObjectLiteralExpression(value))
 				readSerializedLiteralFn(value, checker, recordFn);
 		}
@@ -594,7 +613,7 @@ const readCallReferenceFn = (
 	recordFn: RecordUsageFn,
 ) => {
 	readLazyRouteExportFn(node, checker, recordFn);
-	readPatternCallFn(node, checker, recordFn);
+	readLibraryCallFn(node, checker, recordFn);
 	if (!ts.isPropertyAccessExpression(node.expression)) return;
 	const receiver = node.expression.expression;
 	const object = node.arguments[0];
@@ -613,7 +632,7 @@ const readCallReferenceFn = (
 			!program.isSourceFileDefaultLibrary(declaration.getSourceFile())
 		)
 			return;
-		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(object)), "dynamic", node);
+		recordSerializedValueFn(checker, recordFn, checker.getTypeAtLocation(object), node);
 		// A literal exposes its immediate values. Chase only the root binding and explicit nested literals.
 		const literal = readSerializationRootFn(object, checker);
 		if (literal !== undefined) readSerializedLiteralFn(literal, checker, recordFn);
