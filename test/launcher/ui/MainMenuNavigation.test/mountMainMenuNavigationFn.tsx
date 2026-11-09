@@ -91,7 +91,6 @@ export const mountMainMenuNavigationFn = async ({
 		waitUntilVisibleFx: Effect.succeed(0),
 		subscribeSimulationPauseFx: () => Effect.void,
 		subscribeSystemPauseFx: () => Effect.void,
-		subscribeCloseFailuresFx: () => Effect.void,
 	};
 	const registry = AtomRegistry.make({
 		scheduleTask,

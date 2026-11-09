@@ -199,7 +199,6 @@ const renderMenu = async ({
 	);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
-			onCloseFailedFn: () => () => undefined,
 			forceCloseFn: () => undefined,
 			requestCloseFn: requestClose,
 			waitUntilVisibleFn: () => Promise.resolve(performance.now()),

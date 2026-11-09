@@ -4,8 +4,7 @@ type RendererLifecycleOperation =
 	| "request-close"
 	| "wait-until-visible"
 	| "subscribe-system-pause"
-	| "subscribe-simulation-pause"
-	| "subscribe-close-failures";
+	| "subscribe-simulation-pause";
 
 export class RendererLifecycleError extends Data.TaggedError("RendererLifecycleError")<{
 	readonly operation: RendererLifecycleOperation;

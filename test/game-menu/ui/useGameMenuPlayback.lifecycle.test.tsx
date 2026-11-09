@@ -25,7 +25,6 @@ beforeAll(() =>
 		RendererRuntime.installFx(
 			Layer.succeed(RendererLifecycle, {
 				waitUntilVisibleFx: Effect.succeed(0),
-				subscribeCloseFailuresFx: () => Effect.void,
 				subscribeSimulationPauseFx: () => Effect.void,
 				subscribeSystemPauseFx: (listenerFn) =>
 					Effect.acquireRelease(

@@ -64,7 +64,6 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 						}),
 					onSimulationPauseFn: () => () => undefined,
 					onSystemPauseFn: () => () => undefined,
-					onCloseFailedFn: () => () => undefined,
 					forceCloseFn: () => undefined,
 					requestCloseFn: () => Promise.resolve(),
 					waitUntilVisibleFn: () => visible,

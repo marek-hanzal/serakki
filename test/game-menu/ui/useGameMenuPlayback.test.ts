@@ -26,7 +26,6 @@ beforeAll(async () => {
 				paused: false,
 			}),
 			onSimulationPauseFn: () => () => undefined,
-			onCloseFailedFn: () => () => undefined,
 			onSystemPauseFn: (listenerFn) => {
 				pauseListeners.add(listenerFn);
 				return () => pauseListeners.delete(listenerFn);

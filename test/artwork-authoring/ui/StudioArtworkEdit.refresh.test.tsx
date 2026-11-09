@@ -124,7 +124,6 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 				paused: false,
 			}),
 			onSimulationPauseFn: () => () => undefined,
-			onCloseFailedFn: () => () => undefined,
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());

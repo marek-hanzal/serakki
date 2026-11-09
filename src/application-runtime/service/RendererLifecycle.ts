@@ -11,9 +11,6 @@ export interface RendererLifecycle {
 	readonly subscribeSystemPauseFx: (
 		listenerFn: () => void,
 	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;
-	readonly subscribeCloseFailuresFx: (
-		listenerFn: (error: unknown) => void,
-	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;
 }
 
 export const RendererLifecycle = Context.Service<RendererLifecycle>("RendererLifecycle");

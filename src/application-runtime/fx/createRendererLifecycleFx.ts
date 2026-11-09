@@ -13,7 +13,6 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 			SerakkiElectronApi.Api["lifecycle"],
 			| "requestCloseFn"
 			| "waitUntilVisibleFn"
-			| "onCloseFailedFn"
 			| "onSystemPauseFn"
 			| "readSimulationPauseFn"
 			| "onSimulationPauseFn"
@@ -59,18 +58,6 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 						catch: (cause) =>
 							new RendererLifecycleError({
 								operation: "subscribe-system-pause",
-								cause,
-							}),
-					}),
-					(unsubscribeFn) => Effect.sync(unsubscribeFn),
-				).pipe(Effect.asVoid),
-			subscribeCloseFailuresFx: (listenerFn) =>
-				Effect.acquireRelease(
-					Effect.try({
-						try: () => readApiFn().onCloseFailedFn(listenerFn),
-						catch: (cause) =>
-							new RendererLifecycleError({
-								operation: "subscribe-close-failures",
 								cause,
 							}),
 					}),

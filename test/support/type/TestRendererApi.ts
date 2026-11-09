@@ -248,7 +248,6 @@ export namespace TestRendererApi {
 			readonly waitUntilVisibleFn: () => Promise<number>;
 			readonly onBeforeCloseFn: (listenerFn: () => Promise<void>) => () => void;
 			readonly onBeforeCloseReadyFn: (listenerFn: () => Promise<void>) => () => void;
-			readonly onCloseFailedFn: (listenerFn: (error: unknown) => void) => () => void;
 			readonly requestCloseFn: () => Promise<void>;
 			readonly forceCloseFn: () => void;
 		};

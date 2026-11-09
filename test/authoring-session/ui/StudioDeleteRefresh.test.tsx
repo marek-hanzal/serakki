@@ -133,7 +133,6 @@ it.each([
 				paused: false,
 			}),
 			onSimulationPauseFn: () => () => undefined,
-			onCloseFailedFn: () => () => undefined,
 		},
 	});
 	vi.stubGlobal("scrollTo", vi.fn());

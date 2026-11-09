@@ -5,7 +5,6 @@ import type { RendererLifecycle } from "~/application-runtime/service/RendererLi
 export const IdleRendererLifecycle: RendererLifecycle = {
 	waitUntilVisibleFx: Effect.succeed(0),
 	subscribeSystemPauseFx: () => Effect.void,
-	subscribeCloseFailuresFx: () => Effect.void,
 	subscribeSimulationPauseFx: (listenerFn) =>
 		Effect.sync(() =>
 			listenerFn({

@@ -86,7 +86,6 @@ beforeEach(() => {
 		configurable: true,
 		value: {
 			lifecycle: {
-				onCloseFailedFn: () => () => undefined,
 			},
 		},
 	});

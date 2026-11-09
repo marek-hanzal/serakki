@@ -3,7 +3,6 @@ import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 
 const beforeCloseListeners = new Set<() => Promise<void>>();
 const beforeCloseReadyListeners = new Set<() => Promise<void>>();
-const closeFailedListeners = new Set<(error: unknown) => void>();
 const systemPauseListeners = new Set<() => void>();
 const simulationPauseListeners = new Set<
 	Parameters<SerakkiElectronApi.Api["lifecycle"]["onSimulationPauseFn"]>[0]
@@ -54,7 +53,6 @@ ipcRenderer.on(SerakkiElectronApi.channels.beforeClose, async () => {
 		ipcRenderer.send(SerakkiElectronApi.channels.closeReady);
 	} catch (error) {
 		closing = false;
-		for (const listenerFn of Array.from(closeFailedListeners)) listenerFn(error);
 		ipcRenderer.send(SerakkiElectronApi.channels.closeFailed, String(error));
 		requestedClose?.rejectFn(error);
 		requestedClose = undefined;
@@ -142,10 +140,6 @@ const api: SerakkiElectronApi.Api = {
 		onBeforeCloseReadyFn: (listenerFn) => {
 			beforeCloseReadyListeners.add(listenerFn);
 			return () => beforeCloseReadyListeners.delete(listenerFn);
-		},
-		onCloseFailedFn: (listenerFn) => {
-			closeFailedListeners.add(listenerFn);
-			return () => closeFailedListeners.delete(listenerFn);
 		},
 		requestCloseFn: () => {
 			if (requestedClose !== undefined) return requestedClose.promise;

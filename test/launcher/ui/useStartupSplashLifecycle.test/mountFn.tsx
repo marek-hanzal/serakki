@@ -69,7 +69,6 @@ export const lifecycleFn = (
 	waitUntilVisibleFx,
 	subscribeSimulationPauseFx: () => Effect.void,
 	subscribeSystemPauseFx: () => Effect.void,
-	subscribeCloseFailuresFx: () => Effect.void,
 });
 
 export const mountFn = async ({

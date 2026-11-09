@@ -45,7 +45,6 @@ it("wires real memory creation and authoring publication into the same routed Bo
 									}),
 								),
 							subscribeSystemPauseFx: () => Effect.void,
-							subscribeCloseFailuresFx: () => Effect.void,
 						}),
 						Layer.succeed(ApplicationDiagnostics, {
 							writeApplicationLogFx: () => Effect.void,

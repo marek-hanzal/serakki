@@ -48,5 +48,4 @@ export const createBrowserRendererLifecycleFx = (minimumWidth = 0) =>
 				}),
 				(unsubscribeFn) => Effect.sync(unsubscribeFn),
 			).pipe(Effect.asVoid),
-		subscribeCloseFailuresFx: () => Effect.void,
 	} satisfies RendererLifecycle);
