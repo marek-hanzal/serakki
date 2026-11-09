@@ -2,29 +2,21 @@ import { Effect } from "effect";
 import type { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 
 /** Browser visibility drives presentation and pause; closing the browser remains an OS action. */
-export const createBrowserRendererLifecycleFx = (minimumWidth = 0) =>
+export const createBrowserRendererLifecycleFx = () =>
 	Effect.succeed({
 		subscribeSimulationPauseFx: (listenerFn) =>
 			Effect.acquireRelease(
 				Effect.sync(() => {
-					let previous = "";
+					let previous: boolean | undefined;
 					const updateFn = () => {
-						const state = {
-							system: document.visibilityState === "hidden",
-							viewport: window.innerWidth < minimumWidth,
-						};
-						const key = `${state.system}:${state.viewport}`;
-						if (key === previous) return;
-						previous = key;
-						listenerFn(state);
+						const paused = document.visibilityState === "hidden";
+						if (paused === previous) return;
+						previous = paused;
+						listenerFn(paused);
 					};
 					document.addEventListener("visibilitychange", updateFn);
-					window.addEventListener("resize", updateFn);
 					updateFn();
-					return () => {
-						document.removeEventListener("visibilitychange", updateFn);
-						window.removeEventListener("resize", updateFn);
-					};
+					return () => document.removeEventListener("visibilitychange", updateFn);
 				}),
 				(unsubscribeFn) => Effect.sync(unsubscribeFn),
 			).pipe(Effect.asVoid),

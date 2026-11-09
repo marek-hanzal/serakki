@@ -10,25 +10,25 @@ data "bunnynet_dns_zone" "app" {
 }
 
 resource "bunnynet_dns_record" "public" {
-  for_each = local.public
+  for_each = local.site_keys
 
   zone = data.bunnynet_dns_zone.app.id
-  name = local.dns[each.key].name
+  name = local.config.site_label
   # Native CDN aliases return addresses, allowing MX on the site's hostname.
-  type        = local.dns[each.key].type
-  value       = local.dns[each.key].type == "PullZone" ? bunnynet_pullzone.public[each.key].name : "${bunnynet_pullzone.public[each.key].name}.${bunnynet_pullzone.public[each.key].cdn_domain}"
-  pullzone_id = local.dns[each.key].type == "PullZone" ? bunnynet_pullzone.public[each.key].id : null
+  type        = "PullZone"
+  value       = bunnynet_pullzone.public[each.key].name
+  pullzone_id = bunnynet_pullzone.public[each.key].id
   ttl         = 300
   accelerated = false
 }
 
 resource "bunnynet_pullzone_hostname" "public" {
-  for_each = local.public
+  for_each = local.site_keys
 
   depends_on = [bunnynet_dns_record.public]
 
   pullzone    = bunnynet_pullzone.public[each.key].id
-  name        = local.hosts[each.key]
+  name        = local.site_host
   tls_enabled = true
   force_ssl   = true
 }

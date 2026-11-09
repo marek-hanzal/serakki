@@ -38,12 +38,7 @@ it("wires real memory creation and authoring publication into the same routed Bo
 						Layer.succeed(RendererLifecycle, {
 							waitUntilVisibleFx: Effect.succeed(0),
 							subscribeSimulationPauseFx: (listenerFn) =>
-								Effect.sync(() =>
-									listenerFn({
-										system: false,
-										viewport: false,
-									}),
-								),
+								Effect.sync(() => listenerFn(false)),
 							subscribeSystemPauseFx: () => Effect.void,
 						}),
 						Layer.succeed(ApplicationDiagnostics, {

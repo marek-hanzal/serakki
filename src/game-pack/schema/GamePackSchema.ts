@@ -5,7 +5,7 @@ import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourc
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
-/** Compiled game configuration shared by native and hosted readers; delivery owns locations. */
+/** Compiled game configuration shared by native readers and public demos; delivery owns locations. */
 export const GamePackSchema = z
 	.strictObject({
 		projectId: IdSchema,

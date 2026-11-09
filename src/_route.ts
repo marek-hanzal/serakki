@@ -34,7 +34,6 @@ import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
 import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
 import { Route as LegalPlaytestRouteImport } from "./@routes/legal/playtest"
 import { Route as LegalPrivacyRouteImport } from "./@routes/legal/privacy"
-import { Route as LegalTermsRouteImport } from "./@routes/legal/terms"
 import { Route as StudioDemoIndexRouteImport } from "./@routes/studio-demo/index"
 import { Route as StudioDemoStudioRouteImport } from "./@routes/studio-demo/studio"
 import { Route as WikiIndexRouteImport } from "./@routes/wiki/index"
@@ -370,11 +369,6 @@ const LegalPlaytestRoute = LegalPlaytestRouteImport.update({
 const LegalPrivacyRoute = LegalPrivacyRouteImport.update({
   id: "/privacy",
   path: "/privacy",
-  getParentRoute: () => LegalRoute,
-} as any)
-const LegalTermsRoute = LegalTermsRouteImport.update({
-  id: "/terms",
-  path: "/terms",
   getParentRoute: () => LegalRoute,
 } as any)
 const StudioDemoIndexRoute = StudioDemoIndexRouteImport.update({
@@ -1663,7 +1657,6 @@ export interface FileRoutesByFullPath {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
-  "/legal/terms": typeof LegalTermsRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
   "/wiki/$": typeof WikiSplatRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -1898,7 +1891,6 @@ export interface FileRoutesByTo {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
-  "/legal/terms": typeof LegalTermsRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
   "/wiki/$": typeof WikiSplatRoute
   "/studio-demo": typeof StudioDemoIndexRoute
@@ -2098,7 +2090,6 @@ export interface FileRoutesById {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/playtest": typeof LegalPlaytestRoute
   "/legal/privacy": typeof LegalPrivacyRoute
-  "/legal/terms": typeof LegalTermsRoute
   "/studio-demo/studio": typeof StudioDemoStudioRouteWithChildren
   "/wiki/$": typeof WikiSplatRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -2339,7 +2330,6 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/playtest"
     | "/legal/privacy"
-    | "/legal/terms"
     | "/studio-demo/studio"
     | "/wiki/$"
     | "/desktop/"
@@ -2574,7 +2564,6 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/playtest"
     | "/legal/privacy"
-    | "/legal/terms"
     | "/studio-demo/studio"
     | "/wiki/$"
     | "/studio-demo"
@@ -2773,7 +2762,6 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/playtest"
     | "/legal/privacy"
-    | "/legal/terms"
     | "/studio-demo/studio"
     | "/wiki/$"
     | "/desktop/"
@@ -3193,13 +3181,6 @@ declare module "@tanstack/react-router" {
       path: "/privacy"
       fullPath: "/legal/privacy"
       preLoaderRoute: typeof LegalPrivacyRouteImport
-      parentRoute: typeof LegalRoute
-    }
-    "/legal/terms": {
-      id: "/legal/terms"
-      path: "/terms"
-      fullPath: "/legal/terms"
-      preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof LegalRoute
     }
     "/studio-demo/": {
@@ -5443,14 +5424,12 @@ interface LegalRouteChildren {
   LegalLicenseRoute: typeof LegalLicenseRoute
   LegalPlaytestRoute: typeof LegalPlaytestRoute
   LegalPrivacyRoute: typeof LegalPrivacyRoute
-  LegalTermsRoute: typeof LegalTermsRoute
 }
 
 const LegalRouteChildren: LegalRouteChildren = {
   LegalLicenseRoute: LegalLicenseRoute,
   LegalPlaytestRoute: LegalPlaytestRoute,
   LegalPrivacyRoute: LegalPrivacyRoute,
-  LegalTermsRoute: LegalTermsRoute,
 }
 
 const LegalRouteWithChildren = LegalRoute._addFileChildren(LegalRouteChildren)

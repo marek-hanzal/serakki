@@ -1,5 +1,4 @@
 /** Handwritten entries, newest first; periods and highlights change manually, never with the clock. */
-// @PLAYTEST At phase exit update the current highlight, open-playtest wording and planned Early Access entry; retain the historical milestone.
 export const projectTimeline = [
 	{
 		date: "2026-12",
@@ -10,9 +9,17 @@ export const projectTimeline = [
 		story: "I’m aiming for Early Access in early December. That’s a tentative target and may change as development continues.",
 	},
 	{
+		date: "2026-11",
+		label: "November 2026",
+		phase: "current",
+		kind: "development",
+		title: "Serakki moves to Steam.",
+		story: "The hosted playtest closed. The website still has playable previews, and development is focused on the desktop game for Steam.",
+	},
+	{
 		date: "2026-10",
 		label: "Late October 2026",
-		phase: "current",
+		phase: "past",
 		kind: "playtest",
 		title: "The public playtest opens.",
 		story: "The public playtest opened with free access to Serakki and Studio.",

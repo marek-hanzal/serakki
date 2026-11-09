@@ -23,7 +23,7 @@ data "script_output" "build" {
   timeout_seconds   = 3600
   stdin = jsonencode({
     environment = terraform.workspace
-    origin      = "https://${local.hosts.site}"
+    origin      = "https://${local.site_host}"
   })
 }
 

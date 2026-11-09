@@ -3,7 +3,7 @@ import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerPr
 import type { GameWorkerErrorSchema } from "~/game-worker/schema/GameWorkerErrorSchema";
 
 export namespace GameWorkerClient {
-	export type PauseReason = "board" | "menu" | "system" | "viewport" | "route" | "loading";
+	export type PauseReason = "board" | "menu" | "system" | "route" | "loading";
 	export interface View {
 		readonly publicationId: number;
 		readonly viewRevision: number;

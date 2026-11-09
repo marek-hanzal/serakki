@@ -1,5 +1,5 @@
 locals {
-  mail_domain = local.hosts.site
+  mail_domain = local.site_host
   # Registration precedes DNS planning because Resend owns record cardinality.
   mail_records = {
     for record in resend_domain.mail.records : "${record.record}:${record.type}:${record.name}" => record
@@ -33,7 +33,7 @@ resource "bunnynet_dns_record" "mail" {
 
   lifecycle {
     precondition {
-      condition     = local.dns.site.name == "" || local.mail_dns_names[each.key] == local.dns.site.name || endswith(local.mail_dns_names[each.key], ".${local.dns.site.name}")
+      condition     = local.config.site_label == "" || local.mail_dns_names[each.key] == local.config.site_label || endswith(local.mail_dns_names[each.key], ".${local.config.site_label}")
       error_message = "Resend returned a DNS name outside the environment's mail domain. Inspect the Resend domain and returned records before publishing DNS."
     }
   }
@@ -43,7 +43,7 @@ resource "bunnynet_dns_record" "mail_dmarc" {
   depends_on = [resend_domain_verification.mail]
 
   zone        = data.bunnynet_dns_zone.app.id
-  name        = local.dns.site.name == "" ? "_dmarc" : "_dmarc.${local.dns.site.name}"
+  name        = local.config.site_label == "" ? "_dmarc" : "_dmarc.${local.config.site_label}"
   type        = "TXT"
   value       = "v=DMARC1; p=reject;"
   ttl         = 300

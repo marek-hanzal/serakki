@@ -7,12 +7,7 @@
 		"mail": {
 			"region": "eu-west-1"
 		},
-		"dns": {
-			"site": {
-				"name": "dev",
-				"type": "PullZone"
-			}
-		}
+		"site_label": "dev"
 	},
 	"prod": {
 		"prefix": "serakki",
@@ -22,11 +17,6 @@
 		"mail": {
 			"region": "eu-west-1"
 		},
-		"dns": {
-			"site": {
-				"name": "",
-				"type": "PullZone"
-			}
-		}
+		"site_label": ""
 	}
 }

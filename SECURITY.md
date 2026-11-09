@@ -1,15 +1,15 @@
 # Security response and privacy operations
 
-Internal operating procedure, dated 2026-10-22. **Marek Hanzal** owns intake,
+Internal operating procedure, updated 2026-11-09. **Marek Hanzal** owns intake,
 assessment, reporting, user communication and the decision to publish a fix.
 Engineering and security review provide technical evidence; they do not take over
 that responsibility.
 
 This procedure covers official desktop Mini and Serakki distributions, including
-Studio, the packaged CLI, project MCP and bundled dependencies, and hosted Hub,
-Game, Studio, accounts and their supporting providers. Marek also handles privacy
-requests using the manual procedure below. Engineering supplies the exact current
-account, storage, deployment and provider evidence before an operation.
+Studio, the packaged CLI, project MCP and bundled dependencies, as well as the
+public website and inbound support mail. Marek also handles privacy requests
+using the manual procedure below. Engineering supplies exact deployment,
+storage and provider evidence before an operation.
 
 Public security contact: **support@serakki.dev**, as stated in [EULA.md](EULA.md).
 This file is internal to the private repository and is not an installer resource
@@ -39,21 +39,17 @@ or an additional customer support promise. [EULA.md](EULA.md),
    If unsure about the threshold, obtain timely technical/legal input without
    silently allowing a deadline to expire or waiting for a patch.
 
-## Hosted incidents
+## Website and support incidents
 
-1. Record the actual environment, Neon project/branch/deployment, Bunny zone and
-   affected account IDs. Confirm them against deployed configuration and provider
-   records; a workspace label alone is insufficient. Keep production separate
-   from a development investigation. Record what was observed, what is uncertain,
-   affected data and accounts, the timeline and the containment decision.
-2. Stop the affected access or operation. For an account, apply its native Auth
-   ban and revoke all its sessions; check that new protected requests and grant
-   issuance fail. Existing S3 and CDN grants remain usable until their own
-   expiry. The ordinary account-closure wait below is not emergency containment:
-   if exposure is continuing, assess provider-side restriction, affected-key
-   rotation or temporary service suspension, including impact on other accounts.
-   Preserve necessary evidence before destructive cleanup. Do not copy provider
-   secrets, active links or unrelated user content into an issue or public log.
+1. Record the exact environment, Bunny storage and pull zone, affected DNS or
+   publication, and any related Resend mail records. Check deployed configuration
+   and provider records. Record observations, uncertainty, affected data, the
+   timeline and the containment decision.
+2. Contain the affected access or publication. Where appropriate, remove the
+   affected public object, purge its CDN cache, or restrict and rotate the exact
+   compromised credential. Verify containment at the affected endpoint.
+   Preserve necessary evidence before cleanup and keep credentials, active links
+   and unrelated mail out of public reports.
 3. Establish whether personal data suffered accidental or unlawful destruction,
    loss, alteration, disclosure or access. Assess confidentiality, integrity and
    availability, including an incident at a provider. A provider alert, service
@@ -81,11 +77,10 @@ or an additional customer support promise. [EULA.md](EULA.md),
    evidence; do not infer an exception merely because data were hosted in Europe.
    These are service/security notices, independent of marketing subscriptions.
 7. Verify the correction, restore only the intended service and monitor the
-   affected boundary. Coordinate necessary action with Neon, Bunny, Resend or
-   Stripe through their authenticated support channels. Record follow-up actions
+   affected boundary. Coordinate necessary action with Bunny or Resend through their authenticated support channels. Record follow-up actions
    and close the case only after required notifications and verification.
 
-GDPR and CRA have separate scope, thresholds, clocks and recipients. A hosted
+GDPR and CRA have separate scope, thresholds, clocks and recipients. A website or mail
 incident does not automatically trigger CRA reporting. Assess any affected
 desktop product or remote processing necessary for its functions under the CRA
 section as well; one notification does not replace the other.
@@ -118,8 +113,7 @@ awareness/deadline timeline. Inform impacted users, and where appropriate all
 users, in a timely, risk-proportionate manner about the vulnerability or incident
 and necessary protective actions; do not automatically wait for a patch or final
 report.
-Select a channel that reaches affected desktop users, including those who no
-longer have a hosted account; do not assume a cloud-account notice reaches them.
+Select a channel that reaches affected desktop users for the specific distribution and version.
 
 ## Correction and closure
 
@@ -142,13 +136,12 @@ longer have a hosted account; do not assume a cloud-account notice reaches them.
 
 ## Privacy requests: intake and data access
 
-These steps implement [PRIVACY.md](PRIVACY.md), sections 13–14, and
-[TERMS.md](TERMS.md), section 10. They are internal operations, not a new public
-export feature or a promise of playtest migration, recovery or compatibility.
+See [PRIVACY.md](PRIVACY.md) for the published privacy information. Assess
+requests against the records actually held and keep case material private.
 
 1. Accept requests through **support@serakki.dev** or the published postal address;
    route a request received elsewhere to Marek without restarting its receipt
-   date. Record receipt, requested action, account identity, deadline and outcome
+   date. Record receipt, requested action, verified identity, deadline and outcome
    in a private case. A request need not mention GDPR. Respond without undue delay
    and normally within **one calendar month of receipt**. If complexity or number
    of requests justifies up to two further months, explain the extension and
@@ -156,143 +149,43 @@ export feature or a promise of playtest migration, recovery or compatibility.
    available complaint/judicial remedies within that month. The ordinary first
    copy and exercise of rights are free.
 2. Confirm identity proportionately before disclosing or deleting data. Prefer
-   verification using the existing account and control of its registered email;
-   a sender address alone can be spoofed. Ask for additional information only
+   verification appropriate to the correspondence or record in question. A sender
+   address alone can be spoofed. Ask for additional information only
    where needed to resolve reasonable doubt. Do not routinely request an ID,
    birth date, password or sign-in code, or require a licensed product to handle
    the request. Clarify whether the person wants a copy, correction, restriction,
-   portability, deletion or account closure; do not turn an access request into
+   portability or deletion; do not turn an access request into
    deletion. Preserve an applicable restriction or legal hold while assessing it.
-3. Establish the actual environment and exact account UUID. Before any deletion,
-   save its verified email, Stripe Customer ID and necessary provider/case links
-   privately. Recheck the deployed schema and the following current data owners:
+3. Inventory only records relevant to the request. Check support correspondence
+   and attachments in Resend, private case material, and relevant operational
+   records actually held by Bunny or Marek. Steam purchases and any reports
+   submitted directly to Steam have their own record owner. Desktop saves and
+   Studio projects live on the player's device. Check any diagnostics or project
+   files the player explicitly shared with support.
+4. For an access request, supply an intelligible copy and the applicable purposes,
+   categories, recipients, retention criteria, sources, safeguards and rights
+   information. Assess portability separately. Exclude reusable credentials and
+   other people's data and explain necessary redactions.
+5. Deliver to the verified recipient through a private channel. Delete temporary
+   copies after delivery and retain the minimal case evidence needed for
+   accountability.
 
-   | Owner | Request scope |
-   | --- | --- |
-   | Neon `auth.user`, `auth.account`, `auth.session` | Account/provider linkage and session metadata. |
-   | Neon `user_terms`, `stripe`, `product`, `entitlement`, `user_download`, `user_notice`, `mail_subscription`, `rate_limit` | Accepted-terms time, current Customer/product/feature bindings, first download requests, original paid document identifiers/hashes and first notice-display time, optional subscriptions and account request budget. |
-   | Neon `auth.verification`, `auth.rate` | Email-keyed OTP records and `auth/mail/` plus SHA-256 of the normalized email. These have no account foreign key. Do not include shared unrelated budgets. |
-   | Bunny private user zone | Every object beneath the exact `<account-uuid>/` prefix: saves, preferences, Studio projects, Notes, resources and unreferenced leftovers. |
-   | Bunny private contract records | Exact `contracts/<account-uuid>/` prefix: Checkout drafts and original purchase confirmations. This is separate from writable user files and remains accessible to the owner without a game licence. |
-   | Stripe | The exact linked Customer and relevant purchase/transaction records, if any. |
-   | Resend and support records | Relevant sent/received account and support messages, attachments, delivery information and any case material still held by Marek. |
-   | Operational providers | Relevant identifiable request/security records actually held or available; obtain provider assistance where necessary. Do not invent records or match unrelated people merely by a shared IP. |
+## Erasure and retained records
 
-4. For an access request, collect only that person's records. Supply an
-   intelligible copy, including relevant session metadata, and the applicable
-   purposes, categories, actual recipients, retention criteria, sources,
-   safeguards and rights information. Use the current Privacy Policy as the
-   starting explanation and add the facts specific to the request. Assess
-   portability under its own conditions and provide a commonly used,
-   machine-readable format where required. Address any applicable content
-   retrieval rights separately from GDPR personal-data access.
-5. Export account records as readable JSON/CSV and requested hosted files with
-   their original paths/bytes and an inventory. List the entire exact Bunny
-   prefix with pagination; a project's manifest omits orphaned files and other
-   namespaces. Distinguish Bunny's directory entries from downloadable files.
-   Include the separately stored `contracts/<account-uuid>/` records when relevant.
-   Supply the original `contract.html`, not regenerated current terms. If account
-   access is banned, closed or otherwise unavailable, verify the requester and
-   provide the existing copy through the same private support channel. A game
-   licence is not required. Do not send another person's order or reusable token.
-   Exclude reusable credentials, OTP values, secrets and other people's data,
-   while supplying intelligible metadata and explaining necessary
-   redactions. Check that the archive contains no unrelated account, active
-   session token, signed access URL or infrastructure credential.
-6. Deliver only to the verified recipient through an appropriate private channel,
-   with expiring access where a download link is used. Confirm receipt or record
-   the delivery outcome. Delete temporary export copies and scratch credentials
-   after their purpose ends. Keep only the minimal case evidence needed to
-   demonstrate handling, with its purpose and deletion/review criterion.
+Complete any requested access copy before erasure unless the requester specifies
+otherwise. Identify the exact records and preserve only what an applicable legal
+obligation or claim requires. Record the purpose, access restriction and review
+criterion for retained records.
 
-## Account closure and erasure
+Remove eligible support messages, attachments and working copies. Ask the
+relevant provider for assistance where needed and assess recipient notifications
+under Article 19. Verify the outcome and explain any remaining records or
+provider limitations. Keep a minimal restricted record so a later restore can
+reconcile completed erasures before restored records become available.
 
-1. Explain that closure ends hosted access and account-linked downloads. If the
-   person wants a lawfully available desktop copy or other retrievable content,
-   arrange that before closure where appropriate. Do not make exercise of the
-   erasure right conditional on downloading anything or waive an independent
-   desktop license. If both access and erasure were requested, complete the copy
-   before destroying it, unless the person clearly requests otherwise.
-2. Decide whether any narrowly identified data must remain for a legal obligation
-   or claim. Record the data, reason, access restriction and retention/review
-   criterion; do not retain the whole account as a precaution. Preserve necessary
-   evidence outside the operational rows before their cascade deletion. Refer
-   real purchase/refund disputes for their own assessment; deleting a Customer
-   or account must not silently cancel an unrelated lawful entitlement or remedy.
-3. In the verified database, ban the exact account with no scheduled ban expiry
-   and revoke **all** its sessions. Verify that protected requests and new file
-   grants are refused. Account-scoped admission checks the live ban; clearing a
-   browser cookie alone is insufficient. Keep the account blocked until cleanup
-   is complete. Do not rotate a shared storage key just to close one account.
-4. Let already admitted signing work and in-flight transfers settle, then record
-   the grant-issuance cutoff. Existing S3 operations and CDN reads currently last
-   at most **one hour**; other operations have shorter lifetimes. Wait out the
-   longest possibly issued lifetime from that cutoff, plus any transfer still
-   settling, before final storage cleanup. Expiry does not abort an upload
-   already in progress. A shorter wait is justified only by evidence of every
-   issued capability for a controlled fixture, not by guessing what a real user
-   clicked. Recheck these limits against
-   [the file signer](src/user-data/fx/createUserDataFileSignerFx.ts) and
-   [the CDN grant issuer](src/resource-delivery/fx/issueBunnyDirectoryAccessFx.ts)
-   before using them.
-5. List and delete all objects under the exact UUID plus trailing slash in the
-   verified private Bunny zone, including orphaned media and all listing pages.
-   Never delete a whole zone, an email-derived prefix or a distribution channel.
-   Remove empty directory entries and the account directory as well; Bunny
-   listings can include these alongside files. Re-list to zero after transfers
-   settle and verify a known former file is no longer retrievable through the
-   affected delivery paths. Retry and record
-   failures; do not declare completion while uploads can recreate objects.
-   Separately review `contracts/<account-uuid>/`: return any requested original
-   confirmations before closure, remove abandoned drafts when no longer needed,
-   and retain only precisely identified contract records still required for an
-   applicable legal obligation or claim. Record the purpose and review/deletion
-   criterion under step 2. Otherwise erase that exact prefix and verify absence.
-   Ordinary project/save deletion must not remove these contractual records.
-6. Review the recorded Stripe Customer in the correct account/mode. When it is no
-   longer needed, delete that exact Customer and verify `deleted: true`.
-   Stripe retains a retrievable deleted-Customer identity/history; this is not
-   proof that all payment, accounting or provider records were erased. Do not
-   delete shared Products, Prices or a sandbox. For retained transactions or
-   insufficient provider controls, resolve the necessary provider/privacy action
-   and explain the actual retention rather than promising complete erasure.
-7. Delete the exact `auth.user` UUID after confirming its recorded identity and
-   any required retained evidence. Current foreign keys cascade to
-   `auth.account`, `auth.session`, `user_terms`, `stripe`, `product`,
-   `entitlement`, `user_download`, `user_notice`, `mail_subscription` and `rate_limit`.
-   **Verify zero matching rows**; the schema is the authority, not this list.
-   Separately remove applicable email-keyed OTP verification and mail-budget
-   rows, using exact identifiers from the current Auth implementation. Do not
-   clear shared `auth.rate` entries. Coordinate the final OTP cleanup with Auth's
-   per-email transaction lock if concurrent sign-in is possible:
-   `pg_advisory_xact_lock(hashtextextended('serakki/auth/otp/' || lower(email), 0))`
-   in the same transaction as the final account/OTP cleanup, with the verified
-   email supplied as a parameter. Check
-   [the Auth owner](src/authentication/fx/createHostedAuthFx.ts) for current
-   identifiers and lock ownership. A later fresh
-   registration has a new identity and must not be deleted by a repeated
-   email-based cleanup.
-8. Remove unnecessary associated support messages, attachments and local working
-   copies; arrange provider assistance for data processed for Serakki that cannot
-   be handled directly. Notify recipients of erasure/restriction where Article 19
-   requires it, recording any applicable exception. Distinguish processing by
-   Serakki's providers from a store/provider's independently retained records.
-9. Confirm the old account cannot obtain new protected grants, its sessions and
-   related rows are gone and its exact live storage prefix stays empty. Record
-   any failure, remaining lawful data, provider action or backup limitation.
-   Tell the requester what was completed and what remains, with reason and
-   retention criterion. Do not say all provider backups were immediately erased.
-   Keep a minimal restricted deletion record so a later restore repeats completed
-   erasures **before** restored data or access is made available. Reconcile
-   provider backup lifecycles with the case; a configured Neon restore window is
-   not a universal provider-erasure deadline.
-
-For development verification, use disposable identities and small synthetic
-objects in the actual development resources. Record targets and before/after
-evidence under private `.out/` files, preserve unrelated accounts/prefixes, and
-remove the export, test data and temporary capabilities afterwards. Generated
-evidence is not committed. No production reset or real-user notification is part
-of that rehearsal.
+For records from the retired web product, verify what is actually still held
+before taking any provider action. The old operating procedure is available at
+[the pre-retirement checkpoint](https://github.com/marek-hanzal/serakki/blob/ancient/serakki-before-cloud-retirement/SECURITY.md).
 
 ## Authority
 
@@ -308,5 +201,3 @@ of that rehearsal.
 - [EDPB: personal-data breaches](https://www.edpb.europa.eu/sme/assess-the-risks/data-breaches_en)
   and [individuals' rights](https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en).
 - [ÚOOÚ: breach reporting](https://uoou.gov.cz/profesional/poruseni-zabezpeceni-osobnich-udaju).
-- [Stripe: Customer deletion](https://docs.stripe.com/api/customers/delete):
-  irreversible deletion, subscription effects and retained deleted-Customer history.

@@ -31,7 +31,6 @@ Effect.gen(function* () {
 	Object.assign(process.env, toolchain, {
 		SERAKKI_BUILD_TARGET: "site",
 		SERAKKI_APP_ORIGIN: props.origin,
-		SERAKKI_ASSET_ORIGIN: props.origin,
 	});
 	const result = yield* buildWebApplicationFx(props);
 	yield* Console.log(JSON.stringify(result));

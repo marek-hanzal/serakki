@@ -28,32 +28,32 @@ provider "script" {}
 provider "resend" {}
 
 locals {
-  config  = jsondecode(file("${path.module}/../workspace.json"))[terraform.workspace]
-  dns     = local.config.dns
-  name    = "${local.config.prefix}-${terraform.workspace}"
-  public  = toset(["site"])
-  storage = local.public
-  hosts   = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
+  config    = jsondecode(file("${path.module}/../workspace.json"))[terraform.workspace]
+  name      = "${local.config.prefix}-${terraform.workspace}"
+  site_keys = toset(["site"])
+  site_host = local.config.site_label == "" ? local.config.domain : "${local.config.site_label}.${local.config.domain}"
 }
 
 output "environment" {
-  description = "Public addresses for this environment; every static CDN zone receives DNS/TLS bindings."
+  description = "Public address for this workspace."
   value = {
-    name  = terraform.workspace
-    hosts = local.hosts
+    name = terraform.workspace
+    hosts = {
+      site = local.site_host
+    }
   }
 }
 
 output "storage" {
   description = "Public website storage and pull zone metadata without credentials."
   value = {
-    for key, zone in bunnynet_storage_zone.app : key => {
-      id       = zone.id
-      bucket   = zone.name
-      endpoint = zone.hostname_s3
+    site = {
+      id       = bunnynet_storage_zone.app["site"].id
+      bucket   = bunnynet_storage_zone.app["site"].name
+      endpoint = bunnynet_storage_zone.app["site"].hostname_s3
       region   = local.config.region
-      pullzone = try(bunnynet_pullzone.public[key].id, null)
-      cdn      = try("https://${bunnynet_pullzone.public[key].name}.${bunnynet_pullzone.public[key].cdn_domain}", null)
+      pullzone = bunnynet_pullzone.public["site"].id
+      cdn      = "https://${bunnynet_pullzone.public["site"].name}.${bunnynet_pullzone.public["site"].cdn_domain}"
     }
   }
 }

@@ -61,7 +61,7 @@ clean_desktop() {
 }
 
 native_build_environment() {
-	unset SERAKKI_BUILD_TARGET SERAKKI_APP_ORIGIN SERAKKI_ASSET_ORIGIN
+	unset SERAKKI_BUILD_TARGET SERAKKI_APP_ORIGIN
 }
 
 prepare_native_website() (
@@ -1306,7 +1306,6 @@ check() {
 _web_local_environment() {
 	export SERAKKI_BUILD_TARGET=site
 	export SERAKKI_APP_ORIGIN=http://127.0.0.1:4173
-	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
 }
 
 # @cmd Build the static public site into the shared disposable web output
@@ -1394,8 +1393,6 @@ _infra_setup_key() {
 			printf '\n' >&2
 			if [[ -z "$key" ]]; then continue; fi
 		fi
-		# Publishable keys configure Stripe.js; they cannot authorize management API probes.
-		if [[ -z "$url" ]]; then break; fi
 		# curl receives credentials only on stdin; neither API bodies nor keys enter diagnostics.
 		status="$(printf 'header = %s\n' "$(printf '%s%s' "$header" "$key" | jq -Rs .)" |
 			curl -q --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 \
@@ -1415,7 +1412,7 @@ _infra_setup_key() {
 }
 
 _infra_setup_credentials() {
-	local org selection name label url header
+	local selection name label url header
 	_infra_setup_identity || return $?
 	_infra_secrets='{}'
 	if [[ -e "infra/secrets.$environment.enc.json" ]]; then
@@ -1488,7 +1485,7 @@ _infra_app_exec() {
 	local workspace="$1" command
 	shift
 	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
-	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY STRIPE_SECRET_KEY STRIPE_API_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+	sops exec-env "infra/secrets.$environment.enc.json" "unset TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
 _infra_preflight() (
@@ -1518,9 +1515,9 @@ _infra_setup() {
 	_infra_setup_credentials || return $?
 	_infra_setup_state || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
-	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap init -reconfigure -backend-config=.backend.s3.tfbackend" || return $?
+	sops exec-env "infra/secrets.$environment.enc.json" "unset RESEND_API_KEY; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap init -reconfigure -backend-config=.backend.s3.tfbackend" || return $?
 	_infra_require_backend || return $?
-	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap apply" || return $?
+	sops exec-env "infra/secrets.$environment.enc.json" "unset RESEND_API_KEY; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap apply" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
@@ -1643,7 +1640,6 @@ infra-unlock() (
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	local config source version repository release platform expected binary asset download cache cache_stage archive_url archive_hash archive_binary
 	platform="$(_infra_provider_platform)" || return $?
 	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download" "$download.zip"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
@@ -1713,7 +1709,6 @@ infra-lock() (
 	_infra_no_arguments infra-lock "$@"
 	local directory root platform source
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	_infra_provider_config || return $?
 	platform="$(_infra_provider_platform)" || return $?
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
@@ -1878,7 +1873,6 @@ _infra_require_secrets() {
 		return 1
 	fi
 	_infra_sops_identity || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY TF_VAR_state_zone_id
 }
 
 _infra_sops_identity() {
@@ -1891,12 +1885,13 @@ _infra_sops_identity() {
 
 _infra_environment() {
 	local name
-	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_prepared TF_VAR_build_environment TF_VAR_publish_binaries TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
-	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS
+	# Credentials exported for other projects must not reach provider subprocesses.
+	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@} ${!NEON_@} ${!STRIPE_@} ${!TF_VAR_stripe@} ${!SERAKKI_AUTH_@}; do
+		unset "$name"
+	done
+	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY RESEND_API_KEY
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL
+	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY SERAKKI_PREMIUM_KEY SERAKKI_USER_DATA_KEY
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 	# Bunny uses SigV4 payload hashes; optional SDK trailer checksums break multipart state uploads.

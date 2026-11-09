@@ -1,8 +1,6 @@
 # Serakki End User License Agreement
 
-<!-- @PLAYTEST Review phase access and desktop-build support clauses at closure; preserve rights already granted. -->
-
-Version: 2026-10-22.2
+Version: 2026-11-09
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 
@@ -16,19 +14,13 @@ This agreement is between you and Marek Hanzal, a self-employed individual (sole
 
 The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. A base Serakki purchase licenses the full desktop Game, its included Studio and the game content stated in its offer. This agreement does not grant access to the desktop full game, its Studio or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
 
-During the announced playtest, I grant free use of the complete current Serakki product under the [Playtest Terms](https://serakki.dev/legal/playtest): Mini, the full Serakki game and its world, and Studio, including their desktop and cloud features. No purchase is required for that playtest permission. The Playtest Terms form part of the playtest agreement when supplied and accepted with this EULA.
-
-You may keep and continue using official desktop playtest builds you lawfully obtained under this agreement, including the full game and its Studio. That permission does not expire merely because the playtest ends. Voluntary support for those builds ends with the playtest as described in section 8. This permission does not include continued cloud access or a right to new builds, updates, Early Access or the final release. Mini and any separately obtained license retain their own terms.
-
-The hosted Hub, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/legal/terms), which govern accounts and hosted access. Where offered, browser play, cloud saves and hosted Studio storage are supplementary functions provided without an additional charge. A software license does not promise unlimited hosted resources or cloud operation for the duration of that license. Hosted functions may be limited, suspended or discontinued under the Terms of Service, subject to express commitments and mandatory law.
-
-A Serakki account is free. Individual Serapacks retain their own access terms in either runtime: Mini is free; the full Serakki world and other paid content require the relevant valid license. Hosting without an additional fee does not make that content free. Studio is included with Serakki and is not sold separately. Browser Studio access requires the corresponding entitlement on your account; playing a different Serapack does not, by itself, grant that access. A desktop or store purchase provides eligibility for hosted access only where expressly stated in its offer. Browser access requirements do not remove the Studio entitlement included with a lawfully obtained desktop full-game edition.
+The [Playtest Terms](https://serakki.dev/legal/playtest) describe the permissions for earlier official desktop playtest builds. You may keep and continue using a desktop playtest build you lawfully obtained, including the full game and its Studio where included, under the terms applicable to that copy. Voluntary support for those builds is described in section 8. An earlier playtest copy does not grant access to new builds, Early Access or the final release. Mini and separately obtained licenses retain their own terms.
 
 The interactive Boards and limited Studio preview on my website are free to use within the functionality offered there as part of the product presentation. Using them does not grant an entitlement to the installed full game, its Studio, paid content or reuse of official assets.
 
 ## 2. Accepting this agreement
 
-Read this agreement before registering for a Serakki account or downloading, installing or using the Software. Registration includes an explicit acceptance step linking to this agreement, the Terms of Service and, during the playtest, the Playtest Terms. Account-based downloads are provided after that acceptance. Where a separate acceptance step is provided by an installer, application or authorized store, acceptance occurs through that step. Merely visiting my website or receiving an unsolicited copy does not constitute acceptance.
+Read this agreement before obtaining, installing or using the Software. Where a separate acceptance step is provided by an authorized store, installer or application, acceptance occurs through that step. Merely visiting my website or receiving an unsolicited copy does not constitute acceptance.
 
 This agreement is intended to accompany the Software from its first public distribution. It binds you only when supplied and accepted as described above. Publishing it does not retroactively establish acceptance for an earlier download or replace any terms already governing your copy.
 
@@ -38,7 +30,7 @@ If you do not agree, do not proceed with the download, installation or use. If y
 
 Subject to this agreement and your lawful entitlement, I grant you a limited, non-exclusive license to install and use the Software on computers you own or control for your personal use, the authoring and sharing activities permitted in section 6, and the media uses permitted in section 7. You may make copies reasonably necessary for installation, use and personal backup. These permissions do not authorize making the Software available to other people. Store features expressly permitted by the applicable store terms, and rights that mandatory law grants you, remain available.
 
-For the browser applications, the permission to use the Software applies within the hosted Service and the scope of your relevant entitlement; it does not grant a right to download, self-host or redistribute the Service. Your Studio entitlement permits the authoring features included in your Serakki edition, without granting rights to extract or reuse official Serapack resources. Serakki includes its base world and Mini; additional paid Serapacks or DLC require their own valid entitlements unless expressly included in the applicable offer.
+Your Studio entitlement permits the authoring features included in your Serakki edition, without granting rights to extract or reuse official Serapack resources. Serakki includes its base world and Mini; additional paid Serapacks or DLC require their own valid entitlements unless expressly included in the applicable offer.
 
 The Software is licensed, not sold. All rights in my code, artwork, music, sound effects, game content, names and other protected materials remain with me or the respective rights holders. No rights are granted beyond those expressly stated here or required by law. Public access to a source repository does not grant a license to build, run or distribute that source; its separate repository license governs those materials.
 
@@ -54,7 +46,7 @@ Except for the inspection activities above, supported features below, prior writ
 
 You must not upload, mirror, host, bundle, sell, rent, sublicense, give away or otherwise redistribute the Software, whether unchanged or modified, including Mini installers, portable archives, updates and paid content. Mini being free does not grant redistribution rights. This restriction does not prohibit your permitted personal backups, authorized store features or transfers that mandatory law requires me to allow.
 
-The official download entry points for Mini are https://serakki.dev and the official Serakki Mini Steam store page. To share Mini, link people to one of these entry points so they receive the applicable legal information. Do not share direct installer or portable-archive links, or a GitHub Releases page as an alternative download entry point, because these bypass the official entry process. Hosting, including GitHub, used by download links on my website is an authorized delivery channel. Obtain the desktop full game from me, through Steam or another distributor expressly authorized by me. Obtaining a copy elsewhere does not establish acceptance or grant permissions beyond this agreement or mandatory law.
+Steam is the distribution channel for public desktop releases of Serakki Mini and the full game. To share Mini, link to its official Steam store page so people receive the applicable legal information. Do not redistribute installers, portable archives or the Software itself except as this agreement or mandatory law permits. Earlier official copies remain governed by the terms under which you obtained them.
 
 ## 6. Community Serapacks, your content and supported tools
 
@@ -117,7 +109,7 @@ If you obtain the Software through Steam, the Steam Subscriber Agreement and app
 
 This license continues while you comply with this agreement and have a lawful entitlement. You may end it by stopping use and deleting your copies, without giving up rights in your own original content. For a material breach, I may terminate this license by notice, after a reasonable opportunity to remedy a breach that can be remedied, subject to mandatory law. Termination does not remove statutory remedies or authorize me to restrict an unrelated store account.
 
-A hosted-account restriction or the closure of hosted functions does not, by itself, terminate your license to use a lawfully obtained desktop copy, including its licensed content and Studio where included. Any withdrawal, refund or termination affecting that license must have its own applicable contractual or legal basis.
+A lawfully obtained desktop copy retains its licensed content and Studio where included. Any withdrawal, refund or termination affecting that license must have its own applicable contractual or legal basis.
 
 A payment dispute or chargeback decision does not, by itself, terminate this license. Any separate termination remains subject to the applicable grounds and notice requirements in this agreement and law.
 

@@ -41,20 +41,14 @@ it("does not overwrite a native pause with an older initial read and retires its
 	await subscribed;
 	expect(listenerFn.mock.calls).toEqual([
 		[
-			{
-				system: true,
-				viewport: false,
-			},
+			true,
 		],
 	]);
 	notifyFn({
 		revision: 2,
 		paused: false,
 	});
-	expect(listenerFn).toHaveBeenLastCalledWith({
-		system: false,
-		viewport: false,
-	});
+	expect(listenerFn).toHaveBeenLastCalledWith(false);
 	await Effect.runPromise(Scope.close(scope, Exit.void));
 	expect(unsubscribeFn).toHaveBeenCalledOnce();
 });

@@ -16,15 +16,11 @@ export const bindGameWorkerHostFx = Effect.fn("bindGameWorkerHostFx")(function* 
 	}).pipe(Effect.ensuring(Scope.close(scope, Exit.void)));
 	yield* Effect.addFinalizer(() => retireFx);
 	yield* lifecycle
-		.subscribeSimulationPauseFx((state) => {
+		.subscribeSimulationPauseFx((paused) => {
 			if (!active) return;
-			pending = Promise.all([
-				game.setPauseReasonFn("system", state.system),
-				game.setPauseReasonFn("viewport", state.viewport),
-			]).then(
-				() => undefined,
-				(cause: unknown) => game.failStopFn("host", cause),
-			);
+			pending = game
+				.setPauseReasonFn("system", paused)
+				.catch((cause: unknown) => game.failStopFn("host", cause));
 		})
 		.pipe(Scope.provide(scope));
 	yield* Effect.promise(() => pending);

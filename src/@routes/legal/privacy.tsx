@@ -7,7 +7,7 @@ export const Route = createFileRoute("/legal/privacy")({
 		const pageHead = readPageHeadFn(
 			"/legal/privacy/",
 			"Privacy Policy — Serakki",
-			"Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support.",
+			"Privacy information for the Serakki website, browser previews, desktop games and support.",
 		);
 		return {
 			...pageHead,

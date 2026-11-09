@@ -24,7 +24,7 @@ export default defineConfig(({ command }) => {
 		base:
 			command === "serve"
 				? "/"
-				: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
+				: `${(process.env.SERAKKI_APP_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
 		server: {
 			host: "127.0.0.1",
 			watch: {
@@ -109,7 +109,6 @@ export default defineConfig(({ command }) => {
 					),
 					"/",
 					"/legal/license",
-					"/legal/terms",
 					"/legal/privacy",
 					// @PLAYTEST Review prerendering together with the phase route and archived legal documents.
 					"/legal/playtest",

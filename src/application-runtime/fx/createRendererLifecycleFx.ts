@@ -25,10 +25,7 @@ export const createRendererLifecycleFx = Effect.fn("createRendererLifecycleFx")(
 					const updateFn = (state: { revision: number; paused: boolean }) => {
 						if (state.revision <= revision) return;
 						revision = state.revision;
-						listenerFn({
-							system: state.paused,
-							viewport: false,
-						});
+						listenerFn(state.paused);
 					};
 					yield* Effect.acquireRelease(
 						Effect.try({

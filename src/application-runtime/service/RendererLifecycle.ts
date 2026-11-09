@@ -6,7 +6,7 @@ export interface RendererLifecycle {
 	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError, never>;
 	readonly waitUntilVisibleFx: Effect.Effect<number, RendererLifecycleError, never>;
 	readonly subscribeSimulationPauseFx: (
-		listenerFn: (state: { readonly system: boolean; readonly viewport: boolean }) => void,
+		listenerFn: (paused: boolean) => void,
 	) => Effect.Effect<void, RendererLifecycleError, Scope.Scope>;
 	readonly subscribeSystemPauseFx: (
 		listenerFn: () => void,

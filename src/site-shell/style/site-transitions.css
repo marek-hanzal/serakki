@@ -19,9 +19,7 @@
 }
 :root:active-view-transition-type(serakki-site)::view-transition-group(root),
 :root:active-view-transition-type(serakki-site)::view-transition-old(root),
-:root:active-view-transition-type(serakki-site)::view-transition-new(root),
-/* Account documents keep the same scene and paper; only the named form changes. */
-:root:active-view-transition-type(serakki-account)::view-transition-new(root) {
+:root:active-view-transition-type(serakki-site)::view-transition-new(root) {
 	animation: none;
 	opacity: 1;
 }

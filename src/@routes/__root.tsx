@@ -34,7 +34,7 @@ export const Route = createRootRouteWithContext<RootContext>()({
 				name: "viewport",
 				content: "width=device-width, initial-scale=1",
 			},
-			// Only the landing and account entry leaves opt into indexing, including in the SPA shell.
+			// Public documents opt into indexing explicitly, including in the SPA shell.
 			{
 				name: "robots",
 				content: "noindex",

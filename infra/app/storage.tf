@@ -1,5 +1,5 @@
 resource "bunnynet_storage_zone" "app" {
-  for_each = local.storage
+  for_each = local.site_keys
 
   name                = "${local.name}-web"
   region              = upper(local.config.region)
@@ -16,7 +16,7 @@ resource "bunnynet_storage_zone" "app" {
 }
 
 resource "bunnynet_pullzone" "public" {
-  for_each = local.public
+  for_each = local.site_keys
 
   name                          = bunnynet_storage_zone.app[each.key].name
   block_post_requests           = true
@@ -52,7 +52,7 @@ resource "bunnynet_pullzone_edgerule" "cdn_immutable" {
     { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "public, max-age=31536000, immutable", parameter3 = null },
   ]
   triggers = [
-    { type = "Url", match_type = "MatchAny", patterns = ["https://${local.hosts.site}/assets/*", "https://${bunnynet_pullzone.public["site"].name}.${bunnynet_pullzone.public["site"].cdn_domain}/assets/*"], parameter1 = null, parameter2 = null },
+    { type = "Url", match_type = "MatchAny", patterns = ["https://${local.site_host}/assets/*", "https://${bunnynet_pullzone.public["site"].name}.${bunnynet_pullzone.public["site"].cdn_domain}/assets/*"], parameter1 = null, parameter2 = null },
     { type = "StatusCode", match_type = "MatchAny", patterns = ["200", "206", "304"], parameter1 = null, parameter2 = null },
   ]
 }
