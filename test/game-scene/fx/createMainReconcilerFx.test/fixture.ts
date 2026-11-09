@@ -560,7 +560,6 @@ export const createReconcilerHarness = ({
 			readPaletteFn: (): ScenePalette => ({
 				accent: 0,
 				danger: 0,
-				line: 0,
 				overlay: 0x231c2d,
 			}),
 			textures: {

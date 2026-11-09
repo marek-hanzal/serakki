@@ -20,7 +20,6 @@ import type { ScenePalette } from "~/tile-rendering/type/ScenePalette";
 export const palette: ScenePalette = {
 	accent: 0xff00ff,
 	danger: 0,
-	line: 0,
 	overlay: 0,
 };
 export const createItemFn = (artworkScale: number): TileActorItem => ({

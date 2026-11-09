@@ -34,7 +34,6 @@ export const readScenePaletteFx = Effect.fn("readScenePaletteFx")((host: HTMLEle
 			return {
 				accent: yield* readResolvedCssColorFx(probe, context, "--ak-accent"),
 				danger: yield* readResolvedCssColorFx(probe, context, "--ak-danger"),
-				line: yield* readResolvedCssColorFx(probe, context, "--ak-line"),
 				overlay: yield* readResolvedCssColorFx(probe, context, "--ak-overlay"),
 			};
 		}).pipe(Effect.ensuring(Effect.sync(() => probe.remove())));

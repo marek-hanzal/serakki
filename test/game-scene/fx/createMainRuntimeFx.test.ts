@@ -80,6 +80,7 @@ const teardownOrder = [
 	"drop-presentation",
 	"grab",
 	"ghosts",
+	"graphics",
 	"background",
 	"board-ao",
 	"lighting",
@@ -366,6 +367,8 @@ describe("main scene ownership", () => {
 					Effect.andThen(Deferred.await(release)),
 				);
 				const runtime = yield* createFx();
+				state.graphicsListeners.forEach((listenerFn) => listenerFn());
+				expect(state.refreshLighting).toHaveBeenCalledOnce();
 				const closer = yield* Effect.forkChild(runtime.closeFx);
 				yield* Deferred.await(entered);
 				const dropAdmissionClosed = state.closed.includes("submission");
@@ -380,6 +383,8 @@ describe("main scene ownership", () => {
 				yield* Fiber.join(joined);
 				expect(dropAdmissionClosed).toBe(true);
 				expect(state.closed).toEqual(teardownOrder);
+				state.graphicsListeners.forEach((listenerFn) => listenerFn());
+				expect(state.refreshLighting).toHaveBeenCalledOnce();
 				expect(state.textureClose).not.toHaveBeenCalled();
 				yield* runtime.closeFx;
 				expect(state.closed).toEqual(teardownOrder);

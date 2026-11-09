@@ -195,15 +195,6 @@ vi.mock("~/tile-rendering/fx/createTextureStoreFx", async () => {
 			}),
 	};
 });
-vi.mock("~/tile-rendering/fx/readScenePaletteFx", async () => {
-	const { Effect } = await import("effect");
-	return {
-		readScenePaletteFx: () =>
-			Effect.succeed({
-				line: 0,
-			}),
-	};
-});
 vi.mock("~/tile-rendering/fx/createLightFieldFx", () => ({
 	createLightFieldFx: () =>
 		Effect.succeed({

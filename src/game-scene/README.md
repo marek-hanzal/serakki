@@ -211,7 +211,7 @@ ordinary React overlays outside the canvas. There is no DOM gameplay mirror.
 
 [drawMaskFx](fx/drawMaskFx.ts) builds the real shallow floor from the authored rounded rectangle
 or enabled cell spans, including internal holes. [createMainSurfaceFx](fx/createMainSurfaceFx.ts)
-owns that geometry, retained actor groups, optional grid lines and native raycasting. Artwork
+owns that geometry, retained actor groups and native raycasting. Artwork
 is an upright alpha-cut plane. The baked albedo alpha bounds determine its visible horizontal
 center and bottom. That point uses the shared
 [tileArtworkGroundAnchor](../tile-rendering/constant/tileArtworkGroundAnchor.ts) at

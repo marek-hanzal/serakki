@@ -25,7 +25,6 @@ import type { ArtworkBounds } from "~/tile-rendering/type/ArtworkBounds";
 const palette = {
 	accent: 0xf05bb8,
 	danger: 0,
-	line: 0,
 	overlay: 0,
 } satisfies ScenePalette;
 

@@ -1,6 +1,5 @@
 export interface ScenePalette {
 	readonly accent: number;
 	readonly danger: number;
-	readonly line: number;
 	readonly overlay: number;
 }

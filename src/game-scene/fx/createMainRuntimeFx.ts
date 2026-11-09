@@ -62,10 +62,9 @@ interface CreateMainRuntimeProps {
 	) => void | PromiseLike<void>;
 	readonly onRejectedDropFn?: () => void;
 	readonly textures: TextureStore;
-	readonly showGridLines?: boolean;
 	readonly reveal?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
-	readonly graphics?: {
+	readonly graphics: {
 		readonly readFn: () => GraphicsSettingsSchema.Type;
 		readonly subscribeFn: (onChangeFn: () => void) => () => void;
 	};
@@ -86,7 +85,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	onActivateFn,
 	onRejectedDropFn,
 	textures,
-	showGridLines,
 	reveal = false,
 	onCaptureDiagnosticFn,
 	graphics,
@@ -227,7 +225,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const surface = yield* Effect.uninterruptibleMask((restoreFx) =>
 			restoreFx(
 				createMainSurfaceFx({
-					showGridLines,
 					application,
 					dropFeedback,
 					game,
@@ -276,7 +273,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				sourceIndex,
 				captureBackgroundFx: (samples) =>
 					backgroundOwner?.captureFx(samples) ?? Effect.succeed([]),
-				readGraphicsSettingsFn: graphics?.readFn,
+				readGraphicsSettingsFn: graphics.readFn,
 				surfaceLighting: {
 					sources: artworkLights,
 					readSettingsFn: () => defaultSurfaceSettings,
@@ -293,7 +290,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				readLayoutFn: surface.readLayoutFn,
 				readGeometryFn: surface.readGeometryFn,
 				readColorFn: () => lightingOwner.readFn().boardOcclusionColor,
-				readEnabledFn: () => graphics?.readFn().shadows ?? true,
+				readEnabledFn: () => graphics.readFn().shadows,
 			}),
 		);
 
@@ -315,10 +312,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					getResourceUrlFn: game.getResourceUrlFn,
 				}),
 		);
-		if (graphics !== undefined) {
-			const unsubscribeFn = graphics.subscribeFn(() => runSyncFn(lightingOwner.refreshFx));
-			registerRollbackFn(Effect.sync(unsubscribeFn));
-		}
+		const unsubscribeGraphicsFn = graphics.subscribeFn(() => runSyncFn(lightingOwner.refreshFx));
+		registerRollbackFn(Effect.sync(unsubscribeGraphicsFn));
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
 		const dragOriginGhosts = yield* acquireOwnerFx(
 			createDragOriginGhostsFx({

@@ -2,11 +2,8 @@ import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { Effect } from "effect";
 import { match, P } from "ts-pattern";
 import {
-	BufferAttribute,
 	BufferGeometry,
 	Group,
-	LineBasicMaterial,
-	LineSegments,
 	Mesh,
 	MeshBasicMaterial,
 	MeshBasicNodeMaterial,
@@ -31,7 +28,6 @@ import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
-import { readSpaceCellsFn } from "~/space/fn/readSpaceCellsFn";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 import type { SpaceGeometry } from "~/space/type/SpaceGeometry";
 
@@ -41,7 +37,6 @@ interface CreateMainSurfaceProps {
 	readonly game: Pick<GameEngine, "config">;
 	readonly initialBoard: GameViewSchema.Board;
 	readonly palette: ScenePalette;
-	readonly showGridLines?: boolean;
 }
 
 /** Owns main-scene geometry, layers, masks, hit testing and drop feedback paint. */
@@ -52,7 +47,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 		game,
 		initialBoard,
 		palette: initialPalette,
-		showGridLines,
 	}: CreateMainSurfaceProps) =>
 		Effect.gen(function* () {
 			const actorStore = yield* MainActorStore;
@@ -98,20 +92,9 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			// The world bitmap and optical Glow read this silhouette in their respective targets.
 			topMask.layers.enable(1);
 			topMask.visible = false;
-			const grid = new LineSegments(
-				new BufferGeometry(),
-				new LineBasicMaterial({
-					color: palette.line,
-					transparent: true,
-					opacity: 0.55,
-					depthWrite: false,
-				}),
-			);
-			grid.visible = showGridLines === true;
 			boardPresentationLayer.add(
 				ground,
 				topMask,
-				grid,
 				dropFeedback.container,
 				boardActorLayer,
 				transientActorLayer,
@@ -294,8 +277,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					Effect.ensuring(Effect.sync(() => ground.geometry.dispose())),
 					Effect.ensuring(Effect.sync(() => topMask.geometry.dispose())),
 					Effect.ensuring(Effect.sync(() => topMask.material.dispose())),
-					Effect.ensuring(Effect.sync(() => grid.geometry.dispose())),
-					Effect.ensuring(Effect.sync(() => grid.material.dispose())),
 					Effect.exit,
 					Effect.uninterruptible,
 				),
@@ -368,61 +349,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 						});
 						ground.visible = true;
 						topMask.visible = true;
-						if (showGridLines === true) {
-							const segments = new Map<string, readonly number[]>();
-							for (const cell of readSpaceCellsFn({
-								geometry,
-							})) {
-								for (const [x0, y0, x1, y1] of [
-									[
-										cell.x,
-										cell.y,
-										cell.x + 1,
-										cell.y,
-									],
-									[
-										cell.x,
-										cell.y + 1,
-										cell.x + 1,
-										cell.y + 1,
-									],
-									[
-										cell.x,
-										cell.y,
-										cell.x,
-										cell.y + 1,
-									],
-									[
-										cell.x + 1,
-										cell.y,
-										cell.x + 1,
-										cell.y + 1,
-									],
-								] as const) {
-									segments.set(`${x0},${y0}:${x1},${y1}`, [
-										x0 * layout.cellSize,
-										y0 * layout.cellSize,
-										0.5,
-										x1 * layout.cellSize,
-										y1 * layout.cellSize,
-										0.5,
-									]);
-								}
-							}
-							grid.geometry.dispose();
-							grid.geometry = new BufferGeometry();
-							grid.geometry.setAttribute(
-								"position",
-								new BufferAttribute(
-									new Float32Array(
-										[
-											...segments.values(),
-										].flat(),
-									),
-									3,
-								),
-							);
-						}
 						drawnGeometry = geometry;
 					}
 					yield* application.frames.invalidateFx;
@@ -459,7 +385,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 				setPaletteFx: Effect.fn("MainSurface.setPaletteFx")((nextPalette) =>
 					Effect.sync(() => {
 						palette = nextPalette;
-						grid.material.color.setHex(palette.line);
 					}),
 				),
 				setBoardFx: Effect.fn("MainSurface.setBoardFx")((nextBoard) =>

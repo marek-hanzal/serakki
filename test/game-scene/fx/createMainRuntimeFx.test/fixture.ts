@@ -7,6 +7,7 @@ import { Group } from "three/webgpu";
 import { vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
+import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -31,6 +32,8 @@ const state = vi.hoisted(() => ({
 	redraw: vi.fn(),
 	hydrate: vi.fn(),
 	refreshVisuals: vi.fn(),
+	refreshLighting: vi.fn(),
+	graphicsListeners: new Set<() => void>(),
 	present: vi.fn(),
 	flush: vi.fn(),
 	renderBoardFn: (): Promise<void> => Promise.resolve(),
@@ -187,7 +190,7 @@ vi.mock("~/game-scene/fx/createBoardLightingFx", () => ({
 					maxBrightness: 0.9,
 					shadowCapacity: 1,
 				}),
-				refreshFx: Effect.void,
+				refreshFx: Effect.sync(state.refreshLighting),
 				applyFrameFx: (frame: GameSceneFrame) =>
 					Effect.sync(() => preparationControl.applyLightingFrameFn(frame)),
 			})),
@@ -436,6 +439,16 @@ export const createFx = (
 	selectedGame: GameEngine = game,
 ) =>
 	createMainRuntimeFx({
+		graphics: {
+			readFn: () => defaultGraphicsSettings,
+			subscribeFn: (onChangeFn) => {
+				state.graphicsListeners.add(onChangeFn);
+				return () => {
+					state.graphicsListeners.delete(onChangeFn);
+					state.closed.push("graphics");
+				};
+			},
+		},
 		onCaptureDiagnosticFn,
 		dragThreshold: 6,
 		game: selectedGame,
@@ -452,6 +465,7 @@ export { state };
 export const resetSceneMocksFn = () => {
 	vi.spyOn(document, "hidden", "get").mockReturnValue(false);
 	vi.clearAllMocks();
+	state.graphicsListeners.clear();
 	state.closed = [];
 	snapshotControl.current = transition;
 	preparationControl.backgroundFx = Effect.void;

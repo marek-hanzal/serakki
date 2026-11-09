@@ -35,7 +35,6 @@ import { prepareTileActorFrameFx } from "~/tile-rendering/fx/prepareTileActorFra
 const palette = {
 	accent: 0x00ff00,
 	danger: 0xff0000,
-	line: 0x333333,
 	overlay: 0x444444,
 };
 
