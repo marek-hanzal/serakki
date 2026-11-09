@@ -188,6 +188,21 @@ const resolveAliasFn = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined) 
 	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 };
 
+const satisfiedMemberFn = (checker: ts.TypeChecker, property: ts.Symbol) => {
+	const literal = property.valueDeclaration?.parent;
+	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return undefined;
+	const check = literal.parent;
+	if (!ts.isSatisfiesExpression(check) || check.expression !== literal) return undefined;
+
+	const contract = checker.getTypeFromTypeNode(check.type);
+	if (!contract.isUnion()) return checker.getPropertyOfType(contract, property.name);
+	const actual = checker.getTypeAtLocation(literal);
+	const matching = contract.types.filter((member) => checker.isTypeAssignableTo(actual, member));
+	return matching.length === 1
+		? checker.getPropertyOfType(matching[0], property.name)
+		: undefined;
+};
+
 const fromPackageFn = (symbol: ts.Symbol | undefined, exportName: string, packageName: string) =>
 	symbol?.name === exportName &&
 	symbol.declarations?.some((declaration) =>
@@ -196,6 +211,46 @@ const fromPackageFn = (symbol: ts.Symbol | undefined, exportName: string, packag
 			.fileName.replaceAll("\\", "/")
 			.includes(`/node_modules/${packageName}/`),
 	);
+
+interface ConstrainedMemberUse {
+	readonly parameterIndex: number;
+	readonly name: string;
+	readonly mode: Usage;
+}
+
+const readConstrainedMembersFn = (
+	checker: ts.TypeChecker,
+	declaration: ts.SignatureDeclaration,
+	candidateNames: ReadonlySet<string>,
+): readonly ConstrainedMemberUse[] => {
+	const parameters = declaration.typeParameters;
+	if (
+		parameters === undefined ||
+		!parameters.some((parameter) => parameter.constraint !== undefined)
+	)
+		return [];
+	const members: ConstrainedMemberUse[] = [];
+	const parameterTypes = parameters.map((parameter) => checker.getTypeAtLocation(parameter));
+	const scanFn = (node: ts.Node) => {
+		if (ts.isPropertyAccessExpression(node) && candidateNames.has(node.name.text)) {
+			const receiver = checker.getTypeAtLocation(node.expression);
+			// Effect.tap preserves the inferred receiver behind its transparent NoInfer alias.
+			const parameter = fromPackageFn(receiver.aliasSymbol, "NoInfer", "effect")
+				? receiver.aliasTypeArguments?.[0]
+				: receiver;
+			const parameterIndex = parameter === undefined ? -1 : parameterTypes.indexOf(parameter);
+			if (parameterIndex >= 0 && parameters[parameterIndex].constraint !== undefined)
+				members.push({
+					parameterIndex,
+					name: node.name.text,
+					mode: accessUsageFn(node),
+				});
+		}
+		ts.forEachChild(node, scanFn);
+	};
+	ts.forEachChild(declaration, scanFn);
+	return members;
+};
 
 const readLazyRouteExportFn = (
 	node: ts.CallExpression,
@@ -600,6 +655,35 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				...usages.keys(),
 			].map(({ name }) => name),
 		);
+		const projectSources = new Set(graph.sourceFiles);
+		const constrainedMemberUses = new Map<
+			ts.SignatureDeclaration,
+			readonly ConstrainedMemberUse[]
+		>();
+		const readConstrainedCallFn = (node: ts.CallExpression, recordFn: RecordUsageFn) => {
+			const signature = checker.getResolvedSignature(node);
+			const declaration = signature?.getDeclaration();
+			if (
+				signature === undefined ||
+				declaration?.typeParameters === undefined ||
+				declaration.getSourceFile().isDeclarationFile ||
+				!projectSources.has(declaration.getSourceFile())
+			)
+				return;
+			let members = constrainedMemberUses.get(declaration);
+			if (members === undefined) {
+				members = readConstrainedMembersFn(checker, declaration, candidateNames);
+				constrainedMemberUses.set(declaration, members);
+			}
+			if (members.length === 0) return;
+			const inferred = checker.getTypeArgumentsForResolvedSignature(signature);
+			for (const { parameterIndex, name, mode } of members) {
+				const type = inferred?.[parameterIndex];
+				if (type !== undefined && !type.isTypeParameter())
+					recordFn(propertiesNamedFn(checker, type, name), mode, node);
+			}
+		};
+
 		const canonical = new Map<ts.Symbol, readonly SymbolUsage[]>();
 		const resolveUsageFn = (symbol: ts.Symbol): readonly SymbolUsage[] => {
 			const cached = canonical.get(symbol);
@@ -614,6 +698,15 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			]) {
 				const usage = usages.get(source);
 				if (usage !== undefined) targets.add(usage);
+				const member = satisfiedMemberFn(checker, source);
+				if (member === undefined) continue;
+				for (const declaration of [
+					member,
+					...checker.getRootSymbols(member),
+				]) {
+					const memberUsage = usages.get(declaration);
+					if (memberUsage !== undefined) targets.add(memberUsage);
+				}
 			}
 			const result = [
 				...targets,
@@ -670,7 +763,10 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				const recordHereFn: RecordUsageFn = (symbols, mode, site) =>
 					recordFn(symbols, mode, site, owner);
 				readStructuredReferenceFn(node, checker, recordHereFn);
-				if (ts.isCallExpression(node)) readCallReferenceFn(node, checker, recordHereFn);
+				if (ts.isCallExpression(node)) {
+					readCallReferenceFn(node, checker, recordHereFn);
+					readConstrainedCallFn(node, recordHereFn);
+				}
 				readNamedReferenceFn(node, checker, declarationNames, recordHereFn);
 				ts.forEachChild(node, (child) => scanFn(child, owner));
 			};
