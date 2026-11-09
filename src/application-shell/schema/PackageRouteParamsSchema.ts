@@ -20,7 +20,3 @@ export const PackageRouteParamsSchema = z.object({
 		encode: encodeRouteIdFn,
 	}),
 });
-export type PackageRouteParamsSchema = typeof PackageRouteParamsSchema;
-export namespace PackageRouteParamsSchema {
-	export type Type = z.infer<PackageRouteParamsSchema>;
-}

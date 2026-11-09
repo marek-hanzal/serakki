@@ -8,7 +8,3 @@ export const StudioRuntimeMetadataSchema = z
 		token: z.string().regex(/^[a-f0-9]{64}$/u),
 	})
 	.strict();
-export type StudioRuntimeMetadataSchema = typeof StudioRuntimeMetadataSchema;
-export namespace StudioRuntimeMetadataSchema {
-	export type Type = z.infer<StudioRuntimeMetadataSchema>;
-}
