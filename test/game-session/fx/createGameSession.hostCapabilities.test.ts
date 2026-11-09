@@ -121,8 +121,7 @@ describe("Game session host capabilities", () => {
 						}),
 				},
 			});
-			const unsubscribeFn = session.subscribeFn(() => {
-				const runtime = session.getSnapshotFn();
+			const unsubscribeFn = session.subscribeTransitionsFn(({ runtime }) => {
 				if (runtime.jobs.length === 1) Effect.runSync(Deferred.succeed(running, undefined));
 				if (runtime.items.some((item) => item.item.uid === "completionOutput"))
 					Effect.runSync(Deferred.succeed(completed, undefined));

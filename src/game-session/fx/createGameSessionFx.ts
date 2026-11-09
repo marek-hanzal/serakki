@@ -246,7 +246,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						);
 					const sessionScope = yield* Scope.fork(ownerScope, "sequential");
 					const commandScope = yield* Scope.fork(ownerScope, "sequential");
-					const transitionSubscriptions = yield* runManagedFx(
+					const subscribeTransitionsFx = yield* runManagedFx(
 						createGameSessionTransitionSubscriptionsFx((cause) =>
 							failStopFn("subscription", cause),
 						).pipe(Scope.provide(sessionScope)),
@@ -497,16 +497,8 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						getTransitionSnapshotFn: committedTransitions.readUnsafeFn,
 						readFn,
 						runFx,
-						subscribeFn: (listenerFn) =>
-							openSubscriptionFn(transitionSubscriptions.subscribeFx(listenerFn)),
 						subscribeTransitionsFn: (listenerFn) =>
-							openSubscriptionFn(
-								transitionSubscriptions.subscribeTransitionsFx(listenerFn),
-							),
-						subscribeEventsFn: (listenerFn) =>
-							openSubscriptionFn(
-								transitionSubscriptions.subscribeEventsFx(listenerFn),
-							),
+							openSubscriptionFn(subscribeTransitionsFx(listenerFn)),
 						subscribeFatalErrorFn: fatalSignal.subscribeFn,
 					} satisfies GameSession;
 				});

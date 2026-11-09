@@ -6,7 +6,7 @@ import { createJobTestConfig } from "~test/production-job/support/jobTestConfig"
 import { Deferred, Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
-import { emitCompletedEventFx, waitFor } from "./createGameSession.test/fixture";
+import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 
 describe("createGameSessionFx / unsubscribe and async delivery", () => {
 	it("stops subscriptions synchronously before later commits", async () => {
@@ -14,20 +14,24 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		let notifications = 0;
-		const unsubscribe = session.subscribeEventsFn(() => {
-			notifications += 1;
+		const initialSequence = session.getTransitionSnapshotFn().sequence;
+		const observedSequences: number[] = [];
+		const unsubscribe = session.subscribeTransitionsFn(({ sequence }) => {
+			observedSequences.push(sequence);
 		});
 		const healthyDelivered = Effect.runSync(Deferred.make<void>());
-		const unsubscribeHealthy = session.subscribeEventsFn(() => {
-			Effect.runSync(Deferred.succeed(healthyDelivered, undefined));
+		const unsubscribeHealthy = session.subscribeTransitionsFn(({ sequence }) => {
+			if (sequence > initialSequence)
+				Effect.runSync(Deferred.succeed(healthyDelivered, undefined));
 		});
 
 		try {
 			unsubscribe();
 			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:after-unsubscribe")));
 			await Effect.runPromise(Deferred.await(healthyDelivered));
-			expect(notifications).toBe(0);
+			expect(observedSequences).toEqual([
+				initialSequence,
+			]);
 		} finally {
 			unsubscribeHealthy();
 			await Effect.runPromise(session.disposeFx);
@@ -42,16 +46,17 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 		const pending = new Promise<void>((resolve) => {
 			releasePending = resolve;
 		});
-		let healthyNotifications = 0;
-		let eventNotifications = 0;
-		const unsubscribePending = session.subscribeFn(async () => {
+		const initialSequence = session.getTransitionSnapshotFn().sequence;
+		const pendingEntered = Effect.runSync(Deferred.make<void>());
+		const healthyDelivered = Effect.runSync(Deferred.make<void>());
+		const unsubscribePending = session.subscribeTransitionsFn(async ({ sequence }) => {
+			if (sequence <= initialSequence) return;
+			Effect.runSync(Deferred.succeed(pendingEntered, undefined));
 			await pending;
 		});
-		const unsubscribeHealthy = session.subscribeFn(() => {
-			healthyNotifications += 1;
-		});
-		const unsubscribeEvents = session.subscribeEventsFn(() => {
-			eventNotifications += 1;
+		const unsubscribeHealthy = session.subscribeTransitionsFn(({ sequence }) => {
+			if (sequence > initialSequence)
+				Effect.runSync(Deferred.succeed(healthyDelivered, undefined));
 		});
 
 		try {
@@ -76,13 +81,12 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 			expect(
 				session.getSnapshotFn().items.some((candidate) => candidate.id === item.id),
 			).toBe(true);
-			await waitFor(() => healthyNotifications === 1);
-			expect(eventNotifications).toBe(0);
+			await Effect.runPromise(Deferred.await(pendingEntered));
+			await Effect.runPromise(Deferred.await(healthyDelivered));
 		} finally {
 			releasePending?.();
 			unsubscribePending();
 			unsubscribeHealthy();
-			unsubscribeEvents();
 			await Effect.runPromise(session.disposeFx);
 		}
 	});

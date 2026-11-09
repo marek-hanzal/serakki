@@ -79,7 +79,9 @@ describe("createGameSessionFx / transition replay", () => {
 					}),
 				),
 			);
+			const beforeEvent = session.getSnapshotFn();
 			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:transition:ordered")));
+			expect(session.getSnapshotFn()).toBe(beforeEvent);
 
 			expect(await allDelivered).toEqual([
 				{

@@ -9,7 +9,6 @@ import type { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import type { RuntimeStoreFx } from "~/game-runtime/context/RuntimeStoreFx";
 import type { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import type { TickFx } from "~/game-tick/service/TickFx";
-import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
@@ -59,12 +58,8 @@ export interface GameSession {
 	readonly runFx: <Result, Error, Requirements extends GameSession.Services>(
 		effect: Effect.Effect<Result, Error, Requirements>,
 	) => Effect.Effect<Result, Error | GameSessionNotRunningError, never>;
-	readonly subscribeFn: (listenerFn: () => void | PromiseLike<void>) => () => void;
 	/** Replays the atomically captured current transition, then every later commit in order. */
 	readonly subscribeTransitionsFn: (
 		listenerFn: (transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>,
-	) => () => void;
-	readonly subscribeEventsFn: (
-		listenerFn: (batch: GameEventBatchSchema.Type) => void | PromiseLike<void>,
 	) => () => void;
 }

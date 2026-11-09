@@ -15,13 +15,10 @@ describe("createGameSessionFx / planner disposal", () => {
 		});
 		const planningEntered = await Effect.runPromise(Deferred.make<void>());
 		const planningGate = await Effect.runPromise(Deferred.make<void>());
-		let runtimeNotifications = 0;
-		let eventNotifications = 0;
-		const unsubscribeRuntime = session.subscribeFn(() => {
-			runtimeNotifications += 1;
-		});
-		const unsubscribeEvents = session.subscribeEventsFn(() => {
-			eventNotifications += 1;
+		const before = session.getTransitionSnapshotFn();
+		const observedSequences: number[] = [];
+		const unsubscribe = session.subscribeTransitionsFn(({ sequence }) => {
+			observedSequences.push(sequence);
 		});
 		const pending = Effect.runPromise(
 			session.runFx(
@@ -57,11 +54,12 @@ describe("createGameSessionFx / planner disposal", () => {
 
 			await expect(pending).rejects.toBeDefined();
 			await disposing;
-			expect(runtimeNotifications).toBe(0);
-			expect(eventNotifications).toBe(0);
+			expect(observedSequences).toEqual([
+				before.sequence,
+			]);
+			expect(session.getTransitionSnapshotFn()).toBe(before);
 		} finally {
-			unsubscribeRuntime();
-			unsubscribeEvents();
+			unsubscribe();
 			await Effect.runPromise(session.disposeFx);
 		}
 	});

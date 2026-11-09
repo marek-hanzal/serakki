@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
@@ -37,128 +38,75 @@ describe("createGameSessionFx / synchronous admission", () => {
 			await Effect.runPromise(session.disposeFx);
 		}
 	});
-	it("opens runtime subscriptions synchronously while a mutation is still planning", async () => {
+	it("replays the committed state while a mutation plans and then delivers its commit", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
-		let markPlanningEntered: (() => void) | undefined;
-		let releasePlanning: (() => void) | undefined;
-		const planningEntered = new Promise<void>((resolve) => {
-			markPlanningEntered = resolve;
-		});
-		const planningGate = new Promise<void>((resolve) => {
-			releasePlanning = resolve;
-		});
-		let notifications = 0;
+		const before = session.getTransitionSnapshotFn();
+		const planningEntered = Effect.runSync(Deferred.make<void>());
+		const planningGate = Effect.runSync(Deferred.make<void>());
+		const delivered = Effect.runSync(Deferred.make<void>());
+		const transitions: CommittedTransitionSchema.Type[] = [];
+		let unsubscribe: (() => void) | undefined;
 
-		try {
-			const pending = Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.promise(async () => {
-							markPlanningEntered?.();
-							await planningGate;
-
-							return [
-								undefined,
+		const pending = Effect.runPromise(
+			session.runFx(
+				modifyRuntimeFx((runtime) =>
+					Deferred.succeed(planningEntered, undefined).pipe(
+						Effect.andThen(Deferred.await(planningGate)),
+						Effect.as([
+							undefined,
+							{
+								...runtime,
+							},
+							[
 								{
-									...runtime,
+									type: GameEventEnumSchema.enum.JobCompleted,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
+									itemUid: "owner",
+									jobId: "job:event:planned",
+									ownerItemId: "owner:event:planned",
+									productionUid: "line:event:planned",
 								},
-							] as const;
-						}),
+							],
+						] as const),
 					),
 				),
-			);
-			await planningEntered;
-
-			const unsubscribe = session.subscribeFn(() => {
-				notifications += 1;
-			});
-
-			try {
-				releasePlanning?.();
-				await pending;
-				await waitFor(() => notifications === 1);
-			} finally {
-				unsubscribe();
-			}
-		} finally {
-			releasePlanning?.();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
-	it("opens event subscriptions synchronously while a mutation is still planning", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-		await Effect.runPromise(session.runFx(startFx()));
-		let markPlanningEntered: (() => void) | undefined;
-		let releasePlanning: (() => void) | undefined;
-		const planningEntered = new Promise<void>((resolve) => {
-			markPlanningEntered = resolve;
-		});
-		const planningGate = new Promise<void>((resolve) => {
-			releasePlanning = resolve;
-		});
-		const jobIds: string[] = [];
+			),
+		);
 
 		try {
-			const pending = Effect.runPromise(
-				session.runFx(
-					modifyRuntimeFx((runtime) =>
-						Effect.promise(async () => {
-							markPlanningEntered?.();
-							await planningGate;
+			await Effect.runPromise(Deferred.await(planningEntered));
 
-							return [
-								undefined,
-								runtime,
-								[
-									{
-										type: GameEventEnumSchema.enum.JobCompleted,
-										space: readSpaceInstanceIdFn({
-											spaceUid: "home",
-										}),
-										itemUid: "owner",
-										jobId: "job:event:planned",
-										ownerItemId: "owner:event:planned",
-										productionUid: "line:event:planned",
-									},
-								],
-							] as const;
-						}),
-					),
-				),
-			);
-			await planningEntered;
-
-			const unsubscribe = session.subscribeEventsFn((batch) => {
-				jobIds.push(
-					...batch.events.flatMap((event) =>
-						"jobId" in event
-							? [
-									event.jobId,
-								]
-							: [],
-					),
-				);
+			unsubscribe = session.subscribeTransitionsFn((transition) => {
+				transitions.push(transition);
+				if (transition.sequence > before.sequence)
+					Effect.runSync(Deferred.succeed(delivered, undefined));
 			});
+			expect(transitions).toHaveLength(1);
+			expect(transitions[0]).toBe(before);
 
-			try {
-				releasePlanning?.();
-				await pending;
-				await waitFor(() => jobIds.length === 1);
-				expect(jobIds).toEqual([
-					"job:event:planned",
-				]);
-			} finally {
-				unsubscribe();
-			}
+			await Effect.runPromise(Deferred.succeed(planningGate, undefined));
+			await pending;
+			await Effect.runPromise(Deferred.await(delivered));
+			const committed = session.getTransitionSnapshotFn();
+			expect(transitions).toHaveLength(2);
+			expect(transitions[1]).toBe(committed);
+			expect(committed.runtime).not.toBe(before.runtime);
+			expect(committed.events).toEqual([
+				expect.objectContaining({
+					type: GameEventEnumSchema.enum.JobCompleted,
+					jobId: "job:event:planned",
+				}),
+			]);
 		} finally {
-			releasePlanning?.();
+			unsubscribe?.();
+			await Effect.runPromise(Deferred.succeed(planningGate, undefined));
+			await pending.catch(() => undefined);
 			await Effect.runPromise(session.disposeFx);
 		}
 	});
@@ -168,10 +116,10 @@ describe("createGameSessionFx / synchronous admission", () => {
 			tickIntervalMs: 60_000,
 		});
 		await Effect.runPromise(session.runFx(startFx()));
-		const initial = session.getSnapshotFn();
-		let notifications = 0;
-		const unsubscribe = session.subscribeFn(() => {
-			notifications += 1;
+		const initial = session.getTransitionSnapshotFn();
+		let observed: CommittedTransitionSchema.Type | undefined;
+		const unsubscribe = session.subscribeTransitionsFn((transition) => {
+			if (transition.sequence > initial.sequence) observed = transition;
 		});
 
 		try {
@@ -194,10 +142,11 @@ describe("createGameSessionFx / synchronous admission", () => {
 			);
 
 			const committed = session.getSnapshotFn();
-			expect(committed).not.toBe(initial);
+			expect(committed).not.toBe(initial.runtime);
 			expect(committed.items.some((candidate) => candidate.id === item.id)).toBe(true);
 			expect(committed.items).toHaveLength(1);
-			await waitFor(() => notifications === 1);
+			await waitFor(() => observed !== undefined);
+			expect(observed).toBe(session.getTransitionSnapshotFn());
 		} finally {
 			unsubscribe();
 			await Effect.runPromise(session.disposeFx);

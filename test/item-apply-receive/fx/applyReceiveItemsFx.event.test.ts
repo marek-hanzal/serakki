@@ -5,9 +5,8 @@ import { expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 import type { GameSession } from "~/game-session/type/GameSession";
-import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import {
 	createInteractionTestConfig,
 	guaranteedInteractionOutput,
@@ -15,23 +14,13 @@ import {
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 
 const captureNextPublication = (session: GameSession) => {
-	let publish:
-		| ((publication: {
-				readonly batch: GameEventBatchSchema.Type;
-				readonly runtime: RuntimeSchema.Type;
-		  }) => void)
-		| undefined;
-	const published = new Promise<{
-		readonly batch: GameEventBatchSchema.Type;
-		readonly runtime: RuntimeSchema.Type;
-	}>((resolve) => {
+	const initialSequence = session.getTransitionSnapshotFn().sequence;
+	let publish: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
+	const published = new Promise<CommittedTransitionSchema.Type>((resolve) => {
 		publish = resolve;
 	});
-	const unsubscribe = session.subscribeEventsFn((batch) => {
-		publish?.({
-			batch,
-			runtime: session.getSnapshotFn(),
-		});
+	const unsubscribe = session.subscribeTransitionsFn((transition) => {
+		if (transition.sequence > initialSequence) publish?.(transition);
 	});
 	return {
 		published,
@@ -172,7 +161,7 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 			on: "apply" as const,
 			interactionUid: "interaction:3e4a732d11cff60b2a95b366",
 		});
-		expect(published.batch.events).toEqual([
+		expect(published.events).toEqual([
 			event,
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
@@ -316,7 +305,7 @@ it("publishes exact interaction output placement facts after the interaction out
 		const output = published.runtime.items.find((item) => item.item.uid === "output");
 		if (output === undefined) throw new Error("Expected interaction output.");
 
-		expect(published.batch.events).toEqual([
+		expect(published.events).toEqual([
 			event,
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,

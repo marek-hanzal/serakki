@@ -13,26 +13,29 @@ import { TestClock } from "effect/testing";
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 
 describe("createGameSessionFx / fail-stop", () => {
-	it("freezes the session when a runtime listener throws", async () => {
+	it("freezes the session when a transition listener throws", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		let runtimeNotifications = 0;
-		let markRuntimeDelivered: (() => void) | undefined;
-		const runtimeDelivered = new Promise<void>((resolve) => {
-			markRuntimeDelivered = resolve;
+		const initialSequence = session.getTransitionSnapshotFn().sequence;
+		let notifications = 0;
+		let markTransitionDelivered: (() => void) | undefined;
+		const transitionDelivered = new Promise<void>((resolve) => {
+			markTransitionDelivered = resolve;
 		});
 		let markFatalDelivered: (() => void) | undefined;
 		const fatalDelivered = new Promise<void>((resolve) => {
 			markFatalDelivered = resolve;
 		});
-		const unsubscribeThrowingRuntime = session.subscribeFn(() => {
-			throw new Error("runtime listener exploded");
+		const unsubscribeThrowing = session.subscribeTransitionsFn((transition) => {
+			if (transition.sequence > initialSequence)
+				throw new Error("transition listener exploded");
 		});
-		const unsubscribeHealthyRuntime = session.subscribeFn(() => {
-			runtimeNotifications += 1;
-			markRuntimeDelivered?.();
+		const unsubscribeHealthy = session.subscribeTransitionsFn((transition) => {
+			if (transition.sequence <= initialSequence) return;
+			notifications += 1;
+			markTransitionDelivered?.();
 		});
 		const unsubscribeFatal = session.subscribeFatalErrorFn(() => {
 			markFatalDelivered?.();
@@ -58,10 +61,10 @@ describe("createGameSessionFx / fail-stop", () => {
 			);
 			await Promise.all([
 				fatalDelivered,
-				runtimeDelivered,
+				transitionDelivered,
 			]);
 
-			expect(runtimeNotifications).toBe(1);
+			expect(notifications).toBe(1);
 			expect(session.getFatalErrorFn()?.source).toBe("subscription");
 			await expect(
 				Effect.runPromise(session.runFx(emitCompletedEventFx("job:listener:rejected"))),
@@ -70,13 +73,13 @@ describe("createGameSessionFx / fail-stop", () => {
 				state: "frozen",
 			});
 		} finally {
-			unsubscribeThrowingRuntime();
-			unsubscribeHealthyRuntime();
+			unsubscribeThrowing();
+			unsubscribeHealthy();
 			unsubscribeFatal();
 			await Effect.runPromise(session.disposeFx);
 		}
 	});
-	it("freezes the session when an event listener rejects", async () => {
+	it("freezes the session when an async transition listener rejects", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
@@ -88,8 +91,10 @@ describe("createGameSessionFx / fail-stop", () => {
 		const unsubscribeFatal = session.subscribeFatalErrorFn(() => {
 			markFatalDelivered?.();
 		});
-		const unsubscribe = session.subscribeEventsFn(async () => {
-			throw new Error("async event listener exploded");
+		const initialSequence = session.getTransitionSnapshotFn().sequence;
+		const unsubscribe = session.subscribeTransitionsFn(async (transition) => {
+			if (transition.sequence > initialSequence)
+				throw new Error("async transition listener exploded");
 		});
 
 		try {
