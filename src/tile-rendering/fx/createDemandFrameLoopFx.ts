@@ -2,26 +2,18 @@ import { Effect } from "effect";
 
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
-export namespace createDemandFrameLoopFx {
-	export interface Props {
-		readonly reportCriticalFailureFn: (cause: unknown) => void;
-		readonly renderFn: () => void;
-		readonly requestFrameFn?: (callbackFn: FrameRequestCallback) => number;
-		readonly cancelFrameFn?: (handle: number) => void;
-		readonly isSuspendedFn?: () => boolean;
-	}
+interface Props {
+	readonly reportCriticalFailureFn: (cause: unknown) => void;
+	readonly renderFn: () => void;
+	readonly isSuspendedFn: () => boolean;
 }
 
 /** Creates one coalescing render owner that fully stops while the scene is idle. */
 export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
-	({
-		reportCriticalFailureFn,
-		renderFn,
-		requestFrameFn = window.requestAnimationFrame.bind(window),
-		cancelFrameFn = window.cancelAnimationFrame.bind(window),
-		isSuspendedFn = () => false,
-	}: createDemandFrameLoopFx.Props) =>
+	({ reportCriticalFailureFn, renderFn, isSuspendedFn }: Props) =>
 		Effect.sync((): DemandFrameLoop => {
+			const requestFrameFn = window.requestAnimationFrame.bind(window);
+			const cancelFrameFn = window.cancelAnimationFrame.bind(window);
 			let closed = false;
 			let dirty = false;
 			let nextWorkId = 0;

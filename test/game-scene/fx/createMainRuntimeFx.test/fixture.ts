@@ -4,7 +4,7 @@ import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import { type Cause, Effect } from "effect";
 import { Group } from "three/webgpu";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { defaultGraphicsSettings } from "~/application-settings/constant/defaultGraphicsSettings";
@@ -500,20 +500,23 @@ export const useCaptureFramesFn = () => {
 	let nextId = 0;
 	const callbacks = new Map<number, FrameRequestCallback>();
 	const failureFn = vi.fn();
-	applicationControl.frames = Effect.runSync(
+	vi.spyOn(window, "requestAnimationFrame").mockImplementation((callbackFn) => {
+		const handle = ++nextId;
+		callbacks.set(handle, callbackFn);
+		return handle;
+	});
+	vi.spyOn(window, "cancelAnimationFrame").mockImplementation((handle) => {
+		callbacks.delete(handle);
+	});
+	const captureFrames = Effect.runSync(
 		createDemandFrameLoopFx({
-			requestFrameFn: (callbackFn) => {
-				const handle = ++nextId;
-				callbacks.set(handle, callbackFn);
-				return handle;
-			},
-			cancelFrameFn: (handle) => {
-				callbacks.delete(handle);
-			},
 			renderFn: () => undefined,
 			reportCriticalFailureFn: failureFn,
+			isSuspendedFn: () => false,
 		}),
 	);
+	applicationControl.frames = captureFrames;
+	onTestFinished(() => Effect.runSync(captureFrames.closeFx));
 	return {
 		callbacks,
 		failureFn,
