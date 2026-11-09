@@ -1,6 +1,5 @@
 import {
 	useCallback,
-	useMemo,
 	useRef,
 	useState,
 	type Dispatch,
@@ -25,13 +24,10 @@ export namespace useBoardGridEditController {
 		readonly cells: ReadonlyArray<BoardGridCell>;
 		readonly height: number;
 		readonly width: number;
-		readonly mask?: SpaceMaskSchema.Type;
-		readonly sourceRevision?: number;
+		readonly mask: SpaceMaskSchema.Type;
+		readonly sourceRevision: number;
 		readonly onCellsChangeFn: Dispatch<SetStateAction<ReadonlyArray<BoardGridCell>>>;
-		readonly onMaskPaintFn?: (
-			positions: readonly BoardGridPosition[],
-			enabled: boolean,
-		) => void;
+		readonly onMaskPaintFn: (positions: readonly BoardGridPosition[], enabled: boolean) => void;
 	}
 	export interface Output {
 		readonly gridRef: RefObject<HTMLDivElement | null>;
@@ -57,18 +53,12 @@ export const useBoardGridEditController = ({
 	cells,
 	items,
 	height,
-	mask: inputMask,
+	mask,
 	onCellsChangeFn,
 	onMaskPaintFn,
 	sourceRevision,
 	width,
 }: useBoardGridEditController.Props): useBoardGridEditController.Output => {
-	const mask = useMemo(
-		() => inputMask ?? [],
-		[
-			inputMask,
-		],
-	);
 	const gridRef = useRef<HTMLDivElement>(null);
 	const [tool, setToolFn] = useState<useBoardGridEditController.Tool>("move");
 	const [itemUid, setItemUidFn] = useState<string>();
@@ -120,7 +110,7 @@ export const useBoardGridEditController = ({
 		sourceRevision,
 		paintFn: (positions) => {
 			if (tool === "enable" || tool === "disable") {
-				onMaskPaintFn?.(positions, tool === "enable");
+				onMaskPaintFn(positions, tool === "enable");
 				return;
 			}
 			onCellsChangeFn((current) => {

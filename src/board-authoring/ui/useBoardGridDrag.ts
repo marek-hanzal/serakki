@@ -16,9 +16,8 @@ import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { equalBoardGridBoundsFn } from "~/board-authoring/fn/equalBoardGridBoundsFn";
 
 interface BoardGridSnapshot {
-	readonly mask?: SpaceMaskSchema.Type;
-	readonly sourceRevision?: number;
-	readonly enabled?: boolean;
+	readonly mask: SpaceMaskSchema.Type;
+	readonly sourceRevision: number;
 	readonly cells: ReadonlyArray<BoardGridCell>;
 	readonly width: number;
 	readonly height: number;
@@ -59,12 +58,13 @@ export const useBoardGridDrag = ({
 	cells,
 	mask,
 	sourceRevision,
-	enabled = true,
+	enabled,
 	gridRef,
 	height,
 	onMoveFn,
 	width,
 }: BoardGridSnapshot & {
+	readonly enabled: boolean;
 	readonly gridRef: RefObject<HTMLDivElement | null>;
 	readonly onMoveFn: (source: BoardGridCell, target: BoardGridPosition) => void;
 }): useBoardGridDrag.Output => {

@@ -23,7 +23,7 @@ import { BoardGridSlotClassName } from "~/board-authoring/constant/BoardGridSlot
 interface BoardGridCommonProps extends SizeSchema.Type {
 	readonly cells: readonly BoardGridCell[];
 	readonly fit?: boolean;
-	readonly mask?: SpaceMaskSchema.Type;
+	readonly mask: SpaceMaskSchema.Type;
 }
 interface BoardGridDetailProps extends BoardGridCommonProps {
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
@@ -68,7 +68,7 @@ const BoardGridSurface = ({
 	fit = false,
 	height,
 	items,
-	mask = [],
+	mask,
 	projectId,
 	width,
 	edit,
@@ -236,44 +236,38 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 	});
 	const { tool, itemUid, selectItemFn, setToolFn, gridRef, contextCellFn, pointerDownCellFn } =
 		controller;
-	const tools = (
-		[
-			{
-				value: "move",
-				shortcut: "1",
-				label: "Move Items",
-				icon: Move,
-			},
-			{
-				value: "items",
-				shortcut: "2",
-				label: "Paint Item",
-				icon: Paintbrush,
-			},
-			{
-				value: "erase",
-				shortcut: "3",
-				label: "Erase Items",
-				icon: Eraser,
-			},
-			{
-				value: "disable",
-				shortcut: "4",
-				label: "Disable cells",
-				icon: SquareMinus,
-			},
-			{
-				value: "enable",
-				shortcut: "5",
-				label: "Enable cells",
-				icon: SquarePlus,
-			},
-		] as const
-	).filter(
-		(option) =>
-			props.onMaskPaintFn !== undefined ||
-			(option.value !== "enable" && option.value !== "disable"),
-	);
+	const tools = [
+		{
+			value: "move",
+			shortcut: "1",
+			label: "Move Items",
+			icon: Move,
+		},
+		{
+			value: "items",
+			shortcut: "2",
+			label: "Paint Item",
+			icon: Paintbrush,
+		},
+		{
+			value: "erase",
+			shortcut: "3",
+			label: "Erase Items",
+			icon: Eraser,
+		},
+		{
+			value: "disable",
+			shortcut: "4",
+			label: "Disable cells",
+			icon: SquareMinus,
+		},
+		{
+			value: "enable",
+			shortcut: "5",
+			label: "Enable cells",
+			icon: SquarePlus,
+		},
+	] as const;
 	useSectionShortcuts({
 		options: tools,
 		onSelectFn: (option) => {
@@ -367,11 +361,7 @@ const BoardGridEdit = (props: BoardGridEditProps) => {
 						<StudioItemSearchThumbnail item={search.items.get(option.id)} />
 					)}
 				/>
-				{props.onMaskPaintFn === undefined ? null : (
-					<p className="text-xs text-muted">
-						Items on disabled cells are removed on Save.
-					</p>
-				)}
+				<p className="text-xs text-muted">Items on disabled cells are removed on Save.</p>
 			</aside>
 			{drag === undefined || draggedItem === undefined
 				? null

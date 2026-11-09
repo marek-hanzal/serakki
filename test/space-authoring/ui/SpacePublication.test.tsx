@@ -140,8 +140,7 @@ it("marks the invalid saved placement after an earlier masked draft guide", asyn
 		]),
 	);
 	const current = controls.board;
-	if (current?.mode !== "edit" || current.onMaskPaintFn === undefined)
-		throw new Error("Missing editable mask.");
+	if (current?.mode !== "edit") throw new Error("Missing editable Board.");
 	const paintFn = current.onMaskPaintFn;
 	await act(async () =>
 		paintFn(

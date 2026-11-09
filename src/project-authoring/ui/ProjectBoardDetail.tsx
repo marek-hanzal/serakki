@@ -66,7 +66,7 @@ export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetail
 			{space === undefined ? null : (
 				<StudioRootCard dataUi="StudioProjectSpacePreviewCard">
 					<BoardGrid
-						cells={space?.board ?? []}
+						cells={space.board}
 						height={space.height}
 						width={space.width}
 						mask={space.mask}

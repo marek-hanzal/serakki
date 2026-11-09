@@ -84,17 +84,6 @@ it("retires blurred and reflowed gestures through release without reviving them"
 
 it("moves with an ordinary primary drag and removes through the explicit authored context action", async () => {
 	const fixture = await mountBoardFn();
-	// Generic Item-only editors have no mask tools or number shortcuts for them.
-	await act(async () =>
-		document.dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "4",
-				code: "Digit4",
-				bubbles: true,
-				cancelable: true,
-			}),
-		),
-	);
 	await act(async () => fixture.cellFn(0).click());
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
 	await fixture.beginFn(true);

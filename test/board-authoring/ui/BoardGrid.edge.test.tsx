@@ -46,6 +46,7 @@ const largeSpace = SpaceSchema.parse({
 	title: "Large board",
 	width: 64,
 	height: 64,
+	mask: [],
 	board: [],
 });
 
@@ -75,7 +76,12 @@ describe("BoardGrid maximum board", () => {
 				<BoardGrid
 					cells={cells}
 					height={largeSpace.height}
+					mask={largeSpace.mask}
 					mode="edit"
+					sourceRevision={boardSpaceProject.revision}
+					onMaskPaintFn={() => {
+						throw new Error("Unexpected mask paint while editing Items.");
+					}}
 					onCellsChangeFn={(next) => {
 						cells = typeof next === "function" ? next(cells) : next;
 						renderFn();

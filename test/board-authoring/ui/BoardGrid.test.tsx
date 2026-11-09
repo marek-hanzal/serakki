@@ -57,7 +57,12 @@ describe("BoardGrid", () => {
 						},
 					]}
 					height={1}
+					mask={[]}
 					mode="edit"
+					sourceRevision={boardSpaceProject.revision}
+					onMaskPaintFn={() => {
+						throw new Error("Unexpected mask paint while moving an Item.");
+					}}
 					onCellsChangeFn={(change) =>
 						onCellsChangeFn(
 							typeof change === "function"

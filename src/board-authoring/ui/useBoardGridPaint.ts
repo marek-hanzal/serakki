@@ -17,7 +17,7 @@ export namespace useBoardGridPaint {
 		readonly height: number;
 		readonly tool: string;
 		readonly itemUid?: string;
-		readonly sourceRevision?: number;
+		readonly sourceRevision: number;
 		readonly paintFn: (positions: readonly BoardGridPosition[]) => void;
 	}
 	export interface Output {

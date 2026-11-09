@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
+import type { SpaceMaskSchema } from "~/space/schema/SpaceMaskSchema";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
@@ -57,6 +58,7 @@ export const mountBoardFn = async () => {
 			y: 0,
 		},
 	];
+	const mask: SpaceMaskSchema.Type = [];
 	let cells = original;
 	let width = 3;
 	let height = 2;
@@ -67,7 +69,12 @@ export const mountBoardFn = async () => {
 				<BoardGrid
 					cells={cells}
 					height={height}
+					mask={mask}
 					mode="edit"
+					sourceRevision={boardSpaceProject.revision}
+					onMaskPaintFn={() => {
+						throw new Error("Unexpected mask paint while moving an Item.");
+					}}
 					onCellsChangeFn={(change) =>
 						changeFn(typeof change === "function" ? change(cells) : change)
 					}
