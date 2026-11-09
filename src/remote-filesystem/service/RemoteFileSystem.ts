@@ -9,7 +9,6 @@ export interface RemoteFileSystem {
 		bytes: Uint8Array,
 		contentType?: string,
 	) => Effect.Effect<void, unknown>;
-	readonly removeFx: (path: string) => Effect.Effect<void, unknown>;
 	/** Per-file read failures remain local; signing/admission failures and interruption fail the batch. */
 	readonly readFilesFx: (
 		paths: readonly string[],

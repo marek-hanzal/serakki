@@ -209,15 +209,6 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 				bytes,
 			);
 		}),
-		removeFx: Effect.fn("removeRemoteFileFx")(function* (path) {
-			yield* requestFx(
-				{
-					action: "remove",
-					path,
-				},
-				async () => {},
-			);
-		}),
 		readFilesFx: Effect.fn("readRemoteFilesFx")(function* (paths) {
 			yield* connection.readyFx;
 			const prefix =

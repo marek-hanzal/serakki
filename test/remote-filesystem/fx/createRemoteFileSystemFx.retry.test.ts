@@ -116,10 +116,12 @@ it.each([
 	"write",
 	"remove",
 ] as const)("never replays a rejected S3 %s mutation", async (action) => {
+	const path = "file.json";
+	const method = action === "write" ? "PUT" : "DELETE";
 	const signingFetchFn = vi.fn<typeof fetch>(async () =>
 		Response.json({
-			url: "https://storage.example.test/alice/file.json",
-			method: action === "write" ? "PUT" : "DELETE",
+			url: `https://storage.example.test/alice/${path}`,
+			method,
 			prefix: "alice/",
 			expiresAt: Math.floor(Date.now() / 1000) + 300,
 		}),
@@ -133,10 +135,26 @@ it.each([
 	const files = await Effect.runPromise(createFilesFx(signingFetchFn, dataFetchFn));
 	const operationFx =
 		action === "write"
-			? files.writeFx("file.json", Uint8Array.of(1))
-			: files.removeFx("file.json");
+			? files.writeFx(path, Uint8Array.of(1))
+			: files.removeFilesFx([
+					path,
+				]);
 	expect((await Effect.runPromise(operationFx.pipe(Effect.result)))._tag).toBe("Failure");
 	expect(signingFetchFn).toHaveBeenCalledTimes(1);
+	expect(signingFetchFn.mock.calls[0]?.[1]?.method).toBe("POST");
+	expect(JSON.parse(String(signingFetchFn.mock.calls[0]?.[1]?.body))).toEqual(
+		action === "write"
+			? {
+					action,
+					path,
+					size: 1,
+				}
+			: {
+					action,
+					path,
+				},
+	);
 	expect(dataFetchFn).toHaveBeenCalledTimes(1);
+	expect(dataFetchFn.mock.calls[0]?.[1]?.method).toBe(method);
 	expect(dataFetchFn.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
 });

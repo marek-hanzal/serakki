@@ -37,7 +37,9 @@ const createFilesFn = () => {
 				fileSystem.writeFx(path, bytes, contentType),
 			).pipe(Effect.asVoid),
 		removeFilesFx: (paths) =>
-			Effect.forEach(paths, (path) => fileSystem.removeFx(path)).pipe(Effect.asVoid),
+			Effect.sync(() => {
+				for (const path of paths) files.delete(path);
+			}),
 		readFx: (path) => Effect.sync(() => files.get(path)?.bytes.slice() ?? null),
 		writeFx: (path, bytes) =>
 			Effect.gen(function* () {
@@ -46,10 +48,6 @@ const createFilesFn = () => {
 					bytes: Uint8Array.from(bytes),
 					modifiedAtMs: yield* Clock.currentTimeMillis,
 				});
-			}),
-		removeFx: (path) =>
-			Effect.sync(() => {
-				files.delete(path);
 			}),
 		listFx: (prefix) =>
 			Effect.sync(() =>

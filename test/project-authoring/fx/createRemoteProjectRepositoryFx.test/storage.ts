@@ -37,7 +37,9 @@ export const createStorageFn = () => {
 				fileSystem.writeFx(path, bytes, contentType),
 			).pipe(Effect.asVoid),
 		removeFilesFx: (paths) =>
-			Effect.forEach(paths, (path) => fileSystem.removeFx(path)).pipe(Effect.asVoid),
+			Effect.sync(() => {
+				for (const path of paths) files.delete(path);
+			}),
 		readFx: (path) => Effect.sync(() => files.get(path)?.bytes.slice() ?? null),
 		writeFx: (path, bytes) =>
 			Effect.sync(() => {
@@ -47,10 +49,6 @@ export const createStorageFn = () => {
 					modifiedAtMs: revision,
 					etag: String(revision),
 				});
-			}),
-		removeFx: (path) =>
-			Effect.sync(() => {
-				files.delete(path);
 			}),
 		listFx: (prefix) =>
 			Effect.sync(() =>
