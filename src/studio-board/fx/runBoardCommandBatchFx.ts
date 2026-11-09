@@ -21,7 +21,7 @@ export namespace runBoardCommandBatchFx {
 		readonly session: runBoardCommandBatchFx.Session;
 		readonly commands: BoardCommandSchema.Type["commands"];
 		readonly requestId?: string;
-		readonly writeDiagnosticRecordFx?: ApplicationDiagnostics["writeDiagnosticRecordFx"];
+		readonly writeDiagnosticRecordFx: ApplicationDiagnostics["writeDiagnosticRecordFx"];
 		readonly readModeFn: () => StudioBoardModeSchema.Type;
 		readonly resetSessionFx: () => Effect.Effect<
 			runBoardCommandBatchFx.Session,
@@ -31,7 +31,7 @@ export namespace runBoardCommandBatchFx {
 		readonly setModeFx: (
 			mode: StudioBoardModeSchema.Type,
 		) => Effect.Effect<void, unknown, never>;
-		readonly captureBoardFx?: (
+		readonly captureBoardFx: (
 			session: runBoardCommandBatchFx.Session,
 		) => Effect.Effect<string, unknown, never>;
 	}
@@ -116,24 +116,23 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		index: number,
 		status: "started" | "success" | "failed" | "interrupted",
 	) =>
-		Effect.suspend(
-			() =>
-				writeDiagnosticRecordFx?.({
-					category: [
-						"studio",
-						"board",
-					],
-					event: "board-command-step",
-					level: status === "failed" || status === "interrupted" ? "warning" : "info",
-					data: {
-						requestId: requestId ?? null,
-						commandId: command.id.slice(0, 8192),
-						commandIdTruncated: command.id.length > 8192,
-						commandType: command.type,
-						index,
-						status,
-					},
-				}) ?? Effect.void,
+		Effect.suspend(() =>
+			writeDiagnosticRecordFx({
+				category: [
+					"studio",
+					"board",
+				],
+				event: "board-command-step",
+				level: status === "failed" || status === "interrupted" ? "warning" : "info",
+				data: {
+					requestId: requestId ?? null,
+					commandId: command.id.slice(0, 8192),
+					commandIdTruncated: command.id.length > 8192,
+					commandType: command.type,
+					index,
+					status,
+				},
+			}),
 		).pipe(Effect.catchCause(() => Effect.void));
 	// Tool admission activates the Worker; screenshot capture separately requires a mounted Board.
 	yield* requestFx({
@@ -425,10 +424,6 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 					};
 				}
 				case "screenshot": {
-					if (captureBoardFx === undefined)
-						return yield* Effect.fail(
-							new Error("Open the Studio Board page before taking a screenshot."),
-						);
 					const dataUrl = yield* captureBoardFx(session);
 					screenshots.push({
 						id: command.id,

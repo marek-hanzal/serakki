@@ -370,9 +370,11 @@ it("keeps captured UI identity valid across Counter commits while exact tool tok
 						},
 					},
 				],
+				writeDiagnosticRecordFx: () => Effect.void,
 				readModeFn: () => "manual",
 				resetSessionFx: () => Effect.die("Unexpected reset."),
 				setModeFx: () => Effect.die("Unexpected mode change."),
+				captureBoardFx: () => Effect.die("Unexpected Board capture."),
 			}),
 		);
 		expect(batch.steps[0]).toMatchObject({
