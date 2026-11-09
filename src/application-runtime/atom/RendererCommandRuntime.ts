@@ -11,9 +11,6 @@ const runtime = Atom.runtime(Layer.effectContext(RendererRuntime.contextEffect))
 export namespace RendererCommandRuntime {
 	export interface Options<A> {
 		readonly initialValue?: A;
-		readonly reactivityKeys?:
-			| ReadonlyArray<unknown>
-			| Readonly<Record<string, ReadonlyArray<unknown>>>;
 		readonly concurrent?: boolean;
 	}
 	export interface Commands<Requirements = unknown> {
