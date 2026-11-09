@@ -10,6 +10,10 @@ const screenshotLimit = 4;
 
 export const BoardCommandSchema = z
 	.object({
+		publishEvidence: z
+			.boolean()
+			.optional()
+			.describe("Capture this batch as an immutable MCP resource."),
 		commands: z
 			.array(
 				z.discriminatedUnion("type", [

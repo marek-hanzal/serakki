@@ -68,7 +68,7 @@ import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectio
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
-import { createValidationReportsFx } from "~/authoring-mcp/fx/createValidationReportsFx";
+import { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerSpaceToolsFx } from "~/authoring-mcp/fx/registerSpaceToolsFx";
@@ -665,7 +665,13 @@ export const createServerFx = Effect.fn("createServerFx")(
 					: `serakki://schema/${encodeURIComponent(id.toWellFormed())}`,
 			}));
 			const graph = yield* createProjectGraphFx();
-			const validationReports = yield* createValidationReportsFx(
+			const validationReports = yield* createMcpEvidenceFx(
+				"validation-report",
+				readProjectContextFn,
+				readProjectContextEpochFn,
+			);
+			const boardEvidence = yield* createMcpEvidenceFx(
+				"board-evidence",
 				readProjectContextFn,
 				readProjectContextEpochFn,
 			);
@@ -771,7 +777,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 				result: BoardCommandBatchResultSchema.Type,
 				requestOrigin: string | undefined,
 			) =>
-				Effect.sync((): CallToolResult => {
+				Effect.sync(() => {
 					const screenshots: CallToolResult["content"] = [];
 					const screenshotPublicationErrors: Array<{
 						id: string;
@@ -840,7 +846,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							steps: result.steps,
 							screenshotPublicationErrors,
 						},
-					};
+					} satisfies CallToolResult;
 				});
 			// New schema Effects stay inside the original synchronous registration segments.
 			// Restore only at the existing child-owner boundaries; tool execution is independent.
@@ -1054,21 +1060,29 @@ export const createServerFx = Effect.fn("createServerFx")(
 								"board_command",
 								{
 									annotations: StudioToolAnnotations.replace,
-									description: `Run ordered commands on the ephemeral Board; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
+									description: `Run ordered commands on the ephemeral Board; auto-opens Board with draft Save/Discard/Cancel admission. Manual mode is required for mutations/Tick. set_time assigns game minutes without a Tick. screenshot waits for settled lighting when playback is stopped. Failure stops later steps without rollback; a failed step may have applied effects. Read a snapshot before recovery. structuredContent owns step outcomes and screenshotPublicationErrors; executionStatus unknown and requested cancellation leave settlement unconfirmed. remove_item destroys owned Inventories; cancel_job does not refund material. Screenshots return PNGs/URLs. Set publishEvidence:true to return structuredContent.evidenceUri for the captured commands and step outcomes. Result schemas: ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandStepSchema))}, ${JSON.stringify(yield* resolveSchemaIdFx(BoardCommandRequestFailureSchema))}.`,
 									inputSchema:
 										yield* createCatalogInputSchemaFx(BoardCommandSchema),
 								},
 								async (input, context) => {
 									let dispatched = false;
 									try {
-										const { projectId, result } = await runPromiseFn(
+										const { projectId, result, capture } = await runPromiseFn(
 											Effect.gen(function* () {
+												const epoch = readProjectContextEpochFn();
 												const project = yield* readProjectFx();
-												const commands =
-													BoardCommandSchema.parse(input).commands;
+												const { commands, publishEvidence } =
+													BoardCommandSchema.parse(input);
 												dispatched = true;
 												return {
 													projectId: project.projectId,
+													capture:
+														publishEvidence === true
+															? {
+																	epoch,
+																	commands,
+																}
+															: undefined,
 													result: yield* boardCommandFx(
 														project.projectId,
 														commands,
@@ -1078,13 +1092,41 @@ export const createServerFx = Effect.fn("createServerFx")(
 											context.mcpReq.signal,
 										);
 										// Publication runs after the cancellable Board dispatch has settled.
-										return Effect.runSync(
+										const response = Effect.runSync(
 											publishBoardCommandResultFx(
 												projectId,
 												result,
 												requestOrigin,
 											),
 										);
+										if (capture === undefined) return response;
+										const evidence = Effect.runSync(
+											boardEvidence.publishFx({
+												epoch: capture.epoch,
+												projectId,
+												segment: "batch",
+												name: "Board batch evidence",
+												text: JSON.stringify({
+													projectId,
+													commands: capture.commands,
+													...response.structuredContent,
+												}),
+											}),
+										);
+										return {
+											...response,
+											structuredContent: {
+												...response.structuredContent,
+												...("uri" in evidence
+													? {
+															evidenceUri: evidence.uri,
+														}
+													: {
+															evidenceUnavailable:
+																evidence.unavailable,
+														}),
+											},
+										};
 									} catch (cause) {
 										if (context.mcpReq.signal.aborted) throw cause;
 										const failure = {
@@ -1550,6 +1592,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								}),
 							);
 							yield* validationReports.registerFx(server);
+							yield* boardEvidence.registerFx(server);
 							yield* restoreFx(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,

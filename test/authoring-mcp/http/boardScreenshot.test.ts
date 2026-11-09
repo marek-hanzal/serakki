@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { isMatching, P } from "ts-pattern";
 import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
@@ -75,21 +76,51 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
+	const commands = [
+		{
+			id: "before",
+			type: "screenshot",
+		},
+		{
+			id: "after",
+			type: "screenshot",
+		},
+	];
 	const result = await client.callTool({
 		name: "board_command",
 		arguments: {
-			commands: [
-				{
-					id: "before",
-					type: "screenshot",
-				},
-				{
-					id: "after",
-					type: "screenshot",
-				},
-			],
+			commands,
+			publishEvidence: true,
 		},
 	});
+	if (
+		!isMatching(
+			{
+				evidenceUri: P.string,
+			},
+			result.structuredContent,
+		)
+	)
+		throw new Error("Expected a Board evidence URI.");
+	const { evidenceUri, ...receipt } = result.structuredContent;
+	expect((await client.listResources()).resources).toContainEqual(
+		expect.objectContaining({
+			uri: evidenceUri,
+		}),
+	);
+	const captured = (
+		await client.readResource({
+			uri: evidenceUri,
+		})
+	).contents[0];
+	if (captured === undefined || !("text" in captured))
+		throw new Error("Expected a JSON Board receipt.");
+	expect(JSON.parse(captured.text)).toEqual({
+		projectId: project.projectId,
+		commands,
+		...receipt,
+	});
+
 	expect(result.isError).not.toBe(true);
 	const images = result.content.filter((part) => part.type === "image");
 	expect(images.map((part) => part.type === "image" && Buffer.from(part.data, "base64"))).toEqual(
@@ -136,6 +167,11 @@ it("pairs Board screenshots with command IDs and serves their PNG bytes only for
 		}),
 	);
 	ownership.setProjectContextFn(otherProject.projectId);
+	await expect(
+		client.readResource({
+			uri: evidenceUri,
+		}),
+	).rejects.toBeDefined();
 	expect((await fetch(urls[0]!)).status).toBe(404);
 	ownership.clearProjectContextFn(otherProject.projectId);
 	expect((await fetch(urls[1]!)).status).toBe(404);

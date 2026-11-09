@@ -70,6 +70,8 @@ Input schema: `urn:serakki:schema:mcp:board-command-input`, published directly a
 
 Schemas: `BoardCommandStepSchema` (per-step result), `BoardCommandRequestFailureSchema` (request failure), read through `schema({ format: "json" })`. MCP `structuredContent` includes `executionStatus` and `screenshotPublicationErrors` alongside those steps. Tool arguments are direct objects, not serialized `input`. Bind definition UIDs from project reads and live instance IDs from successful steps. Cookbook resets are deliberate fresh-start tests: coordinate with anyone sharing this Board before running them.
 
+Pass `publishEvidence: true` to share the original batch as an MCP resource at `structuredContent.evidenceUri`. Its JSON captures the project ID, submitted commands and structured receipt, including any failed or skipped steps. PNG bytes and download URLs stay in the immediate tool response. A Board reset or a later command does not change a captured receipt. Each MCP listener retains up to 16 distinct Board captures of up to 256 KiB each. Eviction, leaving the project or disabling Local MCP expires the URI. If the capture exceeds the limit or the project changes during the batch, `structuredContent.evidenceUnavailable` explains why and the command receipt still describes execution.
+
 ## Activate a container's Action recipe and observe completion
 
 Hint: board verify production completion

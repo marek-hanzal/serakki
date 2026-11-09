@@ -22,7 +22,7 @@ import { editProjectFx } from "~/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
 import { readProjectValidationFx } from "~/authoring-mcp/fx/readProjectValidationFx";
-import type { createValidationReportsFx } from "~/authoring-mcp/fx/createValidationReportsFx";
+import type { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
@@ -262,7 +262,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	runToolFn,
 	server,
 }: StudioMcpConfigTools & {
-	readonly publishValidationReportFx: createValidationReportsFx.Output["publishFx"];
+	readonly publishValidationReportFx: createMcpEvidenceFx.Output["publishFx"];
 	readonly readValidationReportEpochFn: () => number;
 }) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
@@ -475,12 +475,13 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 					const project = yield* readProjectFx();
 					const { text, reportJson } = yield* readProjectValidationFx(project, input);
 					if (reportJson === undefined) return text;
-					const publication = yield* publishValidationReportFx(
+					const publication = yield* publishValidationReportFx({
 						epoch,
-						project.projectId,
-						project.revision,
-						reportJson,
-					);
+						projectId: project.projectId,
+						segment: `r-${project.revision}`,
+						name: `Validation report for revision ${project.revision}`,
+						text: reportJson,
+					});
 					return {
 						content: [
 							{
@@ -488,7 +489,14 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 								text,
 							},
 						],
-						structuredContent: publication,
+						structuredContent:
+							"uri" in publication
+								? {
+										reportUri: publication.uri,
+									}
+								: {
+										reportUnavailable: publication.unavailable,
+									},
 					};
 				}),
 			),
