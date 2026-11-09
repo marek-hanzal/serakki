@@ -23,28 +23,30 @@ describe("createGameSessionFx / planner disposal", () => {
 		const unsubscribeEvents = session.subscribeEventsFn(() => {
 			eventNotifications += 1;
 		});
-		const pending = session.runFn(
-			modifyRuntimeFx((runtime) =>
-				Deferred.succeed(planningEntered, undefined).pipe(
-					Effect.andThen(Deferred.await(planningGate)),
-					Effect.as([
-						undefined,
-						{
-							...runtime,
-						},
-						[
+		const pending = Effect.runPromise(
+			session.runFx(
+				modifyRuntimeFx((runtime) =>
+					Deferred.succeed(planningEntered, undefined).pipe(
+						Effect.andThen(Deferred.await(planningGate)),
+						Effect.as([
+							undefined,
 							{
-								type: GameEventEnumSchema.enum.JobCompleted,
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
-								itemUid: "owner",
-								jobId: "job:dispose:pending",
-								ownerItemId: "owner:dispose:pending",
-								productionUid: "line:dispose:pending",
+								...runtime,
 							},
-						],
-					] as const),
+							[
+								{
+									type: GameEventEnumSchema.enum.JobCompleted,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
+									itemUid: "owner",
+									jobId: "job:dispose:pending",
+									ownerItemId: "owner:dispose:pending",
+									productionUid: "line:dispose:pending",
+								},
+							],
+						] as const),
+					),
 				),
 			),
 		);

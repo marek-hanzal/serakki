@@ -64,26 +64,28 @@ describe("Worker publication credit", () => {
 			return environment;
 		};
 		try {
-			await session.runFn(startFx());
+			await Effect.runPromise(session.runFx(startFx()));
 			const space = session.getSnapshotFn().currentSpace;
-			await session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							atmosphereBySpace: {
-								[space]: {
-									atmosphereUid: "atmosphere:a",
-									transition: {
-										fromAtmosphereUid: base.uid,
-										elapsed: 0.5,
-										duration: 1,
+			await Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
+							{
+								...runtime,
+								atmosphereBySpace: {
+									[space]: {
+										atmosphereUid: "atmosphere:a",
+										transition: {
+											fromAtmosphereUid: base.uid,
+											elapsed: 0.5,
+											duration: 1,
+										},
 									},
 								},
 							},
-						},
-					] as const),
+						] as const),
+					),
 				),
 			);
 			publication = await Effect.runPromise(
@@ -155,27 +157,29 @@ describe("Worker publication credit", () => {
 			});
 			const initial = environmentFn(frames[0]);
 			publication.acknowledgeFn(frames[0].publicationId);
-			await session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.gen(function* () {
-						let draft = runtime;
-						for (const atmosphereUid of [
-							"atmosphere:b",
-							"atmosphere:a",
-						])
-							draft = yield* transitionAtmosphereRuntimeFx({
-								runtime: draft,
-								command: {
-									space,
-									atmosphereUid,
-									duration: 1,
-								},
-							});
-						return [
-							undefined,
-							draft,
-						] as const;
-					}),
+			await Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.gen(function* () {
+							let draft = runtime;
+							for (const atmosphereUid of [
+								"atmosphere:b",
+								"atmosphere:a",
+							])
+								draft = yield* transitionAtmosphereRuntimeFx({
+									runtime: draft,
+									command: {
+										space,
+										atmosphereUid,
+										duration: 1,
+									},
+								});
+							return [
+								undefined,
+								draft,
+							] as const;
+						}),
+					),
 				),
 			);
 			await vi.waitFor(() => {
@@ -186,10 +190,12 @@ describe("Worker publication credit", () => {
 			expect(retargeted.atmosphereUid).toBe(initial.atmosphereUid);
 			expect(retargeted.transition?.fromAtmosphereUid).toBe("atmosphere:b");
 			publication.acknowledgeFn(frames[1].publicationId);
-			await session.runFn(
-				advanceRuntimeElapsedFx({
-					elapsedMs: 100,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: 100,
+					}),
+				),
 			);
 			await vi.waitFor(() => {
 				expect(failures).toEqual([]);
@@ -211,19 +217,21 @@ describe("Worker publication credit", () => {
 			expect(frames[3].throughSequence).toBe(unchanged.sequence);
 			expect(frames[3].board).toBeUndefined();
 			publication.acknowledgeFn(frames[3].publicationId);
-			await session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						runtime,
-						[
-							{
-								type: "space:reset",
-								space,
-								spaceUid: runtime.spaceUidByInstance[space],
-							},
-						],
-					] as const),
+			await Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
+							runtime,
+							[
+								{
+									type: "space:reset",
+									space,
+									spaceUid: runtime.spaceUidByInstance[space],
+								},
+							],
+						] as const),
+					),
 				),
 			);
 			expect(session.getSnapshotFn()).toBe(unchanged.runtime);

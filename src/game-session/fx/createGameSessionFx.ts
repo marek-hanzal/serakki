@@ -497,7 +497,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						getTransitionSnapshotFn: committedTransitions.readUnsafeFn,
 						readFn,
 						runFx,
-						runFn: (effect) => Effect.runPromise(runFx(effect)),
 						subscribeFn: (listenerFn) =>
 							openSubscriptionFn(transitionSubscriptions.subscribeFx(listenerFn)),
 						subscribeTransitionsFn: (listenerFn) =>

@@ -75,44 +75,54 @@ describe("GameSession Speed up admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 
 		try {
-			await session.runFn(
-				Effect.gen(function* () {
-					yield* setSpeedUpGameplayFx({
-						enabled: true,
-					});
-					yield* Effect.sync(() => {
-						cheatsEnabled = true;
-					}).pipe(Effect.andThen(markCheatsEnabledFx()));
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					Effect.gen(function* () {
+						yield* setSpeedUpGameplayFx({
+							enabled: true,
+						});
+						yield* Effect.sync(() => {
+							cheatsEnabled = true;
+						}).pipe(Effect.andThen(markCheatsEnabledFx()));
+					}),
+				),
 			);
-			const first = await session.runFn(
-				prepareOwnerFx({
-					id: "first",
-					y: 0,
-				}),
+			const first = await Effect.runPromise(
+				session.runFx(
+					prepareOwnerFx({
+						id: "first",
+						y: 0,
+					}),
+				),
 			);
-			const second = await session.runFn(
-				prepareOwnerFx({
-					id: "second",
-					y: 1,
-				}),
+			const second = await Effect.runPromise(
+				session.runFx(
+					prepareOwnerFx({
+						id: "second",
+						y: 1,
+					}),
+				),
 			);
 
 			await Promise.all([
-				session.runFn(
-					startLineFx({
-						ownerItemId: first.id,
-						productionUid: lineUid,
-					}),
+				Effect.runPromise(
+					session.runFx(
+						startLineFx({
+							ownerItemId: first.id,
+							productionUid: lineUid,
+						}),
+					),
 				),
-				session.runFn(
-					startLineFx({
-						ownerItemId: second.id,
-						productionUid: lineUid,
-					}),
+				Effect.runPromise(
+					session.runFx(
+						startLineFx({
+							ownerItemId: second.id,
+							productionUid: lineUid,
+						}),
+					),
 				),
 			]);
 
@@ -128,10 +138,12 @@ describe("GameSession Speed up admission", () => {
 				].sort(),
 			);
 
-			await session.runFn(
-				advanceRuntimeElapsedFx({
-					elapsedMs: SimulationStepMs * 10,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: SimulationStepMs * 10,
+					}),
+				),
 			);
 			expect(session.getSnapshotFn().jobs).toEqual([]);
 		} finally {

@@ -157,7 +157,7 @@ describe("RuntimeSaveLayerFx", () => {
 			await fatalObserved;
 			expect(writes).toBe(1);
 			expect(session.getFatalErrorFn()?.source).toBe("autosave");
-			await expect(session.runFn(Effect.void)).rejects.toMatchObject({
+			await expect(Effect.runPromise(session.runFx(Effect.void))).rejects.toMatchObject({
 				_tag: "GameSessionNotRunningError",
 				state: "frozen",
 			});
@@ -403,36 +403,40 @@ it("serializes autosave and explicit flush so an older write cannot win", async 
 	});
 
 	try {
-		await session.runFn(
-			spawnItemFx({
-				id: "runtime:save:race:first",
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
+		await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					id: "runtime:save:race:first",
+					itemUid: "water",
+					location: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						position: {
+							x: 0,
+							y: 0,
+						},
 					},
-				},
-			}),
+				}),
+			),
 		);
 		await firstSaveStarted;
-		await session.runFn(
-			spawnItemFx({
-				id: "runtime:save:race:second",
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 1,
-						y: 0,
+		await Effect.runPromise(
+			session.runFx(
+				spawnItemFx({
+					id: "runtime:save:race:second",
+					itemUid: "water",
+					location: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "home",
+						}),
+						position: {
+							x: 1,
+							y: 0,
+						},
 					},
-				},
-			}),
+				}),
+			),
 		);
 
 		const flush = Effect.runPromise(session.flushSaveFx);
@@ -474,8 +478,8 @@ it("closes command admission before starting a slow final save", async () => {
 				}),
 		},
 	});
-	const command = session
-		.runFn(
+	const command = Effect.runPromise(
+		session.runFx(
 			Deferred.succeed(commandStarted, undefined).pipe(
 				Effect.andThen(Deferred.await(releaseCommand)),
 				Effect.andThen(
@@ -494,11 +498,11 @@ it("closes command admission before starting a slow final save", async () => {
 					}),
 				),
 			),
-		)
-		.then(
-			() => "completed" as const,
-			() => "interrupted" as const,
-		);
+		),
+	).then(
+		() => "completed" as const,
+		() => "interrupted" as const,
+	);
 	await Effect.runPromise(Deferred.await(commandStarted));
 
 	const dispose = Effect.runPromise(session.disposeFx);

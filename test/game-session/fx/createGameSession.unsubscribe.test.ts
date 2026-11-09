@@ -25,7 +25,7 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 
 		try {
 			unsubscribe();
-			await session.runFn(emitCompletedEventFx("job:after-unsubscribe"));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:after-unsubscribe")));
 			await Effect.runPromise(Deferred.await(healthyDelivered));
 			expect(notifications).toBe(0);
 		} finally {
@@ -55,20 +55,22 @@ describe("createGameSessionFx / unsubscribe and async delivery", () => {
 		});
 
 		try {
-			const item = await session.runFn(
-				spawnItemFx({
-					id: "runtime:water:pending-listener",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			const item = await Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:water:pending-listener",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
-					},
-				}),
+					}),
+				),
 			);
 
 			expect(

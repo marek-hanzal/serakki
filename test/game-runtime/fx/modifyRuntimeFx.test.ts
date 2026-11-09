@@ -62,7 +62,7 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 		}),
 	);
 	try {
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		await Effect.runPromise(session.flushSaveFx);
 		const before = session.getTransitionSnapshotFn();
 		const saved = structuredClone(writes);
@@ -142,12 +142,14 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 		await Effect.runPromise(session.flushSaveFx);
 		expect(writes).toEqual(saved);
 
-		const noop = await session.runFn(
-			modifyRuntimeWithTransitionFx((runtime) =>
-				Effect.succeed([
-					"unchanged",
-					runtime,
-				] as const),
+		const noop = await Effect.runPromise(
+			session.runFx(
+				modifyRuntimeWithTransitionFx((runtime) =>
+					Effect.succeed([
+						"unchanged",
+						runtime,
+					] as const),
+				),
 			),
 		);
 		expect(noop).toEqual({
@@ -156,21 +158,23 @@ it("rejects a duplicate identity without publishing facts or changing the save",
 		});
 		expect(session.getTransitionSnapshotFn()).toBe(before);
 
-		const accepted = await session.runFn(
-			modifyRuntimeWithTransitionFx((runtime) =>
-				Effect.succeed([
-					"accepted",
-					{
-						...runtime,
-						spaceUidByInstance: {
-							...runtime.spaceUidByInstance,
-							[destination.space]: "remote",
+		const accepted = await Effect.runPromise(
+			session.runFx(
+				modifyRuntimeWithTransitionFx((runtime) =>
+					Effect.succeed([
+						"accepted",
+						{
+							...runtime,
+							spaceUidByInstance: {
+								...runtime.spaceUidByInstance,
+								[destination.space]: "remote",
+							},
+							currentSpace: readSpaceInstanceIdFn({
+								spaceUid: "remote",
+							}),
 						},
-						currentSpace: readSpaceInstanceIdFn({
-							spaceUid: "remote",
-						}),
-					},
-				] as const),
+					] as const),
+				),
 			),
 		);
 		await published;

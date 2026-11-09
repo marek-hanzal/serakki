@@ -59,10 +59,6 @@ export interface GameSession {
 	readonly runFx: <Result, Error, Requirements extends GameSession.Services>(
 		effect: Effect.Effect<Result, Error, Requirements>,
 	) => Effect.Effect<Result, Error | GameSessionNotRunningError, never>;
-	/** Promise edge retained for non-Effect callers; implemented by `runFx`. */
-	readonly runFn: <Result, Error, Requirements extends GameSession.Services>(
-		effect: Effect.Effect<Result, Error, Requirements>,
-	) => Promise<Result>;
 	readonly subscribeFn: (listenerFn: () => void | PromiseLike<void>) => () => void;
 	/** Replays the atomically captured current transition, then every later commit in order. */
 	readonly subscribeTransitionsFn: (

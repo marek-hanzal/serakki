@@ -17,7 +17,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		let replayedTransitions = 0;
 		let disposing: Promise<void> | undefined;
 		const unsubscribe = session.subscribeTransitionsFn(() => {
@@ -42,7 +42,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		let markPlanningEntered: (() => void) | undefined;
 		let releasePlanning: (() => void) | undefined;
 		const planningEntered = new Promise<void>((resolve) => {
@@ -54,19 +54,21 @@ describe("createGameSessionFx / synchronous admission", () => {
 		let notifications = 0;
 
 		try {
-			const pending = session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.promise(async () => {
-						markPlanningEntered?.();
-						await planningGate;
+			const pending = Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.promise(async () => {
+							markPlanningEntered?.();
+							await planningGate;
 
-						return [
-							undefined,
-							{
-								...runtime,
-							},
-						] as const;
-					}),
+							return [
+								undefined,
+								{
+									...runtime,
+								},
+							] as const;
+						}),
+					),
 				),
 			);
 			await planningEntered;
@@ -92,7 +94,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		let markPlanningEntered: (() => void) | undefined;
 		let releasePlanning: (() => void) | undefined;
 		const planningEntered = new Promise<void>((resolve) => {
@@ -104,29 +106,31 @@ describe("createGameSessionFx / synchronous admission", () => {
 		const jobIds: string[] = [];
 
 		try {
-			const pending = session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.promise(async () => {
-						markPlanningEntered?.();
-						await planningGate;
+			const pending = Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.promise(async () => {
+							markPlanningEntered?.();
+							await planningGate;
 
-						return [
-							undefined,
-							runtime,
-							[
-								{
-									type: GameEventEnumSchema.enum.JobCompleted,
-									space: readSpaceInstanceIdFn({
-										spaceUid: "home",
-									}),
-									itemUid: "owner",
-									jobId: "job:event:planned",
-									ownerItemId: "owner:event:planned",
-									productionUid: "line:event:planned",
-								},
-							],
-						] as const;
-					}),
+							return [
+								undefined,
+								runtime,
+								[
+									{
+										type: GameEventEnumSchema.enum.JobCompleted,
+										space: readSpaceInstanceIdFn({
+											spaceUid: "home",
+										}),
+										itemUid: "owner",
+										jobId: "job:event:planned",
+										ownerItemId: "owner:event:planned",
+										productionUid: "line:event:planned",
+									},
+								],
+							] as const;
+						}),
+					),
 				),
 			);
 			await planningEntered;
@@ -163,7 +167,7 @@ describe("createGameSessionFx / synchronous admission", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		const initial = session.getSnapshotFn();
 		let notifications = 0;
 		const unsubscribe = session.subscribeFn(() => {
@@ -171,20 +175,22 @@ describe("createGameSessionFx / synchronous admission", () => {
 		});
 
 		try {
-			const item = await session.runFn(
-				spawnItemFx({
-					id: "runtime:water:ui",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			const item = await Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:water:ui",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
-					},
-				}),
+					}),
+				),
 			);
 
 			const committed = session.getSnapshotFn();

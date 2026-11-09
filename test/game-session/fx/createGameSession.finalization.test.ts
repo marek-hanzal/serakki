@@ -38,7 +38,7 @@ describe("createGameSessionFx / final save lifecycle", () => {
 				expect(exit.cause.reasons[0]).toBe(cause.reasons[0]);
 				expect(exit.cause.reasons[1]).toBe(cause.reasons[1]);
 			}
-			await expect(session.runFn(Effect.void)).rejects.toMatchObject({
+			await expect(Effect.runPromise(session.runFx(Effect.void))).rejects.toMatchObject({
 				_tag: "GameSessionNotRunningError",
 				state: "frozen",
 			});
@@ -106,40 +106,44 @@ describe("createGameSessionFx / final save lifecycle", () => {
 					}),
 			},
 		});
-		await session.runFn(
-			spawnItemFx({
-				id: "runtime:retry-final-save",
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "home",
-					}),
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-			}),
-		);
-
-		await expect(Effect.runPromise(session.disposeFx)).rejects.toThrow(
-			"save target unavailable",
-		);
-		await expect(
-			session.runFn(
+		await Effect.runPromise(
+			session.runFx(
 				spawnItemFx({
-					id: "runtime:must-not-change-after-shutdown",
+					id: "runtime:retry-final-save",
 					itemUid: "water",
 					location: {
 						space: readSpaceInstanceIdFn({
 							spaceUid: "home",
 						}),
 						position: {
-							x: 1,
+							x: 0,
 							y: 0,
 						},
 					},
 				}),
+			),
+		);
+
+		await expect(Effect.runPromise(session.disposeFx)).rejects.toThrow(
+			"save target unavailable",
+		);
+		await expect(
+			Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:must-not-change-after-shutdown",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 1,
+								y: 0,
+							},
+						},
+					}),
+				),
 			),
 		).rejects.toThrow("Game session is shutting down.");
 		await expect(Effect.runPromise(session.disposeFx)).resolves.toBeUndefined();

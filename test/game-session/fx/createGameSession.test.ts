@@ -39,20 +39,22 @@ describe("createGameSessionFx / fail-stop", () => {
 		});
 
 		try {
-			await session.runFn(
-				spawnItemFx({
-					id: "runtime:water:listener",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			await Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:water:listener",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
-					},
-				}),
+					}),
+				),
 			);
 			await Promise.all([
 				fatalDelivered,
@@ -62,7 +64,7 @@ describe("createGameSessionFx / fail-stop", () => {
 			expect(runtimeNotifications).toBe(1);
 			expect(session.getFatalErrorFn()?.source).toBe("subscription");
 			await expect(
-				session.runFn(emitCompletedEventFx("job:listener:rejected")),
+				Effect.runPromise(session.runFx(emitCompletedEventFx("job:listener:rejected"))),
 			).rejects.toMatchObject({
 				_tag: "GameSessionNotRunningError",
 				state: "frozen",
@@ -91,7 +93,7 @@ describe("createGameSessionFx / fail-stop", () => {
 		});
 
 		try {
-			await session.runFn(emitCompletedEventFx("job:listener:rejected"));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:listener:rejected")));
 			await fatalDelivered;
 			expect(session.getFatalErrorFn()?.source).toBe("subscription");
 		} finally {

@@ -122,7 +122,7 @@ const withSessionFn = async (
 			}),
 		);
 	try {
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		await runFn(session, requestFn);
 	} finally {
 		await Effect.runPromise(session.disposeWithoutSaveFx);
@@ -143,7 +143,7 @@ const spawnOwnerFx = spawnItemFx({
 describe("runGameWorkerOperationFx", () => {
 	it("rejects retired UI intent, enforces visible controls, and retains tool domain admission", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await session.runFn(spawnOwnerFx);
+			await Effect.runPromise(session.runFx(spawnOwnerFx));
 			const before = session.getTransitionSnapshotFn();
 			await expect(
 				requestFn({
@@ -220,7 +220,7 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("never substitutes a newer active Job for a retired identity", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await session.runFn(spawnOwnerFx);
+			await Effect.runPromise(session.runFx(spawnOwnerFx));
 			const started = await requestFn({
 				op: "production.start",
 				payload: {
@@ -279,7 +279,7 @@ describe("runGameWorkerOperationFx", () => {
 
 	it("keeps opt-in diagnostics serializable and pinned without exporting hydrated Items", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await session.runFn(prepareJobLineFx());
+			await Effect.runPromise(session.runFx(prepareJobLineFx()));
 			const snapshot = session.getTransitionSnapshotFn();
 			const result = await requestFn({
 				op: "studio.inspectState",
@@ -321,11 +321,13 @@ describe("runGameWorkerOperationFx", () => {
 				},
 			};
 			expect(GameWorkerProtocolSchema.safeParse(structuredClone(frame)).success).toBe(true);
-			await session.runFn(
-				startLineFx({
-					ownerItemId,
-					productionUid: first,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					startLineFx({
+						ownerItemId,
+						productionUid: first,
+					}),
+				),
 			);
 			const jobDiagnostic = await requestFn({
 				op: "studio.inspectState",
@@ -420,7 +422,7 @@ describe("runGameWorkerOperationFx", () => {
 	});
 	it("keeps frozen diagnostics readable without reopening mutation admission", async () => {
 		await withSessionFn(async (session, requestFn) => {
-			await session.runFn(spawnOwnerFx);
+			await Effect.runPromise(session.runFx(spawnOwnerFx));
 			const committed = session.getTransitionSnapshotFn();
 			session.failStopFn("presentation", new Error("Frozen diagnostic fixture."));
 			await expect(

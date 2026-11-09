@@ -29,20 +29,24 @@ describe("persisted cheat state", () => {
 					}),
 			},
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 
 		try {
-			await session.runFn(
-				setSpeedUpGameplayFx({
-					enabled: true,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					setSpeedUpGameplayFx({
+						enabled: true,
+					}),
+				),
 			);
-			await session.runFn(
-				Effect.sync(() => {
-					cheatsEnabled = true;
-				}).pipe(Effect.andThen(markCheatsEnabledFx())),
+			await Effect.runPromise(
+				session.runFx(
+					Effect.sync(() => {
+						cheatsEnabled = true;
+					}).pipe(Effect.andThen(markCheatsEnabledFx())),
+				),
 			);
-			await session.runFn(setGameTimeFx(1079.9625));
+			await Effect.runPromise(session.runFx(setGameTimeFx(1079.9625)));
 			await Effect.runPromise(session.flushSaveFx);
 		} finally {
 			await Effect.runPromise(session.disposeFx);
@@ -63,18 +67,22 @@ describe("persisted cheat state", () => {
 		});
 		try {
 			expect(restored.getSnapshotFn().cheats).toEqual(saved.cheats);
-			await restored.runFn(
-				Effect.sync(() => {
-					cheatsEnabled = false;
-				}).pipe(Effect.andThen(markCheatsEnabledFx())),
+			await Effect.runPromise(
+				restored.runFx(
+					Effect.sync(() => {
+						cheatsEnabled = false;
+					}).pipe(Effect.andThen(markCheatsEnabledFx())),
+				),
 			);
 			expect(restored.getSnapshotFn().cheats).toEqual({
 				everEnabled: true,
 				speedUpGameplay: true,
 			});
-			await expect(restored.runFn(setGameTimeFx(0))).rejects.toMatchObject({
-				_tag: "CheatModeDisabledError",
-			});
+			await expect(Effect.runPromise(restored.runFx(setGameTimeFx(0)))).rejects.toMatchObject(
+				{
+					_tag: "CheatModeDisabledError",
+				},
+			);
 			expect(restored.getSnapshotFn().time).toBe(saved.time);
 		} finally {
 			await Effect.runPromise(restored.disposeFx);

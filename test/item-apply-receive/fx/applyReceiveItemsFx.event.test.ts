@@ -148,13 +148,15 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 			throw new Error("Expected interaction participants.");
 		}
 
-		const { event } = await session.runFn(
-			applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			}),
+		const { event } = await Effect.runPromise(
+			session.runFx(
+				applyReceiveItemsFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					targetItemId: target.id,
+					targetRevision: target.revision,
+				}),
+			),
 		);
 		const published = await publication.published;
 
@@ -300,13 +302,15 @@ it("publishes exact interaction output placement facts after the interaction out
 			throw new Error("Expected interaction participants.");
 		}
 
-		const { event } = await session.runFn(
-			applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			}),
+		const { event } = await Effect.runPromise(
+			session.runFx(
+				applyReceiveItemsFx({
+					sourceItemId: source.id,
+					sourceRevision: source.revision,
+					targetItemId: target.id,
+					targetRevision: target.revision,
+				}),
+			),
 		);
 		const published = await publication.published;
 		const output = published.runtime.items.find((item) => item.item.uid === "output");

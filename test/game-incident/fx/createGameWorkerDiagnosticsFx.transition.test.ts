@@ -68,15 +68,17 @@ it("captures a real 100-item reset within wire budgets using the exact construct
 		);
 		expect(diagnostics.captureFn().text.history).toContain(new Date(nowMs).toISOString());
 		nowMs += 1000;
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		expect(diagnostics.captureFn().text.history).toContain(
 			`## Sequence 1 · ${new Date(nowMs).toISOString()}`,
 		);
 		nowMs += 1000;
-		await session.runFn(
-			resetSpaceFx({
-				spaceUid: "start",
-			}),
+		await Effect.runPromise(
+			session.runFx(
+				resetSpaceFx({
+					spaceUid: "start",
+				}),
+			),
 		);
 		const transition = session.getTransitionSnapshotFn();
 		expect(transition.events).toHaveLength(101);

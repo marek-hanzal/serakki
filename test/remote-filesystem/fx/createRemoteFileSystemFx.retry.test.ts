@@ -68,7 +68,7 @@ effectIt.effect(
 				expect(signingFetchFn).toHaveBeenCalledTimes(1);
 				expect(dataFetchFn).not.toHaveBeenCalled();
 				expect(session.getFatalErrorFn()).toBeNull();
-				yield* Effect.promise(() => session.runFn(Effect.void));
+				yield* Effect.promise(() => Effect.runPromise(session.runFx(Effect.void)));
 				yield* TestClock.adjust(1);
 				expect(signingFetchFn).toHaveBeenCalledTimes(2);
 				expect(signingFetchFn.mock.calls[0]?.[1]?.body).toBe(
@@ -77,7 +77,7 @@ effectIt.effect(
 				expect(dataFetchFn).toHaveBeenCalledTimes(1);
 				expect(dataFetchFn.mock.calls[0]?.[1]?.method).toBe("PUT");
 				expect(session.getFatalErrorFn()).toBeNull();
-				yield* Effect.promise(() => session.runFn(Effect.void));
+				yield* Effect.promise(() => Effect.runPromise(session.runFx(Effect.void)));
 			}),
 		),
 );

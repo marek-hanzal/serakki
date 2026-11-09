@@ -18,7 +18,9 @@ describe("createGameSessionFx / subscription visibility", () => {
 		const afterSubscribeDelivered = Effect.runSync(Deferred.make<void>());
 
 		try {
-			await session.runFn(emitCompletedEventFx("job:event:before-subscribe"));
+			await Effect.runPromise(
+				session.runFx(emitCompletedEventFx("job:event:before-subscribe")),
+			);
 			const unsubscribe = session.subscribeEventsFn((batch) => {
 				jobIds.push(
 					...batch.events.flatMap((event) =>
@@ -37,7 +39,9 @@ describe("createGameSessionFx / subscription visibility", () => {
 			try {
 				expect(jobIds).toEqual([]);
 
-				await session.runFn(emitCompletedEventFx("job:event:after-subscribe"));
+				await Effect.runPromise(
+					session.runFx(emitCompletedEventFx("job:event:after-subscribe")),
+				);
 				await Effect.runPromise(Deferred.await(afterSubscribeDelivered));
 				expect(jobIds).toEqual([
 					"job:event:after-subscribe",
@@ -61,20 +65,22 @@ describe("createGameSessionFx / subscription visibility", () => {
 		});
 
 		try {
-			await session.runFn(
-				spawnItemFx({
-					id: "runtime:before-subscribe",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			await Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:before-subscribe",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
-					},
-				}),
+					}),
+				),
 			);
 			const unsubscribe = session.subscribeFn(() => {
 				notifications += 1;
@@ -90,20 +96,22 @@ describe("createGameSessionFx / subscription visibility", () => {
 			try {
 				expect(notifications).toBe(0);
 
-				await session.runFn(
-					spawnItemFx({
-						id: "runtime:after-subscribe",
-						itemUid: "water",
-						location: {
-							space: readSpaceInstanceIdFn({
-								spaceUid: "home",
-							}),
-							position: {
-								x: 1,
-								y: 0,
+				await Effect.runPromise(
+					session.runFx(
+						spawnItemFx({
+							id: "runtime:after-subscribe",
+							itemUid: "water",
+							location: {
+								space: readSpaceInstanceIdFn({
+									spaceUid: "home",
+								}),
+								position: {
+									x: 1,
+									y: 0,
+								},
 							},
-						},
-					}),
+						}),
+					),
 				);
 				await afterSubscribeDelivered;
 				expect(notifications).toBe(1);
@@ -135,7 +143,7 @@ describe("createGameSessionFx / subscription visibility", () => {
 
 		try {
 			const before = session.getSnapshotFn();
-			await session.runFn(emitCompletedEventFx("job:event-only"));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:event-only")));
 			expect(session.getSnapshotFn()).toBe(before);
 			await eventDelivered;
 			expect(eventNotifications).toBe(1);

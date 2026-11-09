@@ -74,7 +74,7 @@ it("archives the exact terminal capture and settles its write before the host re
 				}),
 			),
 		);
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		session.failStopFn("tick", new Error("Original engine failure"));
 		const capture = canonical.captureFn();
 		let accepted = false;

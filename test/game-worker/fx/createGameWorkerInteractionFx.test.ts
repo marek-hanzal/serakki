@@ -28,13 +28,15 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 		config,
 		startPaused: true,
 	});
-	await session.runFn(startFx());
-	await session.runFn(
-		spawnItemFx({
-			id: "source",
-			itemUid: "water",
-			location: locationFn(0),
-		}),
+	await Effect.runPromise(session.runFx(startFx()));
+	await Effect.runPromise(
+		session.runFx(
+			spawnItemFx({
+				id: "source",
+				itemUid: "water",
+				location: locationFn(0),
+			}),
+		),
 	);
 	const scope = Effect.runSync(Scope.make());
 	const failures: unknown[] = [];
@@ -69,40 +71,42 @@ const fixtureFn = async (source = createJobTestConfig()) => {
 			),
 		);
 	const reviseFn = (x?: number, itemUid?: string) =>
-		session.runFn(
-			modifyRuntimeFx((runtime) =>
-				Effect.gen(function* () {
-					const replacement =
-						itemUid === undefined ? undefined : config.itemById.get(itemUid);
-					if (itemUid !== undefined && replacement === undefined)
-						throw new Error("Missing replacement definition.");
-					const items = yield* Effect.forEach(runtime.items, (item) =>
-						item.id === "source"
-							? reviseRuntimeItemFx({
-									item: {
-										...item,
-										...(replacement === undefined
-											? {}
-											: {
-													item: replacement,
-												}),
-										...(x === undefined
-											? {}
-											: {
-													location: locationFn(x),
-												}),
-									},
-								})
-							: Effect.succeed(item),
-					);
-					return [
-						undefined,
-						{
-							...runtime,
-							items,
-						},
-					] as const;
-				}),
+		Effect.runPromise(
+			session.runFx(
+				modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						const replacement =
+							itemUid === undefined ? undefined : config.itemById.get(itemUid);
+						if (itemUid !== undefined && replacement === undefined)
+							throw new Error("Missing replacement definition.");
+						const items = yield* Effect.forEach(runtime.items, (item) =>
+							item.id === "source"
+								? reviseRuntimeItemFx({
+										item: {
+											...item,
+											...(replacement === undefined
+												? {}
+												: {
+														item: replacement,
+													}),
+											...(x === undefined
+												? {}
+												: {
+														location: locationFn(x),
+													}),
+										},
+									})
+								: Effect.succeed(item),
+						);
+						return [
+							undefined,
+							{
+								...runtime,
+								items,
+							},
+						] as const;
+					}),
+				),
 			),
 		);
 	return {
@@ -217,24 +221,28 @@ describe("Worker item interaction ownership", () => {
 				"forge",
 				"unmatched",
 			].entries())
-				await fixture.session.runFn(
-					spawnItemFx({
-						id: itemUid,
-						itemUid,
-						location: locationFn(index + 1),
-					}),
-				);
-			await fixture.session.runFn(
-				spawnItemFx({
-					id: "offscreen-tool",
-					itemUid: "tool",
-					location: {
-						...locationFn(0),
-						space: readSpaceInstanceIdFn({
-							spaceUid: "remote",
+				await Effect.runPromise(
+					fixture.session.runFx(
+						spawnItemFx({
+							id: itemUid,
+							itemUid,
+							location: locationFn(index + 1),
 						}),
-					},
-				}),
+					),
+				);
+			await Effect.runPromise(
+				fixture.session.runFx(
+					spawnItemFx({
+						id: "offscreen-tool",
+						itemUid: "tool",
+						location: {
+							...locationFn(0),
+							space: readSpaceInstanceIdFn({
+								spaceUid: "remote",
+							}),
+						},
+					}),
+				),
 			);
 			fixture.setSimpleModeFn(true);
 			expect(await fixture.beginFn(1)).toBe(true);
@@ -242,17 +250,19 @@ describe("Worker item interaction ownership", () => {
 				.getSnapshotFn()
 				.items.find(({ id }) => id === "source")?.itemHoldId;
 			expect(held).toEqual(expect.any(String));
-			await fixture.session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-							currentSpace: readSpaceInstanceIdFn({
-								spaceUid: "initial",
-							}),
-						},
-					] as const),
+			await Effect.runPromise(
+				fixture.session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
+							{
+								...runtime,
+								currentSpace: readSpaceInstanceIdFn({
+									spaceUid: "initial",
+								}),
+							},
+						] as const),
+					),
 				),
 			);
 			fixture.interaction.followFn(fixture.session.getSnapshotFn());
@@ -286,26 +296,28 @@ describe("Worker item interaction ownership", () => {
 					],
 				},
 			});
-			await fixture.session.runFn(
-				modifyRuntimeFx((runtime) =>
-					relocateBoardItemFx({
-						runtime,
-						itemId: "tool",
-						originItemId: "tool",
-						origin: {
-							...locationFn(1),
-							space: readSpaceInstanceIdFn({
-								spaceUid: "remote",
-							}),
-						},
-					}).pipe(
-						Effect.map(
-							(moved) =>
-								[
-									undefined,
-									moved.runtime,
-									moved.events,
-								] as const,
+			await Effect.runPromise(
+				fixture.session.runFx(
+					modifyRuntimeFx((runtime) =>
+						relocateBoardItemFx({
+							runtime,
+							itemId: "tool",
+							originItemId: "tool",
+							origin: {
+								...locationFn(1),
+								space: readSpaceInstanceIdFn({
+									spaceUid: "remote",
+								}),
+							},
+						}).pipe(
+							Effect.map(
+								(moved) =>
+									[
+										undefined,
+										moved.runtime,
+										moved.events,
+									] as const,
+							),
 						),
 					),
 				),

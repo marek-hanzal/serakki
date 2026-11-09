@@ -29,7 +29,7 @@ it("preserves the original canonical fatal with an unreadable relation in the er
 				},
 			}).pipe(Scope.provide(scope)),
 		);
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		const failure = new Error("Original product failure");
 		Object.defineProperty(failure, "ownerItemId", {
 			enumerable: true,

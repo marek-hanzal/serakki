@@ -16,29 +16,31 @@ it("creates a detached complete state that constructs one fresh session", async 
 	});
 	try {
 		expect(first.getSnapshotFn().entrySeen).toBe(false);
-		await first.runFn(startFx());
-		expect(await first.runFn(acknowledgeGameEntryFx())).toBe(true);
+		await Effect.runPromise(first.runFx(startFx()));
+		expect(await Effect.runPromise(first.runFx(acknowledgeGameEntryFx()))).toBe(true);
 		const acknowledged = first.getSnapshotFn();
-		expect(await first.runFn(acknowledgeGameEntryFx())).toBe(false);
+		expect(await Effect.runPromise(first.runFx(acknowledgeGameEntryFx()))).toBe(false);
 		expect(first.getSnapshotFn()).toBe(acknowledged);
 		const state = fromRuntimeFn({
 			runtime: first.getSnapshotFn(),
 		});
 		expect(state.entrySeen).toBe(true);
-		await first.runFn(
-			spawnItemFx({
-				id: "runtime:later",
-				itemUid: "water",
-				location: {
-					space: readSpaceInstanceIdFn({
-						spaceUid: "initial",
-					}),
-					position: {
-						x: 0,
-						y: 0,
+		await Effect.runPromise(
+			first.runFx(
+				spawnItemFx({
+					id: "runtime:later",
+					itemUid: "water",
+					location: {
+						space: readSpaceInstanceIdFn({
+							spaceUid: "initial",
+						}),
+						position: {
+							x: 0,
+							y: 0,
+						},
 					},
-				},
-			}),
+				}),
+			),
 		);
 		expect(state.items.some(({ id }) => id === "runtime:later")).toBe(false);
 
@@ -49,7 +51,7 @@ it("creates a detached complete state that constructs one fresh session", async 
 		});
 		try {
 			expect(restored.getSnapshotFn().entrySeen).toBe(true);
-			expect(await restored.runFn(acknowledgeGameEntryFx())).toBe(false);
+			expect(await Effect.runPromise(restored.runFx(acknowledgeGameEntryFx()))).toBe(false);
 			expect(restored.getSnapshotFn().items.map(({ id }) => id)).toEqual(
 				first
 					.getSnapshotFn()

@@ -62,22 +62,24 @@ describe("createGameSessionFx / transition replay", () => {
 				},
 			]);
 
-			await session.runFn(
-				spawnItemFx({
-					id: "runtime:transition:ordered",
-					itemUid: "water",
-					location: {
-						space: readSpaceInstanceIdFn({
-							spaceUid: "home",
-						}),
-						position: {
-							x: 0,
-							y: 0,
+			await Effect.runPromise(
+				session.runFx(
+					spawnItemFx({
+						id: "runtime:transition:ordered",
+						itemUid: "water",
+						location: {
+							space: readSpaceInstanceIdFn({
+								spaceUid: "home",
+							}),
+							position: {
+								x: 0,
+								y: 0,
+							},
 						},
-					},
-				}),
+					}),
+				),
 			);
-			await session.runFn(emitCompletedEventFx("job:transition:ordered"));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:transition:ordered")));
 
 			expect(await allDelivered).toEqual([
 				{

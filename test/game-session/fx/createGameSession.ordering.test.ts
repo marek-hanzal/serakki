@@ -18,7 +18,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		let runtimeNotifications = 0;
 		let eventNotifications = 0;
 		let markRuntimeDelivered:
@@ -46,26 +46,28 @@ describe("createGameSessionFx / callback ordering", () => {
 
 		try {
 			const before = session.getSnapshotFn();
-			await session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-						},
-						[
+			await Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
 							{
-								type: GameEventEnumSchema.enum.JobCompleted,
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
-								itemUid: "owner",
-								jobId: "job:combined",
-								ownerItemId: "owner:combined",
-								productionUid: "line:combined",
+								...runtime,
 							},
-						],
-					] as const),
+							[
+								{
+									type: GameEventEnumSchema.enum.JobCompleted,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
+									itemUid: "owner",
+									jobId: "job:combined",
+									ownerItemId: "owner:combined",
+									productionUid: "line:combined",
+								},
+							],
+						] as const),
+					),
 				),
 			);
 			const committed = session.getSnapshotFn();
@@ -86,7 +88,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		const nestedJobIds: string[] = [];
 		let nestedUnsubscribe: (() => void) | undefined;
 		let markNestedSubscribed: (() => void) | undefined;
@@ -119,30 +121,32 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 
 		try {
-			await session.runFn(
-				modifyRuntimeFx((runtime) =>
-					Effect.succeed([
-						undefined,
-						{
-							...runtime,
-						},
-						[
+			await Effect.runPromise(
+				session.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
 							{
-								type: GameEventEnumSchema.enum.JobCompleted,
-								space: readSpaceInstanceIdFn({
-									spaceUid: "home",
-								}),
-								itemUid: "owner",
-								jobId: "job:nested:current",
-								ownerItemId: "owner:nested",
-								productionUid: "line:nested",
+								...runtime,
 							},
-						],
-					] as const),
+							[
+								{
+									type: GameEventEnumSchema.enum.JobCompleted,
+									space: readSpaceInstanceIdFn({
+										spaceUid: "home",
+									}),
+									itemUid: "owner",
+									jobId: "job:nested:current",
+									ownerItemId: "owner:nested",
+									productionUid: "line:nested",
+								},
+							],
+						] as const),
+					),
 				),
 			);
 			await nestedSubscribed;
-			await session.runFn(emitCompletedEventFx("job:nested:next"));
+			await Effect.runPromise(session.runFx(emitCompletedEventFx("job:nested:next")));
 			expect(await nestedEventsDelivered).toEqual([
 				"job:nested:next",
 			]);
@@ -157,7 +161,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			config: prepareGameConfigFn(createJobTestConfig()),
 			tickIntervalMs: 60_000,
 		});
-		await session.runFn(startFx());
+		await Effect.runPromise(session.runFx(startFx()));
 		const batches: Array<ReadonlyArray<string>> = [];
 		let publishBatches: ((batches: ReadonlyArray<ReadonlyArray<string>>) => void) | undefined;
 		const batchesDelivered = new Promise<ReadonlyArray<ReadonlyArray<string>>>((resolve) => {
@@ -184,22 +188,28 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 
 		try {
-			const owner = await session.runFn(prepareJobLineFx());
-			await session.runFn(
-				startLineFx({
-					ownerItemId: owner.id,
-					productionUid: "line:forge:run",
-				}),
+			const owner = await Effect.runPromise(session.runFx(prepareJobLineFx()));
+			await Effect.runPromise(
+				session.runFx(
+					startLineFx({
+						ownerItemId: owner.id,
+						productionUid: "line:forge:run",
+					}),
+				),
 			);
-			await session.runFn(
-				advanceRuntimeElapsedFx({
-					elapsedMs: 1_000,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: 1_000,
+					}),
+				),
 			);
-			await session.runFn(
-				advanceRuntimeElapsedFx({
-					elapsedMs: 1_000,
-				}),
+			await Effect.runPromise(
+				session.runFx(
+					advanceRuntimeElapsedFx({
+						elapsedMs: 1_000,
+					}),
+				),
 			);
 			expect(session.getSnapshotFn().jobs).toHaveLength(0);
 
