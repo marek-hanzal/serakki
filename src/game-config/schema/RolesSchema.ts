@@ -9,20 +9,12 @@ export const RolesSchema = z
 		icon: IdSchema.optional().describe(
 			"Optional Artwork resource UID for the project preview icon.",
 		),
-		"avatar-01": IdSchema.optional(),
-		"avatar-02": IdSchema.optional(),
-		"avatar-03": IdSchema.optional(),
-		"avatar-04": IdSchema.optional(),
-		"avatar-05": IdSchema.optional(),
-		"avatar-06": IdSchema.optional(),
-		"avatar-07": IdSchema.optional(),
-		"avatar-08": IdSchema.optional(),
 	})
 	.strict()
 	.meta({
 		id: "resource.RolesSchema",
 		description:
-			"Resource roles assign the hero Image, optional preview icon Artwork and optional avatar Images. The media inventories are stored separately.",
+			"Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately.",
 	});
 
 export type RolesSchema = typeof RolesSchema;

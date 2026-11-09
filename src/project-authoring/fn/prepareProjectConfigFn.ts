@@ -5,7 +5,6 @@ import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn"
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
-import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 export namespace prepareProjectConfigFn {
 	export interface Issue {
@@ -129,28 +128,6 @@ export const prepareProjectConfigFn = ({
 				],
 				message: `Preview icon Artwork ${config.resources.icon} does not exist in this project.`,
 			});
-		const seenAvatars = new Set<string>();
-		for (const slot of ProjectAvatarKeys) {
-			const uid = config.resources[slot];
-			if (uid === undefined) continue;
-			if (resourceTypes.get(uid) !== "image")
-				issues.push({
-					path: [
-						"resources",
-						slot,
-					],
-					message: `Avatar image ${uid} does not exist in this project.`,
-				});
-			if (seenAvatars.has(uid))
-				issues.push({
-					path: [
-						"resources",
-						slot,
-					],
-					message: `Avatar image ${uid} is already selected.`,
-				});
-			seenAvatars.add(uid);
-		}
 	}
 	if (checkAll || cursorsChanged) {
 		for (const slot of CursorSlotEnumSchema.options) {

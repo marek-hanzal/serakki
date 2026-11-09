@@ -1,9 +1,8 @@
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
-import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import type { ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
 
-/** Resolves a failed draft's exact Images box or Board Space before routed presentation. */
+/** Resolves a failed draft's section and the Space to reveal for Board issues. */
 export const readProjectFormDestinationForPathFn = (
 	path: ReadonlyArray<PropertyKey>,
 	values: Pick<ProjectFormSchema.Type, "start" | "spaces">,
@@ -25,16 +24,7 @@ export const readProjectFormDestinationForPathFn = (
 			sectionId,
 			space: values.spaces[second]?.uid,
 		};
-	const avatar =
-		head === "avatars" && typeof second === "string"
-			? ProjectAvatarKeys.findIndex((slot) => slot === second)
-			: -1;
-	return sectionId === "images" && avatar >= 0
-		? {
-				avatar,
-				sectionId,
-			}
-		: {
-				sectionId,
-			};
+	return {
+		sectionId,
+	};
 };

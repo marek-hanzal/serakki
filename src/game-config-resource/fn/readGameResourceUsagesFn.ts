@@ -36,45 +36,6 @@ export namespace readGameResourceUsagesFn {
 		  };
 }
 
-const projectRoles = [
-	{
-		id: "hero",
-		label: "Hero",
-	},
-	{
-		id: "avatar-01",
-		label: "Avatar 1",
-	},
-	{
-		id: "avatar-02",
-		label: "Avatar 2",
-	},
-	{
-		id: "avatar-03",
-		label: "Avatar 3",
-	},
-	{
-		id: "avatar-04",
-		label: "Avatar 4",
-	},
-	{
-		id: "avatar-05",
-		label: "Avatar 5",
-	},
-	{
-		id: "avatar-06",
-		label: "Avatar 6",
-	},
-	{
-		id: "avatar-07",
-		label: "Avatar 7",
-	},
-	{
-		id: "avatar-08",
-		label: "Avatar 8",
-	},
-] as const;
-
 /** Projects every canonical config-to-resource reference in deterministic presentation order. */
 export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUsagesFn.Usage[] => {
 	const usages: readGameResourceUsagesFn.Usage[] = [];
@@ -152,21 +113,17 @@ export const readGameResourceUsagesFn = (config: GameConfig): readGameResourceUs
 				"icon",
 			],
 		});
-	for (const role of projectRoles) {
-		const resourceUid = config.resources[role.id];
-		if (resourceUid === undefined) continue;
-		usages.push({
-			resourceUid,
-			resourceType: "image",
-			owner: "project",
-			ownerLabel: "Project",
-			roleLabel: role.label,
-			path: [
-				"resources",
-				role.id,
-			],
-		});
-	}
+	usages.push({
+		resourceUid: config.resources.hero,
+		resourceType: "image",
+		owner: "project",
+		ownerLabel: "Project",
+		roleLabel: "Hero",
+		path: [
+			"resources",
+			"hero",
+		],
+	});
 	for (const [playlistUid, playlist] of Object.entries(config.music?.playlists ?? {}).sort(
 		([left], [right]) => Order.String(left, right),
 	)) {

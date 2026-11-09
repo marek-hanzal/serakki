@@ -1,13 +1,8 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { CircleHelp } from "lucide-react";
-
-import { StudioResourceThumbnail } from "~/authoring-form/ui/StudioResourceThumbnail";
 import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { StudioRootCard } from "~/authoring-shell/ui/StudioRootCard";
-import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
-/** Presents the project-wide launcher hero and About portraits. */
 export const ProjectImagesDetail = ({
 	project,
 }: {
@@ -16,59 +11,20 @@ export const ProjectImagesDetail = ({
 	const heroResourceUid = project.config.resources.hero;
 	const heroUrl = useResourceUrl(heroResourceUid);
 	return (
-		<div
-			className="grid gap-6"
-			data-ui="StudioProjectImagesDetail"
+		<StudioRootCard
+			className="justify-items-center"
+			dataUi="StudioProjectImagesDetail"
 		>
-			<StudioRootCard
-				className="justify-items-center"
-				dataUi="StudioProjectHeroDetailCard"
-			>
-				{heroUrl === undefined ? (
-					<span className="font-mono text-sm text-muted">{heroResourceUid}</span>
-				) : (
-					<MediaImage
-						className="max-h-[45dvh] w-full max-w-3xl object-contain"
-						src={heroUrl}
-						alt=""
-						draggable={false}
-					/>
-				)}
-			</StudioRootCard>
-			<hr className="border-line/70" />
-			<StudioRootCard dataUi="StudioProjectAvatarsDetailCard">
-				<ul
-					className="grid grid-cols-4 gap-3"
-					data-ui="StudioProjectAvatarGrid"
-				>
-					{ProjectAvatarKeys.map((slot) => {
-						const resourceUid = project.config.resources[slot];
-						return (
-							<li
-								className="grid min-w-0 gap-2 rounded-xl border border-line bg-surface/60 p-3"
-								data-ui="StudioProjectAvatarSlot"
-								data-avatar-slot={slot}
-								key={slot}
-							>
-								<div className="grid min-h-36 min-w-0 place-items-center gap-2 rounded-lg border border-control-border bg-canvas/50 p-2 text-foreground">
-									{resourceUid === undefined ? (
-										<CircleHelp className="size-8 text-muted" />
-									) : (
-										<StudioResourceThumbnail
-											resourceUid={resourceUid}
-											size="lg"
-										/>
-									)}
-									<span className="font-mono text-sm font-semibold">{slot}</span>
-									<span className="max-w-full truncate text-xs text-muted">
-										{resourceUid ?? "No image selected"}
-									</span>
-								</div>
-							</li>
-						);
-					})}
-				</ul>
-			</StudioRootCard>
-		</div>
+			{heroUrl === undefined ? (
+				<span className="font-mono text-sm text-muted">{heroResourceUid}</span>
+			) : (
+				<MediaImage
+					className="max-h-[45dvh] w-full max-w-3xl object-contain"
+					src={heroUrl}
+					alt=""
+					draggable={false}
+				/>
+			)}
+		</StudioRootCard>
 	);
 };

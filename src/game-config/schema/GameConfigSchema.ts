@@ -47,7 +47,7 @@ export const GameConfigSchema = z
 		 * Named media assignments used by the game shell.
 		 */
 		resources: RolesSchema.describe(
-			"Resource roles for the hero image, preview icon and avatars. Resource inventories live in project.json.resources and pack.json.resources.",
+			"Resource roles for the Hero Image and optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 		),
 		cursors: z
 			.partialRecord(CursorSlotEnumSchema, CursorSchema)

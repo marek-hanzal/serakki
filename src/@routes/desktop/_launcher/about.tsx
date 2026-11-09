@@ -1,13 +1,11 @@
-import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
 
+import { AboutPortraitUrls } from "~/launcher/constant/AboutPortraitUrls";
 import { About } from "~/launcher/ui/About";
 import { AboutEasterEgg } from "~/launcher/ui/AboutEasterEgg";
 import { AboutJumpscare } from "~/launcher/ui/AboutJumpscare";
-import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 
 const aboutEasterEggDelayMs = 2_000;
@@ -24,34 +22,23 @@ const useAboutEasterEggDelay = () => {
 	return active;
 };
 
-const useAboutPortraitImages = (): readonly string[] => {
-	const result = useAtomValue(AboutPortraitImagesAtom);
-	if (AsyncResult.isFailure(result)) throw result.cause;
-	return AsyncResult.isSuccess(result) ? result.value : [];
-};
-
 export const Route = createFileRoute("/desktop/_launcher/about")({
 	component: createClientOnlyFn(() => {
-		const portraitUrls = useAboutPortraitImages();
-		const easterEggActive = useAboutEasterEggDelay() && portraitUrls.length > 0;
+		const easterEggActive = useAboutEasterEggDelay();
 
 		return (
 			<LauncherPageLayout
 				foregroundOverlay={
-					portraitUrls.length === 0 ? undefined : (
-						<AboutJumpscare
-							active={easterEggActive}
-							portraitUrls={portraitUrls}
-						/>
-					)
+					<AboutJumpscare
+						active={easterEggActive}
+						portraitUrls={AboutPortraitUrls}
+					/>
 				}
 				overlay={
-					portraitUrls.length === 0 ? undefined : (
-						<AboutEasterEgg
-							active={easterEggActive}
-							portraitUrls={portraitUrls}
-						/>
-					)
+					<AboutEasterEgg
+						active={easterEggActive}
+						portraitUrls={AboutPortraitUrls}
+					/>
 				}
 				page="about"
 			>

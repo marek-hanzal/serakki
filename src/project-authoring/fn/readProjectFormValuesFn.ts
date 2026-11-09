@@ -9,16 +9,6 @@ export const readProjectFormValuesFn = (
 	icon: project.config.resources.icon ?? "",
 	introduction: project.config.meta.introduction ?? "",
 	hero: project.config.resources.hero,
-	avatars: {
-		"avatar-01": project.config.resources["avatar-01"] ?? "",
-		"avatar-02": project.config.resources["avatar-02"] ?? "",
-		"avatar-03": project.config.resources["avatar-03"] ?? "",
-		"avatar-04": project.config.resources["avatar-04"] ?? "",
-		"avatar-05": project.config.resources["avatar-05"] ?? "",
-		"avatar-06": project.config.resources["avatar-06"] ?? "",
-		"avatar-07": project.config.resources["avatar-07"] ?? "",
-		"avatar-08": project.config.resources["avatar-08"] ?? "",
-	},
 	defaultSpaceSize: {
 		...project.config.meta.defaultSpaceSize,
 	},

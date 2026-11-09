@@ -288,7 +288,6 @@ import { StudioProjectIdProjectFormView } from "~/studio-entry/ui/StudioProjectI
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 
-import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
 import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 
@@ -327,84 +326,6 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 };
 
 describe("project section form session", () => {
-	it("edits one of eight named avatars through Spotlight without shifting other roles", async () => {
-		const project = {
-			...boardSpaceProject,
-			resources: [
-				...boardSpaceProject.resources,
-				{
-					uid: "avatar-three",
-					title: "Avatar three",
-					type: "image",
-					size: 1,
-					version: "1",
-				},
-				{
-					uid: "avatar-four",
-					title: "Avatar four",
-					type: "image",
-					size: 1,
-					version: "1",
-				},
-			],
-			config: prepareGameConfigFn({
-				...serializeGameConfigFn(boardSpaceProject.config),
-				resources: {
-					hero: "hero",
-					"avatar-03": "avatar-three",
-				},
-			}),
-		} satisfies ProjectPayloadSchema.Type;
-		state.project = project;
-		state.sectionId = "images";
-		let session: ReturnType<typeof useProjectFormSession> | undefined;
-		const Probe = () => {
-			session = useProjectFormSession();
-			return null;
-		};
-		state.section = (
-			<>
-				<ProjectImagesSection />
-				<Probe />
-			</>
-		);
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		await act(async () => {
-			root.render(<>{createElement(StudioProjectForm)}</>);
-		});
-		expect(session?.form.state.values.avatars["avatar-03"]).toBe("avatar-three");
-		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");
-		const selectSlotFn = async (slot: string) => {
-			const button = container.querySelector<HTMLButtonElement>(
-				`[data-ui="StudioProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
-			);
-			if (button === null) throw new Error(`Missing ${slot} box.`);
-			await act(async () => button.click());
-		};
-		await selectSlotFn("avatar-03");
-		expect(document.querySelector('[data-ui="StudioProjectAvatarPicker"]')).not.toBeNull();
-		const newImage = document.querySelector<HTMLButtonElement>(
-			'[data-ui="ItemSpotlightOption"][data-item-uid="avatar-four"]',
-		);
-		if (newImage === null) throw new Error("Missing Image picker option.");
-		await act(async () => newImage.click());
-		expect(document.querySelector('[data-ui="StudioProjectAvatarPicker"]')).toBeNull();
-		expect(session?.form.state.values.avatars["avatar-03"]).toBe("avatar-four");
-
-		expect(session?.form.state.values.avatars["avatar-01"]).toBe("");
-		await act(async () => {
-			await session?.saveFn();
-		});
-		expect(state.saveConfig).toHaveBeenCalledOnce();
-		expect(state.saveConfig.mock.calls[0]?.[0].config.resources).toEqual({
-			hero: "hero",
-			"avatar-03": "avatar-four",
-		});
-	});
-
 	it("retains a named Space draft across selection changes and saves it with the project", async () => {
 		state.project = {
 			...boardSpaceProject,

@@ -17,14 +17,7 @@
 		},
 		"resources": {
 			"hero": "t7gotajnzi1aokgvtn405yng",
-			"icon": "a51hn27b3qp46tftbafw11df",
-			"avatar-01": "mcwybx65ocgxs5dzeidpcrfd",
-			"avatar-02": "e8nhqxqjnnvdwpeelhvgf8q0",
-			"avatar-03": "a8lb774csgqtki0f4qzq6lsi",
-			"avatar-04": "blbisuy3bd9zxu3683wp9oag",
-			"avatar-05": "oaghoh9c1m9ijhi35p2sqjsy",
-			"avatar-06": "bb6zaxexna6p283x8zcph6go",
-			"avatar-07": "dz4fvff6k9a1pehwry3dhsbo"
+			"icon": "a51hn27b3qp46tftbafw11df"
 		},
 		"cursors": {},
 		"materials": [
@@ -89249,11 +89242,6 @@
 			"title": "Sewn Pillow With Coins"
 		},
 		{
-			"uid": "a8lb774csgqtki0f4qzq6lsi",
-			"type": "image",
-			"title": "Avatar 03"
-		},
-		{
 			"uid": "a92a72af-908a-4a75-9b9f-733c6bafdda0.material.mask",
 			"type": "material",
 			"title": "Empty Mug"
@@ -89909,11 +89897,6 @@
 			"title": "Spoiled Leafs"
 		},
 		{
-			"uid": "bb6zaxexna6p283x8zcph6go",
-			"type": "image",
-			"title": "Avatar 06"
-		},
-		{
 			"uid": "bb7c3818-040f-4c6e-849a-06402ddefd84.material.mask",
 			"type": "material",
 			"title": "Wooden Sticks"
@@ -90092,11 +90075,6 @@
 			"uid": "bl23ymvfb21g8mf7j8nhhlwg",
 			"type": "artwork",
 			"title": "Glazier"
-		},
-		{
-			"uid": "blbisuy3bd9zxu3683wp9oag",
-			"type": "image",
-			"title": "Avatar 04"
 		},
 		{
 			"uid": "blfum39vyndoie0zpzvhiq6x",
@@ -91269,11 +91247,6 @@
 			"title": "Grain"
 		},
 		{
-			"uid": "dz4fvff6k9a1pehwry3dhsbo",
-			"type": "image",
-			"title": "Avatar 07"
-		},
-		{
 			"uid": "dzxvqo2kmbgifmcitcbc6usm",
 			"type": "artwork",
 			"title": "Knife"
@@ -91472,11 +91445,6 @@
 			"uid": "e8i2rluk2ofq80egmthgz98i",
 			"type": "artwork",
 			"title": "Half Melted Ice Cube"
-		},
-		{
-			"uid": "e8nhqxqjnnvdwpeelhvgf8q0",
-			"type": "image",
-			"title": "Avatar 02"
 		},
 		{
 			"uid": "ea2f9b33-17b0-4a7f-b7ec-0a4818701fa9.material.mask",
@@ -94569,11 +94537,6 @@
 			"title": "Spoiled Corn Kernels"
 		},
 		{
-			"uid": "mcwybx65ocgxs5dzeidpcrfd",
-			"type": "image",
-			"title": "Avatar 01"
-		},
-		{
 			"uid": "md02q64l7jsa704egj6jxpe9",
 			"type": "artwork",
 			"title": "Bread Slices"
@@ -95182,11 +95145,6 @@
 			"uid": "o9ccrra3593fvrq0z10oihsh",
 			"type": "artwork",
 			"title": "Dirty Copper Pan"
-		},
-		{
-			"uid": "oaghoh9c1m9ijhi35p2sqjsy",
-			"type": "image",
-			"title": "Avatar 05"
 		},
 		{
 			"uid": "oazzs5lo4gl22zn98r2hs4xi",

@@ -3,7 +3,6 @@ import type { SpaceSchema } from "~/space/schema/SpaceSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { readProjectFormValuesFn } from "~/project-authoring/fn/readProjectFormValuesFn";
-import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 
 const equalSpaceBoardFn = (
@@ -64,10 +63,6 @@ export const applyProjectFormDraftFn = (
 		next.defaultSpaceSize.width = value.defaultSpaceSize.width;
 	if (value.defaultSpaceSize.height !== baseline.defaultSpaceSize.height)
 		next.defaultSpaceSize.height = value.defaultSpaceSize.height;
-	for (const slot of ProjectAvatarKeys) {
-		if (value.avatars[slot] !== baseline.avatars[slot])
-			next.avatars[slot] = value.avatars[slot];
-	}
 	if (value.start.currentSpaceUid !== baseline.start.currentSpaceUid)
 		next.start.currentSpaceUid = value.start.currentSpaceUid;
 

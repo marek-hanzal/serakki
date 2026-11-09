@@ -6,7 +6,7 @@ export const readProjectSectionForPathFn = (path: ReadonlyArray<PropertyKey>): P
 	return match(path[0])
 		.returnType<ProjectSectionId>()
 		.with("introduction", () => "introduction")
-		.with("hero", "avatars", () => "images")
+		.with("hero", () => "images")
 		.with("start", () => (path[1] === "time" ? "general" : "board"))
 		.with("spaces", () => "board")
 		.otherwise(() => "general");

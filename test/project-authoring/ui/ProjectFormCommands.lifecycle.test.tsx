@@ -3,27 +3,7 @@ import { act } from "react";
 import { expect, it } from "vitest";
 import { mountProjectFormFn } from "./ProjectFormCommands.lifecycle.test/fixture";
 
-it("keeps avatar picker requests distinct across cancel/reopen and retains the same native draft", async () => {
-	const f = await mountProjectFormFn();
-	try {
-		const form = f.readFn().controller.form;
-		const old = await f.openAvatarFn();
-		await act(async () => old.onCloseFn());
-		const fresh = await f.openAvatarFn("avatar-02");
-		await act(async () => {
-			old.onCloseFn();
-			old.onSelectItemFn("hero");
-		});
-		expect(form.state.values.avatars["avatar-01"]).toBe("");
-		expect(form.state.values.avatars["avatar-02"]).toBe("");
-		await act(async () => fresh.onSelectItemFn("hero"));
-		expect(f.readFn().controller.form).toBe(form);
-		expect(form.state.values.avatars["avatar-02"]).toBe("hero");
-	} finally {
-		await f.unmountFn();
-	}
-});
-it("locks delayed Board and avatar completions while the native Form's accepted Save settles", async () => {
+it("locks delayed Board edits while the native Form's accepted Save settles", async () => {
 	const f = await mountProjectFormFn();
 	const gate = Promise.withResolvers<void>();
 	let saving: Promise<boolean> | undefined;
@@ -36,7 +16,6 @@ it("locks delayed Board and avatar completions while the native Form's accepted 
 	try {
 		await act(async () => f.readFn().controller.form.setFieldValue("title", "Accepted draft"));
 		const old = f.readFn();
-		const picker = await f.openAvatarFn();
 		const before = old.controller.form.state.values;
 		await act(async () => {
 			saving = old.controller.saveFn();
@@ -46,7 +25,6 @@ it("locks delayed Board and avatar completions while the native Form's accepted 
 		await act(async () => {
 			old.board.changeCellsFn([]);
 			old.board.setInitializedFn(false);
-			picker.onSelectItemFn("hero");
 		});
 		expect(f.readFn().controller.form.state.values).toBe(before);
 		await act(async () => {

@@ -12,7 +12,7 @@ describe("applyProjectFormDraftFn", () => {
 		const draft = structuredClone(baseline);
 		draft.title = "Local title";
 		draft.defaultSpaceSize.width = 7;
-		draft.avatars["avatar-01"] = "local-avatar";
+		draft.hero = "local-hero";
 		draft.start.currentSpaceUid = "second";
 		draft.start.time = 360;
 		draft.spaces = draft.spaces.map((template) =>
@@ -62,8 +62,6 @@ describe("applyProjectFormDraftFn", () => {
 		canonical.resources = {
 			hero: "agent-hero",
 			icon: "agent-icon",
-			"avatar-01": "agent-avatar-one",
-			"avatar-02": "agent-avatar-two",
 		};
 		const water = canonical.items.water;
 		if (water === undefined) throw new Error("Missing synthetic Water fixture");
@@ -135,10 +133,8 @@ describe("applyProjectFormDraftFn", () => {
 			},
 		});
 		expect(result.config.resources).toEqual({
-			hero: "agent-hero",
+			hero: "local-hero",
 			icon: "agent-icon",
-			"avatar-01": "local-avatar",
-			"avatar-02": "agent-avatar-two",
 		});
 		expect(result.config.items.water?.title).toBe("Agent item");
 		expect(result.config.spaces).toEqual([

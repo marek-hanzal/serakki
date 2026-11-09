@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
 import { StudioReferenceRow } from "~/authoring-shell/ui/StudioReferenceRow";
@@ -73,7 +72,6 @@ export const StudioResourceUsageRow = ({
 		);
 
 	const role = usage.path[1];
-	const roleIndex = ProjectAvatarKeys.findIndex((key) => key === role);
 	return (
 		<StudioReferenceRow
 			{...row}
@@ -88,12 +86,6 @@ export const StudioResourceUsageRow = ({
 						.with("meta", "translations", () => "introduction")
 						.otherwise(() => (role === "icon" ? "general" : "images")),
 				},
-				search:
-					roleIndex < 0
-						? {}
-						: {
-								avatar: roleIndex,
-							},
 			}}
 		/>
 	);

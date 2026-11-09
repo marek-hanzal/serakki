@@ -16,7 +16,7 @@ export const createStudioProjectIdProjectFormSectionIdViewFn = createClientOnlyF
 		return {
 			component: () => {
 				const { sectionId } = getRouteApi(routeId).useParams();
-				const { avatar, space } = getRouteApi(routeId).useSearch();
+				const { space } = getRouteApi(routeId).useSearch();
 				return match(readProjectSectionIdFn(sectionId))
 					.with("translations", () => null)
 					.with("introduction", () => {
@@ -26,7 +26,7 @@ export const createStudioProjectIdProjectFormSectionIdViewFn = createClientOnlyF
 						return <ProjectGeneralSection />;
 					})
 					.with("images", () => {
-						return <ProjectImagesSection initialAvatarIndex={avatar} />;
+						return <ProjectImagesSection />;
 					})
 					.with("board", () => {
 						return (

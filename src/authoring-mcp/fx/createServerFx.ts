@@ -296,9 +296,6 @@ const readToolFailureResultFn = (cause: unknown): CallToolResult => {
 };
 
 const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, token: string) => {
-	const avatarResourceUids = Object.entries(project.config.resources)
-		.filter(([role]) => role.startsWith("avatar-"))
-		.map(([, resourceUid]) => resourceUid);
 	return [
 		`Title: ${readSingleLineValueFn(project.title)}`,
 		`Project ID: ${readSingleLineValueFn(project.projectId)}`,
@@ -308,11 +305,6 @@ const readProjectTextFn = (project: ProjectPayloadSchema.Type, root: string, tok
 		`Game version: ${formatVersionFn(project.version)}`,
 		`Default Space size: ${project.config.meta.defaultSpaceSize.width} × ${project.config.meta.defaultSpaceSize.height}`,
 		`Hero image: ${readSingleLineValueFn(project.config.resources.hero)}`,
-		...(avatarResourceUids.length === 0
-			? []
-			: [
-					`About avatars: ${avatarResourceUids.map(readSingleLineValueFn).join(", ")}`,
-				]),
 		`Items: ${project.config.itemById.size}`,
 		`Resources: ${project.resources.length}`,
 		`Spaces: ${project.config.spaces?.length ?? 0} (space_collection)`,

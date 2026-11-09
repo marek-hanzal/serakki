@@ -29,7 +29,7 @@ export const useProjectFormNavigation = ({
 		identity: `project:${sectionId}`,
 	});
 	const onInvalidDestinationFn = useCallback(
-		({ avatar, sectionId: nextSectionId }: ProjectFormDestination) =>
+		({ sectionId: nextSectionId }: ProjectFormDestination) =>
 			navigation.navigateFn(
 				router.buildLocation({
 					from: studioEntry,
@@ -38,12 +38,6 @@ export const useProjectFormNavigation = ({
 						projectId,
 						sectionId: nextSectionId,
 					},
-					search:
-						avatar === undefined
-							? {}
-							: {
-									avatar,
-								},
 				}),
 			),
 		[

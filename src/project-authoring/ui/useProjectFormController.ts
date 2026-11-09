@@ -32,7 +32,6 @@ import { useStudioUnsavedChangesRegistration } from "~/authoring-session/ui/useS
 import { focusStudioFieldFx } from "~/studio-control/fx/focusStudioFieldFx";
 
 const ProjectFormPathLabelBySegment = {
-	avatars: "About avatars",
 	defaultSpaceSize: "Default Space size",
 	height: "Height",
 	hero: "Hero image",
@@ -52,13 +51,6 @@ const readProjectFormValidationLocationFn = (
 		second,
 		third,
 	})
-		.with(
-			{
-				head: "avatars",
-				second: P.select(P.string),
-			},
-			(second) => second,
-		)
 		.with(
 			{
 				head: "start",

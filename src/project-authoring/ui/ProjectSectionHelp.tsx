@@ -38,7 +38,7 @@ export const ProjectSectionHelp: Record<ProjectSectionId, StudioPageHelp.Content
 		content: (
 			<Markdown>
 				{
-					"**Resource roles** assign files from the project libraries to places in the game. Choose **Images** for the hero and About avatars here. Choose **Artwork** for the preview icon under **General**.\n\nUpload or replace files in the **Images** and **Artwork** libraries. Images keep their original shape. Artwork uses a square canvas."
+					"Choose an **Image** for the Hero here. Choose **Artwork** for the preview icon under **General**.\n\nUpload or replace files in the **Images** and **Artwork** libraries. Images keep their original shape. Artwork uses a square canvas."
 				}
 			</Markdown>
 		),

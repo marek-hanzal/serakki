@@ -33,7 +33,7 @@
 					"$ref": "urn:serakki:schema:project#/$defs/MetaSchema"
 				},
 				"resources": {
-					"description": "Resource roles for the hero image, preview icon and avatars. Resource inventories live in project.json.resources and pack.json.resources.",
+					"description": "Resource roles for the Hero Image and optional preview icon Artwork. Resource inventories live in project.json.resources and pack.json.resources.",
 					"$ref": "urn:serakki:schema:project#/$defs/resource.RolesSchema"
 				},
 				"cursors": {
@@ -303,37 +303,13 @@
 				"icon": {
 					"description": "Optional Artwork resource UID for the project preview icon.",
 					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-01": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-02": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-03": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-04": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-05": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-06": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-07": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
-				},
-				"avatar-08": {
-					"$ref": "urn:serakki:schema:project#/$defs/IdSchema"
 				}
 			},
 			"required": [
 				"hero"
 			],
 			"additionalProperties": false,
-			"description": "Resource roles assign the hero Image, optional preview icon Artwork and optional avatar Images. The media inventories are stored separately."
+			"description": "Resource roles assign the Hero Image and optional preview icon Artwork. The media inventories are stored separately."
 		},
 		"game.CursorSlotEnumSchema": {
 			"type": "string",

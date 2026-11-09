@@ -215,7 +215,6 @@ it("retains every authored resource identity and field path without inventing op
 		resources: {
 			hero: "hero",
 			icon: "icon",
-			"avatar-02": "avatar",
 		},
 		music: {
 			defaultPlaylistUid: "start",
@@ -320,15 +319,6 @@ it("retains every authored resource identity and field path without inventing op
 				],
 			],
 			[
-				"avatar",
-				"image",
-				"project",
-				[
-					"resources",
-					"avatar-02",
-				],
-			],
-			[
 				"theme",
 				"music",
 				"project",
@@ -407,7 +397,7 @@ it("retains every authored resource identity and field path without inventing op
 			],
 		]),
 	);
-	expect(references).toHaveLength(18);
+	expect(references).toHaveLength(17);
 	for (const channel of [
 		"normal",
 		"roughness",
