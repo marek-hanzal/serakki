@@ -19,12 +19,14 @@ let root = "";
 const preferenceDirectory = () => join(root, "serakki", "game", "preferences");
 const modePath = () => join(preferenceDirectory(), "window.mode.json");
 
-const createPreferences = (fileSystem?: FileSystem.FileSystem) =>
+const createPreferences = (fileSystem: FileSystem.FileSystem) =>
 	Effect.runPromise(
 		createFilesystemWindowPreferencesFx({
 			root: preferenceDirectory(),
-			fileSystem,
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}).pipe(
+			Effect.provideService(FileSystem.FileSystem, fileSystem),
+			Effect.provide(NodeServices.layer),
+		),
 	);
 
 beforeEach(async () => {

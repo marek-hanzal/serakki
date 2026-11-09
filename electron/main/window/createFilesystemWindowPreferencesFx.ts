@@ -16,24 +16,12 @@ export interface WindowPreferences {
 	) => Effect.Effect<void, PreferenceError, never>;
 }
 
-export namespace createFilesystemWindowPreferencesFx {
-	export interface Props {
-		readonly root: string;
-		readonly fileSystem?: FileSystem.FileSystem;
-	}
-}
-
 /** Creates the one persisted global window-mode capability. */
 export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWindowPreferencesFx")(
-	function* ({
-		root,
-		fileSystem: providedFileSystem,
-	}: createFilesystemWindowPreferencesFx.Props) {
-		const fileSystem = providedFileSystem ?? (yield* FileSystem.FileSystem);
+	function* ({ root }: { readonly root: string }) {
+		const fileSystem = yield* FileSystem.FileSystem;
 		const path = join(root, "window.mode.json");
-		const filesystemWrite = yield* createFilesystemWriteFx().pipe(
-			Effect.provideService(FileSystem.FileSystem, fileSystem),
-		);
+		const filesystemWrite = yield* createFilesystemWriteFx();
 		const writeModeFx = Effect.fn("FilesystemWindowPreferences.writeModeFx")(
 			(mode: WindowModeSchema.Type) =>
 				Effect.try({
