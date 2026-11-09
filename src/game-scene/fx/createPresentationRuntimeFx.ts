@@ -585,8 +585,7 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					// A successor inherits the live blend. Explicit cancellation must not
 					// continue a coalesced replacement in a new animation request.
 					request.onRetireFn = (replacementSlots) => {
-						if (!replacementSlots.includes(slotFn(actor, "artwork")))
-							onCancelFn();
+						if (!replacementSlots.includes(slotFn(actor, "artwork"))) onCancelFn();
 					};
 					yield* animator.animateFx({
 						actor,

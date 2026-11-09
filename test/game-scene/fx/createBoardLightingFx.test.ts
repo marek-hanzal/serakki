@@ -297,12 +297,16 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	settings = timeline;
 	let frame = createLightingFrameFn(1439.9625);
 	Effect.runSync(owner.applyFrameFx(frame));
-	frame = applyLightingFrameFn(owner, frame, 0, { elapsedSteps: 1 });
+	frame = applyLightingFrameFn(owner, frame, 0, {
+		elapsedSteps: 1,
+	});
 	const first = tweens[0]!;
 	expect(first.from).toBe(1439.9625);
 	expect(first.to).toBe(1440);
 	first.updateFn(1439.98);
-	frame = applyLightingFrameFn(owner, frame, 0.0375, { elapsedSteps: 1 });
+	frame = applyLightingFrameFn(owner, frame, 0.0375, {
+		elapsedSteps: 1,
+	});
 	const second = tweens[1]!;
 	expect(first.stopFn).toHaveBeenCalledOnce();
 	expect(second.from).toBe(1439.98);
@@ -490,7 +494,9 @@ it("retargets from the visible time across midnight, settles without extrapolati
 		...transition,
 		progress: 0.5,
 	};
-	frame = applyLightingFrameFn(owner, frame, 2.025, { elapsedSteps: 27 });
+	frame = applyLightingFrameFn(owner, frame, 2.025, {
+		elapsedSteps: 27,
+	});
 	const command = tweens.at(-1)!;
 	command.updateFn((command.from + command.to) / 2);
 	expect(owner.readFn().saturation).toBe(0);
@@ -509,15 +515,21 @@ it("retargets from the visible time across midnight, settles without extrapolati
 	);
 	command.updateFn(command.to);
 	transition = undefined;
-	frame = applyLightingFrameFn(owner, frame, 2.0625, { elapsedSteps: 1 });
+	frame = applyLightingFrameFn(owner, frame, 2.0625, {
+		elapsedSteps: 1,
+	});
 	const finish = tweens.at(-1)!;
 	finish.updateFn((finish.from + finish.to) / 2);
-	frame = applyLightingFrameFn(owner, frame, 2.1, { elapsedSteps: 1 });
+	frame = applyLightingFrameFn(owner, frame, 2.1, {
+		elapsedSteps: 1,
+	});
 	expect(finish.stopFn).toHaveBeenCalledOnce();
 	const continued = tweens.at(-1)!;
 	continued.updateFn(continued.to);
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 2.1));
-	frame = applyLightingFrameFn(owner, frame, 2.1375, { elapsedSteps: 1 });
+	frame = applyLightingFrameFn(owner, frame, 2.1375, {
+		elapsedSteps: 1,
+	});
 	expect(owner.readFn()).toEqual(readAtmosphereLightingFn(settings, 2.1));
 	// A source-side Sun still moves after the command front has passed the Board center.
 	settings = fixedLightingFn({
@@ -716,7 +728,9 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 				tween.completeFn?.();
 			}
 		};
-		frame = applyLightingFrameFn(owner, frame, 0, { elapsedSteps: 1 });
+		frame = applyLightingFrameFn(owner, frame, 0, {
+			elapsedSteps: 1,
+		});
 		if (period > 0) {
 			const midnight = tweens.at(-1)!;
 			midnight.updateFn((midnight.from + midnight.to) / 2);
@@ -726,10 +740,14 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 			);
 		}
 		settleFn();
-		frame = applyLightingFrameFn(owner, frame, 2.4, { elapsedSteps: 64 });
+		frame = applyLightingFrameFn(owner, frame, 2.4, {
+			elapsedSteps: 64,
+		});
 		settleFn();
 		const beforeDay = owner.readBackgroundFn()[0]!.offset ?? 0;
-		frame = applyLightingFrameFn(owner, frame, 2.4, { elapsedSteps: 38_400 });
+		frame = applyLightingFrameFn(owner, frame, 2.4, {
+			elapsedSteps: 38_400,
+		});
 		settleFn();
 		if (period > 0)
 			expect(owner.readBackgroundFn()[0]!.offset).toBeCloseTo(
@@ -752,7 +770,9 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 		const displayed = owner.readBackgroundFn();
 		const activeCount = tweens.length;
 		frame = applyLightingFrameFn(owner, frame, 1439.9625);
-		applyLightingFrameFn(owner, frame, 0, { elapsedSteps: 1 });
+		applyLightingFrameFn(owner, frame, 0, {
+			elapsedSteps: 1,
+		});
 		expect(owner.readBackgroundFn()).toBe(displayed);
 		expect(tweens).toHaveLength(activeCount + 1);
 		const replacement = tweens.at(-1)!;

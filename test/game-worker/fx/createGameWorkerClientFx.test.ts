@@ -40,8 +40,7 @@ const fixtureFn = async (
 		constructor(url: string | URL, options?: WorkerOptions) {
 			super(url, options);
 			this.addEventListener("message", (event) => {
-				if (!(event instanceof MessageEvent))
-					throw new Error("Expected a Worker message.");
+				if (!(event instanceof MessageEvent)) throw new Error("Expected a Worker message.");
 				const message = GameWorkerProtocolSchema.parse(event.data);
 				if (message.kind === "reply" && message.outcome.kind === "ok") {
 					if (

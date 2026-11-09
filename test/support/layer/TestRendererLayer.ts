@@ -100,7 +100,8 @@ vi.mock("~/game-worker/fx/createGameWorkerClientFx", async (importOriginal) => {
 								Effect.onInterrupt(() => Fiber.interrupt(opening)),
 							);
 						} finally {
-							if (previous === undefined) Reflect.deleteProperty(globalThis, "Worker");
+							if (previous === undefined)
+								Reflect.deleteProperty(globalThis, "Worker");
 							else Object.defineProperty(globalThis, "Worker", previous);
 						}
 					}),

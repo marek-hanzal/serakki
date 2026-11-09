@@ -303,7 +303,11 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 			},
 			({ payload: { sourceItemId, sourceRevision, targetItemId, targetRevision } }) => {
 				if (sourceItemId === targetItemId)
-					return Effect.fail(new InteractionSameItemError({ itemId: sourceItemId }));
+					return Effect.fail(
+						new InteractionSameItemError({
+							itemId: sourceItemId,
+						}),
+					);
 				return modifyRuntimeFx((runtime) =>
 					Effect.gen(function* () {
 						const source = yield* readRuntimeItemByIdFx({
@@ -324,7 +328,11 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 							entityId: target.id,
 							expectedRevision: targetRevision,
 						});
-						return yield* applyReceiveItemsRuntimeFx({ runtime, source, target });
+						return yield* applyReceiveItemsRuntimeFx({
+							runtime,
+							source,
+							target,
+						});
 					}),
 				);
 			},

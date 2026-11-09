@@ -21,9 +21,7 @@ export interface PresentationRuntime {
 		readonly target: PresentationRuntime.Target;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
-	readonly appearFx: (props: {
-		readonly actor: TileActor;
-	}) => Effect.Effect<void, never, never>;
+	readonly appearFx: (props: { readonly actor: TileActor }) => Effect.Effect<void, never, never>;
 	readonly disappearFx: (props: {
 		readonly actor: TileActor;
 		readonly slideTo?: Pick<PresentationRuntime.Target, "x" | "y">;

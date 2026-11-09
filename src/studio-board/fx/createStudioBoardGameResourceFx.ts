@@ -40,346 +40,342 @@ const ownsNewerRevisionFn = (
 };
 
 /** Creates the sole serialized owner of ephemeral studio-game sessions. */
-export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameResourceFx")(
-	() =>
-		Effect.gen(function* () {
-			const hostLifecycle = yield* RendererLifecycle;
-			const diagnostics = yield* ApplicationDiagnostics;
-			const resourceUrls = yield* ProjectResourceUrls;
-			const clock = yield* Clock.Clock;
-			const identityFx = yield* RuntimeIdentityFx;
-			const lifecycle = yield* Semaphore.make(1);
-			const state = yield* SubscriptionRef.make<StudioBoardGameResource.State>({
-				type: "idle",
-			});
-			const manualMode = yield* SubscriptionRef.make(false);
-			let current: StudioBoardGameResource.Resource | undefined;
-			let sceneCapture:
-				| {
-						readonly game: Pick<GameWorkerClient, "sessionId">;
-						readonly captureFx: Effect.Effect<string, unknown, never>;
-				  }
-				| undefined;
-			const captureWaiters = new Set<{
-				readonly game: Pick<GameWorkerClient, "sessionId">;
-				readonly resumeFn: (
-					effect: Effect.Effect<Effect.Effect<string, unknown, never>, unknown, never>,
-				) => void;
-			}>();
-			let routedProjectId: string | undefined;
-			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
-				SubscriptionRef.get(manualMode).pipe(
-					Effect.flatMap((startPaused) =>
-						createStudioBoardGameFx({
-							project,
-							startPaused,
-						}),
-					),
-					Effect.provideService(RendererLifecycle, hostLifecycle),
-					Effect.provideService(ApplicationDiagnostics, diagnostics),
-					Effect.provideService(ProjectResourceUrls, resourceUrls),
-					Effect.provideService(Clock.Clock, clock),
-					Effect.provideService(RuntimeIdentityFx, identityFx),
-					Effect.flatMap((game) => createGameEngineResourceFx(game)),
+export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameResourceFx")(() =>
+	Effect.gen(function* () {
+		const hostLifecycle = yield* RendererLifecycle;
+		const diagnostics = yield* ApplicationDiagnostics;
+		const resourceUrls = yield* ProjectResourceUrls;
+		const clock = yield* Clock.Clock;
+		const identityFx = yield* RuntimeIdentityFx;
+		const lifecycle = yield* Semaphore.make(1);
+		const state = yield* SubscriptionRef.make<StudioBoardGameResource.State>({
+			type: "idle",
+		});
+		const manualMode = yield* SubscriptionRef.make(false);
+		let current: StudioBoardGameResource.Resource | undefined;
+		let sceneCapture:
+			| {
+					readonly game: Pick<GameWorkerClient, "sessionId">;
+					readonly captureFx: Effect.Effect<string, unknown, never>;
+			  }
+			| undefined;
+		const captureWaiters = new Set<{
+			readonly game: Pick<GameWorkerClient, "sessionId">;
+			readonly resumeFn: (
+				effect: Effect.Effect<Effect.Effect<string, unknown, never>, unknown, never>,
+			) => void;
+		}>();
+		let routedProjectId: string | undefined;
+		const createResourceFx = (project: ProjectPayloadSchema.Type) =>
+			SubscriptionRef.get(manualMode).pipe(
+				Effect.flatMap((startPaused) =>
+					createStudioBoardGameFx({
+						project,
+						startPaused,
+					}),
+				),
+				Effect.provideService(RendererLifecycle, hostLifecycle),
+				Effect.provideService(ApplicationDiagnostics, diagnostics),
+				Effect.provideService(ProjectResourceUrls, resourceUrls),
+				Effect.provideService(Clock.Clock, clock),
+				Effect.provideService(RuntimeIdentityFx, identityFx),
+				Effect.flatMap((game) => createGameEngineResourceFx(game)),
+			);
+		const publishFailureFx = (
+			project: Pick<ProjectPayloadSchema.Type, "projectId" | "revision">,
+			cause: Cause.Cause<unknown>,
+		) =>
+			Effect.gen(function* () {
+				if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
+				const failure = readExactCauseFailureFn(cause);
+				yield* SubscriptionRef.set(
+					state,
+					Option.isSome(failure)
+						? {
+								type: "failed",
+								projectId: project.projectId,
+								projectRevision: project.revision,
+								error: failure.value,
+							}
+						: {
+								type: "fatal",
+								projectId: project.projectId,
+								projectRevision: project.revision,
+								cause,
+							},
 				);
-			const publishFailureFx = (
-				project: Pick<ProjectPayloadSchema.Type, "projectId" | "revision">,
-				cause: Cause.Cause<unknown>,
-			) =>
-				Effect.gen(function* () {
-					if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
-					const failure = readExactCauseFailureFn(cause);
-					yield* SubscriptionRef.set(
-						state,
-						Option.isSome(failure)
-							? {
-									type: "failed",
-									projectId: project.projectId,
-									projectRevision: project.revision,
-									error: failure.value,
-								}
-							: {
-									type: "fatal",
-									projectId: project.projectId,
-									projectRevision: project.revision,
-									cause,
-								},
-					);
-					if (Option.isNone(failure)) return yield* Effect.failCause(cause);
-				});
+				if (Option.isNone(failure)) return yield* Effect.failCause(cause);
+			});
 
-			const syncOwnedProjectFx = (project: ProjectPayloadSchema.Type, restart = false) =>
-				Effect.gen(function* () {
-					const snapshot = yield* SubscriptionRef.get(state);
-					if (ownsNewerRevisionFn(snapshot, project)) return;
-					if (snapshot.type === "fatal") return yield* Effect.failCause(snapshot.cause);
-					if (
-						!restart &&
-						current !== undefined &&
-						ownsRevisionFn(current, project) &&
-						snapshot.type === "ready"
-					)
+		const syncOwnedProjectFx = (project: ProjectPayloadSchema.Type, restart = false) =>
+			Effect.gen(function* () {
+				const snapshot = yield* SubscriptionRef.get(state);
+				if (ownsNewerRevisionFn(snapshot, project)) return;
+				if (snapshot.type === "fatal") return yield* Effect.failCause(snapshot.cause);
+				if (
+					!restart &&
+					current !== undefined &&
+					ownsRevisionFn(current, project) &&
+					snapshot.type === "ready"
+				)
+					return;
+				yield* SubscriptionRef.set(state, {
+					type: "loading",
+					projectId: project.projectId,
+					projectRevision: project.revision,
+				});
+				if (current !== undefined) {
+					const release = yield* Effect.exit(current.game.disposeWithoutSaveFx);
+					if (Exit.isFailure(release)) {
+						yield* publishFailureFx(project, release.cause);
 						return;
-					yield* SubscriptionRef.set(state, {
-						type: "loading",
-						projectId: project.projectId,
-						projectRevision: project.revision,
-					});
+					}
+					current = undefined;
+				}
+				const created = yield* Effect.exit(createResourceFx(project));
+				if (Exit.isFailure(created)) {
+					yield* publishFailureFx(project, created.cause);
+					return;
+				}
+				current = created.value;
+				yield* SubscriptionRef.set(state, {
+					type: "ready",
+					resource: created.value,
+				});
+			});
+		const syncFx: StudioBoardGameResource["syncFx"] = Effect.fn(
+			"StudioBoardGameResourceFx.syncFx",
+		)((project) =>
+			lifecycle.withPermits(1)(
+				Effect.gen(function* () {
+					routedProjectId = project.projectId;
+					yield* syncOwnedProjectFx(project);
+				}).pipe(Effect.uninterruptible),
+			),
+		);
+		const resetFx: StudioBoardGameResource["resetFx"] = Effect.fn(
+			"StudioBoardGameResourceFx.resetFx",
+		)((project, expectedGame) =>
+			lifecycle.withPermits(1)(
+				Effect.gen(function* () {
+					if (routedProjectId !== project.projectId || current?.game !== expectedGame)
+						return;
+					yield* syncOwnedProjectFx(project, true);
+				}).pipe(Effect.uninterruptible),
+			),
+		);
+		const publishFx: StudioBoardGameResource["publishFx"] = Effect.fn(
+			"StudioBoardGameResourceFx.publishFx",
+		)((project) =>
+			lifecycle.withPermits(1)(
+				Effect.gen(function* () {
+					if (routedProjectId !== project.projectId) return;
+					yield* syncOwnedProjectFx(project);
+				}).pipe(Effect.uninterruptible),
+			),
+		);
+		const releaseCurrentFx: StudioBoardGameResource["releaseCurrentFx"] = lifecycle
+			.withPermits(1)(
+				Effect.gen(function* () {
+					routedProjectId = undefined;
 					if (current !== undefined) {
-						const release = yield* Effect.exit(current.game.disposeWithoutSaveFx);
+						const owned = current;
+						const release = yield* Effect.exit(owned.game.disposeWithoutSaveFx);
 						if (Exit.isFailure(release)) {
-							yield* publishFailureFx(project, release.cause);
-							return;
+							yield* publishFailureFx(
+								{
+									projectId: owned.game.projectId,
+									revision: owned.game.projectRevision,
+								},
+								release.cause,
+							);
+							return yield* Effect.failCause(release.cause);
 						}
 						current = undefined;
 					}
-					const created = yield* Effect.exit(createResourceFx(project));
-					if (Exit.isFailure(created)) {
-						yield* publishFailureFx(project, created.cause);
-						return;
-					}
-					current = created.value;
-					yield* SubscriptionRef.set(state, {
-						type: "ready",
-						resource: created.value,
-					});
-				});
-			const syncFx: StudioBoardGameResource["syncFx"] = Effect.fn(
-				"StudioBoardGameResourceFx.syncFx",
-			)((project) =>
-				lifecycle.withPermits(1)(
-					Effect.gen(function* () {
-						routedProjectId = project.projectId;
-						yield* syncOwnedProjectFx(project);
-					}).pipe(Effect.uninterruptible),
-				),
-			);
-			const resetFx: StudioBoardGameResource["resetFx"] = Effect.fn(
-				"StudioBoardGameResourceFx.resetFx",
-			)((project, expectedGame) =>
-				lifecycle.withPermits(1)(
-					Effect.gen(function* () {
-						if (routedProjectId !== project.projectId || current?.game !== expectedGame)
-							return;
-						yield* syncOwnedProjectFx(project, true);
-					}).pipe(Effect.uninterruptible),
-				),
-			);
-			const publishFx: StudioBoardGameResource["publishFx"] = Effect.fn(
-				"StudioBoardGameResourceFx.publishFx",
-			)((project) =>
-				lifecycle.withPermits(1)(
-					Effect.gen(function* () {
-						if (routedProjectId !== project.projectId) return;
-						yield* syncOwnedProjectFx(project);
-					}).pipe(Effect.uninterruptible),
-				),
-			);
-			const releaseCurrentFx: StudioBoardGameResource["releaseCurrentFx"] = lifecycle
-				.withPermits(1)(
-					Effect.gen(function* () {
-						routedProjectId = undefined;
-						if (current !== undefined) {
-							const owned = current;
-							const release = yield* Effect.exit(owned.game.disposeWithoutSaveFx);
-							if (Exit.isFailure(release)) {
-								yield* publishFailureFx(
-									{
-										projectId: owned.game.projectId,
-										revision: owned.game.projectRevision,
-									},
-									release.cause,
-								);
-								return yield* Effect.failCause(release.cause);
-							}
-							current = undefined;
-						}
-						yield* SubscriptionRef.set(manualMode, false);
-						yield* SubscriptionRef.set(state, {
-							type: "idle",
-						});
-					}).pipe(Effect.uninterruptible),
-				)
-				.pipe(Effect.withSpan("StudioBoardGameResourceFx.releaseCurrentFx"));
-
-			const readModeFn = (): StudioBoardModeSchema.Type => {
-				if (SubscriptionRef.getUnsafe(manualMode)) return "manual";
-				return current?.game.getStatusFn().cheats.speedUpGameplay ? "speed_up" : "default";
-			};
-			const setModeOwnedFx = (mode: StudioBoardModeSchema.Type) =>
-				Effect.gen(function* () {
-					if (current === undefined)
-						return yield* Effect.fail(new Error("Studio Board is not ready."));
-					const game = current.game;
-					if (mode === "manual") {
-						yield* Effect.tryPromise(() => game.setSimulationModeFn("manual"));
-						yield* SubscriptionRef.set(manualMode, true);
-						return;
-					}
-					yield* requestGameWorkerFx({
-						game,
-						request: {
-							op: "cheat.setSpeedUp",
-							payload: {
-								enabled: mode === "speed_up",
-							},
-						},
-					});
-					yield* Effect.tryPromise(() => game.setSimulationModeFn("automatic"));
 					yield* SubscriptionRef.set(manualMode, false);
-				}).pipe(
-					// Once admitted, playback and its Manual owner settle before replacement or release.
-					Effect.uninterruptible,
-				);
-			const setModeFx: StudioBoardGameResource["setModeFx"] = (mode, expectedGame) =>
-				lifecycle.withPermits(1)(
-					Effect.suspend(() =>
-						current?.game !== expectedGame ? Effect.void : setModeOwnedFx(mode),
-					),
-				);
+					yield* SubscriptionRef.set(state, {
+						type: "idle",
+					});
+				}).pipe(Effect.uninterruptible),
+			)
+			.pipe(Effect.withSpan("StudioBoardGameResourceFx.releaseCurrentFx"));
 
-			const runCommandsFx: StudioBoardGameResource["runCommandsFx"] = (
-				project,
-				commands,
-				requestId,
-				expectedGame,
-			) =>
-				lifecycle.withPermits(1)(
-					Effect.gen(function* () {
-						if (
-							routedProjectId !== project.projectId ||
-							(expectedGame !== undefined && current?.game !== expectedGame)
-						)
-							return yield* Effect.fail(
-								new Error("This project no longer owns the Studio Board."),
-							);
-						yield* syncOwnedProjectFx(project);
-						if (current === undefined || !ownsRevisionFn(current, project))
-							return yield* Effect.fail(
-								new Error(
-									"Studio Board could not load the current project revision.",
-								),
-							);
-						const initialSessionId = current.game.diagnosticSessionId;
-						const result = yield* runBoardCommandBatchFx({
-							project,
-							session: current.game,
-							commands,
-							requestId,
-							writeDiagnosticRecordFx: (record) =>
-								diagnostics.writeDiagnosticRecordFx({
-									...record,
-									sessionId: current?.game.diagnosticSessionId,
-								}),
-							readModeFn,
-							resetSessionFx: () =>
-								Effect.gen(function* () {
-									yield* syncOwnedProjectFx(project, true);
-									if (current === undefined || !ownsRevisionFn(current, project))
-										return yield* Effect.fail(
-											new Error(
-												"Studio Board could not reset the current project revision.",
-											),
-										);
-									return current.game;
-								}),
-							setModeFx: setModeOwnedFx,
-							captureBoardFx: (session) =>
-								Effect.suspend(() => {
-									if (sceneCapture?.game === session)
-										return sceneCapture.captureFx;
-									return Effect.callback<
-										Effect.Effect<string, unknown, never>,
-										unknown
-									>((resumeFn) => {
-										const waiter = {
-											game: session,
-											resumeFn,
-										};
-										captureWaiters.add(waiter);
-										return Effect.sync(() => {
-											captureWaiters.delete(waiter);
-										});
-									}).pipe(
-										Effect.timeoutOrElse({
-											duration: 3_000,
-											orElse: () =>
-												Effect.fail(
-													new Error(
-														"Open the Studio Board page before taking a screenshot.",
-													),
-												),
-										}),
-										Effect.flatten,
+		const readModeFn = (): StudioBoardModeSchema.Type => {
+			if (SubscriptionRef.getUnsafe(manualMode)) return "manual";
+			return current?.game.getStatusFn().cheats.speedUpGameplay ? "speed_up" : "default";
+		};
+		const setModeOwnedFx = (mode: StudioBoardModeSchema.Type) =>
+			Effect.gen(function* () {
+				if (current === undefined)
+					return yield* Effect.fail(new Error("Studio Board is not ready."));
+				const game = current.game;
+				if (mode === "manual") {
+					yield* Effect.tryPromise(() => game.setSimulationModeFn("manual"));
+					yield* SubscriptionRef.set(manualMode, true);
+					return;
+				}
+				yield* requestGameWorkerFx({
+					game,
+					request: {
+						op: "cheat.setSpeedUp",
+						payload: {
+							enabled: mode === "speed_up",
+						},
+					},
+				});
+				yield* Effect.tryPromise(() => game.setSimulationModeFn("automatic"));
+				yield* SubscriptionRef.set(manualMode, false);
+			}).pipe(
+				// Once admitted, playback and its Manual owner settle before replacement or release.
+				Effect.uninterruptible,
+			);
+		const setModeFx: StudioBoardGameResource["setModeFx"] = (mode, expectedGame) =>
+			lifecycle.withPermits(1)(
+				Effect.suspend(() =>
+					current?.game !== expectedGame ? Effect.void : setModeOwnedFx(mode),
+				),
+			);
+
+		const runCommandsFx: StudioBoardGameResource["runCommandsFx"] = (
+			project,
+			commands,
+			requestId,
+			expectedGame,
+		) =>
+			lifecycle.withPermits(1)(
+				Effect.gen(function* () {
+					if (
+						routedProjectId !== project.projectId ||
+						(expectedGame !== undefined && current?.game !== expectedGame)
+					)
+						return yield* Effect.fail(
+							new Error("This project no longer owns the Studio Board."),
+						);
+					yield* syncOwnedProjectFx(project);
+					if (current === undefined || !ownsRevisionFn(current, project))
+						return yield* Effect.fail(
+							new Error("Studio Board could not load the current project revision."),
+						);
+					const initialSessionId = current.game.diagnosticSessionId;
+					const result = yield* runBoardCommandBatchFx({
+						project,
+						session: current.game,
+						commands,
+						requestId,
+						writeDiagnosticRecordFx: (record) =>
+							diagnostics.writeDiagnosticRecordFx({
+								...record,
+								sessionId: current?.game.diagnosticSessionId,
+							}),
+						readModeFn,
+						resetSessionFx: () =>
+							Effect.gen(function* () {
+								yield* syncOwnedProjectFx(project, true);
+								if (current === undefined || !ownsRevisionFn(current, project))
+									return yield* Effect.fail(
+										new Error(
+											"Studio Board could not reset the current project revision.",
+										),
 									);
+								return current.game;
+							}),
+						setModeFx: setModeOwnedFx,
+						captureBoardFx: (session) =>
+							Effect.suspend(() => {
+								if (sceneCapture?.game === session) return sceneCapture.captureFx;
+								return Effect.callback<
+									Effect.Effect<string, unknown, never>,
+									unknown
+								>((resumeFn) => {
+									const waiter = {
+										game: session,
+										resumeFn,
+									};
+									captureWaiters.add(waiter);
+									return Effect.sync(() => {
+										captureWaiters.delete(waiter);
+									});
 								}).pipe(
 									Effect.timeoutOrElse({
-										duration: 15_000,
+										duration: 3_000,
 										orElse: () =>
 											Effect.fail(
 												new Error(
-													"The Board screenshot did not finish rendering.",
+													"Open the Studio Board page before taking a screenshot.",
 												),
 											),
 									}),
-								),
-						});
-						const evidence = toDiagnosticValueResultFn({
-							commands,
-							steps: result.steps,
-						});
-						yield* diagnostics.writeDiagnosticRecordFx({
-							category: [
-								"studio",
-								"board",
-							],
-							event: "board-command-batch-completed",
-							level: result.status === "success" ? "info" : "warning",
-							sessionId: current?.game.diagnosticSessionId,
-							data: {
-								requestId: requestId ?? null,
-								initialSessionId: initialSessionId ?? null,
-								status: result.status,
-								evidence: evidence.value,
-								evidenceTruncated: evidence.truncated,
-							},
-						});
-						return result;
-					}),
-				);
+									Effect.flatten,
+								);
+							}).pipe(
+								Effect.timeoutOrElse({
+									duration: 15_000,
+									orElse: () =>
+										Effect.fail(
+											new Error(
+												"The Board screenshot did not finish rendering.",
+											),
+										),
+								}),
+							),
+					});
+					const evidence = toDiagnosticValueResultFn({
+						commands,
+						steps: result.steps,
+					});
+					yield* diagnostics.writeDiagnosticRecordFx({
+						category: [
+							"studio",
+							"board",
+						],
+						event: "board-command-batch-completed",
+						level: result.status === "success" ? "info" : "warning",
+						sessionId: current?.game.diagnosticSessionId,
+						data: {
+							requestId: requestId ?? null,
+							initialSessionId: initialSessionId ?? null,
+							status: result.status,
+							evidence: evidence.value,
+							evidenceTruncated: evidence.truncated,
+						},
+					});
+					return result;
+				}),
+			);
 
-			return {
-				state,
-				manualMode,
-				setModeFx,
-				runCommandsFx,
-				registerSceneCaptureFn: (game, captureFx) => {
-					const registration = {
-						game,
-						captureFx,
-					};
-					sceneCapture = registration;
-					for (const waiter of captureWaiters) {
-						if (waiter.game === game) {
-							captureWaiters.delete(waiter);
-							waiter.resumeFn(Effect.succeed(captureFx));
-						}
+		return {
+			state,
+			manualMode,
+			setModeFx,
+			runCommandsFx,
+			registerSceneCaptureFn: (game, captureFx) => {
+				const registration = {
+					game,
+					captureFx,
+				};
+				sceneCapture = registration;
+				for (const waiter of captureWaiters) {
+					if (waiter.game === game) {
+						captureWaiters.delete(waiter);
+						waiter.resumeFn(Effect.succeed(captureFx));
 					}
-					return () => {
-						if (sceneCapture === registration) sceneCapture = undefined;
-					};
-				},
-				syncFx,
-				resetFx,
-				publishFx,
-				releaseCurrentFx,
-				shutdownFx: releaseCurrentFx.pipe(
-					Effect.catchCause((cause) =>
-						Option.isSome(readExactCauseFailureFn(cause))
-							? Effect.void
-							: Effect.failCause(cause),
-					),
+				}
+				return () => {
+					if (sceneCapture === registration) sceneCapture = undefined;
+				};
+			},
+			syncFx,
+			resetFx,
+			publishFx,
+			releaseCurrentFx,
+			shutdownFx: releaseCurrentFx.pipe(
+				Effect.catchCause((cause) =>
+					Option.isSome(readExactCauseFailureFn(cause))
+						? Effect.void
+						: Effect.failCause(cause),
 				),
-			} satisfies StudioBoardGameResource;
-		}),
+			),
+		} satisfies StudioBoardGameResource;
+	}),
 );

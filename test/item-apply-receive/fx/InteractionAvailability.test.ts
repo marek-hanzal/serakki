@@ -167,7 +167,9 @@ it.each([
 						const sourceId = on === "apply" ? author.id : other.id;
 						const targetId = on === "apply" ? other.id : author.id;
 						const before = yield* readRuntimeFx();
-						const result = yield* Effect.result(commitInteractionFx(sourceId, targetId));
+						const result = yield* Effect.result(
+							commitInteractionFx(sourceId, targetId),
+						);
 						return {
 							before,
 							result,

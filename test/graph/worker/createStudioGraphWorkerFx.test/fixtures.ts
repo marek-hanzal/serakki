@@ -50,7 +50,12 @@ export const harnessFn = async () => {
 	}
 	const scope = Scope.makeUnsafe();
 	vi.stubGlobal("Worker", TestWorker);
-	Effect.runSync(Scope.addFinalizer(scope, Effect.sync(() => vi.unstubAllGlobals())));
+	Effect.runSync(
+		Scope.addFinalizer(
+			scope,
+			Effect.sync(() => vi.unstubAllGlobals()),
+		),
+	);
 	const graph = await Effect.runPromise(
 		createStudioGraphWorkerFx().pipe(
 			Effect.provideService(Scope.Scope, scope),

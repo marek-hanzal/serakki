@@ -6,11 +6,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameViewSchema } from "~/game-view/schema/GameViewSchema";
 import { createDetailProjectionFn } from "~test/game-presentation/support/createGameWorkerClientFixture";
-import {
-	completeExit,
-	openItemDetail,
-	renderProvider,
-} from "../support/ItemDetailProviderFixture";
+import { completeExit, openItemDetail, renderProvider } from "../support/ItemDetailProviderFixture";
 
 const board = (boardEpoch: number): GameViewSchema.Board => ({
 	boardEpoch,

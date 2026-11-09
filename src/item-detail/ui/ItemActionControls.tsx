@@ -29,10 +29,7 @@ const ActionButton = ({
 }) => {
 	const { translateLineFn } = useGamePackTranslation();
 	const unavailable =
-		disabled ||
-		detail.actionLineDisabled ||
-		!detail.canMake ||
-		detail.activeJob !== undefined;
+		disabled || detail.actionLineDisabled || !detail.canMake || detail.activeJob !== undefined;
 	const controller = useItemActionController({
 		ownerItemId,
 		productionUid: line.uid,

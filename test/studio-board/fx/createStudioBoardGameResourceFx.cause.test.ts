@@ -121,7 +121,9 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 						++disposals === 1 ? Effect.failCause(cause) : game.disposeWithoutSaveFx,
 					),
 				);
-				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(HostLayer));
+				const owner = yield* createStudioBoardGameResourceFx().pipe(
+					Effect.provide(HostLayer),
+				);
 				yield* owner.syncFx(project);
 				const replacement = {
 					...project,
@@ -183,7 +185,9 @@ describe("Studio Board nonrecoverable lifecycle Causes", () => {
 						rejectDisposal ? Effect.failCause(cause) : game.disposeWithoutSaveFx,
 					),
 				);
-				const owner = yield* createStudioBoardGameResourceFx().pipe(Effect.provide(HostLayer));
+				const owner = yield* createStudioBoardGameResourceFx().pipe(
+					Effect.provide(HostLayer),
+				);
 				yield* owner.syncFx(project);
 				const exit = yield* Effect.exit(owner.shutdownFx);
 				if (Cause.hasDies(cause)) expectCauseFn(exit, cause);

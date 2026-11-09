@@ -127,7 +127,10 @@ export const createStudioProjectRouteHarness = async () => {
 	);
 	let openingLease:
 		| {
-				project?: { readonly projectId: string; readonly revision: number };
+				project?: {
+					readonly projectId: string;
+					readonly revision: number;
+				};
 		  }
 		| undefined;
 	const urls = Effect.runSync(
@@ -140,7 +143,8 @@ export const createStudioProjectRouteHarness = async () => {
 		subscribeSimulationPauseFx: (listenerFn) =>
 			Effect.gen(function* () {
 				const session = openingLease?.project;
-				if (session === undefined) return yield* Effect.die("Board session was not diagnosed.");
+				if (session === undefined)
+					return yield* Effect.die("Board session was not diagnosed.");
 				yield* IdleRendererLifecycle.subscribeSimulationPauseFx(listenerFn);
 				yield* Effect.addFinalizer(() =>
 					Effect.sync(() => {
@@ -167,7 +171,9 @@ export const createStudioProjectRouteHarness = async () => {
 						Effect.sync(() => {
 							const project = lease.project;
 							if (project !== undefined) {
-								events.push(`release-end-${project.projectId}-r${project.revision}`);
+								events.push(
+									`release-end-${project.projectId}-r${project.revision}`,
+								);
 							}
 						}),
 					);
@@ -186,7 +192,9 @@ export const createStudioProjectRouteHarness = async () => {
 							typeof revision === "number"
 						) {
 							if (openingLease === undefined)
-								throw new Error("Board session was started without opening a URL lease.");
+								throw new Error(
+									"Board session was started without opening a URL lease.",
+								);
 							openingLease.project = {
 								projectId,
 								revision,

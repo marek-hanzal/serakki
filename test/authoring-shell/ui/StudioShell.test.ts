@@ -85,8 +85,7 @@ beforeEach(() => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
-			lifecycle: {
-			},
+			lifecycle: {},
 		},
 	});
 });

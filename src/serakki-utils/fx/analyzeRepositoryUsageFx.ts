@@ -340,7 +340,12 @@ const readInlineParameterMembersFn = (
 		return symbol === undefined
 			? []
 			: [
-					{ index, name, symbol, type },
+					{
+						index,
+						name,
+						symbol,
+						type,
+					},
 				];
 	});
 	if (parameters.length === 0 || declaration.parameters[0]?.name.getText() === "this") return [];
@@ -368,9 +373,9 @@ const readInlineParameterMembersFn = (
 					escaped.add(parameter.index);
 				else if (
 					candidateNames.has(parent.name.text) &&
-					checker.getSymbolAtLocation(parent.name)?.declarations?.some(
-						(member) => member.parent === parameter.type,
-					)
+					checker
+						.getSymbolAtLocation(parent.name)
+						?.declarations?.some((member) => member.parent === parameter.type)
 				) {
 					const mode = accessUsageFn(parent);
 					if (mode === "read" || mode === "call")
@@ -379,7 +384,8 @@ const readInlineParameterMembersFn = (
 							name: parent.name.text,
 							mode,
 						});
-					else if (mode === "write" || mode === "read-write") escaped.add(parameter.index);
+					else if (mode === "write" || mode === "read-write")
+						escaped.add(parameter.index);
 				}
 			}
 		}
@@ -669,8 +675,7 @@ const recordSerializedValueFn = (
 	recordFn(checker.getPropertiesOfType(type), "dynamic", site);
 	if (!checker.isArrayType(type)) return;
 	const element = checker.getIndexTypeOfType(type, ts.IndexKind.Number);
-	if (element !== undefined)
-		recordFn(checker.getPropertiesOfType(element), "dynamic", site);
+	if (element !== undefined) recordFn(checker.getPropertiesOfType(element), "dynamic", site);
 };
 
 const isReadonlyRecordFieldFn = (member: ts.TypeElement): member is ts.PropertySignature => {
@@ -1073,10 +1078,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 			].map(({ name }) => name),
 		);
 		const projectSources = new Set(graph.sourceFiles);
-		const constrainedMemberUses = new Map<
-			ts.SignatureDeclaration,
-			readonly MemberUse[]
-		>();
+		const constrainedMemberUses = new Map<ts.SignatureDeclaration, readonly MemberUse[]>();
 		const inlineMemberUses = new Map<ts.SignatureDeclaration, readonly MemberUse[]>();
 		const readInlineCallFn = (
 			node: ts.CallExpression,

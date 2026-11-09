@@ -312,7 +312,9 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 					getResourceUrlFn: game.getResourceUrlFn,
 				}),
 		);
-		const unsubscribeGraphicsFn = graphics.subscribeFn(() => runSyncFn(lightingOwner.refreshFx));
+		const unsubscribeGraphicsFn = graphics.subscribeFn(() =>
+			runSyncFn(lightingOwner.refreshFx),
+		);
 		registerRollbackFn(Effect.sync(unsubscribeGraphicsFn));
 		const surfaceContext = Context.add(animatorContext, MainSurface, surface);
 		const dragOriginGhosts = yield* acquireOwnerFx(

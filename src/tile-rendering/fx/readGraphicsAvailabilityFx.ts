@@ -9,7 +9,5 @@ export const readGraphicsAvailabilityFx = Effect.fn("readGraphicsAvailabilityFx"
 				powerPreference: "high-performance",
 			})) !== null,
 		catch: () => false,
-	}).pipe(
-		Effect.catch(() => Effect.succeed(false)),
-	),
+	}).pipe(Effect.catch(() => Effect.succeed(false))),
 );

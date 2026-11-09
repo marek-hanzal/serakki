@@ -100,11 +100,7 @@ const ItemLine = ({
 	});
 	const state = work?.status ?? "idle";
 	const canActivate =
-		!disabled &&
-		!makeDisabled &&
-		playReady &&
-		!controller.pending &&
-		!ruleDisabled;
+		!disabled && !makeDisabled && playReady && !controller.pending && !ruleDisabled;
 	const colorAvailable = !ruleDisabled && (line.input.length === 0 || materialVisualAvailable);
 	return (
 		<motion.div
