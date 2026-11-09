@@ -17,6 +17,22 @@ export const projectTimeline = [
 		story: "The hosted playtest closed. The website still has playable previews, and development is focused on the desktop game for Steam.",
 	},
 	{
+		date: "2026-11",
+		label: "Early November 2026",
+		phase: "past",
+		kind: "board",
+		title: "The Board goes isometric.",
+		story: "The flat, top-down Board gave way to a tilted view. Upright items can pass in front of or behind each other and cast shadows across the tiles.",
+	},
+	{
+		date: "2026-10",
+		label: "Late October 2026",
+		phase: "past",
+		kind: "lighting",
+		title: "Colored lights and moving shadows.",
+		story: "Items can cast colored light on their surroundings. Sun and moon shadows move with the game clock, and materials respond to the light around them.",
+	},
+	{
 		date: "2026-10",
 		label: "Late October 2026",
 		phase: "past",

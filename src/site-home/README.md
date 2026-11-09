@@ -16,7 +16,7 @@ The public `/timeline` page uses the same SiteShell and brand palette as the lan
 The public `/changelog` uses root [`CHANGELOG.md`](../../CHANGELOG.md), compiled by
 the same `.md?html` loader as legal documents. [`ChangelogPage`](../site-changelog/ui/ChangelogPage.tsx)
 supplies the only h1 and shared document typography; Markdown starts at `##` and
-owns the latest updates, version highlights and history. The route is explicitly
+owns the latest updates and version highlights. The route is explicitly
 prerendered, indexed and linked from the footer, with ordinary public document
 transitions. The changelog owns its page frame without a Markdown download.
 This adds no runtime fetch or product/account dependency; versioned

@@ -1,13 +1,22 @@
-import { Gamepad2, GitCommitHorizontal, Megaphone, PackageOpen, Wrench } from "lucide-react";
+import {
+	Box,
+	Gamepad2,
+	GitCommitHorizontal,
+	Megaphone,
+	PackageOpen,
+	Sun,
+	Wrench,
+} from "lucide-react";
 import { SiteShell } from "~/site-shell/ui/SiteShell";
 import { projectTimeline } from "../constant/projectTimeline";
 
 const timelineIcons = {
 	start: GitCommitHorizontal,
 	development: Wrench,
+	board: Box,
+	lighting: Sun,
 	announcement: Megaphone,
 	release: PackageOpen,
-	// @PLAYTEST Retain this icon for the historical milestone after current-phase copy changes.
 	playtest: Gamepad2,
 };
 
