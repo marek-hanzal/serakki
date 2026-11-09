@@ -190,13 +190,18 @@ const resolveAliasFn = (checker: ts.TypeChecker, symbol: ts.Symbol | undefined) 
 	return symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 };
 
+const readSatisfiedTypeFn = (checker: ts.TypeChecker, literal: ts.ObjectLiteralExpression) => {
+	const check = literal.parent;
+	return ts.isSatisfiesExpression(check) && check.expression === literal
+		? checker.getTypeFromTypeNode(check.type)
+		: undefined;
+};
+
 const satisfiedMemberFn = (checker: ts.TypeChecker, property: ts.Symbol) => {
 	const literal = property.valueDeclaration?.parent;
 	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return undefined;
-	const check = literal.parent;
-	if (!ts.isSatisfiesExpression(check) || check.expression !== literal) return undefined;
-
-	const contract = checker.getTypeFromTypeNode(check.type);
+	const contract = readSatisfiedTypeFn(checker, literal);
+	if (contract === undefined) return undefined;
 	if (!contract.isUnion()) return checker.getPropertyOfType(contract, property.name);
 	const actual = checker.getTypeAtLocation(literal);
 	const matching = contract.types.filter((member) => checker.isTypeAssignableTo(actual, member));
@@ -705,16 +710,14 @@ const readCallReferenceFn = (
 const isNamedInterfaceFn = (type: ts.Type | undefined): type is ts.InterfaceType =>
 	type?.isClassOrInterface() === true && (type.objectFlags & ts.ObjectFlags.Interface) !== 0;
 
-const readNarrowedPropertyHandoffFn = (
-	value: ts.Expression,
+const recordNarrowedPropertyMembersFn = (
 	checker: ts.TypeChecker,
+	source: ts.Type,
+	target: ts.Type,
+	value: ts.Expression,
 	recordFn: RecordUsageFn,
 ) => {
-	if (!ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) return;
-	const target = checker.getContextualType(value);
-	if (!isNamedInterfaceFn(target)) return;
-	const source = checker.getTypeAtLocation(value);
-	if (source === target || !isNamedInterfaceFn(source)) return;
+	if (source === target) return;
 	if (!checker.isTypeAssignableTo(source, target) || checker.isTypeAssignableTo(target, source))
 		return;
 
@@ -728,6 +731,43 @@ const readNarrowedPropertyHandoffFn = (
 			.filter((root) => !admittedRoots.includes(root));
 		recordFn(handoffRoots, "dynamic", value);
 	}
+};
+
+const readNarrowedPropertyHandoffFn = (
+	value: ts.Expression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	if (!ts.isIdentifier(value) && !ts.isPropertyAccessExpression(value)) return;
+	const target = checker.getContextualType(value);
+	if (!isNamedInterfaceFn(target)) return;
+	const source = checker.getTypeAtLocation(value);
+	if (!isNamedInterfaceFn(source)) return;
+	recordNarrowedPropertyMembersFn(checker, source, target, value, recordFn);
+};
+
+const readShorthandPropertyHandoffFn = (
+	property: ts.ShorthandPropertyAssignment,
+	contextual: ts.Symbol | undefined,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	const declarations = contextual?.declarations;
+	if (declarations?.length !== 1) return;
+	const declaration = declarations[0];
+	if (!ts.isPropertySignature(declaration) || declaration.type === undefined) return;
+	if (!ts.isTypeLiteralNode(declaration.type)) return;
+	const target = checker.getTypeFromTypeNode(declaration.type);
+	if (checker.getContextualType(property.name) !== target) return;
+
+	const value = checker.getShorthandAssignmentValueSymbol(property);
+	if (value === undefined) return;
+	const source = checker.getTypeOfSymbolAtLocation(value, property.name);
+	const literal = source.getSymbol()?.valueDeclaration;
+	if (literal === undefined || !ts.isObjectLiteralExpression(literal)) return;
+	if (literal.properties.some(ts.isSpreadAssignment)) return;
+	if (!isNamedInterfaceFn(readSatisfiedTypeFn(checker, literal))) return;
+	recordNarrowedPropertyMembersFn(checker, source, target, property.name, recordFn);
 };
 
 const readNamedReferenceFn = (
@@ -772,6 +812,8 @@ const readNamedReferenceFn = (
 			);
 			if (ts.isPropertyAssignment(parent))
 				readNarrowedPropertyHandoffFn(parent.initializer, checker, recordFn);
+			else if (ts.isShorthandPropertyAssignment(parent))
+				readShorthandPropertyHandoffFn(parent, property, checker, recordFn);
 		}
 		if (ts.isShorthandPropertyAssignment(parent))
 			recordFn(
