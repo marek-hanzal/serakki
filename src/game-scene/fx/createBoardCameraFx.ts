@@ -7,25 +7,17 @@ import { match, P } from "ts-pattern";
 
 import type { SceneApplication } from "~/tile-rendering/service/SceneApplication";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 import { readBoardEdgePanFn } from "~/game-scene/fn/readBoardEdgePanFn";
 
 interface Props {
 	readonly application: SceneApplication;
-	readonly drag: {
-		readonly cancelInteractionFx: Effect.Effect<void>;
-		readonly refreshHoverAtFx: (pointer: {
-			readonly x: number;
-			readonly y: number;
-		}) => Effect.Effect<void>;
-		readonly refreshPointerFx?: (pointer: {
-			readonly pointerId?: number;
-			readonly x: number;
-			readonly y: number;
-		}) => Effect.Effect<void>;
-		readonly setInteractionBlockedFx: (blocked: boolean) => Effect.Effect<void>;
-	};
+	readonly drag: Pick<
+		MainDragController,
+		"cancelInteractionFx" | "refreshHoverAtFx" | "refreshPointerFx" | "setInteractionBlockedFx"
+	>;
 	readonly dragThreshold: number;
 	readonly edgePan?: boolean;
 	readonly fitPadding?: number;
@@ -272,7 +264,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			stage.scale = next.scale;
 			// Pointer refresh also raycasts Items, so it needs the new native camera matrices.
 			invalidateFn();
-			if (navigationPointer !== null && drag.refreshPointerFx !== undefined) {
+			if (navigationPointer !== null) {
 				const pointer = readCanvasPointFn(
 					navigationPointer.clientX,
 					navigationPointer.clientY,
