@@ -112,5 +112,4 @@ describe("bootstrapRendererControlledCloseFx", () => {
 
 		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
-
 });

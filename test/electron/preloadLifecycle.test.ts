@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
 import { SerakkiElectronApi as SerakkiElectronContract } from "~electron/contract/SerakkiElectronApi";

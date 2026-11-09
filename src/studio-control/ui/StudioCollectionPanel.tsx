@@ -416,7 +416,16 @@ export const StudioCollectionPanel = ({
 			canCreate={canCreate}
 		/>
 	);
-	const renderListLocally = isMatching(P.union({ root: true }, { inline: true }))(content);
+	const renderListLocally = isMatching(
+		P.union(
+			{
+				root: true,
+			},
+			{
+				inline: true,
+			},
+		),
+	)(content);
 
 	return (
 		<>
