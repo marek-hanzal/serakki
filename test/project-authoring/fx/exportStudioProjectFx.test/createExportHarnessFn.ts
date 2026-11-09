@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { vi } from "vitest";
+import { onTestFinished, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { exportStudioProjectFx } from "~/project-authoring/fx/exportStudioProjectFx";
 import type { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
@@ -152,7 +152,7 @@ export const createExportHarnessFn = () => {
 	};
 	const controller = new AbortController();
 	const progress: saveDirectoryFx.Progress[] = [];
-	const fetchFn = vi.fn<typeof fetch>(async (input) => {
+	const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
 		const version = new URL(String(input)).pathname.slice(1);
 		const body = bodies.get(version);
 		if (body === undefined) throw new Error(`Unexpected media ${version}`);
@@ -169,6 +169,9 @@ export const createExportHarnessFn = () => {
 			}),
 		);
 	});
+	onTestFinished(() => {
+		fetchFn.mockRestore();
+	});
 	return {
 		bodies,
 		project,
@@ -183,7 +186,6 @@ export const createExportHarnessFn = () => {
 		awaitIdleFx,
 		controller,
 		progress,
-		fetchFn,
 		runFx: exportStudioProjectFx({
 			project,
 			directory: fs.directory,
@@ -192,7 +194,6 @@ export const createExportHarnessFn = () => {
 			onProgressFn: (value) => {
 				progress.push(value);
 			},
-			fetchFn,
 		}).pipe(
 			Effect.provideService(ProjectRepository, repository),
 			Effect.provideService(ProjectResourceUrls, urls),

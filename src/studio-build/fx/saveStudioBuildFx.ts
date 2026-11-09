@@ -20,7 +20,6 @@ export namespace saveStudioBuildFx {
 		readonly signal: AbortSignal;
 		readonly isCurrentFn: () => boolean;
 		readonly onProgressFn: (progress: saveDirectoryFx.Progress) => void;
-		readonly fetchFn?: typeof fetch;
 	}
 }
 
@@ -31,7 +30,6 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 	signal,
 	isCurrentFn,
 	onProgressFn,
-	fetchFn,
 }: saveStudioBuildFx.Props) {
 	const repository = yield* ProjectRepository;
 	const urls = yield* ProjectResourceUrls;
@@ -77,7 +75,6 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 		prefix: `${encodeGameProjectFileStemFn(artifact.projectId)}-game`,
 		signal,
 		onProgressFn,
-		fetchFn,
 		prepareFx: Effect.gen(function* () {
 			yield* assertCurrentFx;
 

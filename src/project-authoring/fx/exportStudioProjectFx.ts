@@ -18,7 +18,6 @@ export namespace exportStudioProjectFx {
 		readonly signal: AbortSignal;
 		readonly isCurrentFn: () => boolean;
 		readonly onProgressFn: (progress: saveDirectoryFx.Progress) => void;
-		readonly fetchFn?: typeof fetch;
 	}
 }
 
@@ -35,7 +34,6 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 	signal,
 	isCurrentFn,
 	onProgressFn,
-	fetchFn,
 }: exportStudioProjectFx.Props) {
 	const repository = yield* ProjectRepository;
 	const urls = yield* ProjectResourceUrls;
@@ -54,7 +52,6 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 		directory,
 		prefix: `${encodeGameProjectFileStemFn(project.projectId)}-export`,
 		signal,
-		fetchFn,
 		onProgressFn,
 		prepareFx: Effect.gen(function* () {
 			const notes = yield* repository.listNotesFx(project.projectId);

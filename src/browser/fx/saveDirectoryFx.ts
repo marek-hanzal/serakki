@@ -34,7 +34,6 @@ export namespace saveDirectoryFx {
 		readonly prepareFx: Effect.Effect<Plan, unknown, Scope.Scope>;
 		readonly signal: AbortSignal;
 		readonly onProgressFn: (progress: Progress) => void;
-		readonly fetchFn?: typeof fetch;
 	}
 }
 
@@ -137,7 +136,6 @@ const writeDirectoryFx = Effect.fn("writeDirectoryFx")(function* ({
 	prepareFx,
 	signal,
 	onProgressFn,
-	fetchFn = fetch,
 }: saveDirectoryFx.Props) {
 	yield* Effect.sync(() =>
 		onProgressFn({
@@ -199,7 +197,7 @@ const writeDirectoryFx = Effect.fn("writeDirectoryFx")(function* ({
 					try: () => {
 						signal.throwIfAborted();
 
-						return fetchFn(location, {
+						return fetch(location, {
 							credentials: "same-origin",
 							cache: "no-store",
 							signal,

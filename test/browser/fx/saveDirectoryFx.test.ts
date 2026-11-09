@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Cause, Effect, Exit } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { saveDirectoryFx } from "~/browser/fx/saveDirectoryFx";
 import { createDirectoryHarnessFn } from "./saveDirectoryFx.test/createDirectoryHarnessFn";
 
@@ -18,7 +18,7 @@ const createFixtureFn = (hash?: string) => {
 		expect(fs.events.at(-1)).toBe("close media/body.avif");
 		return new TextEncoder().encode(JSON.stringify(files));
 	});
-	const fetchFn = vi.fn<typeof fetch>(async () => {
+	const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(async () => {
 		expect(state.leased).toBe(true);
 		return new Response(
 			new ReadableStream<Uint8Array>({
@@ -32,6 +32,9 @@ const createFixtureFn = (hash?: string) => {
 				},
 			}),
 		);
+	});
+	onTestFinished(() => {
+		fetchFn.mockRestore();
 	});
 	const runFx = saveDirectoryFx({
 		directory: fs.directory,
@@ -75,7 +78,6 @@ const createFixtureFn = (hash?: string) => {
 				},
 			}),
 		),
-		fetchFn,
 		onProgressFn: (value) => {
 			progress.push(value);
 		},

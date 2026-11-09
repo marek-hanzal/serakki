@@ -3,7 +3,7 @@ import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { Effect } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -112,10 +112,13 @@ it("writes the exact native build and selected media in one pass", async () => {
 	const readUrlFn = vi.fn(
 		(identity: ProjectResourceUrls.Identity) => `https://local.test/${identity.version}`,
 	);
-	const fetchFn = vi.fn<typeof fetch>(async (input) => {
+	const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
 		const body = bodies.get(new URL(String(input)).pathname.slice(1));
 		if (body === undefined) throw new Error("Unexpected media request");
 		return new Response(Uint8Array.from(body));
+	});
+	onTestFinished(() => {
+		fetchFn.mockRestore();
 	});
 	const saveFn = (
 		selected: StudioProjectBuildSchema.Type,
@@ -128,7 +131,6 @@ it("writes the exact native build and selected media in one pass", async () => {
 				signal: new AbortController().signal,
 				isCurrentFn: () => true,
 				onProgressFn: () => {},
-				fetchFn,
 			}).pipe(
 				Effect.provideService(ProjectRepository, repository),
 				Effect.provideService(ProjectResourceUrls, {
