@@ -41,10 +41,7 @@ it("lends no cloud capabilities throughout native startup, operation and retirem
 		import("~/@routes/api/health"),
 	]);
 	storage.Route.options.getParentRoute = () => accountRoute;
-	const createHostFn = vi.fn(() => ({
-		cloudHost: fixture.serverHost.cloudHost,
-		disposeFn: async () => {},
-	}));
+	const createHostFn = vi.fn(() => fixture.serverHost.cloudHost);
 	vi.doMock("~/application-backend/fx/createCloudHostFx", () => ({
 		createCloudHostFx: Effect.sync(createHostFn),
 	}));

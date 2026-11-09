@@ -1,5 +1,6 @@
-import { afterAll, expect, it, vi } from "vitest";
-import { Effect } from "effect";
+import { expect, it, onTestFinished, vi } from "vitest";
+import { ManagedRuntime } from "effect";
+import type { CloudHost } from "~/application-backend/type/CloudHost";
 
 const { renewal } = vi.hoisted(() => ({
 	renewal: "renewed=session; Path=/; HttpOnly; Secure",
@@ -41,49 +42,9 @@ vi.mock("~/user-data/fx/requireUserFileEntitlementsFx", async () => {
 	};
 });
 
-vi.mock("~/application-backend/fx/createCloudHostFx", async () => {
-	const { ManagedRuntime, Layer, Effect } = await import("effect");
-	const { S3Client } = await import("@aws-sdk/client-s3");
-	const { createUserDataFileSignerFx } = await import(
-		"~/user-data/fx/createUserDataFileSignerFx"
-	);
-	const { UserDataFileSigner } = await import("~/user-data/service/UserDataFileSigner");
-	const client = new S3Client({
-		endpoint: "https://storage.example.test",
-		region: "de",
-		forcePathStyle: true,
-		credentials: {
-			accessKeyId: "synthetic",
-			secretAccessKey: "synthetic",
-		},
-	});
-	const runtime = ManagedRuntime.make(
-		Layer.effect(
-			UserDataFileSigner,
-			createUserDataFileSignerFx({
-				client,
-				bucket: "users",
-			}),
-		),
-	);
-	return {
-		createCloudHostFx: Effect.succeed({
-			cloudHost: {
-				runPromiseFn: runtime.runPromise,
-			},
-			disposeFn: () => runtime.dispose(),
-		}),
-	};
-});
-
-import { createCloudHostFx } from "~/application-backend/fx/createCloudHostFx";
-const host = Effect.runSync(createCloudHostFx);
-
 // Native Start receives a built route graph in production; compile the source graph before request assertions.
 vi.stubEnv("TSS_DEV_SERVER", "true");
 await import("~/router");
-
-afterAll(() => host.disposeFn());
 
 it.each([
 	{
@@ -98,6 +59,25 @@ it.each([
 	"protects the $method /api/my/$path private grant through Start's response finalization",
 	async ({ path, method }) => {
 		vi.stubEnv("TSS_DEV_SERVER", "true");
+		vi.stubEnv("DATABASE_URL", "");
+		vi.stubEnv("SERAKKI_AUTH_ORIGINS", "[]");
+		vi.stubEnv("SERAKKI_CATALOG_STORAGE", "[]");
+		vi.stubEnv(
+			"SERAKKI_USER_DATA_STORAGE",
+			JSON.stringify({
+				endpoint: "https://storage.example.test",
+				region: "de",
+				bucket: "users",
+				accessKeyId: "synthetic",
+				secretAccessKey: "synthetic",
+			}),
+		);
+		const { CloudLayer } = await import("~/application-backend/layer/CloudLayer");
+		const runtime = ManagedRuntime.make(CloudLayer);
+		onTestFinished(() => runtime.dispose());
+		const cloudHost: CloudHost = {
+			runPromiseFn: runtime.runPromise,
+		};
 		const { createStartHandler } = await import("@tanstack/react-start/server");
 		const handleFn = createStartHandler(() => {
 			throw new Error("A private file grant must not render the application.");
@@ -113,7 +93,7 @@ it.each([
 				context: {
 					serverHost: {
 						type: "cloud",
-						cloudHost: host.cloudHost,
+						cloudHost,
 					},
 				},
 			},

@@ -1,6 +1,7 @@
-import { Effect } from "effect";
+import { Effect, ManagedRuntime } from "effect";
 import { z } from "zod";
 import { expect, it, vi } from "vitest";
+import type { CloudHost } from "~/application-backend/type/CloudHost";
 import { type HostedAuth } from "~/authentication/type/HostedAuth";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 // Native identity and SQL budgets have independent proofs; isolate actual HTTP method dispatch.
@@ -71,9 +72,11 @@ const createFixtureFn = async () => {
 				},
 			} satisfies HostedAuth),
 	}));
-	vi.doUnmock("~/application-backend/fx/createCloudHostFx");
-	const { createCloudHostFx } = await import("~/application-backend/fx/createCloudHostFx");
-	const host = Effect.runSync(createCloudHostFx);
+	const { CloudLayer } = await import("~/application-backend/layer/CloudLayer");
+	const runtime = ManagedRuntime.make(CloudLayer);
+	const host: CloudHost = {
+		runPromiseFn: runtime.runPromise,
+	};
 	vi.doMock("~/application-backend/fx/createCloudHostFx", () => ({
 		createCloudHostFx: Effect.succeed(host),
 	}));
@@ -87,7 +90,7 @@ const createFixtureFn = async () => {
 		},
 		state: sessionState,
 		sessionFn,
-		disposeFn: () => host.disposeFn(),
+		disposeFn: () => runtime.dispose(),
 	};
 };
 

@@ -4,13 +4,14 @@ import { Effect } from "effect";
 import type { ServerRequest } from "srvx";
 import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { createCloudHostFx } from "~/application-backend/fx/createCloudHostFx";
+import type { CloudHost } from "~/application-backend/type/CloudHost";
 import type { ServerHost } from "~/application-backend/type/ServerHost";
 import type { ServerRequestContext } from "~/application-backend/type/ServerRequestContext";
 import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 const handleStartFn = createStartHandler(defaultStreamHandler);
-let cloudHost: createCloudHostFx.Output | undefined;
+let cloudHost: CloudHost | undefined;
 
 const readRouteGroupFn = (pathname: string): string => {
 	if (pathname.startsWith("/_server")) return "/_server/*";
@@ -51,7 +52,7 @@ export default createServerEntry({
 		cloudHost ??= Effect.runSync(createCloudHostFx);
 		const host: ServerHost = {
 			type: "cloud",
-			cloudHost: cloudHost.cloudHost,
+			cloudHost,
 		};
 		const result = await Effect.runPromise(
 			Effect.useSpan("cloud.request", (span) =>

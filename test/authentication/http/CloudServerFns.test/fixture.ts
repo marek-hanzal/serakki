@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Effect } from "effect";
+import { Effect, ManagedRuntime } from "effect";
 import { afterEach, vi } from "vitest";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
@@ -140,19 +140,15 @@ export const createCloudFixtureFn = async ({
 				readSessionFx: sessionFn,
 			} satisfies HostedAuth),
 	}));
-	const { createCloudHostFx } = await import("~/application-backend/fx/createCloudHostFx");
-	const host = Effect.runSync(createCloudHostFx);
-	const runtime = {
-		cloudRuntime: {
-			runPromise: host.cloudHost.runPromiseFn,
-			dispose: host.disposeFn,
+	const { CloudLayer } = await import("~/application-backend/layer/CloudLayer");
+	const runtime = ManagedRuntime.make(CloudLayer);
+	runtimes.push(runtime);
+	const serverHost = {
+		type: "cloud",
+		cloudHost: {
+			runPromiseFn: runtime.runPromise,
 		},
-		serverHost: {
-			type: "cloud",
-			cloudHost: host.cloudHost,
-		} satisfies ServerHost,
-	};
-	runtimes.push(runtime.cloudRuntime);
+	} satisfies ServerHost;
 	if (mockUserAdmission)
 		vi.spyOn(
 			await import("~/application-backend/fx/admitCloudUserRequestFx"),
@@ -160,7 +156,7 @@ export const createCloudFixtureFn = async ({
 		).mockReturnValue(Effect.void);
 	if (features !== undefined) {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
-		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);
+		const cloud = await runtime.runPromise(CloudBackend);
 		vi.spyOn(cloud, "readEntitlementsFx").mockImplementation(() =>
 			Effect.succeed(
 				features.map((feature) => ({
@@ -174,7 +170,7 @@ export const createCloudFixtureFn = async ({
 
 	if (registrationRegistered !== undefined) {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
-		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);
+		const cloud = await runtime.runPromise(CloudBackend);
 		vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [
 				{
@@ -204,9 +200,9 @@ export const createCloudFixtureFn = async ({
 			signal,
 		});
 	const invokeFn = (serverFnFn: unknown, data?: unknown, request = requestFn()) =>
-		invokeServerFunctionTestFn(serverFnFn, request, data, runtime.serverHost);
+		invokeServerFunctionTestFn(serverFnFn, request, data, serverHost);
 	const invokeRouteFn = (route: unknown, request: Request) =>
-		invokeServerRouteTestFn(route, request, runtime.serverHost);
+		invokeServerRouteTestFn(route, request, serverHost);
 	const healthFn = async () =>
 		invokeServerRouteTestFn(
 			(await import("~/@routes/health")).Route,
@@ -221,8 +217,8 @@ export const createCloudFixtureFn = async ({
 		requestFn,
 		invokeFn,
 		invokeRouteFn,
-		serverHost: runtime.serverHost,
+		serverHost,
 		healthFn,
-		runtime: runtime.cloudRuntime,
+		runtime,
 	};
 };
