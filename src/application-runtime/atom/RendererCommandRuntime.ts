@@ -9,8 +9,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 const runtime = Atom.runtime(Layer.effectContext(RendererRuntime.contextEffect));
 
 export namespace RendererCommandRuntime {
-	export interface Options<A> {
-		readonly initialValue?: A;
+	export interface Options {
 		readonly concurrent?: boolean;
 	}
 	export interface Commands<Requirements = unknown> {
@@ -24,7 +23,6 @@ export namespace RendererCommandRuntime {
 			>,
 			options?: {
 				readonly initialValue?: A;
-				readonly uninterruptible?: boolean;
 			},
 		) => Atom.Atom<AsyncResult.AsyncResult<A, E>>;
 		readonly fn: <A, E, Arg = void>(
@@ -36,14 +34,14 @@ export namespace RendererCommandRuntime {
 				E,
 				Requirements | Scope.Scope | AtomRegistry.AtomRegistry | Reactivity.Reactivity
 			>,
-			options?: Options<A>,
+			options?: Options,
 		) => Atom.AtomResultFn<Arg, A, E>;
 	}
 }
 
 const commandFn = <A, E, Arg = void>(
 	commandFx: (arg: Arg, get: Atom.FnContext) => Effect.Effect<A, E, unknown>,
-	options?: RendererCommandRuntime.Options<A>,
+	options?: RendererCommandRuntime.Options,
 ) =>
 	runtime.fn((arg: Arg, get) => {
 		const command = RendererRuntime.runAtomCommandFx(Effect.suspend(() => commandFx(arg, get)));
@@ -66,7 +64,6 @@ export const RendererCommandRuntime = Object.freeze({
 			| ((get: Atom.AtomContext) => Effect.Effect<A, E, unknown>),
 		options?: {
 			readonly initialValue?: A;
-			readonly uninterruptible?: boolean;
 		},
 	) =>
 		runtime.atom(
