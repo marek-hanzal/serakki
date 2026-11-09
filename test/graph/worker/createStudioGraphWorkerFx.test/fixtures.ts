@@ -32,10 +32,15 @@ export const harnessFn = async () => {
 		sent.push(message);
 	});
 	const terminateFn = vi.fn();
+	const workers: TestWorker[] = [];
 	class TestWorker extends EventTarget implements Worker {
 		onerror = null;
 		onmessage = null;
 		onmessageerror = null;
+		constructor() {
+			super();
+			workers.push(this);
+		}
 		postMessage(message: GraphWorkerRequest) {
 			postMessageFn(message);
 		}
@@ -43,14 +48,14 @@ export const harnessFn = async () => {
 			terminateFn();
 		}
 	}
-	const workers: TestWorker[] = [];
-	const scope = Effect.runSync(Scope.make());
+	const scope = Scope.makeUnsafe();
+	vi.stubGlobal("Worker", TestWorker);
+	Effect.runSync(Scope.addFinalizer(scope, Effect.sync(() => vi.unstubAllGlobals())));
 	const graph = await Effect.runPromise(
-		createStudioGraphWorkerFx(() => {
-			const worker = new TestWorker();
-			workers.push(worker);
-			return worker;
-		}).pipe(Effect.provideService(Scope.Scope, scope)),
+		createStudioGraphWorkerFx().pipe(
+			Effect.provideService(Scope.Scope, scope),
+			Effect.onError(() => Scope.close(scope, Exit.void)),
+		),
 	);
 	return {
 		graph,

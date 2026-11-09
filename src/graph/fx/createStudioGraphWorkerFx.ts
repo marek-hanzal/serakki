@@ -9,9 +9,7 @@ import type { StudioGraphSnapshot } from "~/graph/type/StudioGraphSnapshot";
 import type { StudioGraphWorker } from "~/graph/type/StudioGraphWorker";
 
 /** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
-export const createStudioGraphWorkerFx = Effect.fn("createStudioGraphWorkerFx")(function* (
-	spawnFn?: () => Worker,
-) {
+export const createStudioGraphWorkerFx = Effect.fn("createStudioGraphWorkerFx")(function* () {
 	let worker: Worker | undefined;
 	let bootstrapUrl: string | undefined;
 	let nextRequestId = 0;
@@ -46,24 +44,20 @@ export const createStudioGraphWorkerFx = Effect.fn("createStudioGraphWorkerFx")(
 	};
 	const spawnWorkerFx = Effect.try({
 		try: () => {
-			let target: Worker;
-			if (spawnFn !== undefined) target = spawnFn();
-			else {
-				// A same-origin module can import the CDN entry; Worker cannot start there directly.
-				bootstrapUrl ??= URL.createObjectURL(
-					new Blob(
-						[
-							`import ${JSON.stringify(new URL(projectGraphWorkerUrl, import.meta.url).href)};`,
-						],
-						{
-							type: "text/javascript",
-						},
-					),
-				);
-				target = new Worker(bootstrapUrl, {
-					type: "module",
-				});
-			}
+			// A same-origin module can import the CDN entry; Worker cannot start there directly.
+			bootstrapUrl ??= URL.createObjectURL(
+				new Blob(
+					[
+						`import ${JSON.stringify(new URL(projectGraphWorkerUrl, import.meta.url).href)};`,
+					],
+					{
+						type: "text/javascript",
+					},
+				),
+			);
+			const target = new Worker(bootstrapUrl, {
+				type: "module",
+			});
 			target.addEventListener("message", onMessageFn);
 			target.addEventListener("error", onErrorFn);
 			target.addEventListener("messageerror", onMessageErrorFn);

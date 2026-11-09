@@ -93,15 +93,18 @@ it("terminates obsolete compilation before a replacement publication runs, using
 	const code = await buildGraphWorkerFn();
 	const gate = new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
 	const workers: BundledWorker[] = [];
+	class PublicationWorker extends BundledWorker {
+		constructor() {
+			super(code, workers.length === 0 ? gate : undefined);
+			workers.push(this);
+		}
+	}
 	const scope = Effect.runSync(Scope.make());
 	const controller = new AbortController();
 	try {
+		vi.stubGlobal("Worker", PublicationWorker);
 		const owner = await Effect.runPromise(
-			createStudioGraphWorkerFx(() => {
-				const worker = new BundledWorker(code, workers.length === 0 ? gate : undefined);
-				workers.push(worker);
-				return worker;
-			}).pipe(Effect.provideService(Scope.Scope, scope)),
+			createStudioGraphWorkerFx().pipe(Effect.provideService(Scope.Scope, scope)),
 		);
 		const obsolete = workers[0];
 		if (obsolete === undefined) throw new Error("Missing first worker.");
@@ -147,10 +150,14 @@ it("terminates obsolete compilation before a replacement publication runs, using
 		expect(workers[1]?.sent.filter((request) => request.kind === "publish")).toHaveLength(1);
 	} finally {
 		controller.abort();
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-		// Also clean up a broken baseline that did not retire the blocked worker.
-		Atomics.store(new Int32Array(gate), 0, 1);
-		Atomics.notify(new Int32Array(gate), 0);
-		await Promise.all(workers.map((worker) => worker.thread.terminate()));
+		try {
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+		} finally {
+			vi.unstubAllGlobals();
+			// Also clean up a broken baseline that did not retire the blocked worker.
+			Atomics.store(new Int32Array(gate), 0, 1);
+			Atomics.notify(new Int32Array(gate), 0);
+			await Promise.all(workers.map((worker) => worker.thread.terminate()));
+		}
 	}
 }, 30_000);
