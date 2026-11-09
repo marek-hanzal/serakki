@@ -30,23 +30,17 @@ export namespace readMovePathFn {
 					readonly targets: readonly Target[];
 			  };
 	}
-	/** visitedCells counts expanded free cells, excluding endpoints and the unexpanded frontier. */
 	export type Result =
 		| {
 				readonly type: "wander";
 				readonly steps: readonly Step[];
-				readonly visitedCells: number;
 		  }
 		| {
 				readonly type: "target";
 				readonly step: Step;
-				readonly targetItemId: IdSchema.Type;
-				readonly distance: number;
-				readonly visitedCells: number;
 		  }
 		| {
 				readonly type: "blocked";
-				readonly visitedCells: number;
 		  };
 }
 
@@ -129,7 +123,6 @@ export const readMovePathFn = ({
 	if (!isCellFn(origin))
 		return {
 			type: "blocked",
-			visitedCells: 0,
 		};
 	const endpoints = new Map<number, IdSchema.Type>();
 	const targets = (() => {
@@ -165,13 +158,11 @@ export const readMovePathFn = ({
 		return {
 			type: "wander",
 			steps,
-			visitedCells: 1,
 		};
 	}
 	if (endpoints.size === 0)
 		return {
 			type: "blocked",
-			visitedCells: 0,
 		};
 	const start = indexFn(origin);
 	const queue = [
@@ -182,20 +173,17 @@ export const readMovePathFn = ({
 	]);
 	const firstStep = new Map<number, number>();
 	let cursor = 0;
-	let distance = 0;
-	let visitedCells = 0;
 	while (cursor < queue.length) {
 		const end = queue.length;
 		let selected:
 			| {
 					index: number;
 					first: number;
-					itemId: IdSchema.Type;
+					contactItemId: IdSchema.Type | undefined;
 			  }
 			| undefined;
 		for (; cursor < end; cursor += 1) {
 			const current = queue[cursor];
-			visitedCells += 1;
 			for (const next of readNeighborsFn(readPositionFn(current, width))) {
 				if (seen.has(next)) continue;
 				const first = firstStep.get(current) ?? next;
@@ -205,7 +193,7 @@ export const readMovePathFn = ({
 						selected = {
 							index: next,
 							first,
-							itemId,
+							contactItemId: current === start ? itemId : undefined,
 						};
 					continue;
 				}
@@ -215,21 +203,16 @@ export const readMovePathFn = ({
 				queue.push(next);
 			}
 		}
-		distance += 1;
 		if (selected !== undefined)
 			return {
 				type: "target",
 				step: {
 					position: readPositionFn(selected.first, width),
-					contactItemId: distance === 1 ? selected.itemId : undefined,
+					contactItemId: selected.contactItemId,
 				},
-				targetItemId: selected.itemId,
-				distance,
-				visitedCells,
 			};
 	}
 	return {
 		type: "blocked",
-		visitedCells,
 	};
 };

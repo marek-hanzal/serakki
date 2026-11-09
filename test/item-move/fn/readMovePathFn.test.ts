@@ -74,10 +74,9 @@ it("routes around a maze to the nearest reachable target with stable equal-dista
 			targets,
 		},
 	});
+	// The tied routes leave the origin on opposite sides of the mask.
 	expect(result).toMatchObject({
 		type: "target",
-		targetItemId: "upper",
-		distance: 8,
 		step: {
 			position: {
 				x: 0,
@@ -132,23 +131,35 @@ it("cannot cut a corner through claims or a mask hole, and takes the open orthog
 	).toMatchObject({
 		type: "blocked",
 	});
-	expect(
-		readMovePathFn({
-			...props,
-			claims: [
-				target.position,
-			],
-		}),
-	).toMatchObject({
+	const claims = [
+		target.position,
+	];
+	const first = readMovePathFn({
+		...props,
+		claims,
+	});
+	expect(first).toMatchObject({
 		type: "target",
-		targetItemId: "target",
-		distance: 2,
 		step: {
 			position: {
 				x: 1,
 				y: 0,
 			},
 			contactItemId: undefined,
+		},
+	});
+	if (first.type !== "target") throw new Error("Expected an orthogonal first step.");
+	expect(
+		readMovePathFn({
+			...props,
+			origin: first.step.position,
+			claims,
+		}),
+	).toMatchObject({
+		type: "target",
+		step: {
+			position: target.position,
+			contactItemId: target.itemId,
 		},
 	});
 });
