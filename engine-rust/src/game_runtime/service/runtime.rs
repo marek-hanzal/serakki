@@ -33,6 +33,31 @@ pub struct RuntimeDraft {
     pub state: CheckpointState,
     pub facts: Vec<EngineFact>,
     item_population: Option<Rc<ItemPopulation>>,
+    item_slot_layout: ItemSlotLayout,
+}
+
+/// Interval slot hints compare stamps only along the same unpublished draft's
+/// adopted path. Rejected savepoints cannot advance that path.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct ItemSlotLayout {
+    revision: u64,
+    removal: Option<SingleItemRemoval>,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) struct SingleItemRemoval {
+    pub index: usize,
+    pub appends_replacement: bool,
+}
+
+impl ItemSlotLayout {
+    pub(crate) fn single_removal_since(self, before: Self) -> Option<SingleItemRemoval> {
+        if self.revision == before.revision.wrapping_add(1) {
+            self.removal
+        } else {
+            None
+        }
+    }
 }
 
 /// Derived identity and Space membership only; every caller reads current Item values.
@@ -79,6 +104,10 @@ impl ItemPopulation {
     pub(crate) fn ordinals_in_space(&self, space: &str) -> &[usize] {
         self.by_space.get(space).map_or(&[], Vec::as_slice)
     }
+
+    pub(crate) fn has_unique_ids(&self, item_count: usize) -> bool {
+        self.first_slot_by_id.len() == item_count
+    }
 }
 
 impl RuntimeDraft {
@@ -87,6 +116,7 @@ impl RuntimeDraft {
             state,
             facts: Vec::new(),
             item_population: None,
+            item_slot_layout: ItemSlotLayout::default(),
         }
     }
 
@@ -96,12 +126,14 @@ impl RuntimeDraft {
             state: self.state.clone(),
             facts: Vec::new(),
             item_population: self.item_population.clone(),
+            item_slot_layout: self.item_slot_layout,
         }
     }
 
     pub fn adopt(&mut self, candidate: Self) {
         self.state = candidate.state;
         self.item_population = candidate.item_population;
+        self.item_slot_layout = candidate.item_slot_layout;
         self.facts.extend(candidate.facts);
     }
 
@@ -109,6 +141,29 @@ impl RuntimeDraft {
     /// Value-only writes preserve topology; neither pointer identity nor length proves it.
     pub fn invalidate_item_population(&mut self) {
         self.item_population = None;
+        self.item_slot_layout.revision = self.item_slot_layout.revision.wrapping_add(1);
+        self.item_slot_layout.removal = None;
+    }
+
+    /// The writer retires exactly one ordinal and may append one successor.
+    pub(crate) fn invalidate_for_single_item_removal(
+        &mut self,
+        index: usize,
+        appends_replacement: bool,
+    ) {
+        self.invalidate_item_population();
+        self.item_slot_layout.removal = Some(SingleItemRemoval {
+            index,
+            appends_replacement,
+        });
+    }
+
+    pub(crate) fn item_slot_layout(&self) -> ItemSlotLayout {
+        self.item_slot_layout
+    }
+
+    pub(crate) fn prepared_item_population(&self) -> Option<&ItemPopulation> {
+        self.item_population.as_deref()
     }
 
     /// Scalar reads reuse prepared membership but never build a population for one lookup.

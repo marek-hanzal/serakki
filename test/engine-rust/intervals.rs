@@ -212,6 +212,99 @@ fn step_start_scope_ages_a_moved_owner_and_excludes_newborn_and_previously_sleep
     assert!(draft.facts.is_empty());
 }
 
+// An accepted replacement shifts the later owner while a blocked replacement leaves
+// the same cohort intact. The successor joins only the next step.
+#[test]
+fn replacement_during_interval_replay_keeps_later_owners_and_defers_the_successor() {
+    let mut project = source();
+    project["config"]["items"]["clock"]["interval"] = json!([
+        {"uid":"z-block","intervalMs":250,"type":"sequence","outcome":[
+            {"type":"replace","itemUid":"result"},
+            {"type":"item","subject":"item","placement":"drop","itemUid":"result",
+             "quantity":{"min":1,"max":1}}
+        ]},
+        {"uid":"a-gated","intervalMs":100,"type":"sequence","outcome":[
+            {"type":"replace","itemUid":"result"}
+        ]},
+        {"uid":"phase","intervalMs":1000,"type":"sequence","outcome":[
+            {"type":"time","time":100}
+        ]}
+    ]);
+    let items = project["state"]["items"].as_array_mut().unwrap();
+    items.retain(|item| item["id"] != "z-sleeping");
+    items[0]["schedule"]["phase"]["remainingMs"] = json!(100);
+    items.push(json!({
+        "id":"m-later", "itemUid":"result",
+        "location":{"space":HOME,"position":{"x":2,"y":0}},
+        "schedule":{"fresh":{"remainingMs":100,"pulseSequence":0}}
+    }));
+    // Job selection prepares the shared population without changing the Item layout.
+    project["state"]["jobs"] = json!([
+        {"id":"job:clock","ownerItemId":"a-clock","productionUid":"clear",
+         "durationMs":100,"remainingMs":100}
+    ]);
+    let (config, draft) = fixture(&project);
+    let next_time = draft.state.time.advance_step();
+    let mut runtime = Runtime::new(
+        Checkpoint {
+            sequence: 0,
+            state: draft.state,
+        },
+        "slots",
+    )
+    .unwrap();
+    let mut identity = RuntimeIdentity::new("slot-repair");
+    runtime
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 100, &config, &mut identity)
+        })
+        .unwrap();
+    let first = &runtime.checkpoint().state;
+    assert_eq!(first.items.len(), 3);
+    assert_eq!(
+        (first.items[0].id.as_str(), first.items[1].id.as_str()),
+        ("blocker", "m-later")
+    );
+    let successor = &first.items[2];
+    assert_eq!(successor.id, "runtime:item:slot-repair:3");
+    assert_eq!(successor.item_uid, "result");
+    assert_eq!(
+        successor.schedule.as_ref().unwrap()["fresh"].pulse_sequence,
+        0
+    );
+    assert_eq!(
+        owner(first, "m-later").schedule.as_ref().unwrap()["fresh"].pulse_sequence,
+        1
+    );
+    assert_eq!(first.time, next_time, "Retired owner ran another pulse");
+    assert!(
+        matches!(
+            runtime.events(),
+            [
+                GameEvent::JobCompleted(_),
+                GameEvent::ItemRemoved { .. },
+                GameEvent::ItemSpawned { .. },
+            ]
+        ),
+        "Unexpected committed receipts: {:?}",
+        runtime.events()
+    );
+    let successor_id = successor.id.clone();
+    runtime
+        .transact_settled(&config, |_, draft, _| {
+            replay(draft, 100, &config, &mut identity)
+        })
+        .unwrap();
+    assert_eq!(
+        owner(&runtime.checkpoint().state, &successor_id)
+            .schedule
+            .as_ref()
+            .unwrap()["fresh"]
+            .pulse_sequence,
+        1
+    );
+}
+
 // TS weightedClock/clockSchedule cannot establish this backend's seed wiring. Hydration and
 // authored reordering must retain each UID's phase and chance stream, independently of IDs minted.
 #[test]

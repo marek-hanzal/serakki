@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::engine_error::{DomainError, EngineError, ErrorKind};
 use crate::game_config::GameConfig;
 use crate::game_persistence::CheckpointState;
-use crate::game_runtime::RuntimeDraft;
+use crate::game_runtime::{ItemSlotLayout, RuntimeDraft};
 use crate::identity_order::compare;
 use crate::outcome_attempt::attempt;
 use crate::runtime_identity::RuntimeIdentity;
@@ -65,42 +65,93 @@ fn read_intervals(source: &Value) -> Result<Vec<Interval<'_>>, EngineError> {
         .collect()
 }
 
-fn refresh_owner_slots(slots: &mut HashMap<&str, Option<usize>>, items: &[RuntimeItem]) -> bool {
-    for slot in slots.values_mut() {
-        *slot = None;
+struct OwnerSlots<'a> {
+    by_id: HashMap<&'a str, Option<usize>>,
+    duplicate_owners: bool,
+    layout: ItemSlotLayout,
+}
+
+impl<'a> OwnerSlots<'a> {
+    fn new(owners: &[&'a RuntimeItem], draft: &RuntimeDraft) -> Self {
+        let mut slots = Self {
+            by_id: owners
+                .iter()
+                .map(|owner| (owner.id.as_str(), None))
+                .collect(),
+            duplicate_owners: false,
+            layout: draft.item_slot_layout(),
+        };
+        slots.refresh(draft);
+        slots
     }
-    let mut duplicate_owners = false;
-    for (index, item) in items.iter().enumerate() {
-        if let Some(slot) = slots.get_mut(item.id.as_str()) {
-            if slot.is_some() {
-                duplicate_owners = true;
-            } else {
-                *slot = Some(index);
+
+    fn refresh(&mut self, draft: &RuntimeDraft) {
+        self.layout = draft.item_slot_layout();
+        self.duplicate_owners = false;
+        let items = &draft.state.items;
+        if let Some(population) = draft.prepared_item_population()
+            && population.has_unique_ids(items.len())
+        {
+            for (&id, slot) in &mut self.by_id {
+                *slot = population.find_slot(items, id, None);
+            }
+            return;
+        }
+        for slot in self.by_id.values_mut() {
+            *slot = None;
+        }
+        for (index, item) in items.iter().enumerate() {
+            if let Some(slot) = self.by_id.get_mut(item.id.as_str()) {
+                if slot.is_some() {
+                    self.duplicate_owners = true;
+                } else {
+                    *slot = Some(index);
+                }
             }
         }
     }
-    duplicate_owners
-}
 
-fn read_owner_slot(
-    slots: &mut HashMap<&str, Option<usize>>,
-    duplicate_owners: &mut bool,
-    items: &[RuntimeItem],
-    item_id: &str,
-) -> Option<usize> {
-    if *duplicate_owners {
-        return items.iter().position(|item| item.id == item_id);
+    fn repair_removal(&mut self, draft: &RuntimeDraft) -> bool {
+        let layout = draft.item_slot_layout();
+        let Some(removal) = layout.single_removal_since(self.layout) else {
+            return false;
+        };
+        // A reused ID needs the ordinary first-match and duplicate checks.
+        if removal.appends_replacement
+            && draft
+                .state
+                .items
+                .last()
+                .is_none_or(|item| self.by_id.contains_key(item.id.as_str()))
+        {
+            return false;
+        }
+        for slot in self.by_id.values_mut() {
+            *slot = slot.and_then(|index| match index.cmp(&removal.index) {
+                std::cmp::Ordering::Less => Some(index),
+                std::cmp::Ordering::Equal => None,
+                std::cmp::Ordering::Greater => Some(index - 1),
+            });
+        }
+        self.layout = layout;
+        true
     }
-    // Fresh identities never re-enter this frozen cohort after its old ID disappears.
-    let index = slots.get(item_id).copied().flatten()?;
-    if items.get(index).is_some_and(|item| item.id == item_id) {
-        return Some(index);
+
+    fn read(&mut self, draft: &RuntimeDraft, item_id: &str) -> Option<usize> {
+        let items = &draft.state.items;
+        if self.duplicate_owners {
+            return items.iter().position(|item| item.id == item_id);
+        }
+        // Fresh identities never re-enter this frozen cohort after its old ID disappears.
+        let index = self.by_id.get(item_id).copied().flatten()?;
+        if items.get(index).is_some_and(|item| item.id == item_id) {
+            return Some(index);
+        }
+        if !self.repair_removal(draft) {
+            self.refresh(draft);
+        }
+        self.by_id.get(item_id).copied().flatten()
     }
-    *duplicate_owners = refresh_owner_slots(slots, items);
-    if *duplicate_owners {
-        return items.iter().position(|item| item.id == item_id);
-    }
-    slots.get(item_id).copied().flatten()
 }
 
 /// Age only step-start identities in their selected physical scope. Each owner's complete
@@ -121,20 +172,9 @@ pub fn advance(
     if owners.is_empty() {
         return Ok(());
     }
-    // Only frozen IDs are indexed. Verify every live slot; a shifted layout rebuilds its
-    // first occurrences, while duplicate owner IDs retain ordinary linear first-match reads.
-    let mut slots: HashMap<_, _> = owners
-        .iter()
-        .map(|&owner| (owner.id.as_str(), None))
-        .collect();
-    let mut duplicate_owners = refresh_owner_slots(&mut slots, &draft.state.items);
+    let mut slots = OwnerSlots::new(&owners, draft);
     for snapshot in owners {
-        let Some(index) = read_owner_slot(
-            &mut slots,
-            &mut duplicate_owners,
-            &draft.state.items,
-            &snapshot.id,
-        ) else {
+        let Some(index) = slots.read(draft, &snapshot.id) else {
             continue;
         };
         let item = &draft.state.items[index];
@@ -206,12 +246,7 @@ pub fn advance(
             Rc::make_mut(&mut draft.state.items)[index].schedule = Some(schedule.clone());
         }
         for (timer_index, pulse_sequence) in due {
-            let Some(current_index) = read_owner_slot(
-                &mut slots,
-                &mut duplicate_owners,
-                &draft.state.items,
-                &snapshot.id,
-            ) else {
+            let Some(current_index) = slots.read(draft, &snapshot.id) else {
                 break;
             };
             let current = &draft.state.items[current_index];

@@ -28,15 +28,15 @@ pub fn remove(
     replacement: Option<RuntimeItem>,
     config: &GameConfig,
 ) -> Result<OutcomeStatus, EngineError> {
-    let Some(owner) = draft
+    let Some(index) = draft
         .state
         .items
         .iter()
-        .find(|item| item.id == owner_id)
-        .cloned()
+        .position(|item| item.id == owner_id)
     else {
         return Ok(OutcomeStatus::Accepted);
     };
+    let owner = &draft.state.items[index];
     owner.assert_available()?;
     let mut candidate = draft.fork();
     let mut aborts_work = false;
@@ -60,7 +60,16 @@ pub fn remove(
     if aborts_work {
         Rc::make_mut(&mut candidate.state.jobs).retain(|job| job.owner_item_id != owner.id);
     }
-    candidate.invalidate_item_population();
+    // Without owned spaces, cleanup removes only this ordinal. A successor is appended.
+    if owner
+        .inventories
+        .as_ref()
+        .is_none_or(|rooms| rooms.is_empty())
+    {
+        candidate.invalidate_for_single_item_removal(index, replacement.is_some());
+    } else {
+        candidate.invalidate_item_population();
+    }
     candidate.facts.extend(crate::space::remove_item(
         &mut candidate.state,
         &owner.id,

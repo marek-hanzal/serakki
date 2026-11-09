@@ -76,6 +76,10 @@ membership or physical Space. Counter, clock, hold and same-Space position write
 it. This preparation is transient and proves neither Conditions nor Runtime validity.
 Scalar ID reads reuse an existing preparation and otherwise keep their exact linear search;
 they never prepare a population for one lookup.
+The frozen Interval cohort can seed its slot hints from an already prepared population
+with unique IDs. An accepted removal of one root without Inventory cleanup carries its
+exact ordinal through the draft. The cohort uses that ordinal to repair shifted hints
+and falls back to a complete lookup when the edit cannot prove the new slots.
 A rejected parent discards all payments,
 destruction, provisional Jobs, navigation, facts and gameplay draws. Issued identities
 remain consumed: a rejected attempt cannot recycle a Job or revision token. Successful
