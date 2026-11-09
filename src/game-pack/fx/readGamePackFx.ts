@@ -2,18 +2,15 @@ import { Effect } from "effect";
 import { GamePackSchema } from "../schema/GamePackSchema";
 import { admitGamePackFx } from "./admitGamePackFx";
 
-export namespace readGamePackFx {
-	export interface Props {
-		readonly url: string;
-		readonly expectedHash: string;
-		readonly expectedProjectId: string;
-		readonly fetchFn?: typeof fetch;
-	}
+interface Props {
+	readonly url: string;
+	readonly expectedHash: string;
+	readonly expectedProjectId: string;
 }
 
 /** CDN/cache responses become game input only after exact-byte release and project admission. */
 export const readGamePackFx = Effect.fn("readGamePackFx")(
-	({ url, expectedHash, expectedProjectId, fetchFn = fetch }: readGamePackFx.Props) =>
+	({ url, expectedHash, expectedProjectId }: Props) =>
 		Effect.tryPromise(async (signal) => {
 			const location = new URL(url);
 			if (
@@ -24,7 +21,7 @@ export const readGamePackFx = Effect.fn("readGamePackFx")(
 				!/^[a-f0-9]{64}$/.test(expectedHash)
 			)
 				throw new Error("The game pack location or expected release hash is invalid.");
-			const response = await fetchFn(location.href, {
+			const response = await fetch(location.href, {
 				signal: AbortSignal.any([
 					signal,
 					AbortSignal.timeout(10_000),

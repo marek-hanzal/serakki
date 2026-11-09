@@ -1,7 +1,7 @@
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 
@@ -69,12 +69,16 @@ const expectedHash = createHash("sha256").update(body).digest("hex");
 
 describe("immutable game pack admission", () => {
 	it("admits the exact manifest and rejects changed bytes or another project before game input escapes", async () => {
-		const fetchFn = vi.fn<typeof fetch>(async () => new Response(body));
+		const fetchFn = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async () => new Response(body));
+		onTestFinished(() => {
+			fetchFn.mockRestore();
+		});
 		const props = {
 			url: "https://pack.test/public/fixture/pack.json",
 			expectedHash,
 			expectedProjectId: "fixture",
-			fetchFn,
 		};
 		expect(await Effect.runPromise(readGamePackFx(props))).toEqual(pack);
 		await expect(
@@ -99,7 +103,7 @@ describe("immutable game pack admission", () => {
 
 	it("bounds an untrusted manifest body and retires the stream on rejection", async () => {
 		const cancelFn = vi.fn();
-		const fetchFn = vi.fn<typeof fetch>(
+		const fetchFn = vi.spyOn(globalThis, "fetch").mockImplementation(
 			async () =>
 				new Response(
 					new ReadableStream({
@@ -110,13 +114,15 @@ describe("immutable game pack admission", () => {
 					}),
 				),
 		);
+		onTestFinished(() => {
+			fetchFn.mockRestore();
+		});
 		await expect(
 			Effect.runPromise(
 				readGamePackFx({
 					url: "https://pack.test/pack.json",
 					expectedHash,
 					expectedProjectId: "fixture",
-					fetchFn,
 				}),
 			),
 		).rejects.toThrow();
