@@ -3,6 +3,8 @@ import { createTestMaterial } from "~test/artwork-material/support/createTestMat
 import type { InteractionSchema } from "~/item-apply-receive/schema/InteractionSchema";
 import type { InteractionBranchSchema } from "~/item-apply-receive/schema/InteractionBranchSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import { isMatching, P } from "ts-pattern";
 
 export namespace createInteractionTestConfig {
@@ -10,6 +12,27 @@ export namespace createInteractionTestConfig {
 		readonly rule: InteractionSchema.Type;
 	}
 }
+
+export const exactDropCommandFn = (
+	source: Pick<RuntimeItemSchema.Type, "id" | "revision" | "location">,
+	target: Pick<RuntimeItemSchema.Type, "id" | "revision" | "location">,
+) =>
+	({
+		kind: "exact",
+		source: {
+			itemId: source.id,
+			revision: source.revision,
+			location: source.location,
+		},
+		target: {
+			kind: "slot",
+			location: target.location,
+			occupant: {
+				itemId: target.id,
+				revision: target.revision,
+			},
+		},
+	}) satisfies DropItemCommand;
 
 const simpleItem = ({
 	id,

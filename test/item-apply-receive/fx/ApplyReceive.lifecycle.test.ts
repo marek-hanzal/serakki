@@ -1,10 +1,11 @@
 import { timeConditions } from "~test/condition/support/timeConditions";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createTestMaterial } from "~test/artwork-material/support/createTestMaterial";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -274,14 +275,7 @@ const attemptInteractionFx = () =>
 		const target = before.items.find((item) => item.id === "runtime:target");
 		if (source === undefined || target === undefined)
 			return yield* Effect.die(new Error("Expected interaction participants."));
-		const attempt = yield* Effect.result(
-			applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			}),
-		);
+		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
 		return {
 			before,
 			attempt,
@@ -356,7 +350,7 @@ it("allows a busy Apply source to change Counters and relocate or retire without
 				}),
 			),
 		);
-		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		const source = result.after.items.find(({ id }) => id === "runtime:source");
 		if (action === "use") {
 			expect(source?.counters?.charge?.value).toBe(4);
@@ -427,7 +421,7 @@ it("destroys a removed source's Inventory work while preserving unrelated paid w
 			}),
 		),
 	);
-	expect(Result.isSuccess(result.attempt)).toBe(true);
+	expect(result.attempt.kind).toBe("interaction");
 	expect(result.after.items.map(({ id }) => id)).toEqual([
 		"runtime:target",
 		"runtime:unrelated",
@@ -466,7 +460,7 @@ it("keeps a busy target or retires it through ordinary Remove and Replace cleanu
 				}),
 			),
 		);
-		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		if (effect === "keep") {
 			expect(result.after.jobs).toEqual(result.before.jobs);
 			expect(result.after.items.find(({ id }) => id === "runtime:target")?.item.uid).toBe(
@@ -542,7 +536,7 @@ it("preserves a moved source's schedule and Inventory and destroys them on expli
 				}),
 			),
 		);
-		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		if (action === "use") {
 			expect(result.after.items.find(({ id }) => id === "runtime:source")).toMatchObject({
 				location: {
@@ -661,7 +655,7 @@ it("initializes replacement state through the canonical runtime-item constructor
 			}),
 		),
 	);
-	expect(Result.isSuccess(result.attempt)).toBe(true);
+	expect(result.attempt.kind).toBe("interaction");
 	const replaced = result.after.items.find((item) => item.item.uid === "result");
 	expect(result.after.items.some(({ id }) => id === "runtime:target")).toBe(false);
 	expect(replaced?.id).not.toBe(result.before.items[1].id);
@@ -711,7 +705,7 @@ it("replaces a temporary target and initializes the result's own lifetime", () =
 			}),
 		),
 	);
-	expect(Result.isSuccess(result.attempt)).toBe(true);
+	expect(result.attempt.kind).toBe("interaction");
 	expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
 		schedule: {
 			phase: {
@@ -753,7 +747,7 @@ it("destroys the target's real Inventory contents through both Remove and Replac
 				}),
 			),
 		);
-		expect(Result.isSuccess(result.attempt)).toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(
 			result.after.items.some(
 				({ id }) => id === "runtime:target" || id === "runtime:target:material",

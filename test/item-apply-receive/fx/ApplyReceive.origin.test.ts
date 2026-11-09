@@ -6,12 +6,13 @@ import { describe, expect, it } from "vitest";
 
 import {
 	createInteractionTestConfig,
+	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
 const targetLocation = {
 	space: readSpaceInstanceIdFn({
@@ -51,12 +52,8 @@ const runInteractionFx = (
 			itemUid: "target",
 			location: targetLocation,
 		});
-		yield* applyReceiveItemsFx({
-			sourceItemId: source.id,
-			sourceRevision: source.revision,
-			targetItemId: target.id,
-			targetRevision: target.revision,
-		});
+		const result = yield* dropItemFx(exactDropCommandFn(source, target));
+		expect(result.kind).toBe("interaction");
 		return yield* readRuntimeFx();
 	}).pipe(
 		useGameFx({
@@ -64,7 +61,7 @@ const runInteractionFx = (
 		}),
 	);
 
-describe("interaction interaction origin", () => {
+describe("Apply/Receive origins", () => {
 	it("emits around the occupied receiver before removing it and returns the same tool beside its captured cell", () => {
 		const runtime = Effect.runSync(
 			runInteractionFx({

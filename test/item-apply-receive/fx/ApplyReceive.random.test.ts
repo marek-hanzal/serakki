@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
 import {
 	createConfigFn,
@@ -13,7 +14,7 @@ import {
 	repeatFx,
 	saveFx,
 	removeOutputsFx,
-} from "./applyReceiveItemsFx.random.test/fixture";
+} from "./ApplyReceive.random.test/fixture";
 
 describe("interaction random stream lifecycle", () => {
 	it("advances successful reusable-item rolls and resumes the same stream after save/load", () => {
@@ -187,12 +188,8 @@ describe("interaction random stream lifecycle", () => {
 				const runtime = yield* readRuntimeFx();
 				const source = runtime.items.find((item) => item.id === "stable-target")!;
 				const target = runtime.items.find((item) => item.id === "reusable-source")!;
-				yield* applyReceiveItemsFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					targetItemId: target.id,
-					targetRevision: target.revision,
-				});
+				const result = yield* dropItemFx(exactDropCommandFn(source, target));
+				expect(result.kind).toBe("interaction");
 				return yield* readRuntimeFx();
 			}).pipe(
 				useGameFx({

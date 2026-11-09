@@ -5,10 +5,11 @@ import { expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
 import type { GameSession } from "~/game-session/type/GameSession";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import {
 	createInteractionTestConfig,
+	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -137,32 +138,25 @@ it("publishes one committed item:interacted event with pre-interaction identitie
 			throw new Error("Expected interaction participants.");
 		}
 
-		const { event } = await Effect.runPromise(
-			session.runFx(
-				applyReceiveItemsFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					targetItemId: target.id,
-					targetRevision: target.revision,
-				}),
-			),
+		const result = await Effect.runPromise(
+			session.runFx(dropItemFx(exactDropCommandFn(source, target))),
 		);
+		expect(result.kind).toBe("interaction");
 		const published = await publication.published;
 
-		expect(event).toEqual({
-			type: GameEventEnumSchema.enum.ItemInteracted,
-			space: readSpaceInstanceIdFn({
-				spaceUid: "home",
-			}),
-			sourceItemId: "runtime:source",
-			sourceItemUid: "source",
-			targetItemId: "runtime:target",
-			targetItemUid: "target",
-			on: "apply" as const,
-			interactionUid: "interaction:3e4a732d11cff60b2a95b366",
-		});
 		expect(published.events).toEqual([
-			event,
+			{
+				type: GameEventEnumSchema.enum.ItemInteracted,
+				space: readSpaceInstanceIdFn({
+					spaceUid: "home",
+				}),
+				sourceItemId: "runtime:source",
+				sourceItemUid: "source",
+				targetItemId: "runtime:target",
+				targetItemUid: "target",
+				on: "apply",
+				interactionUid: "interaction:3e4a732d11cff60b2a95b366",
+			},
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
 				snapshot: {
@@ -291,22 +285,25 @@ it("publishes exact interaction output placement facts after the interaction out
 			throw new Error("Expected interaction participants.");
 		}
 
-		const { event } = await Effect.runPromise(
-			session.runFx(
-				applyReceiveItemsFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					targetItemId: target.id,
-					targetRevision: target.revision,
-				}),
-			),
+		const result = await Effect.runPromise(
+			session.runFx(dropItemFx(exactDropCommandFn(source, target))),
 		);
+		expect(result.kind).toBe("interaction");
 		const published = await publication.published;
 		const output = published.runtime.items.find((item) => item.item.uid === "output");
 		if (output === undefined) throw new Error("Expected interaction output.");
 
 		expect(published.events).toEqual([
-			event,
+			{
+				type: GameEventEnumSchema.enum.ItemInteracted,
+				space: source.location.space,
+				sourceItemId: source.id,
+				sourceItemUid: source.item.uid,
+				targetItemId: target.id,
+				targetItemUid: target.item.uid,
+				on: "apply",
+				interactionUid: "interaction:6c051d41a3a46353fd13bc15",
+			},
 			{
 				type: GameEventEnumSchema.enum.ItemRemoved,
 				snapshot: {

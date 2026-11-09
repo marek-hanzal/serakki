@@ -1,12 +1,15 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
-import { Effect, Result } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
+import {
+	createInteractionTestConfig,
+	exactDropCommandFn,
+} from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 
@@ -70,23 +73,18 @@ const runInteractionFx = () =>
 		if (source === undefined || target === undefined) {
 			return yield* Effect.die(new Error("Expected interaction participants."));
 		}
-		const { event } = yield* applyReceiveItemsFx({
-			sourceItemId: source.id,
-			sourceRevision: source.revision,
-			targetItemId: target.id,
-			targetRevision: target.revision,
-		});
+		const interaction = yield* dropItemFx(exactDropCommandFn(source, target));
 		const after = yield* readRuntimeFx();
 		const transition = yield* (yield* CommittedTransitionsFx).read;
 		return {
 			after,
 			before,
-			event,
+			interaction,
 			transition,
 		};
 	});
 
-describe("applyReceiveItemsFx", () => {
+describe("Apply/Receive drops", () => {
 	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", () => {
 		const result = Effect.runSync(
 			runInteractionFx().pipe(
@@ -132,6 +130,7 @@ describe("applyReceiveItemsFx", () => {
 		);
 		const sourceBefore = result.before.items.find((item) => item.id === "runtime:source");
 		const sourceAfter = result.after.items.find((item) => item.id === "runtime:source");
+		expect(result.interaction.kind).toBe("interaction");
 		expect(sourceAfter?.location).toEqual(sourceBefore?.location);
 		expect(result.after.items).toHaveLength(2);
 		expect(result.transition.events).toContainEqual(
@@ -248,17 +247,14 @@ describe("applyReceiveItemsFx", () => {
 				if (reverseSource === undefined || reverseTarget === undefined) {
 					return yield* Effect.die(new Error("Expected reverse participants."));
 				}
-				const reverse = yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: reverseSource.id,
-						sourceRevision: reverseSource.revision,
-						targetItemId: reverseTarget.id,
-						targetRevision: reverseTarget.revision,
-					}),
-				);
+				const reverse = yield* dropItemFx(exactDropCommandFn(reverseSource, reverseTarget));
 				return {
 					forward,
 					reverse,
+					reverseSource,
+					reverseTarget,
+					reverseAfter: yield* readRuntimeFx(),
+					reverseEvents: (yield* (yield* CommittedTransitionsFx).read).events,
 				};
 			}).pipe(
 				useGameFx({
@@ -268,21 +264,29 @@ describe("applyReceiveItemsFx", () => {
 			),
 		);
 
-		expect(result.forward.event.interactionUid).toBe(config.items.source.interactions?.[0].uid);
+		expect(result.forward.interaction).toMatchObject({
+			kind: "interaction",
+			interactionUid: config.items.source.interactions?.[0].uid,
+			on: "apply",
+		});
 		expect(
 			result.forward.after.items.find((item) => item.id === "runtime:target")?.item.uid,
 		).toBe("target");
-		expect(Result.isFailure(result.reverse)).toBe(true);
-		if (Result.isFailure(result.reverse)) {
-			expect(result.reverse.failure).toMatchObject({
-				_tag: "InteractionRuleNotFoundError",
-				sourceItemId: "runtime:target",
-				targetItemId: "runtime:source",
-			});
-		}
+		expect(result.reverse.kind).toBe("swap");
+		const swappedSource = result.reverseAfter.items.find(
+			(item) => item.id === result.reverseSource.id,
+		);
+		const swappedTarget = result.reverseAfter.items.find(
+			(item) => item.id === result.reverseTarget.id,
+		);
+		expect(swappedSource?.location).toEqual(result.reverseTarget.location);
+		expect(swappedTarget?.location).toEqual(result.reverseSource.location);
+		expect(result.reverseEvents.map(({ type }) => type)).toEqual([
+			GameEventEnumSchema.enum.ItemSwapped,
+		]);
 	});
 
-	it("rejects same identity and stale source or target revisions without changing runtime", () => {
+	it("rejects an exact stale source revision before applying the matching interaction", () => {
 		const config = createInteractionTestConfig({
 			rule: {
 				uid: "interaction:51335f50d0255b2bc1c7294f",
@@ -320,36 +324,18 @@ describe("applyReceiveItemsFx", () => {
 				if (source === undefined || target === undefined) {
 					return yield* Effect.die(new Error("Expected participants."));
 				}
-				const same = yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: source.id,
-						sourceRevision: source.revision,
-						targetItemId: source.id,
-						targetRevision: source.revision,
-					}),
-				);
-				const staleSource = yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: source.id,
-						sourceRevision: "revision:stale",
-						targetItemId: target.id,
-						targetRevision: target.revision,
-					}),
-				);
-				const staleTarget = yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: source.id,
-						sourceRevision: source.revision,
-						targetItemId: target.id,
-						targetRevision: "revision:stale",
-					}),
-				);
+				const command = exactDropCommandFn(source, target);
+				const drop = yield* dropItemFx({
+					...command,
+					source: {
+						...command.source,
+						revision: "revision:stale",
+					},
+				});
 				return {
 					after: yield* readRuntimeFx(),
 					before: runtime,
-					same,
-					staleSource,
-					staleTarget,
+					drop,
 				};
 			}).pipe(
 				useGameFx({
@@ -359,15 +345,12 @@ describe("applyReceiveItemsFx", () => {
 			),
 		);
 
-		expect(Result.isFailure(result.same)).toBe(true);
-		if (Result.isFailure(result.same))
-			expect(result.same.failure._tag).toBe("InteractionSameItemError");
-		expect(Result.isFailure(result.staleSource)).toBe(true);
-		if (Result.isFailure(result.staleSource))
-			expect(result.staleSource.failure._tag).toBe("RevisionConflictError");
-		expect(Result.isFailure(result.staleTarget)).toBe(true);
-		if (Result.isFailure(result.staleTarget))
-			expect(result.staleTarget.failure._tag).toBe("RevisionConflictError");
+		expect(result.drop).toMatchObject({
+			kind: "reject",
+			reason: "stale-source",
+			itemId: "runtime:source",
+			targetItemId: "runtime:target",
+		});
 		expect(result.after).toEqual(result.before);
 	});
 });

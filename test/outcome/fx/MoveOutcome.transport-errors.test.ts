@@ -9,7 +9,7 @@ import { useGameFx } from "~test/support/useGameFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
 import { OutcomeRuntimeFx } from "~/outcome/context/OutcomeRuntimeFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { DropDestinationUnavailableError } from "~/outcome/error/DropDestinationUnavailableError";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 import { startLineFx } from "~/production-job/fx/startLineFx";
@@ -138,7 +138,7 @@ it("blocks on output overflow after transport, rolls back its room and cursor, t
 	});
 	expect(result.saved.items.filter((item) => item.itemUid === "reward")).toHaveLength(2);
 });
-it("keeps direct player transport's original placement failure and does not publish the rejected draft", () => {
+it("keeps direct transport's original placement failure and does not publish the rejected draft", () => {
 	const result = Effect.runSync(
 		Effect.gen(function* () {
 			yield* validateFx;
@@ -157,14 +157,7 @@ it("keeps direct player transport's original placement failure and does not publ
 					}),
 				);
 			const before = yield* readFx;
-			const source = before.runtime.items.find((item) => item.id === "moving")!;
-			const target = before.runtime.items.find((item) => item.id === "receiver")!;
-			const attempt = yield* applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			}).pipe(Effect.result);
+			const attempt = yield* commitInteractionFx("moving", "receiver").pipe(Effect.result);
 			return {
 				before,
 				after: yield* (yield* CommittedTransitionsFx).read,

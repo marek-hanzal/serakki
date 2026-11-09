@@ -10,6 +10,8 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { GameRuntimeLayerFx } from "~/game-runtime/layer/GameRuntimeLayerFx";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { startFx } from "~/game-start/fx/startFx";
@@ -27,7 +29,9 @@ import { setGameTimeFx } from "~/game-cheat/fx/setGameTimeFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { InteractionSameItemError } from "~/item-apply-receive/error/InteractionSameItemError";
+import { applyReceiveItemsRuntimeFx } from "~/item-apply-receive/fx/applyReceiveItemsRuntimeFx";
+import { assertRevisionFx } from "~/item-revision/fx/assertRevisionFx";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
 import { RustRecordedAppliedSchema } from "~/game-worker-shadow/schema/RustRecordedAppliedSchema";
 import { RustErrorSchema } from "~/game-worker-shadow/schema/RustErrorSchema";
@@ -297,7 +301,33 @@ const referenceOperationFx = Effect.fn("referenceRecordedCoreFx")(function* (
 			{
 				op: "internal.applyReceive",
 			},
-			({ payload }) => applyReceiveItemsFx(payload),
+			({ payload: { sourceItemId, sourceRevision, targetItemId, targetRevision } }) => {
+				if (sourceItemId === targetItemId)
+					return Effect.fail(new InteractionSameItemError({ itemId: sourceItemId }));
+				return modifyRuntimeFx((runtime) =>
+					Effect.gen(function* () {
+						const source = yield* readRuntimeItemByIdFx({
+							itemId: sourceItemId,
+							runtime,
+						});
+						const target = yield* readRuntimeItemByIdFx({
+							itemId: targetItemId,
+							runtime,
+						});
+						yield* assertRevisionFx({
+							actualRevision: source.revision,
+							entityId: source.id,
+							expectedRevision: sourceRevision,
+						});
+						yield* assertRevisionFx({
+							actualRevision: target.revision,
+							entityId: target.id,
+							expectedRevision: targetRevision,
+						});
+						return yield* applyReceiveItemsRuntimeFx({ runtime, source, target });
+					}),
+				);
+			},
 		)
 		.exhaustive();
 });

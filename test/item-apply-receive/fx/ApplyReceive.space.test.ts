@@ -7,12 +7,12 @@ import { describe, expect, it } from "vitest";
 
 import {
 	createInteractionTestConfig,
+	exactDropCommandFn,
 	guaranteedInteractionOutput,
 } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { useGameFx } from "~test/support/useGameFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 
 const makeConfig = (
@@ -134,38 +134,12 @@ const makeState = (): StateSchema.Type => ({
 	jobs: [],
 });
 
-const attemptFx = (drop = false) =>
+const attemptFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
 		const source = before.items.find((item) => item.id === "runtime:source")!;
 		const target = before.items.find((item) => item.id === "runtime:target")!;
-		const attempt = drop
-			? yield* Effect.result(
-					dropItemFx({
-						kind: "exact",
-						source: {
-							itemId: source.id,
-							revision: source.revision,
-							location: source.location,
-						},
-						target: {
-							kind: "slot",
-							location: target.location,
-							occupant: {
-								itemId: target.id,
-								revision: target.revision,
-							},
-						},
-					}),
-				)
-			: yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: source.id,
-						sourceRevision: source.revision,
-						targetItemId: target.id,
-						targetRevision: target.revision,
-					}),
-				);
+		const attempt = yield* dropItemFx(exactDropCommandFn(source, target));
 		return {
 			before,
 			after: yield* readRuntimeFx(),
@@ -286,7 +260,7 @@ describe("receiver-owned Space interaction", () => {
 					}),
 				),
 			);
-			expect(result.attempt._tag).toBe("Success");
+			expect(result.attempt.kind).toBe("interaction");
 			expect(
 				result.after.items.find((item) => item.id === "runtime:source")?.location,
 			).toEqual({
@@ -309,7 +283,7 @@ describe("receiver-owned Space interaction", () => {
 
 	it("rejects Previous Space without history before target effects or outcomes and never swaps", () => {
 		const result = Effect.runSync(
-			attemptFx(true).pipe(
+			attemptFx().pipe(
 				useGameFx({
 					config: makeConfig({
 						rule: {
@@ -365,11 +339,8 @@ describe("receiver-owned Space interaction", () => {
 			),
 		);
 		expect(result.attempt).toMatchObject({
-			_tag: "Success",
-			success: {
-				kind: "reject",
-				reason: "blocked",
-			},
+			kind: "reject",
+			reason: "blocked",
 		});
 		expect(result.after).toBe(result.before);
 	});
@@ -439,14 +410,14 @@ describe("receiver-owned Space interaction", () => {
 			},
 		};
 		const result = Effect.runSync(
-			attemptFx(true).pipe(
+			attemptFx().pipe(
 				useGameFx({
 					config,
 					state,
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.find((item) => item.id === "runtime:source")).toMatchObject({
 			item: {
 				uid: "source",
@@ -545,7 +516,7 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.find((item) => item.item.uid === "result")).toMatchObject({
 			item: {
 				uid: "result",
@@ -640,7 +611,7 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.some((item) => item.id === "runtime:target")).toBe(false);
 		expect(result.after.items.find((item) => item.item.uid === "output")?.location).toEqual({
 			space: readSpaceInstanceIdFn({
@@ -709,7 +680,7 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.find((item) => item.id === "inventory:material")).toBe(
 			result.before.items.find((item) => item.id === "inventory:material"),
 		);
@@ -794,7 +765,10 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Failure").toBe(true);
+		expect(result.attempt).toMatchObject({
+			kind: "reject",
+			reason: "blocked",
+		});
 		expect(result.after).toEqual(result.before);
 	});
 
@@ -875,7 +849,10 @@ describe("receiver-owned Space interaction", () => {
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Failure").toBe(true);
+		expect(result.attempt).toMatchObject({
+			kind: "reject",
+			reason: "blocked",
+		});
 		expect(result.after).toEqual(result.before);
 	});
 
@@ -911,14 +888,14 @@ describe("receiver-owned Space interaction", () => {
 			},
 		];
 		const result = Effect.runSync(
-			attemptFx(true).pipe(
+			attemptFx().pipe(
 				useGameFx({
 					config,
 					state: makeState(),
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
+		expect(result.attempt.kind).toBe("interaction");
 		expect(result.after.items.some((item) => item.id === "runtime:source")).toBe(false);
 	});
 
@@ -957,18 +934,17 @@ describe("receiver-owned Space interaction", () => {
 		];
 		const state = makeState();
 		const result = Effect.runSync(
-			attemptFx(true).pipe(
+			attemptFx().pipe(
 				useGameFx({
 					config,
 					state,
 				}),
 			),
 		);
-		expect(result.attempt._tag === "Success").toBe(true);
-		if (result.attempt._tag === "Success")
-			expect(result.attempt.success).toMatchObject({
-				kind: "reject",
-			});
+		expect(result.attempt).toMatchObject({
+			kind: "reject",
+			reason: "blocked",
+		});
 		expect(result.after).toEqual(result.before);
 	});
 });

@@ -13,13 +13,13 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { releaseItemHoldFx } from "~/item-interaction/fx/releaseItemHoldFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { startLineFx } from "~/production-job/fx/startLineFx";
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
 import { resetSpaceFx } from "~/space/fx/resetSpaceFx";
 
 import { spawnItemFx } from "~test/support/spawnItemFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { useGameFx } from "~test/support/useGameFx";
 import { locationFn, moveFx, configFn, acquireFx } from "./ItemHold.test/fixture";
 
@@ -213,12 +213,7 @@ describe("player Item hold", () => {
 					],
 				]) {
 					expect(
-						yield* applyReceiveItemsFx({
-							sourceItemId: incoming.id,
-							sourceRevision: incoming.revision,
-							targetItemId: receiver.id,
-							targetRevision: receiver.revision,
-						}).pipe(Effect.flip),
+						yield* commitInteractionFx(incoming.id, receiver.id).pipe(Effect.flip),
 					).toMatchObject({
 						_tag: "ItemHeldError",
 						itemId: target.id,

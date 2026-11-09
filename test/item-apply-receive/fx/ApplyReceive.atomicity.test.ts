@@ -3,7 +3,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
@@ -27,18 +27,8 @@ const boardItem = (id: "source" | "target", itemId: "source" | "target", x: numb
 const interactionAttemptFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === "runtime:source");
-		const target = before.items.find((item) => item.id === "runtime:target");
-		if (source === undefined || target === undefined) {
-			return yield* Effect.die(new Error("Expected interaction participants."));
-		}
 		const attempt = yield* Effect.result(
-			applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			}),
+			commitInteractionFx("runtime:source", "runtime:target"),
 		);
 		return {
 			after: yield* readRuntimeFx(),
@@ -82,7 +72,7 @@ const blockedOutputState = () =>
 		jobs: [],
 	}) satisfies StateSchema.Type;
 
-describe("applyReceiveItemsFx atomicity", () => {
+describe("Apply/Receive atomicity", () => {
 	it.each([
 		"apply",
 		"receive",

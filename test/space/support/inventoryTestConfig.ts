@@ -8,9 +8,9 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 
 const itemFn = (uid: string) => ({
 	ui: "detail",
@@ -320,18 +320,7 @@ export const enterInventoryFx = (ownerItemId: string) =>
 		return yield* readRuntimeFx();
 	});
 
-export const applyReceiveInventoryItemsFx = (sourceItemId: string, targetItemId: string) =>
-	Effect.gen(function* () {
-		const runtime = yield* readRuntimeFx();
-		const source = runtime.items.find((item) => item.id === sourceItemId)!;
-		const target = runtime.items.find((item) => item.id === targetItemId)!;
-		return yield* applyReceiveItemsFx({
-			sourceItemId,
-			targetItemId,
-			sourceRevision: source.revision,
-			targetRevision: target.revision,
-		});
-	});
+export const applyReceiveInventoryItemsFx = commitInteractionFx;
 
 export const removeInventoryItemFx = (itemId: string) =>
 	Effect.gen(function* () {

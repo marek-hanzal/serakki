@@ -6,7 +6,8 @@ import { resetSpaceRuntimeFx } from "~/space/fx/resetSpaceRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { assertRuntimeFx } from "~/game-runtime/fx/assertRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { inputRuntimeTestConfig } from "~test/production-input/support/inputRuntimeTestConfig";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -124,12 +125,8 @@ it("preserves independent local Board materials after a transported producer is 
 			const admitted = yield* readRuntimeFx();
 			const owner = admitted.items.find(({ id }) => id === "owner")!;
 			const portal = admitted.items.find(({ id }) => id === "portal")!;
-			yield* applyReceiveItemsFx({
-				sourceItemId: owner.id,
-				sourceRevision: owner.revision,
-				targetItemId: portal.id,
-				targetRevision: portal.revision,
-			});
+			const drop = yield* dropItemFx(exactDropCommandFn(owner, portal));
+			expect(drop.kind).toBe("interaction");
 			const transported = yield* readRuntimeFx();
 			yield* assertRuntimeFx({
 				runtime: transported,

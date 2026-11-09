@@ -11,7 +11,7 @@ import {
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 
 export const createConfigFn = (small = false) => {
 	const config = createInteractionTestConfig({
@@ -142,14 +142,7 @@ export const initialState = StateSchema.parse({
 export const interactionFx = () =>
 	Effect.gen(function* () {
 		const before = yield* readRuntimeFx();
-		const source = before.items.find((item) => item.id === "reusable-source")!;
-		const target = before.items.find((item) => item.id === "stable-target")!;
-		yield* applyReceiveItemsFx({
-			sourceItemId: source.id,
-			sourceRevision: source.revision,
-			targetItemId: target.id,
-			targetRevision: target.revision,
-		});
+		yield* commitInteractionFx("reusable-source", "stable-target");
 		const after = yield* readRuntimeFx();
 		return after.items
 			.filter((item) => !before.items.some((previous) => previous.id === item.id))

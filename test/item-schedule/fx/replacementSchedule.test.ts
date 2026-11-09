@@ -3,7 +3,8 @@ import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
+import { exactDropCommandFn } from "~test/item-apply-receive/support/createInteractionTestConfig";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { useGameFx } from "~test/support/useGameFx";
 import {
@@ -171,12 +172,8 @@ it("ages a replacement normally when it already existed before the step", () => 
 			const before = yield* setupFx;
 			const source = before.runtime.items.find((item) => item.id === "mover")!;
 			const target = before.runtime.items.find((item) => item.id === "target")!;
-			yield* applyReceiveItemsFx({
-				sourceItemId: source.id,
-				sourceRevision: source.revision,
-				targetItemId: target.id,
-				targetRevision: target.revision,
-			});
+			const drop = yield* dropItemFx(exactDropCommandFn(source, target));
+			expect(drop.kind).toBe("interaction");
 			expect((yield* readCheckedFx).runtime.items[0]?.schedule?.phase.remainingMs).toBe(100);
 			yield* advanceRuntimeElapsedFx({
 				elapsedMs: 100,

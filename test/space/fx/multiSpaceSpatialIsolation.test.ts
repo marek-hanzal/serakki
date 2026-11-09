@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
-
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
@@ -82,13 +81,8 @@ describe("multi-space spatial isolation", () => {
 						},
 					},
 				});
-				const interacted = yield* Effect.result(
-					applyReceiveItemsFx({
-						sourceItemId: source.id,
-						sourceRevision: source.revision,
-						targetItemId: target.id,
-						targetRevision: target.revision,
-					}),
+				const interacted = yield* commitInteractionFx(source.id, target.id).pipe(
+					Effect.result,
 				);
 				const after = yield* readRuntimeFx();
 

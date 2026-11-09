@@ -66,7 +66,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `item-resolution` | Canonical configured Item lookup | [`src/item-resolution/fx/resolveItemFx.ts`](../../../src/item-resolution/fx/resolveItemFx.ts) |
 | `item-query` | Authored query contracts and pinned-Runtime execution | [`src/item-query/fx/queryFx.ts`](../../../src/item-query/fx/queryFx.ts) |
 | `item-placement` | Single-item Board spawn and exact-identity return | [`src/item-placement/fx/planBoardPlacementFx.ts`](../../../src/item-placement/fx/planBoardPlacementFx.ts) |
-| `item-apply-receive` | Apply/Receive selection and atomic interaction lifecycle | [`src/item-apply-receive/fx/applyReceiveItemsFx.ts`](../../../src/item-apply-receive/fx/applyReceiveItemsFx.ts) |
+| `item-apply-receive` | Apply/Receive selection and atomic interaction lifecycle | [`src/item-apply-receive/fx/applyReceiveItemsRuntimeFx.ts`](../../../src/item-apply-receive/fx/applyReceiveItemsRuntimeFx.ts) |
 | `item-interaction` | Drop preview/commit, release, removal and click policy | [`src/item-interaction/fx/dropItemFx.ts`](../../../src/item-interaction/fx/dropItemFx.ts) |
 
 [`GAME.MD`](../engine/game.md) owns gameplay meaning. The Runtime map owns state and lifecycle navigation.

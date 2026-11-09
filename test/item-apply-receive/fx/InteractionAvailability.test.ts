@@ -3,7 +3,7 @@ import { Effect, Result } from "effect";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ConditionSchema } from "~/condition/schema/ConditionSchema";
-import { applyReceiveItemsFx } from "~/item-apply-receive/fx/applyReceiveItemsFx";
+import { commitInteractionFx } from "~test/item-apply-receive/support/commitInteractionFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
@@ -164,17 +164,10 @@ it.each([
 								},
 							},
 						});
-						const source = on === "apply" ? author : other;
-						const target = on === "apply" ? other : author;
+						const sourceId = on === "apply" ? author.id : other.id;
+						const targetId = on === "apply" ? other.id : author.id;
 						const before = yield* readRuntimeFx();
-						const result = yield* Effect.result(
-							applyReceiveItemsFx({
-								sourceItemId: source.id,
-								sourceRevision: source.revision,
-								targetItemId: target.id,
-								targetRevision: target.revision,
-							}),
-						);
+						const result = yield* Effect.result(commitInteractionFx(sourceId, targetId));
 						return {
 							before,
 							result,
