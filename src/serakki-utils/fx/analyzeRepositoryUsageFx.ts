@@ -122,7 +122,9 @@ const accessUsageFn = (node: ts.Node): Usage => {
 	while (
 		ts.isParenthesizedExpression(expression.parent) ||
 		ts.isNonNullExpression(expression.parent) ||
-		ts.isAsExpression(expression.parent)
+		ts.isAsExpression(expression.parent) ||
+		ts.isSatisfiesExpression(expression.parent) ||
+		ts.isTypeAssertionExpression(expression.parent)
 	)
 		expression = expression.parent;
 	const parent = expression.parent;
@@ -212,7 +214,7 @@ const fromPackageFn = (symbol: ts.Symbol | undefined, exportName: string, packag
 			.includes(`/node_modules/${packageName}/`),
 	);
 
-interface ConstrainedMemberUse {
+interface MemberUse {
 	readonly parameterIndex: number;
 	readonly name: string;
 	readonly mode: Usage;
@@ -222,14 +224,14 @@ const readConstrainedMembersFn = (
 	checker: ts.TypeChecker,
 	declaration: ts.SignatureDeclaration,
 	candidateNames: ReadonlySet<string>,
-): readonly ConstrainedMemberUse[] => {
+): readonly MemberUse[] => {
 	const parameters = declaration.typeParameters;
 	if (
 		parameters === undefined ||
 		!parameters.some((parameter) => parameter.constraint !== undefined)
 	)
 		return [];
-	const members: ConstrainedMemberUse[] = [];
+	const members: MemberUse[] = [];
 	const parameterTypes = parameters.map((parameter) => checker.getTypeAtLocation(parameter));
 	const scanFn = (node: ts.Node) => {
 		if (ts.isPropertyAccessExpression(node) && candidateNames.has(node.name.text)) {
@@ -250,6 +252,93 @@ const readConstrainedMembersFn = (
 	};
 	ts.forEachChild(declaration, scanFn);
 	return members;
+};
+
+const isPossibleAssignmentTargetFn = (member: ts.PropertyAccessExpression) => {
+	let expression: ts.Expression = member;
+	while (
+		ts.isParenthesizedExpression(expression.parent) ||
+		ts.isNonNullExpression(expression.parent) ||
+		ts.isAsExpression(expression.parent) ||
+		ts.isSatisfiesExpression(expression.parent) ||
+		ts.isTypeAssertionExpression(expression.parent)
+	)
+		expression = expression.parent;
+	const parent = expression.parent;
+	return (
+		(ts.isPropertyAssignment(parent) && parent.initializer === expression) ||
+		ts.isArrayLiteralExpression(parent) ||
+		ts.isSpreadAssignment(parent) ||
+		(ts.isSpreadElement(parent) && ts.isArrayLiteralExpression(parent.parent)) ||
+		((ts.isForInStatement(parent) || ts.isForOfStatement(parent)) &&
+			parent.initializer === expression)
+	);
+};
+
+const readInlineParameterMembersFn = (
+	checker: ts.TypeChecker,
+	declaration: ts.SignatureDeclaration,
+	candidateNames: ReadonlySet<string>,
+): readonly MemberUse[] => {
+	const parameters = declaration.parameters.flatMap(({ type, name, dotDotDotToken }, index) => {
+		if (
+			type === undefined ||
+			!ts.isTypeLiteralNode(type) ||
+			!ts.isIdentifier(name) ||
+			dotDotDotToken !== undefined
+		)
+			return [];
+		const symbol = checker.getSymbolAtLocation(name);
+		return symbol === undefined
+			? []
+			: [
+					{ index, name, symbol, type },
+				];
+	});
+	if (parameters.length === 0 || declaration.parameters[0]?.name.getText() === "this") return [];
+	const uses: MemberUse[] = [];
+	const escaped = new Set<number>();
+	const scanFn = (node: ts.Node) => {
+		if (ts.isIdentifier(node)) {
+			const parent = node.parent;
+			const parameter = parameters.find(
+				({ name, symbol }) =>
+					name !== node &&
+					name.text === node.text &&
+					symbol ===
+						(ts.isShorthandPropertyAssignment(parent)
+							? checker.getShorthandAssignmentValueSymbol(parent)
+							: checker.getSymbolAtLocation(node)),
+			);
+			if (parameter !== undefined) {
+				// Forwarded, rebound or computed parameters require dataflow beyond this rule.
+				if (
+					!ts.isPropertyAccessExpression(parent) ||
+					parent.expression !== node ||
+					isPossibleAssignmentTargetFn(parent)
+				)
+					escaped.add(parameter.index);
+				else if (
+					candidateNames.has(parent.name.text) &&
+					checker.getSymbolAtLocation(parent.name)?.declarations?.some(
+						(member) => member.parent === parameter.type,
+					)
+				) {
+					const mode = accessUsageFn(parent);
+					if (mode === "read" || mode === "call")
+						uses.push({
+							parameterIndex: parameter.index,
+							name: parent.name.text,
+							mode,
+						});
+					else if (mode === "write" || mode === "read-write") escaped.add(parameter.index);
+				}
+			}
+		}
+		ts.forEachChild(node, scanFn);
+	};
+	ts.forEachChild(declaration, scanFn);
+	return uses.filter(({ parameterIndex }) => !escaped.has(parameterIndex));
 };
 
 const readLazyRouteExportFn = (
@@ -309,7 +398,6 @@ const reflectEscapes = new Set([
 	"Object.keys",
 	"Object.values",
 	"Object.entries",
-	"JSON.stringify",
 ]);
 
 const propertiesNamedFn = (checker: ts.TypeChecker, type: ts.Type, name: string) => {
@@ -454,9 +542,55 @@ const readStructuredReferenceFn = (
 	}
 };
 
+const readSerializedLiteralFn = (
+	literal: ts.ObjectLiteralExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	for (const property of literal.properties) {
+		if (ts.isShorthandPropertyAssignment(property)) {
+			const value = checker.getShorthandAssignmentValueSymbol(property);
+			if (value !== undefined)
+				recordFn(
+					checker.getPropertiesOfType(
+						checker.getTypeOfSymbolAtLocation(value, property.name),
+					),
+					"dynamic",
+					property.name,
+				);
+		} else if (ts.isPropertyAssignment(property)) {
+			const value = property.initializer;
+			recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(value)), "dynamic", value);
+			if (ts.isObjectLiteralExpression(value))
+				readSerializedLiteralFn(value, checker, recordFn);
+		}
+	}
+};
+
+const isConstDeclarationFn = (node: ts.Node): node is ts.VariableDeclaration =>
+	ts.isVariableDeclaration(node) &&
+	ts.isVariableDeclarationList(node.parent) &&
+	(node.parent.flags & ts.NodeFlags.Const) !== 0;
+
+const readSerializationRootFn = (value: ts.Expression, checker: ts.TypeChecker) => {
+	if (ts.isObjectLiteralExpression(value)) return value;
+	if (!ts.isIdentifier(value)) return undefined;
+	const declaration = checker.getSymbolAtLocation(value)?.valueDeclaration;
+	if (
+		declaration === undefined ||
+		!isConstDeclarationFn(declaration) ||
+		declaration.getSourceFile() !== value.getSourceFile() ||
+		declaration.initializer === undefined ||
+		!ts.isObjectLiteralExpression(declaration.initializer)
+	)
+		return undefined;
+	return declaration.initializer;
+};
+
 const readCallReferenceFn = (
 	node: ts.CallExpression,
 	checker: ts.TypeChecker,
+	program: ts.Program,
 	recordFn: RecordUsageFn,
 ) => {
 	readLazyRouteExportFn(node, checker, recordFn);
@@ -472,6 +606,17 @@ const readCallReferenceFn = (
 			recordMemberFn(checker, recordFn, checker.getTypeAtLocation(object), key, "read");
 	} else if (reflectEscapes.has(method)) {
 		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(object)), "dynamic", node);
+	} else if (method === "JSON.stringify") {
+		const declaration = checker.getSymbolAtLocation(receiver)?.valueDeclaration;
+		if (
+			declaration === undefined ||
+			!program.isSourceFileDefaultLibrary(declaration.getSourceFile())
+		)
+			return;
+		recordFn(checker.getPropertiesOfType(checker.getTypeAtLocation(object)), "dynamic", node);
+		// A literal exposes its immediate values. Chase only the root binding and explicit nested literals.
+		const literal = readSerializationRootFn(object, checker);
+		if (literal !== undefined) readSerializedLiteralFn(literal, checker, recordFn);
 	}
 };
 
@@ -658,18 +803,49 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 		const projectSources = new Set(graph.sourceFiles);
 		const constrainedMemberUses = new Map<
 			ts.SignatureDeclaration,
-			readonly ConstrainedMemberUse[]
+			readonly MemberUse[]
 		>();
-		const readConstrainedCallFn = (node: ts.CallExpression, recordFn: RecordUsageFn) => {
+		const inlineMemberUses = new Map<ts.SignatureDeclaration, readonly MemberUse[]>();
+		const readInlineCallFn = (
+			node: ts.CallExpression,
+			declaration: ts.SignatureDeclaration,
+			recordFn: RecordUsageFn,
+		) => {
+			let members = inlineMemberUses.get(declaration);
+			if (members === undefined) {
+				members = readInlineParameterMembersFn(checker, declaration, candidateNames);
+				inlineMemberUses.set(declaration, members);
+			}
+			if (members.length === 0 || node.arguments.some(ts.isSpreadElement)) return;
+			const callee = resolveAliasFn(checker, checker.getSymbolAtLocation(node.expression));
+			const exact = callee?.declarations?.some(
+				(source) =>
+					(ts.isFunctionDeclaration(source) && source === declaration) ||
+					(isConstDeclarationFn(source) && source.initializer === declaration),
+			);
+			if (!exact) return;
+			for (const { parameterIndex, name, mode } of members) {
+				const argument = node.arguments[parameterIndex];
+				if (argument !== undefined)
+					recordFn(
+						propertiesNamedFn(checker, checker.getTypeAtLocation(argument), name),
+						mode,
+						node,
+					);
+			}
+		};
+		const readCallMemberUsesFn = (node: ts.CallExpression, recordFn: RecordUsageFn) => {
 			const signature = checker.getResolvedSignature(node);
 			const declaration = signature?.getDeclaration();
 			if (
 				signature === undefined ||
-				declaration?.typeParameters === undefined ||
+				declaration === undefined ||
 				declaration.getSourceFile().isDeclarationFile ||
 				!projectSources.has(declaration.getSourceFile())
 			)
 				return;
+			readInlineCallFn(node, declaration, recordFn);
+			if (declaration.typeParameters === undefined) return;
 			let members = constrainedMemberUses.get(declaration);
 			if (members === undefined) {
 				members = readConstrainedMembersFn(checker, declaration, candidateNames);
@@ -764,8 +940,8 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 					recordFn(symbols, mode, site, owner);
 				readStructuredReferenceFn(node, checker, recordHereFn);
 				if (ts.isCallExpression(node)) {
-					readCallReferenceFn(node, checker, recordHereFn);
-					readConstrainedCallFn(node, recordHereFn);
+					readCallReferenceFn(node, checker, graph.program, recordHereFn);
+					readCallMemberUsesFn(node, recordHereFn);
 				}
 				readNamedReferenceFn(node, checker, declarationNames, recordHereFn);
 				ts.forEachChild(node, (child) => scanFn(child, owner));
