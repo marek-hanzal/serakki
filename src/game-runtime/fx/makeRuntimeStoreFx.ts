@@ -75,7 +75,6 @@ export const makeRuntimeStoreFx = Effect.fn("makeRuntimeStoreFx")(function* (
 	};
 
 	return {
-		ref,
 		read: SubscriptionRef.get(ref),
 		readUnsafeFn: () => SubscriptionRef.getUnsafe(ref),
 		changes: SubscriptionRef.changes(ref),

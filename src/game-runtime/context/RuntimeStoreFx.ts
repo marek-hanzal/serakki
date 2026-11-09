@@ -1,4 +1,4 @@
-import { Context, type Effect, type Stream, type SubscriptionRef } from "effect";
+import { Context, type Effect, type Stream } from "effect";
 
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 
@@ -11,8 +11,6 @@ export class RuntimeStoreFx extends Context.Service<RuntimeStoreFx, RuntimeStore
 
 export namespace RuntimeStoreFx {
 	export interface Service {
-		/** Authoritative transition reference. Gameplay code must mutate through `modifyEffect`. */
-		readonly ref: SubscriptionRef.SubscriptionRef<CommittedTransitionSchema.Type>;
 		readonly read: Effect.Effect<CommittedTransitionSchema.Type, never, never>;
 		/** Synchronous snapshot reserved for explicitly synchronous renderer boundaries. */
 		readonly readUnsafeFn: () => CommittedTransitionSchema.Type;

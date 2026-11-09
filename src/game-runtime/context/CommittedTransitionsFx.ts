@@ -1,4 +1,4 @@
-import { Context, type Effect, type Stream, type SubscriptionRef } from "effect";
+import { Context, type Effect, type Stream } from "effect";
 
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 
@@ -18,7 +18,5 @@ export namespace CommittedTransitionsFx {
 		readonly readUnsafeFn: () => CommittedTransitionSchema.Type;
 		/** Replays the latest transition, then every later commit exactly once and in order. */
 		readonly changes: Stream.Stream<CommittedTransitionSchema.Type>;
-		/** Narrow read/reactivity access; mutation remains internal to RuntimeStoreFx. */
-		readonly ref: SubscriptionRef.SubscriptionRef<CommittedTransitionSchema.Type>;
 	}
 }

@@ -71,7 +71,6 @@ export const GameRuntimeLayerFx = ({
 				changes: store.changes,
 				read: store.read,
 				readUnsafeFn: store.readUnsafeFn,
-				ref: store.ref,
 			})),
 		),
 	).pipe(Layer.provide(runtimeStoreLayer));
