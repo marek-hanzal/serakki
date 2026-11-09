@@ -14,8 +14,11 @@ const repositoryEntrypoints = [
 	"src/start.ts",
 	"electron/main/index.ts",
 	"electron/preload/index.ts",
+	// Electron Vite's utility entry and the shell's native notices script do not have TS importers.
+	"electron/utility/rust-shadow.ts",
 	"electron/builder/afterPack.mjs",
 	"electron/builder/beforeBuild.mjs",
+	"electron/builder/writeRustNotices.mjs",
 	"src/application-build/constant/SerakkiBuild.ts",
 	"src/application-build/config/CliViteConfig.ts",
 	"src/application-build/script/build.ts",
@@ -28,6 +31,26 @@ const repositoryEntrypoints = [
 	"game/serakki-press/production/press.ts",
 	"infra/build.mjs",
 ];
+
+const readElectronBuilderHookExportsFn = (config: string) => {
+	const lines = config.split(/\r?\n/u);
+	return [
+		"afterPack",
+		"beforeBuild",
+	].flatMap((name) => {
+		const path = `electron/builder/${name}.mjs`;
+		const index = lines.findIndex((line) => line.trimEnd() === `${name}: ./${path}`);
+		return index < 0
+			? []
+			: [
+					{
+						name,
+						path,
+						site: `electron-builder.yml:${index + 1}`,
+					},
+				];
+	});
+};
 const sourceExtensions = [
 	".ts",
 	".tsx",
@@ -270,6 +293,9 @@ const loadRepositorySourcesFx = (directory: string) =>
 				.filter((path) => files.has(path) && !testFiles.has(path))
 				.sort();
 			const fingerprint = createHash("sha256");
+			const electronBuilderConfig = ts.sys.readFile(
+				resolve(repository, "electron-builder.yml"),
+			);
 			fingerprint.update(
 				JSON.stringify([
 					"typescript",
@@ -288,6 +314,12 @@ const loadRepositorySourcesFx = (directory: string) =>
 						ts.sys.readFile(resolve(repository, path)) ?? null,
 					]),
 				);
+			fingerprint.update(
+				JSON.stringify([
+					"electron-builder.yml",
+					electronBuilderConfig ?? null,
+				]),
+			);
 			for (const path of [
 				...files.keys(),
 			].sort())
@@ -307,6 +339,7 @@ const loadRepositorySourcesFx = (directory: string) =>
 				host,
 				relativePathFn,
 				sourceFingerprint: fingerprint.digest("hex"),
+				frameworkCalls: readElectronBuilderHookExportsFn(electronBuilderConfig ?? ""),
 			};
 		},
 		catch: (cause) =>
@@ -398,6 +431,7 @@ export const readRepositoryUsageProgramFx = Effect.fn("readRepositoryUsageProgra
 		host,
 		relativePathFn,
 		sourceFingerprint,
+		frameworkCalls,
 	} = yield* loadRepositorySourcesFx(directory);
 	const productionFiles = new Set(roots);
 	const dynamicImports = new Set<string>();
@@ -431,6 +465,7 @@ export const readRepositoryUsageProgramFx = Effect.fn("readRepositoryUsageProgra
 		testFiles,
 		relativePathFn,
 		roots,
+		frameworkCalls,
 		sourceFingerprint,
 		dynamicImports: [
 			...dynamicImports,
