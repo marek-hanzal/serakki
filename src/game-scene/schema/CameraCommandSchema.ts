@@ -33,6 +33,5 @@ export const CameraCommandSchema = z.discriminatedUnion("kind", [
 export type CameraCommandSchema = typeof CameraCommandSchema;
 export namespace CameraCommandSchema {
 	export type Input = z.input<CameraCommandSchema>;
-	export type Type = z.infer<CameraCommandSchema>;
 	export type Motion = z.infer<typeof MotionSchema>;
 }

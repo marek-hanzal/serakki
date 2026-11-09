@@ -493,7 +493,6 @@ export const createReconcilerHarness = ({
 			mask: [],
 		}),
 		readLayoutFn: () => ({
-			kind: "board",
 			cellSize: 512,
 			columns: 3,
 			rows: 3,

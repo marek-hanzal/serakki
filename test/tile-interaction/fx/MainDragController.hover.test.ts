@@ -26,7 +26,6 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	]);
 	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(
 		expect.objectContaining({
-			kind: "slot",
 			x: 1,
 			y: 0,
 		}),
@@ -145,7 +144,6 @@ it("refreshes stationary hover from live action readiness and retires it with in
 	Effect.runSync(mounted.controller.refreshHoverFx);
 	expect(mounted.hoverFeedback).toHaveBeenLastCalledWith(
 		expect.objectContaining({
-			kind: "slot",
 			x: 1,
 			y: 0,
 		}),

@@ -188,7 +188,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 					})
 					? null
 					: {
-							kind: "slot" as const,
 							layout,
 							...boardSlot,
 						};
@@ -318,7 +317,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 										position: P.select(),
 									},
 									(position) => ({
-										kind: "slot",
 										layout,
 										x: position.x,
 										y: position.y,

@@ -10,7 +10,6 @@ import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export namespace MainInteractionSurface {
 	export interface DropTarget {
-		readonly kind: "slot";
 		readonly layout: SurfaceLayout;
 		readonly x: number;
 		readonly y: number;

@@ -253,7 +253,6 @@ it("retargets from the visible time across midnight, settles without extrapolati
 			surface: {
 				ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 				readLayoutFn: () => ({
-					kind: "board",
 					cellSize: 512,
 					columns: 3,
 					rows: 3,
@@ -706,7 +705,6 @@ it("keeps shared-period drift through accepted midnight/catch-up and bounds tiny
 				surface: {
 					ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 					readLayoutFn: () => ({
-						kind: "board",
 						cellSize: 512,
 						columns: 3,
 						rows: 3,

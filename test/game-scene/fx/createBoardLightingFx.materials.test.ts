@@ -156,7 +156,6 @@ it("keeps flat Items illuminated beside advanced Items and drops the surface pat
 			surface: {
 				ground: new Mesh(new BufferGeometry(), new MeshBasicNodeMaterial()),
 				readLayoutFn: () => ({
-					kind: "board",
 					cellSize: 512,
 					columns: 3,
 					rows: 3,

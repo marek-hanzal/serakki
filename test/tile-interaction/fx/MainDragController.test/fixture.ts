@@ -252,7 +252,6 @@ export const mountController = ({
 	};
 	const actorPoses = new Map<string, typeof currentActorPose>();
 	let currentDropTargetX = 1;
-	let currentTargetKind: "board" | null = "board";
 	let currentOccupant: TileActorItem | null = null;
 	let targetFactsFailure: unknown | null = null;
 	const onActivate = vi.fn();
@@ -495,24 +494,19 @@ export const mountController = ({
 					commandTarget: currentCommandTarget,
 					occupant: currentOccupant,
 					stableKey: `${currentDropTargetX}:${currentOccupant?.id ?? "empty"}:${currentOccupant?.itemUid ?? "none"}`,
-					target:
-						currentTargetKind !== null
-							? {
-									kind: "slot" as const,
-									layout: {
-										cellSize: 80,
-										columns: 10,
-										height: 80,
-										kind: currentTargetKind,
-										rows: 1,
-										width: 800,
-										x: 0,
-										y: 0,
-									},
-									x: currentDropTargetX,
-									y: 0,
-								}
-							: null,
+					target: {
+						layout: {
+							cellSize: 80,
+							columns: 10,
+							height: 80,
+							rows: 1,
+							width: 800,
+							x: 0,
+							y: 0,
+						},
+						x: currentDropTargetX,
+						y: 0,
+					},
 				};
 			}),
 		renderDropFeedbackFx: (target, kind) => Effect.sync(() => dropFeedback(target, kind)),
@@ -649,9 +643,6 @@ export const mountController = ({
 		},
 		setDropTargetX: (x: number) => {
 			currentDropTargetX = x;
-		},
-		setTargetKind: (kind: "board" | null) => {
-			currentTargetKind = kind;
 		},
 		setOccupant: (occupant: TileActorItem | null) => {
 			currentOccupant = occupant;
