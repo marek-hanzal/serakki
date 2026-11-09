@@ -45,7 +45,7 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 		...parsed.diagnostics,
 	];
 	const project = parsed.project;
-	const resourcePaths = new Set(files.resources.map(({ path }) => path));
+	const resourcePaths = new Set(files.resources);
 	const resources = (project?.resources ?? []).map((resource) => ({
 		uid: resource.uid,
 		type: resource.type,

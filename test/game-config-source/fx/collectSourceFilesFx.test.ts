@@ -45,10 +45,9 @@ describe("collectSourceFilesFx", () => {
 						json: json.map((file) =>
 							path.relative(directory, file).split(path.sep).join("/"),
 						),
-						resources: resources.map((resource) => ({
-							path: path.relative(directory, resource.path).split(path.sep).join("/"),
-							type: resource.type,
-						})),
+						resources: resources.map((file) =>
+							path.relative(directory, file).split(path.sep).join("/"),
+						),
 					})),
 				);
 
@@ -59,22 +58,10 @@ describe("collectSourceFilesFx", () => {
 					"project.json",
 				],
 				resources: [
-					{
-						path: "artwork/kept.avif",
-						type: "artwork",
-					},
-					{
-						path: "image/hero.avif",
-						type: "image",
-					},
-					{
-						path: "music/theme.ogg",
-						type: "music",
-					},
-					{
-						path: "sfx/job-start.ogg",
-						type: "sfx",
-					},
+					"artwork/kept.avif",
+					"image/hero.avif",
+					"music/theme.ogg",
+					"sfx/job-start.ogg",
 				],
 			});
 		}).pipe(Effect.provide(NodeServices.layer)),
