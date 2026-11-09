@@ -21,9 +21,6 @@ export namespace RendererCommandRuntime {
 				E,
 				Requirements | Scope.Scope | AtomRegistry.AtomRegistry | Reactivity.Reactivity
 			>,
-			options?: {
-				readonly initialValue?: A;
-			},
 		) => Atom.Atom<AsyncResult.AsyncResult<A, E>>;
 		readonly fn: <A, E, Arg = void>(
 			commandFx: (
