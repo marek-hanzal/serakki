@@ -284,7 +284,7 @@ export const AtmosphereTimelineFields = ({
 											)
 											.otherwise(
 												({ duration }) =>
-													`${formatGameTimeFn(duration)} · Left-to-right front`,
+													`${formatGameTimeFn(duration)} · Whole scene blend`,
 											)}
 										icon={Clock}
 										onOpenFn={openFn}
@@ -294,7 +294,7 @@ export const AtmosphereTimelineFields = ({
 								{() => (
 									<StudioValueField
 										label="Transition duration"
-										description="A fixed front travels from left to right, ending at Phase start when the whole Board shows the new appearance. Use 00:00 for an instant change."
+									description="The previous and new appearances blend across the whole scene at once. The blend finishes at Phase start. Use 00:00 for an instant change."
 										error={blendError}
 									>
 										<StudioTimeInput
