@@ -442,6 +442,68 @@ const readPatternPropertiesFn = (
 	}
 };
 
+const readFirstPlainPatternKeyFn = (pattern: ts.ObjectLiteralExpression) => {
+	const names = new Set<string>();
+	let first: ts.Identifier | ts.StringLiteral | undefined;
+	for (const property of pattern.properties) {
+		if (!ts.isPropertyAssignment(property)) return undefined;
+		const key = property.name;
+		if (!ts.isIdentifier(key) && !ts.isStringLiteral(key)) return undefined;
+		if (key.text === "__proto__" || /^(?:0|[1-9]\d*)$/u.test(key.text)) return undefined;
+		if (names.has(key.text)) return undefined;
+		names.add(key.text);
+		first ??= key;
+	}
+	return first;
+};
+
+const readMatchBranchFn = (
+	call: ts.CallExpression,
+	receiver: ts.CallExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	if (call.arguments.length !== 2 || call.arguments.some(ts.isSpreadElement)) return;
+	const pattern = call.arguments[0];
+	if (!ts.isObjectLiteralExpression(pattern)) return;
+	// A failed earlier key prevents inspecting later keys and their nested patterns.
+	const key = readFirstPlainPatternKeyFn(pattern);
+	if (key === undefined) return;
+
+	const matcher = checker.getTypeAtLocation(receiver);
+	const input = matcher.aliasTypeArguments?.[0];
+	if (input === undefined || !fromPackageFn(matcher.aliasSymbol, "Match", "ts-pattern")) return;
+	recordFn(propertiesNamedFn(checker, input, key.text), "read", key);
+};
+
+const matchChainMethods = new Set([
+	"with",
+	"when",
+	"returnType",
+	"narrow",
+]);
+
+const readMatchPatternsFn = (
+	root: ts.CallExpression,
+	checker: ts.TypeChecker,
+	recordFn: RecordUsageFn,
+) => {
+	let receiver = root;
+	while (
+		ts.isPropertyAccessExpression(receiver.parent) &&
+		receiver.parent.expression === receiver
+	) {
+		const access = receiver.parent;
+		const call = access.parent;
+		if (!ts.isCallExpression(call) || call.expression !== access) return;
+		const name = access.name.text;
+		if (!matchChainMethods.has(name)) return;
+		if (!fromPackageFn(checker.getSymbolAtLocation(access.name), name, "ts-pattern")) return;
+		if (name === "with") readMatchBranchFn(call, receiver, checker, recordFn);
+		receiver = call;
+	}
+};
+
 const readLibraryCallFn = (
 	node: ts.CallExpression,
 	checker: ts.TypeChecker,
@@ -466,6 +528,7 @@ const readLibraryCallFn = (
 	if (fromPackageFn(symbol, "match", "ts-pattern")) {
 		const type = checker.getTypeAtLocation(first);
 		recordFn(checker.getPropertiesOfType(type), "dynamic", first);
+		readMatchPatternsFn(node, checker, recordFn);
 		return;
 	}
 	const second = node.arguments[1];
