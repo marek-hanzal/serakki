@@ -450,3 +450,30 @@ Ordinary step 76 improved from 173.63 to 148.76 ms and #693 from 561.56 to 337.2
 Strict Clippy, 53 native tests and 577 differential operations passed again with the exact patch over TS commit `57bb7028a1a52245271cf2f498fa531870d86d8f`. Its release WASM hash was `6b25d42b683def396efdd782c7796fc77532b2da35c553159e8fa6e95dec504f`, identical to the timed artifact.
 
 Raw data and summaries are under `.out/engine-rust/interval-slot-trial/lockstep-runs/2026-11-09T08-35-44.075Z-dense-192/`, `reverse-confirmation/2026-11-09T08-46-19.747Z/`, and `prefix-watch/2026-11-09T09-03-19.402Z/` in the same trial directory.
+
+## Rust WASM SIMD Replace occupancy trial
+
+An isolated dense-192 profile attributed 3.330 s of 76.611 sampled transaction seconds to the exact replacement-cell occupancy scan. Finding the owner took 1.251 ms in the same profile. The scan tests Space instance keys of 27–29 bytes in this input. The release scalar build uses byte-by-byte `memcmp`.
+
+The candidate keeps the ordered Item scan and exact position check. For equal-length Space keys of 16–32 bytes it compares the first and last 16 bytes with WASM SIMD. Those windows cover the entire key, and the safe slice loads use the existing string bytes. Other lengths and native Rust use the original equality. The release disassembly confirms `v128.load`, `v128.xor`, and `v128.any_true` in this predicate. The toolchain also emitted vector instructions elsewhere in the module, so the timings measure the entire SIMD build.
+
+Both releases were frozen at `9b2584efd9c39bd4f7af95694911df9a666892da` with identical prepared inputs, TS kernel, source map and Node glue. The only source delta was the occupancy predicate and its helper. The scalar WASM SHA-256 was `6b25d42b683def396efdd782c7796fc77532b2da35c553159e8fa6e95dec504f` and the SIMD WASM SHA-256 was `8a6868af09f6425a4eb4dcabc6878ae40cb627b04e9fd536d4c9467fd329b733`. A separate smoke loaded both artifacts in one Node Worker and matched the exact Applied bytes for 100 steps, with 319 Item removals and 319 spawns. World, final State, work and all fourteen cohorts matched in every timed run.
+
+On Apple M3 Max with AC power and Node 26.13.0, each fresh process ran the frozen kernel in one Worker with 350 warmup steps and 700 timed steps. Both variant orders qualified, giving 1,400 observations per case and variant. One dense-192 pair was excluded for an observed foreign TypeScript check. The largest interval between ambient observations inside a qualified pair was 15.007 s. Core includes the occupancy reads, and complete snapshot timing also covers projection, serialization and parsing.
+
+| Scenario | Core mean scalar → SIMD (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms | Snapshot mean (ms) | Snapshot P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 13.522 → 12.657 | 27.348 → 23.874 | 43.477 → 36.498 | 0 → 0 / 1,400 | 25.796 → 24.840 | 39.936 → 36.665 |
+| dense-192 | 73.481 → 66.978 | 139.855 → 120.820 | 194.033 → 164.958 | 257 → 159 / 1,400 | 114.961 → 107.596 | 184.294 → 162.387 |
+
+Dense-192 core overruns fell from 109 to 75 and from 148 to 84 in the two orders. Of the 99 logical steps above 100 ms in both scalar runs, 70 were faster in both SIMD runs and three were slower in both. Step 543 was the sole repeated slowdown greater than both 3 ms and the spread between its two scalar readings, at +3.72 and +3.90 ms. Previously watched step 76 was mixed and #388 was faster in both orders.
+
+| Dense-192 logical step | Scalar first, scalar → SIMD (ms) | SIMD first, scalar → SIMD (ms) |
+| --- | ---: | ---: |
+| #343 | 228.38 → 166.66 | 215.70 → 164.96 |
+| #676 | 265.03 → 203.43 | 322.94 → 218.67 |
+| #693 | 255.92 → 200.89 | 282.28 → 216.79 |
+
+The parity gate reran after `fca1c56dfebce39223bab534bb356f4c72eca20a` added the material consumption owner to both engines. The integrated scalar release passed strict Clippy and 53 native tests. Both scalar and SIMD releases matched 577 TS differential operations each on that source. The SIMD change is isolated in the trial worktree and its measured speedup is specific to the ARM64 host above.
+
+Raw timing receipts, bindings, ambient samples and the paired summary are under `.out/engine-rust/simd-trial/matched/2026-11-09T09-29-57.516Z/`. The summary SHA-256 is `98a2998e774029b6e9d220a28df52734aa1c980c45c1d4f72fd8a6f11c214fbb`. The source patch, profile attribution, same-Worker smoke and updated parity logs are under `.out/engine-rust/simd-trial/`.
