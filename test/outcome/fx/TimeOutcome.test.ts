@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { transitionAtmosphereFx } from "~/atmosphere/fx/transitionAtmosphereFx";
 import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -21,6 +20,7 @@ import {
 	tableFn,
 	timeFn,
 } from "~test/game-tick/fx/timeOutcome.test/fixture";
+import { selectionFn, settleFx as settleAtmosphereFx } from "./AtmosphereOutcome.test/fixture";
 
 // Ordinary settlement must roll back clock changes and keep every unrelated simulation owner intact.
 it("orders world assignments atomically, retains unchanged identity, and exposes one committed clock to global and owned Spaces", () => {
@@ -90,11 +90,12 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 			const remote = readSpaceInstanceIdFn({
 				spaceUid: "remote",
 			});
-			yield* transitionAtmosphereFx({
-				space: remote,
-				atmosphereUid: "storm",
-				duration: 1,
-			});
+			yield* settleAtmosphereFx(
+				[
+					selectionFn("storm", 1),
+				],
+				remote,
+			);
 			const inventory = yield* modifyRuntimeFx((runtime) =>
 				Effect.gen(function* () {
 					const initialized = yield* resolveSpaceInstanceFx({
@@ -123,6 +124,13 @@ it("orders world assignments atomically, retains unchanged identity, and exposes
 				}),
 			);
 			const before = yield* readRuntimeFx();
+			expect(before.atmosphereBySpace?.[remote]).toMatchObject({
+				atmosphereUid: "storm",
+				transition: {
+					elapsed: 0,
+					duration: 1,
+				},
+			});
 			const beforeTransition = yield* (yield* CommittedTransitionsFx).read;
 			const preparedConfig = yield* GameConfigFx;
 			const noon = sampleAtmosphereEnvironmentFn(

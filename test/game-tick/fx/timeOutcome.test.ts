@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { transitionAtmosphereFx } from "~/atmosphere/fx/transitionAtmosphereFx";
 import { validateGameConfigFx } from "~/game-config-validation/fx/validateGameConfigFx";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
@@ -11,6 +10,7 @@ import { startFx } from "~/game-start/fx/startFx";
 import { replayRuntimeStepsFx } from "~/game-tick/fx/replayRuntimeStepsFx";
 import { startActionLineFx } from "~/production-job/fx/startActionLineFx";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
+import { selectionFn, settleFx } from "~test/outcome/fx/AtmosphereOutcome.test/fixture";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { useGameFx } from "~test/support/useGameFx";
@@ -64,11 +64,12 @@ it.each<TimeOutcomePath>([
 				const remote = readSpaceInstanceIdFn({
 					spaceUid: "remote",
 				});
-				yield* transitionAtmosphereFx({
-					space: remote,
-					atmosphereUid: "storm",
-					duration: 1,
-				});
+				yield* settleFx(
+					[
+						selectionFn("storm", 1),
+					],
+					remote,
+				);
 				const seed = yield* readRuntimeFx();
 				const first = yield* replayRuntimeStepsFx({
 					runtime: seed,
