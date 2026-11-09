@@ -486,3 +486,84 @@ it("keeps whole-Condition numeric availability outside boolean logic while prese
 		false,
 	]);
 });
+
+it("explains the first missing numeric Counter with a hint after a silent missing Counter", () => {
+	const subject = snapshot.items[0];
+	const missing = {
+		...snapshot,
+		items: snapshot.items.map((item) => ({
+			...item,
+			counters: undefined,
+		})),
+	};
+	const config = {
+		...logicConfig,
+		counters: [
+			...logicConfig.counters,
+			{
+				uid: "fuel",
+				title: "Fuel",
+			},
+		],
+	};
+	const condition = ConditionSchema.parse({
+		uid: "requires-equipment",
+		title: "Requires equipment",
+		root: {
+			type: "group",
+			uid: "equipment",
+			title: "",
+			operator: "or",
+			children: [
+				{
+					type: "counter",
+					counterUid: "charge",
+					min: 1,
+				},
+				{
+					type: "counter",
+					counterUid: "fuel",
+					min: 1,
+					hint: "Equip a fuel counter",
+				},
+				{
+					type: "counter",
+					counterUid: "charge",
+					min: 1,
+					hint: "Equip a charge counter",
+				},
+			],
+		},
+	});
+	const evaluate = (explain: boolean) =>
+		Effect.runSync(
+			evaluateFx(
+				{
+					conditionUid: condition.uid,
+					definitions: {
+						uid: subject.item.uid,
+						conditions: [
+							condition,
+						],
+					},
+					subjectItemId: subject.id,
+					explain,
+				},
+				config,
+				Effect.succeed(missing),
+			),
+		);
+	expect(evaluate(true)).toEqual({
+		active: false,
+		conditionUid: condition.uid,
+		ruleSetUid: "equipment",
+		ruleIndex: 1,
+		hint: "Equip a fuel counter",
+	});
+	expect(evaluate(false)).toEqual({
+		active: false,
+		conditionUid: condition.uid,
+		ruleSetUid: "equipment",
+		ruleIndex: 0,
+	});
+});

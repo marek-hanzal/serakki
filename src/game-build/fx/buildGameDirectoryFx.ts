@@ -4,6 +4,9 @@ import { copyFile, writeFile } from "node:fs/promises";
 import { Effect, FileSystem, Path } from "effect";
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
+import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
+import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
+import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -11,6 +14,7 @@ import { optimizeGameConfigFn } from "~/game-config/fn/optimizeGameConfigFn";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
 export namespace buildGameDirectoryFx {
 	export interface Props {
@@ -93,12 +97,40 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		(resource) => resource.type !== "music" || musicUids.has(resource.uid),
 	);
 	const files = resources.map((resource) => ({
+		uid: resource.uid,
 		source:
 			resource.type === "artwork" || resource.type === "image"
 				? `${resource.path.slice(0, -".avif".length)}.pack.avif`
 				: resource.path,
 		relative: readGameResourcePathFn(resource),
 	}));
+	const collision = readPortableProjectFileCollisionFn(files.map(({ relative }) => relative));
+	if (collision !== undefined) {
+		const firstIndex = files.findIndex(({ relative }) => relative === collision.previous);
+		const first = files[firstIndex];
+		const second =
+			files[
+				files.findIndex(
+					({ relative }, index) => index > firstIndex && relative === collision.target,
+				)
+			];
+		return yield* new GameValidationError({
+			diagnostics: [
+				{
+					code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+					severity: DiagnosticSeverityEnumSchema.enum.Error,
+					issueCode: "resource-path-collision",
+					source: path.join(root, "project.json"),
+					path: [
+						"resources",
+						project.resources.findIndex(({ uid }) => uid === second.uid),
+						"uid",
+					],
+					message: `Built resources ${JSON.stringify(first.uid)} and ${JSON.stringify(second.uid)} have colliding output names on a portable filesystem (${JSON.stringify(first.relative)} and ${JSON.stringify(second.relative)}).`,
+				},
+			],
+		});
+	}
 	yield* fileSystem.makeDirectory(build, {
 		recursive: true,
 	});

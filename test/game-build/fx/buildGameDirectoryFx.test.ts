@@ -4,10 +4,66 @@ import { describe, expect, it } from "@effect/vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { normalizeGameConfigFn } from "~/game-config/fn/normalizeGameConfigFn";
 import { writeGameProjectFixtureFx } from "./buildGameDirectoryFx.test/gameProjectFixture";
 
 describe("directory game build", () => {
+	it.effect("rejects a flat media collision before touching the previous pack", () =>
+		Effect.gen(function* () {
+			const fs = yield* FileSystem.FileSystem;
+			const path = yield* Path.Path;
+			const input = yield* writeGameProjectFixtureFx();
+			const projectPath = path.join(input, "project.json");
+			const project = ProjectSchema.parse(JSON.parse(yield* fs.readFileString(projectPath)));
+			project.resources.push({
+				uid: "A",
+				type: "image",
+				title: "Image A",
+			});
+			yield* fs.writeFileString(path.join(input, "image", "A.avif"), "image original");
+			yield* fs.writeFileString(path.join(input, "image", "A.pack.avif"), "image prepared");
+			yield* fs.writeFileString(projectPath, JSON.stringify(project));
+			const buildFx = buildGameDirectoryFx({
+				input,
+			});
+			const previous = yield* buildFx;
+
+			project.resources.push({
+				uid: "%41",
+				type: "material",
+				title: "Material bake",
+			});
+			yield* fs.makeDirectory(path.join(input, "material"), {
+				recursive: true,
+			});
+			yield* fs.writeFileString(path.join(input, "material", "%41.avif"), "different bake");
+			yield* fs.writeFileString(projectPath, JSON.stringify(project));
+			const result = yield* Effect.result(buildFx);
+			expect(result).toMatchObject({
+				_tag: "Failure",
+				failure: {
+					_tag: "GameValidationError",
+					diagnostics: [
+						{
+							issueCode: "resource-path-collision",
+							path: [
+								"resources",
+								project.resources.length - 1,
+								"uid",
+							],
+							message: expect.stringContaining('"A" and "%41"'),
+						},
+					],
+				},
+			});
+			expect(yield* fs.readFileString(path.join(previous.build, "%41.avif"))).toBe(
+				"image prepared",
+			);
+			expect(yield* hashGameDirectoryFx(previous.build)).toBe(previous.contentHash);
+		}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
 	it.effect(
 		"compiles a flat pack, preserves source media and excludes Studio sources and unused Music",
 		() =>

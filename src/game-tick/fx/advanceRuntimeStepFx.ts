@@ -156,7 +156,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 			}
 		} else if (settledJobs !== draft.jobs) jobsById = indexJobsFn(settledJobs);
 		draft = completion.runtime;
-		facts.push(...completion.facts);
+		for (const fact of completion.facts) facts.push(fact);
 	}
 
 	const scheduled = yield* advanceItemSchedulesFx({
@@ -166,7 +166,7 @@ export const advanceRuntimeStepFx = Effect.fn("advanceRuntimeStepFx")(function* 
 		stepStartItems,
 	});
 	draft = scheduled.runtime;
-	facts.push(...scheduled.facts);
+	for (const fact of scheduled.facts) facts.push(fact);
 
 	const progressed = {
 		...draft,

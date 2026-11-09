@@ -396,27 +396,33 @@ export const evaluateConditionFx = Effect.fnUntraced(function* ({
 		}
 	}
 	// Availability belongs to the whole Condition, outside its boolean expression and NOT.
+	let missingCounter: compileConditionFn.RuleStep | undefined;
 	for (const step of plan.steps) {
 		if (
 			step.type !== "rule" ||
-			(step.rule.type !== "counter" && step.rule.type !== "has-counter")
+			step.rule.type !== "counter" ||
+			Object.hasOwn(subject?.counters ?? {}, step.rule.counterUid)
 		)
 			continue;
-		if (
-			step.rule.type === "counter" &&
-			!Object.hasOwn(subject?.counters ?? {}, step.rule.counterUid)
-		)
-			return {
-				active: false,
-				conditionUid,
-				ruleSetUid: step.ruleSetUid,
-				ruleIndex: step.ruleIndex,
-				...(explain !== false && step.rule.hint !== undefined
-					? {
-							hint: step.rule.hint,
-						}
-					: {}),
-			};
+		missingCounter ??= step;
+		if (explain === false || step.rule.hint !== undefined) {
+			missingCounter = step;
+			break;
+		}
+	}
+	if (missingCounter !== undefined) {
+		const hint = explain !== false ? missingCounter.rule.hint : undefined;
+		return {
+			active: false,
+			conditionUid,
+			ruleSetUid: missingCounter.ruleSetUid,
+			ruleIndex: missingCounter.ruleIndex,
+			...(hint === undefined
+				? {}
+				: {
+						hint,
+					}),
+		};
 	}
 	return yield* runConditionFx(plan.steps, {
 		conditionUid,

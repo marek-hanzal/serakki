@@ -1,5 +1,6 @@
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { z } from "zod";
+import { InventorySpaceUidSchema } from "./InventorySpaceUidSchema";
 
 /** Definition selection belongs to an operation; Previous retains an exact committed instance. */
 export const SpaceDestinationSchema = z
@@ -14,9 +15,7 @@ export const SpaceDestinationSchema = z
 		z
 			.object({
 				type: z.literal("inventory"),
-				spaceUid: IdSchema.refine((uid) => uid !== "__proto__", {
-					message: "Inventory Space UID must survive JSON record parsing.",
-				}),
+				spaceUid: InventorySpaceUidSchema,
 			})
 			.strict(),
 	])

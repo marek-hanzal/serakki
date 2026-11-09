@@ -61,7 +61,8 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 				runtime: draft,
 			});
 			draft = removed.runtime;
-			facts.push(...removed.facts, {
+			for (const fact of removed.facts) facts.push(fact);
+			facts.push({
 				type: "item:consumed",
 				space: item.location.space,
 				sourceItemId: item.id,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { InventorySpaceUidSchema } from "~/space/schema/InventorySpaceUidSchema";
 export const DropDestinationSchema = z
 	.union([
 		z.literal("previous"),
@@ -12,7 +13,7 @@ export const DropDestinationSchema = z
 		z
 			.object({
 				type: z.literal("inventory"),
-				spaceUid: IdSchema,
+				spaceUid: InventorySpaceUidSchema,
 				owner: z
 					.enum([
 						"self",

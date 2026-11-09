@@ -38,7 +38,7 @@ export const replayRuntimeStepsFx = Effect.fnUntraced(function* ({
 			...step.runtime,
 			spaceSimulationCursor: nextCursor,
 		};
-		facts.push(...step.facts);
+		for (const fact of step.facts) facts.push(fact);
 	}
 
 	return {

@@ -3,13 +3,94 @@ import { describe, expect, it } from "vitest";
 
 import { compileGameSourceFx } from "~/game-config-compiler/fx/compileGameSourceFx";
 import type { GameSourceFile } from "~/game-config-source/type/GameSourceFile";
-import { createRootSource } from "~test/game-config-validation/support/gameValidationTestSource";
+import {
+	createProducerItem,
+	createRootSource,
+} from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 
 const compile = (source: GameSourceFile | undefined) =>
 	Effect.runPromise(compileGameSourceFx(source));
 
 describe("compileGameSourceFx", () => {
+	it("rejects Production Drop to an Inventory whose binding cannot survive a save", async () => {
+		const root = createRootSource();
+		const producer = createProducerItem({
+			id: "producer",
+			outcome: {
+				type: "sequence",
+				outcome: [
+					{
+						type: "item",
+						subject: "item",
+						itemUid: "producer",
+						placement: "drop",
+						quantity: {
+							min: 1,
+							max: 1,
+						},
+						destination: {
+							type: "inventory",
+							owner: "self",
+							spaceUid: "initial",
+						},
+					},
+				],
+			},
+		});
+		const source = createRootSource({
+			items: {
+				producer,
+			},
+			spaces: [
+				...root.value.spaces,
+				{
+					...root.value.spaces[0],
+					uid: "__proto__",
+					title: "Unbindable Inventory",
+				},
+			],
+		});
+		expect((await compile(source)).diagnostics).toEqual([]);
+		const drop = producer.production?.lines[0].outcome;
+		const leaf = drop?.type === "sequence" ? drop.outcome[0] : undefined;
+		if (
+			leaf?.type !== "item" ||
+			leaf.destination === undefined ||
+			leaf.destination === "previous"
+		)
+			throw new Error("Expected an authored Inventory Drop");
+		leaf.destination.spaceUid = "__proto__";
+		const result = await compile({
+			...source,
+			value: {
+				...source.value,
+				items: {
+					producer,
+				},
+			},
+		});
+		expect(result.config).toBeUndefined();
+		expect(result.diagnostics).toContainEqual(
+			expect.objectContaining({
+				code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
+				path: [
+					"items",
+					"producer",
+					"production",
+					"lines",
+					0,
+					"outcome",
+					"outcome",
+					0,
+					"destination",
+					"spaceUid",
+				],
+				source: source.path,
+			}),
+		);
+	});
+
 	it("blocks builds when the selected initial Space is not initialized at startup", async () => {
 		const root = createRootSource({
 			start: {
