@@ -109,7 +109,6 @@ const projectOutcomeFn = (
 				);
 				return {
 					...outcome,
-					productionOwnerItemUid,
 					lineUid: production?.uid,
 					title: production?.title,
 					targetItemTitle: showTargetItemTitle ? owner?.title : undefined,
@@ -134,7 +133,6 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: outcome.type,
-				itemUid: outcome.itemUid,
 				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 				available: outcome.available,
 				activeRuleHints: [],
@@ -156,7 +154,6 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "playlist",
-				playlistUid: outcome.playlistUid,
 				title: playlists?.[outcome.playlistUid]?.title,
 				available: outcome.available,
 				activeRuleHints: [],
@@ -168,7 +165,6 @@ const projectOutcomeFn = (
 			},
 			(outcome) => ({
 				type: "move",
-				target: outcome.target,
 				title:
 					outcome.target === undefined
 						? "Wander"
@@ -228,7 +224,6 @@ const projectOutcomeFn = (
 			(outcome) => ({
 				type: "self-drop",
 				placement: outcome.placement,
-				destination: outcome.destination,
 				destinationLabel:
 					outcome.destination === undefined
 						? undefined
@@ -248,7 +243,6 @@ const projectOutcomeFn = (
 				itemUid: outcome.itemUid,
 				quantity: outcome.quantity,
 				placement: outcome.placement,
-				target: outcome.target,
 				targetLabel:
 					outcome.target === undefined
 						? undefined
@@ -256,12 +250,10 @@ const projectOutcomeFn = (
 								target: outcome.target,
 								spaces,
 							}),
-				destination: outcome.destination,
 				destinationLabel:
 					outcome.destination === undefined
 						? undefined
 						: readDropDestinationLabelFn(outcome.destination, spaces),
-				title: items.get(outcome.itemUid)?.title ?? outcome.itemUid,
 				available: outcome.available,
 				activeRuleHints: [],
 			}),

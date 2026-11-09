@@ -1,12 +1,9 @@
-import type { DropTargetSchema } from "~/outcome/schema/DropTargetSchema";
-import type { DropDestinationSchema } from "~/outcome/schema/DropDestinationSchema";
 import type { GameTimeSchema } from "~/game-time/schema/GameTimeSchema";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 
-import type { MoveOutcomeSchema } from "~/outcome/schema/MoveOutcomeSchema";
 import type { OrderOutcomeSchema } from "~/outcome/schema/OrderOutcomeSchema";
 import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
 
@@ -14,7 +11,6 @@ import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema
 export namespace OutcomeProjection {
 	export interface Order
 		extends Pick<OrderOutcomeSchema.Type, "type" | "target" | "productionUid"> {
-		readonly productionOwnerItemUid?: IdSchema.Type;
 		readonly lineUid?: IdSchema.Type;
 		readonly title?: string;
 		readonly targetItemTitle?: string;
@@ -30,7 +26,6 @@ export namespace OutcomeProjection {
 	}
 	export interface Replace {
 		readonly type: "replace";
-		readonly itemUid: IdSchema.Type;
 		readonly title: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
@@ -38,7 +33,6 @@ export namespace OutcomeProjection {
 	export interface SelfDrop {
 		readonly type: "self-drop";
 		readonly placement: PlacementSchema.Type;
-		readonly destination?: DropDestinationSchema.Type;
 		readonly destinationLabel?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: string;
@@ -65,7 +59,6 @@ export namespace OutcomeProjection {
 	}
 	export interface Move {
 		readonly type: "move";
-		readonly target?: MoveOutcomeSchema.Type["target"];
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
@@ -74,13 +67,10 @@ export namespace OutcomeProjection {
 	export interface Item {
 		readonly type: "item";
 		readonly itemUid: IdSchema.Type;
-		readonly destination?: DropDestinationSchema.Type;
 		readonly destinationLabel?: string;
 		readonly spaceUid?: string;
 		readonly spaceTitle?: string;
-		readonly target?: DropTargetSchema.Type;
 		readonly targetLabel?: string;
-		readonly title: string;
 		readonly quantity: Readonly<QuantitySchema.Type>;
 		readonly activeRuleHints: readonly string[];
 	}
@@ -117,7 +107,6 @@ export namespace OutcomeProjection {
 	}
 	export interface Playlist {
 		readonly type: "playlist";
-		readonly playlistUid: IdSchema.Type;
 		readonly title?: string;
 		readonly activeRuleHints: readonly string[];
 		readonly available?: IdSchema.Type;
