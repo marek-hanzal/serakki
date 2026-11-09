@@ -15,10 +15,7 @@ export namespace readStoragePackSourceFx {
 		readonly s3: S3Client;
 		readonly bucket: string;
 		readonly readPrefixesFx: Effect.Effect<readonly string[], Cause.UnknownError>;
-		readonly projects?: {
-			readonly include?: readonly string[];
-			readonly exclude?: readonly string[];
-		};
+		readonly projects?: StoragePackCatalog.ProjectFilter;
 	}
 }
 

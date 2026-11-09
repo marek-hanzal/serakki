@@ -104,13 +104,7 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 				...source,
 			};
 		});
-	const readSourceFx = (
-		url: string,
-		projects?: {
-			readonly include?: readonly string[];
-			readonly exclude?: readonly string[];
-		},
-	) =>
+	const readSourceFx = (url: string, projects?: StoragePackCatalog.ProjectFilter) =>
 		resolveSourceFx(url).pipe(
 			Effect.flatMap((source) =>
 				readStoragePackSourceFx({
