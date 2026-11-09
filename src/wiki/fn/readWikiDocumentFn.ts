@@ -42,7 +42,6 @@ export const readWikiDocumentFn = (markdown: string, slug: string): WikiDocument
 		path: string[];
 		text: string;
 		startLine: number;
-		endLine: number;
 	}> = [];
 	const ancestors: Array<{
 		depth: number;
@@ -72,13 +71,11 @@ export const readWikiDocumentFn = (markdown: string, slug: string): WikiDocument
 				path: ancestors.map((ancestor) => ancestor.title),
 				text: "",
 				startLine: node.position?.start.line ?? 1,
-				endLine: node.position?.end.line ?? 1,
 			});
 		} else {
 			const section = sections.at(-1);
 			if (section !== undefined) {
 				section.text = `${section.text} ${readTextFn(node)}`.trim();
-				section.endLine = node.position?.end.line ?? section.endLine;
 			}
 		}
 	}

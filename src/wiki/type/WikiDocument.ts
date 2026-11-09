@@ -8,6 +8,5 @@ export interface WikiDocument {
 		readonly path: readonly string[];
 		readonly text: string;
 		readonly startLine: number;
-		readonly endLine: number;
 	}[];
 }
