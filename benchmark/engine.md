@@ -430,3 +430,23 @@ Dense-192 mean gains were 15.730 and 6.774 ms in the two accepted orders. Budget
 The candidate stays isolated. Six dense-192 steps above 100 ms in both baseline runs were slower in both paired candidate runs. Five of those six steps, including #76, had no stale-slot repair. Step #232 slowed by 13.57 and 10.62 ms despite avoiding seven scans. The paired results establish the regressions for these samples while leaving their cause unresolved.
 
 Raw timings and the paired summary are in `.out/engine-rust/interval-slot-trial/matched/2026-11-09T07-53-02.583Z/`. The summary SHA-256 is `3633e6e27b5a4ef6500e9ad92a3fc470620524ae547b62f0f728a6a40bac2a77`. Both count probes, artifact bindings, validation logs and the isolated patch are in `.out/engine-rust/interval-slot-trial/`.
+
+## Rust Interval stability confirmation
+
+The exact candidate above was accepted as `fe5f8ffe94f2c14d36ef2b6cc3cc840bfa3c6556` after two independent controls for the expensive-step regressions and a new ordinary timing pair. All three used the two frozen WASM packages and byte-identical dense-192 input from the first trial.
+
+The first control advanced two original and two candidate engines in separate fresh Node processes. Each step ran serially in a rotating set of 24 orders. The two existing WASM clock calls also sampled CPU time on the executing thread. State, sequence and ordered events matched by exact Applied byte digest at every one of 1,050 steps. The final State hash matched the original timings. Five ambient observations caught foreign code, so this diagnostic is considered separately from the ordinary wall-time benchmark.
+
+The two-copy control's pooled core wall mean was 90.506 → 74.329 ms, P95 was 209.676 → 141.974 ms, and steps above 100 ms fell from 381 to 257 per 1,400 observations. Among the 175 logical steps above 100 ms in both originals, zero had both candidates consume more CPU than both originals by more than the larger of 3 ms and the two originals' difference at that step. None of the six previously flagged steps slowed in both candidate copies.
+
+The fresh ordinary reverse pair ran the candidate then the original in separate unmodified benchmark processes. It used 350 warmup and 700 measured steps per process and excluded one whole attempt for a concurrent TypeScript check.
+
+| Boundary | Rust core mean before → after (ms) | Core P95 (ms) | Core P99 (ms) | Core steps >100 ms |
+| --- | ---: | ---: | ---: | ---: |
+| dense-192 reverse confirmation | 91.396 → 79.633 | 212.144 → 153.524 | 331.682 → 217.094 | 203 → 153 / 700 |
+
+Ordinary step 76 improved from 173.63 to 148.76 ms and #693 from 561.56 to 337.22 ms. Step 388 was slower in that pair at 110.12 → 132.65 ms. A separate normal-prefix control used the original harness through 350 warmup and 400 measured steps in each of four fresh processes, in candidate/original/original/candidate order. The two original #388 wall samples were 106.55 and 101.49 ms. The two candidate samples were 100.25 and 111.96 ms. Each candidate reduced mean thread CPU across steps 375–400. All 34 captured logical steps matched the Applied digests of the first control and none was above both CPU controls by the same margin in both candidates.
+
+Strict Clippy, 53 native tests and 577 differential operations passed again with the exact patch over TS commit `57bb7028a1a52245271cf2f498fa531870d86d8f`. Its release WASM hash was `6b25d42b683def396efdd782c7796fc77532b2da35c553159e8fa6e95dec504f`, identical to the timed artifact.
+
+Raw data and summaries are under `.out/engine-rust/interval-slot-trial/lockstep-runs/2026-11-09T08-35-44.075Z-dense-192/`, `reverse-confirmation/2026-11-09T08-46-19.747Z/`, and `prefix-watch/2026-11-09T09-03-19.402Z/` in the same trial directory.
