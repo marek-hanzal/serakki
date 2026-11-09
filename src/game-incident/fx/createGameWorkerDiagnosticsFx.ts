@@ -199,7 +199,6 @@ export const createGameWorkerDiagnosticsFx = Effect.fn("createGameWorkerDiagnost
 						: [
 								...records,
 								readGameDiagnosticRecordFn({
-									type: "fatal",
 									sessionId,
 									failure,
 									lastCommitted: lastCommitted.value,
