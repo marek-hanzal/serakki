@@ -345,3 +345,37 @@ Windows format/lint, 22 focused tests in 9 files, 408 affected tests in 141 file
 The three logical production owners add 43 TypeScript lines; the old single Counter module is removed. Accepted audit production source is now +4 net lines relative to the original baseline. The minified standalone Node runner grew 325,059→325,453 bytes (+394, 0.12%); it is not a production Worker or WASM bundle. The benefit here is fewer whole-world array traversals/allocations and dispatches. Three effective consecutive Counter leaves copy N references once instead of three times; at 33,600 Items this avoids 67,200 reference copies for that qualifying run, without claiming measured heap bytes.
 
 Raw results, executed artifacts, source/semantic receipts and pooled comparison remain under `.out/wasm-volume-audit/work/.out/core07/`. Independent reviews and archived exact methods remain under `.out/wasm-volume-audit/`.
+
+## Rust checkpoint sharing and live Job reuse
+
+This Mac comparison isolates the Rust changes committed as `9b3d1dab83eb00e4ea6961ecac77e76fc145dde3`. The common TypeScript reference is `1fce01e3c2086e6705488f44f874327ae62b1b58`, including core-07 Counter batching and the current activation message. Rust before includes the preceding validation changes and the same activation cleanup. Both prepared packages bind 773 inputs and use byte-identical case inputs and the same TS kernel body.
+
+The ordered Item and Job arrays share storage across checkpoints and copy only when a mutation needs unique storage. The Counter path checks applicability and prepares its value, revision and fact before detaching; consecutive Counter writes already share the Rust draft. Job validation checks whole-array identity before proving that the ordered owner IDs and definition UIDs still match. It keeps the full check when the proof fails. Tick reuses the first live Job for completion and keeps TypeScript's readiness semantics for duplicate IDs. Portable State and atomic rollback, including gameplay RNG, are preserved.
+
+Unprofiled production Node 26.13.0 on Apple M3 Max, arm64, on AC power. All six opposite-order triplets were accepted on the first attempt. Each of the 18 fresh timing processes ran 350 warmup and 700 measured steps: 1,400 samples per case/backend. Percentiles are pooled nearest rank. Each accepted triplet had two quiet-start observations and no observed qualifying foreign process; the longest gap between ambient samples inside a triplet was 15.009 seconds. Sampling does not establish machine exclusivity.
+
+| Scenario | TS core mean (ms) | Rust before (ms) | Rust after (ms) | Rust mean change | Rust core P95 before → after (ms) | Rust steps >100 ms before → after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| dense-64 | 24.314 | 16.596 | 15.511 | −6.54% | 37.175 → 35.328 | 0 → 0 / 1,400 |
+| dense-192 | 131.844 | 92.245 | 84.419 | −8.48% | 212.295 → 197.939 | 390 → 327 / 1,400 |
+| small-world | 5.450 | 2.944 | 2.832 | −3.81% | 5.256 → 4.983 | 0 → 0 / 1,400 |
+
+Rust after improved in both orders in every world. The two core means for Rust before → after were 16.554/16.638 → 15.573/15.449 ms in dense-64, 92.488/92.002 → 84.740/84.098 ms in dense-192, and 2.942/2.946 → 2.837/2.826 ms in small-world. Dense-192 saved 7.826 ms per step versus Rust before and 47.425 ms versus TS. Its mean improved in all fourteen matched work cohorts in each repeat. The budget is still missed in 327/1,400 steps (23.36%); after P99 is 305.004 ms and the maximum is 550.508 ms.
+
+| Scenario | TS snapshot mean (ms) | Rust before (ms) | Rust after (ms) |
+| --- | ---: | ---: | ---: |
+| dense-64 | 43.784 | 29.089 | 27.986 |
+| dense-192 | 191.471 | 133.100 | 124.796 |
+| small-world | 8.589 | 5.112 | 5.011 |
+
+The complete snapshot path includes State projection, JSON serialization and parsing. Dense-192 still exceeds 100 ms on that path in 848/1,400 after steps (60.57%). This is a release-WASM Node harness comparison of the core operation and snapshot path. Production Worker, browser and rendering latency are outside both timers.
+
+Strict Clippy and 52 native tests passed. Both release WASM builds passed 577 shadow operations and 18 raw restore cases against the frozen TS source, plus direct WASM smoke of the current activation message. The three coupled preflights compared the after package with TS for all 3,150 steps, including State, sequence and ordered events. All timing children matched the world, final State, work totals and fourteen work cohorts per case.
+
+The separate release-WASM dense-192 CPU profile attributed 0.005 s to the named checkpoint clone frame, versus 12.454 s in the preceding diagnostic with matching workload and final State. Checkpoint drop still accounted for 7.963 s, and generic `Rc::make_mut` had 7.771 s of sampled self-time. The named clone is no longer a visible hotspot; detachment still has a cost. These profiles are from different source cuts. The generic frame cannot assign costs to a specific type or count allocations, and the profile is outside the timing comparison.
+
+Evidence:
+
+- Completed matrix and pooled samples: `.out/engine-rust/validation-matched/2026-11-08T23-57-51.901Z/`; source-reference hash `80f305b3cfdcf465f8a5181a93ad1be7a480099f2a806fc824e078bacf5af3bf`.
+- Before and after prepared packages: `.out/engine-rust/benchmark/2026-11-08T23-49-38.653Z/` and `2026-11-08T23-55-25.354Z/`. Source and validation receipts: `.out/engine-rust/cow-work/`; independent bindings and review: `.out/rust-review/composed-cow-2357-execution-binding.json` and `cow-composed-review.json`.
+- Profile: `.out/engine-rust/profile/2026-11-08T23-57-51Z-dense-192-rust/`. Profile and activation evidence review: `.out/rust-review/cow-profile-and-activation-review.json`.
