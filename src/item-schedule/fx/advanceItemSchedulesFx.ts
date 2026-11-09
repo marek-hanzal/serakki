@@ -1,6 +1,6 @@
 import { isItemAvailableFn } from "~/game-runtime/fn/isItemAvailableFn";
 import { compareRuntimeIdentityFn } from "~/runtime-identity/fn/compareRuntimeIdentityFn";
-import { Effect, Option } from "effect";
+import { Effect, Option, Random } from "effect";
 import { RuntimeItemIndexFx } from "~/game-runtime/context/RuntimeItemIndexFx";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
@@ -10,6 +10,12 @@ import { readRuntimeSpaceItemsFx } from "~/game-runtime/fx/readRuntimeSpaceItems
 import { attemptOutcomePlanFx } from "~/outcome/fx/attemptOutcomePlanFx";
 import { prepareCounterChangeFx } from "~/counter/fx/prepareCounterChangeFx";
 import type { IntervalSchema } from "~/item-schedule/schema/IntervalSchema";
+import { evaluateConditionGateFx } from "~/condition/fx/evaluateConditionGateFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
+import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { resolveCounterOutcomeFx } from "~/outcome/fx/resolveCounterOutcomeFx";
+import type { CounterOutcomeSchema } from "~/outcome/schema/CounterOutcomeSchema";
+import type { ResolvedOutcome } from "~/outcome/type/ResolvedOutcome";
 
 /** Advances the boundary cohort; a due stimulus is consumed before its one atomic attempt. */
 export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
@@ -126,20 +132,50 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 		}
 		for (const { uid, pulseSequence } of due) {
 			const currentIndex = yield* readSlotFx(item.id);
-			const current = currentIndex === undefined ? undefined : items[currentIndex];
+			if (currentIndex === undefined) break;
+			const current = items[currentIndex];
 			if (current === undefined || current.schedule !== schedule) break;
 			const timer = current.item.interval?.find((entry) => entry.uid === uid);
 			if (timer === undefined) continue;
-			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
-			draft = withClockUpdatesFn(draft, items);
 			const origin = current.location;
 			const randomSeed = JSON.stringify([
-				"item-interval",
-				item.id,
-				item.item.uid,
-				uid,
-				pulseSequence,
+				"timer-outcome",
+				JSON.stringify([
+					"item-interval",
+					item.id,
+					item.item.uid,
+					uid,
+					pulseSequence,
+				]),
 			]);
+			if (
+				timer.type === "sequence" &&
+				isItemAvailableFn(current) &&
+				Object.hasOwn(draft.spaceUidByInstance, origin.space) &&
+				indexed?.findSlotFn(draft.items, current.id, current.item.uid) === currentIndex
+			) {
+				const prepared = yield* preparePrivateCounterPulseFx({
+					item: current,
+					runtime: draft,
+					timer,
+					randomSeed,
+				});
+				if (prepared !== undefined) {
+					if (prepared.item !== current) {
+						if (items === draft.items) items = items.slice();
+						items[currentIndex] = prepared.item;
+					}
+					if (prepared.effects.length > 0)
+						facts.push({
+							type: "outcome:applied",
+							originItemId: current.id,
+							effects: prepared.effects,
+						});
+					continue;
+				}
+			}
+			if (draft.items !== items) runtimeItemIndex?.shareTopologyFn(draft.items, items);
+			draft = withClockUpdatesFn(draft, items);
 			const attempted = yield* attemptOutcomePlanFx({
 				definitions: current.item,
 				subject: current,
@@ -147,10 +183,7 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 				outcome: timer,
 				available: timer.available,
 				runtime: draft,
-				randomSeed: JSON.stringify([
-					"timer-outcome",
-					randomSeed,
-				]),
+				randomSeed,
 			});
 			items = attempted.runtime.items;
 			draft = attempted.runtime;
@@ -162,6 +195,86 @@ export const advanceItemSchedulesFx = Effect.fnUntraced(function* ({
 		runtime: withClockUpdatesFn(draft, items),
 		facts,
 	};
+});
+
+/** Only exact Self and Config are read, so the caller can keep the Item array private. */
+const preparePrivateCounterPulseFx = Effect.fnUntraced(function* ({
+	item,
+	runtime,
+	timer,
+	randomSeed,
+}: {
+	readonly item: RuntimeItemSchema.Type;
+	readonly runtime: RuntimeSchema.Type;
+	readonly timer: Extract<
+		IntervalSchema.Type,
+		{
+			type: "sequence";
+		}
+	>;
+	readonly randomSeed: string;
+}) {
+	const leaves: CounterOutcomeSchema.Type[] = [];
+	for (const leaf of timer.outcome) {
+		if (leaf.type !== "counter" || leaf.available !== undefined) return undefined;
+		leaves.push(leaf);
+	}
+	if (timer.available !== undefined) {
+		const root = item.item.conditions.find(({ uid }) => uid === timer.available)?.root;
+		if (root?.type !== "counter" && root?.type !== "has-counter") return undefined;
+		const gate = yield* evaluateConditionGateFx({
+			definitions: item.item,
+			conditionUid: timer.available,
+			explain: false,
+			origin: item.location,
+			runtime,
+			contextRuntime: runtime,
+			subject: item,
+			subjectItemId: item.id,
+		});
+		if (!gate.active)
+			return {
+				item,
+				effects: [],
+			};
+	}
+
+	return yield* Effect.gen(function* () {
+		// Resolve the complete plan before changing any value or allocating revisions.
+		const changes: ResolvedOutcome.Counter[] = [];
+		for (const outcome of leaves)
+			changes.push(
+				yield* resolveCounterOutcomeFx({
+					outcome,
+					contextRuntime: runtime,
+					subject: item,
+					subjectItemId: item.id,
+				}),
+			);
+		let updated = item;
+		const effects: EngineFact.AppliedOutcome.Counter[] = [];
+		for (const outcome of changes) {
+			const prepared = yield* prepareCounterChangeFx({
+				item: updated,
+				outcome,
+			});
+			updated = prepared.item;
+			if (prepared.facts.length > 0)
+				effects.push({
+					type: "counter",
+					facts: prepared.facts,
+				});
+		}
+		return {
+			item: updated,
+			effects,
+		};
+	}).pipe(
+		Effect.provideService(RuntimeFx, {
+			read: Effect.succeed(runtime),
+		}),
+		Random.withSeed(randomSeed),
+	);
 });
 
 const readUnconditionalCounterFn = (timer: IntervalSchema.Type | undefined) => {

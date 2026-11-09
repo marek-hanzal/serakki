@@ -509,3 +509,17 @@ Two of the 86, #328 and #329, crossed below 100 ms in both orders. Three candida
 The candidate remains isolated. The peak savings repeated, while the dense-192 P95 and budget-overrun improvements changed direction with the order. The pooled dense-192 mean and overrun count increased.
 
 Raw receipts, bindings and the 86 paired step readings are in `.out/engine-rust/replace-fused-trial/matched/2026-11-09T10-24-53.520Z/`. The paired summary SHA-256 is `22c00c4496f672bccaae6dfa60d2ddf9d08b1c3b3ba5bd9749716da7119614d4`. The exact patch, native and differential logs, and coupled parity receipts are under `.out/engine-rust/replace-fused-trial/`.
+
+## TypeScript Item-array copies at due Interval pulses
+
+Counter-only Interval sequences can keep the Item array private across due pulses. Each pulse resolves its Counter leaves before applying them in order. An ordinary Outcome receives the current immutable draft, and the next write copies that array before changing it.
+
+Obsidian ran four fresh minified Node 26.13.0 processes in before → candidate → candidate → before order. Each process used 350 warmup and 350 measured steps on dense-192 with 33,600 Items and the existing Space buckets. The baseline was `3c5c8b69bceb0b2870d914298207b5c3b464db2e`. The integrated production patch matches the measured patch with SHA-256 `31fd23dc85374dc7a6b65849e2fec9721db90e5e8ad15d1b79aeabad083b5136`.
+
+| Mean (ms) | P95 (ms) | P99 (ms) | Maximum (ms) | Steps over 100 ms |
+| ---: | ---: | ---: | ---: | ---: |
+| 231.30 → 208.69 | 483.32 → 461.84 | 693.16 → 640.03 | 1083.18 → 970.76 | 614 → 579 / 700 |
+
+Of 318 ordinals that exceeded 100 ms in at least one run, both candidate samples beat both baseline samples at 168 and trailed both at eight. Step 326 went from 952–985 to 844–858 ms. Step 325 went from 430–435 to 460–465 ms in clean runs and improved in the separately instrumented pair. Adoption follows the repeated aggregate and tail gains across the synthetic runs.
+
+A separate 100-step replay matched persisted State, transition sequence and the ordering of all 57,699 events. Item-array copies in the Interval phase fell from 21,534 to 10,452. Raw receipts and diagnostic results are in `.out/interval-pulse-copies/`.
