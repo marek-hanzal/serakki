@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import type { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -13,7 +13,7 @@ import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/fx/persi
 export namespace persistProjectFixtureFx {
 	export interface Files {
 		readonly version: VersionPartsSchema.Type;
-		readonly marker: GameProjectManifestSchema.Type;
+		readonly revision: ProjectSchema.Type["revision"];
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<ResourceSchema.Type>;
 		readonly notes?: ReadonlyArray<NoteSchema.Type>;
@@ -38,21 +38,21 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 		projectId,
 		title: next.config.meta.title,
 		version: next.version,
-		createdAtMs: next.marker.revision,
-		updatedAtMs: next.marker.revision,
-		revision: next.marker.revision,
+		createdAtMs: next.revision,
+		updatedAtMs: next.revision,
+		revision: next.revision,
 		config: prepareGameConfigFn(next.config),
 		resources: next.resources.map(({ uid, type, bytes }) => ({
 			uid,
 			type,
 			title: uid,
 			size: bytes.byteLength,
-			version: versionFn(next.marker.revision, uid),
+			version: versionFn(next.revision, uid),
 			pack:
 				type === "artwork" || type === "image"
 					? {
 							size: bytes.byteLength,
-							version: `${versionFn(next.marker.revision, uid)}-pack`,
+							version: `${versionFn(next.revision, uid)}-pack`,
 						}
 					: undefined,
 		})),
@@ -66,7 +66,7 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 				identity: {
 					projectId,
 					resourceUid: resource.uid,
-					version: versionFn(next.marker.revision, resource.uid),
+					version: versionFn(next.revision, resource.uid),
 				},
 				source: {
 					resource,
@@ -84,17 +84,17 @@ export const persistProjectFixtureFx = Effect.fn("persistProjectFixtureFx")(func
 			catalog: {
 				root: paths.root,
 				ownership: "external",
-				createdAtMs: next.marker.revision,
+				createdAtMs: next.revision,
 			},
 			persistedResources: new Map(
 				(previous?.resources ?? []).map(({ uid, type }) => [
 					uid,
 					{
 						type,
-						version: versionFn(previous?.marker.revision ?? 0, uid),
+						version: versionFn(previous?.revision ?? 0, uid),
 						packVersion:
 							type === "artwork" || type === "image"
-								? `${versionFn(previous?.marker.revision ?? 0, uid)}-pack`
+								? `${versionFn(previous?.revision ?? 0, uid)}-pack`
 								: undefined,
 					},
 				]),

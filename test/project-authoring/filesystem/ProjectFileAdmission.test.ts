@@ -15,10 +15,7 @@ const openFn = async () => {
 	harnesses.push(harness);
 	await harness.write({
 		version: parseVersionFn(studioTestPayload.version),
-		marker: {
-			serakki: SerakkiAppVersion,
-			revision: 1,
-		},
+		revision: 1,
 		config: studioTestPayload.config,
 		resources: studioTestPayload.resources,
 	});
@@ -49,12 +46,15 @@ it("admits only same-major writer provenance without rewriting project bytes", a
 	const { harness, target, project } = await openFn();
 	const major = Number(SerakkiAppVersion.split(".")[0]);
 	project.serakki = `${major}.999.999`;
-	await writeFile(target, JSON.stringify(project));
+	const compatible = JSON.stringify(project);
+	await writeFile(target, compatible);
 	await expect(harness.read()).resolves.toMatchObject({
 		marker: {
 			serakki: project.serakki,
+			revision: project.revision,
 		},
 	});
+	await expect(readFile(target, "utf8")).resolves.toBe(compatible);
 	project.serakki = `${major + 1}.0.0`;
 	const incompatible = JSON.stringify(project);
 	await writeFile(target, incompatible);

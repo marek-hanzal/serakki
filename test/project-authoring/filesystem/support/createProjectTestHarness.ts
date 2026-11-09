@@ -5,11 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { OwnedStudioProjectRepository } from "~/project-authoring/type/OwnedStudioProjectRepository";
 import { createFilesystemStudioProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemStudioProjectRepositoryFx";
 import { persistProjectFixtureFx } from "./persistProjectFixtureFx";
-import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { studioTestPayload } from "~test/project-authoring/support/studioTestPayload";
 
 /** Owns one temporary user-data catalog, its managed roots, and external test folders. */
@@ -67,10 +65,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 					root,
 					next: {
 						version: parseVersionFn(studioTestPayload.version),
-						marker: GameProjectManifestSchema.parse({
-							serakki: SerakkiAppVersion,
-							revision: 1,
-						}),
+						revision: 1,
 						config: {
 							...studioTestPayload.config,
 							meta: {

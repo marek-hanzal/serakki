@@ -16,10 +16,7 @@ afterEach(async () => {
 });
 const initial = {
 	version: parseVersionFn(studioTestPayload.version),
-	marker: {
-		serakki: SerakkiAppVersion,
-		revision: 1,
-	},
+	revision: 1,
 	config: studioTestPayload.config,
 	resources: studioTestPayload.resources,
 };
@@ -61,7 +58,8 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 	const target = join(harness.root, "project.json");
 	const snapshot = JSON.parse(await readFile(target, "utf8"));
 	expect(snapshot).toMatchObject({
-		...initial.marker,
+		serakki: SerakkiAppVersion,
+		revision: initial.revision,
 		version: initial.version,
 		config: initial.config,
 		notes: {},
@@ -87,10 +85,7 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 	const water = initial.config.items.water;
 	const next = {
 		...initial,
-		marker: {
-			...initial.marker,
-			revision: 2,
-		},
+		revision: 2,
 		config: {
 			...initial.config,
 			items: {
@@ -106,7 +101,12 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 	expect((await harness.read()).config.items["water.\ud800"]).toEqual(
 		next.config.items["water.\ud800"],
 	);
-	expect(JSON.parse(await readFile(target, "utf8")).config.items).not.toHaveProperty("water");
+	const saved = JSON.parse(await readFile(target, "utf8"));
+	expect(saved).toMatchObject({
+		serakki: SerakkiAppVersion,
+		revision: next.revision,
+	});
+	expect(saved.config.items).not.toHaveProperty("water");
 	await expect(readFile(join(harness.root, ".git", "config"), "utf8")).resolves.toBe("keep-git");
 	await expect(readFile(join(harness.root, "unrelated.txt"), "utf8")).resolves.toBe(
 		"keep-unrelated",
@@ -139,10 +139,7 @@ it("rejects coalesced media deletion and addition with canonically equivalent na
 	const bytes = await readFile(target);
 	const next = {
 		...before,
-		marker: {
-			...before.marker,
-			revision: 2,
-		},
+		revision: 2,
 		resources: [
 			...initial.resources,
 			{
