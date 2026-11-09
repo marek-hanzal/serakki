@@ -58,6 +58,7 @@ describe("main reconciliation / drop settlement", () => {
 			createBoardTransitionPresenterFx({
 				host: document.createElement("div"),
 				initialTransition: latest,
+				initialReveal: false,
 				readLatestTransitionFn: () => latest,
 				applyTransitionFn: (frame, mode) =>
 					Effect.runSync(
@@ -72,6 +73,7 @@ describe("main reconciliation / drop settlement", () => {
 				setInteractionBlockedFn: () => undefined,
 			}),
 		);
+		await vi.waitFor(() => expect(Effect.runSync(presenter.isSettledFx)).toBe(true));
 		let resolveDrop!: (result: DropItemResult) => void;
 		const receipt = new Promise<DropItemResult>((resolveFn) => {
 			resolveDrop = resolveFn;

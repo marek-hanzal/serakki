@@ -467,9 +467,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				host,
 				applyTransitionFn,
 				initialTransition: latestTransition,
-				initial: {
-					reveal,
-				},
+				initialReveal: reveal,
 				// Hidden Board replacement reads the newest publication without replaying hidden hints.
 				readLatestTransitionFn: () => observedTransition,
 				prepareBoardFx: prepareFrameFx,

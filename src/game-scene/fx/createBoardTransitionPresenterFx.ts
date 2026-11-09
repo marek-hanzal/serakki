@@ -11,9 +11,7 @@ interface Props {
 		mode: "hydrate" | "present" | "board-arrive",
 	) => void;
 	readonly initialTransition: GameSceneFrame;
-	readonly initial?: {
-		readonly reveal: boolean;
-	};
+	readonly initialReveal: boolean;
 	readonly readLatestTransitionFn: () => GameSceneFrame;
 	readonly prepareBoardFx: Effect.Effect<void, unknown>;
 	readonly setLoadingFx: (loading: boolean) => Effect.Effect<void>;
@@ -36,7 +34,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 		host,
 		applyTransitionFn,
 		initialTransition,
-		initial,
+		initialReveal,
 		readLatestTransitionFn,
 		prepareBoardFx,
 		setLoadingFx,
@@ -253,7 +251,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				),
 			);
 		};
-		const processFn = (mode: "hydrate" | "present") => {
+		const processFn = () => {
 			if (latest.board.boardEpoch !== visible.board.boardEpoch) startFn();
 			else {
 				if (latest.publicationId > visible.publicationId)
@@ -266,7 +264,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 								},
 								() => "hydrate",
 							)
-							.otherwise(() => mode),
+							.otherwise(() => "present"),
 					);
 				syncBlockFn();
 			}
@@ -286,16 +284,16 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 				yield* Scope.close(scope, Exit.void).pipe(Effect.ensuring(setLoadingFx(false)));
 			}).pipe(Effect.exit, Effect.uninterruptible),
 		);
-		if (initial !== undefined) {
-			host.style.opacity = "0";
-			startFn(initial);
-		}
+		host.style.opacity = "0";
+		startFn({
+			reveal: initialReveal,
+		});
 		return {
 			isSettledFx: Effect.sync(() => !closed && active === null),
 			presentFn: (transition: GameSceneFrame) => {
 				if (closed || transition.publicationId <= latest.publicationId) return;
 				latest = transition;
-				if (active === null) processFn("present");
+				if (active === null) processFn();
 				else {
 					const request = active;
 					Deferred.doneUnsafe(request.replaced, Effect.void);

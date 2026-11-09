@@ -1,6 +1,6 @@
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Effect } from "effect";
-import { vi } from "vitest";
+import { expect, vi } from "vitest";
 import type { GameSceneFrame } from "~/game-scene/type/GameSceneFrame";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 
@@ -46,7 +46,7 @@ export const deferred = () => {
 	};
 };
 
-export const harness = (initial?: { readonly reveal: boolean }) => {
+export const harness = (initialReveal: boolean) => {
 	currentSpace = undefined;
 	boardEpoch = 0;
 	let latest = transition(
@@ -94,7 +94,7 @@ export const harness = (initial?: { readonly reveal: boolean }) => {
 	});
 	const presenter = Effect.runSync(
 		createBoardTransitionPresenterFx({
-			initial,
+			initialReveal,
 			host,
 			applyTransitionFn: applyFn,
 			initialTransition: latest,
@@ -127,15 +127,33 @@ export const harness = (initial?: { readonly reveal: boolean }) => {
 			hidden.mockReturnValue(true);
 			document.dispatchEvent(new Event("visibilitychange"));
 		},
-		publishFn: (snapshot: GameSceneFrame) => {
-			latest = snapshot;
-		},
 		presentFn: (snapshot: GameSceneFrame) => {
 			latest = snapshot;
 			presenter.presentFn(snapshot);
 		},
 		settledFn: () => Effect.runSync(presenter.isSettledFx),
 	};
+};
+
+export const readyHarness = async () => {
+	const scene = harness(false);
+	expect(scene.loading[0]).toBe(true);
+	expect(scene.settledFn()).toBe(false);
+	await vi.waitFor(() => {
+		expect(scene.settledFn()).toBe(true);
+		expect(scene.loading.at(-1)).toBe(false);
+	});
+	expect(scene.requests).toEqual([]);
+	expect(scene.renderFn).toHaveBeenCalledOnce();
+	expect(scene.blocked).toEqual([
+		true,
+		false,
+	]);
+	expect(scene.host.style.opacity).toBe("");
+	scene.blocked.length = 0;
+	scene.loading.length = 0;
+	scene.renderFn.mockClear();
+	return scene;
 };
 
 export const drainFn = async () => {

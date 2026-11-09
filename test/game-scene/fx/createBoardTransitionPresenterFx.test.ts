@@ -5,6 +5,7 @@ import {
 	deferred,
 	drainFn,
 	harness,
+	readyHarness,
 	transition,
 } from "~test/game-scene/fx/createBoardTransitionPresenterFx.test/fixture";
 
@@ -15,9 +16,7 @@ afterEach(() => {
 
 describe("Board fade and readiness ownership", () => {
 	it("keeps initial admission paused and retargets artwork arriving during the first reveal", async () => {
-		const scene = harness({
-			reveal: true,
-		});
+		const scene = harness(true);
 		const incoming = deferred();
 		scene.renderFn.mockReturnValueOnce(incoming.promise);
 		await drainFn();
@@ -54,7 +53,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("fades before cold work, coalesces hidden destinations and reveals only rendered artwork", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		const obsolete = deferred();
 		const incoming = deferred();
 		scene.renderFn.mockReturnValueOnce(obsolete.promise).mockReturnValueOnce(incoming.promise);
@@ -103,7 +102,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("replaces the same instance again when a reset arrives during fade-in", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		scene.presentFn(transition(1, "home", true));
 		await drainFn();
 		scene.requests[0]!.finishFn();
@@ -130,7 +129,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("rechecks artwork after hidden same-epoch hydration and never replays its hints", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		const incoming = deferred();
 		const hydrated = deferred();
 		scene.renderFn.mockReturnValueOnce(incoming.promise).mockReturnValueOnce(hydrated.promise);
@@ -169,7 +168,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("finishes a hidden fade without releasing an external menu block or waiting for frames", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		const incoming = deferred();
 		scene.renderFn.mockReturnValue(incoming.promise);
 		scene.presentFn(transition(1, "remote"));
@@ -198,7 +197,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("retires pending fades and readiness on close without allowing late reveal", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		scene.presentFn(transition(1, "remote"));
 		await drainFn();
 		await Effect.runPromise(scene.presenter.closeFx);
@@ -214,7 +213,7 @@ describe("Board fade and readiness ownership", () => {
 		]);
 		expect(scene.settledFn()).toBe(false);
 		expect(scene.host.style.opacity).toBe("");
-		const preparing = harness();
+		const preparing = await readyHarness();
 		const incoming = deferred();
 		preparing.renderFn.mockReturnValue(incoming.promise);
 		preparing.presentFn(transition(1, "remote"));
@@ -232,7 +231,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("keeps failed current artwork dark and blocked and reports its exact failure", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		const cause = new Error("render failed");
 		scene.renderFn.mockRejectedValue(cause);
 		scene.presentFn(transition(1, "remote"));
@@ -250,7 +249,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("reports a failed coalesced hydrate at fade settlement without reopening admission", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		const cause = new Error("coalesced projection failed");
 		scene.presentFn(transition(1, "remote"));
 		await drainFn();
@@ -271,7 +270,7 @@ describe("Board fade and readiness ownership", () => {
 	});
 
 	it("prepares the Board without superseding an active routed transition", async () => {
-		const scene = harness();
+		const scene = await readyHarness();
 		Object.defineProperty(document, "activeViewTransition", {
 			configurable: true,
 			value: {},
