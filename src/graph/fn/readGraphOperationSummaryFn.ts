@@ -31,7 +31,6 @@ export const readGraphOperationSummaryFn = (
 				lineUid: data.uid,
 				outcomeForm: data.outcome.type,
 				selfItemUids,
-				artworkUid: data.artwork,
 				runtimeSeconds: data.runtimeMs / 1000,
 				visibleConditionUid: data.visible,
 				runWhileConditionUid: data.runWhile,

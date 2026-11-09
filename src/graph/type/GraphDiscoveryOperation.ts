@@ -12,7 +12,6 @@ export type GraphDiscoveryOperation = {
 			readonly lineUid: string;
 			readonly outcomeForm: OutcomePlanSchema.Type["type"];
 			readonly selfItemUids?: readonly string[];
-			readonly artworkUid?: string;
 			readonly runtimeSeconds?: number;
 			readonly visibleConditionUid?: string;
 			readonly runWhileConditionUid?: string;
