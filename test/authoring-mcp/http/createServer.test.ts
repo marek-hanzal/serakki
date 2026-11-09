@@ -12,7 +12,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("opens an exact handbook excerpt from the selected structured search result", async () => {
+it("opens the selected handbook excerpt and its complete topic resource without an open project", async () => {
 	const { ownership, port } = await createMcpHarness();
 	await Effect.runPromise(ownership.startLocalFx);
 	const client = await connectMcpClient(port);
@@ -65,6 +65,10 @@ it("opens an exact handbook excerpt from the selected structured search result",
 	if (
 		!isMatching(
 			{
+				matches: P.array({
+					topic: P.string,
+					topicUri: P.string,
+				}),
 				reads: P.array({
 					name: "knowledge",
 					arguments: {
@@ -90,6 +94,43 @@ it("opens an exact handbook excerpt from the selected structured search result",
 			`## ${range.topic} — lines ${range.startLine}–${range.endLine} of `,
 		),
 	});
+	const match = structured.matches[1];
+	expect(match.topic).toBe(range.topic);
+	const { resources } = await client.listResources();
+	expect(resources).toContainEqual(
+		expect.objectContaining({
+			name: match.topic,
+			uri: match.topicUri,
+		}),
+	);
+	const resource = await client.readResource({
+		uri: match.topicUri,
+	});
+	const complete = await client.callTool({
+		name: "knowledge",
+		arguments: {
+			topic: match.topic,
+		},
+	});
+	expect(complete.isError).not.toBe(true);
+	const content = complete.content[0];
+	if (
+		!isMatching(
+			{
+				type: "text",
+				text: P.string,
+			},
+			content,
+		)
+	)
+		throw new Error("Missing complete handbook topic.");
+	expect(resource.contents).toEqual([
+		{
+			uri: match.topicUri,
+			mimeType: "text/markdown",
+			text: content.text,
+		},
+	]);
 });
 
 it("serves the active project for writes and clears only the matching context", async () => {

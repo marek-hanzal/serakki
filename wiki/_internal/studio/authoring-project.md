@@ -14,9 +14,13 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 `edit_project_layout({ defaultSpaceSize, token })` changes only defaults for creating new Space definitions. `set_start_space({ spaceUid, token })` enables eager global initialization for that named definition. `remove_start_space({ spaceUid, token })` removes it from eager startup initialization; it cannot remove the current starting Space. `edit_project` replaces `start` as `{ time, currentSpaceUid, initialSpaceUids }`. These operations do not add a mode to the Space definition.
 
-`validate_project({})` checks accepted gameplay semantics and resource references using Studio Build rules. It defaults to `includeWarnings: false`, returning project/revision, both error and warning counts, and every error's details. Warning details are suppressed, not their count. Warnings are non-blocking advisories: their presence does not mean validation failed and does not request unrelated cleanup. Use `includeWarnings: true` for a targeted warning review; it returns all warning details and can be large. Validation does not re-decode stored AVIF bytes. Authoring commits validate and publish canonical memory under the revision guard. Autosave writes the complete project snapshot in the background; desktop atomically replaces the JSON, while media operations have no aggregate rollback.
+## Check a project before Build
 
-Use `validate_project({ format: "json" })` for `{ projectId, revision, errors, warnings, diagnostics }`. Diagnostic objects keep their canonical fields, including `path` as an array of exact string keys and numeric indices. Warning counts are always included. Pass `includeWarnings: true` to also include warning details in `diagnostics`.
+Hint: validate_project project build preflight blockers warnings diagnostics
+
+Run `validate_project({ format: "json" })` on the open project. It checks the accepted project's gameplay semantics and references to the accepted resource inventory using Studio Build rules. Report the `projectId` and `revision` from that result, the error and warning counts, and each blocker's code and exact `path` array.
+
+Treat warnings as advisories and errors as blockers. By default `diagnostics` includes all errors and the summary counts every warning. Pass `includeWarnings: true` for a targeted warning review. The additional detail can be large. Resolve the blockers before using Build in Studio to create a playable artifact.
 
 ## External-file Refresh
 

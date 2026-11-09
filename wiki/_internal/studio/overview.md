@@ -2,13 +2,19 @@
 
 Read a complete topic or selected line ranges. This overview is the default for `knowledge()` or `knowledge({ topic: "overview" })`. Knowledge reads and discovery need no open project.
 
-Choose a complete topic from the generated index below. `authoring` and `gameplay` are small indexes linking their focused subtopics. Each subtopic includes its related recipes and pitfalls.
+Choose a complete topic from the generated index below. `authoring` and `gameplay` link focused subtopics. Each subtopic keeps its rules, related recipes and pitfalls together.
+
+## Start from the task
+
+- To check readiness for Studio Build, search for `project build blockers warnings`.
+- To edit an Item's description, search for `change item description`.
+- To verify a Production recipe on the live Board, search for `board verify production completion`.
 
 ## Find and fetch only what you need
 
 `knowledge_search({ queries: ["inventory transport", "previous space"], limit: 6 })` searches all topics using independent alternative queries. It returns heading paths, exact section excerpt calls, inclusive section line bounds, matched query numbers and short source previews. Results interleave by query rank without duplicate sections. Search ranks shared query terms across headings, Hint terms and content; every word need not match. Lexical matching does not translate queries. Pass an entry from `structuredContent.reads` directly to `callTool` for the corresponding result. Each request accepts up to six queries and returns up to twelve results. The text is capped at 8 KiB and reports omitted matches.
 
-Use the returned `Read` call for the complete matched section. To read its whole topic, pass the topic ID to `knowledge`.
+Use the returned `Read` call for the matched section. For the complete guide, read the `Full topic` MCP resource URI, also in `structuredContent.matches[].topicUri`. Clients using tool calls can pass the same topic ID to `knowledge`.
 
 ```js
 knowledge({ topic: 'authoring-spaces' });

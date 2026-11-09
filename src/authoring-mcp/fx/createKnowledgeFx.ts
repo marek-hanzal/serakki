@@ -11,6 +11,8 @@ import type { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/Knowledg
 const readByteLimit = 32 * 1024;
 const searchByteLimit = 8 * 1024;
 
+const readTopicUriFn = (topic: KnowledgeTopicSchema.Type): string => `serakki://knowledge/${topic}`;
+
 const readTermsFn = (text: string): ReadonlySet<string> =>
 	new Set(
 		(text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) ?? []).map((term) =>
@@ -275,13 +277,14 @@ const readSearchResultFn = (
 		} satisfies createKnowledgeFx.SearchResult["reads"][number];
 		const match = {
 			topic,
+			topicUri: readTopicUriFn(topic),
 			headingPath: section.path,
 			startLine,
 			endLine,
 			matchedQueries: matched.get(section) ?? [],
 			preview: readPreviewFn(section.body),
 		};
-		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${match.matchedQueries.join(", ")}\nPreview: ${match.preview}`;
+		const text = `## ${topic} — ${section.path.join(" > ")}\nRead: ${read.name}(${JSON.stringify(read.arguments)})\nFull topic: ${match.topicUri}\nLines: ${startLine}–${endLine} (1-based, inclusive)\nMatched queries: ${match.matchedQueries.join(", ")}\nPreview: ${match.preview}`;
 		// Reserve the bounded summary before admitting one more whole result.
 		if (
 			Buffer.byteLength(
@@ -302,7 +305,7 @@ const readSearchResultFn = (
 			`Knowledge search: ${matched.size} matching sections; showing ${hits.length}. ${matched.size - hits.length} omitted by result/8 KiB limits.`,
 			queryText,
 			...hits.map((hit) => hit.text),
-			"Use the Read call for the matched section. For a complete topic, use knowledge({ topic }). Addresses belong to this running handbook build.",
+			"Use the Read call for the matched section. For a complete guide, read its Full topic resource or use knowledge({ topic }). Line ranges belong to this running handbook build.",
 		].join("\n\n"),
 		reads: hits.map((hit) => hit.read),
 		matches: hits.map((hit) => hit.match),
@@ -405,6 +408,11 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(() =>
 				.map(({ section }) => section);
 		};
 		return {
+			topics: sources.map(({ topic, description }) => ({
+				topic,
+				description,
+				uri: readTopicUriFn(topic),
+			})),
 			readFx: Effect.fn("readKnowledgeFx")((input: KnowledgeInputSchema.Type) =>
 				Effect.suspend(() => {
 					const result = readContentFn(documents, input);
@@ -448,6 +456,11 @@ export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(() =>
 );
 export namespace createKnowledgeFx {
 	export interface Result {
+		readonly topics: readonly {
+			readonly topic: KnowledgeTopicSchema.Type;
+			readonly description: string;
+			readonly uri: string;
+		}[];
 		readonly readFx: (input: KnowledgeInputSchema.Type) => Effect.Effect<ReadResult, Error>;
 		readonly searchFx: (input: KnowledgeSearchInputSchema.Type) => Effect.Effect<SearchResult>;
 	}
@@ -468,6 +481,7 @@ export namespace createKnowledgeFx {
 		readonly text: string;
 		readonly matches: readonly {
 			readonly topic: KnowledgeTopicSchema.Type;
+			readonly topicUri: string;
 			readonly headingPath: readonly string[];
 			readonly startLine: number;
 			readonly endLine: number;

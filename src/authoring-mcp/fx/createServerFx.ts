@@ -869,7 +869,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									maxToolInputElements: McpInputLimits.toolElements,
 									instructions:
-										"Tools target the open Studio project. For ad hoc configuration analytics start with sql_schema, then sql (text) or sql_json (JSONL text). Before authoring or Board execution, read relevant knowledge (use knowledge_search for discovery). Copy structuredContent.token from the preceding authoring read or successful write. Large write tools accept serialized JSON in input.",
+										"Find Studio workflows with knowledge_search before authoring, Build validation or Board verification. Use the Read call for a focused section or read the Full topic MCP resource for the whole guide. Project tools target the open Studio project. Copy structuredContent.token from the preceding authoring read or successful write. Large write tools accept serialized JSON in input. For configuration analytics start with sql_schema, then sql or sql_json.",
 								},
 							);
 							const readProjectFx: StudioMcpConfigTools["readProjectFx"] = () =>
@@ -1294,6 +1294,34 @@ export const createServerFx = Effect.fn("createServerFx")(
 										context.mcpReq.signal,
 									),
 							);
+							for (const { topic, description, uri } of knowledge.topics) {
+								const mimeType = "text/markdown";
+								server.registerResource(
+									topic,
+									uri,
+									{
+										description,
+										mimeType,
+									},
+									async (_, context) => {
+										const { text } = await runPromiseFn(
+											knowledge.readFx({
+												topic,
+											}),
+											context.mcpReq.signal,
+										);
+										return {
+											contents: [
+												{
+													uri,
+													mimeType,
+													text,
+												},
+											],
+										};
+									},
+								);
+							}
 							server.registerTool(
 								"knowledge",
 								{
@@ -1327,7 +1355,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 								{
 									annotations: StudioToolAnnotations.readOnly,
 									description:
-										"Find handbook sections with 1–6 independent English queries. Ranks shared terms in headings, Hint terms and content without requiring every word; fuzzy fallback handles queries with no lexical matches. Use Read or structuredContent.reads for exact excerpts in result order. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
+										"Find handbook sections by goal using 1–6 independent English queries. Use Read or structuredContent.reads for the exact section, and the Full topic resource URI or matches[].topicUri for the complete guide. Up to 12 results and 8 KiB of text, with omissions reported. No open project needed.",
 									inputSchema: yield* createCatalogInputSchemaFx(
 										KnowledgeSearchInputSchema,
 									),
