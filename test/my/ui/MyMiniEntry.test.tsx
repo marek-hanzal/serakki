@@ -45,6 +45,11 @@ it("keeps Mini Home cards and account header from replacing a pending departure 
 				code: "mini",
 				feature: "mini",
 			},
+			{
+				product: "mini",
+				code: "mini",
+				feature: "serapack-mini",
+			},
 		]);
 		const fixture = await mountEntryFn("/my/mini/home");
 		const departure = Promise.withResolvers<void>();
@@ -60,6 +65,8 @@ it("keeps Mini Home cards and account header from replacing a pending departure 
 			);
 			if (!(header instanceof HTMLAnchorElement))
 				throw new Error("Account header link is missing.");
+			expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
+			const readsBeforeDeparture = rpc.readFn.mock.calls.length;
 			await act(() => {
 				void fixture.router.navigate({
 					to: destination,
@@ -69,19 +76,32 @@ it("keeps Mini Home cards and account header from replacing a pending departure 
 			});
 			expect(fixture.router.state.location.pathname).toBe(destination);
 			expect(fixture.router.state.status).toBe("pending");
-			expect(fixture.enterGameFn).not.toHaveBeenCalled();
+			expect(rpc.readFn).toHaveBeenCalledTimes(readsBeforeDeparture);
+			expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
 			await act(() => fixture.router.history.back());
 			await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
 			expect(fixture.container.querySelector(`[data-action="${action}"]`)).toBe(link);
+			expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
 			await act(async () => link.click());
 			expect(fixture.router.state.location.pathname).toBe(
 				action === "play mini" ? "/my/game/serakki-mini/board" : "/my/serakki/claim",
 			);
 			if (action === "play mini") {
-				expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini");
+				await vi.waitFor(() =>
+					expect(
+						fixture.router.state.matches.find(
+							(match) => match.routeId === "/my/game/$packageId",
+						),
+					).toMatchObject({
+						status: "success",
+						params: { packageId: "serakki-mini" },
+					}),
+				);
+				expect(fixture.preferencesReadFn).toHaveBeenCalledOnce();
+			} else {
+				expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
 			}
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
-			expect(fixture.preferencesReadFn).not.toHaveBeenCalled();
 		} finally {
 			await act(() => departure.resolve());
 			route.options.loader = destinationLoaderFn;

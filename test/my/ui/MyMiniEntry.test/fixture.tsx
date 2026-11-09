@@ -25,9 +25,8 @@ import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
-export async function mountEntryFn(path = "/my/hub") {
+export async function mountEntryFn(path: string) {
 	const scope = Scope.makeUnsafe();
-	const signOutFn = vi.fn();
 	const auth: BrowserAuth = {
 		user: {
 			id: "account-a",
@@ -35,7 +34,7 @@ export async function mountEntryFn(path = "/my/hub") {
 		},
 		fetchFn: vi.fn<typeof fetch>(),
 		isRevokedFn: () => false,
-		signOutFx: Effect.sync(signOutFn),
+		signOutFx: Effect.void,
 	};
 	const publicFetchFn = vi.fn<typeof fetch>(async (input) => {
 		if (String(input).endsWith("/catalog/stripe.json")) return Response.json([]);
@@ -102,19 +101,9 @@ export async function mountEntryFn(path = "/my/hub") {
 			</MyAuthContext>
 		),
 	});
-	const enterGameFn = vi.fn();
 	const preferencesReadFn = vi.fn();
-	const cloudPreferencesFx = Effect.runSync(
-		Effect.cached(
-			path === "/my/serakki/home"
-				? Effect.sync(preferencesReadFn)
-				: Effect.die("Mini, Hub and Profile entry must not read preferences."),
-		),
-	);
-	// Keep the actual Mini link and route identity; Game lifecycle has its own boundary tests.
-	router.routesById["/my/game/$packageId"].options.beforeLoad = ({ params }) => {
-		enterGameFn(params.packageId);
-	};
+	// Keep Game admission real while its private session and renderer stay outside this fixture.
+	router.routesById["/my/game/$packageId"].options.loader = undefined;
 	router.routesById["/my/game/$packageId"].update({
 		component: () => null,
 	});
@@ -178,7 +167,7 @@ export async function mountEntryFn(path = "/my/hub") {
 			cloudActivationFx: Effect.succeed({
 				cloudAuth: auth,
 				rendererRuntime: runtime,
-				cloudPreferencesFx,
+				cloudPreferencesFx: Effect.sync(preferencesReadFn),
 			}),
 		},
 		history: createMemoryHistory({
@@ -196,13 +185,10 @@ export async function mountEntryFn(path = "/my/hub") {
 	});
 	return {
 		auth,
-		catalog,
 		publicFetchFn,
 		router,
 		container,
-		enterGameFn,
 		preferencesReadFn,
-		signOutFn,
 		async closeFn() {
 			await act(async () => root.unmount());
 			container.remove();
