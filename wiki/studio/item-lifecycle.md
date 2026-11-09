@@ -14,7 +14,7 @@ In **[Replace](../glossary.md#replace)**, choose the new definition with **[Item
 - [Counters](../glossary.md#counter) start from **Initial Counters**; timers start fresh. Add **Transfer Counter** after Replace for each prior Counter value and bounds that should continue.
 - Old [Jobs](../glossary.md#job) are cancelled. Interaction history does not transfer.
 - Owned [Inventories](../glossary.md#inventory) and their nested contents are destroyed.
-- Replacing an Item held by the player ends that drag.
+- A [held Item](../glossary.md#held-item) cannot be replaced by another action while the player is dragging it. The player’s own drop can replace it through an interaction.
 
 Replace can cancel busy work. Its new copy uses the released cell. A running Job's ingredients were already consumed when that Job started.
 

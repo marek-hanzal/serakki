@@ -43,6 +43,6 @@ In **desktop Studio**, the **MCP** workspace connects an assistant to the curren
 | **[Export](../glossary.md#export)** | An editable project copy, including [Notes](../glossary.md#notes) and resources. | Another author, or keep it as a backup. |
 | **[Build](../glossary.md#build)** | A playable Serapack with its game resources. Notes are excluded. | Players. |
 
-Open **Build**, choose **Major / Minor / Suffix**, and run it. Resolve blocking validation errors and inspect diagnostics. Rebuild after edits when the result is marked stale. Use **Save as…** to save the playable output; **Install** is offered on supported native setups when available.
+In desktop Studio, open **Build**, choose **Major / Minor / Suffix**, and run it. Resolve blocking validation errors and inspect diagnostics. Rebuild after edits when the result is marked stale. Use **Save as…** to save the playable output; **Install** is offered on supported native setups when available.
 
 Saving an artifact does not publish it. Keep an editable Export alongside the version you share so you can continue authoring.

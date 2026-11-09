@@ -12,6 +12,19 @@ Choose a result you want, then follow its short setup.
 | [A Space comes alive](examples/living-space.md) | An [Item](../glossary.md#item) Interval spawns wildlife. |
 | [A workbench needs a workshop](examples/workshop-only.md) | In [Space](../glossary.md#space) controls where a crafting Production is available. |
 
+## From Serakki Mini
+
+Try these in a fresh Studio project. The mine examples adapt ideas from Mini so you can build them without reconstructing its whole world.
+
+| Make this happen | What you will use |
+| --- | --- |
+| [Mine a finite deposit](examples/finite-deposit.md) | Track the remaining ore on each rock and replace it when empty. |
+| [Equip a dwarf and keep its health](examples/dwarf-pickaxe.md) | Transfer chosen Counters between forms. |
+| [Pause a workbench when its saw leaves](examples/workbench-saw.md) | Pay for ingredients once and keep a reusable tool in reach. |
+| [Light the way to a mine cart](examples/mine-lantern.md) | Make a lamp emit light and require its position with Pattern. |
+| [Plant seeds and grow a pumpkin field](examples/pumpkin-field.md) | Give each crop its own growth timer. |
+| [Water a hedge with a reusable pitcher](examples/pitcher-and-hedge.md) | Exchange pitcher forms and change the target in one interaction. |
+
 ## More ideas from the same pieces
 
 - **A seed grows during daylight:** an [Atmosphere phase](rules.md#time) or world-time Rule gates an [Interval](../glossary.md#interval).

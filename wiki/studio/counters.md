@@ -48,6 +48,8 @@ The transfer copies Health's value and effective limits immediately before the o
 
 Select one Counter per Outcome. Four transfers are four Outcomes. A missing source Counter leaves the target's defaults unchanged. Transfer without an earlier successful Replace in the same plan does nothing, as does transfer to a replacement already removed. A later failure rolls the entire operation back.
 
+[Try this in the Mini dwarf example.](examples/dwarf-pickaxe.md)
+
 Only the replacement created in that same plan is eligible. Other Self Outcomes still address the retired original identity. Transfer does not copy Jobs, Inventories, Interval phase or interaction sequence, and it does not combine state from consumed inputs or the other interaction participant.
 
 ## Self follows the participant

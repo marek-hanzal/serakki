@@ -501,7 +501,7 @@ The public build commands name their output:
 | `build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
 | `build-cli` | Standalone `.out/cli/serakki.mjs`, independent of desktop and bundled games. |
 | `build-game --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
-| `build-web` | Replace the shared web output with a local HTTPS client/server build, without credentials, migrations or publication. |
+| `build-web` | Replace the shared web output with a local static site build. |
 
 `build-desktop --skip-game` compiles only the application, without games or installers.
 It does not reuse previous staged games. `build-game` does not stage a distribution.
@@ -512,9 +512,9 @@ and audio without conversion. Import/replacement initializes pack siblings from
 originals and attempts optimization; Studio **Optimize** can overwrite a pack from
 its original independently. Both visual files must exist before Build; there is
 no compatibility fallback. Fresh config, snapshot metadata and references are
-validated on every build. Browser Studio also prepares a validated Build without
-reading media; Save as streams each selected body once, computes SHA-256 during
-that stream and writes pack.json last. Install/Update remains desktop-only.
+validated on every build. Desktop Studio Save as streams each selected body once,
+computes SHA-256 during that stream and writes pack.json last. The website demo
+provides temporary authoring and Board testing.
 
 Build stages the default at `.out/desktop/game/default/`; packaging embeds the
 complete tree in the application's `game/` resources. Every further explicit
@@ -839,8 +839,7 @@ An already tested Steam Build ID can still be promoted to `default` separately
 after owner approval without rebuilding. `release --live` instead packages and
 uploads a fresh BuildID. Release does not publish the Store page, enable
 Coming Soon, submit a Valve review, perform the initial game release or publish web
-installers through Bunny. Deploy-with-binaries continues to build/export only;
-it does not trigger Steam delivery.
+installers through Bunny. Website publication is a separate static-site operation.
 
 Actual installation, application launch and gameplay smoke are separate validation
 of the produced bytes; packaging success does not claim runtime proof. macOS

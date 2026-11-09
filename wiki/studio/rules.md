@@ -30,6 +30,8 @@ Use the optional **Hint** on a Rule to explain why it blocks progress. If the [C
 | **In [Space](../glossary.md#space)** | An Item’s action runs in a selected Space, including an [Inventory](../glossary.md#inventory) using that design. |
 | **[Atmosphere](../glossary.md#atmosphere)** | An Atmosphere is active in the physical room or a selected global Space, optionally during a named [daily phase](../glossary.md#atmosphere-phase). |
 
+In a **Pattern**, click a neighbor and choose **Item** for a specific Item or Group, **Anything** for any occupant, or **Nothing** for an empty cell. **Ignore cell** clears that requirement. Set at least one neighbor.
+
 ## Choose the search area
 
 | [Search area](../glossary.md#search-area) | Cells checked |
@@ -48,7 +50,7 @@ Rule searches count ordinary living [Board](../glossary.md#board) Items, includi
 
 ## Active light sources
 
-To require a working lamp, use **[Item](../glossary.md#item) exists** with its lit Item state or a [Group](../glossary.md#group) of lit lamps, and choose the intended reach. A lamp’s **Visuals → Lighting → Emit light** controls its appearance; Rules do not compare the amount of light reaching a cell. For outdoor requirements, use Atmosphere, its daily phase or world time.
+To require a working lamp, use **[Item](../glossary.md#item) exists** with its lit Item state or a [Group](../glossary.md#group) of lit lamps, and choose the intended reach. A lamp’s **Visuals → Lighting → Emit light** controls its appearance; Rules do not compare the amount of light reaching a cell. For outdoor requirements, use Atmosphere, its daily phase or world time. [Try a mine puzzle with a lamp and Pattern.](examples/mine-lantern.md)
 
 ## Time
 

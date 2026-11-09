@@ -2,6 +2,8 @@
 
 **Make one [Item](../glossary.md#item) do one useful thing.** You can expand the world after that works.
 
+Use desktop Serakki for your own projects and playable builds. The website's [Studio demo](/studio-demo/) opens a temporary example project for trying the editor and Board. If your browser supports folder export, use **Export** to keep a copy you can reopen in desktop Studio.
+
 ## Your first test
 
 1. In **[Items](../glossary.md#item)**, create **Fruit**, choose its picture under **Visuals → [Artwork](../glossary.md#artwork)**, and **Save**.

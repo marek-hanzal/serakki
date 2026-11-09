@@ -250,7 +250,7 @@ In Studio, open an action's **Set up outcomes** or **View outcomes**, then **Cre
 
 ## Pattern
 
-A Rule checking selected cells in the eight-cell neighborhood around the acting Item. Each configured cell can require an Item, Group, occupied cell or empty cell.
+A Rule checking selected cells in the eight-cell neighborhood around the acting Item. Set at least one neighbor to require an Item, Group, any occupant, or an empty cell.
 
 In Studio, choose **Pattern** in a Condition's Rules panel and select the cells to check. [Guide](studio/examples/water-pipe.md).
 
@@ -355,6 +355,12 @@ In Studio, open **Game → Spaces**. [Guide](studio/authoring.md#put-it-in-a-spa
 One step of the simulation that advances time and eligible work. Even a zero-duration Job completes through an eligible Tick.
 
 In Studio, choose **Board → Manual** and use **Tick** to advance the temporary game. [Guide](studio/board.md).
+
+## Transfer Counter
+
+An Outcome that copies one Counter's current value and bounds to the successor created by an earlier Replace in the same plan. It can give the new Item a Counter absent from its Initial Counters.
+
+In Studio, choose **Create outcome → Transfer Counter** after Replace. [Guide](studio/counters.md#transfer-through-a-transformation).
 
 ## Transition
 

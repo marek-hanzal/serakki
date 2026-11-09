@@ -21,6 +21,8 @@ Serakki is a game of [Items](glossary.md#item), places, and surprising interacti
 | Build a specific mechanic | [Examples](studio/patterns.md) |
 | Inspect and share a finished world | [Testing, Export, and Build](studio/inspect-and-build.md) |
 
+[Explore the Mini examples](studio/patterns.md#from-serakki-mini) for a reusable pitcher, a finite deposit, equipment changes and more.
+
 ## Try a mechanic
 
 - **A lever opens a door.** [Connect a player action to a conditional Interval.](studio/examples/lever-door.md)

@@ -171,6 +171,30 @@
 					{
 						"slug": "studio/examples/workshop-only",
 						"title": "A workbench needs a workshop"
+					},
+					{
+						"slug": "studio/examples/finite-deposit",
+						"title": "Mine a finite deposit"
+					},
+					{
+						"slug": "studio/examples/dwarf-pickaxe",
+						"title": "Equip a dwarf and keep its health"
+					},
+					{
+						"slug": "studio/examples/workbench-saw",
+						"title": "Pause a workbench when its saw leaves"
+					},
+					{
+						"slug": "studio/examples/mine-lantern",
+						"title": "Light the way to a mine cart"
+					},
+					{
+						"slug": "studio/examples/pumpkin-field",
+						"title": "Plant seeds and grow a pumpkin field"
+					},
+					{
+						"slug": "studio/examples/pitcher-and-hedge",
+						"title": "Water a hedge with a reusable pitcher"
 					}
 				]
 			}

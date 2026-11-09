@@ -35,6 +35,12 @@ A ticket carrying Units can own the Interval instead: require Units ≥ 1, Order
 
 A persistent automation marker may gate the factory Interval without being consumed. Each eligible pulse is a new attempt; a continuously present marker permits repeated starts. A single-use ticket may instead Order and Remove itself in the same plan, so refusal preserves it and success consumes it.
 
+## See it in Mini
+
+In Mini's **The Order Workshop**, **Order Desk** creates a **Workshop Order Ticket**. The ticket's one-second [Interval](../glossary.md#interval) requires the desk nearby. It Orders **Workshop Oven**'s eight-second **Roast a Skewer** recipe, then Removes itself. The other recipe has the same title and takes two seconds. Each has its own recipe identity.
+
+Try one oven without a **Workshop Ready Sign** and another with a sign next to it. The ticket waits if no oven can start. Give the marked oven an **Workshop Apple Skewer** and it can accept the next attempt, even if the unmarked oven is closer. The successful start spends the ingredient and ticket. Remove the sign during work to pause the oven through [Run while](../glossary.md#run-while), then restore it to finish.
+
 ## How a recipient is chosen
 
 [Order](../glossary.md#order) tries captured candidates nearest first, counting a diagonal as one step, just like [Search area](../glossary.md#search-area). Equal distances use [Board](../glossary.md#board) row, column and stable Item identity. Busy or [held Items](../glossary.md#held-item), failed [Available](../glossary.md#available) or [Run while](../glossary.md#run-while), or incomplete inputs make it try another candidate. It stops at the first successful start. **[Visible](../glossary.md#visible)** controls presentation; hidden recipes can still run when their start requirements pass.

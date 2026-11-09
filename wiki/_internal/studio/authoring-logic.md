@@ -38,13 +38,13 @@ Read `urn:serakki:schema:mcp:edit-item-sections-input` through `schema` before w
 
 Omitted sections and peer definitions are preserved. A `replace.value` replaces the **entire selected definition**: omitted optional fields are removed, and canonical defaults apply. Nested arrays/objects in that definition are complete values. Use `delete` or `clear` to remove collections or capabilities. Deleting the final optional collection entry leaves `[]`. Use ordinary `edit_item` to enable Production or intentionally replace/clear a whole top-level field.
 
-Read/change one Counter without echoing its peers:
+Read/change one Initial Counter assignment without echoing its peers. Rename the catalogue identity through `edit_project`.
 
 ```js
 const current = jsonDocument(await item_section_read({ itemUid, section: 'counters', uid: counterUid }));
 const response = await edit_item_sections({ input: JSON.stringify({
   itemUid, token: current.token,
-  operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, title: 'Energy' } }]
+  operations: [{ operation: 'replace', section: 'counters', value: { ...current.value, initial: 3 } }]
 }) });
 if (response.isError) throw new Error('Counter edit failed');
 const token = response.structuredContent.token;

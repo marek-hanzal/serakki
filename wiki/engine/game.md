@@ -11,7 +11,7 @@
 | Open [Production](../glossary.md#production) | Choose a recipe and bring its ingredients into reach. |
 | Use a portal or container | Enter another [Space](../glossary.md#space) or that container’s [Inventory](../glossary.md#inventory). |
 
-Items can also act on their own: grow fruit, wander, change form, or react to light and nearby objects.
+Items can also act on their own: grow fruit, wander, change form, or react to the time of day and nearby objects.
 
 While you [hold an Item](../glossary.md#held-item), it still occupies its starting cell. Other actions cannot spend or change it until you release it. Its work can advance, but completion waits; its timer pulses are skipped without catching up later. Items inside its existing Inventory keep running.
 
