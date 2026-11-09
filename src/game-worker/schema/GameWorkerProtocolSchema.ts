@@ -545,12 +545,6 @@ const operationSchema = z.discriminatedUnion("op", [
 				.strict(),
 		})
 		.strict(),
-	z
-		.object({
-			op: z.literal("diagnostics.capture"),
-			payload: emptySchema,
-		})
-		.strict(),
 ]);
 
 const diagnosticCaptureSchema = z
@@ -873,12 +867,6 @@ const resultSchema = z.discriminatedUnion("op", [
 			value: emptySchema,
 		})
 		.strict(),
-	z
-		.object({
-			op: z.literal("diagnostics.capture"),
-			value: diagnosticCaptureSchema.nullable(),
-		})
-		.strict(),
 ]);
 const headerFields = {
 	protocol: z.literal(1),
@@ -1097,7 +1085,6 @@ export namespace GameWorkerProtocolSchema {
 	export type Open = z.infer<typeof openSchema>;
 	export type Session = z.infer<typeof sessionSchema>;
 	export type Control = z.infer<typeof controlSchema>;
-	export type Playback = z.infer<typeof playbackSchema>;
 	export type Limits = z.infer<typeof limitsSchema>;
 	export type ViewSelection = z.infer<typeof viewSelectionSchema>;
 	export type DetailSelection = z.infer<typeof detailSelectionSchema>;

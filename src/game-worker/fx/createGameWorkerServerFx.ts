@@ -87,7 +87,6 @@ const queryFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			"studio.productionStatus",
 			"studio.inspectState",
 			"save.validate",
-			"diagnostics.capture",
 			() => true,
 		)
 		.otherwise(() => false);
@@ -184,12 +183,10 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 	postMessageFn,
 	readRustShadowTransportFn,
 	readPerformancePortFn,
-	reportRustShadowFn = (report) => console.info("[serakki:rust-shadow]", report),
 }: {
 	readonly postMessageFn: (message: GameWorkerProtocolSchema.Type) => void;
 	readonly readRustShadowTransportFn?: () => RustShadowTransport | undefined;
 	readonly readPerformancePortFn?: () => MessagePort | undefined;
-	readonly reportRustShadowFn?: (report: createGameWorkerShadowFx.Report) => void;
 }) {
 	const ownerScope = yield* Scope.make();
 	const runFn = yield* FiberSet.makeRuntime<never, void, never>().pipe(Scope.provide(ownerScope));
@@ -600,7 +597,7 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 					initial: payload.initial,
 					preferences: payload.preferences,
 					sessionId,
-					reportFn: reportRustShadowFn,
+					reportFn: (report) => console.info("[serakki:rust-shadow]", report),
 					recordAdvanceFn: performance?.recordRustFn,
 				});
 				yield* Scope.addFinalizer(ownerScope, Effect.sync(shadow.closeFn));
@@ -994,16 +991,6 @@ export const createGameWorkerServerFx = Effect.fn("createGameWorkerServerFx")(fu
 								value: {},
 							};
 						}),
-				)
-				.with(
-					{
-						op: "diagnostics.capture",
-					},
-					({ op }) =>
-						Effect.sync(() => ({
-							op,
-							value: diagnostics?.captureFn() ?? null,
-						})),
 				)
 				.with(
 					{

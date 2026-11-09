@@ -140,7 +140,6 @@ export const createGameWorkerClientFixture = ({
 		setInteractionTargetFn: () => undefined,
 		setPauseReasonFn: vi.fn(() => Promise.resolve()),
 		setSimulationModeFn: vi.fn(() => Promise.resolve()),
-		waitForSequenceFn: () => Promise.resolve("applied"),
 		failStopFn: vi.fn(),
 		closeFn: vi.fn(() => Promise.resolve()),
 	};

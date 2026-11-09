@@ -34,8 +34,7 @@ export namespace runGameWorkerOperationFx {
 				| "playback.set"
 				| "view.set"
 				| `interaction.${string}`
-				| `save.${string}`
-				| `diagnostics.${string}`;
+				| `save.${string}`;
 		}
 	>;
 	export type Result = Extract<
@@ -53,7 +52,7 @@ export namespace runGameWorkerOperationFx {
 		readonly config: GameConfig;
 		readonly operation: Operation;
 		readonly context: Context;
-		readonly onCommitFn?: () => boolean;
+		readonly onCommitFn: () => boolean;
 	}
 }
 
@@ -198,7 +197,7 @@ export const runGameWorkerOperationFx = Effect.fn("runGameWorkerOperationFx")(fu
 	config,
 	operation,
 	context,
-	onCommitFn = () => true,
+	onCommitFn,
 }: runGameWorkerOperationFx.Props) {
 	const { runtime, sequence: readSequence } = session.getTransitionSnapshotFn();
 	if (

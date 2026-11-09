@@ -118,6 +118,7 @@ const withSessionFn = async (
 					config: prepared,
 					operation,
 					context: selectedContext,
+					onCommitFn: () => true,
 				});
 			}),
 		);

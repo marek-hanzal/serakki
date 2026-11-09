@@ -48,7 +48,6 @@ export interface GameWorkerClient {
 		owner?: object,
 	) => Promise<void>;
 	readonly setSimulationModeFn: (mode: "automatic" | "manual") => Promise<void>;
-	readonly waitForSequenceFn: (sequence: number) => Promise<"applied" | "retired">;
 	readonly failStopFn: (source: "presentation" | "host", cause: unknown) => void;
 	readonly closeFn: (save: "flush" | "discard") => Promise<void>;
 }

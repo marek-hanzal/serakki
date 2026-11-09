@@ -62,7 +62,6 @@ const needsObservationFn = (op: GameWorkerProtocolSchema.Operation["op"]) =>
 			"studio.productionStatus",
 			"studio.inspectState",
 			"save.validate",
-			"diagnostics.capture",
 			"studio.boardText",
 			() => true,
 		)
@@ -138,7 +137,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 	let diagnosticReceived = false;
 	const observers = new Set<{
 		sequence: number;
-		resolveFn: (result: "applied" | "retired") => void;
+		resolveFn: () => void;
 	}>();
 	let detailWatch: {
 		watchId: number;
@@ -179,7 +178,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		else interactionTargetTimer ??= setTimeout(flushInteractionTargetFn, remainingMs);
 	};
 	const retireObserversFn = () => {
-		for (const observer of observers) observer.resolveFn("retired");
+		for (const observer of observers) observer.resolveFn();
 		observers.clear();
 		if (detailWatch !== null) {
 			detailWatch.rejectFn({
@@ -241,9 +240,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		}
 		pending.clear();
 	};
-	const waitForSequenceFn = (sequence: number): Promise<"applied" | "retired"> => {
-		if (view !== undefined && view.throughSequence >= sequence)
-			return Promise.resolve("applied");
+	const waitForSequenceFn = (sequence: number): Promise<void> => {
+		if (view !== undefined && view.throughSequence >= sequence) return Promise.resolve();
 		if (
 			// biome-ignore lint/plugin/review-long-condition: A presentation request retires if the client loses admission or the worker independently reports a terminal lifecycle.
 			!active ||
@@ -252,8 +250,8 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			status?.lifecycle === "closing" ||
 			status?.lifecycle === "closed"
 		)
-			return Promise.resolve("retired");
-		return new Promise((resolveFn) => {
+			return Promise.resolve();
+		return new Promise<void>((resolveFn) => {
 			observers.add({
 				sequence,
 				resolveFn,
@@ -471,7 +469,7 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 		]) {
 			if (view.throughSequence < observer.sequence) continue;
 			observers.delete(observer);
-			observer.resolveFn("applied");
+			observer.resolveFn();
 		}
 		// The protocol cache is complete before ACK; display listeners cannot hold its credit hostage.
 		postFn({
@@ -926,7 +924,6 @@ export const createGameWorkerClientFx = Effect.fn("createGameWorkerClientFx")(fu
 			playbackRevision += 1;
 			return pumpPlaybackFn();
 		},
-		waitForSequenceFn,
 		failStopFn,
 		closeFn,
 	} satisfies GameWorkerClient;

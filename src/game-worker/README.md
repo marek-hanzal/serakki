@@ -58,7 +58,7 @@ operation discriminator; no result is inferred from arrival order.
 | `studio.resetSpace` | Atomic reset of one exact initialized Space |
 | `interaction.start`, `interaction.execute`, `interaction.cancel` | Capture one source and Item hold, execute a pending or direct intent, or release it |
 | `board.read`, `studio.instances`, `studio.productionStatus`, `studio.inspectState`, `studio.boardText` | Explicit pinned tool reads, never a UI Runtime subscription |
-| `save.flush`, `save.manual`, `save.validate`, `diagnostics.capture` | Durable save request, restore admission or on-demand diagnostic snapshot |
+| `save.flush`, `save.manual`, `save.validate` | Durable save requests and restore admission |
 
 UI Board/Detail origin is checked once when the server admits the intent. Closing its
 watch or panel cannot revoke an already accepted mutation; its UI operation outlives
