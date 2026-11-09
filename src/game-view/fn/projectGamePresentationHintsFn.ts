@@ -41,6 +41,24 @@ export const projectGamePresentationHintsFn = ({
 			)
 			.with(
 				{
+					kind: "material-consumed",
+				},
+				({ sourceItemUid, ...hint }) => {
+					if (
+						previous.space !== current.space ||
+						!previous.actors.some(
+							(actor) =>
+								actor.id === hint.sourceItemId && actor.itemUid === sourceItemUid,
+						) ||
+						current.actors.some(({ id }) => id === hint.sourceItemId) ||
+						!current.actors.some(({ id }) => id === hint.ownerItemId)
+					)
+						return undefined;
+					return hint;
+				},
+			)
+			.with(
+				{
 					kind: "move-contact",
 				},
 				(fact) => {

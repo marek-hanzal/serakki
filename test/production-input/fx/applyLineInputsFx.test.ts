@@ -52,6 +52,7 @@ it("retires leaves in allocation order with exact terminal facts, Default cleanu
 					spaceUid: "home",
 				}),
 				sourceItemId: itemId,
+				ownerItemId: fixture.owner.id,
 				itemUid: "water",
 				sourceLocation: fixture.materials.find((item) => item.id === itemId)?.location,
 			},

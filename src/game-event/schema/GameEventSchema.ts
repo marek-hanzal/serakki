@@ -150,6 +150,7 @@ const itemConsumedEventSchema = z
 		]),
 		space: IdSchema.describe("The physical Space where this event occurred."),
 		sourceItemId: IdSchema,
+		ownerItemId: IdSchema,
 		itemUid: IdSchema,
 		sourceLocation: BoardLocationSchema,
 	})

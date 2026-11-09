@@ -23,6 +23,67 @@ import {
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / snapshot ownership", () => {
+	it("releases a consumed material immediately and retires its outgoing slide on rebase", () => {
+		const material = createItem("runtime:material", boardLocation);
+		const owner = createItem("runtime:job-owner", {
+			...boardLocation,
+			position: {
+				x: 2,
+				y: 1,
+			},
+		});
+		const source = createActor(material);
+		const target = createActor(owner);
+		const pose = {
+			x: 200,
+			y: 120,
+			size: 80,
+		};
+		const harness = createReconcilerHarness({
+			actor: source,
+			pose,
+		});
+		Effect.runSync(harness.store.setActorFx(target));
+		projectionState.main = [
+			owner,
+		];
+		Effect.runSync(
+			harness.reconciler.reconcileFx(
+				transition(2, [
+					{
+						type: GameEventEnumSchema.enum.ItemConsumed,
+						space: boardLocation.space,
+						sourceItemId: material.id,
+						ownerItemId: owner.id,
+						itemUid: material.itemUid,
+						sourceLocation: material.location,
+					},
+				]),
+			),
+		);
+		const [departure] = harness.disappears;
+		if (departure === undefined) throw new Error("Expected a material departure.");
+		expect(harness.canonicalItems.has(material.id)).toBe(false);
+		expect(harness.actors.has(material.id)).toBe(false);
+		expect(harness.store.exitingActors.has(source)).toBe(true);
+		expect(source.interactive).toBe(false);
+		expect(source.container.parent).toBe(harness.transientActorLayer);
+		expect(departure.actor).toBe(source);
+		expect(departure.slideTo).toMatchObject({
+			x: pose.x,
+			y: pose.y,
+		});
+		expect(harness.travels).toHaveLength(0);
+		Effect.runSync(harness.reconciler.reconcileFx(transition(3)));
+		expect(harness.disappears).toHaveLength(1);
+		Effect.runSync(harness.reconciler.hydrateFx(transition(4)));
+		expect(source.closed).toBe(true);
+		expect(harness.store.exitingActors.size).toBe(0);
+		departure.onCompleteFn();
+		expect(harness.actors.get(owner.id)).toBe(target);
+		expect(target.closed).toBe(false);
+	});
+
 	it("travels a Move interaction source before crossfading its replaced target across later publications", () => {
 		const source = createItem("runtime:wolf", boardLocation);
 		const targetLocation = {

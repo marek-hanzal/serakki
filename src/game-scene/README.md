@@ -119,8 +119,10 @@ authored Material or Engine state.
   that birth relationship also crossfades. A replacement or output admitted with a departure
   survives later publications without cutting its flight or crossfade. A newly claimed former
   slot still retires obsolete departure feedback.
-  Material consumption retires the existing Board actor through ordinary departure feedback;
-  there is no delivery identity, flight generation or storage destination to reconstruct.
+- A paid Production start removes its materials immediately. A visible departing material can
+  slide and fade toward its exact consumer's cell on the same Board. Only the exiting visual
+  remains during the slide. Move contacts and same-slot replacements keep their existing
+  choreography. Departures without an admitted target use the ordinary fade.
 - Move keeps the same actor and uses a short hop along the placement arc for each visible step.
   When Move interacts with an occupied cell, its actor lands at the target before the target's
   ordinary Apply/Receive replacement or departure begins. A surviving actor then hops to its

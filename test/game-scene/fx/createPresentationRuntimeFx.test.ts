@@ -95,6 +95,47 @@ const harness = () => {
 };
 
 describe("scene presentation requests", () => {
+	it("slides a disappearing actor along the Board and settles only after its pose lands", () => {
+		const scene = harness();
+		const actor = scene.createActor("runtime:consumed");
+		const completed = vi.fn();
+		Effect.runSync(
+			scene.presentation.disappearFx({
+				actor,
+				slideTo: {
+					x: 120,
+					y: 60,
+				},
+				onCompleteFn: completed,
+			}),
+		);
+		const [fade, shrink, slide] = scene.tweens;
+		if (fade === undefined || shrink === undefined || slide === undefined)
+			throw new Error("Expected the material departure tweens.");
+		fade.updateFn(0.5);
+		slide.updateFn(0.5);
+		expect(actor.interactive).toBe(false);
+		expect(actor.container.position).toMatchObject({
+			x: 60,
+			y: 30,
+			z: 0,
+		});
+		expect(actor.opacity).toBe(0.5);
+		fade.completeFn();
+		shrink.completeFn();
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
+		expect(completed).not.toHaveBeenCalled();
+		slide.updateFn(1);
+		slide.completeFn();
+		expect(actor.container.position).toMatchObject({
+			x: 120,
+			y: 60,
+			z: 0,
+		});
+		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
+		expect(completed).toHaveBeenCalledOnce();
+	});
+
 	it("rebinds pending pop readiness to the current visual and admits hits after both channels settle", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:loading", false);

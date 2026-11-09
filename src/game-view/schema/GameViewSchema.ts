@@ -242,6 +242,14 @@ const hintSchema = z.discriminatedUnion("kind", [
 	z
 		.object({
 			...hintFields,
+			kind: z.literal("material-consumed"),
+			sourceItemId: IdSchema,
+			ownerItemId: IdSchema,
+		})
+		.strict(),
+	z
+		.object({
+			...hintFields,
 			kind: z.literal("move-contact"),
 			source: z
 				.object({

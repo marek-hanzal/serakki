@@ -230,11 +230,13 @@ fn assert_start_events(events: &[GameEvent], job: &Job) {
         .filter_map(|event| {
             if let GameEvent::ItemConsumed {
                 source_item_id,
+                owner_item_id,
                 space,
                 ..
             } = event
             {
                 assert_eq!(space, HOME);
+                assert_eq!(owner_item_id, &job.owner_item_id);
                 Some(source_item_id.as_str())
             } else {
                 None

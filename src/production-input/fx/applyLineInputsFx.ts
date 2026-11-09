@@ -61,6 +61,7 @@ export const applyLineInputsFx = Effect.fnUntraced(function* ({
 				type: "item:consumed",
 				space: item.location.space,
 				sourceItemId: item.id,
+				ownerItemId,
 				itemUid: item.item.uid,
 				sourceLocation: item.location,
 			});

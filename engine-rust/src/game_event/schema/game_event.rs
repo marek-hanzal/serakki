@@ -98,6 +98,7 @@ pub enum GameEvent {
     ItemConsumed {
         space: String,
         source_item_id: String,
+        owner_item_id: String,
         item_uid: String,
         source_location: BoardLocation,
     },

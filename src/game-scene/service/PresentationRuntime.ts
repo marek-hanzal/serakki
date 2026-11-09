@@ -26,6 +26,7 @@ export interface PresentationRuntime {
 	}) => Effect.Effect<void, never, never>;
 	readonly disappearFx: (props: {
 		readonly actor: TileActor;
+		readonly slideTo?: Pick<PresentationRuntime.Target, "x" | "y">;
 		readonly onCompleteFn: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly crossfadeFx: (props: {

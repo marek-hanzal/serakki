@@ -165,6 +165,7 @@ pub fn apply_inputs(
             draft.facts.push(EngineFact::Event(GameEvent::ItemConsumed {
                 space: item.location.space.clone(),
                 source_item_id: item.id.clone(),
+                owner_item_id: plan.owner_item_id.clone(),
                 item_uid: item.item_uid.clone(),
                 source_location: item.location.clone(),
             }));

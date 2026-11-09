@@ -1,8 +1,17 @@
 import { Effect } from "effect";
+import { match, P } from "ts-pattern";
 import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { GameWorkerProtocolSchema } from "~/game-worker/schema/GameWorkerProtocolSchema";
 import { createGameWorkerServerFixtureFx } from "~test/game-worker/support/createGameWorkerServerFixtureFx";
 import { createLineRuntimeAdmissionConfigFx } from "~test/production-job/fx/LineRuntimeAdmission.test/fixture";
+
+type View = Extract<
+	GameWorkerProtocolSchema.Type,
+	{
+		kind: "view";
+	}
+>;
 
 it("keeps live Available rejection recoverable and opens Detail until admission recovers", async () => {
 	const source = await Effect.runPromise(createLineRuntimeAdmissionConfigFx());
@@ -52,6 +61,38 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		const board = before.value.value.board;
 		const actor = board.actors.find(({ itemUid }) => itemUid === "owner");
 		if (actor === undefined) throw new Error("Missing Board owner.");
+		const material = board.actors.find(({ itemUid }) => itemUid === "water");
+		if (material === undefined) throw new Error("Missing Board material.");
+		await fixture.requestFn({
+			op: "view.set",
+			payload: {
+				viewRevision: 1,
+				boardObservationRevision: 1,
+				detail: null,
+			},
+		});
+		const { frame: observed } = await fixture.waitFn(
+			(message): message is View =>
+				message.kind === "view" && message.frame.viewRevision === 1,
+		);
+		const observedBoard = match(observed)
+			.with(
+				{
+					mode: "snapshot",
+				},
+				({ board }) => board,
+			)
+			.with(
+				{
+					board: {
+						kind: "replace",
+						value: P.select(),
+					},
+				},
+				(board) => board,
+			)
+			.otherwise(() => null);
+		expect(observedBoard?.actors).toContainEqual(material);
 		const boardOrigin = {
 			kind: "board",
 			boardEpoch: board.boardEpoch,
@@ -108,6 +149,13 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 		});
 		expect(after).toEqual(before);
 		expect(
+			fixture.messages.some(
+				(message) =>
+					message.kind === "view" &&
+					message.frame.hints.some(({ kind }) => kind === "material-consumed"),
+			),
+		).toBe(false);
+		expect(
 			fixture.messages.filter((message) => message.kind === "status").at(-1),
 		).toMatchObject({
 			control: {
@@ -139,6 +187,22 @@ it("keeps live Available rejection recoverable and opens Detail until admission 
 				productionUid,
 			},
 		});
+		const { frame: paid } = await fixture.waitFn(
+			(message): message is View =>
+				message.kind === "view" &&
+				message.frame.mode === "update" &&
+				message.frame.board?.kind === "patch" &&
+				message.frame.board.actors?.remove.includes(material.id) === true,
+		);
+		expect(paid.hints.filter(({ kind }) => kind === "material-consumed")).toEqual([
+			{
+				kind: "material-consumed",
+				sequence: paid.throughSequence,
+				space: board.space,
+				sourceItemId: material.id,
+				ownerItemId: actor.id,
+			},
+		]);
 	} finally {
 		await fixture.disposeFn();
 	}

@@ -33,7 +33,15 @@ export namespace captureGamePresentationFactsFn {
 				{
 					kind: "audio" | "production-started";
 				}
-		  >;
+		  >
+		| (Extract<
+				GameViewSchema.Hint,
+				{
+					kind: "material-consumed";
+				}
+		  > & {
+				readonly sourceItemUid: string;
+		  });
 	export interface Result {
 		readonly facts: readonly Fact[];
 		readonly overflow: boolean;
@@ -86,6 +94,19 @@ export const captureGamePresentationFactsFn = ({
 								productionUid: event.productionUid,
 							}
 						: undefined,
+			)
+			.with(
+				{
+					type: "item:consumed",
+				},
+				(event) => ({
+					kind: "material-consumed",
+					sequence: transition.sequence,
+					space: event.space,
+					sourceItemId: event.sourceItemId,
+					ownerItemId: event.ownerItemId,
+					sourceItemUid: event.itemUid,
+				}),
 			)
 			.with(
 				{

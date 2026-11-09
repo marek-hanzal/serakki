@@ -669,10 +669,23 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				readonly pose: PresentationRuntime.Target;
 			}
 		>();
+		const materialOwnerBySource = new Map<string, string>();
 		const popAtDestination = new Set<string>();
 		if (present) {
-			// Only actors already visible can anchor a contact hint.
 			for (const hint of transition.hints) {
+				if (
+					isMatching(
+						{
+							kind: "material-consumed",
+							space: transition.board.space,
+						},
+						hint,
+					)
+				) {
+					materialOwnerBySource.set(hint.sourceItemId, hint.ownerItemId);
+					continue;
+				}
+				// Only actors already visible can anchor a contact hint.
 				if (
 					!isMatching(
 						{
@@ -904,14 +917,27 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				continue;
 			}
 			yield* releaseActorFx(actor);
-			if (!present || !paired.has(actor)) {
-				if (present) {
-					yield* presentation.disappearFx({
-						actor,
-						onCompleteFn: () => destroyReleasedActorFn(actor),
-					});
-				} else yield* destroyReleasedActorFx(actor);
+			if (!present) {
+				yield* destroyReleasedActorFx(actor);
+				continue;
 			}
+			if (paired.has(actor) || actor.closed) continue;
+			const ownerId = materialOwnerBySource.get(actor.item.id);
+			const owner = ownerId === undefined ? undefined : nextById.get(ownerId);
+			const slideTo =
+				owner !== undefined && owner.location.space === actor.item.location.space
+					? yield* surface.readActorPoseFx(owner)
+					: null;
+			if (slideTo !== null) surface.transientActorLayer.add(actor.container);
+			yield* presentation.disappearFx({
+				actor,
+				...(slideTo === null
+					? {}
+					: {
+							slideTo,
+						}),
+				onCompleteFn: () => destroyReleasedActorFn(actor),
+			});
 		}
 		for (const [sourceId, contacts] of contactsBySource) {
 			if (!freshMoveSources.has(sourceId)) continue;

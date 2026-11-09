@@ -24,6 +24,7 @@ interface TravelArc {
 
 const enterDurationMs = 160;
 const exitDurationMs = 130;
+const consumptionDurationMs = 300;
 const crossfadeDurationMs = 500;
 
 /** One owner for replaceable gameplay feedback; rendering and engine truth stay elsewhere. */
@@ -444,26 +445,38 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				disappearFx: Effect.fn("PresentationRuntime.disappearFx")(function* ({
 					actor,
 					onCompleteFn,
+					slideTo,
 				}) {
+					const channels = slideTo === undefined ? 2 : 3;
+					const durationMs =
+						slideTo === undefined ? exitDurationMs : consumptionDurationMs;
 					const request = yield* beginFx(
 						[
 							{
 								actor,
 								kind: "lifecycle",
 							},
+							...(slideTo === undefined
+								? []
+								: [
+										{
+											actor,
+											kind: "pose" as const,
+										},
+									]),
 						],
-						2,
+						channels,
 					);
 					if (request === null) return;
 					actor.interactive = false;
-					let completeChannels = 0;
+					let remainingChannels = channels;
 					const finishFn = () => {
-						if (++completeChannels === 2) completeFn(request, onCompleteFn);
+						if (--remainingChannels === 0) completeFn(request, onCompleteFn);
 					};
 					yield* animator.animateFx({
 						actor,
 						channel: "lifecycle-opacity",
-						durationMs: exitDurationMs,
+						durationMs,
 						onCompleteFn: finishFn,
 						ownerKey: request.keys[0],
 						toAlpha: 0,
@@ -471,10 +484,27 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					yield* animator.animateFx({
 						actor,
 						channel: "lifecycle-scale",
-						durationMs: exitDurationMs,
+						durationMs,
 						onCompleteFn: finishFn,
 						ownerKey: request.keys[1],
 						toScale: 0.8,
+					});
+					if (slideTo === undefined) return;
+					const { x, y } = actor.container.position;
+					const scale = actor.container.scale.x;
+					const dx = slideTo.x + actor.grabOffset.x * scale - x;
+					const dy = slideTo.y + actor.grabOffset.y * scale - y;
+					yield* animator.animateFx({
+						actor,
+						channel: "pose",
+						durationMs,
+						onCompleteFn: finishFn,
+						ownerKey: request.keys[2],
+						readPoseFn: (progress) => ({
+							scale,
+							x: x + dx * progress,
+							y: y + dy * progress,
+						}),
 					});
 				}),
 				crossfadeFx: Effect.fn("PresentationRuntime.crossfadeFx")(function* ({
