@@ -9,7 +9,6 @@ export const readStaleProjectReadResultFn = (
 		readonly name: string;
 		readonly arguments: Record<string, unknown>;
 	},
-	message = "Project publication changed. Run discovery again.",
 ): CallToolResult | undefined => {
 	if (expected === undefined || expected === current) return undefined;
 	return {
@@ -17,7 +16,7 @@ export const readStaleProjectReadResultFn = (
 		content: [
 			{
 				type: "text",
-				text: `${message}\nRestart: ${formatMcpToolCallFn(restart)}`,
+				text: `Project publication changed. Run discovery again.\nRestart: ${formatMcpToolCallFn(restart)}`,
 			},
 		],
 		structuredContent: {

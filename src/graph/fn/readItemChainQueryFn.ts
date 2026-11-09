@@ -1,11 +1,7 @@
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 
 /** Authored-consequence policy for Studio Chain. */
-export const readItemChainQueryFn = (
-	itemUid: string,
-	maxDepth = 5,
-	detail: "summary" | "full" = "full",
-): GraphQuerySchema.Type => ({
+export const readItemChainQueryFn = (itemUid: string, maxDepth: number): GraphQuerySchema.Type => ({
 	kind: "traverse",
 	from: `item:${itemUid}`,
 	direction: "out",
@@ -28,7 +24,7 @@ export const readItemChainQueryFn = (
 		"space-item",
 	],
 	maxDepth,
-	detail,
+	detail: "full",
 	limit: 100,
 	maxExpansions: 10000,
 	timeoutMs: 1000,

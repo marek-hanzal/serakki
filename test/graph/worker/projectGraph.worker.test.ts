@@ -95,7 +95,7 @@ it("runs the browser-bundled graph worker with the same canonical answers as Nod
 
 		for (const query of [
 			readItemConnectionQueryFn("A", "all"),
-			readItemChainQueryFn("A"),
+			readItemChainQueryFn("A", 5),
 			GraphQuerySchema.parse({
 				kind: "connections",
 				from: "item:B",
