@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
-import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { holdItemFx } from "~/item-interaction/fx/holdItemFx";
 import { createInteractionTestConfig } from "~test/item-apply-receive/support/createInteractionTestConfig";
 
@@ -23,18 +23,33 @@ export const moveFx = (itemId: string) =>
 				itemId,
 				runtime,
 			});
-			const moved = yield* applyMoveOutcomeFx({
+			const applied = yield* applyOutcomeTableFx({
 				runtime,
 				outcome: {
-					type: "move",
-					ownerItemId: itemId,
-					ownerItemUid: subject.item.uid,
+					origin: subject.location,
+					placementOrigin: subject.location,
+					outcome: [
+						{
+							type: "move",
+							ownerItemId: subject.id,
+							ownerItemUid: subject.item.uid,
+						},
+					],
 				},
 			});
+			if (applied.type === "block") return yield* Effect.fail(applied.error);
 			return [
 				undefined,
-				moved.runtime,
-				moved.facts,
+				applied.runtime,
+				applied.effects.length === 0
+					? []
+					: [
+							{
+								type: "outcome:applied" as const,
+								originItemId: subject.id,
+								effects: applied.effects,
+							},
+						],
 			] as const;
 		}),
 	);

@@ -60,12 +60,14 @@ import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorF
 import { ItemQueryCandidatesFx } from "~/item-query/context/ItemQueryCandidatesFx";
 import { isSpaceCellFn } from "~/space/fn/isSpaceCellFn";
 
-/** One invocation uses its authored destination and plans once, then admits one step or one captured interaction. */
-export const applyMoveOutcomeFx: (props: {
+interface MoveOutcomeProps {
 	readonly outcome: ResolvedOutcome.Move;
 	readonly runtime: RuntimeSchema.Type;
-	readonly admitMoveFx?: Effect.Effect<boolean>;
-}) => Effect.Effect<
+	readonly admitMoveFx: Effect.Effect<boolean>;
+}
+
+/** One invocation uses its authored destination and plans once, then admits one step or one captured interaction. */
+export const applyMoveOutcomeFx: (props: MoveOutcomeProps) => Effect.Effect<
 	RuntimeFactResult,
 	MoveOutcomeError,
 	GameConfigFx | RuntimeFx | OutcomeRuntimeFx
@@ -73,11 +75,7 @@ export const applyMoveOutcomeFx: (props: {
 	outcome,
 	runtime,
 	admitMoveFx,
-}: {
-	readonly outcome: ResolvedOutcome.Move;
-	readonly runtime: RuntimeSchema.Type;
-	readonly admitMoveFx?: Effect.Effect<boolean>;
-}) {
+}: MoveOutcomeProps) {
 	const runtimeItemIndex = Option.getOrUndefined(yield* Effect.serviceOption(RuntimeItemIndexFx));
 	const ownerIndex =
 		runtimeItemIndex?.findSlotFn(runtime.items, outcome.ownerItemId) ??
@@ -90,7 +88,7 @@ export const applyMoveOutcomeFx: (props: {
 		};
 	yield* assertItemAvailableFx(owner);
 	const source = owner;
-	if (admitMoveFx !== undefined && !(yield* admitMoveFx))
+	if (!(yield* admitMoveFx))
 		return {
 			runtime,
 			facts: [],

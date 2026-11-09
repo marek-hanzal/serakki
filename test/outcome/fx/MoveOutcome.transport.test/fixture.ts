@@ -16,7 +16,7 @@ import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { applyMoveOutcomeFx } from "~/outcome/fx/applyMoveOutcomeFx";
+import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 
 export const createConfigFn = (
@@ -197,18 +197,33 @@ export const applyFx = modifyRuntimeFx((runtime) =>
 			itemId: "moving",
 			runtime,
 		});
-		const moved = yield* applyMoveOutcomeFx({
+		const applied = yield* applyOutcomeTableFx({
 			runtime,
 			outcome: {
-				type: "move",
-				ownerItemId: subject.id,
-				ownerItemUid: subject.item.uid,
+				origin: subject.location,
+				placementOrigin: subject.location,
+				outcome: [
+					{
+						type: "move",
+						ownerItemId: subject.id,
+						ownerItemUid: subject.item.uid,
+					},
+				],
 			},
 		});
+		if (applied.type === "block") return yield* Effect.fail(applied.error);
 		return [
-			moved,
-			moved.runtime,
-			moved.facts,
+			undefined,
+			applied.runtime,
+			applied.effects.length === 0
+				? []
+				: [
+						{
+							type: "outcome:applied" as const,
+							originItemId: subject.id,
+							effects: applied.effects,
+						},
+					],
 		] as const;
 	}),
 );

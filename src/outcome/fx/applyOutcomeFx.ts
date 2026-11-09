@@ -23,7 +23,7 @@ export namespace applyOutcomeFx {
 		readonly outcome: Exclude<ResolvedOutcome, ResolvedOutcome.Counter>;
 		readonly origin: BoardLocationSchema.Type;
 		readonly runtime: RuntimeSchema.Type;
-		readonly admitMoveFx?: Effect.Effect<boolean>;
+		readonly admitMoveFx: Effect.Effect<boolean>;
 		readonly replacement?: ReplacementCounterSource;
 	}
 
