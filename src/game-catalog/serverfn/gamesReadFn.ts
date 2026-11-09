@@ -24,13 +24,7 @@ export const gamesReadFn = createServerFn({
 					if (backendRequest.isClientActiveFn()) return loaded;
 					yield* games.releaseResourcesFx(
 						clientId,
-						loaded.flatMap(({ resourceSessionId }) =>
-							resourceSessionId === undefined
-								? []
-								: [
-										resourceSessionId,
-									],
-						),
+						loaded.map(({ resourceSessionId }) => resourceSessionId),
 					);
 				});
 				if (files === undefined)

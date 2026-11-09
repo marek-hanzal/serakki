@@ -80,17 +80,10 @@ export const HttpBackendLayer = Layer.unwrap(
 			projectLayer,
 		);
 		const studioLayer = Layer.mergeAll(
-			events === undefined
-				? Layer.empty
-				: Layer.mergeAll(
-						Layer.effect(
-							StudioProjectDirectories,
-							createHttpStudioProjectDirectoriesFx,
-						),
-						Layer.effect(StudioBuildRepository, createHttpStudioBuildRepositoryFx),
-						Layer.effect(StudioResourceFiles, createHttpStudioResourceFilesFx),
-						Layer.effect(StudioMcp, createHttpStudioMcpFx(events)),
-					),
+			Layer.effect(StudioProjectDirectories, createHttpStudioProjectDirectoriesFx),
+			Layer.effect(StudioBuildRepository, createHttpStudioBuildRepositoryFx),
+			Layer.effect(StudioResourceFiles, createHttpStudioResourceFilesFx),
+			Layer.effect(StudioMcp, createHttpStudioMcpFx(events)),
 		).pipe(Layer.provideMerge(StudioSessionLayer), Layer.provideMerge(dataLayer));
 		const installedLayer = InstalledGameLayer((effect) => RendererRuntime.runSync(effect)).pipe(
 			Layer.provideMerge(dataLayer),

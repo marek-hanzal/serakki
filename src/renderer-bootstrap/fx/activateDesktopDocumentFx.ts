@@ -14,13 +14,14 @@ export const activateDesktopDocumentFx = Effect.fn("activateDesktopDocumentFx")(
 	readonly context: RootContext;
 	readonly router: SerakkiRouter;
 }) {
-	if (window.serakki === undefined)
+	const native = window.serakki;
+	if (native === undefined)
 		return yield* Effect.die(new Error("The desktop branch requires Electron."));
 	if (RendererRuntime.isInstalledFn())
 		return {
 			rendererRuntime: router.options.context.rendererRuntime,
 		};
-	yield* RendererRuntime.installFx(ElectronRendererLayer("/api"));
+	yield* RendererRuntime.installFx(ElectronRendererLayer);
 	const rendererRuntime = yield* createDocumentRouteSessionFx({
 		context,
 		router,
@@ -28,7 +29,7 @@ export const activateDesktopDocumentFx = Effect.fn("activateDesktopDocumentFx")(
 	}).pipe(Effect.provideService(Scope.Scope, context.documentScope));
 	yield* Effect.promise((signal) =>
 		RendererRuntime.runPromise(
-			bootstrapRendererFx(router).pipe(
+			bootstrapRendererFx(router, native.lifecycle).pipe(
 				Effect.provideService(Scope.Scope, context.documentScope),
 			),
 			{

@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -83,6 +84,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 	});
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: config.meta.id,
+		resourceSessionId: "test-resource-session",
 		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
@@ -95,6 +97,7 @@ it("rejects an Inventory cycle in a selected save without discarding the live Ga
 		overridesBundled: false,
 	};
 	const directoryStorage: GameDirectoryStorage = {
+		...UnusedGameDirectoryStorage,
 		listFx: Effect.succeed([
 			file,
 		]),

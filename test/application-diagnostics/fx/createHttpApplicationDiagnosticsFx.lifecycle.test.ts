@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createGameWorkerDiagnosticsFx } from "~/game-incident/fx/createGameWorkerDiagnosticsFx";
 import { fromJSON } from "seroval";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
@@ -43,6 +44,7 @@ it.effect(
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx({
 				baseUrl: "https://data.serakki.test/api",
 				readyFx: Effect.void,
+				localEvents: IdleBackendEvents,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn,
 			}).pipe(Effect.provideService(Scope.Scope, scope));
@@ -122,6 +124,7 @@ it.effect(
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx({
 					baseUrl: "https://data.serakki.test/api",
 					readyFx: Effect.void,
+					localEvents: IdleBackendEvents,
 					subscribeSessionReplacedFn: () => () => {},
 					fetchFn,
 				});

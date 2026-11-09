@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
@@ -163,6 +164,7 @@ const createStorages = async (version = "1.0", introduction?: string) => {
 		overridesBundled: false,
 	};
 	const directoryStorage: GameDirectoryStorage = {
+		...UnusedGameDirectoryStorage,
 		releaseResourcesFx,
 		listFx: Effect.succeed([
 			file,

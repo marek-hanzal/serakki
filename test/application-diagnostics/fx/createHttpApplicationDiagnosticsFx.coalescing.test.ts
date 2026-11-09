@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { expect, it } from "@effect/vitest";
 import { Effect, Exit, Scope } from "effect";
@@ -12,6 +13,7 @@ import type { BackendConnection } from "~/backend-connection/service/BackendConn
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",
 	readyFx: Effect.void,
+	localEvents: IdleBackendEvents,
 	subscribeSessionReplacedFn: () => () => {},
 	fetchFn,
 });

@@ -1,9 +1,11 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { handleStudioMediaFn } from "~/resource-delivery/handler/handleStudioMediaFn";
+import { Route as StudioMediaRoute } from "~/@routes/api/media/studio";
+import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 import { readProjectResourceVersionFn } from "~/project-authoring/fn/readProjectResourceVersionFn";
 const backendState = vi.hoisted(() => ({
@@ -59,8 +61,8 @@ it("serves exact project and resource identities and rejects stale versions", as
 	);
 	backendState.readLocalFn.mockReturnValue({
 		runPromiseFn: Effect.runPromise,
-		backend: {
-			studioProjects: {
+		projectBackend: {
+			ownership: {
 				type: "ready",
 				repository: {
 					readResourceLocationFx,
@@ -73,7 +75,7 @@ it("serves exact project and resource identities and rejects stale versions", as
 		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;
-	const response = await handleStudioMediaFn(new Request(url));
+	const response = await invokeServerRouteTestFn(StudioMediaRoute, new Request(url));
 	expect(readResourceLocationFx).toHaveBeenLastCalledWith({
 		projectId,
 		resourceUid,
@@ -85,12 +87,14 @@ it("serves exact project and resource identities and rejects stale versions", as
 	const replacement = join(root, "replacement.ogg");
 	await writeFile(replacement, "uvwxyz");
 	await rename(replacement, file);
-	expect((await handleStudioMediaFn(new Request(url))).status).toBe(409);
+	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(url))).status).toBe(409);
 	version = "v2";
-	expect((await handleStudioMediaFn(new Request(url))).status).toBe(409);
+	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(url))).status).toBe(409);
 	const unknown = new URL(url);
 	unknown.searchParams.set("projectId", JSON.stringify("project:\ufffd"));
-	expect((await handleStudioMediaFn(new Request(unknown))).status).toBe(404);
+	expect((await invokeServerRouteTestFn(StudioMediaRoute, new Request(unknown))).status).toBe(
+		404,
+	);
 });
 
 it("resolves every Game media request against its current session grant and rejects retired grants", async () => {

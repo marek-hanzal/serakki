@@ -27,74 +27,75 @@ import { bootstrapWindowModeSyncFx } from "~/window-mode/fx/bootstrapWindowModeS
 import { readGraphicsAvailabilityFx } from "~/tile-rendering/fx/readGraphicsAvailabilityFx";
 
 /** Owns the ordered renderer-process bootstrap from platform adapters to React. */
-export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: SerakkiRouter) =>
-	Effect.gen(function* () {
-		const native = window.serakki;
-		const rootElement = document.body;
-		// All bootstrap producers retire together before the host, including failed partial admission.
-		const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
-		const connection = yield* BackendConnection;
-		const gameOwner = yield* Effect.serviceOption(GameEngineResourceFx);
-		const replaced = yield* Deferred.make<void>();
-		let current = true;
-		const onSessionReplacedFn = () => {
-			if (!current) return;
-			current = false;
-			const retirement = Effect.runPromiseExit(
-				Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
+export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(
+	(
+		router: SerakkiRouter,
+		lifecycle: Pick<Window["serakki"]["lifecycle"], "onBeforeCloseFn" | "onBeforeCloseReadyFn">,
+	) =>
+		Effect.gen(function* () {
+			const rootElement = document.body;
+			// All bootstrap producers retire together before the host, including failed partial admission.
+			const bootstrapScope = yield* Scope.fork(yield* Scope.Scope);
+			const connection = yield* BackendConnection;
+			const gameOwner = yield* Effect.serviceOption(GameEngineResourceFx);
+			const replaced = yield* Deferred.make<void>();
+			let current = true;
+			const onSessionReplacedFn = () => {
+				if (!current) return;
+				current = false;
+				const retirement = Effect.runPromiseExit(
+					Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
+				);
+
+				const navigation = router.navigate({
+					to: "/session-replaced",
+					ignoreBlocker: true,
+					replace: true,
+				});
+				Effect.runSync(Deferred.succeed(replaced, undefined));
+				// Commit unmounts the replaced product before its route producers, Board and host retire.
+				void Promise.all([
+					retirement,
+					navigation,
+				])
+					.then(([retirementExit]) =>
+						Effect.runPromise(
+							(Exit.isFailure(retirementExit)
+								? Effect.failCause(retirementExit.cause)
+								: Effect.void
+							).pipe(Effect.ensuring(router.options.context.documentRetirementFx)),
+						),
+					)
+					.catch((cause) =>
+						console.error("Serakki could not retire its replaced session.", cause),
+					);
+			};
+			yield* Effect.acquireRelease(
+				Effect.sync(() => connection.subscribeSessionReplacedFn(onSessionReplacedFn)),
+				(unsubscribeFn) => Effect.sync(unsubscribeFn),
 			);
 
-			const navigation = router.navigate({
-				to: "/session-replaced",
-				ignoreBlocker: true,
-				replace: true,
-			});
-			Effect.runSync(Deferred.succeed(replaced, undefined));
-			// Commit unmounts the replaced product before its route producers, Board and host retire.
-			void Promise.all([
-				retirement,
-				navigation,
-			])
-				.then(([retirementExit]) =>
-					Effect.runPromise(
-						(Exit.isFailure(retirementExit)
-							? Effect.failCause(retirementExit.cause)
-							: Effect.void
-						).pipe(Effect.ensuring(router.options.context.documentRetirementFx)),
-					),
-				)
-				.catch((cause) =>
-					console.error("Serakki could not retire its replaced session.", cause),
-				);
-		};
-		yield* Effect.acquireRelease(
-			Effect.sync(() => connection.subscribeSessionReplacedFn(onSessionReplacedFn)),
-			(unsubscribeFn) => Effect.sync(unsubscribeFn),
-		);
+			return yield* Effect.gen(function* () {
+				document.title = SerakkiWindowTitle;
+				if (!(yield* readGraphicsAvailabilityFx()))
+					return yield* Effect.fail(new RendererGraphicsUnavailableError());
 
-		return yield* Effect.gen(function* () {
-			document.title = SerakkiWindowTitle;
-			if (!(yield* readGraphicsAvailabilityFx()))
-				return yield* Effect.fail(new RendererGraphicsUnavailableError());
-
-			yield* bootstrapGameDirectoryCatalogFx();
-			yield* refreshStudioServiceStatusFx.pipe(Effect.forkScoped);
-			if (native !== undefined)
+				yield* bootstrapGameDirectoryCatalogFx();
+				yield* refreshStudioServiceStatusFx.pipe(Effect.forkScoped);
 				yield* Effect.acquireRelease(
 					installRendererNativeDragGuardFx({
 						root: rootElement,
 					}),
 					(removeFn) => Effect.sync(removeFn),
 				);
-			yield* bootstrapRendererLifecycleFx();
-			if (native !== undefined) yield* bootstrapWindowModeSyncFx();
-			yield* bootstrapGameLanguageFx();
-			yield* bootstrapCursorSizeFx();
-			yield* bootstrapGraphicsSettingsFx();
-			yield* bootstrapSimpleModeFx();
-			yield* bootstrapLauncherFx();
+				yield* bootstrapRendererLifecycleFx();
+				yield* bootstrapWindowModeSyncFx();
+				yield* bootstrapGameLanguageFx();
+				yield* bootstrapCursorSizeFx();
+				yield* bootstrapGraphicsSettingsFx();
+				yield* bootstrapSimpleModeFx();
+				yield* bootstrapLauncherFx();
 
-			if (connection.localEvents !== undefined) {
 				const boardOwner = yield* StudioBoardGameResource;
 				// Register after router creation in the host Scope: backend producers stop before Board disposal.
 				yield* Effect.acquireRelease(
@@ -135,17 +136,15 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 					}),
 					(bridge) => bridge.shutdownFx,
 				);
-			}
-			if (native !== undefined)
 				yield* bootstrapRendererControlledCloseFx({
-					lifecycle: native.lifecycle,
+					lifecycle,
 					rendererRuntime: RendererRuntime,
 					router,
 				});
-		}).pipe(
-			Effect.provideService(Scope.Scope, bootstrapScope),
-			Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),
-			Effect.raceFirst(Deferred.await(replaced).pipe(Effect.as(null))),
-		);
-	}),
+			}).pipe(
+				Effect.provideService(Scope.Scope, bootstrapScope),
+				Effect.onError((cause) => Scope.close(bootstrapScope, Exit.failCause(cause))),
+				Effect.raceFirst(Deferred.await(replaced).pipe(Effect.as(null))),
+			);
+		}),
 );

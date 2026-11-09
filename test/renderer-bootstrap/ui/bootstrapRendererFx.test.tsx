@@ -1,6 +1,7 @@
 import { SimpleModePreferences } from "~/application-settings/service/SimpleModePreferences";
 import { IdleRendererLifecycle } from "~test/support/IdleRendererLifecycle";
 // @vitest-environment jsdom
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { GameLanguagePreferences } from "~/game-language/service/GameLanguagePreferences";
 import { Effect, SubscriptionRef } from "effect";
@@ -99,7 +100,7 @@ const createOwnersFn = () => ({
 });
 const runBootstrapFn = (
 	owners: ReturnType<typeof createOwnersFn>,
-	localEvents?: BackendConnection.LocalEvents,
+	localEvents = IdleBackendEvents,
 ) =>
 	Effect.runPromise(
 		bootstrapRendererFx(
@@ -109,6 +110,10 @@ const runBootstrapFn = (
 					rendererRuntime: RendererRuntime,
 				}),
 			),
+			{
+				onBeforeCloseFn: () => () => {},
+				onBeforeCloseReadyFn: () => () => {},
+			},
 		).pipe(
 			Effect.scoped,
 			Effect.provideService(StudioBoardGameResource, owners.board),
@@ -146,7 +151,7 @@ const runBootstrapFn = (
 			Effect.provideService(WindowModePreferences, {
 				readFx: Effect.succeed("default" as const),
 				writeFx: () => Effect.die("This browser bootstrap has no native window."),
-				subscribeFx: () => Effect.die("This browser bootstrap has no native window."),
+				subscribeFx: () => Effect.void,
 			}),
 			Effect.provideService(GameLanguagePreferences, {
 				readFx: Effect.succeed("en" as const),

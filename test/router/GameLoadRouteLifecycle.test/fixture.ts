@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { createGameWorkerClientFixture } from "~test/game-presentation/support/createGameWorkerClientFixture";
 import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
@@ -121,11 +122,13 @@ export const createHarness = (
 	const { rendererRuntime } = createTestRendererRuntime({
 		studioBoardGameResource,
 		directoryStorage: {
+			...UnusedGameDirectoryStorage,
 			listFx: Effect.succeed([]),
 			readFx: (selectedPackageId) =>
 				Effect.succeed([
 					{
 						packageId: selectedPackageId,
+						resourceSessionId: "test-resource-session",
 						filename: "route.directory",
 						contentHash: "a".repeat(64),
 						title: testGameDirectoryConfig.meta.title,

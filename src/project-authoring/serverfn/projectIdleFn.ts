@@ -1,5 +1,5 @@
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -14,7 +14,7 @@ export const projectIdleFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				return yield* backend.awaitIdleFx.pipe(
 					Effect.match({
 						onFailure: (error) => ({

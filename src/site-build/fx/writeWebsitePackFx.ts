@@ -4,7 +4,7 @@ import type { GameDirectory } from "~/game-directory/type/GameDirectory";
 import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 
-export namespace writeHostedPackFx {
+export namespace writeWebsitePackFx {
 	export interface Props {
 		readonly directory: GameDirectory;
 		/** Delivery base only; no location is written into the compiled pack. */
@@ -19,11 +19,11 @@ export namespace writeHostedPackFx {
 }
 
 /** Publishes exact Build bytes, sharing content-addressed media only within one project. */
-export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
+export const writeWebsitePackFx = Effect.fn("writeWebsitePackFx")(function* ({
 	directory,
 	baseUrl,
 	outputDirectory,
-}: writeHostedPackFx.Props) {
+}: writeWebsitePackFx.Props) {
 	const fs = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const base = yield* Effect.try(() => {
@@ -97,7 +97,7 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 					pack,
 					hash,
 					url,
-				} satisfies writeHostedPackFx.Output;
+				} satisfies writeWebsitePackFx.Output;
 			}),
 		(temporary) =>
 			fs.remove(temporary, {

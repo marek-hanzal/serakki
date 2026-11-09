@@ -137,7 +137,6 @@ export const createExportHarnessFn = () => {
 					identities.push(identity);
 					return {
 						key: identity.resourceUid,
-						etag: `"${identity.version}"`,
 						useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
 							consumeFx(
 								`https://private.invalid/${identity.version}?token=signed-token`,

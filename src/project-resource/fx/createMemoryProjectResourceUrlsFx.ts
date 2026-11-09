@@ -25,14 +25,12 @@ const readIdentityKeyFn = ({
 	resourceUid,
 	version,
 	body,
-	download,
 }: ProjectResourceUrls.Identity) =>
 	JSON.stringify([
 		projectId,
 		resourceUid,
 		version,
 		body,
-		download,
 	]);
 
 /** Pins admitted memory identities and lazily shares binary URLs until their final consumer closes. */
@@ -70,12 +68,7 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 						readUrlFn: (identity) => {
 							if (closed) throw new Error("Memory resource URL session has closed.");
 							const key = readIdentityKeyFn(identity);
-							const source = sources.get(
-								readIdentityKeyFn({
-									...identity,
-									download: undefined,
-								}),
-							);
+							const source = sources.get(key);
 							if (source === undefined)
 								throw new Error(`Memory resource identity ${key} is not admitted.`);
 							if ("path" in source)
@@ -87,12 +80,7 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 							let lease = urls.get(key);
 							if (lease === undefined) {
 								const owned = "resource" in source;
-								let url: MediaUrl;
-								if (owned) url = createObjectUrlFn(source.resource);
-								else
-									url = identity.download
-										? (source.download ?? source.url)
-										: source.url;
+								const url = owned ? createObjectUrlFn(source.resource) : source.url;
 								if (typeof url === "string" && url.length === 0)
 									throw new Error(
 										`Memory resource identity ${key} has an empty URL.`,

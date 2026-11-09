@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
@@ -113,6 +114,7 @@ it("captures exact game identity and resources for the requesting HTTP client an
 	const connectionFn = (clientId: string): BackendConnection => ({
 		baseUrl: "http://localhost/api",
 		readyFx: Effect.void,
+		localEvents: IdleBackendEvents,
 		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: (input, init) => {
 			const headers = new Headers(input instanceof Request ? input.headers : undefined);

@@ -8,6 +8,7 @@ import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineR
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createGame } from "~test/router/GameLoadRouteLifecycle.test/fixture";
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
@@ -42,12 +43,14 @@ export const createCloseRouterFn = async (
 			writeFx: () => Effect.void,
 		},
 		directoryStorage: {
+			...UnusedGameDirectoryStorage,
 			listFx: Effect.succeed([]),
 			removeFx: () => Effect.die("Unexpected removal"),
 			readFx: (packageId) =>
 				Effect.succeed([
 					{
 						packageId,
+						resourceSessionId: "test-resource-session",
 						filename: "fixture",
 						contentHash: "a".repeat(64),
 						title: "Package",

@@ -2,7 +2,7 @@ import { readResourceExtensionFn } from "~/game-config-resource/fn/readResourceE
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 
 /** Packs share immutable bodies only inside their project's delivery prefix. */
-export const readHostedResourceUrlFn = (
+export const readWebsitePackResourceUrlFn = (
 	packUrl: string,
 	resource: Pick<ProjectResourceSchema.Type, "uid" | "type" | "version">,
 ) => {

@@ -174,6 +174,7 @@ describe("BuildCommandAtoms", () => {
 					...resource,
 					size: pack.size,
 					version: pack.version,
+					hash: "a".repeat(64),
 				})),
 			}),
 		);

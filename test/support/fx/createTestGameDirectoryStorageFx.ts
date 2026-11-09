@@ -17,7 +17,11 @@ export const createTestGameDirectoryStorageFx = Effect.fn("createTestGameDirecto
 			}),
 			readFx: Effect.fn("GameDirectoryStorage.readFx")((packageId: string) =>
 				Effect.tryPromise({
-					try: () => readApiFn().readFn(packageId),
+					try: async () =>
+						(await readApiFn().readFn(packageId)).map((file) => ({
+							...file,
+							resourceSessionId: file.resourceSessionId ?? "test-resource-session",
+						})),
 					catch: (cause) =>
 						new GameDirectoryStorageError({
 							operation: "read",

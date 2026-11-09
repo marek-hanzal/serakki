@@ -2,7 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Effect, Semaphore } from "effect";
 import { toFetchHandler } from "srvx/node";
-import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createStudioMcpRequestBridgeFx } from "~/authoring-mcp/fx/createStudioMcpRequestBridgeFx";
@@ -39,9 +39,8 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			operation: Effect.Effect<A, E, NodeServices.NodeServices>,
 			options?: Effect.RunOptions,
 		) => Effect.runPromise(operation.pipe(Effect.provide(NodeServices.layer)), options);
-		const local = yield* createLocalBackendFx({
+		const local: LocalBackend = {
 			clients,
-			studioProjects,
 			runPromiseFn,
 
 			releaseClientFn: provided.releaseClientFn ?? (async () => {}),
@@ -107,7 +106,7 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 					writeLastPackageIdFx: () => unusedFx,
 				},
 			},
-			diagnosticsBackend: {
+			diagnosticDelivery: {
 				diagnostics: {
 					writeFx: () => unusedFx,
 					writeApplicationFx: () => unusedFx,
@@ -125,20 +124,17 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				notifyProjectChangedFn: () => {},
 				...provided.projectBackend,
 			},
-			localStudio: {
-				mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
-					if (!ownership.handleRequestFn(request, response))
-						response.writeHead(404).end();
-				}),
-				mcpBackend: {
-					ownership,
-					bridge,
-					setContextFn: () => {},
-					clearContextFn: () => {},
-					...provided.mcpBackend,
-				},
+			mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
+				if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
+			}),
+			mcpBackend: {
+				ownership,
+				bridge,
+				setContextFn: () => {},
+				clearContextFn: () => {},
+				...provided.mcpBackend,
 			},
-		});
+		};
 		return createLocalTestApiFn(local);
 	},
 );

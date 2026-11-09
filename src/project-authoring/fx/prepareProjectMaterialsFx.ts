@@ -45,7 +45,7 @@ const readBytesFx = Effect.fnUntraced(function* (source: MemoryProjectResource["
 						: fs.value.readFile(path),
 				),
 		)
-		.otherwise((source) => readMediaBytesFx(source.download ?? source.url));
+		.otherwise((source) => readMediaBytesFx(source.url));
 });
 
 /** The repository publishes complete prepared files and placement metadata in its ordinary Save. */

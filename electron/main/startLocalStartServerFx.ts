@@ -82,7 +82,6 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				request.context = {
 					...request.context,
 					serverHost: {
-						type: "local",
 						local: Effect.runSync(readLocalBackendFx),
 					},
 				};

@@ -89,7 +89,6 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 	};
 	return runFn(0, {
 		serverHost: state.storage?.getStore()?.serverHost ?? {
-			type: "local",
 			local: Effect.runSync(readLocalBackendFx),
 		},
 	});

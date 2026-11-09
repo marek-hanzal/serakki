@@ -1,6 +1,6 @@
 import type { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
+import { readWebsitePackResourceUrlFn } from "~/site-playground/fn/readWebsitePackResourceUrlFn";
 import type { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
 import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 import { readWebsiteDiscoveryFn } from "~/site-playground/fn/readWebsiteDiscoveryFn";
@@ -67,7 +67,7 @@ export const readWebsitePlaygroundFn = ({
 				(resource) =>
 					[
 						resource.uid,
-						readHostedResourceUrlFn(packUrl, resource),
+						readWebsitePackResourceUrlFn(packUrl, resource),
 					] as const,
 			),
 		),

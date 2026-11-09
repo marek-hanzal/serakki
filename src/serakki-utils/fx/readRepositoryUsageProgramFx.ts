@@ -18,10 +18,7 @@ const repositoryEntrypoints = [
 	"electron/builder/beforeBuild.mjs",
 	"src/application-build/constant/SerakkiBuild.ts",
 	"src/application-build/config/CliViteConfig.ts",
-	"src/application-build/config/MigrationViteConfig.ts",
 	"src/application-build/script/build.ts",
-	"src/database-migration/script/migrate.ts",
-	"src/pack-catalog/script/refresh.ts",
 	"src/serakki-cli/serakki.ts",
 	"src/serakki-utils/engineBenchmark.node.ts",
 	"src/serakki-utils/serakki-utils.ts",
@@ -30,9 +27,6 @@ const repositoryEntrypoints = [
 	"game/serakki-press/production/graphics.ts",
 	"game/serakki-press/production/press.ts",
 	"infra/build.mjs",
-	"infra/app/game-catalog.mjs",
-	"infra/app/stripe-catalog.mjs",
-	"infra/app/stripe-tax-countries.mjs",
 ];
 const sourceExtensions = [
 	".ts",

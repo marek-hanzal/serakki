@@ -1,5 +1,7 @@
 import { Effect } from "effect";
-import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
+import type { GameBackend } from "~/game-catalog/service/GameBackend";
+import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
 import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 import type { createStudioMcpOwnershipFx } from "~/authoring-mcp/fx/createStudioMcpOwnershipFx";
@@ -27,13 +29,17 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 
 /** Domain transport suites select only the concrete capabilities they exercise. */
 export const createDataApiTestFn = (
-	input: Omit<Partial<ApplicationBackend>, "projectBackend"> & {
-		readonly projectBackend?: ProjectBackend;
-		readonly clients?: BackendClients;
-		readonly mcpBackend?: StudioMcpBackend;
-		readonly clientId?: string;
-		readonly isClientActiveFn?: (id: string) => boolean;
-	} = {},
+	input: Partial<LocalBackend["preferences"]> &
+		Partial<LocalBackend["diagnosticDelivery"]> & {
+			readonly games?: GameBackend;
+			readonly saves?: LocalBackend["saves"];
+			readonly studioProjects?: StudioProjectServiceOwnership;
+			readonly projectBackend?: ProjectBackend;
+			readonly clients?: BackendClients;
+			readonly mcpBackend?: StudioMcpBackend;
+			readonly clientId?: string;
+			readonly isClientActiveFn?: (id: string) => boolean;
+		} = {},
 ) => {
 	const initial = Effect.runSync(
 		createApplicationApiTestHarnessFx(
@@ -54,7 +60,7 @@ export const createDataApiTestFn = (
 	const clientId = input.clientId ?? "client";
 	Effect.runSync(base.clients.openFx(clientId, () => Effect.void));
 	const client = base.clients.readFn(clientId) ?? base.clients.connectFn(clientId);
-	const local = {
+	const local: LocalBackend = {
 		...base,
 		games: {
 			...base.games,
@@ -62,20 +68,27 @@ export const createDataApiTestFn = (
 		},
 		projectBackend: input.projectBackend ?? base.projectBackend,
 		mcpBackend: input.mcpBackend ?? base.mcpBackend,
-		backend: {
-			...base.backend,
+		preferences: {
+			...base.preferences,
 			...input,
-			projectBackend: input.projectBackend ?? base.backend.projectBackend,
+		},
+		diagnosticDelivery: {
+			diagnostics: input.diagnostics ?? base.diagnosticDelivery.diagnostics,
+			writeIncidentFx: input.writeIncidentFx ?? base.diagnosticDelivery.writeIncidentFx,
 		},
 	};
+	let admittedLocal = local;
 	if (input.isClientActiveFn !== undefined) {
 		const isActiveFn = input.isClientActiveFn;
-		local.clients = {
-			...local.clients,
-			isActiveFn: (id) => base.clients.isActiveFn(id) && isActiveFn(id),
+		admittedLocal = {
+			...local,
+			clients: {
+				...local.clients,
+				isActiveFn: (id) => base.clients.isActiveFn(id) && isActiveFn(id),
+			},
 		};
 	}
-	const api = createLocalTestApiFn(local);
+	const api = createLocalTestApiFn(admittedLocal);
 	const fetchFn = (request: Request) => {
 		const headers = new Headers(request.headers);
 		if (!headers.has("x-serakki-client")) headers.set("x-serakki-client", clientId);
@@ -96,6 +109,6 @@ export const createDataApiTestFn = (
 					: new Request(new URL(input, "http://localhost"), init),
 			),
 		client,
-		backend: local,
+		backend: admittedLocal,
 	};
 };

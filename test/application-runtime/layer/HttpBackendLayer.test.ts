@@ -80,7 +80,7 @@ it("shares one HTTP connection and write authority while resolving media against
 	}
 });
 
-it("adds desktop MCP only with the local event port and releases its listeners", async () => {
+it("binds desktop MCP to the local event port and releases its listeners", async () => {
 	const fixture = createProjectApiFixtureFn();
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(

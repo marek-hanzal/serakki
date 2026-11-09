@@ -11,10 +11,7 @@ export const StudioProjectBuildSchema = z
 		projectId: IdSchema,
 		version: VersionSchema,
 		revision: z.number().int().nonnegative(),
-		contentHash: z
-			.string()
-			.regex(/^[a-f0-9]{64}$/)
-			.optional(),
+		contentHash: z.string().regex(/^[a-f0-9]{64}$/),
 		size: z.number().int().nonnegative(),
 		diagnostics: GameDiagnosticsSchema,
 		pack: z.strictObject({
@@ -28,10 +25,7 @@ export const StudioProjectBuildSchema = z
 			ProjectResourceSchema.omit({
 				pack: true,
 			}).extend({
-				hash: z
-					.string()
-					.regex(/^[a-f0-9]{64}$/)
-					.optional(),
+				hash: z.string().regex(/^[a-f0-9]{64}$/),
 			}),
 		),
 	})

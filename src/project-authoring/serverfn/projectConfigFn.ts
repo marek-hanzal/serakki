@@ -1,7 +1,7 @@
 import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSchema";
 import { ProjectDataRevisionSchema } from "~/project-authoring/schema/ProjectDataRevisionSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
@@ -27,7 +27,7 @@ export const projectConfigFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"replace-config",

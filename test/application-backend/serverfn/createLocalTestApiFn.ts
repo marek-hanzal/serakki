@@ -166,7 +166,7 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 			const url = new URL(request.url);
 			if (url.pathname === "/api/events") return handleBackendEventsFn(request);
 			if (url.pathname === "/api/media/game") return handleGameMediaFn(request);
-			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request);
+			if (url.pathname === "/api/media/studio") return handleStudioMediaFn(request, local);
 			if (
 				[
 					"/api/mcp",

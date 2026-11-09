@@ -11,7 +11,6 @@ export interface MemoryProjectResource {
 	readonly source:
 		| {
 				readonly url: MediaUrl;
-				readonly download?: MediaUrl;
 		  }
 		| {
 				readonly resource: ResourceSchema.Type;

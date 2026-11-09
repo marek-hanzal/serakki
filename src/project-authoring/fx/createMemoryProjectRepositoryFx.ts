@@ -71,7 +71,6 @@ const cloneSourceFn = (
 	if ("url" in source)
 		return {
 			url: source.url,
-			download: source.download,
 		};
 	if ("path" in source)
 		return {
@@ -272,16 +271,12 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryStudioSeedsFx")(function* ({
 			const admittedSource = yield* Effect.try({
 				try: () => {
 					if ("url" in source) {
-						if (
-							!isValidMediaUrlFn(source.url) ||
-							(source.download !== undefined && !isValidMediaUrlFn(source.download))
-						)
+						if (!isValidMediaUrlFn(source.url))
 							throw new Error(
 								"A memory resource requires a media URL or read capability.",
 							);
 						return {
 							url: source.url,
-							download: source.download,
 						};
 					}
 					if ("path" in source) {

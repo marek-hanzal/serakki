@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
-import { readLocalBackendFx } from "~/application-backend/fx/readLocalBackendFx";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 const StudioMediaRequestSchema = z.strictObject({
 	projectId: JsonIdSchema,
@@ -9,12 +9,7 @@ const StudioMediaRequestSchema = z.strictObject({
 	version: z.string().min(1),
 	body: z.literal("pack").optional(),
 });
-export const handleStudioMediaFn = async (request: Request) => {
-	const local = Effect.runSync(readLocalBackendFx);
-	if (local === undefined)
-		return new Response(null, {
-			status: 401,
-		});
+export const handleStudioMediaFn = async (request: Request, local: LocalBackend) => {
 	const parsed = StudioMediaRequestSchema.safeParse(
 		Object.fromEntries(new URL(request.url).searchParams),
 	);
@@ -23,7 +18,7 @@ export const handleStudioMediaFn = async (request: Request) => {
 			status: 400,
 		});
 
-	const studio = local.backend.studioProjects;
+	const studio = local.projectBackend.ownership;
 	if (studio.type !== "ready")
 		return new Response(null, {
 			status: 404,

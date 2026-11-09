@@ -1,7 +1,7 @@
 import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSchema";
 import { ProjectDataRevisionSchema } from "~/project-authoring/schema/ProjectDataRevisionSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -29,7 +29,7 @@ export const projectItemsDeleteFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"delete-item",

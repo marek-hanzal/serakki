@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { Cause, Effect, Exit, Fiber, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -11,6 +12,7 @@ const createFileFn = (
 	props: Partial<GameDirectoryStorage.InstalledFile> = {},
 ): GameDirectoryStorage.InstalledFile => ({
 	packageId,
+	resourceSessionId: "test-resource-session",
 	filename: `${encodeURIComponent(packageId)}.directory`,
 	contentHash: "a".repeat(64),
 	title: "Package",
@@ -33,6 +35,7 @@ const createFileFn = (
 const createStorageFn = (
 	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,
 ): GameDirectoryStorage => ({
+	...UnusedGameDirectoryStorage,
 	listFx: Effect.die("Unexpected catalog list."),
 	readFx: (packageId) => Effect.succeed(files.filter((file) => file.packageId === packageId)),
 	removeFx: () => Effect.void,

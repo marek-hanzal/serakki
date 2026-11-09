@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -118,6 +119,7 @@ it.each([
 					baseUrl: "/api",
 					fetchFn: fetch,
 					readyFx: Effect.void,
+					localEvents: IdleBackendEvents,
 					subscribeSessionReplacedFn: (listenerFn) => {
 						replaceFn = listenerFn;
 						return () => {
@@ -151,7 +153,9 @@ it.each([
 		events.push("terminal-route");
 	});
 	const bootstrap = RendererRuntime.runPromiseExit(
-		bootstrapRendererFx(router).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
+		bootstrapRendererFx(router, window.serakki.lifecycle).pipe(
+			Effect.provideService(Scope.Scope, RendererRuntime.scope),
+		),
 	);
 	try {
 		await Effect.runPromise(Deferred.await(started));
@@ -229,6 +233,7 @@ it.each([
 						baseUrl: "/api",
 						fetchFn: fetch,
 						readyFx: Effect.void,
+						localEvents: IdleBackendEvents,
 						subscribeSessionReplacedFn: () => () => undefined,
 					}),
 				),
@@ -248,7 +253,9 @@ it.each([
 		}),
 	);
 	const bootstrap = RendererRuntime.runPromiseExit(
-		bootstrapRendererFx(router).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
+		bootstrapRendererFx(router, window.serakki.lifecycle).pipe(
+			Effect.provideService(Scope.Scope, RendererRuntime.scope),
+		),
 	);
 	try {
 		await Effect.runPromise(Deferred.await(started));

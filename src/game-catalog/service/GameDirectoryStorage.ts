@@ -4,7 +4,7 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 
 export namespace GameDirectoryStorage {
 	export interface InstalledFile extends GameDirectoryFileSchema.Type {
-		readonly resourceSessionId?: string;
+		readonly resourceSessionId: string;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
@@ -21,13 +21,13 @@ export interface GameDirectoryStorage {
 		packageId: string,
 	) => Effect.Effect<ReadonlyArray<GameDirectoryStorage.InstalledFile>, unknown, never>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown, never>;
-	readonly releaseResourcesFx?: (
+	readonly releaseResourcesFx: (
 		sessionIds: ReadonlyArray<string>,
 	) => Effect.Effect<void, unknown, never>;
-	readonly importFx?: (
+	readonly importFx: (
 		sourcePath: string,
 	) => Effect.Effect<GameDirectoryFileSchema.Type, unknown, never>;
-	readonly installStudioBuildFx?: (props: {
+	readonly installStudioBuildFx: (props: {
 		readonly packageId: string;
 		readonly expectedRevision: number;
 		readonly contentHash: string;

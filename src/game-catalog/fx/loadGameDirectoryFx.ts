@@ -17,15 +17,8 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 	const storage = yield* GameDirectoryStorage;
 	return yield* Effect.gen(function* () {
 		const candidates = yield* Effect.acquireRelease(storage.readFx(packageId), (files) => {
-			const sessionIds = files.flatMap((file) =>
-				file.resourceSessionId === undefined
-					? []
-					: [
-							file.resourceSessionId,
-						],
-			);
-			if (sessionIds.length === 0 || storage.releaseResourcesFx === undefined)
-				return Effect.void;
+			if (files.length === 0) return Effect.void;
+			const sessionIds = files.map(({ resourceSessionId }) => resourceSessionId);
 			return storage.releaseResourcesFx(sessionIds).pipe(
 				Effect.catchCause((cause) => {
 					if (Option.isSome(readExactCauseFailureFn(cause)))

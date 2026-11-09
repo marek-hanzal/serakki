@@ -72,7 +72,6 @@ describe("portable Studio source export", () => {
 					projectId: fixture.project.projectId,
 					resourceUid: resource.uid,
 					version: resource.version,
-					download: true,
 				},
 				...(resource.pack === undefined
 					? []
@@ -82,7 +81,6 @@ describe("portable Studio source export", () => {
 								resourceUid: resource.uid,
 								version: resource.pack.version,
 								body: "pack",
-								download: true,
 							},
 						]),
 			]),

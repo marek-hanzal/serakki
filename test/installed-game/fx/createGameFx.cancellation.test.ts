@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -42,6 +43,7 @@ it.effect(
 			};
 			const releaseResourcesFx = vi.fn(() => Effect.void);
 			const storage: GameDirectoryStorage = {
+				...UnusedGameDirectoryStorage,
 				listFx: Effect.succeed([
 					file,
 				]),

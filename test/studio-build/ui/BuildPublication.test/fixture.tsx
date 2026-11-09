@@ -87,6 +87,7 @@ export const createFixtureFn = async (projectId: string) => {
 					...resource,
 					size: pack?.size ?? resource.size,
 					version: pack?.version ?? resource.version,
+					hash: "a".repeat(64),
 				})),
 			},
 		};

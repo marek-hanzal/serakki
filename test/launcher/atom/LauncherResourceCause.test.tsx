@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -57,6 +58,7 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 const storageFn = (cause: Cause.Cause<unknown>): GameDirectoryStorage => ({
+	...UnusedGameDirectoryStorage,
 	listFx: Effect.die("Unexpected list"),
 	readFx: () => Effect.failCause(cause),
 	removeFx: () => Effect.die("Unexpected removal"),

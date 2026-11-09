@@ -96,7 +96,6 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 									body: "pack" as const,
 								}
 							: {}),
-						download: true,
 					}),
 				})),
 			);
@@ -129,10 +128,7 @@ export const saveStudioBuildFx = Effect.fn("saveStudioBuildFx")(function* ({
 						});
 						pack.config = normalizeGameConfigFn(pack.config);
 						const bytes = new TextEncoder().encode(JSON.stringify(pack));
-						if (
-							artifact.contentHash !== undefined &&
-							bytesToHex(sha256(bytes)) !== artifact.contentHash
-						)
+						if (bytesToHex(sha256(bytes)) !== artifact.contentHash)
 							throw new Error("The saved game differs from the selected build.");
 						return bytes;
 					},

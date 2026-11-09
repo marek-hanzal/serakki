@@ -26,12 +26,6 @@ export const installBuiltStudioGameDirectoryFx = Effect.fn("installBuiltStudioGa
 		readonly confirmation?: StudioBuildMajorUpdateConfirmation;
 	}) {
 		const contentHash = artifact.contentHash;
-		if (contentHash === undefined)
-			return yield* Effect.fail(
-				new Error(
-					"This build is available through Save as. Installation requires a native build.",
-				),
-			);
 		const catalogState = yield* SubscriptionRef.get(catalog.state);
 		if (catalogState.type !== "ready") {
 			return yield* Effect.fail(new Error("Game catalog is not ready."));

@@ -48,7 +48,6 @@ const createFixtureFn = (hash?: string) => {
 						hash,
 						url: {
 							key: "body",
-							etag: '"body-version"',
 							useFx: <A, E, R>(consumeFx: (url: string) => Effect.Effect<A, E, R>) =>
 								Effect.acquireUseRelease(
 									Effect.sync(() => {
@@ -109,9 +108,7 @@ describe("browser directory stream save", () => {
 		expect(f.fetchFn).toHaveBeenCalledExactlyOnceWith(
 			"https://private.invalid/body?token=signed-token",
 			expect.objectContaining({
-				headers: {
-					"If-Match": '"body-version"',
-				},
+				cache: "no-store",
 			}),
 		);
 		expect(f.events).toEqual([

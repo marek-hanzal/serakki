@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { Cause, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -38,6 +39,7 @@ const createPreferencesFx = (
 	createHttpSoundPreferencesFx({
 		baseUrl: "https://data.serakki.test/api",
 		readyFx: Effect.void,
+		localEvents: IdleBackendEvents,
 		subscribeSessionReplacedFn: () => () => {},
 		fetchFn: async (input, init) => {
 			const request = new Request(input, init);

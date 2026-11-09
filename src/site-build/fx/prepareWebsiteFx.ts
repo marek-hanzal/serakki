@@ -5,7 +5,7 @@ import { Clock, Effect, Result } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { writeHostedPackFx } from "~/hosted-publication/fx/writeHostedPackFx";
+import { writeWebsitePackFx } from "~/site-build/fx/writeWebsitePackFx";
 import { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
 import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
@@ -249,7 +249,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* ({
 		catch: (cause) => cause,
 	});
 	const mediaStarted = yield* Clock.currentTimeMillis;
-	const publication = yield* writeHostedPackFx({
+	const publication = yield* writeWebsitePackFx({
 		directory,
 		baseUrl: `${packBaseUrl}/site`,
 		outputDirectory: join(publicRoot, "__packs", "site"),

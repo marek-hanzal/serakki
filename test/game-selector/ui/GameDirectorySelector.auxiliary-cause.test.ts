@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
 import { Cause, Effect, SubscriptionRef } from "effect";
 import { act } from "react";
@@ -29,6 +30,7 @@ const renderAuxiliaryActionFn = async (cause: Cause.Cause<unknown>) => {
 		removeFx: () => Effect.die("Unexpected removal"),
 	};
 	const storage: GameDirectoryStorage = {
+		...UnusedGameDirectoryStorage,
 		listFx: Effect.die("Unexpected list"),
 		readFx: () => Effect.die("Unexpected read"),
 		removeFx: () => Effect.die("Unexpected storage removal"),

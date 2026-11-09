@@ -4,7 +4,7 @@ import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Exact package identities share one reserved URL envelope across native and hosted Game routes. */
+/** Exact package identities share one reserved URL envelope across installed Game routes. */
 export const PackageRouteParamsSchema = z.object({
 	packageId: z.codec(z.string(), IdSchema, {
 		decode: (segment, context) => {

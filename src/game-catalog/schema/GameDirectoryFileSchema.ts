@@ -4,7 +4,7 @@ import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { PackTitleTranslationsSchema } from "~/pack-translation/schema/PackTitleTranslationsSchema";
 
-/** One admitted compiled Game directory's native or hosted descriptor. */
+/** One admitted native Game directory descriptor. */
 export const GameDirectoryFileSchema = z.strictObject({
 	packageId: IdSchema,
 	filename: z.string(),

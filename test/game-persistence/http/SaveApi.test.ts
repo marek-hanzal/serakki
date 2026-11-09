@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
@@ -30,6 +31,7 @@ it("round-trips opaque save bytes and exact game identities without conflating m
 		createHttpGameSaveStorageFx({
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
+			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => Promise.resolve(app.fetch(new Request(input, init))),
 		}),
@@ -91,6 +93,7 @@ it("retires departed read and list requests before the next save acquires backen
 			createHttpGameSaveStorageFx({
 				baseUrl: "http://localhost/api",
 				readyFx: Effect.void,
+				localEvents: IdleBackendEvents,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn: (input, init) => {
 					const request = new Request(input, init);

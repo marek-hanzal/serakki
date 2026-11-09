@@ -130,24 +130,20 @@ const NativeHostLayer = Layer.mergeAll(
 	),
 );
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */
-export const ElectronRendererLayer = (apiUrl: string) =>
-	Layer.effect(PackageAudio, createPackageAudioFx()).pipe(
-		Layer.provideMerge(
-			HttpBackendLayer.pipe(
-				Layer.provideMerge(DesktopDiagnosticsLayer),
-				Layer.provideMerge(
-					Layer.effect(
-						BackendConnection,
-						createBackendConnectionFx({
-							baseUrl: apiUrl,
-							localClient: true,
-							bindClientFn: (clientId) =>
-								window.serakki.backend.bindClientFn(clientId),
-							localEvents: true,
-						}).pipe(Effect.orDie),
-					),
+export const ElectronRendererLayer = Layer.effect(PackageAudio, createPackageAudioFx()).pipe(
+	Layer.provideMerge(
+		HttpBackendLayer.pipe(
+			Layer.provideMerge(DesktopDiagnosticsLayer),
+			Layer.provideMerge(
+				Layer.effect(
+					BackendConnection,
+					createBackendConnectionFx({
+						baseUrl: "/api",
+						bindClientFn: (clientId) => window.serakki.backend.bindClientFn(clientId),
+					}).pipe(Effect.orDie),
 				),
-				Layer.provideMerge(NativeHostLayer),
 			),
+			Layer.provideMerge(NativeHostLayer),
 		),
-	);
+	),
+);

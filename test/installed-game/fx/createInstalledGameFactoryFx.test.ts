@@ -50,6 +50,7 @@ afterEach(async () => {
 const createFixture = () => {
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: testGameDirectoryConfig.meta.id,
+		resourceSessionId: "test-resource-session",
 		filename: "test-game",
 		contentHash: "a".repeat(64),
 		title: "Factory",

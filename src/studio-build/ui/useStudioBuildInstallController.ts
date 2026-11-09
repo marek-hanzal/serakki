@@ -43,13 +43,13 @@ export const useStudioBuildInstallController = ({
 }: useStudioBuildInstallController.Props): useStudioBuildInstallController.Output => {
 	const registry = use(RegistryContext);
 	const catalogState = useAtomValue<GameDirectoryCatalog.State | undefined>(
-		artifact?.contentHash === undefined ? noInstallCatalogAtom : CatalogAtom,
+		artifact === undefined ? noInstallCatalogAtom : CatalogAtom,
 	);
 	if (catalogState?.type === "fatal") throw catalogState.cause;
 	const refreshAtom = useMemo(
 		() =>
 			RendererCommandRuntime.atom(() =>
-				artifact?.contentHash === undefined
+				artifact === undefined
 					? Effect.void
 					: Effect.flatMap(GameDirectoryCatalog, (catalog) => catalog.refreshFx),
 			),
@@ -84,7 +84,7 @@ export const useStudioBuildInstallController = ({
 	useLayoutEffect(() => {
 		owner.active = true;
 		const refreshFn = () => {
-			if (artifact?.contentHash !== undefined && !registry.get(refreshAtom).waiting)
+			if (artifact !== undefined && !registry.get(refreshAtom).waiting)
 				registry.refresh(refreshAtom);
 		};
 		window.addEventListener("focus", refreshFn);
@@ -99,7 +99,7 @@ export const useStudioBuildInstallController = ({
 		registry,
 	]);
 	const canInstallFn = () => {
-		if (!owner.active || artifact?.contentHash === undefined) return false;
+		if (!owner.active || artifact === undefined) return false;
 		const refresh = registry.get(refreshAtom);
 		const catalog = registry.get(CatalogAtom);
 		return (

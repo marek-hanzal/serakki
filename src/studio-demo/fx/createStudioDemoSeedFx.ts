@@ -1,4 +1,4 @@
-import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
+import { readWebsitePackResourceUrlFn } from "~/site-playground/fn/readWebsitePackResourceUrlFn";
 import { Effect } from "effect";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -53,7 +53,7 @@ export const createStudioDemoSeedFx = Effect.fn("createStudioDemoSeedFx")(functi
 		],
 		resources: resources.map((resource) => {
 			const source = {
-				url: readHostedResourceUrlFn(websitePlayground.packUrl, resource),
+				url: readWebsitePackResourceUrlFn(websitePlayground.packUrl, resource),
 			};
 			return {
 				identity: {

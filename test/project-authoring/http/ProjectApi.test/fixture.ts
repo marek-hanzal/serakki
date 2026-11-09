@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { Effect, Semaphore } from "effect";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { vi } from "vitest";
@@ -48,6 +49,7 @@ export const createProjectApiFixtureFn = () => {
 				),
 			),
 		),
+		localEvents: IdleBackendEvents,
 		subscribeSessionReplacedFn: () => () => {},
 	};
 	const events: BackendConnection.LocalEvents = {

@@ -12,6 +12,7 @@ vi.mock("~/authoring-mcp/serverfn/studioMcpOverviewFn", () => ({
 vi.mock("~/authoring-mcp/serverfn/studioMcpCommandFn", () => ({
 	studioMcpCommandFn: vi.fn(),
 }));
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createHttpStudioMcpFx } from "~/authoring-mcp/fx/createHttpStudioMcpFx";
@@ -50,6 +51,7 @@ it("late set response cannot restore a cleared or subsequently opened project on
 					fetchFn,
 					readyFx: Effect.void,
 					subscribeSessionReplacedFn: () => () => {},
+					localEvents: IdleBackendEvents,
 				}),
 				Scope.provide(scope),
 			),

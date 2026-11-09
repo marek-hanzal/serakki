@@ -21,7 +21,7 @@ const serviceStatusSchema = z.discriminatedUnion("type", [
 		})
 		.strict(),
 ]);
-/** Binds project readiness and invalidation to the selected HTTP backend and optional local invalidations. */
+/** Reads native project readiness and publishes project invalidations from the Studio event channel. */
 export const createHttpStudioProjectHostFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
 	const events = connection.localEvents;
@@ -83,34 +83,23 @@ export const createHttpStudioProjectHostFx = Effect.gen(function* () {
 				requestMessage: "The Studio project refresh request failed.",
 				responseMessage: "The Studio project refresh response is invalid.",
 			}),
-		...(events === undefined
-			? {}
-			: {
-					subscribeProjectChangesFx: (
-						listenerFn: (projectId: string) => void,
-						projectId?: string,
-					) =>
-						Effect.acquireRelease(
-							Effect.try({
-								try: () =>
-									events.subscribeFn((event) => {
-										if (event.type === "project-changed")
-											listenerFn(event.projectId);
-										else if (
-											event.type === "connected" &&
-											projectId !== undefined
-										)
-											listenerFn(projectId);
-									}),
-								catch: (cause) =>
-									new StudioProjectHostError({
-										operation: "subscribe-project-changes",
-										message: "The Studio project change subscription failed.",
-										cause,
-									}),
-							}),
-							(unsubscribeFn) => Effect.sync(unsubscribeFn),
-						).pipe(Effect.asVoid),
+		subscribeProjectChangesFx: (listenerFn: (projectId: string) => void, projectId?: string) =>
+			Effect.acquireRelease(
+				Effect.try({
+					try: () =>
+						events.subscribeFn((event) => {
+							if (event.type === "project-changed") listenerFn(event.projectId);
+							else if (event.type === "connected" && projectId !== undefined)
+								listenerFn(projectId);
+						}),
+					catch: (cause) =>
+						new StudioProjectHostError({
+							operation: "subscribe-project-changes",
+							message: "The Studio project change subscription failed.",
+							cause,
+						}),
 				}),
+				(unsubscribeFn) => Effect.sync(unsubscribeFn),
+			).pipe(Effect.asVoid),
 	} satisfies StudioProjectHost.Service;
 });

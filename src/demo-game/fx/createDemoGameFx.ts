@@ -3,7 +3,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import type { DemoGame } from "~/demo-game/type/DemoGame";
-import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
+import { readWebsitePackResourceUrlFn } from "~/site-playground/fn/readWebsitePackResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameWorkerClientFx } from "~/game-worker/fx/createGameWorkerClientFx";
@@ -41,7 +41,7 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 				const resource = resourcesByUid.get(uid);
 				return resource === undefined
 					? ""
-					: readHostedResourceUrlFn(websitePlayground.packUrl, resource);
+					: readWebsitePackResourceUrlFn(websitePlayground.packUrl, resource);
 			};
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {

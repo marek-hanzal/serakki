@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 
 import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -95,6 +96,7 @@ it("retains menu playback through same-package Game leases and rejects retired s
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			Effect.provideService(Scope.Scope, scope),
 			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
 				listFx: Effect.die("Music cannot scan or mutate player storage."),
 				removeFx: () => Effect.die("Music cannot mutate player storage."),
 				readFx,
@@ -192,6 +194,7 @@ it("keeps silent selections harmless and applies live menu volume before retirin
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			Effect.provideService(Scope.Scope, scope),
 			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
 				listFx: Effect.die("Unexpected catalog scan"),
 				removeFx: () => Effect.die("Unexpected mutation"),
 				readFx: (id) =>
@@ -268,6 +271,7 @@ it("discards a slow superseded menu package before publishing the selected Game 
 			Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			Effect.provideService(Scope.Scope, scope),
 			Effect.provideService(GameDirectoryStorage, {
+				...UnusedGameDirectoryStorage,
 				listFx: Effect.die("Unexpected catalog scan"),
 				removeFx: () => Effect.die("Unexpected mutation"),
 				readFx: (id) =>

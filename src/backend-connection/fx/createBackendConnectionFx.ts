@@ -6,21 +6,17 @@ import { BackendEventSchema } from "~/application-backend/schema/BackendEventSch
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
-/** Host composition selects native client ownership independently from the optional local event channel. */
+/** The Electron client owns finite HTTP and a separately reconnecting Studio event channel. */
 export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
 	baseUrl,
-	localClient,
 	clientId: providedClientId,
 	fetchFn = fetch,
 	bindClientFn,
-	localEvents = false,
 }: {
 	readonly baseUrl: string;
-	readonly localClient: boolean;
 	readonly clientId?: string;
 	readonly fetchFn?: typeof fetch;
-	readonly bindClientFn?: (clientId: string) => Promise<void>;
-	readonly localEvents?: boolean;
+	readonly bindClientFn: (clientId: string) => Promise<void>;
 }) {
 	const clientId = providedClientId ?? (yield* yield* RuntimeIdentityFx);
 	const eventReady = yield* Deferred.make<void, unknown>();
@@ -111,17 +107,16 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	// Opening can claim the server session before a response or SSE connection exists.
 	yield* Effect.addFinalizer(() =>
 		Effect.promise(async () => {
-			const closing =
-				!localClient || closed
-					? undefined
-					: clientCloseFn({
-							// Start prepares its POST asynchronously; this exact cleanup outlives public admission.
-							fetch: (input, init) =>
-								dispatchFn(input, {
-									...init,
-									keepalive: true,
-								}),
-						}).catch(() => undefined);
+			const closing = closed
+				? undefined
+				: clientCloseFn({
+						// Start prepares its POST asynchronously; this exact cleanup outlives public admission.
+						fetch: (input, init) =>
+							dispatchFn(input, {
+								...init,
+								keepalive: true,
+							}),
+					}).catch(() => undefined);
 			closed = true;
 			generation = undefined;
 			source?.close();
@@ -133,66 +128,63 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			await closing;
 		}),
 	);
-	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
-	if (localClient) {
-		// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
-		const opening = yield* Effect.tryPromise(async (signal) => {
-			await clientOpenFn({
-				fetch: requestFn,
-				signal,
-			});
-		}).pipe(Effect.forkScoped);
-		yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
-	}
-	if (localEvents)
-		yield* Effect.sync(() => {
-			const eventSource = new EventSource(`${baseUrl}/events`, {
-				fetch: sendFn,
-				withCredentials: true,
-			});
-			source = eventSource;
-			eventSource.onmessage = (message) => {
-				if (closed) return;
-				let candidate: unknown;
-				try {
-					candidate = JSON.parse(message.data);
-				} catch {
-					return;
-				}
-				const parsed = BackendEventSchema.safeParse(candidate);
-				if (!parsed.success) return;
-				const event = parsed.data;
-				if (event.type === "session-replaced") {
-					replaceSessionFn();
-					return;
-				}
-				if (event.type === "connected") {
-					generation = event.generation;
-					Effect.runSync(Deferred.succeed(eventReady, undefined));
-					if (connected)
-						for (const listenerFn of eventListeners)
-							listenerFn({
-								type: "reconnected",
-							});
-					connected = true;
-				}
-				for (const listenerFn of eventListeners) listenerFn(event);
-			};
-			eventSource.onerror = (error) => {
-				if (closed) return;
-				if (error.code === 410) {
-					replaceSessionFn();
-					return;
-				}
-				generation = undefined;
-				for (const listenerFn of eventListeners)
-					listenerFn({
-						type: "disconnected",
-					});
-				if (eventSource.readyState === EventSource.CLOSED)
-					Effect.runSync(Deferred.fail(eventReady, error));
-			};
+	yield* Effect.tryPromise(() => bindClientFn(clientId));
+	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
+	const opening = yield* Effect.tryPromise(async (signal) => {
+		await clientOpenFn({
+			fetch: requestFn,
+			signal,
 		});
+	}).pipe(Effect.forkScoped);
+	yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
+	yield* Effect.sync(() => {
+		const eventSource = new EventSource(`${baseUrl}/events`, {
+			fetch: sendFn,
+			withCredentials: true,
+		});
+		source = eventSource;
+		eventSource.onmessage = (message) => {
+			if (closed) return;
+			let candidate: unknown;
+			try {
+				candidate = JSON.parse(message.data);
+			} catch {
+				return;
+			}
+			const parsed = BackendEventSchema.safeParse(candidate);
+			if (!parsed.success) return;
+			const event = parsed.data;
+			if (event.type === "session-replaced") {
+				replaceSessionFn();
+				return;
+			}
+			if (event.type === "connected") {
+				generation = event.generation;
+				Effect.runSync(Deferred.succeed(eventReady, undefined));
+				if (connected)
+					for (const listenerFn of eventListeners)
+						listenerFn({
+							type: "reconnected",
+						});
+				connected = true;
+			}
+			for (const listenerFn of eventListeners) listenerFn(event);
+		};
+		eventSource.onerror = (error) => {
+			if (closed) return;
+			if (error.code === 410) {
+				replaceSessionFn();
+				return;
+			}
+			generation = undefined;
+			for (const listenerFn of eventListeners)
+				listenerFn({
+					type: "disconnected",
+				});
+			if (eventSource.readyState === EventSource.CLOSED)
+				Effect.runSync(Deferred.fail(eventReady, error));
+		};
+	});
 	const readyFx = Effect.suspend(() => {
 		if (replaced) return Effect.fail(replacedError);
 		if (closed) return Effect.fail(new Error("The backend connection is closed."));
@@ -202,19 +194,15 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		baseUrl,
 		fetchFn: requestFn,
 		readyFx,
-		...(localEvents
-			? {
-					localEvents: {
-						fetchFn: eventRequestFn,
-						readyFx: readyFx.pipe(Effect.andThen(Deferred.await(eventReady))),
-						subscribeFn: (listenerFn: (event: BackendEventSchema.Type) => void) => {
-							if (closed) return () => {};
-							eventListeners.add(listenerFn);
-							return () => eventListeners.delete(listenerFn);
-						},
-					},
-				}
-			: {}),
+		localEvents: {
+			fetchFn: eventRequestFn,
+			readyFx: readyFx.pipe(Effect.andThen(Deferred.await(eventReady))),
+			subscribeFn: (listenerFn: (event: BackendEventSchema.Type) => void) => {
+				if (closed) return () => {};
+				eventListeners.add(listenerFn);
+				return () => eventListeners.delete(listenerFn);
+			},
+		},
 		subscribeSessionReplacedFn: (listenerFn) => {
 			if (replaced) {
 				listenerFn();

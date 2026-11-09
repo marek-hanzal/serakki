@@ -26,7 +26,7 @@ export const gamesInstallBuildFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const games = yield* GameBackend;
-				const studio = (yield* LocalBackend).backend.studioProjects;
+				const studio = (yield* LocalBackend).projectBackend.ownership;
 				if (studio.type !== "ready") throw new Error(studio.message);
 				const request = data;
 				return yield* studio.repository.withProjectBuildPathFx(

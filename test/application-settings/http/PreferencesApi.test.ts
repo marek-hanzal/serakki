@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { createHttpSimpleModePreferencesFx } from "~/application-settings/fx/createHttpSimpleModePreferencesFx";
 import { createHttpGraphicsPreferencesFx } from "~/application-settings/fx/createHttpGraphicsPreferencesFx";
@@ -83,6 +84,7 @@ it("retires all departed preference reads before the next write acquires backend
 		const connection = {
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
+			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
 				const request = new Request(input, init);
@@ -191,6 +193,7 @@ it("does not overwrite an explicit tutorial reset with an older automatic acknow
 		createHttpGameOnboardingPreferencesFx({
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
+			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => undefined,
 			fetchFn: async (input, init) => {
 				entered.resolve();

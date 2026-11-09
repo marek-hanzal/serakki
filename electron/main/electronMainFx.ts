@@ -4,7 +4,7 @@ import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import type { BackendClient } from "~/application-backend/type/BackendClient";
-import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
@@ -477,15 +477,14 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 	const mcpFetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (!studioMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
 	});
-	const backend = yield* createLocalBackendFx({
+	const backend: LocalBackend = {
 		clients,
 		games,
 		saves,
-		studioProjects: studioProjectServiceOwnership,
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
 		preferences,
-		diagnosticsBackend: {
+		diagnosticDelivery: {
 			diagnostics,
 			writeIncidentFx: (incident) =>
 				writeLatestGameIncidentFx({
@@ -517,20 +516,18 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* (
 						}).pipe(Effect.provide(mainContext)),
 			notifyProjectChangedFn,
 		},
-		localStudio: {
-			mcpFetchFn,
-			mcpBackend: {
-				ownership: studioMcpOwnership,
-				bridge: mcpRequestBridge,
-				setContextFn: (client, projectId) => {
-					contextClient = client;
-					studioMcpOwnership.setProjectContextFn(projectId);
-					mcpRequestBridge.setOwnerFn(client, projectId);
-				},
-				clearContextFn,
+		mcpFetchFn,
+		mcpBackend: {
+			ownership: studioMcpOwnership,
+			bridge: mcpRequestBridge,
+			setContextFn: (client, projectId) => {
+				contextClient = client;
+				studioMcpOwnership.setProjectContextFn(projectId);
+				mcpRequestBridge.setOwnerFn(client, projectId);
 			},
+			clearContextFn,
 		},
-	});
+	};
 	const uninstallLocalBackendFn = yield* installLocalBackendFx(backend);
 	yield* Effect.sync(() =>
 		app.once("will-quit", () => {

@@ -198,18 +198,11 @@ const writeDirectoryFx = Effect.fn("writeDirectoryFx")(function* ({
 				const response = yield* Effect.tryPromise({
 					try: () => {
 						signal.throwIfAborted();
-						const etag = typeof file.url === "string" ? undefined : file.url.etag;
+
 						return fetchFn(location, {
 							credentials: "same-origin",
 							cache: "no-store",
 							signal,
-							...(etag === undefined
-								? {}
-								: {
-										headers: {
-											"If-Match": etag,
-										},
-									}),
 						});
 					},
 					catch: (cause) => cause,

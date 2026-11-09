@@ -68,9 +68,8 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 	try {
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
-				localClient: true,
+				bindClientFn: async () => {},
 				baseUrl,
-				localEvents: true,
 			}).pipe(Scope.provide(scope)),
 		);
 		await Effect.runPromise(connection.readyFx);
@@ -187,17 +186,15 @@ it.each([
 		try {
 			const connection = await Effect.runPromise(
 				createBackendConnectionFx({
-					localClient: true,
+					bindClientFn: async () => {},
 					baseUrl,
-					localEvents: replacement === "event",
 				}).pipe(Scope.provide(scope)),
 			);
 			await Effect.runPromise(connection.readyFx);
+			await Effect.runPromise(connection.localEvents.readyFx);
 			const received: string[] = [];
 			connection.subscribeSessionReplacedFn(() => received.push("session-replaced"));
 			if (replacement === "event") {
-				if (connection.localEvents === undefined) throw new Error("Missing local events");
-				await Effect.runPromise(connection.localEvents.readyFx);
 				await stream?.writeSSE({
 					data: JSON.stringify({
 						type: "session-replaced",
@@ -225,7 +222,7 @@ it.each([
 			).rejects.toThrow("connection is closed");
 			await new Promise<void>((resolveFn) => setTimeout(resolveFn, 30));
 			expect(openFn).toHaveBeenCalledOnce();
-			expect(eventFn).toHaveBeenCalledTimes(replacement === "event" ? 1 : 0);
+			expect(eventFn).toHaveBeenCalledOnce();
 			expect(writeFn).not.toHaveBeenCalled();
 			await Effect.runPromise(Scope.close(scope, Exit.void));
 			expect(closeFn).not.toHaveBeenCalled();
@@ -237,7 +234,7 @@ it.each([
 	},
 );
 
-it("rejects a finite response body that completes after scope disposal without acquiring an event stream", async () => {
+it("rejects a finite response body that completes after scope disposal before an event stream becomes ready", async () => {
 	setClientTestBaseUrlFn("https://data.serakki.test/api");
 	const scope = Effect.runSync(Scope.make());
 	let finishFn = () => {};
@@ -248,7 +245,7 @@ it("rejects a finite response body that completes after scope disposal without a
 	const requests: string[] = [];
 	const connection = await Effect.runPromise(
 		createBackendConnectionFx({
-			localClient: true,
+			bindClientFn: async () => {},
 			baseUrl: "https://data.serakki.test/api",
 			fetchFn: async (input) => {
 				requests.push(String(input));
@@ -272,7 +269,7 @@ it("rejects a finite response body that completes after scope disposal without a
 	);
 	try {
 		await Effect.runPromise(connection.readyFx);
-		expect(connection.localEvents).toBeUndefined();
+
 		const pending = connection.fetchFn(`${connection.baseUrl}/held`);
 		const rejected = expect(pending).rejects.toThrow("connection changed");
 		await reading;
@@ -281,6 +278,7 @@ it("rejects a finite response body that completes after scope disposal without a
 		await rejected;
 		expect(requests).toEqual([
 			`${connection.baseUrl}/client/open`,
+			`${connection.baseUrl}/events`,
 			`${connection.baseUrl}/held`,
 			`${connection.baseUrl}/client/close`,
 		]);

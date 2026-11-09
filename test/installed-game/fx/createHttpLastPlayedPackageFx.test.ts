@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { Cause, Effect, Exit, Fiber } from "effect";
 import { expect, it } from "vitest";
@@ -25,6 +26,7 @@ it("settles an interrupted last-played write before a newer selection and retire
 		createHttpLastPlayedPackageFx({
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
+			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: (input, init) => {
 				const request = new Request(input, init);
@@ -75,6 +77,7 @@ it("preserves a last-played rejection alongside pending interruption and release
 		createHttpLastPlayedPackageFx({
 			baseUrl: "http://localhost/api",
 			readyFx: Effect.void,
+			localEvents: IdleBackendEvents,
 			subscribeSessionReplacedFn: () => () => {},
 			fetchFn: async () => {
 				if (requests++ === 0) {

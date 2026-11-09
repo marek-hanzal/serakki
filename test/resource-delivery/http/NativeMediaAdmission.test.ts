@@ -20,8 +20,8 @@ it("admits native Studio media without a product client header", async () => {
 			isActiveFn,
 		},
 		runPromiseFn: Effect.runPromise,
-		backend: {
-			studioProjects: {
+		projectBackend: {
+			ownership: {
 				type: "ready",
 				repository: {
 					readResourceLocationFx,

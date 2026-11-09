@@ -1,3 +1,4 @@
+import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 import { readSpaceInstanceIdFn } from "~/space/fn/readSpaceInstanceIdFn";
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
@@ -22,6 +23,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	};
 	const file: GameDirectoryStorage.InstalledFile = {
 		packageId,
+		resourceSessionId: "test-resource-session",
 		filename: "entry.directory",
 		contentHash: "a".repeat(64),
 		title: config.meta.title,
@@ -71,6 +73,7 @@ it("lets acknowledged Current bypass preferences, while fresh or unacknowledged 
 	);
 	const mutateFx = vi.fn(() => Effect.die("Entry must not mutate player storage."));
 	const directoryStorage: GameDirectoryStorage = {
+		...UnusedGameDirectoryStorage,
 		listFx: Effect.die("Entry must not scan the catalog."),
 		readFx: (id) =>
 			Effect.succeed(

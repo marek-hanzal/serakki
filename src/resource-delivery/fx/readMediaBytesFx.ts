@@ -9,12 +9,6 @@ export const readMediaBytesFx = (media: MediaUrl, fetchFn: typeof fetch = fetch)
 			try: async (signal) => {
 				const response = await fetchFn(url, {
 					signal,
-					headers:
-						typeof media === "string" || media.etag === undefined
-							? undefined
-							: {
-									"If-Match": media.etag,
-								},
 				});
 				if (!response.ok) {
 					const failure = new Error(`Media download failed: ${response.status}`);

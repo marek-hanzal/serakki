@@ -7,7 +7,7 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
 import { ProjectDataResourceOptimizationSchema } from "~/project-authoring/schema/ProjectDataResourceOptimizationSchema";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 
 export const projectResourcesOptimizeFn = createServerFn({
 	method: "POST",
@@ -21,7 +21,7 @@ export const projectResourcesOptimizeFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"optimize-resource",
 					backend.ownership,

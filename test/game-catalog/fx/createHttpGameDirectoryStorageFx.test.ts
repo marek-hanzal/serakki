@@ -1,3 +1,4 @@
+import { IdleBackendEvents } from "~test/support/IdleBackendEvents";
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
@@ -10,6 +11,7 @@ const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://app.example.test/api",
 	fetchFn,
 	readyFx: Effect.void,
+	localEvents: IdleBackendEvents,
 	subscribeSessionReplacedFn: () => () => {},
 });
 

@@ -89,7 +89,6 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 							projectId: project.projectId,
 							resourceUid: resource.uid,
 							version: resource.version,
-							download: true,
 						}),
 					catch: (cause) => cause,
 				});
@@ -111,7 +110,6 @@ export const exportStudioProjectFx = Effect.fn("exportStudioProjectFx")(function
 								resourceUid: resource.uid,
 								version: packVersion,
 								body: "pack",
-								download: true,
 							}),
 						catch: (cause) => cause,
 					});

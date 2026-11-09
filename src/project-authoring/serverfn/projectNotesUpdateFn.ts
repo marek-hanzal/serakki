@@ -1,6 +1,6 @@
 import { ProjectDataDeleteNoteSchema } from "~/project-authoring/schema/ProjectDataDeleteNoteSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -27,7 +27,7 @@ export const projectNotesUpdateFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"update-note",

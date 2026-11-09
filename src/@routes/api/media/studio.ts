@@ -15,8 +15,9 @@ export const Route = createFileRoute("/api/media/studio")({
 						Allow: "GET, HEAD",
 					},
 				}),
-			GET: ({ request }) => handleStudioMediaFn(request),
-			HEAD: ({ request }) => handleStudioMediaFn(request),
+			GET: ({ request, context }) => handleStudioMediaFn(request, context.localRequest.local),
+			HEAD: ({ request, context }) =>
+				handleStudioMediaFn(request, context.localRequest.local),
 		},
 	},
 });

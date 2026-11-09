@@ -1,6 +1,6 @@
 import { ProjectDataIdSchema } from "~/project-authoring/schema/ProjectDataIdSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { z } from "zod";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
@@ -23,7 +23,7 @@ export const projectRefreshFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const request = data;
 				return yield* executeStudioProjectRepositoryFx(
 					"refresh-project",

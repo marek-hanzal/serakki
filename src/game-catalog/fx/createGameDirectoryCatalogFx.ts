@@ -1,6 +1,5 @@
 import { Cause, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { importGameDirectoryFileFx } from "~/game-catalog/fx/importGameDirectoryFileFx";
 import { listGamesFx } from "~/game-catalog/fx/listGamesFx";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -18,26 +17,8 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 			const listFx =
 				props.listFx ??
 				listGamesFx().pipe(Effect.provideService(GameDirectoryStorage, storage));
-			const importFileDependencyFx = Effect.fn("GameDirectoryCatalog.importFileDependencyFx")(
-				props.importFileFx ??
-					((sourcePath: string) =>
-						importGameDirectoryFileFx(sourcePath).pipe(
-							Effect.provideService(GameDirectoryStorage, storage),
-						)),
-			);
-			const installStudioBuildDependencyFx = Effect.fn(
-				"GameDirectoryCatalog.installStudioBuildDependencyFx",
-			)(
-				props.installFx ??
-					((request: {
-						readonly packageId: string;
-						readonly expectedRevision: number;
-						readonly contentHash: string;
-					}) =>
-						storage.installStudioBuildFx === undefined
-							? Effect.fail(new Error("Studio Build installation is unavailable."))
-							: storage.installStudioBuildFx(request)),
-			);
+			const importFileFx = props.importFileFx ?? storage.importFx;
+			const installBuildFx = props.installFx ?? storage.installStudioBuildFx;
 			const removeDependencyFx = Effect.fn("GameDirectoryCatalog.removeDependencyFx")(
 				props.removeFx ?? ((packageId: string) => storage.removeFx(packageId)),
 			);
@@ -160,15 +141,21 @@ export const createGameDirectoryCatalogFx = Effect.fn("createGameDirectoryCatalo
 				state,
 				refreshFx: runCatalogOperationFx(Effect.void, Effect.void, false),
 				importFileFx: Effect.fn("GameDirectoryCatalog.importFileFx")((sourcePath: string) =>
-					runCatalogOperationFx(importFileDependencyFx(sourcePath), Effect.void, false),
+					runCatalogOperationFx(
+						Effect.suspend(() => importFileFx(sourcePath)),
+						Effect.void,
+						false,
+					),
 				),
 				installFx: Effect.fn("GameDirectoryCatalog.installFx")((install) =>
 					runCatalogOperationFx(
-						installStudioBuildDependencyFx({
-							packageId: install.packageId,
-							expectedRevision: install.expectedRevision,
-							contentHash: install.contentHash,
-						}),
+						Effect.suspend(() =>
+							installBuildFx({
+								packageId: install.packageId,
+								expectedRevision: install.expectedRevision,
+								contentHash: install.contentHash,
+							}),
+						),
 						admitInstallFx({
 							expectedCurrent: install.expectedCurrent,
 							packageId: install.packageId,

@@ -1,6 +1,6 @@
 import { ProjectDataResourceSchema } from "~/project-authoring/schema/ProjectDataResourceSchema";
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { executeStudioProjectRepositoryFx } from "~/project-authoring/fx/executeStudioProjectRepositoryFx";
@@ -25,7 +25,7 @@ export const projectResourcesMetadataFn = createServerFn({
 			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
-				const backend = yield* ProjectDataBackend;
+				const backend = yield* ProjectBackend;
 				const request = data;
 				const result = yield* executeStudioProjectRepositoryFx(
 					"save-resource-metadata",

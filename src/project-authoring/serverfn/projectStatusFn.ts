@@ -1,5 +1,5 @@
 import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
-import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { Effect } from "effect";
 import { createServerFn } from "@tanstack/react-start";
 import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
@@ -14,7 +14,7 @@ export const projectStatusFn = createServerFn({
 		runLocalBackendFn(
 			context.localRequest,
 			Effect.gen(function* () {
-				const ownership = (yield* ProjectDataBackend).ownership;
+				const ownership = (yield* ProjectBackend).ownership;
 				return ownership.type === "ready"
 					? {
 							type: "ready" as const,

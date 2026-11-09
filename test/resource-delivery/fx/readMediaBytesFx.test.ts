@@ -7,7 +7,6 @@ it("cancels rejected response bodies before releasing transport and retains stat
 	const events: string[] = [];
 	const source: MediaUrl = {
 		key: "test",
-		etag: '"v1"',
 		useFx: (consumeFx) =>
 			Effect.acquireUseRelease(
 				Effect.succeed("https://private.invalid/test"),
@@ -19,10 +18,7 @@ it("cancels rejected response bodies before releasing transport and retains stat
 			),
 	};
 	let cleanupFailure: Error | undefined;
-	const fetchFn: typeof fetch = async (_input, options) => {
-		expect(options?.headers).toEqual({
-			"If-Match": '"v1"',
-		});
+	const fetchFn: typeof fetch = async () => {
 		return new Response(
 			new ReadableStream({
 				cancel() {
