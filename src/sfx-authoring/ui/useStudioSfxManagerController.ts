@@ -24,7 +24,6 @@ export namespace useStudioSfxManagerController {
 	export interface Output extends useStudioAudioResourceManagerController.Output {
 		readonly resourceUidByEvent: SfxSchema.Type["events"];
 		readonly assigningEvent?: SfxEventEnumSchema.Type;
-		readonly assigningResourceUid?: string;
 		readonly assignmentError?: unknown;
 		readonly assignmentPending: boolean;
 		readonly mutationDisabled: boolean;
@@ -87,10 +86,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 	});
 	const assignmentResult = useAtomValue(assignmentAtom);
 	const assignSfxFn = useAtomSet(assignmentAtom);
-	const [assignment, setAssignmentFn] = useState<{
-		readonly event: SfxEventEnumSchema.Type;
-		readonly resourceUid?: string;
-	}>();
+	const [assignmentEvent, setAssignmentEventFn] = useState<SfxEventEnumSchema.Type>();
 	const [view, setViewFn] = useState<useStudioSfxManagerController.View>("all");
 	const [revealedResource, setRevealedResourceFn] = useState<{
 		readonly id: string;
@@ -199,10 +195,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 		if (!canMutateFn()) return;
 		if (resourceUid !== undefined && !allSfx.some(({ uid }) => uid === resourceUid)) return;
 		if (resourceUidByEvent[event] === resourceUid) return;
-		setAssignmentFn({
-			event,
-			resourceUid,
-		});
+		setAssignmentEventFn(event);
 		const events = {
 			...resourceUidByEvent,
 		};
@@ -229,8 +222,7 @@ export const useStudioSfxManagerController = (): useStudioSfxManagerController.O
 
 	return {
 		activeResourceUid: audio.activeResourceUid,
-		assigningEvent: assignmentPending ? assignment?.event : undefined,
-		assigningResourceUid: assignmentPending ? assignment?.resourceUid : undefined,
+		assigningEvent: assignmentPending ? assignmentEvent : undefined,
 		assignmentError,
 		assignmentPending,
 		mutationDisabled,

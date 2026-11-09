@@ -40,7 +40,6 @@ export namespace useSpaceFormController {
 		readonly retainDraft: boolean;
 		readonly saving: boolean;
 		readonly saveFn: () => Promise<boolean>;
-		readonly discardFn: () => void;
 		readonly error?: string;
 		readonly issues: ReadonlyArray<StudioFormValidationIssue>;
 	}
@@ -174,12 +173,6 @@ export const useSpaceFormController = ({
 		setTouchedFieldsFn(new Set());
 	}, [
 		session.resetFn,
-	]);
-	const discardFn = useCallback(() => {
-		if (canActFn()) discardDraftFn();
-	}, [
-		canActFn,
-		discardDraftFn,
 	]);
 	const saveDraftFn = useCallback(
 		async (canAdmitFn?: () => boolean) => {
@@ -384,7 +377,6 @@ export const useSpaceFormController = ({
 		retainDraft: session.retainDraft,
 		saving,
 		saveFn,
-		discardFn,
 		error,
 		issues: validationIssues.filter(
 			(issue) => attemptedSave || touchedFields.has(String(issue.path[0])),
