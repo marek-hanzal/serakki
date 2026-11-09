@@ -35,6 +35,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly studio: StudioProjectServiceOwnership;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
+		readonly readProjectContextEpochFn: () => number;
 		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 
 		readonly runPromiseFn: <Value, Error>(
@@ -192,6 +193,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	refreshProjectFx,
 	notifyProjectChangedFn,
 	readProjectContextFn,
+	readProjectContextEpochFn,
 	readLocalStatusFn,
 	runPromiseFn,
 }: createMcpHttpHandlerFx.Props) {
@@ -292,6 +294,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			storeBoardScreenshotFn,
 			notifyProjectChangedFn,
 			readProjectContextFn,
+			readProjectContextEpochFn,
 			readPreviewFx: (projectId, artworkId) =>
 				readArtworkPreviewFx({
 					repository: studio.repository,

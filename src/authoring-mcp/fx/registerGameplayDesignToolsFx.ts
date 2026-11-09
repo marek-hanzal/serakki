@@ -22,6 +22,7 @@ import { editProjectFx } from "~/authoring-mcp/fx/editProjectFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
 import { readProjectValidationFx } from "~/authoring-mcp/fx/readProjectValidationFx";
+import type { createValidationReportsFx } from "~/authoring-mcp/fx/createValidationReportsFx";
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
@@ -84,6 +85,10 @@ const ValidateProjectInputSchema = z
 			.describe(
 				"Include advisory warning details. Error details and both counts are always returned; true can produce a large response.",
 			),
+		publishReport: z
+			.boolean()
+			.default(false)
+			.describe("Retain this result as a shareable MCP resource."),
 	})
 	.strict()
 	.meta({
@@ -250,11 +255,16 @@ const readItemDeleteImpactResultFx = Effect.fn("readItemDeleteImpactResultFx")(f
 // Schema preparation must not split the previously synchronous registration segment.
 export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignToolsFx")(function* ({
 	notifyProjectChangedFn,
+	publishValidationReportFx,
+	readValidationReportEpochFn,
 	readProjectFx,
 	writeProjectFx,
 	runToolFn,
 	server,
-}: StudioMcpConfigTools) {
+}: StudioMcpConfigTools & {
+	readonly publishValidationReportFx: createValidationReportsFx.Output["publishFx"];
+	readonly readValidationReportEpochFn: () => number;
+}) {
 	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
 	const editMaterialInputSchemaId = yield* resolveSchemaIdFx(EditMaterialInputSchema);
 	server.registerTool(
@@ -455,14 +465,32 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
-				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and all error details. Text is the default; Both formats show exact path segment arrays; format:json returns the canonical diagnostics. Set includeWarnings:true to list all non-blocking advisories; output can be large. Does not re-decode AVIF bytes.",
+				"Validate accepted gameplay semantics and resource references. Returns project/revision, error and warning counts, and exact paths for all errors. format:json returns canonical diagnostics. Set includeWarnings:true for advisory details. Set publishReport:true for a shareable MCP resource pinned to this result.",
 			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async (input) =>
 			runToolFn(
-				readProjectFx().pipe(
-					Effect.flatMap((project) => readProjectValidationFx(project, input)),
-				),
+				Effect.gen(function* () {
+					const epoch = readValidationReportEpochFn();
+					const project = yield* readProjectFx();
+					const { text, reportJson } = yield* readProjectValidationFx(project, input);
+					if (reportJson === undefined) return text;
+					const publication = yield* publishValidationReportFx(
+						epoch,
+						project.projectId,
+						project.revision,
+						reportJson,
+					);
+					return {
+						content: [
+							{
+								type: "text" as const,
+								text,
+							},
+						],
+						structuredContent: publication,
+					};
+				}),
 			),
 	);
 	server.registerTool(

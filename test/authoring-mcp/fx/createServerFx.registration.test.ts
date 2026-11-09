@@ -32,6 +32,7 @@ it("honors request cancellation admitted during tool registration", async () => 
 				repository,
 				notifyProjectChangedFn: () => undefined,
 				readProjectContextFn: () => undefined,
+				readProjectContextEpochFn: () => 0,
 				readPreviewFx: () => Effect.die("Unexpected artwork read."),
 				readAtlasFx: () => Effect.die("Unexpected artwork read."),
 				storeBoardScreenshotFn: () => {

@@ -68,6 +68,7 @@ import { readItemCollectionResultFn } from "~/authoring-mcp/fn/readItemCollectio
 import { readSingleLineValueFn } from "~/game-config-diagnostic/fn/readSingleLineValueFn";
 import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { registerGameplayDesignToolsFx } from "~/authoring-mcp/fx/registerGameplayDesignToolsFx";
+import { createValidationReportsFx } from "~/authoring-mcp/fx/createValidationReportsFx";
 import { registerTranslationToolsFx } from "~/authoring-mcp/fx/registerTranslationToolsFx";
 import { registerNoteToolsFx } from "~/authoring-mcp/fx/registerNoteToolsFx";
 import { registerSpaceToolsFx } from "~/authoring-mcp/fx/registerSpaceToolsFx";
@@ -543,6 +544,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 	({
 		notifyProjectChangedFn,
 		readProjectContextFn,
+		readProjectContextEpochFn,
 		readPreviewFx,
 		readAtlasFx,
 		storeBoardScreenshotFn,
@@ -555,6 +557,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 	}: StudioMcpProjectExecution & {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
+		readonly readProjectContextEpochFn: () => number;
 		readonly readPreviewFx: (
 			projectId: string,
 			artworkId: string,
@@ -662,6 +665,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 					: `serakki://schema/${encodeURIComponent(id.toWellFormed())}`,
 			}));
 			const graph = yield* createProjectGraphFx();
+			const validationReports = yield* createValidationReportsFx(
+				readProjectContextFn,
+				readProjectContextEpochFn,
+			);
 			const sql = yield* createNodeProjectSqlFx;
 			const sqlAdmission = yield* Semaphore.make(1);
 			let sqlSource:
@@ -1532,6 +1539,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 							yield* restoreFx(
 								registerGameplayDesignToolsFx({
 									notifyProjectChangedFn,
+									publishValidationReportFx: validationReports.publishFx,
+									readValidationReportEpochFn: readProjectContextEpochFn,
 									readProjectFx,
 									readNotesFx,
 									writeProjectFx,
@@ -1540,6 +1549,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 									server,
 								}),
 							);
+							yield* validationReports.registerFx(server);
 							yield* restoreFx(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,

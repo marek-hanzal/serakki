@@ -18,6 +18,8 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 Hint: validate_project project build preflight blockers warnings diagnostics
 
+For a handoff, set `publishReport: true` and share the returned `structuredContent.reportUri`. Its JSON records the original project revision and diagnostics. Read the URI as an MCP resource while that opening of the project and Local MCP are still active.
+
 Run `validate_project({ format: "json" })` on the open project. It checks the accepted project's gameplay semantics and references to the accepted resource inventory using Studio Build rules. Report the `projectId` and `revision` from that result, the error and warning counts, and each blocker's code and exact `path` array.
 
 Treat warnings as advisories and errors as blockers. By default `diagnostics` includes all errors and the summary counts every warning. Pass `includeWarnings: true` for a targeted warning review. The additional detail can be large. Resolve the blockers before using Build in Studio to create a playable artifact.

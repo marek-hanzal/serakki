@@ -65,6 +65,7 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 					message: studio.message,
 				};
 	let projectContext: string | undefined;
+	let projectContextEpoch = 0;
 	const commandLock = yield* Semaphore.make(1);
 	const mcpHttp = yield* createMcpHttpHandlerFx({
 		writeMcpLogFx,
@@ -73,6 +74,7 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 		refreshProjectFx,
 		notifyProjectChangedFn,
 		readProjectContextFn: () => projectContext,
+		readProjectContextEpochFn: () => projectContextEpoch,
 		readLocalStatusFn: () => localStatus,
 		runPromiseFn,
 	});
@@ -113,6 +115,7 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 	);
 	const stopLocalFx = commandLock.withPermits(1)(
 		Effect.gen(function* () {
+			projectContextEpoch++;
 			localStatus =
 				studio.type === "ready"
 					? {
@@ -138,15 +141,20 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 		stopLocalFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {
-			if (projectContext !== projectId) mcpHttp.clearBoardScreenshotsFn();
+			if (projectContext !== projectId) {
+				projectContextEpoch++;
+				mcpHttp.clearBoardScreenshotsFn();
+			}
 			projectContext = projectId;
 		},
 		clearProjectContextFn: (projectId) => {
 			if (projectContext !== projectId) return;
+			projectContextEpoch++;
 			mcpHttp.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
 		resetProjectContextFn: () => {
+			projectContextEpoch++;
 			mcpHttp.clearBoardScreenshotsFn();
 			projectContext = undefined;
 		},
