@@ -92,10 +92,7 @@ interface GameSessionFatalSignal {
 		source: GameSessionFatalError.Source,
 		cause: unknown,
 		beforePublishFn: () => void,
-	) => {
-		readonly error: GameSessionFatalError;
-		readonly published: boolean;
-	};
+	) => GameSessionFatalError;
 	readonly subscribeFn: (listenerFn: () => void) => () => void;
 }
 
@@ -108,12 +105,7 @@ const createGameSessionFatalSignalFx = Effect.fnUntraced(
 		return {
 			getSnapshotFn: () => snapshot,
 			reportFn: (source, cause, beforePublishFn) => {
-				if (snapshot !== null) {
-					return {
-						error: snapshot,
-						published: false,
-					};
-				}
+				if (snapshot !== null) return snapshot;
 
 				snapshot =
 					cause instanceof GameSessionFatalError
@@ -133,10 +125,7 @@ const createGameSessionFatalSignalFx = Effect.fnUntraced(
 						// snapshot from later exact-resource observers.
 					}
 				}
-				return {
-					error: snapshot,
-					published: true,
-				};
+				return snapshot;
 			},
 			subscribeFn: (listenerFn) => {
 				listeners.add(listenerFn);
@@ -185,7 +174,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				let quiesceFatalSessionFn = () => undefined;
 				let fatalQuiesceStarted = false;
 				const failStopFn = (source: GameSessionFatalError.Source, cause: unknown) => {
-					const publication = fatalSignal.reportFn(source, cause, () => {
+					return fatalSignal.reportFn(source, cause, () => {
 						if (MutableRef.get(lifecycle).type === "running") {
 							MutableRef.set(lifecycle, {
 								type: "frozen",
@@ -193,7 +182,6 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						}
 						quiesceFatalSessionFn();
 					});
-					return publication.error;
 				};
 				const sessionLayer = GameSessionLayerFx({
 					config,
