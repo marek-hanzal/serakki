@@ -692,7 +692,7 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 			).not.toBeNull();
 			yield* owner.syncFx(createProject(1));
 			expect(yield* SubscriptionRef.get(owner.state)).toBe(initial);
-			const replacement = yield* owner.syncFx(createProject(2)).pipe(Effect.forkChild);
+			const replacement = yield* owner.publishFx(createProject(2)).pipe(Effect.forkChild);
 			yield* Deferred.await(releaseEntered);
 
 			expect(transport.workers).toHaveLength(1);
@@ -775,13 +775,12 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 					type: "failed",
 					projectId: "studio-board",
 					projectRevision: 2,
-					error: disposalError,
 				});
 				expect(transport.workers).toHaveLength(1);
 				expect(transport.workers[0]?.terminated).toBe(false);
 
 				yield* owner.syncFx(createProject(1));
-				expect(yield* SubscriptionRef.get(owner.state)).toEqual(failed);
+				expect(yield* SubscriptionRef.get(owner.state)).toBe(failed);
 				expect(transport.workers).toHaveLength(1);
 				expect(transport.workers[0]?.terminated).toBe(false);
 
@@ -840,13 +839,12 @@ describe("Board Scenario createStudioBoardGameResourceFx", () => {
 				type: "failed",
 				projectId: "studio-board",
 				projectRevision: 2,
-				error: creationError,
 			});
 			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
 			expect(transport.workers[1]?.terminated).toBe(true);
 
 			yield* owner.syncFx(createProject(1));
-			expect(yield* SubscriptionRef.get(owner.state)).toEqual(failed);
+			expect(yield* SubscriptionRef.get(owner.state)).toBe(failed);
 			expect(subscribeSimulationPauseFx).toHaveBeenCalledTimes(2);
 			expect(transport.workers[1]?.terminated).toBe(true);
 

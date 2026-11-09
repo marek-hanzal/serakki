@@ -87,15 +87,14 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 		) =>
 			Effect.gen(function* () {
 				if (Cause.hasInterruptsOnly(cause)) return yield* Effect.failCause(cause);
-				const failure = readExactCauseFailureFn(cause);
+				const recoverable = Option.isSome(readExactCauseFailureFn(cause));
 				yield* SubscriptionRef.set(
 					state,
-					Option.isSome(failure)
+					recoverable
 						? {
 								type: "failed",
 								projectId: project.projectId,
 								projectRevision: project.revision,
-								error: failure.value,
 							}
 						: {
 								type: "fatal",
@@ -104,7 +103,7 @@ export const createStudioBoardGameResourceFx = Effect.fn("createStudioBoardGameR
 								cause,
 							},
 				);
-				if (Option.isNone(failure)) return yield* Effect.failCause(cause);
+				if (!recoverable) return yield* Effect.failCause(cause);
 			});
 
 		const syncOwnedProjectFx = (project: ProjectPayloadSchema.Type, restart = false) =>

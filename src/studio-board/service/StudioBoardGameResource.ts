@@ -25,7 +25,6 @@ export namespace StudioBoardGameResource {
 		  }
 		| {
 				readonly type: "failed";
-				readonly error: unknown;
 				readonly projectId: string;
 				readonly projectRevision: number;
 		  }
