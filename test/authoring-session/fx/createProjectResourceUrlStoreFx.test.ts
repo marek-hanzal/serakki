@@ -153,6 +153,5 @@ it("retains the original fatal Cause for consumer reads instead of throwing from
 		observed = failure;
 	}
 	expect(observed).toBe(cause);
-	expect(() => store.readSnapshotFn()).toThrow(cause);
 	releaseFn();
 });

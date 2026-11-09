@@ -18,7 +18,6 @@ export namespace createProjectResourceUrlStoreFx {
 
 	export interface Output {
 		readonly readFn: (resourceUid: string, body?: "pack") => MediaUrl | undefined;
-		readonly readSnapshotFn: () => ReadonlyMap<string, Receipt>;
 		readonly subscribeFn: (
 			resourceUid: string,
 			listenerFn: () => void,
@@ -132,7 +131,6 @@ export const createProjectResourceUrlStoreFx = ({
 						body,
 					]),
 				)?.url,
-			readSnapshotFn,
 			subscribeFn: (resourceUid, listenerFn, body) => {
 				const key = JSON.stringify([
 					resourceUid,
