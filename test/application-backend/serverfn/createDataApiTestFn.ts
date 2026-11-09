@@ -19,6 +19,7 @@ const ownership: createStudioMcpOwnershipFx.Output = {
 	publishOverviewFx: unusedFx,
 	startLocalFx: unusedFx,
 	stopLocalFx: unusedFx,
+	captureBuildFx: (_projectId, buildFx) => buildFx,
 	readProjectContextFn: () => undefined,
 	setProjectContextFn: () => {},
 	clearProjectContextFn: () => {},

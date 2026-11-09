@@ -1,3 +1,6 @@
+import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { StudioProjectBuildSchema } from "~/studio-build/schema/StudioProjectBuildSchema";
+import { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import type { StudioMcpProjectExecution } from "~/authoring-mcp/type/StudioMcpProjectExecution";
 import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, Semaphore } from "effect";
@@ -17,6 +20,10 @@ export namespace createStudioMcpOwnershipFx {
 		readonly publishOverviewFx: Effect.Effect<void, unknown, never>;
 		readonly startLocalFx: Effect.Effect<StudioMcpCommandResultSchema.Type, unknown, never>;
 		readonly stopLocalFx: Effect.Effect<StudioMcpCommandResultSchema.Type, unknown, never>;
+		readonly captureBuildFx: (
+			projectId: string,
+			buildFx: Effect.Effect<StudioProjectBuildSchema.Type, ProjectRepositoryError>,
+		) => Effect.Effect<StudioProjectBuildSchema.Type, ProjectRepositoryError>;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly setProjectContextFn: (projectId: string) => void;
 		readonly clearProjectContextFn: (projectId: string) => void;
@@ -67,14 +74,22 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 	let projectContext: string | undefined;
 	let projectContextEpoch = 0;
 	const commandLock = yield* Semaphore.make(1);
+	const readProjectContextFn = () => projectContext;
+	const readProjectContextEpochFn = () => projectContextEpoch;
+	const buildEvidence = yield* createMcpEvidenceFx(
+		"build-evidence",
+		readProjectContextFn,
+		readProjectContextEpochFn,
+	);
 	const mcpHttp = yield* createMcpHttpHandlerFx({
 		writeMcpLogFx,
 		studio,
 		boardCommandFx,
 		refreshProjectFx,
 		notifyProjectChangedFn,
-		readProjectContextFn: () => projectContext,
-		readProjectContextEpochFn: () => projectContextEpoch,
+		readProjectContextFn,
+		readProjectContextEpochFn,
+		registerBuildEvidenceFx: buildEvidence.registerFx,
 		readLocalStatusFn: () => localStatus,
 		runPromiseFn,
 	});
@@ -139,7 +154,29 @@ export const createStudioMcpOwnershipFx = Effect.fn("createStudioMcpOwnershipFx"
 		publishOverviewFx,
 		startLocalFx,
 		stopLocalFx,
-		readProjectContextFn: () => projectContext,
+		captureBuildFx: (projectId, buildFx) =>
+			Effect.suspend(() => {
+				if (localStatus.type !== "ready" || projectContext !== projectId) return buildFx;
+				const epoch = projectContextEpoch;
+				return buildFx.pipe(
+					Effect.tap(({ projectId, version, revision, contentHash, size }) =>
+						buildEvidence.publishFx({
+							epoch,
+							projectId,
+							segment: `r-${revision}`,
+							name: `Studio Build ${version} (compiled revision ${revision})`,
+							text: JSON.stringify({
+								projectId,
+								version,
+								revision,
+								contentHash,
+								size,
+							}),
+						}),
+					),
+				);
+			}),
+		readProjectContextFn,
 		setProjectContextFn: (projectId) => {
 			if (projectContext !== projectId) {
 				projectContextEpoch++;

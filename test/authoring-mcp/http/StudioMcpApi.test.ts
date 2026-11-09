@@ -26,6 +26,7 @@ it("rejects an old context body after reconnect without replacing or aborting th
 		publishOverviewFx: unusedFx,
 		startLocalFx: unusedFx,
 		stopLocalFx: unusedFx,
+		captureBuildFx: (_projectId, buildFx) => buildFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {
 			projectContext = projectId;

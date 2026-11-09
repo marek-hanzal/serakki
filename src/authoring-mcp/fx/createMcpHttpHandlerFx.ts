@@ -15,6 +15,7 @@ import { match, P } from "ts-pattern";
 import type { StudioMcpStatusSchema } from "~/authoring-mcp/schema/StudioMcpStatusSchema";
 
 import type { StudioProjectServiceOwnership } from "~/project-authoring/service/StudioProjectServiceOwnership";
+import type { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import { createServerFx } from "~/authoring-mcp/fx/createServerFx";
 
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -36,6 +37,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readProjectContextEpochFn: () => number;
+		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
 		readonly readLocalStatusFn: () => StudioMcpStatusSchema.Type;
 
 		readonly runPromiseFn: <Value, Error>(
@@ -194,6 +196,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 	notifyProjectChangedFn,
 	readProjectContextFn,
 	readProjectContextEpochFn,
+	registerBuildEvidenceFx,
 	readLocalStatusFn,
 	runPromiseFn,
 }: createMcpHttpHandlerFx.Props) {
@@ -295,6 +298,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			notifyProjectChangedFn,
 			readProjectContextFn,
 			readProjectContextEpochFn,
+			registerBuildEvidenceFx,
 			readPreviewFx: (projectId, artworkId) =>
 				readArtworkPreviewFx({
 					repository: studio.repository,

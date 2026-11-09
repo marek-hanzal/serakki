@@ -545,6 +545,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		notifyProjectChangedFn,
 		readProjectContextFn,
 		readProjectContextEpochFn,
+		registerBuildEvidenceFx,
 		readPreviewFx,
 		readAtlasFx,
 		storeBoardScreenshotFn,
@@ -558,6 +559,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
 		readonly readProjectContextEpochFn: () => number;
+		readonly registerBuildEvidenceFx: createMcpEvidenceFx.Output["registerFx"];
 		readonly readPreviewFx: (
 			projectId: string,
 			artworkId: string,
@@ -1593,6 +1595,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 							);
 							yield* validationReports.registerFx(server);
 							yield* boardEvidence.registerFx(server);
+							yield* registerBuildEvidenceFx(server);
 							yield* restoreFx(
 								registerTranslationToolsFx({
 									notifyProjectChangedFn,

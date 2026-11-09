@@ -14,12 +14,12 @@ const maxEntryBytes = 256 * 1024;
 
 /** Owns immutable evidence for one MCP listener lifetime. */
 export const createMcpEvidenceFx = Effect.fn("createMcpEvidenceFx")(function* (
-	kind: "validation-report" | "board-evidence",
+	kind: "validation-report" | "board-evidence" | "build-evidence",
 	readProjectContextFn: () => string | undefined,
 	readProjectContextEpochFn: () => number,
 ) {
 	const root = `serakki://${kind}`;
-	const uriTemplate = kind === "validation-report" ? "r-{revision}" : "batch";
+	const uriTemplate = kind === "board-evidence" ? "batch" : "r-{revision}";
 	const listenerId = yield* yield* RuntimeIdentityFx;
 	const entries = new Map<
 		string,
