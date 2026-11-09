@@ -266,6 +266,25 @@ const resolveAliasFn = (checker: Checker, symbol: Symbol | undefined) => {
 	return symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 };
 
+const isUtilityFilterPropertyFn = (node: ts.Node, checker: Checker, program: Program) => {
+	if (!ts.isPropertySignatureDeclaration(node) || !ts.isTypeLiteralNode(node.parent))
+		return false;
+	const filter = node.parent;
+	const reference = filter.parent;
+	if (!ts.isTypeReferenceNode(reference) || reference.typeArguments?.[1] !== filter)
+		return false;
+	const symbol = resolveAliasFn(checker, checker.getSymbolAtLocation(reference.typeName));
+	if (symbol?.name !== "Extract" && symbol?.name !== "Exclude") return false;
+	return symbol.declarations.some((handle) => {
+		const declaration = handle.resolve();
+		return (
+			declaration !== undefined &&
+			ts.isTypeAliasDeclaration(declaration) &&
+			program.isSourceFileDefaultLibrary(declaration.getSourceFile())
+		);
+	});
+};
+
 const readPropertyFn = (checker: Checker, type: Type, name: string) =>
 	// Native JSON RPC rejects lone UTF-16 surrogates; replacing them would change the key.
 	name.isWellFormed() ? checker.getPropertyOfType(type, name) : undefined;
@@ -1900,7 +1919,7 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 				file.isDeclarationFile
 			)
 				continue;
-			const collectFn = (node: ts.Node) => {
+			const collectFn = (node: ts.Node): void => {
 				const declaration = declarationFn(node);
 				if (declaration !== undefined) {
 					const { kind, name } = declaration;
@@ -1910,6 +1929,9 @@ export const analyzeRepositoryUsageFx = Effect.fn("analyzeRepositoryUsageFx")(fu
 						declarationNames.add(name);
 						// Optional never excludes defined values in this variant.
 						if (isExclusiveUnionSlotFn(node, checker)) return;
+						// Extract and Exclude use this member only for assignability.
+						if (isUtilityFilterPropertyFn(node, checker, graph.program))
+							return node.forEachChild(collectFn);
 						let usage = usages.get(symbol);
 						if (usage === undefined) {
 							usage = {
