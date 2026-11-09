@@ -677,6 +677,11 @@ export const createServerFx = Effect.fn("createServerFx")(
 				readProjectContextFn,
 				readProjectContextEpochFn,
 			);
+			const recipeEdits = yield* createMcpEvidenceFx(
+				"recipe-edit",
+				readProjectContextFn,
+				readProjectContextEpochFn,
+			);
 			const sql = yield* createNodeProjectSqlFx;
 			const sqlAdmission = yield* Semaphore.make(1);
 			let sqlSource:
@@ -2110,6 +2115,8 @@ export const createServerFx = Effect.fn("createServerFx")(
 							yield* restoreFx(
 								registerItemSectionToolsFx({
 									server,
+									recipeEdits,
+									readProjectContextEpochFn,
 									readProjectFx,
 									readNotesFx,
 									writeProjectFx,

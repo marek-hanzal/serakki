@@ -14,7 +14,7 @@ const maxEntryBytes = 256 * 1024;
 
 /** Owns immutable evidence for one MCP listener lifetime. */
 export const createMcpEvidenceFx = Effect.fn("createMcpEvidenceFx")(function* (
-	kind: "validation-report" | "board-evidence" | "build-evidence",
+	kind: "validation-report" | "board-evidence" | "build-evidence" | "recipe-edit",
 	readProjectContextFn: () => string | undefined,
 	readProjectContextEpochFn: () => number,
 ) {

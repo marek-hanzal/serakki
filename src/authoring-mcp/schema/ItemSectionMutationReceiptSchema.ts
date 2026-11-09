@@ -4,6 +4,8 @@ import { ItemSectionSchema } from "./ItemSectionSchema";
 import { ItemMutationReceiptSchema } from "./ItemMutationReceiptSchema";
 
 export const ItemSectionMutationReceiptSchema = ItemMutationReceiptSchema.extend({
+	evidenceUri: z.string().optional(),
+	evidenceUnavailable: z.string().optional(),
 	changes: z.array(
 		z.strictObject({
 			operation: z.enum([

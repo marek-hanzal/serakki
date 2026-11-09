@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { isMatching, P } from "ts-pattern";
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanupMcpHarnesses, readMcpProjectTokenFn } from "./support/createMcpHarness";
+import {
+	cleanupMcpHarnesses,
+	jsonToolInputFn,
+	readMcpProjectTokenFn,
+} from "./support/createMcpHarness";
 import {
 	setupFn,
 	counter,
@@ -637,4 +641,106 @@ it("rejects invalid final references, capability violations, bounds, identity an
 	expect(textFn(missing)).toContain("forge, conditions ready");
 	expect(writeSpy).not.toHaveBeenCalled();
 	expect(notifyFn).not.toHaveBeenCalled();
+});
+
+it("keeps the accepted recipe evidence after later edits and excludes rejected stale writes", async () => {
+	const { before, beforeToken, client, callFn, readFn } = await setupFn();
+	const production = before.config.itemById.get("forge")?.production?.lines[0];
+	if (production === undefined) throw new Error("Missing Production.");
+	const replacement = {
+		operation: "replace",
+		section: "production.lines",
+		value: {
+			...production,
+			runtimeMs: production.runtimeMs + 100,
+		},
+	};
+	const input = {
+		itemUid: "forge",
+		token: beforeToken,
+		operations: [
+			replacement,
+		],
+		publishEvidence: true,
+	};
+	const write = await client.callTool({
+		name: "edit_item_sections",
+		arguments: jsonToolInputFn(input),
+	});
+	expect(write.isError, textFn(write)).not.toBe(true);
+	const { evidenceUri, token } = receiptFn(write);
+	if (evidenceUri === undefined) throw new Error("Missing recipe evidence.");
+	const accepted = await readFn();
+	const committed = accepted.config.itemById.get("forge")?.production?.lines[0];
+	const [resource] = (
+		await client.readResource({
+			uri: evidenceUri,
+		})
+	).contents;
+	if (resource === undefined || !("text" in resource))
+		throw new Error("Missing JSON recipe evidence.");
+	expect(JSON.parse(resource.text)).toMatchObject({
+		projectId: before.projectId,
+		itemUid: "forge",
+		recipeUid: production.uid,
+		previousRevision: before.revision,
+		revision: accepted.revision,
+		before: production,
+		after: committed,
+	});
+	const newer = await callFn(
+		[
+			{
+				...replacement,
+				value: {
+					...replacement.value,
+					runtimeMs: replacement.value.runtimeMs + 200,
+				},
+			},
+		],
+		token,
+	);
+	expect(newer.isError, textFn(newer)).not.toBe(true);
+	expect(receiptFn(newer).evidenceUri).toBeUndefined();
+	const rejected = await client.callTool({
+		name: "edit_item_sections",
+		arguments: jsonToolInputFn({
+			...input,
+			token,
+			operations: [
+				{
+					...replacement,
+					value: {
+						...replacement.value,
+						runtimeMs: 0,
+					},
+				},
+			],
+		}),
+	});
+	expect(rejected.isError).toBe(true);
+	expect(
+		isMatching(
+			{
+				evidenceUri: P.string,
+			},
+			rejected.structuredContent,
+		),
+	).toBe(false);
+	expect(
+		(await client.listResources()).resources
+			.filter(({ uri }) => uri.startsWith("serakki://recipe-edit/"))
+			.map(({ uri }) => uri),
+	).toEqual([
+		evidenceUri,
+	]);
+	expect(
+		(
+			await client.readResource({
+				uri: evidenceUri,
+			})
+		).contents,
+	).toEqual([
+		resource,
+	]);
 });

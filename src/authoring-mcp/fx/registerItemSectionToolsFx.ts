@@ -8,6 +8,7 @@ import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnota
 import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
+import type { createMcpEvidenceFx } from "~/authoring-mcp/fx/createMcpEvidenceFx";
 import { editItemSectionsFx } from "~/authoring-mcp/fx/editItemSectionsFx";
 import { createMcpInputValidationErrorFn } from "~/authoring-mcp/fn/createMcpInputValidationErrorFn";
 import { readItemSectionFn } from "~/authoring-mcp/fn/readItemSectionFn";
@@ -72,7 +73,13 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 	writeProjectFx,
 	runToolFn,
 	notifyProjectChangedFn,
-}: StudioMcpConfigTools) {
+	recipeEdits,
+	readProjectContextEpochFn,
+}: StudioMcpConfigTools & {
+	readonly recipeEdits: createMcpEvidenceFx.Output;
+	readonly readProjectContextEpochFn: () => number;
+}) {
+	yield* recipeEdits.registerFx(server);
 	server.registerTool(
 		"item_section_read",
 		{
@@ -194,18 +201,21 @@ export const registerItemSectionToolsFx = Effect.fn("registerItemSectionToolsFx"
 		"edit_item_sections",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, configure a capability scalar, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
+			description: `Edit 1–20 related sections/definitions on one exact Item using the token returned by item_section_read or a write receipt. Create/replace a complete definition, delete, order, configure a capability scalar, or clear a capability. Availability belongs to a Production or weighted candidate value; omit it in a replacement to clear it. Peers and unaddressed fields stay. Caller supplies stable create UIDs for same-batch references. Only the final candidate validates and commits; stale/invalid input writes nothing. One project invalidation, normal autosave, compact identity receipt. Set publishEvidence:true for one production.lines replacement to capture the committed before/after recipe as structuredContent.evidenceUri. Input schema ${JSON.stringify(yield* resolveSchemaIdFx(EditItemSectionsInputSchema))}; receipt urn:serakki:schema:mcp:item-section-mutation-receipt.`,
 			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
 				Effect.gen(function* () {
 					const decoded = yield* decodeFx(input);
+					const epoch = readProjectContextEpochFn();
 					return yield* writeProjectFx(decoded.token, (project) =>
 						editItemSectionsFx({
 							input: decoded,
 							project,
 							notifyProjectChangedFn,
+							publishEvidenceFx: recipeEdits.publishFx,
+							epoch,
 						}),
 					);
 				}),
