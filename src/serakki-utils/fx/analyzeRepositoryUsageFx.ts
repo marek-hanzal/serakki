@@ -846,6 +846,19 @@ const recordMemberFn = (
 		recordFn(propertiesNamedFn(checker, type, key.text), mode, key);
 		return;
 	}
+	if (ts.isElementAccessExpression(key.parent) && key.parent.argumentExpression === key) {
+		const keyType = checker.getTypeAtLocation(key);
+		const choices = keyType.isUnionType()
+			? keyType.getTypes()
+			: [
+					keyType,
+				];
+		if (choices.every((choice) => choice.isStringLiteralType() || choice.isNumberLiteralType())) {
+			for (const name of new Set(choices.map((choice) => String(choice.value))))
+				recordFn(propertiesNamedFn(checker, type, name), mode, key);
+			return;
+		}
+	}
 	recordFn(checker.getPropertiesOfType(type), "dynamic", key);
 };
 
